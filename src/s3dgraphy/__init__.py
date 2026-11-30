@@ -40,6 +40,13 @@ from .multigraph import MultiGraphManager, load_graph_from_file, get_graph, get_
 # Importer for GraphML
 from .importer import GraphMLImporter
 
+# THE NUMBER AND THE KEY OF A UNIT, read from its name (30 Nov 2026). Exported
+# here because the people who need them are readers, not importers: a node
+# reserving the next free number and a field assistant checking a clash were
+# both reaching into `s3dgraphy.importer.unit_numbers` to get at one rule.
+from .importer.unit_numbers import (
+    area_of_unit, name_number, number_of_name, unit_key)
+
 # Utility imports
 from .utils import convert_shape2type, manage_id_prefix, get_base_name, add_graph_prefix, get_ai_prompt
 
@@ -103,6 +110,8 @@ __all__ = [
     # Stratigraphic classification (JSON-driven)
     "get_family", "is_real", "is_virtual", "is_series",
     "get_subtype_info", "iter_subtypes",
+    # The number and the key of a unit, from its name
+    "number_of_name", "name_number", "area_of_unit", "unit_key",
     "REAL_US_TYPES", "VIRTUAL_US_TYPES",
     "SERIES_US_TYPES", "ALL_US_TYPES",
 ]

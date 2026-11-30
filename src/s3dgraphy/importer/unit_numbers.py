@@ -32,7 +32,7 @@ import json
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Iterable, Optional, Tuple
 
 #: pyArchInit's codes for what is NOT a unit: the paradata rows of us_table
 #: (the same table as sync/yed_import_pipeline._CLASSIFIED_KIND_TO_UNITA_TIPO:
@@ -125,6 +125,87 @@ def number_of_name(name: Any) -> Dict[str, Any]:
         return {"status": "ambiguous",
                 "reason": f"'{text}' does not end in a code and a number"}
     return number_of(m.group("code"), m.group("number"))
+
+
+# ── THE COMPOSED NAME, AND THE KEY OF A UNIT (30 Nov 2026) ──────────────────
+#
+# These three came home from two places at once. StratiGraph Server
+# (`app/numbers.py`, the reservation of the next free number) and StratiField
+# (`app/tools.py`) had each written the same rule, and a rule written twice is
+# a rule that drifts: this was the third time somebody aligned the two copies
+# by hand. In pyArchInit the key of a unit really is site + area + number, so
+# this is the ordering library's business and not one tool's need.
+#
+# WHERE THEY LIVE, and why all three together. `name_number` and `unit_key`
+# read a string and sit beside `number_of_name` without discussion.
+# `area_of_unit` reads NODES AND EDGES, so it could have gone next to the
+# graph API instead. It is here because the three are one rule — the composed
+# name of the importer and the key it yields — and splitting a rule across two
+# modules is the very failure this move repairs. It reads dictionaries shaped
+# like an `em.json` section, not `Graph` objects: it is a reader of the
+# serialised form, exactly as `number_of_name` is a reader of a name. The day
+# a `Graph`-level version is wanted, it wraps this one.
+
+
+def name_number(name: Any) -> Tuple[str, str, str]:
+    """``(code, number, prefix)`` from the importer's composed name.
+
+    ``1.US2`` → ``("US", "2", "1")``; ``1.1.USM12`` → ``("USM", "12", "1.1")``.
+    A name with no prefix is not a name of the importer, and ``("", "", "")``
+    means the name does not say a numbered unit: it is not guessed.
+    """
+    text = str(name if name is not None else "").strip()
+    if "." not in text:
+        return "", "", ""
+    prefix = text.rsplit(".", 1)[0].strip()
+    code, number = _head(text)
+    if not prefix or not number:
+        return "", "", ""
+    return code, number, prefix
+
+
+def _head(name: Any) -> Tuple[str, str]:
+    """``(code, number)`` of a name, by the one rule — or two empty strings."""
+    verdict = number_of_name(str(name or "").split(" — ")[0].strip()) or {}
+    if verdict.get("status") != "numbered":
+        return "", ""
+    return str(verdict.get("code") or ""), str(verdict.get("number") or "")
+
+
+def area_of_unit(node: Dict[str, Any], nodes: Dict[str, Dict[str, Any]],
+                 edges: Iterable[Dict[str, Any]]) -> str:
+    """The area a unit is in.
+
+    The place of level ``area`` it sits in (``is_in_location`` towards a place
+    group whose ``data.level`` is ``"area"``), and failing that the first
+    component of the composed name's prefix (``1.1.US1`` → ``1``). ``""`` when
+    the unit does not say which area it is in — never a guess, and never a
+    ``"0"`` standing in for «unknown».
+    """
+    nid = str((node or {}).get("id") or "")
+    for e in edges or ():
+        if e.get("edge_type") != "is_in_location" or str(e.get("source")) != nid:
+            continue
+        place = nodes.get(str(e.get("target"))) or {}
+        data = place.get("data") if isinstance(place.get("data"), dict) else {}
+        if str(data.get("level") or "") == "area" and str(place.get("name") or "").strip():
+            return str(place["name"]).strip()
+    prefix = name_number((node or {}).get("name"))[2]
+    return prefix.split(".")[0].strip() if prefix else ""
+
+
+def unit_key(node: Dict[str, Any], area: str = "") -> Tuple[str, str, str]:
+    """The key of a unit: ``(code, number, area)``.
+
+    Two units clash when they have the same key — ``1.US2`` and ``2.US2`` do
+    not. ``("", "", "")`` for a unit with no number, because a unit without a
+    number has no key and inventing one would make two different units look
+    like the same one.
+    """
+    code, number, _prefix = name_number((node or {}).get("name"))
+    if not number:
+        code, number = _head((node or {}).get("name"))
+    return (code, number, area) if number else ("", "", "")
 
 
 def new_report() -> Dict[str, Any]:
