@@ -5,6 +5,20 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The voice is an act, the document is the exception** (MICRO la voce è un atto,
+  1 December 2026, decision of E.D.). A recording made in the field (a voice command,
+  a dictation; FLAC, Opus, MP3 in the bucket) is normally the GUARANTEE of the act it
+  produced, on the DTC plane; it becomes a Document only by explicit promotion, when
+  the sound itself is cited. `em_visual_rules` **1.6.49** gives it the vocabulary,
+  no node and no class: `dtc_kinds.acquisition.audio_recording` (family capture,
+  `crmdig:D2_Digitization_Process` ⊂ D11 ⊂ D7 + `prov:Activity` like `photo` — to be
+  confirmed by E.D., see the entry's `_mapping_note`), `dtc_kinds.device.microphone`,
+  `document_content_natures.audio_object` (metadata, no glyph). Glyphs
+  `20_audio_recording.svg` and `11_device_microphone.svg` → `2d_glyphs`
+  `dtc:audio_recording`, `dtc:microphone` (generated). Labels in the nine languages,
+  translations **1.28**. No format hierarchy (the container is on the Resource), no
+  migration. `docs/dtc-profile.md`: the axes, and the third distinction «a recording
+  is an act, not a document». Tests `tests/test_la_voce_e_un_atto.py` (13).
 - **A stamp's `declared.as_of` is when the declaration was said** (MICRO-BK1, 27
   November 2026). `stamp.emit._declared_block` used the act's date (`by.at`); for a
   capture deposited years later (a photograph of 2015 with a licence declared

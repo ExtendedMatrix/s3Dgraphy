@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- 20_audio_recording — registrazione audio: la forma d'onda di una voce, a barre
+     d'ampiezza come la mostra un registratore. È la garanzia di un atto, non un
+     documento: il segno dice «qui è stato detto qualcosa», non «ecco una fonte».
+     Disegnata da Claude il 1 dic 2026 sulla famiglia DTC del 2017 (cerchio r 41.14,
+     tratto nero, nessun colore), accanto a 09_photos e 14_recording_sheet.
+     Da guardare con E.D. -->
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="24.587820mm" height="24.587820mm" viewBox="0 0 87.1222 87.1222">
+  <g id="layer1">
+    <circle cx="43.5611" cy="43.5611" r="41.13567" style="fill:#ffffff;stroke:#000000;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round" />
+    <path d="M 22.00,40.56 L 22.00,46.56" style="fill:none;stroke:#000000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/>
+    <path d="M 26.30,37.06 L 26.30,50.06" style="fill:none;stroke:#000000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/>
+    <path d="M 30.60,32.56 L 30.60,54.56" style="fill:none;stroke:#000000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/>
+    <path d="M 34.90,27.06 L 34.90,60.06" style="fill:none;stroke:#000000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/>
+    <path d="M 39.20,34.56 L 39.20,52.56" style="fill:none;stroke:#000000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/>
+    <path d="M 43.50,23.56 L 43.50,63.56" style="fill:none;stroke:#000000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/>
+    <path d="M 47.80,30.56 L 47.80,56.56" style="fill:none;stroke:#000000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/>
+    <path d="M 52.10,36.06 L 52.10,51.06" style="fill:none;stroke:#000000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/>
+    <path d="M 56.40,29.56 L 56.40,57.56" style="fill:none;stroke:#000000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/>
+    <path d="M 60.70,38.56 L 60.70,48.56" style="fill:none;stroke:#000000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/>
+    <path d="M 65.00,41.06 L 65.00,46.06" style="fill:none;stroke:#000000;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"/>
+  </g>
+</svg>

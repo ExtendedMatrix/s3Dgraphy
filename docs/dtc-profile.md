@@ -104,7 +104,9 @@ The axes currently declared, measured on the shipped file:
 - **acquisition** — two families (since em_visual_rules 1.6.22), stated per kind
   as `family`:
   - *capture* — `photo`, `laserscanner`, `topographic`, `gnss_survey`,
-    `field_drawing`, `recording_sheet`: the object is MADE by the act;
+    `field_drawing`, `recording_sheet`, `audio_recording`: the object is MADE
+    by the act (`audio_recording` since 1.6.49 — a voice command, a dictation;
+    see the third distinction below);
   - *retrieval* — `download`, `local_import`, `uri_reference`, `ingest`: it
     arrives already made.
 - **process** — `photogrammetry`, `texturing`, `transformation`, `decimation`,
@@ -117,12 +119,17 @@ The axes currently declared, measured on the shipped file:
 - **output** — `pointcloud`, `mesh`, `dem`, `orthophoto`, `image_set`, `points`,
   `lines`, `polygons` (`image_set` since 1.6.30, dev29, confirmed by E.D.
   2 Oct 2026)
-- **device** — `camera`, `sensor`, `drone`, `computer`, `scanner`, `total_station`, `gnss`
+- **device** — `camera`, `sensor`, `drone`, `computer`, `scanner`, `total_station`, `gnss`,
+  `microphone` (since 1.6.49: the apparatus of an `audio_recording`)
 - **input** — no entries: a read alias of the capture family
   (`get_dtc_kinds()["input"]`), for readers that still ask it.
 
 The acquisition, process and output axes say how material entered, what happened
 and what came out; `device` says what it happened **on**.
+
+Beside them, on the Document and not on the DTC, `document_content_natures`
+(`2d_object`, `3d_object`, and `audio_object` since 1.6.49) says what a cited
+source *is*. It is metadata, not colour, and has no glyph.
 
 `dtc_kind` projects as `crm:P2_has_type`.
 
@@ -147,7 +154,7 @@ No agent, licence, embargo or file class was introduced for the DTC.
 | File pointer | `ResourceNode` via `has_linked_resource` | `crm:P67_refers_to`, `crmdig:L19_stores` |
 | Rights | `LicenseNode` via `has_license`; `EmbargoNode` via `has_embargo` | `crm:P104_is_subject_to` |
 
-## Two conceptual distinctions worth carrying
+## Three conceptual distinctions worth carrying
 
 **A proxy and a representation model have different epistemic status.** The proxy
 is cumulative and argued — synthesised from several sources, photogrammetry plus
@@ -162,6 +169,38 @@ informative (it does not distinguish "not modelled" from "not declared" from
 through the resource layer: `has_linked_resource` → `ResourceNode` →
 `dtc_had_output` → the DTC event that produced it. A second place to record it
 would be a second thing to keep true.
+
+**A recording is an act, not a document** (E.D., 1 Dec 2026). A field app
+records: a voice command held down («create US 105»), a dictation that fills the
+fields of a sheet. The file goes to the bucket, and its normal status is to be
+the **guarantee of an act** — the voice behind the written value: who said what,
+when, in which words before they became a field. It lives on the plane of the
+DTC, as an acquisition of kind `audio_recording` (on its `device.microphone`),
+hooked to the operations it produced. It is not a source and it does not enter
+the reasoning as one. The reason is arithmetic before it is ontology: if every
+recording were a document, a day on site would make **one document per
+sentence spoken**, and the documents that matter would drown.
+
+It becomes a Document only **by exception**, when the sound itself is what one
+wants to cite — an interview, an oral testimony, a discussion in the trench that
+counts as recorded reasoning — and only by an **explicit promotion** made by
+whoever works: the act of census by which any document takes its name and its
+number (`D.nn`). The promoted document declares `content_nature: audio_object`;
+the recording it came from stays where it was, as the guarantee of its act.
+Nothing promotes a recording by itself, and the gesture belongs to the clients
+that hold the recordings, not to this vocabulary.
+
+The **container** of the file — FLAC, Opus, MP3 — is metadata of the Resource,
+as it is for images, and does not enter this vocabulary: there is no hierarchy
+of audio formats here, as there is none of image formats.
+
+The class of the act is `crmdig:D2_Digitization_Process` (⊂ D11 ⊂ D7 +
+`prov:Activity`), the same as a photograph: a machine makes a digital object
+from what is in front of it. One difference is left open on purpose, and is
+written beside the entry (`_mapping_note`): a photograph digitizes a *thing*, a
+recording digitizes an *event*. If that difference is judged to matter, the
+alternative is `crmdig:D11_Digital_Measurement_Event` alone, as for the surveys
+— one entry to change.
 
 ## Verification
 

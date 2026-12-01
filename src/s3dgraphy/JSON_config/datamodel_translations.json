@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.27",
+ "version": "1.28",
  "languages": [
   "en",
   "it",
@@ -7997,6 +7997,27 @@
   }
  },
  "dtc_kinds": {
+  "audio_recording": {
+   "label": {
+    "en": "Audio recording",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Registrazione audio",
+    "de": "Tonaufnahme",
+    "fr": "Enregistrement audio",
+    "es": "Grabación de audio",
+    "pl": "Nagranie dźwiękowe",
+    "ro": "Înregistrare audio",
+    "el": "Ηχογράφηση",
+    "he": "הקלטת שמע"
+   }
+  },
   "camera": {
    "label": {
     "en": "Camera",
@@ -8457,6 +8478,27 @@
     "ro": "Mesh",
     "el": "Πλέγμα",
     "he": "רשת (mesh)"
+   }
+  },
+  "microphone": {
+   "label": {
+    "en": "Microphone",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Microfono",
+    "de": "Mikrofon",
+    "fr": "Microphone",
+    "es": "Micrófono",
+    "pl": "Mikrofon",
+    "ro": "Microfon",
+    "el": "Μικρόφωνο",
+    "he": "מיקרופון"
    }
   },
   "orthophoto": {

@@ -36,6 +36,7 @@ EXPECTED = {
     "photo": D2, "laserscanner": D2,
     "topographic": D11, "gnss_survey": D11,
     "field_drawing": E65, "recording_sheet": E65,
+    "audio_recording": D2,  # 1.6.49: lo stesso gesto della fotografia (da confermare con E.D.)
     "download": D12, "local_import": D12, "uri_reference": D12, "ingest": D12,
 }
 

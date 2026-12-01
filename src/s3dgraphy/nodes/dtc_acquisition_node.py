@@ -16,14 +16,15 @@ genesis sub-graph. ``dtc_kind`` ∈ the ``acquisition`` axis of ``dtc_kinds``.
 
 **Two families on that axis** (em_visual_rules 1.6.22, E.D. 30 Sep 2026), stated
 per kind as ``family``: a **capture** — the object is MADE by the act (photo,
-laserscanner, topographic, gnss_survey, field_drawing, recording_sheet) — and a
+laserscanner, topographic, gnss_survey, field_drawing, recording_sheet,
+audio_recording) — and a
 **retrieval** — it arrives already made (download, local_import, uri_reference,
 ingest). One class for both; the family is read from the vocabulary
 (:func:`s3dgraphy.utils.utils.get_dtc_kind_family`), never written on the node.
 The D12 wording above is exact for a retrieval. A capture takes the RDF class
 its kind declares (em_visual_rules 1.6.24, ``dtc_kinds.acquisition.<kind>.mapping``,
 read by :func:`s3dgraphy.utils.utils.get_dtc_kind_mapping`): photo / laserscanner
-→ crmdig:D2 Digitization Process, topographic / gnss_survey → crmdig:D11 Digital
+/ audio_recording → crmdig:D2 Digitization Process, topographic / gnss_survey → crmdig:D11 Digital
 Measurement Event, field_drawing / recording_sheet → crm:E65 Creation.
 """
 

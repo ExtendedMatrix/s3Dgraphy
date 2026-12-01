@@ -25,7 +25,8 @@ RULES = (Path(__file__).resolve().parents[1] / "src" / "s3dgraphy"
          / "JSON_config" / "em_visual_rules.json")
 SHA = "sha256:" + "c" * 64
 CAPTURES = ("photo", "laserscanner", "topographic", "gnss_survey",
-            "field_drawing", "recording_sheet")
+            "field_drawing", "recording_sheet",
+            "audio_recording")  # 1.6.49, la voce è un atto (1 dic 2026)
 RETRIEVALS = ("download", "local_import", "uri_reference", "ingest")
 
 

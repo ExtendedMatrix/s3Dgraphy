@@ -42,9 +42,10 @@ def test_H3_l_asse_device_esiste_e_si_legge_dal_VOCABOLARIO():
                        .read_text(encoding="utf-8"))
     asse = {k for k in rules["dtc_kinds"]["device"] if not k.startswith("_")}
     assert asse == set(get_dtc_kinds()["device"])
-    # i sette che il disegno nomina, e nessuno inventato dal codice
+    # i sette che il disegno nomina, più il microfono (1.6.49, la voce è un
+    # atto), e nessuno inventato dal codice
     assert asse == {"camera", "sensor", "drone", "computer", "scanner",
-                    "total_station", "gnss"}
+                    "total_station", "gnss", "microphone"}
 
 
 def test_H3_aggiungerne_uno_resta_UNA_VOCE_JSON(tmp_path, monkeypatch):
