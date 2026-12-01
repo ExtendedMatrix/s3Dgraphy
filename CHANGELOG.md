@@ -9,7 +9,9 @@ All notable changes to **s3dgraphy** are documented here.
   1 December 2026, decision of E.D.). A recording made in the field (a voice command,
   a dictation; FLAC, Opus, MP3 in the bucket) is normally the GUARANTEE of the act it
   produced, on the DTC plane; it becomes a Document only by explicit promotion, when
-  the sound itself is cited. `em_visual_rules` **1.6.49** gives it the vocabulary,
+  the sound itself is cited. **1.6.50**: E.D. confirmed the D2 mapping on 1 Dec 2026
+  (the open point and the D11 alternative stay written in `_mapping_note`, as the
+  reason). `em_visual_rules` **1.6.49** gives it the vocabulary,
   no node and no class: `dtc_kinds.acquisition.audio_recording` (family capture,
   `crmdig:D2_Digitization_Process` ⊂ D11 ⊂ D7 + `prov:Activity` like `photo` — to be
   confirmed by E.D., see the entry's `_mapping_note`), `dtc_kinds.device.microphone`,
