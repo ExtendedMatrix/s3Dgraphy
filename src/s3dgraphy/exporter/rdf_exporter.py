@@ -282,6 +282,9 @@ class _Datamodel:
         #: (dev27: attribution.note) — the object is not text, its note is
         self._qualia_natural_language_fields: Dict[str, Tuple[str, ...]] = {}
         self._qualia_unit_predicates: Dict[str, Tuple[str, str]] = {}
+        #: quale id → the projection of the condition it was READ in
+        #: (``reading_condition.rdf``, qualia 1.6.22: color moist / dry)
+        self.reading_condition_rdf: Dict[str, Dict[str, Any]] = {}
         self._build_qualia_index(self.qualia_types)
         #: MICRO-LG4 · a PROPERTY NAME (not a quale) that declares its own
         #: projection (em_qualia_types property_names.<name>.rdf): obliteration
@@ -344,6 +347,10 @@ class _Datamodel:
                         self._qualia_unit_predicates[qid] = (
                             str(mappings["unit_predicate"]),
                             str(mappings.get("skos") or ""))
+                    # 1.6.22 · a quale READ IN A CONDITION (color: moist, dry)
+                    rc = q.get("reading_condition")
+                    if qid and isinstance(rc, dict) and isinstance(rc.get("rdf"), dict):
+                        self.reading_condition_rdf[qid] = rc["rdf"]
 
     # ─── public lookups ─────────────────────────────────────────────────────
 
@@ -1195,6 +1202,9 @@ class RDFExporter:
         # (obliteration, MICRO-LG6): declared in em_qualia_types, read here
         self._emit_condition_states(g, ctx)
 
+        # 1.6.22 · the condition a quality was READ in (the colour moist or dry)
+        self._emit_reading_conditions(g, ctx)
+
         # CRMinf belief propositions (J4 → I17) — needs the full edge
         # topology, so it runs as a post-pass after nodes and edges.
         self._emit_belief_propositions(g, ctx)
@@ -1311,6 +1321,54 @@ class RDFExporter:
                     e_ts = epoch_span(ep)
                     if e_ts is not None:
                         ctx.add((e_ts, CRM.P86_falls_within, ts))
+
+    def _emit_reading_conditions(self, g: S3DGraph, ctx) -> None:
+        """E.D., 4 Dec 2026 (node datamodel 1.6.58, qualia 1.6.22) · a
+        PropertyNode with ``data.reading_condition`` — the colour read moist
+        or dry — leaves with the OBSERVATION that read it, typed by the
+        condition (the projection the quale declares, ``reading_condition.rdf``):
+
+            <property>/reading a crmsci:S4_Observation ;
+                crmsci:O16_observed_value <property> ;
+                crm:P2_has_type <https://w3id.org/extendedmatrix/vocab/reading-condition/moist> .
+            <unit> crmsci:O8i_was_observed_by <property>/reading .
+
+        The PropertyNode stays the colour (its E55 class), so the act is
+        minted beside it, one per property: the moist and the dry colour of
+        one unit are two observations. A condition that is not a concept of
+        the declaration is not typed (the observation still leaves). No node
+        of the graph is minted (no dcterms:identifier)."""
+        rules = self.datamodel.reading_condition_rdf
+        if not rules:
+            return
+        for edge in g.edges:
+            if edge.edge_type != "has_property":
+                continue
+            pn = g.find_node_by_id(edge.edge_target)
+            data = getattr(pn, "data", None) or {}
+            condition = str(data.get("reading_condition") or "").strip()
+            if pn is None or not condition:
+                continue
+            quale = getattr(pn, "property_type", None)
+            rule = rules.get(quale or "") or rules.get(getattr(pn, "name", None) or "")
+            if not rule:
+                continue
+            p_iri = self._node_iri(g.graph_id, pn.node_id)
+            reading = URIRef(str(p_iri) + "/reading")
+            cls = _resolve_prefixed(rule.get("class"))
+            if cls is not None:
+                ctx.add((reading, RDF.type, cls))
+            pred = _resolve_prefixed(rule.get("from_unit"))
+            if pred is not None:
+                ctx.add((self._node_iri(g.graph_id, edge.edge_source), pred, reading))
+            observed = _resolve_prefixed(rule.get("observed_value"))
+            if observed is not None:
+                ctx.add((reading, observed, p_iri))
+            concept = (rule.get("concepts") or {}).get(condition)
+            type_pred = _resolve_prefixed(rule.get("type"))
+            if concept and type_pred is not None:
+                ctx.add((reading, type_pred, _resolve_prefixed(concept)))
+            self.stats["readings"] = self.stats.get("readings", 0) + 1
 
     def _emit_belief_propositions(self, g: S3DGraph, ctx) -> None:
         """J4 linking: connect each argumentation belief to its proposition.

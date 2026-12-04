@@ -10,10 +10,10 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev143 |
-| nodes datamodel | 1.6.57 |
+| s3dgraphy (library) | 1.6.0.dev157 |
+| nodes datamodel | 1.6.58 |
 | connections datamodel | 1.6.62 |
-| qualia datamodel | 1.6.21 |
+| qualia datamodel | 1.6.22 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
 | CRMsci | 3.2 |
@@ -63,8 +63,8 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 292 |
-| test modules in tests/ | 288 |
-| test modules in tests/*/ | 83 |
+| test modules in tests/ | 292 |
+| test modules in tests/*/ | 84 |
 
 ## Alignment by ontology
 

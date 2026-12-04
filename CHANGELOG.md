@@ -5,6 +5,25 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The colour read moist or dry** (MICRO il colore letto umido o asciutto, 4
+  December 2026, decision of E.D.: form (b) of the report «i suggerimenti, i
+  vocabolari e l'interpretazione», decision 3). Node datamodel **1.6.58**: the
+  PropertyNode gains `data.reading_condition`, the condition of the sample when the
+  value was read — the key of a concept of the new module em-reading-condition
+  (ExtendedMatrix/vocabularies, 0.1.0: `moist`, `dry`). `em_qualia_types` **1.6.22**:
+  `color` declares `reading_condition` (element, scheme, values, RDF); it is the only
+  quale that does today. ONE quale `color` stays: no `color_moist` / `color_dry`.
+  The merger keys a property by its quale AND its condition (`color@moist`,
+  `GraphMerger._qualia_key`): the moist and the dry colour of one unit are two claims,
+  never merged, a new dry colour is `qualia_added` and never a `qualia_changed` of the
+  moist one; a colour whose condition is not said keeps the key `color`. RDF (declared
+  in the quale, read by the exporter): `<property>/reading a crmsci:S4_Observation`,
+  `<unit> crmsci:O8i_was_observed_by` it, `crmsci:O16_observed_value <property>`,
+  `crm:P2_has_type` the concept — the class and link of the property name
+  `observation`, the condition as the type of the act; no `em:` term added, `em.ttl`
+  unchanged. Mappings re-stamped, node registry, generated report and docs-api
+  regenerated, version pins said out loud. Tests
+  `tests/test_il_colore_letto_umido_o_asciutto.py` (7).
 - **The voice is an act, the document is the exception** (MICRO la voce è un atto,
   1 December 2026, decision of E.D.). A recording made in the field (a voice command,
   a dictation; FLAC, Opus, MP3 in the bucket) is normally the GUARANTEE of the act it

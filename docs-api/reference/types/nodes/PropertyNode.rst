@@ -5,7 +5,7 @@ PropertyNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.57, connections 1.6.62) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.58, connections 1.6.62) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node representing a property (qualia) of another node.*
 
@@ -75,6 +75,8 @@ Fields
      - boolean
    * - ``placeholder``
      - string
+   * - ``reading_condition``
+     - subject: <property>/reading, observation\_class: crmsci:S4\_Observation, from\_unit: crmsci:O8i\_was\_observed\_by, observed\_value: crmsci:O16\_observed\_value, with\_concept: crm:P2\_has\_type
 
 Edges
 -----

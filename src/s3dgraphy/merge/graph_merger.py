@@ -997,10 +997,19 @@ class GraphMerger:
         ``"string"``). A REPEATABLE quale (``alternative_label``: one
         PropertyNode per label, A1 5 Oct 2026) is keyed with its value too —
         two labels of one unit are two claims, so a label the table adds is
-        ``qualia_added`` and never a ``qualia_changed`` of the other one."""
+        ``qualia_added`` and never a ``qualia_changed`` of the other one.
+
+        A property READ IN A CONDITION (``data.reading_condition``, node
+        datamodel 1.6.58: the colour moist or dry, E.D. 4 Dec 2026) is keyed
+        with its condition too, ``color@moist``: the moist and the dry colour
+        of one unit are two claims, never merged, and a new dry colour is
+        never a change of the moist one. The value stays what is compared."""
         prop_type = pn.property_type
         if not prop_type or prop_type == 'string':
             prop_type = pn.name or 'definition'
+        condition = " ".join(str((getattr(pn, "data", None) or {}).get("reading_condition") or "").split())
+        if condition:
+            prop_type = f"{prop_type}@{condition}"
         if prop_type in REPEATABLE_QUALIA:
             value = " ".join(str(getattr(pn, "value", "") or "").split())
             scheme = " ".join(str((getattr(pn, "data", None) or {}).get("scheme") or "").split())
