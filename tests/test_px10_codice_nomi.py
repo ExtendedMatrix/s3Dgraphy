@@ -56,9 +56,11 @@ def test_a_space_at_the_ends_of_a_name_goes_inside_it_stays():
     g.add_node(StratigraphicUnit(node_id="u-dup", name="US1 "))   # «US1» is there
     got = trim_unit_names(g)
     assert [c["old"] for c in got["trimmed"]] == ["US2 "]
-    assert [c["old"] for c in got["kept"]] == ["US1 "]
+    #: MICRO-PX11 (E.D., 4 Dec 2026): the space at the end is always the
+    #: error — «US1 » beside «US1» goes into it (it was kept under PX10)
+    assert [c["old"] for c in got["merged"]] == ["US1 "] and not got["kept"]
     names = sorted(n.name for n in g.nodes if isinstance(n, StratigraphicUnit))
-    assert names == ["Muro di cinta", "US1", "US1 ", "US2"]
+    assert names == ["Muro di cinta", "US1", "US2"]
 
 
 def test_load_and_save_trim(tmp_path):
