@@ -501,6 +501,13 @@ def parse_emjson(doc: Dict[str, Any], *,
     # pyArchInit column's name (quad_par, ambient): ONE warning.
     from ..unit_row import migrate_place_levels
     warnings.extend(migrate_place_levels(graph)["warnings"])
+    # MICRO-RS1 (E.D., 4 Dec 2026, «il master è un padre senza autorità») ·
+    # an RM carries no address of its own: an old url / tileset_path on a
+    # hat is moved onto its resource (made, with its file, when there is
+    # none; dropped when the linked resource has it already), ONE warning;
+    # the next save writes the address on the resources only.
+    from ..resources.rm_addresses import migrate_rm_addresses
+    warnings.extend(migrate_rm_addresses(graph)["warnings"])
 
     return graph, warnings
 

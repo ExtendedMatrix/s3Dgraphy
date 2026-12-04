@@ -202,7 +202,12 @@ Two numbers, two questions.
 - **`header.schema_version` — the content.** An integer that grows when the
   content within the form changes in a way a migration may key off (absent = 0).
   History: 1 — edges may carry `attributes`; 2 — the canonical-document flags are
-  spelled `is_canonical` / `em_canonical_document`.
+  spelled `is_canonical` / `em_canonical_document`; 3 (4 December 2026) — a
+  representation model (RM, RMDoc, RMSF, RM container) carries no address of its
+  own: `url` / `tileset_path` live on the resource it reaches with
+  `has_linked_resource` and on that resource's files. A reader meeting an older
+  file moves the address there: dropped when the linked resource has it, made
+  into a resource of its own (`tier: distribution`, with its file) when not.
 
 The datamodel versions (`header.datamodel_versions`) are a third, independent
 axis: they say which vocabulary the content uses.

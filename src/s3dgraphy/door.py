@@ -95,7 +95,9 @@ def _norm(u: str) -> str:
 
 
 def model_of_locator(graph, url: str) -> Optional[Dict[str, str]]:
-    """An RM / RMDoc whose resource (or own ``url`` / ``tileset_path``) has this locator."""
+    """An RM / RMDoc whose resource has this locator (an RM's own ``url`` /
+    ``tileset_path``, schema_version < 3, is still read: the importer moves it
+    onto the resource, a graph built in memory by an older tool may not)."""
     want = _norm(url)
     if not want:
         return None
@@ -234,7 +236,12 @@ def bring_in(graph, files: Iterable[Mapping[str, Any]], *, document_id: Optional
                 extra["locator_note"] = "name only: the file was dropped, its path is not known"
             elif f.get("checksum") and packaging == "directory":
                 extra["checksum_of"] = "entry-point"
-            rid = add_resource(graph, name=name, kind="3d_model", tier="master", files=[spec],
+            # MICRO-RS1 (E.D. 4 Dec 2026) · the master is PROPOSED, never imposed:
+            # a model brought in states no tier (resources.family proposes the
+            # most resolved version with colour); a tileset is an alternative,
+            # a distribution one cannot edit
+            rid = add_resource(graph, name=name, kind="3d_model",
+                               tier="distribution" if kind == "tileset" else None, files=[spec],
                                packaging=packaging, residency="resident" if f.get("checksum") else None,
                                data=extra).node_id
         if role == "source":
@@ -249,7 +256,8 @@ def bring_in(graph, files: Iterable[Mapping[str, Any]], *, document_id: Optional
         else:
             graph.add_node(RepresentationModelNode(mid, name=name))
             if kind == "tileset":
-                _data(_node(graph, mid)).update({"is_tileset": True, "tileset_path": url, "url": url})
+                # MICRO-RS1 · the RM carries no address: it is on the resource
+                _data(_node(graph, mid)).update({"is_tileset": True})
             _edge(graph, document_id, mid, "has_representation_model")
             if epoch_id:
                 _edge(graph, epoch_id, mid, "has_representation_model")

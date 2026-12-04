@@ -5,7 +5,7 @@ ResourceNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.58, connections 1.6.62) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.59, connections 1.6.62) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Class to represent a link node (ResourceNode) in the graph.*
 
@@ -67,6 +67,8 @@ Fields
      - em:tier
    * - ``master_kind``
      - em:masterKind
+   * - ``master_confirmed``
+     - —
    * - ``digest_covers``
      - em:digestCovers
    * - ``members_digest``

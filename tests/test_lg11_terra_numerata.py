@@ -76,7 +76,7 @@ def test_changed_from_between_two_units_is_left_out_and_counted():
 
 def test_the_node_element_and_its_label():
     dm = json.loads((CONFIG / "s3Dgraphy_node_datamodel.json").read_text(encoding="utf-8"))
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.58"  # 1.6.58 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: PropertyNode data.reading_condition); 1.6.57 MICRO pyArchInit seguito (source_code for every unit); 1.6.56 MICRO-LG12 (the proxy not drawn yet); 1.6.55 this MICRO
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.59"  # 1.6.59 dal 4 dic 2026 (MICRO-RS1: l'RM senza indirizzo proprio, ResourceNode data.master_confirmed); 1.6.58 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: PropertyNode data.reading_condition); 1.6.57 MICRO pyArchInit seguito (source_code for every unit); 1.6.56 MICRO-LG12 (the proxy not drawn yet); 1.6.55 this MICRO
     el = dm["stratigraphic_nodes"]["StratigraphicNode"]["properties"]["unnumbered"]
     assert el["em_json"] == "data.unnumbered" and el["value"] == "boolean"
     assert "assigned by a person" in el["description"] and el["scope_note"]
@@ -176,7 +176,9 @@ def tg():
 @needs_data
 def test_the_earth_is_su051_with_its_paradata(tg):
     g, names, by, warns = tg
-    assert not warns
+    # MICRO-RS1 (4 Dec 2026): the cantiere's two tilesets carry their address
+    # on the RM too — read away at load, one line; nothing else is said
+    assert not [w for w in warns if not w.startswith("RM address:")]
     earth = g.find_node_by_id(by["SU051"])
     assert "unnumbered" not in (earth.data or {})
     assert not any(n.startswith("US non numerata") for n in by)

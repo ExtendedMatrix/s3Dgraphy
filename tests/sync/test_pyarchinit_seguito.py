@@ -88,7 +88,7 @@ def test_2_the_datamodel_says_source_code_for_every_unit():
     import s3dgraphy
     path = Path(s3dgraphy.__file__).parent / "JSON_config" / "s3Dgraphy_node_datamodel.json"
     dm = json.loads(path.read_text(encoding="utf-8"))
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.58"  # 1.6.58 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: PropertyNode data.reading_condition)
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.59"  # 1.6.59 dal 4 dic 2026 (MICRO-RS1: l'RM senza indirizzo proprio, ResourceNode data.master_confirmed); 1.6.58 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: PropertyNode data.reading_condition)
     def find(o):
         if isinstance(o, dict):
             if isinstance(o.get("source_code"), dict):

@@ -5,7 +5,7 @@ RepresentationModelNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.58, connections 1.6.62) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.59, connections 1.6.62) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *3D representation (model or spatialized image) of a stratigraphic node — real or virtual.*
 
@@ -49,8 +49,6 @@ Fields
      - P1\_is\_identified\_by
    * - ``description``
      - P3\_has\_note
-   * - ``url``
-     - P1\_is\_identified\_by
    * - ``type``
      - P2\_has\_type
    * - ``frame``

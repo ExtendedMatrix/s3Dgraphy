@@ -60,9 +60,13 @@ FORMAT_VERSION = "1.1"
 #:   2 — the canonical-document flags are spelled ``is_canonical`` /
 #:       ``em_canonical_document`` and the style key ``canonical_unknown``;
 #:       the ``master`` spelling is legacy-read only (S2b)
+#:   3 — a representation model (RM, RMDoc, RMSF, RM container) carries no
+#:       address of its own: ``url`` / ``tileset_path`` live on its resources
+#:       and their files only; an older document is read by moving them
+#:       (resources.rm_addresses, MICRO-RS1, E.D. 4 Dec 2026)
 #:
 #: Bump it in ONE place, here, and record the reason above.
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 # Node attributes lifted into data{} when present on the instance and not
 # already carried by node.data. Keeps the flat format lossless for the

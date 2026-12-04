@@ -95,7 +95,10 @@ def test_a_dropped_tileset_passes_by_the_door_with_what_its_preview_read(tmp_pat
     assert it["kind"] == "tileset" and it["role"] == "rm"
     assert res.data.get("packaging") == "archive" and res.data.get("residency") == "resident"
     rm = g.find_node_by_id(it["model_id"])
-    assert rm.data["is_tileset"] and rm.data["tileset_path"] == "disco.zip"
+    # MICRO-RS1 · the address is on the resource, not on the RM; a tileset is
+    # an alternative (a distribution one cannot edit), never a master
+    assert rm.data["is_tileset"] and "tileset_path" not in rm.data and "url" not in rm.data
+    assert res.data.get("url") == "disco.zip" and res.data.get("tier") == "distribution"
     assert any(e.edge_source == "ep" and e.edge_target == rm.node_id for e in g.edges)
     assert g.find_node_by_id(r["document_id"]).data["absolute_time_start"] == "2015"
     r2 = door.bring_in(g, [{"path": "T/tileset.json", "kind": "tileset", "packaging": "directory", "name_only": True}],

@@ -223,8 +223,9 @@ def test_chapters_are_not_duplicated_between_data_and_attribute():
 def test_no_schema_bump_was_needed():
     """A NarrativeNode is a node with an unfamiliar node_type and some data —
     precisely the forward-compatible degradation the format was built for, so
-    nothing about the SCHEMA_VERSION contract changes."""
-    assert SCHEMA_VERSION == 2
+    nothing about the SCHEMA_VERSION contract changes. (3 since MICRO-RS1, 4
+    Dec 2026, for the RMs' addresses — not for the narrative.)"""
+    assert SCHEMA_VERSION == 3
 
 
 def test_an_older_reader_degrades_without_losing_the_content():

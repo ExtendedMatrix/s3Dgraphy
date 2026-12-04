@@ -214,6 +214,72 @@ Representation Nodes
 **SemanticShapeNode**
    Symbolic 3D shapes (proxies, annotations in 3D space).
 
+The family of a model: resource, versions, master
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+*Decided by E.D. on 4 December 2026 («il master è un padre senza autorità»);
+node datamodel 1.6.59, em.json* ``schema_version`` *3.*
+
+**A representation model carries no address of its own.** An RM (and an RMDoc,
+an RMSF, an RM container) reaches its ``ResourceNode`` with
+``has_linked_resource``; the locator — ``url``, and for a tileset what used to be
+``tileset_path`` — is on the resource and on its ``ResourceFileNode`` s, and
+nowhere else. ``is_tileset`` stays on the RM: it says *what* the model is, not
+*where* it lives. An older em.json is read by moving the address
+(``s3dgraphy.resources.rm_addresses.migrate_rm_addresses``, run by the importer,
+one line in the log): a copy of the linked resource's address is dropped; an
+address no linked resource has becomes a resource of its own, ``tier:
+distribution``, with its file. Nothing is lost.
+
+**The family** is what a «Versions» panel shows
+(``s3dgraphy.resources.family.family_of``): the master, the versions (each with
+``lod_level`` and ``use``), the alternatives and, for a container, its tiles
+(member RMs) with their levels.
+
+* *Polygonal geometry = distribution, tileset = alternative.* The line is
+  «editable or not»: a tileset does not enter Blender. No third ``tier`` is
+  added: an alternative is a distribution whose packaging / media type says
+  it is a tileset (``family.version_class``), as the alternatives of a
+  container are computed and never stored.
+* *The master is the most resolved version with colour.* It is **proposed**
+  (``family.propose_master``) and **confirmed by the person**
+  (``family.confirm_master`` writes ``tier: master``, ``master_kind: complete``
+  and ``data.master_confirmed = {by, at}``). It is never forced, and **no
+  master is a legitimate state**: «master not available: the head of the
+  family is …» (a model received without its master, an excavation too large
+  for a textured maximum geometry). It is «a father without authority»: it
+  says where to start from to remake a higher version.
+* *The densest geometry without colour is not a master*: it is a distribution
+  for print (``family.mark_as_print``: ``tier: distribution``, ``use: print``).
+
+**The density rule of the master** (signed by E.D.), one function,
+``family.master_density(area_m2)``::
+
+    density = min(10 000, 10 000 000 / area)   polygons per m²
+    cap     10 000 000 polygons per piece
+    floor   500 per m² (from 20 000 m²): beyond it, split into tiles
+
+=========  ===========  ============  ==========================
+area m²    regime       density /m²   piece
+=========  ===========  ============  ==========================
+999        full         10 000        9.99 M
+1 000      full         10 000        10 M
+2 000      descending   5 000         10 M
+10 000     descending   1 000         10 M
+20 000     descending   500           10 M
+50 000     tiles        500           3 tiles of 8.3 M
+=========  ===========  ============  ==========================
+
+``family.density_check(polygons, area)`` says whether a version is within the
+cap or must be split. The territory (landscape surveys, where these densities
+are not reachable) is **not** implemented: the function says so beyond the
+floor.
+
+*Open question (to E.D.)*: do the masters of the whole survey sit on the
+container, the tiles deriving from there? The format does not depend on the
+answer: a derivation is an edge, and ``family_of`` follows a tile's chain to
+wherever its root is.
+
 Reference Nodes
 ~~~~~~~~~~~~~~~
 
