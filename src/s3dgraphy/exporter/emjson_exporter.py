@@ -270,6 +270,10 @@ def build_emjson(graph: Graph, layout: Optional[Dict[str, Any]] = None) -> Dict[
     except Exception:  # pragma: no cover
         _s3d_version = "unknown"
 
+    # MICRO-PX10 · a space at the ends of a unit's name is a typo: it goes at
+    # the save too (a name typed with it since the load), log only
+    from ..names import trim_unit_names
+    trim_unit_names(graph, when="save")
     nodes: List[Dict[str, Any]] = [_node_payload(n) for n in graph.nodes]
     edges: List[Dict[str, Any]] = [_edge_payload(e) for e in graph.edges]
     # D1 (E.D., 4 Oct 2026) · the LEVEL of a version is computed from its chain

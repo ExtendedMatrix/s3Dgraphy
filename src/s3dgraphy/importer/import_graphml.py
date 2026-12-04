@@ -619,6 +619,11 @@ class GraphMLImporter:
             from ..hdto import propose_study_code
             propose_study_code(self.graph)
 
+        # MICRO-PX10 · a space at the ends of a unit's name is a typo: it goes
+        # (yEd keeps «US12 » as typed), noted in the log only
+        from ..names import trim_unit_names
+        trim_unit_names(self.graph, when="load")
+
         # connections 1.6.47 · what a GraphML says of the relative chronology
         # is another file's: imported (the edge keeps original_edge_id too)
         from ..temporal import mark_origin

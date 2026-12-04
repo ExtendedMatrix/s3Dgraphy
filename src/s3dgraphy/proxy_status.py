@@ -272,9 +272,7 @@ def status(graph: Any, unit_id: str, *, doc_dir: Optional[str] = None,
                                    "documents": _documents_of(ix, xid), "authors": _authors(ix, xid)})
     unlinked = None
     if doc_dir and not drawn and unit is not None:
-        cand = os.path.join(doc_dir, "proxies", f"{getattr(unit, 'name', '')}.glb")
-        if os.path.isfile(cand):
-            unlinked = cand
+        unlinked = _unlinked_candidate(graph, doc_dir, getattr(unit, "name", ""))
     # MICRO-PX1c · a proxy drawn as a semantic shape, without a document: drawn,
     # and its state says what kind of drawing it is
     state = (TO_REFINE if declared == TO_REFINE else DRAWN) if drawn else declared
@@ -348,12 +346,32 @@ def _natural(name: Any) -> List[Any]:
     return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", str(name or ""))]
 
 
+def _unlinked_candidate(graph: Any, doc_dir: str, name: Any) -> Optional[str]:
+    """A unit's glb beside the em.json that the graph may not link:
+    ``proxies/<code>/<name>.glb`` (MICRO-PX10, E.D. 4 Dec 2026: a graph's
+    proxies sit in a folder named by its study code), else the flat
+    ``proxies/<name>.glb`` written before. None when neither is there."""
+    name = str(name or "")
+    if not name:
+        return None
+    cands = []
+    try:
+        from .hdto import study_code
+        code = (study_code(graph) or "").strip()
+    except Exception:  # noqa: BLE001
+        code = ""
+    if code and not any(c in code for c in '/\\:*?"<>|') and code not in (".", ".."):
+        cands.append(os.path.join(doc_dir, "proxies", code, f"{name}.glb"))
+    cands.append(os.path.join(doc_dir, "proxies", f"{name}.glb"))
+    return next((c for c in cands if os.path.isfile(c)), None)
+
+
 def hints(graph: Any, *, doc_dir: Optional[str] = None) -> List[Dict[str, Any]]:
     """Hints of coherence, information only (never corrected):
     ``declared_but_drawn`` — a state other than drawn left on a unit whose
     proxy is now there («the proxy is there: remove the placeholder?»);
-    ``unlinked_file`` — a ``proxies/<name>.glb`` beside the em.json that the
-    graph does not link."""
+    ``unlinked_file`` — a ``proxies/<code>/<name>.glb`` (or a flat
+    ``proxies/<name>.glb``) beside the em.json that the graph does not link."""
     ix = _Index(graph)
     out = []
     for n in graph.nodes:
@@ -368,8 +386,8 @@ def hints(graph: Any, *, doc_dir: Optional[str] = None) -> List[Dict[str, Any]]:
                 out.append({"kind": "declared_but_drawn", "unit": n.node_id, "name": n.name,
                             "property": p.node_id, "declared": st})
         if doc_dir and not drawn:
-            cand = os.path.join(doc_dir, "proxies", f"{n.name}.glb")
-            if os.path.isfile(cand):
+            cand = _unlinked_candidate(graph, doc_dir, n.name)
+            if cand:
                 out.append({"kind": "unlinked_file", "unit": n.node_id, "name": n.name, "path": cand})
     return out
 

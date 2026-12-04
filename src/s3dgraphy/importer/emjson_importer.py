@@ -509,6 +509,11 @@ def parse_emjson(doc: Dict[str, Any], *,
     from ..resources.rm_addresses import migrate_rm_addresses
     warnings.extend(migrate_rm_addresses(graph)["warnings"])
 
+    # MICRO-PX10 · a space at the ends of a unit's name is a typo: it goes,
+    # noted in the log only (not a warning: nothing is wrong with the file)
+    from ..names import trim_unit_names
+    trim_unit_names(graph, when="load")
+
     return graph, warnings
 
 

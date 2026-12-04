@@ -129,8 +129,25 @@ class EpochSwimlanesGenerator:
         border.set("width", "1.0")
 
         # Main title label (site/graph name)
-        graph_name = graph.name.get("en", "Archaeological Site") if hasattr(graph, 'name') and isinstance(graph.name, dict) else "Archaeological Site"
+        graph_name = "Archaeological Site"
+        if hasattr(graph, 'name') and isinstance(graph.name, dict):
+            graph_name = (graph.name.get("en") or graph.name.get("default")
+                          or next((v for v in graph.name.values() if v), None)
+                          or "Archaeological Site")
+        elif isinstance(getattr(graph, 'name', None), str) and graph.name:
+            graph_name = graph.name
         graph_id = graph.graph_id if hasattr(graph, 'graph_id') else "unknown"
+        # MICRO-PX10 · the header's ID is the graph's CODE (the study's, GT16),
+        # as yEd's header always said it and the importer reads it
+        # (``ID`` → the study's code); the graph's id travels as ``graph_id``,
+        # so a round trip keeps both. It used to write the graph's uuid as
+        # ID: read back, the uuid became the code and the code was gone.
+        try:
+            from ...hdto import study_code
+            code = study_code(graph)
+        except Exception:  # noqa: BLE001
+            code = None
+        header_pairs = ([f"ID:{code}"] if code else []) + [f"graph_id:{graph_id}"]
         title_label = ET.SubElement(y_tablenode, qname(self.NS_YFILES, "NodeLabel"))
         title_label.set("alignment", "center")
         title_label.set("autoSizePolicy", "content")
@@ -147,7 +164,7 @@ class EpochSwimlanesGenerator:
         title_label.set("verticalTextPosition", "bottom")
         title_label.set("visible", "true")
         title_label.set("{http://www.w3.org/XML/1998/namespace}space", "preserve")
-        title_label.text = f"{graph_name} [ID:{graph_id}]"
+        title_label.text = f"{graph_name} [{'; '.join(header_pairs)}]"
 
         # Epoch row labels (one per epoch, rotated 270°)
         for row_index, epoch in enumerate(sorted_epochs):

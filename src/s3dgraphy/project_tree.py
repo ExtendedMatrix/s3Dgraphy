@@ -8,7 +8,8 @@ folder tree, promoted so that nobody gets lost — the one of E.D.'s case studie
     <project>/
       EM/            the Extended Matrix: the em.json (and its GraphML)
         DosCo/       the documents (D.01, D.02.03 …) — the dossier
-        proxies/     the 3D proxies of the units (<unit>.glb)
+        proxies/     the 3D proxies of the units, by the graph's code
+                     (<code>/<unit>.glb; <unit>.glb for a graph with no code)
       RB/            reality-based: the survey (LOD0, LOD1 …, textures, tiles)
       SB/            source-based: models made from sources (libraries, assets)
       RM/            representation models (and their tiles, .3tz)
@@ -17,8 +18,10 @@ folder tree, promoted so that nobody gets lost — the one of E.D.'s case studie
       README.md
       LICENCE.md
 
-``EM/proxies`` is where a relative ``proxies/<unit>.glb`` lands when the
-em.json sits in ``EM/`` (EMtools ``proxy_chain.PROXY_DIR``), exactly as
+``EM/proxies`` is where a relative ``proxies/<code>/<unit>.glb`` lands when the
+em.json sits in ``EM/`` (EMtools ``proxy_chain.PROXY_DIR``; MICRO-PX10, E.D.
+4 Dec 2026: one sub-folder per graph CODE, not per em.json name, so two graphs
+beside each other do not write over each other's files), exactly as
 ``DosCo/D.02.jpg`` lands in ``EM/DosCo``. The case studies keep their proxies
 elsewhere (07_SegniSPietro: ``RM/<unit>``) — that is why the tree is a
 SUGGESTION for an existing project (:func:`reorder_plan`, never applied without
