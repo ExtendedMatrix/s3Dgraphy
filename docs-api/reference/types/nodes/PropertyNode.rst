@@ -5,7 +5,7 @@ PropertyNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.59, connections 1.6.62) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.60, connections 1.6.62) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node representing a property (qualia) of another node.*
 

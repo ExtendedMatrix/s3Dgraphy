@@ -24,7 +24,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 from .functional_units import (Interval, _intersect, _targets_of, children,
                                coherence, evidence, evidence_of_unit, functional_units_of,
                                handles, is_functional_unit, life, members, parents,
-                               scale_of, sites_of_unit, transformations, uses)
+                               role_of, scale_of, sites_of_unit, transformations, uses)
 from .functional_units import horizons_of_life as FU_horizons_of_life
 from .functional_units import span_horizons as FU_span_horizons
 
@@ -237,6 +237,7 @@ def how_we_know(graph: Any, fu_id: str, *, chronology: Optional[Dict[str, Any]] 
     direct = members(graph, fu_id)
     every = members(graph, fu_id, recursive=True)
     return {"id": fu_id, "name": node.name, "function": function, "scale": scale_of(node),
+            "role": role_of(node),
             "life": life(graph, fu_id, chronology=chron, epoch_intervals=epoch_intervals),
             "life_from": life_from, "epochs": epochs, "uses": uses(graph, fu_id),
             "properties": props,
@@ -329,7 +330,7 @@ def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
                          "evidence": evidence_of_unit(mnode)})
         every = members(graph, fid, recursive=True)
         here = present_of(fid)
-        units.append({"id": fid, "name": fu.name, "scale": scale_of(fu), "life": fu_life,
+        units.append({"id": fid, "name": fu.name, "scale": scale_of(fu), "role": role_of(fu), "life": fu_life,
                       "lane": flane, "lanes": [h["id"] for h in here], "present": here,
                       "parents": parents(graph, fid), "children": children(graph, fid),
                       "members": rows, "count": len(rows), "count_all": len(every),

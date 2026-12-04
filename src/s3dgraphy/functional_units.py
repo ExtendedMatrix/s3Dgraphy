@@ -34,7 +34,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from .nodes.group_node import FUNCTIONAL_SCALES, FunctionalUnitNodeGroup
+from .nodes.group_node import FUNCTIONAL_SCALES, PATTERN_ROLES, FunctionalUnitNodeGroup
 from .nodes.stratigraphic_node import (ContinuityNode, DocumentaryStratigraphicUnit,
                                        StratigraphicEventNode, StratigraphicNode,
                                        UnknownNode, VirtualStratigraphicUnit)
@@ -67,6 +67,15 @@ def scale_of(node: Any) -> Optional[str]:
     data = getattr(node, "data", None)
     value = data.get("scale") if isinstance(data, dict) else None
     return value if value in FUNCTIONAL_SCALES else None
+
+
+def role_of(node: Any) -> Optional[str]:
+    """The role of a pattern (node datamodel 1.6.60, ``data.pattern_role``,
+    MICRO-PT2): a term of an OPEN vocabulary (``PATTERN_ROLES``: exemplar,
+    type) — a term it does not list is answered as written; None = not said."""
+    data = getattr(node, "data", None)
+    value = data.get("pattern_role") if isinstance(data, dict) else None
+    return value.strip() if isinstance(value, str) and value.strip() else None
 
 
 def _is_unit(node: Any) -> bool:
@@ -877,10 +886,10 @@ def presence(graph: Any, fu_id: str, horizon: Any = None, *,
 
 
 __all__ = [
-    "MEMBER_EDGE", "CHANGE_EDGE", "TRANSFORMATION", "FUNCTIONAL_SCALES",
+    "MEMBER_EDGE", "CHANGE_EDGE", "TRANSFORMATION", "FUNCTIONAL_SCALES", "PATTERN_ROLES",
     "STRATIGRAPHIC", "DOCUMENTARY", "RECONSTRUCTIVE", "SYMBOL", "EVIDENCE_DEGREES",
     "DISPLACEMENT_ORIGIN_TYPES",
-    "is_functional_unit", "functional_units_of", "scale_of", "evidence_of_unit",
+    "is_functional_unit", "functional_units_of", "scale_of", "role_of", "evidence_of_unit",
     "children", "parents", "members", "handles", "sites_of_unit",
     "transformations", "uses", "declared_life", "life", "instances", "coherence", "evidence",
     "presence", "changed_from_to_review",

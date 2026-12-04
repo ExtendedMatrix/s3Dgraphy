@@ -172,6 +172,14 @@ class LocationNodeGroup(GroupNode):
 #: the widest: a TYPE (crm:P2_has_type → em:FunctionalScale*), not a class.
 FUNCTIONAL_SCALES = ("territory", "complex", "building", "room", "component")
 
+#: The roles of a pattern (node datamodel 1.6.60, data.pattern_role, MICRO-PT2,
+#: E.D. 4 Dec 2026): a TYPE of an OPEN vocabulary, not a class — «we have no
+#: typology yet, so we keep our hands free». ``exemplar``: the pattern in one
+#: site, with its own life; ``type``: the synthetic pattern, composite. OPEN: a
+#: value not listed here is kept as written (and not projected to RDF), never
+#: refused — unlike the scale.
+PATTERN_ROLES = ("exemplar", "type")
+
 
 class FunctionalUnitNodeGroup(GroupNode):
     """Typed aggregation of the stratigraphic units that make up one
@@ -253,7 +261,7 @@ class FunctionalUnitNodeGroup(GroupNode):
     node_type = "FunctionalUnitNodeGroup"
 
     def __init__(self, node_id, name, description="",
-                 geometry_type_ref=None, scale=None):
+                 geometry_type_ref=None, scale=None, pattern_role=None):
         super().__init__(node_id, name, description=description)
         # Geometry type BY REFERENCE only (DP-72): an opaque pointer into an
         # external taxonomy (bSDD / Getty AAT / HBIM shape grammar). Free-form
@@ -269,11 +277,28 @@ class FunctionalUnitNodeGroup(GroupNode):
             if not isinstance(getattr(self, "data", None), dict):
                 self.data = {}
             self.data["scale"] = scale
+        # The role (node datamodel 1.6.60, MICRO-PT2): a term of an OPEN
+        # vocabulary (PATTERN_ROLES lists the known ones), data.pattern_role.
+        # Absent = not said. An empty or non-string value is not a role.
+        if pattern_role is not None:
+            if not isinstance(pattern_role, str) or not pattern_role.strip():
+                raise ValueError(f"pattern_role must be a non-empty string, got {pattern_role!r}")
+            if not isinstance(getattr(self, "data", None), dict):
+                self.data = {}
+            self.data["pattern_role"] = pattern_role.strip()
 
     @property
     def scale(self):
         data = getattr(self, "data", None)
         return data.get("scale") if isinstance(data, dict) else None
+
+    @property
+    def pattern_role(self):
+        """The role of the pattern as written (an open vocabulary: a term
+        :data:`PATTERN_ROLES` does not list comes back too); None = not said."""
+        data = getattr(self, "data", None)
+        v = data.get("pattern_role") if isinstance(data, dict) else None
+        return v.strip() if isinstance(v, str) and v.strip() else None
 
 class RepresentationModelNodeGroup(GroupNode):
     """Typed aggregation of the representation models that form ONE named set

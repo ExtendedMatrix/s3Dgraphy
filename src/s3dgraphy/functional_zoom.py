@@ -536,7 +536,7 @@ def landscape_view(landscape: Any, *, header: Optional[Dict[str, Any]] = None,
                                  "handle_name": got["handle_name"], "members": len(got["members"])})
         rows.append({"id": fid, "kind": "identity", "name": node.name, "site": site,
                      "lanes": where["lanes"], "lane": where["lane"], "lane_rule": where["rule"], "present": where["present"],
-                     "uncertain": where["uncertain"], "scale": FU.scale_of(node),
+                     "uncertain": where["uncertain"], "scale": FU.scale_of(node), "role": FU.role_of(node),
                      "evidence": evidence, "members": count, "members_rule": rule,
                      "members_from": members_from, "rooms": rooms,
                      "alternative": data.get("alternative_reading") or None,
@@ -552,7 +552,7 @@ def landscape_view(landscape: Any, *, header: Optional[Dict[str, Any]] = None,
         where = place(life, (getattr(node, "data", None) or {}).get("declared_horizon"), L)
         rows.append({"id": node.node_id, "kind": "ut", "name": node.name, "site": site,
                      "lanes": where["lanes"], "lane": where["lane"], "lane_rule": where["rule"], "present": where["present"],
-                     "uncertain": where["uncertain"], "scale": None, "evidence": None,
+                     "uncertain": where["uncertain"], "scale": None, "role": None, "evidence": None,
                      "members": 0, "members_rule": None, "members_from": [], "rooms": [],
                      "alternative": None, "life": list(life), "declared_horizon": None})
 
@@ -601,7 +601,7 @@ def identities_view(graph: Any, *, lanes: Optional[Iterable[Dict[str, Any]]] = N
         ms = FU.members(graph, h, recursive=True)
         rows.append({"id": h, "kind": "identity", "name": node.name, "site": None,
                      "lanes": where["lanes"], "lane": where["lane"], "lane_rule": where["rule"], "present": where["present"],
-                     "uncertain": where["uncertain"], "scale": FU.scale_of(node),
+                     "uncertain": where["uncertain"], "scale": FU.scale_of(node), "role": FU.role_of(node),
                      "evidence": FU.evidence(graph, ms), "members": len(ms),
                      "members_rule": "own" if ms else None, "members_from": [],
                      "rooms": [getattr(graph.find_node_by_id(c), "name", None) or c

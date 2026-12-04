@@ -93,12 +93,12 @@ def test_the_datamodel_says_the_obliteration_its_values_and_its_projection():
     assert ob["rdf"]["concepts"] == {"obliterated": "em:Obliterated",
                                      "partially_obliterated": "em:PartiallyObliterated"}
     dm = json.loads((CONFIG / "s3Dgraphy_node_datamodel.json").read_text(encoding="utf-8"))
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.59"  # 1.6.59 dal 4 dic 2026 (MICRO-RS1: l'RM senza indirizzo proprio, ResourceNode data.master_confirmed); 1.6.58 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: PropertyNode data.reading_condition); 1.6.57 MICRO pyArchInit seguito (source_code for every unit); 1.6.56 MICRO-LG12 (placeholder, source_strength); 1.6.55 MICRO-LG11 (data.unnumbered); 1.6.54 MICRO-LG6
-    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.31"  # 1.6.31 MICRO-PX1c (em:ProxyToRefine); 1.6.30 MICRO-LG12 (em:Proxy*)
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.60"  # 1.6.60 dal 5 dic 2026 (MICRO-PT2: il ruolo del pattern, FunctionalUnitNodeGroup data.pattern_role); 1.6.59 dal 4 dic 2026 (MICRO-RS1: l'RM senza indirizzo proprio, ResourceNode data.master_confirmed); 1.6.58 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: PropertyNode data.reading_condition); 1.6.57 MICRO pyArchInit seguito (source_code for every unit); 1.6.56 MICRO-LG12 (placeholder, source_strength); 1.6.55 MICRO-LG11 (data.unnumbered); 1.6.54 MICRO-LG6
+    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.32"  # 1.6.32 MICRO-PT2 (em:PatternRole*); 1.6.31 MICRO-PX1c (em:ProxyToRefine); 1.6.30 MICRO-LG12 (em:Proxy*)
     props = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["PropertyNode"]["properties"]
     assert props["valid_from_doubtful"]["em_json"] == "data.valid_from_doubtful"
     ttl = (CONFIG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.31"' in ttl  # 1.6.31 MICRO-PX1c; 1.6.30 MICRO-LG12
+    assert 'owl:versionInfo "1.6.32"' in ttl  # 1.6.32: em:PatternRoleExemplar, em:PatternRoleType (MICRO-PT2, 5 Dec); 1.6.31 MICRO-PX1c; 1.6.30 MICRO-LG12
     for c in ("em:Obliterated", "em:PartiallyObliterated"):
         assert f"\n{c}\n    a crm:E55_Type" in ttl
     # the old concepts stay, deprecated, for what was already published

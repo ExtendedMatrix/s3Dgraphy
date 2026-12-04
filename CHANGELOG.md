@@ -5,6 +5,26 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The pattern's symbol in the visual rules, its role as an open vocabulary**
+  (MICRO-PT2, 5 December 2026, decisions of E.D. 4 December 2026 after the report of
+  MICRO-PT1). `em_visual_rules` **1.6.51**: `node_styles.FunctionalUnitNodeGroup` — it
+  had no entry and every consumer fell back to `unknown` (the red question mark): a
+  circle whose radius grows with the members (`pattern.radius`), the braces when open,
+  the sub-patterns as circles in the circle (two levels), the border the strength of the
+  source read from the members (`evidence_modifiers`: US / USD / USVs, the symbol grey
+  dotted), exemplar a single border and type a double one (`role_modifiers`), content
+  not known = no fill and «?» (`content_modifiers.unknown`), a unit in more patterns
+  carries their number (`shared_member`); `style` stays plain hex, the veil of a closed
+  bubble is `fill_from` + `fill_opacity`. `edge_style.is_in_functional_unit` (the gap
+  noted under `is_in_representation_model_group`): dotted, the symbol grey. Node
+  datamodel **1.6.60**: `FunctionalUnitNodeGroup.properties.pattern_role`, beside
+  `scale` and by the same mechanism (a TYPE, `crm:P2_has_type` → `em:PatternRoleExemplar`
+  / `em:PatternRoleType`, em.ttl **1.6.32**), but OPEN (`open: true`): a value it does
+  not list is kept as written, never refused, not projected to RDF. No new class.
+  `group_node.PATTERN_ROLES`, `FunctionalUnitNodeGroup(pattern_role=…)`,
+  `functional_units.role_of`; the Functional Matrix answers `role` for each unit and in
+  «how we know it». Mappings re-stamped, registry, generated report and docs-api
+  regenerated; tests `test_pt2_pattern_simbolo_ruolo` (7).
 - **The colour read moist or dry** (MICRO il colore letto umido o asciutto, 4
   December 2026, decision of E.D.: form (b) of the report «i suggerimenti, i
   vocabolari e l'interpretazione», decision 3). Node datamodel **1.6.58**: the

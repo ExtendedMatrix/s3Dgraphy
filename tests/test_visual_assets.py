@@ -151,9 +151,15 @@ def test_every_node_type_the_canvas_draws_resolves_to_a_FILE():
     # report under openings.
     known_gap = {"LocationNodeGroup", "TimeBranchNodeGroup",
                  "RepresentationModelNodeGroup"}
-    assert set(unresolved) <= shared | known_gap, (
+    # GEOMETRY, NOT A FILE (MICRO-PT2, em_visual_rules 1.6.51): the pattern's
+    # symbol is a circle / the braces built from `node_styles.
+    # FunctionalUnitNodeGroup.pattern`, drawn by the views — it had no entry
+    # before and drew no icon then either (icons.ts resolved nothing). An icon
+    # for lists and legends would be the authored act reserved above.
+    geometric = {"FunctionalUnitNodeGroup"}
+    assert set(unresolved) <= shared | known_gap | geometric, (
         f"these node types would draw NO icon at all: "
-        f"{sorted(set(unresolved) - shared - known_gap)}")
+        f"{sorted(set(unresolved) - shared - known_gap - geometric)}")
 
 
 def test_the_3D_gap_is_counted_and_named_rather_than_asserted():

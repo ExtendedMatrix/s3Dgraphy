@@ -548,6 +548,17 @@ instance carries an assertion of its own. The instance of a unit in a functional
 is that membership, with its interval computed (the life of the unit within the
 declared life of the functional unit: ``functional_units.instances``) and never saved.
 
+**The role of a pattern** (node datamodel 1.6.60, decision of E.D., 4 Dec 2026): a
+functional unit -- a cultural *pattern* -- may say its role in ``data.pattern_role``, a
+term of an OPEN controlled vocabulary that lives beside the scale and works like it (a
+type on ``crm:P2_has_type``): ``exemplar`` (the pattern in one site, with its own
+life) or ``type`` (the synthetic pattern, composite, built from several testimonies).
+A role, not a class: there is no typology yet, and a term the vocabulary does not list
+is kept as written. The drawing follows it (``em_visual_rules`` 1.6.51,
+``node_styles.FunctionalUnitNodeGroup``: the circle, the border by the strength of the
+source, a type with a double border, «?» when the content is not known). A unit may sit
+in several patterns at once -- the patterns are a network, not a tree.
+
 The chain is traversed transitively: if A ``changed_from`` B and B ``changed_from`` C,
 then A, B, and C form a single instance chain representing the complete biography of
 a physical object through time.

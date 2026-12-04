@@ -136,7 +136,7 @@ def test_the_datamodel_says_to_refine():
     assert "to_refine" in ps["values"]
     assert ps["rdf"]["concepts"]["to_refine"] == "em:ProxyToRefine"
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.31"' in ttl and "em:ProxyToRefine\n    a crm:E55_Type" in ttl
+    assert 'owl:versionInfo "1.6.32"' in ttl and "em:ProxyToRefine\n    a crm:E55_Type" in ttl
     t = json.loads((CFG / "datamodel_translations.json").read_text(encoding="utf-8"))
     assert t["version"] == "1.28"  # 1.28 dal 1 dic 2026 (la voce è un atto: audio_recording, microphone); value_to_refine dal 1.27
     v = t["property_names"]["proxy_status"]["value_to_refine"]
