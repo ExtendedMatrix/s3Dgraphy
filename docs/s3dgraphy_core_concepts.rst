@@ -559,6 +559,18 @@ is kept as written. The drawing follows it (``em_visual_rules`` 1.6.51,
 source, a type with a double border, «?» when the content is not known). A unit may sit
 in several patterns at once -- the patterns are a network, not a tree.
 
+Since node datamodel 1.6.61 (MICRO-PT3, 6 Dec 2026) the vocabulary of the role is the
+triad of E.D.'s notes beside the exemplar: ``type``, ``variety`` (a recognised
+subdivision of a type) and ``variant`` (the deviation of one or few testimonies), each a
+concept of em.ttl 1.6.33 (``em:PatternRoleVariety``, ``em:PatternRoleVariant``); it stays
+open. The three are drawn with the double border, the inner line solid, dashed or dotted
+(``em_visual_rules`` 1.6.52, ``role_modifiers.<role>.inner_style``). In a graph drawn by
+its nodes a pattern is the same circle in a box that grows with its members
+(``pattern.canvas_box``: ``max(2r, min_width)`` wide, ``2r + label_band`` high, the name
+under the circle). Its icon, the «tessere» (three full units and an empty one, the one the
+pattern makes one wait for), is ``JSON_config/src/2D/FunctionalUnitNodeGroup.svg``, found
+by the type's name and replaceable by another file of that name.
+
 The chain is traversed transitively: if A ``changed_from`` B and B ``changed_from`` C,
 then A, B, and C form a single instance chain representing the complete biography of
 a physical object through time.

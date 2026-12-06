@@ -38,14 +38,17 @@ def _hex(v):
 
 def test_the_visual_rules_carry_the_pattern_symbol():
     rules = _json("em_visual_rules.json")
-    assert rules["version"] == "1.6.51"
-    assert "1.6.51" in rules["_changelog"] and next(iter(rules["_changelog"])) == "1.6.51"
+    # 1.6.52 (MICRO-PT3) builds on it: the canvas box, four roles, the icon
+    assert rules["version"] in ("1.6.51", "1.6.52")
+    assert "1.6.51" in rules["_changelog"]
     fu = rules["node_styles"]["FunctionalUnitNodeGroup"]
     st = fu["style"]
     assert st["shape"] == "circle"
     # plain sRGB hex: the palette, the canvas and em-core read it as any type
     assert _hex(st["fill_color"]) and _hex(st["border_color"])
-    assert "shape_bbox" not in st and "shape_scale" not in st  # em-core's layout untouched
+    # no shape_bbox / shape_scale: the box of a pattern is `pattern.canvas_box`
+    # (MICRO-PT3), sized by its members, not a geometry of the style
+    assert "shape_bbox" not in st and "shape_scale" not in st
     p = fu["pattern"]
     assert p["radius"] == {"base": 12, "per_sqrt_member": 2.4, "min": 14, "max": 36}
     assert p["closed"]["fill_from"] == "border" and 0 < p["closed"]["fill_opacity"] < 1
@@ -76,7 +79,7 @@ def test_the_membership_edge_has_its_style():
 
 def test_the_role_lives_where_the_scale_lives():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.60"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.61"  # 1.6.61 MICRO-PT3: variety, variant
     props = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]["properties"]
     scale, role = props["scale"], props["pattern_role"]
     # the same mechanism: a node element, an enum, a TYPE on crm:P2_has_type
@@ -85,15 +88,16 @@ def test_the_role_lives_where_the_scale_lives():
     assert role["rdf"]["with_concept"] == scale["rdf"]["with_concept"] == "crm:P2_has_type"
     assert role["rdf"]["concept_class"] == "crm:E55_Type"
     assert role["em_json"] == "data.pattern_role"
-    assert tuple(role["values"]) == PATTERN_ROLES == ("exemplar", "type")
-    assert role["rdf"]["concepts"] == {"exemplar": "em:PatternRoleExemplar", "type": "em:PatternRoleType"}
+    assert tuple(role["values"]) == PATTERN_ROLES == ("exemplar", "type", "variety", "variant")
+    assert role["rdf"]["concepts"]["exemplar"] == "em:PatternRoleExemplar"
+    assert role["rdf"]["concepts"]["type"] == "em:PatternRoleType"
     # …but OPEN, unlike the scale
     assert role["open"] is True and "open" not in scale
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.32"' in ttl
+    assert 'owl:versionInfo "1.6.33"' in ttl  # 1.6.33 MICRO-PT3
     for c in ("em:PatternRoleExemplar", "em:PatternRoleType"):
         assert f"{c}\n    a crm:E55_Type" in ttl
-    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.32"
+    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.33"
     # no new class
     reg = _json("node_registry.generated.json")
     assert not any("Pattern" in k for k in reg["node_types"])
@@ -103,8 +107,9 @@ def test_the_role_is_open_and_never_refused():
     assert FunctionalUnitNodeGroup("t", "peristilio", pattern_role="type").pattern_role == "type"
     assert FunctionalUnitNodeGroup("e", "tempio").pattern_role is None
     # a term the vocabulary does not list: kept as written (the scale refuses)
-    odd = FunctionalUnitNodeGroup("v", "variante", pattern_role="variant ")
-    assert odd.pattern_role == "variant" and role_of(odd) == "variant"
+    # («variant» was the example until MICRO-PT3 made it a term of the vocabulary)
+    odd = FunctionalUnitNodeGroup("v", "prototipo", pattern_role="prototype ")
+    assert odd.pattern_role == "prototype" and role_of(odd) == "prototype"
     with pytest.raises(ValueError):
         FunctionalUnitNodeGroup("x", "x", pattern_role="  ")
     with pytest.raises(ValueError):
@@ -154,7 +159,7 @@ def test_the_role_projects_as_a_type_and_comes_back(tmp_path):
     from s3dgraphy.exporter.rdf_exporter import RDFExporter
     from s3dgraphy.importer.rdf_importer import RDFImporter
     g = _two_patterns()
-    g.find_node_by_id("R").data["pattern_role"] = "variant"  # open: kept, not projected
+    g.find_node_by_id("R").data["pattern_role"] = "prototype"  # open: kept, not projected
     path = tmp_path / "pt2.ttl"
     RDFExporter(str(path), format="turtle").export_single_graph(g)
     store = rdflib.Graph()

@@ -151,15 +151,16 @@ def test_every_node_type_the_canvas_draws_resolves_to_a_FILE():
     # report under openings.
     known_gap = {"LocationNodeGroup", "TimeBranchNodeGroup",
                  "RepresentationModelNodeGroup"}
-    # GEOMETRY, NOT A FILE (MICRO-PT2, em_visual_rules 1.6.51): the pattern's
-    # symbol is a circle / the braces built from `node_styles.
-    # FunctionalUnitNodeGroup.pattern`, drawn by the views — it had no entry
-    # before and drew no icon then either (icons.ts resolved nothing). An icon
-    # for lists and legends would be the authored act reserved above.
-    geometric = {"FunctionalUnitNodeGroup"}
-    assert set(unresolved) <= shared | known_gap | geometric, (
+    # THE PATTERN HAS ITS ICON (MICRO-PT3, E.D. 6 Dec 2026, em_visual_rules
+    # 1.6.52): MICRO-PT2 admitted `FunctionalUnitNodeGroup` here as «geometric»
+    # (a circle / the braces built from `pattern`, no file) and left the icon to
+    # E.D.; he chose the «tessere», src/2D/FunctionalUnitNodeGroup.svg, resolved
+    # by the type's name like its group siblings. The allowance is gone: the
+    # number went DOWN by one, as this test asks.
+    assert "FunctionalUnitNodeGroup" not in unresolved
+    assert set(unresolved) <= shared | known_gap, (
         f"these node types would draw NO icon at all: "
-        f"{sorted(set(unresolved) - shared - known_gap - geometric)}")
+        f"{sorted(set(unresolved) - shared - known_gap)}")
 
 
 def test_the_3D_gap_is_counted_and_named_rather_than_asserted():

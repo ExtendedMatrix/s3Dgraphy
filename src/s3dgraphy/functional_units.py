@@ -71,8 +71,9 @@ def scale_of(node: Any) -> Optional[str]:
 
 def role_of(node: Any) -> Optional[str]:
     """The role of a pattern (node datamodel 1.6.60, ``data.pattern_role``,
-    MICRO-PT2): a term of an OPEN vocabulary (``PATTERN_ROLES``: exemplar,
-    type) — a term it does not list is answered as written; None = not said."""
+    MICRO-PT2; 1.6.61 MICRO-PT3): a term of an OPEN vocabulary (``PATTERN_ROLES``:
+    exemplar, type, variety, variant) — a term it does not list is answered as
+    written; None = not said."""
     data = getattr(node, "data", None)
     value = data.get("pattern_role") if isinstance(data, dict) else None
     return value.strip() if isinstance(value, str) and value.strip() else None

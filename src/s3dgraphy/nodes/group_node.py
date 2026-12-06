@@ -177,8 +177,11 @@ FUNCTIONAL_SCALES = ("territory", "complex", "building", "room", "component")
 #: typology yet, so we keep our hands free». ``exemplar``: the pattern in one
 #: site, with its own life; ``type``: the synthetic pattern, composite. OPEN: a
 #: value not listed here is kept as written (and not projected to RDF), never
-#: refused — unlike the scale.
-PATTERN_ROLES = ("exemplar", "type")
+#: refused — unlike the scale. 1.6.61 (MICRO-PT3, E.D. 5 Dec 2026, notes p. 59):
+#: ``variety`` (a recognised subdivision of a type) and ``variant`` (the
+#: deviation of one or few testimonies), so the vocabulary is the triad «tipo ·
+#: varietà · variante» beside the exemplar.
+PATTERN_ROLES = ("exemplar", "type", "variety", "variant")
 
 
 class FunctionalUnitNodeGroup(GroupNode):

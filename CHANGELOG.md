@@ -5,6 +5,23 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The pattern's icon, its box in a graph drawn by nodes, four roles** (MICRO-PT3,
+  6 December 2026, decisions of E.D. 5–6 December 2026). `em_visual_rules` **1.6.52**:
+  `node_styles.FunctionalUnitNodeGroup.pattern.canvas_box` (`members_edge`
+  `is_in_functional_unit`, `label_band` 14, `min_width` 90): the box of a pattern in
+  the Matrix canvas, the circle of `pattern.radius` with the name under it —
+  `max(2r, min_width)` × `2r + label_band`, read by EMStudio's em-core; `role_modifiers`
+  gains `variety` and `variant` (double border like `type`, the inner line
+  `inner_style` solid for the type, dashed for the variety, dotted for the variant).
+  Node datamodel **1.6.61**: `pattern_role` lists exemplar · type · variety · variant,
+  still OPEN (another term is kept, not projected); em.ttl **1.6.33**
+  `em:PatternRoleVariety`, `em:PatternRoleVariant`; `group_node.PATTERN_ROLES` the
+  four. The icon «tessere» `JSON_config/src/2D/FunctionalUnitNodeGroup.svg` (white glyph,
+  the group convention), resolved by the type's name like its siblings — no
+  declaration, `em_palette_icons.json` (the GraphML label prefixes) untouched;
+  `test_visual_assets` no longer admits the pattern among the types without an icon.
+  Mappings re-stamped, registry, generated report and docs-api regenerated; tests
+  `test_pt3_tessere_ruoli_riquadro` (5).
 - **The pattern's symbol in the visual rules, its role as an open vocabulary**
   (MICRO-PT2, 5 December 2026, decisions of E.D. 4 December 2026 after the report of
   MICRO-PT1). `em_visual_rules` **1.6.51**: `node_styles.FunctionalUnitNodeGroup` — it
