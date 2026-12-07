@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.54",
+  "version": "1.6.55",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -9,6 +9,7 @@
     "In breve: qui si decide di che colore DISEGNARE una US; li si registra di che colore ERA."
   ],
   "_changelog": {
+    "1.6.55": "THE RENDER MODES (MICRO-PT9, E.D. 7 Dec 2026, evening). A new block `render_modes`: ways of drawing that are NOT the style of a node type and write nothing in the graph — `binary` (a palaeosurface by families, the default), `evidence_gradient` (from the USD colour on the points a CombinerNode cites to the USV/s colour away from them, by the distance; radius 25 m and smoothstep as starting values; for every USV/s born from USD through a combiner, surfaces and walls alike), `point_glyph` (a reading without a body: a glyph of constant screen size, with the gradient's halo), `spot_glyphs` (by the relation of a spot height with the interface, vocabulary em-spot-height-type 0.1.0: disc, arrow up, arrow down, square, neutral ring; hollow when excluded), `core` (the core from the table, radius with a minimum on screen), `fill_map` (the thickness between two palaeosurfaces, false colours). The grammar upstream does not change.",
     "1.6.54": "THE COMPARISON BETWEEN PATTERNS, THE AUTOMATIC POINT, THE SCALE FROM THE SIZE (MICRO-PT8, E.D. 7 Dec 2026). `edge_style.is_comparable_to`: the comparison between two patterns (connections 1.6.64) — always declared, so DASHED like every declared relation between patterns (PT6), in a violet of its own, no arrow (symmetric), its role written on the line. `node_styles.FunctionalUnitNodeGroup.pattern.representation.derived`: a point (or an areal) DERIVED — the automatic point of a pattern with no geometry of its own, the barycentre of its sub-patterns' and members' representations — is drawn LIGHTER (opacity 0.55) and its outline DOTTED, as the derived relations are lighter than the declared ones. `representation.cluster`: points of patterns closer than `overlap_px` (28) on the screen gather — into the point of the pattern that contains them when there is one, else into a cluster with their number; a click opens it. `representation.scale_from_size`: the SCALE PROPOSED for a pattern made from a geometry, by the diagonal of its envelope in metres (upper bounds: component 5, room 30, building 150, complex 1000, territory 30000, region above) — a proposal, never imposed: the scale is declared.",
     "1.6.53": "THE REPRESENTATION OF A PATTERN IN SPACE: POINT, AREAL, VOLUME (MICRO-PT7, E.D. 7 Dec 2026: «nel momento in cui ho i pattern questi devono avere anche dei loro proxy specifici… più che un proxy penso a una rappresentazione. Il tempio da lontano è un punto»). `node_styles.FunctionalUnitNodeGroup.pattern.representation`: three forms, one per distance, chosen by the share of the view's diagonal the pattern's extent fills on the screen (the measure of PT3 and SP6): members read at or above volume_from 0.25, the VOLUME (see-through prism of the members' proxies, colour of the source, outline of the role) down to areal_from 0.1, the AREAL (the footprint flat) down to point_from 0.03, the POINT (the «tessere» icon on the centroid, the name beside) under it; a declared point (no extent of its own) takes over from its sub-patterns' points under point.declared_point_from 0.015; the members' proxies fade to members_min_opacity 0.15 at areal_from; hysteresis 0.1. Derived from the members' proxies, or DECLARED (the quale footprint on the pattern, qualia 1.6.23: POLYGON or POINT, with its source) — the declared wins, outlined dashed. A pattern drawn in one of the forms stands for its sub-patterns. Read by EMStudio (pattern-representation.ts) and s3dgraphy.pattern_representation; the same in 2D and 3D. Nothing else changes.",
     "1.6.52": "THE PATTERN IN THE MATRIX CANVAS, ITS ICON, FOUR ROLES (MICRO-PT3, decisions of E.D. 5–6 Dec 2026). (1) `node_styles.FunctionalUnitNodeGroup.pattern.canvas_box`: the BOX a pattern takes in a graph drawn by its nodes (the Matrix canvas), so the layout makes room for the circle — a pattern is no longer stretched over the 90×32 box of a unit: the circle of `pattern.radius` (r from the members and sub-patterns, counted on `members_edge` = is_in_functional_unit, every incoming one) at the top centre, its name under it in a band of `label_band`, the width at least `min_width` so the name has room; the drawn circle (and the connect handle) is the 2r square, the rest of the box is the name's. em-core reads it (EMStudio crates/em-core geometry.rs: no type and no number cabled); the views of the Pattern tab keep their own bubble boxes. (2) `role_modifiers` += variety and variant (node datamodel 1.6.61: the role vocabulary becomes exemplar · type · variety · variant, E.D.'s notes p. 59, still OPEN): all three non-exemplar roles have the double border, and the INNER line says how far from the type — type solid, variety dashed, variant dotted (`inner_style`); the outer line stays the strength of the source. A value not listed is still drawn as an exemplar. (3) The pattern has an ICON: src/2D/FunctionalUnitNodeGroup.svg, the «tessere» chosen by E.D. on 6 Dec 2026 — a ring with three full tiles and an empty one, the unit the pattern makes one wait for (notes p. 25); white glyph like its siblings ActivityNodeGroup.svg / ParadataNodeGroup.svg, resolved by the type's name (no declaration: replaceable by replacing the file). em_palette_icons.json (the GraphML label prefixes) is unchanged: a pattern has no yEd image node.",
@@ -7289,6 +7290,109 @@
       "count_word": "×{n}"
     },
     "id": "{master}##{place}"
+  },
+  "render_modes": {
+    "_comment": "1.6.55 (MICRO-PT9, E.D. 7 Dec 2026, evening): RENDER MODES — ways of DRAWING that are not the style of a node type and write nothing in the graph. E.D.: «una superficie costruita da punti quota interpolati ha un materiale che, se è binario (10 cm di carotaggio come USD e centinaia di metri di blu intorno), rende invisibili i punti quota … si può generare in visualizzazione senza sporcare la grammatica a monte … un conto è la grammatica, un conto è la capacità di esprimere qualcosa». The grammar upstream does not change: the families stay US · USD · USV/s; a mode only says how a consumer (EMStudio's Space, Blender) shows them. Computed by s3dgraphy.paleosurface (the surface, the anchors); the vocabulary of the spot heights is em-spot-height-type 0.1.0 (ExtendedMatrix/vocabularies).",
+    "binary": {
+      "_comment": "The surface by FAMILIES (the default): every portion of a palaeosurface takes the 2D colour of its unit's type (node_styles.<type>.border_color, sRGB) — US, USD, USV/s.",
+      "colour_from": {
+        "stratigraphic": {
+          "node_style": "US",
+          "key": "border_color"
+        },
+        "documentary": {
+          "node_style": "USD",
+          "key": "border_color"
+        },
+        "reconstructive": {
+          "node_style": "USVs",
+          "key": "border_color"
+        }
+      }
+    },
+    "evidence_gradient": {
+      "_comment": "THE GRADIENT OF EVIDENCE. On the surface (or the volume) of a unit of the RECONSTRUCTIVE family that a CombinerNode produced from extractors (unit → has_property → PropertyNode → has_data_provenance → CombinerNode → combines → ExtractorNode): the colour goes from the DOCUMENTARY colour (USD) on the points the combiner CITES to the RECONSTRUCTIVE colour (USV/s) away from them, by the planimetric distance to the nearest cited point. Only the cited points anchor it: an extractor the combiner's filter excluded anchors nothing (it is drawn with its own glyph, spot_glyphs.excluded, so one reads why the surface does not pass there). It holds for EVERY USV/s born from USD through a combiner — the interpolated palaeosurface, the wall carried on under the earth from the geophysics — not only for surfaces. weight = 1 on a point, 0 from radius_m on, along `curve`; colour = mix(to, from, weight) in sRGB. radius_m and the curve are a STARTING value: the person moves them (a slider in the overlay).",
+      "applies_to": "reconstructive unit with a CombinerNode provenance",
+      "from": {
+        "node_style": "USD",
+        "key": "border_color"
+      },
+      "to": {
+        "node_style": "USVs",
+        "key": "border_color"
+      },
+      "anchor": "combines",
+      "distance": "planimetric",
+      "radius_m": 25,
+      "radius_range_m": [
+        1,
+        500
+      ],
+      "curve": "smoothstep",
+      "curves": [
+        "linear",
+        "smoothstep",
+        "exponential"
+      ],
+      "exponent": 1.0,
+      "space": "srgb"
+    },
+    "point_glyph": {
+      "_comment": "THE POINT WITHOUT A BODY. A reading from a document that is only a point (a USD with no volume and no surface: a spot height, the top of a category of a borehole) is drawn with a glyph of CONSTANT SCREEN SIZE (pixels, never metres) in its family's colour, with the gradient's halo around it (the halo's radius is evidence_gradient.radius_m, on the ground). Never a symbolic surface of 1 cm in the data. Visible from afar.",
+      "size_px": 10,
+      "outline_px": 1.5,
+      "outline": "#FFFFFF",
+      "halo": true,
+      "halo_opacity": 0.35,
+      "colour_from": {
+        "node_style": "USD",
+        "key": "border_color"
+      }
+    },
+    "spot_glyphs": {
+      "_comment": "The glyph of a spot height by its RELATION with the interface (vocabulary em-spot-height-type: the PQ code is NOT a degree of certainty). on_interface (PQ1) a full disc; lower_bound (PQ2: the interface was HIGHER) an arrow up; upper_bound (PQ3: the interface is LOWER) an arrow down; structure (PQ4–PQ10: roads, tops of remains, floors, foundations, sewers) a square — shown as structures, not interpolated with the ground; undefined (PQ11, or a code the vocabulary does not have) a neutral ring with the warning «PQ code without a definition». An EXCLUDED point (not cited by the combiner) keeps its glyph, hollow.",
+      "on_interface": {
+        "shape": "disc"
+      },
+      "lower_bound": {
+        "shape": "arrow_up"
+      },
+      "upper_bound": {
+        "shape": "arrow_down"
+      },
+      "structure": {
+        "shape": "square"
+      },
+      "undefined": {
+        "shape": "ring",
+        "colour": "#8A8A8A",
+        "warning": "pq_undefined"
+      },
+      "excluded": {
+        "fill": "none"
+      }
+    },
+    "core": {
+      "_comment": "THE CORE (la «sigaretta») is a render mode generated from the TABLE (E.D.: «le carote sono solo un modo di visualizzare, il dato grezzo è una tabella»): from the collar down, one cylinder per tract between a category's max and min (each tract a USD, in its family's colour, the categories of structures and those of the terrain alike), a thin line for the parts not read. A radius on the ground (radius_m) with a MINIMUM ON SCREEN (min_radius_px), so a core stays visible from afar. Nothing of it is in the data.",
+      "radius_m": 0.5,
+      "min_radius_px": 3,
+      "collar_line": {
+        "colour": "#5A5A5A",
+        "width_px": 1
+      }
+    },
+    "fill_map": {
+      "_comment": "THE CARTA DEGLI INTERRI (Demetrescu & Fontana 2011): the THICKNESS between two palaeosurfaces of epochs (the present and the non-anthropic; the present and the early 20th century; the early 20th century and the non-anthropic), top − bottom, in false colours on the upper surface. A render mode, not a datum.",
+      "ramp": [
+        "#FFFFCC",
+        "#A1DAB4",
+        "#41B6C4",
+        "#2C7FB8",
+        "#253494"
+      ],
+      "unit": "m",
+      "negative": "#D7301F"
+    }
   },
   "threed_style": {
     "_comment": "1.6.44-1.6.45 (NIGHT-TAGLI-E-NEUTRE + MICRO-TAGLI-3D-DECISIONI, E.D. 11-13 Nov 2026: «la grafica resta attaccata al TIPO di nodo, in 2D e in 3D»). How a proxy of a type is DRAWN in 3D: the 3D translates the glyph of the graph as the glyph translates the meaning. READING RULE. node_styles.<type>.style.threed = {faces, edges, geometry?}. (1) `material.rgba_color` stays THE colour (linear floats): `threed.faces.rgba_color` absent = the material's colour, `threed.edges.rgba_color` absent = the faces' colour; a colour is written in `threed` only when it DIFFERS (no duplicate). (2) A key absent from a type's `threed` takes the value in `defaults` below; a type with a `material` and no `threed` at all takes `defaults` whole; a type without `material` never becomes a mesh and has no 3D style. (3) OPACITY MULTIPLIES: what is drawn = faces.opacity × the client's global proxy opacity (EMStudio s3_opacity_proxy / s3_opacity_wire, EM Tools proxy_display_alpha). The global slider fades every proxy; the type's opacity keeps the ratio between types. faces.show false = no face at all, whatever the slider. (4) EDGES (1.6.45, decisions of E.D. 11 Nov 2026). EVERY mesh type has edges: thin and continuous by default (`defaults.edges`), in the colour EMStudio drew its thin contour in until 1.6.44 = the linear of the 2D `border_color` (where that differs from the material, the type writes its own `edges.rgba_color`). The edges are the proxy's FEATURE edges: two faces meeting at more than `edges.feature_angle_deg` (default 30 since 1.6.48 — it was 1 in 1.6.45, the thin contour as it was drawn, which on a proxy modelled on the survey drew nearly every triangle; 30 keeps the outline and the true creases and never a diagonal of a flat triangulation; the type marks of USN/USNt take 20, so a dash never runs over a curved surface; a client may let the person override the angle for a view, EMStudio's Overlays ▸ Geometry), plus boundary edges. `style` solid = whole, dashed = the `dashed` pattern, corners = the `corners` pattern (the 3D of corner_brackets: the two ends of each edge). `width` is in screen pixels (a viewer that cannot draw thick lines draws 1 px; a renderer that needs a world size scales it by `world_width_ratio` of the proxy's diagonal). Edges are drawn ABOVE the global opacity: their alpha is 1. `show` false = no edge at all. THE TYPE DECIDES THE FACES IN EVERY DISPLAY MODE: a client that recolours the proxies by another key (EM Tools' Epochs / Properties modes) recolours the edges, and the faces of the types that have faces; a type with faces.show false (USNt) stays without faces there too. (4b) TRANSPARENCY ORDER: a client sorts the transparent proxies by the centre of their volume (bounding box), never by the object's origin — a proxy modelled in place has its origin at 0,0,0 and its fill would vanish behind its cut. The user's data (origins, transforms, files) are never changed for this. (5) `geometry`: a sentence saying what the proxy's volume IS, only where it is not the obvious «the volume of the unit». Reference reader: s3dgraphy.utils.utils.get_threed_style(type).",

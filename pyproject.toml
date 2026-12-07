@@ -132,6 +132,11 @@ geo = [
     # raises MissingDependency (like rdflib for TTL) and every caller degrades:
     # the library imports, the graph loads, only the conversion is unavailable.
     "pyproj>=3.4",
+    # MICRO-PT9: the interpolation of the spot heights (s3dgraphy.paleosurface,
+    # RST / IDW, the cross-validation) solves a dense linear system: numpy.
+    # Only that function imports it, lazily; reading the palaeosurface of an
+    # epoch, the boreholes table, the rasters stay pure Python.
+    "numpy>=1.21",
 ]
 pdf = [
     # Text extraction from PDF sources, for StratiMiner's Path A

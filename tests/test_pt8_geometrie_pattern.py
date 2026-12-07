@@ -83,7 +83,7 @@ def test_em_ttl_and_visual_rules():
                  "em:Assertion\n    a owl:Class", "em:comparisonRole\n    a owl:DatatypeProperty"):
         assert term in ttl
     rules = json.loads((CFG / "em_visual_rules.json").read_text(encoding="utf-8"))
-    assert rules["version"] == "1.6.54" and next(iter(rules["_changelog"])) == "1.6.54"
+    assert rules["version"] in ("1.6.54", "1.6.55") and "1.6.54" in rules["_changelog"]  # 1.6.55 MICRO-PT9
     st = rules["edge_style"]["is_comparable_to"]["style"]
     assert st["line_style"] == "dashed" and st["arrow"] is False
     rep = rules["node_styles"]["FunctionalUnitNodeGroup"]["pattern"]["representation"]

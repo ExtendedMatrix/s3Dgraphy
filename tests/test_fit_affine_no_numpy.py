@@ -39,6 +39,15 @@ PANDAS_AT_THE_TOP = {
     "s3dgraphy.importer.unified_xlsx_importer",
 }
 
+#: the modules that ask numpy on demand, inside the one function that computes
+#: (MICRO-PT9, 7 Dec 2026): the palaeosurface's interpolation (RST, IDW, the
+#: cross-validation) needs a dense solve over a grid; the module imports
+#: without numpy and reads the epoch's palaeosurface without it, and only the
+#: computation answers «install s3dgraphy[geo]». Declared here, not hidden.
+NUMPY_ON_DEMAND = {
+    "s3dgraphy/paleosurface.py",
+}
+
 
 def _numpy_fit(src, dst):
     """The old ``_fit_affine``, verbatim: the reference."""
@@ -159,5 +168,7 @@ def test_no_module_of_the_core_imports_numpy_inside_a_function():
             elif isinstance(node, ast.ImportFrom) and node.level == 0:
                 names = [node.module or ""]
             if any(n == "numpy" or n.startswith("numpy.") for n in names):
+                if str(path.relative_to(SRC)) in NUMPY_ON_DEMAND:
+                    continue
                 found.append(f"{path.relative_to(SRC)}:{node.lineno}")
     assert not found, "numpy imported in the core: " + ", ".join(found)
