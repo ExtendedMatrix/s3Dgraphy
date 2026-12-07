@@ -79,7 +79,7 @@ def test_the_membership_edge_has_its_style():
 
 def test_the_role_lives_where_the_scale_lives():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.61"  # 1.6.61 MICRO-PT3: variety, variant
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.62"  # 1.6.62 dal 7 dic 2026 (MICRO-PT6: la scala regione); 1.6.61 MICRO-PT3: variety, variant
     props = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]["properties"]
     scale, role = props["scale"], props["pattern_role"]
     # the same mechanism: a node element, an enum, a TYPE on crm:P2_has_type
@@ -94,10 +94,10 @@ def test_the_role_lives_where_the_scale_lives():
     # …but OPEN, unlike the scale
     assert role["open"] is True and "open" not in scale
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.33"' in ttl  # 1.6.33 MICRO-PT3
+    assert 'owl:versionInfo "1.6.34"' in ttl  # 1.6.34: em:FunctionalScaleRegion (MICRO-PT6, 7 Dec); 1.6.33 MICRO-PT3
     for c in ("em:PatternRoleExemplar", "em:PatternRoleType"):
         assert f"{c}\n    a crm:E55_Type" in ttl
-    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.33"
+    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.34"
     # no new class
     reg = _json("node_registry.generated.json")
     assert not any("Pattern" in k for k in reg["node_types"])

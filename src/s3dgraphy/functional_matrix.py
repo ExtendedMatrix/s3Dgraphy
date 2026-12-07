@@ -271,7 +271,12 @@ def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
     on a US lights them;
     ``chain`` — :func:`transformations` with ``label`` (the kind in ``lang``);
     ``coherence`` — :func:`coherence` in ``lang``;
-    ``how`` — ``{fu_id: how_we_know(...)}``, the Inspector's card."""
+    ``how`` — ``{fu_id: how_we_know(...)}``, the Inspector's card;
+    ``units[].life_proposed`` (MICRO-PT6) — for a unit that declares no life,
+    the PROPOSAL of :func:`s3dgraphy.functional_relations.proposed_life` with
+    its ``lanes``, ``lane`` and the ``epochs`` that would declare it (None
+    otherwise: the declared life wins);
+    ``relations`` (MICRO-PT6) — :func:`s3dgraphy.functional_relations.pattern_relations`."""
     chron = graph.chronology() if chronology is None else chronology
     intervals = graph.epoch_intervals()
     L = matrix_lanes(graph, lanes)
@@ -330,13 +335,34 @@ def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
                          "evidence": evidence_of_unit(mnode)})
         every = members(graph, fid, recursive=True)
         here = present_of(fid)
+        # MICRO-PT6 · a pattern that does not declare its life: the life of its
+        # sub-patterns and members AS A PROPOSAL (never written, the declared wins)
+        proposal = None
+        if fu_life == (None, None):
+            from .functional_relations import proposed_epochs, proposed_life
+            proposal = proposed_life(graph, fid, chronology=chron, epoch_intervals=intervals)
+            if proposal is not None:
+                pspan = (proposal["life"][0], proposal["life"][1])
+                pres = FU_span_horizons(pspan, L)
+                plane = None
+                if pspan[0] is not None:
+                    for ln in L:
+                        if ln.get("start") is not None and ln.get("end") is not None \
+                                and ln["start"] <= pspan[0] <= ln["end"]:
+                            plane = ln["id"]
+                if plane is None and pres:
+                    plane = pres[-1]["id"]
+                proposal = {**proposal, "lanes": [h["id"] for h in pres], "present": pres,
+                            "lane": plane,
+                            "epochs": proposed_epochs(graph, pspan, epoch_intervals=intervals)}
         units.append({"id": fid, "name": fu.name, "scale": scale_of(fu), "role": role_of(fu), "life": fu_life,
                       "lane": flane, "lanes": [h["id"] for h in here], "present": here,
                       "parents": parents(graph, fid), "children": children(graph, fid),
                       "members": rows, "count": len(rows), "count_all": len(every),
                       "evidence": evidence(graph, every),
                       "evidence_own": evidence(graph, [r["id"] for r in rows]),
-                      "collapsed": len(rows) > collapse_at})
+                      "collapsed": len(rows) > collapse_at,
+                      "life_proposed": proposal})
 
     def sort_key(u: Dict[str, Any]):
         s = u["life"][0]
@@ -354,6 +380,10 @@ def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
            "chain": chain, "coherence": coherence(graph, chronology=chron, lang=lang),
            "how": how}
     out["overlay"] = overlay_plan(out)
+    # MICRO-PT6 · the relations between patterns, derived from the units and
+    # declared with their source, compared (consolidated / conflict)
+    from .functional_relations import pattern_relations
+    out["relations"] = pattern_relations(graph, lang=lang)
     return out
 
 

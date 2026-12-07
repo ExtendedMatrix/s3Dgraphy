@@ -5,6 +5,27 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The relations between patterns, the scale «region», the proposed life** (MICRO-PT6,
+  7 December 2026, decisions of E.D. 7 December 2026). New module
+  `s3dgraphy.functional_relations`: four bonds join two patterns — containment
+  (`is_in_functional_unit`, drawn as nesting), succession (`changed_from`, dotted),
+  order in time (`is_after`, `has_same_time`), comparison (no edge of the datamodel says
+  it: none invented, a proposal in the report). DERIVED from the units when the
+  patterns have them (A before B when some unit of B is more recent than some unit of A
+  by a direct relation — `is_after` and the physical relations that order — and none
+  the other way; shared units count for neither; a pattern is not compared with those
+  containing it; both ways = mixed, no order; the CONTACT from the shared units and the
+  physical relations between members) and DECLARED with their source when not;
+  compared: the same → `consolidated`, against → `conflict` («to verify»).
+  `proposed_life`: a pattern that declares no life takes the life of its sub-patterns
+  and members AS A PROPOSAL, never written (the declared one wins), with the epochs
+  that would declare it (`proposed_epochs`). The Functional Matrix answers `relations`
+  and `units[].life_proposed`. Node datamodel **1.6.62**: `scale` gains `region` above
+  `territory` (em.ttl **1.6.34** `em:FunctionalScaleRegion`; `FUNCTIONAL_SCALES` from
+  `region`; the Landscape Matrix table reads «regione»). Connections **1.6.63**: a
+  declared relation between two patterns may carry `attributes.source` (the document
+  or extractor that states it), not projected to RDF. Mappings re-stamped, registry,
+  generated report and docs-api regenerated; tests `test_pt6_relazioni_regione_vita` (9).
 - **The pattern's icon, its box in a graph drawn by nodes, four roles** (MICRO-PT3,
   6 December 2026, decisions of E.D. 5–6 December 2026). `em_visual_rules` **1.6.52**:
   `node_styles.FunctionalUnitNodeGroup.pattern.canvas_box` (`members_edge`

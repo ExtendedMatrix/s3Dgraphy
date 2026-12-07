@@ -170,7 +170,9 @@ class LocationNodeGroup(GroupNode):
 
 #: The scales of a functional unit (node datamodel 1.6.52, data.scale), from
 #: the widest: a TYPE (crm:P2_has_type → em:FunctionalScale*), not a class.
-FUNCTIONAL_SCALES = ("territory", "complex", "building", "room", "component")
+#: 1.6.62 (MICRO-PT6, E.D. 7 Dec 2026): ``region`` above ``territory`` — the
+#: province that holds several towns; the territory stays one town with its land.
+FUNCTIONAL_SCALES = ("region", "territory", "complex", "building", "room", "component")
 
 #: The roles of a pattern (node datamodel 1.6.60, data.pattern_role, MICRO-PT2,
 #: E.D. 4 Dec 2026): a TYPE of an OPEN vocabulary, not a class — «we have no
@@ -244,7 +246,7 @@ class FunctionalUnitNodeGroup(GroupNode):
 
     An identity in time (node datamodel 1.6.52, MICRO-LG2, E.D. 20–21 Nov 2026)
     ----------------------------------------------------------------------------
-    At every ``scale`` (:data:`FUNCTIONAL_SCALES`: territory, complex,
+    At every ``scale`` (:data:`FUNCTIONAL_SCALES`: region, territory, complex,
     building, room, component) a Functional Unit is an IDENTITY — the villa,
     the castle, the temple, the ruin, the restored temple — whose life is
     DECLARED (``has_first_epoch`` / ``survive_in_epoch``, absolute dates with

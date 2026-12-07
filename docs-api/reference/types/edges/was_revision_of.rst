@@ -5,7 +5,7 @@ was_revision_of
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.61, connections 1.6.62) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.62, connections 1.6.63) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *A RESOURCE is a REVISION of an earlier resource (E.D.*
 

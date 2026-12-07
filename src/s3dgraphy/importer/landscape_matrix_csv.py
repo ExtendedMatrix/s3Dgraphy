@@ -57,7 +57,7 @@ from ..nodes.landscape_unit_node import TopographicUnitNode
 from ..nodes.property_node import PropertyNode
 
 #: ``scala`` of the table → ``data.scale`` (node datamodel 1.6.52)
-SCALES_IT = {"territorio": "territory", "complesso": "complex", "edificio": "building",
+SCALES_IT = {"regione": "region", "territorio": "territory", "complesso": "complex", "edificio": "building",
              "ambiente": "room", "componente": "component"}
 
 _SITE_ID = re.compile(r"^\s*(S\d+)\b\s*(.*)$")

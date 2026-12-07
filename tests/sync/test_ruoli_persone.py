@@ -241,7 +241,7 @@ def test_has_author_declares_its_role():
     path = (Path(s3dgraphy.__file__).parent / "JSON_config"
             / "s3Dgraphy_connections_datamodel.json")
     dm = json.loads(path.read_text(encoding="utf-8"))
-    assert dm["s3Dgraphy_connections_model_version"] == "1.6.62"
+    assert dm["s3Dgraphy_connections_model_version"] == "1.6.63"  # 1.6.63 MICRO-PT6
     ha = dm["edge_types"]["has_author"]
     role = ha["attributes"]["role"]
     assert role["scheme"] == "em-person-role" and role["required"] is False

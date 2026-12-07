@@ -87,7 +87,7 @@ def test_the_pattern_has_its_icon_by_name():
 
 def test_the_role_vocabulary_is_the_triad_and_stays_open():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.61"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.62"  # 1.6.62 MICRO-PT6: la scala regione
     role = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]["properties"]["pattern_role"]
     assert tuple(role["values"]) == PATTERN_ROLES == ("exemplar", "type", "variety", "variant")
     assert role["labels"]["variety"] == "variety" and role["labels"]["variant"] == "variant"
@@ -95,7 +95,7 @@ def test_the_role_vocabulary_is_the_triad_and_stays_open():
     assert role["rdf"]["concepts"]["variant"] == "em:PatternRoleVariant"
     assert role["open"] is True
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.33"' in ttl
+    assert 'owl:versionInfo "1.6.34"' in ttl
     for c in ("em:PatternRoleVariety", "em:PatternRoleVariant"):
         assert f"{c}\n    a crm:E55_Type" in ttl
     # no new class

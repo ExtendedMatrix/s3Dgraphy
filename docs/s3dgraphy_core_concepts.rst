@@ -571,6 +571,18 @@ under the circle). Its icon, the «tessere» (three full units and an empty one,
 pattern makes one wait for), is ``JSON_config/src/2D/FunctionalUnitNodeGroup.svg``, found
 by the type's name and replaceable by another file of that name.
 
+Since node datamodel 1.6.62 (MICRO-PT6, 7 Dec 2026) the widest scale is ``region``, the
+province that holds several towns (``em:FunctionalScaleRegion``, em.ttl 1.6.34); the
+``territory`` stays one town with its land. Between two patterns four bonds are read by
+``s3dgraphy.functional_relations``: containment, succession (``changed_from``), order in
+time (``is_after``, ``has_same_time``) and comparison (no edge yet). When the patterns
+have units the order and the contact are DERIVED from them -- A before B when some unit
+of B is more recent than some unit of A and none the other way; shared units count for
+neither -- and never written; when they have none the bond is DECLARED, with its source
+(connections 1.6.63, ``attributes.source``). A declared bond the units confirm is
+consolidated, one they contradict is a warning to verify. A pattern that declares no
+life is answered the life of its sub-patterns and members as a PROPOSAL, never written.
+
 The chain is traversed transitively: if A ``changed_from`` B and B ``changed_from`` C,
 then A, B, and C form a single instance chain representing the complete biography of
 a physical object through time.

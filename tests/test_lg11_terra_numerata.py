@@ -76,7 +76,7 @@ def test_changed_from_between_two_units_is_left_out_and_counted():
 
 def test_the_node_element_and_its_label():
     dm = json.loads((CONFIG / "s3Dgraphy_node_datamodel.json").read_text(encoding="utf-8"))
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.61"  # 1.6.61 dal 6 dic 2026 (MICRO-PT3: varietà e variante nel ruolo del pattern); 1.6.60 dal 5 dic 2026 (MICRO-PT2: il ruolo del pattern, FunctionalUnitNodeGroup data.pattern_role); 1.6.59 dal 4 dic 2026 (MICRO-RS1: l'RM senza indirizzo proprio, ResourceNode data.master_confirmed); 1.6.58 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: PropertyNode data.reading_condition); 1.6.57 MICRO pyArchInit seguito (source_code for every unit); 1.6.56 MICRO-LG12 (the proxy not drawn yet); 1.6.55 this MICRO
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.62"  # 1.6.62 dal 7 dic 2026 (MICRO-PT6: la scala regione); 1.6.61 dal 6 dic 2026 (MICRO-PT3: varietà e variante nel ruolo del pattern); 1.6.60 dal 5 dic 2026 (MICRO-PT2: il ruolo del pattern, FunctionalUnitNodeGroup data.pattern_role); 1.6.59 dal 4 dic 2026 (MICRO-RS1: l'RM senza indirizzo proprio, ResourceNode data.master_confirmed); 1.6.58 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: PropertyNode data.reading_condition); 1.6.57 MICRO pyArchInit seguito (source_code for every unit); 1.6.56 MICRO-LG12 (the proxy not drawn yet); 1.6.55 this MICRO
     el = dm["stratigraphic_nodes"]["StratigraphicNode"]["properties"]["unnumbered"]
     assert el["em_json"] == "data.unnumbered" and el["value"] == "boolean"
     assert "assigned by a person" in el["description"] and el["scope_note"]
@@ -147,7 +147,7 @@ def test_the_warning_of_the_coherence_check():
 
 def test_a_negative_unit_can_be_the_only_member_of_a_functional_unit():
     cdm = get_connections_datamodel()
-    assert cdm.get_version() == "1.6.62"  # 1.6.62 MICRO-RUOLI-PERSONE (27 nov 2026): il ruolo in un atto
+    assert cdm.get_version() == "1.6.63"  # 1.6.63 MICRO-PT6 (la fonte di un legame fra pattern); 1.6.62 MICRO-RUOLI-PERSONE (27 nov 2026): il ruolo in un atto
     assert "NegativeStratigraphicUnit" in cdm.get_allowed_sources("is_in_functional_unit")
     raw = json.loads((CONFIG / "s3Dgraphy_connections_datamodel.json").read_text(encoding="utf-8"))
     assert "functional STATE" in raw["edge_types"]["is_in_functional_unit"]["scope_note"]
