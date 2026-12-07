@@ -66,7 +66,7 @@ def test_is_comparable_to_in_the_connections():
     assert e["mapping"]["cidoc"] == "P130_shows_features_of"
     assert e["mapping"]["extension_mapping"] == "em:isComparableTo"
     role = e["attributes"]["role"]
-    assert role["vocabulary"] == "open" and role["suggested_values"] == ["type", "variety", "variant"]
+    assert role["vocabulary"] == "open" and role["suggested_values"][:3] == ["type", "variety", "variant"]  # + support, exposure, boundary (MICRO-PT10)
     assert "source" in e["attributes"]
     blk = conn["declared_source_assertion"]
     assert set(blk["edges"]) == {"is_after", "has_same_time", "changed_from", "is_comparable_to"}
@@ -78,12 +78,12 @@ def test_is_comparable_to_in_the_connections():
 
 def test_em_ttl_and_visual_rules():
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.35"' in ttl
+    assert 'owl:versionInfo "1.6.36"' in ttl
     for term in ("em:isComparableTo\n    a owl:ObjectProperty , owl:SymmetricProperty",
                  "em:Assertion\n    a owl:Class", "em:comparisonRole\n    a owl:DatatypeProperty"):
         assert term in ttl
     rules = json.loads((CFG / "em_visual_rules.json").read_text(encoding="utf-8"))
-    assert rules["version"] in ("1.6.54", "1.6.55") and "1.6.54" in rules["_changelog"]  # 1.6.55 MICRO-PT9
+    assert rules["version"] in ("1.6.54", "1.6.55", "1.6.56") and "1.6.54" in rules["_changelog"]  # 1.6.55 MICRO-PT9; 1.6.56 MICRO-PT10
     st = rules["edge_style"]["is_comparable_to"]["style"]
     assert st["line_style"] == "dashed" and st["arrow"] is False
     rep = rules["node_styles"]["FunctionalUnitNodeGroup"]["pattern"]["representation"]
@@ -110,7 +110,7 @@ def test_a_comparison_is_declared_symmetric_and_keeps_the_order():
     order = [r for r in out["relations"] if r["kind"] == "order"]
     assert order and order[0]["a"] == "VILLA" and order[0]["b"] == "CASTLE"
     # the open vocabulary grows with the graph
-    assert FR.comparison_roles(g) == ["type", "variety", "variant", "supporto"]
+    assert FR.comparison_roles(g) == ["type", "variety", "variant", "support", "exposure", "boundary", "supporto"]  # MICRO-PT10: the three of the landscape
 
 
 # ── the transitive order ─────────────────────────────────────────────────────
@@ -257,7 +257,8 @@ def test_the_scale_from_the_size():
     assert PR.scale_from_size(25) == "room"
     assert PR.scale_from_size(120) == "building"
     assert PR.scale_from_size(600) == "complex"
-    assert PR.scale_from_size(4000) == "territory"
+    assert PR.scale_from_size(4000) == "settlement"  # MICRO-PT10: settlement up to 5000 m
+    assert PR.scale_from_size(12000) == "territory"
     assert PR.scale_from_size(60000) == "region"
     sq = "<http://www.opengis.net/def/crs/EPSG/0/3844> POLYGON ((0 0, 300 0, 300 400, 0 400, 0 0))"
     assert round(PR.extent_m(sq)) == 500

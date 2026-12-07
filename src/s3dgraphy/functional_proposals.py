@@ -61,6 +61,7 @@ _TEXTS = {
         "drop_name": "no name",
         "drop_function": "no function: the paradata of an accepted proposal hang under its primary_function",
         "unknown_member": "member «{v}» unknown",
+        "parent_cycle": "container «{v}» dropped: it is one of the members or inside one of them, it would contain itself",
     },
     "it": {
         "why_activity": "Una graffa per l'attività {act}: i suoi {n} membri. Proposta meccanica, senza interpretazione.",
@@ -71,6 +72,7 @@ _TEXTS = {
         "drop_name": "senza nome",
         "drop_function": "senza funzione: i paradati di una proposta accettata stanno sotto la sua primary_function",
         "unknown_member": "membro «{v}» sconosciuto",
+        "parent_cycle": "contenitore «{v}» tolto: è uno dei membri o sta dentro uno di essi, conterrebbe sé stesso",
     },
 }
 
@@ -395,6 +397,37 @@ def parse_ai_reply(graph: Any, text: str, *, lanes: Optional[Iterable[Any]] = No
     kept = {p["key"] for p in proposals}
     for p in proposals:
         if p["parent"] and p["parent"] not in kept and p["parent"] not in fus.values():
+            p["parent"] = None
+    # MICRO-PT10 · no cycle in the containment: an existing container that is
+    # one of the proposal's members or inside one of them (the new pattern
+    # would contain its own container), or a chain of proposals that comes back
+    # to itself, loses the link (the proposal stays), said in `parent_refused`
+    by_key = {p["key"]: p for p in proposals}
+    for p in proposals:
+        par = p["parent"]
+        if not par:
+            continue
+        bad = False
+        if par in by_key:
+            seen, cur = {p["key"]}, par
+            while cur in by_key and not bad:
+                if cur in seen:
+                    bad = True
+                seen.add(cur)
+                cur = by_key[cur]["parent"]
+            if not bad and cur:   # the chain ends on an existing unit
+                par = cur
+        if not bad and par not in by_key:
+            inside = set()
+            for m in p["members"]:
+                if FU.is_functional_unit(graph.find_node_by_id(m)):
+                    inside.add(m)
+                    inside.update(FU.pattern_descendants(graph, m))
+            bad = par in inside
+        if bad:
+            name = by_key[p["parent"]]["name"] if p["parent"] in by_key else \
+                str(getattr(graph.find_node_by_id(p["parent"]), "name", "") or p["parent"])
+            p["parent_refused"] = _t(lang, "parent_cycle", v=name)
             p["parent"] = None
     # a lane for a container from its rooms
     for p in proposals:

@@ -82,7 +82,7 @@ def bench():
 
 def test_render_modes_in_the_visual_rules():
     rules = load_json_mapping("em_visual_rules.json")
-    assert rules["version"] == "1.6.55" and next(iter(rules["_changelog"])) == "1.6.55"
+    assert rules["version"] in ("1.6.55", "1.6.56") and "1.6.55" in rules["_changelog"]  # 1.6.56 MICRO-PT10
     rm = rules["render_modes"]
     assert set(rm) >= {"binary", "evidence_gradient", "point_glyph", "spot_glyphs", "core", "fill_map"}
     eg = rm["evidence_gradient"]
@@ -104,7 +104,7 @@ def test_render_modes_in_the_visual_rules():
 
 def test_the_datamodel_is_not_touched():
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.62"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.63"  # 1.6.63 MICRO-PT10: la scala insediamento
     ext = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["ExtractorNode"]["properties"]
     assert P.SPOT_KEY not in ext  # PROPOSED in the report, not added
 

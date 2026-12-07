@@ -77,7 +77,9 @@ FORMS = ("volume", "areal", "point")
 #: or on the globe (``globe``, MICRO-PT8), a polygon of a GIS layer
 #: (``gis_layer``), the sketch tool (``sketch``), the derived one made
 #: declared («Make the derived representation declared», ``derived``), other
-METHODS = ("point", "globe", "gis_layer", "sketch", "derived", "other")
+#: ``clip`` (MICRO-PT10): an areal cut from two declared areals («Clip with…»,
+#: :func:`clip_areals`: the inside and the outside of the walls)
+METHODS = ("point", "globe", "gis_layer", "sketch", "derived", "clip", "other")
 #: the defaults of the visual rules (1.6.53), used when a rule file lacks them
 DEFAULT_RULES: Dict[str, Any] = {"volume_from": 0.25, "areal_from": 0.1, "point_from": 0.03,
                                  "hysteresis": 0.1, "members_min_opacity": 0.15}
@@ -227,6 +229,19 @@ def _footprint_property(graph: Any, fu_id: str) -> Optional[Any]:
     return None
 
 
+def _sources_of(graph: Any, prop_id: str) -> List[Dict[str, Any]]:
+    """Every source of the property's chain (MICRO-PT10: an areal clipped from
+    two cites the sources of both), in edge order: ``[{id, name, type, extractor}]``."""
+    out: List[Dict[str, Any]] = []
+    for xid in _out(graph, prop_id, "has_data_provenance"):
+        for sid in _out(graph, xid, "extracted_from"):
+            s = graph.find_node_by_id(sid)
+            if s is not None and all(o["id"] != sid for o in out):
+                out.append({"id": sid, "name": str(getattr(s, "name", "") or sid),
+                            "type": getattr(s, "node_type", None), "extractor": xid})
+    return out
+
+
 def _source_of(graph: Any, prop_id: str) -> Optional[Dict[str, Any]]:
     """The first source of the property's chain: extractor → what it was extracted from."""
     for xid in _out(graph, prop_id, "has_data_provenance"):
@@ -243,16 +258,19 @@ def _source_of(graph: Any, prop_id: str) -> Optional[Dict[str, Any]]:
 
 def declared(graph: Any, fu_id: str) -> Optional[Dict[str, Any]]:
     """The DECLARED representation of a pattern, or None:
-    ``{form, crs, wkt, point | polygons, centroid, property_id, method, source}``
-    (``source`` ``{id, name, type, extractor}`` or None). An unreadable
-    literal answers ``{form: None, error}`` rather than vanishing."""
+    ``{form, crs, wkt, point | polygons, centroid, property_id, method, source,
+    sources}`` (``source`` ``{id, name, type, extractor}`` or None, the first;
+    ``sources`` all of them, MICRO-PT10). An areal may have HOLES (a POLYGON
+    with several rings, the outer first) and several parts (MULTIPOLYGON):
+    ``polygons`` keeps them. An unreadable literal answers ``{form: None,
+    error}`` rather than vanishing."""
     p = _footprint_property(graph, fu_id)
     if p is None:
         return None
     wkt = getattr(p, "value", None) or (getattr(p, "data", None) or {}).get("value")
     rep = (getattr(p, "data", None) or {}).get("representation") or {}
     base = {"property_id": p.node_id, "wkt": wkt, "method": rep.get("method"),
-            "source": _source_of(graph, p.node_id)}
+            "source": _source_of(graph, p.node_id), "sources": _sources_of(graph, p.node_id)}
     try:
         return {**read_geometry(str(wkt or "")), **base}
     except WktError as exc:
@@ -281,7 +299,8 @@ def representations(graph: Any) -> Dict[str, Dict[str, Any]]:
 def write_declared(graph: Any, fu_id: str, geometry: str, *, method: str = "other",
                    source: Optional[str] = None, crs: Optional[str] = None,
                    feature: Any = None, feature_key: Optional[str] = None,
-                   author: Optional[str] = None, note: str = "") -> Dict[str, Any]:
+                   author: Optional[str] = None, note: str = "",
+                   sources: Sequence[str] = (), details: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Declare (or re-declare) the representation of a pattern.
 
     ``geometry`` a WKT literal — ``<CRS> POINT (x y)`` or a POLYGON /
@@ -290,6 +309,11 @@ def write_declared(graph: Any, fu_id: str, geometry: str, *, method: str = "othe
     document): the chain footprint → extractor → source. ``feature`` /
     ``feature_key`` name the feature of the layer. The property and the
     extractor have the ids of :func:`s3dgraphy.gis.footprint.footprint_ids`.
+    A POLYGON may have holes (several rings, the outer first: the suburb as
+    the ring outside the walls) and a MULTIPOLYGON several parts; both are
+    kept as written (MICRO-PT10). ``sources`` more sources besides ``source``
+    (an areal clipped from two cites the sources of both); ``details`` kept
+    beside ``method`` in ``data.representation``.
 
     Refuses (:class:`RepresentationRefused`) a node that is not a pattern and
     a shape the datamodel does not admit for it."""
@@ -304,10 +328,16 @@ def write_declared(graph: Any, fu_id: str, geometry: str, *, method: str = "othe
     if method not in METHODS:
         raise RepresentationRefused(f"method {method!r}: one of {', '.join(METHODS)}")
     forms = allowed_forms(node)
-    if source is not None and graph.find_node_by_id(source) is None:
-        raise KeyError(f"the source {source!r} is not a node of this graph")
+    every = [x for x in ([source] if source else []) + list(sources or ()) if x]
+    for x in every:
+        if graph.find_node_by_id(x) is None:
+            raise KeyError(f"the source {x!r} is not a node of this graph")
     layer = source
     source = citable_source(graph, source)
+    cited: List[str] = []
+    for x in [source] + [citable_source(graph, y) for y in (sources or ()) if y]:
+        if x and x not in cited:
+            cited.append(x)
     pt = parse_point(geometry) if isinstance(geometry, str) else None
     if pt is not None:
         if "POINT" not in forms:
@@ -327,13 +357,14 @@ def write_declared(graph: Any, fu_id: str, geometry: str, *, method: str = "othe
         eid = f"{fu_id}__has_property__{prop.node_id}"
         if graph.find_edge_by_id(eid) is None:
             graph.add_edge(eid, fu_id, prop.node_id, "has_property")
-        _chain(graph, prop.node_id, ids["extractor_id"], source, method, author, note)
-        out = {"property_id": prop.node_id, "extractor_id": ids["extractor_id"] if source else None,
+        for c in cited:
+            _chain(graph, prop.node_id, ids["extractor_id"], c, method, author, note)
+        out = {"property_id": prop.node_id, "extractor_id": ids["extractor_id"] if cited else None,
                "wkt": wkt, "form": "point"}
     else:
         if not isinstance(geometry, str) or not is_polygon_wkt(geometry):
             raise RepresentationRefused("a representation is a WKT POINT or POLYGON / MULTIPOLYGON literal")
-        got = write_footprint(graph, node, geometry, crs, sources=[source] if source else (),
+        got = write_footprint(graph, node, geometry, crs, sources=cited,
                               layer=layer if method == "gis_layer" else None,
                               feature_key=feature_key, feature=feature,
                               extractor_name="D.representation",
@@ -342,7 +373,7 @@ def write_declared(graph: Any, fu_id: str, geometry: str, *, method: str = "othe
         out = {"property_id": got["property_id"], "extractor_id": got["extractor_id"], "wkt": got["wkt"],
                "form": "areal", "simplified": got.get("simplified")}
     prop = graph.find_node_by_id(out["property_id"])
-    prop.data["representation"] = {"origin": "declared", "method": method}
+    prop.data["representation"] = {"origin": "declared", "method": method, **(details or {})}
     return out
 
 
@@ -417,8 +448,9 @@ def remove_declared(graph: Any, fu_id: str) -> bool:
 # ── MICRO-PT8 · the size, the scale it proposes ──────────────────────────────
 
 #: the defaults of visual rules 1.6.54 ``representation.scale_from_size``
+#: (1.6.56, MICRO-PT10: ``settlement`` up to 5000 m, between complex and territory)
 DEFAULT_SCALE_BOUNDS = (("component", 5.0), ("room", 30.0), ("building", 150.0),
-                        ("complex", 1000.0), ("territory", 30000.0))
+                        ("complex", 1000.0), ("settlement", 5000.0), ("territory", 30000.0))
 
 
 def _is_geographic(crs: Optional[str]) -> bool:
@@ -511,18 +543,40 @@ def in_crs(geom: Dict[str, Any], crs: Optional[str]) -> Dict[str, Any]:
 
 # ── MICRO-PT8 · the automatic point ──────────────────────────────────────────
 
+def _diag(pts: Sequence[Sequence[float]], crs: Optional[str]) -> float:
+    import math  # noqa: PLC0415
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    dx, dy = max(xs) - min(xs), max(ys) - min(ys)
+    if _is_geographic(crs):
+        lat = math.radians((max(ys) + min(ys)) / 2)
+        dx, dy = dx * 111320.0 * math.cos(lat), dy * 110540.0
+    return math.hypot(dx, dy)
+
+
 def derived_points(graph: Any, *, crs: Optional[str] = None,
                    footprints: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Dict[str, Any]]:
     """The point every pattern has from afar when it declares nothing:
-    ``{fu_id: {point: [x, y], crs, from: [ids], rule: "barycentre"}}`` — the
-    barycentre (each one counts once) of the representations of its
-    sub-patterns (declared, else their own derived point, recursively) and of
-    its DIRECT members' footprints (:func:`s3dgraphy.functional_cube.unit_footprints`,
-    their own footprint property, or the proxy's when ``footprints`` carries
-    it). A pattern that DECLARES a representation is not here (the declared
-    wins); one under which nothing has geometry is not here either («without
-    a place», :func:`representation_issues`). Centres in another CRS than the
-    first met (or ``crs``) are reprojected, skipped when they cannot be."""
+    ``{fu_id: {point: [x, y], crs, from: [ids], rule: "barycentre", envelope,
+    bbox, extent_m}}`` — the barycentre (each one counts once) of the
+    representations of its sub-patterns (declared, else their own derived
+    point, recursively) and of its DIRECT members' footprints
+    (:func:`s3dgraphy.functional_cube.unit_footprints`, their own footprint
+    property, or the proxy's when ``footprints`` carries it). A pattern that
+    DECLARES a representation is not here (the declared wins); one under which
+    nothing has geometry is not here either («without a place»,
+    :func:`representation_issues`). Centres in another CRS than the first met
+    (or ``crs``) are reprojected, skipped when they cannot be.
+
+    THE DERIVED ENVELOPE (MICRO-PT10, E.D. «sì» to PT8's question): ``envelope``
+    the convex hull in plan (an open ring, counter-clockwise; fewer than three
+    vertices when the places are one or two points) of EVERYTHING the pattern
+    leans on, climbing up as the point does — the declared areals of its
+    sub-patterns (every vertex of their outer rings), their declared points,
+    the envelopes of the sub-patterns whose representation is derived, and its
+    direct members' footprints; ``bbox`` ``[minx, miny, maxx, maxy]`` and
+    ``extent_m`` (its diagonal in metres) of the same. A drawer that has the
+    members' proxies in its own frame takes the union of this envelope and of
+    their hull."""
     from . import functional_units as FU  # noqa: PLC0415
     from .functional_cube import unit_footprints  # noqa: PLC0415
     fps = footprints if footprints is not None else unit_footprints(graph)
@@ -530,13 +584,26 @@ def derived_points(graph: Any, *, crs: Optional[str] = None,
     target: List[Optional[str]] = [crs]
     memo: Dict[str, Optional[Dict[str, Any]]] = {}
 
-    def centre_of(geom: Dict[str, Any]) -> Optional[List[float]]:
+    def in_target(geom: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         if not geom or not geom.get("form") or geom.get("centroid") is None:
             return None
         if target[0] is None:
             target[0] = geom.get("crs")
         g2 = in_crs(geom, target[0])
-        return None if g2.get("error") else list(g2["centroid"][:2])
+        return None if g2.get("error") else g2
+
+    def centre_of(geom: Dict[str, Any]) -> Optional[List[float]]:
+        g2 = in_target(geom)
+        return None if g2 is None else list(g2["centroid"][:2])
+
+    def places_of(geom: Dict[str, Any]) -> List[List[float]]:
+        """the vertices of a geometry's outer rings (a point: itself), in the target CRS"""
+        g2 = in_target(geom)
+        if g2 is None:
+            return []
+        if g2.get("form") == "point":
+            return [list(g2["point"][:2])]
+        return [list(q[:2]) for poly in g2.get("polygons") or [] for q in (poly[0] if poly else [])]
 
     def point_of(fid: str, path: frozenset) -> Optional[Dict[str, Any]]:
         if fid in memo:
@@ -544,8 +611,9 @@ def derived_points(graph: Any, *, crs: Optional[str] = None,
         d = declared(graph, fid)
         if d and d.get("form"):
             c = centre_of(d)
-            return {"point": c, "crs": target[0], "declared": True} if c else None
+            return {"point": c, "crs": target[0], "declared": True, "places": places_of(d)} if c else None
         centres: List[List[float]] = []
+        places: List[List[float]] = []
         used: List[str] = []
         for c in FU.children(graph, fid):
             if c in path:
@@ -553,6 +621,7 @@ def derived_points(graph: Any, *, crs: Optional[str] = None,
             sub = point_of(c, path | {c})
             if sub and sub.get("point"):
                 centres.append(sub["point"])
+                places.extend(sub.get("places") or [sub["point"]])
                 used.append(c)
         for m in FU.members(graph, fid):
             node = graph.find_node_by_id(m)
@@ -564,17 +633,26 @@ def derived_points(graph: Any, *, crs: Optional[str] = None,
             pts = [p for r in fp["rings"] for p in r]
             if not pts:
                 continue
-            c = centre_of({"form": "areal", "crs": fp.get("crs"),
-                           "polygons": [[r] for r in fp["rings"]],
-                           "centroid": [sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)]})
+            g = {"form": "areal", "crs": fp.get("crs"),
+                 "polygons": [[r] for r in fp["rings"]],
+                 "centroid": [sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)]}
+            c = centre_of(g)
             if c:
                 centres.append(c)
+                places.extend(places_of(g))
                 used.append(m)
         out = None
         if centres:
+            from .gis.site import plan_hull  # noqa: PLC0415
+            env = [[round(q[0], 3), round(q[1], 3)] for q in plan_hull(places)] if places else []
             out = {"point": [round(sum(c[0] for c in centres) / len(centres), 3),
                              round(sum(c[1] for c in centres) / len(centres), 3)],
-                   "crs": target[0], "from": used, "rule": "barycentre"}
+                   "crs": target[0], "from": used, "rule": "barycentre",
+                   "envelope": env,
+                   "bbox": ([min(q[0] for q in env), min(q[1] for q in env),
+                             max(q[0] for q in env), max(q[1] for q in env)] if env else None),
+                   "extent_m": round(_diag(env, target[0]), 2) if env else None,
+                   "places": places}
         memo[fid] = out
         return out
 
@@ -582,7 +660,7 @@ def derived_points(graph: Any, *, crs: Optional[str] = None,
     for fid in pats:
         p = point_of(fid, frozenset({fid}))
         if p and not p.get("declared"):
-            result[fid] = p
+            result[fid] = {k: v for k, v in p.items() if k != "places"}
     return result
 
 
@@ -631,12 +709,291 @@ def declare_derived(graph: Any, fu_id: str, geometry: str, *, source: Optional[s
                           note="The derived representation of the pattern, made declared")
 
 
+# ── MICRO-PT10 · the status of the representation, explicit ─────────────────
+#
+# E.D., 7 Dec 2026: «mi serve che sia esplicito se il nodo NON ha
+# visualizzazione di qualche tipo personalizzata o se si appoggia a geometrie
+# degli elementi che contiene. Ad esempio posso disegnare l'estensione della
+# città». Three statuses, always said in words and with a sign (visual rules
+# 1.6.56 ``representation.status``).
+
+#: the three statuses of a pattern's representation
+STATUSES = ("declared", "derived", "none")
+
+_STATUS_TEXT = {
+    "en": {"declared": "Declared representation: {form} of its own, source {src}",
+           "declared_no_source": "Declared representation: {form} of its own, WITHOUT A SOURCE",
+           "derived": "Derived representation: no geometry of its own, it leans on {what}",
+           "none": "No representation: pattern without a place (nothing of its own, nothing under it to derive one from)",
+           "point": "a point", "areal": "an areal", "patterns": "{n} sub-pattern(s)", "units": "{n} member(s)",
+           "and": " and "},
+    "it": {"declared": "Rappresentazione dichiarata: {form} proprio, fonte {src}",
+           "declared_no_source": "Rappresentazione dichiarata: {form} proprio, SENZA FONTE",
+           "derived": "Rappresentazione ricavata: nessuna geometria propria, si appoggia a {what}",
+           "none": "Nessuna rappresentazione: pattern senza luogo (niente di proprio, niente sotto da cui ricavarla)",
+           "point": "un punto", "areal": "un areale", "patterns": "{n} sotto-pattern", "units": "{n} membri",
+           "and": " e "},
+}
+
+
+def representation_statuses(graph: Any, *, lang: str = "en") -> Dict[str, Dict[str, Any]]:
+    """The STATUS of every pattern's representation — ``{fu_id: {status, form,
+    source, sources, warning, from, n, n_patterns, n_units, text}}``:
+
+    * ``declared`` — a point or an areal of its own (the quale ``footprint``):
+      ``form`` point / areal, ``source`` its first source ``{id, name, type}``
+      (None → ``warning`` ``no_source``, «without a source»), ``sources`` all;
+    * ``derived`` — nothing of its own; it leans on what it contains: ``from``
+      the ids of its DIRECT sub-patterns that have a place (declared or derived)
+      and of its DIRECT members (units: whoever draws sees their proxies — the
+      library does not, so a member counts as a place, the rule of PT7), ``n``
+      how many, ``n_patterns`` / ``n_units`` of which;
+    * ``none`` — neither its own nor derivable: no sub-pattern with a place and
+      no member («pattern without a place», :func:`representation_issues`).
+
+    ``text`` the status in words (``lang`` en / it). A declared one that cannot
+    be read (``form`` None, an unreadable literal) is ``declared`` with
+    ``warning`` ``unreadable``: it is there, and has to be corrected."""
+    from . import functional_units as FU  # noqa: PLC0415
+    T = _STATUS_TEXT["it" if str(lang or "en").lower().startswith("it") else "en"]
+    pats = [n for n in graph.nodes if _is_pattern(n)]
+    memo: Dict[str, Dict[str, Any]] = {}
+
+    def status_of(fid: str, path: frozenset) -> Dict[str, Any]:
+        if fid in memo:
+            return memo[fid]
+        d = declared(graph, fid)
+        if d is not None:
+            src = d.get("source")
+            warning = "unreadable" if not d.get("form") else (None if src else "no_source")
+            form = d.get("form")
+            if src:
+                text = T["declared"].format(form=T.get(form or "", form or "?"), src=f"«{src['name']}»")
+            else:
+                text = T["declared_no_source"].format(form=T.get(form or "", form or "?"))
+            out = {"status": "declared", "form": form,
+                   "source": {k: src[k] for k in ("id", "name", "type")} if src else None,
+                   "sources": [{k: x[k] for k in ("id", "name", "type")} for x in d.get("sources") or []],
+                   "warning": warning, "from": [], "n": 0, "n_patterns": 0, "n_units": 0, "text": text}
+            memo[fid] = out
+            return out
+        subs = [c for c in FU.children(graph, fid)
+                if c not in path and status_of(c, path | {c})["status"] != "none"]
+        units = [m for m in FU.members(graph, fid)]
+        if subs or units:
+            what = T["and"].join(x for x in (T["patterns"].format(n=len(subs)) if subs else "",
+                                             T["units"].format(n=len(units)) if units else "") if x)
+            out = {"status": "derived", "form": None, "source": None, "sources": [], "warning": None,
+                   "from": subs + units, "n": len(subs) + len(units),
+                   "n_patterns": len(subs), "n_units": len(units),
+                   "text": T["derived"].format(what=what)}
+        else:
+            out = {"status": "none", "form": None, "source": None, "sources": [], "warning": None,
+                   "from": [], "n": 0, "n_patterns": 0, "n_units": 0, "text": T["none"]}
+        memo[fid] = out
+        return out
+
+    return {n.node_id: status_of(n.node_id, frozenset({n.node_id})) for n in pats}
+
+
+def representation_status(graph: Any, fu_id: str, *, lang: str = "en") -> Dict[str, Any]:
+    """:func:`representation_statuses` of one pattern."""
+    node = graph.find_node_by_id(fu_id)
+    if node is None:
+        raise KeyError(f"no node {fu_id!r} in the graph")
+    if not _is_pattern(node):
+        raise RepresentationRefused(f"{fu_id} is not a pattern")
+    return representation_statuses(graph, lang=lang)[fu_id]
+
+
+def remove_own(graph: Any, fu_id: str) -> Optional[Dict[str, Any]]:
+    """«Remove its own → back to derived»: the pattern's declared
+    representation (the ``footprint`` property, its edge, its extractor when
+    nothing else uses it) is taken away, and WHAT WAS REMOVED is answered so a
+    client can undo it — ``{property_id, wkt, form, method, sources: [ids],
+    status}`` with ``status`` the pattern's status after (derived, or none);
+    None when it had nothing of its own. The sources themselves (documents,
+    layers) stay."""
+    d = declared(graph, fu_id)
+    if d is None:
+        return None
+    removed = {"property_id": d.get("property_id"), "wkt": d.get("wkt"), "form": d.get("form"),
+               "method": d.get("method"), "sources": [x["id"] for x in d.get("sources") or []]}
+    remove_declared(graph, fu_id)
+    removed["status"] = representation_status(graph, fu_id)["status"]
+    return removed
+
+
+# ── MICRO-PT10 · the inside and the outside (the walls) ─────────────────────
+
+def _shapely():
+    try:
+        import shapely  # noqa: PLC0415
+        from shapely import geometry as sg  # noqa: PLC0415
+    except ImportError as exc:  # pragma: no cover — the extra is missing
+        from .api import MissingDependency  # noqa: PLC0415
+        raise MissingDependency("clipping two areals needs shapely: pip install 's3dgraphy[geo]'") from exc
+    return shapely, sg
+
+
+def _to_shape(polygons: List[Any]):
+    _, sg = _shapely()
+    parts = []
+    for poly in polygons:
+        if not poly:
+            continue
+        shell = [tuple(q[:2]) for q in poly[0]]
+        holes = [[tuple(q[:2]) for q in r] for r in poly[1:]]
+        parts.append(sg.Polygon(shell, holes))
+    shape = sg.MultiPolygon(parts) if len(parts) > 1 else parts[0]
+    return shape if shape.is_valid else shape.buffer(0)
+
+
+def _from_shape(shape) -> List[Any]:
+    """polygons (each its rings, the outer first, closed) of a shapely result;
+    lines and points of a collection are dropped."""
+    out: List[Any] = []
+    geoms = getattr(shape, "geoms", None)
+    for g in (list(geoms) if geoms is not None else [shape]):
+        if g.is_empty:
+            continue
+        if g.geom_type == "Polygon":
+            out.append([[[round(x, 3), round(y, 3)] for x, y, *_ in g.exterior.coords]]
+                       + [[[round(x, 3), round(y, 3)] for x, y, *_ in r.coords] for r in g.interiors])
+        elif g.geom_type in ("MultiPolygon", "GeometryCollection"):
+            out.extend(_from_shape(g))
+    return out
+
+
+def clip_areals(graph: Any, a_id: str, b_id: str, *, write: bool = False,
+                inside_name: Optional[str] = None, outside_name: Optional[str] = None,
+                parent: Optional[str] = "a", scale: Optional[str] = None,
+                author: Optional[str] = None) -> Dict[str, Any]:
+    """«Clip with…»: from two DECLARED areals — ``a`` the city, ``b`` the
+    circuit of the walls — the INSIDE (a ∩ b, intra moenia) and the OUTSIDE
+    (a − b, extra moenia: a polygon with a hole when b lies within a) as new
+    areals (MICRO-PT10, E.D. 7 Dec 2026). ``b`` is carried into ``a``'s CRS
+    when it was declared in another one. Needs shapely (the ``geo`` extra):
+    :class:`s3dgraphy.api.MissingDependency` otherwise.
+
+    By default NOTHING IS WRITTEN [scelta PT10]: the two areals are answered
+    for the caller to write where it chooses (a new pattern, the
+    representation of an existing one: :func:`write_declared` with
+    ``method="clip"`` and ``sources`` the answer's). With ``write=True`` each
+    non-empty one becomes the declared representation of a NEW pattern
+    (``inside_name`` / ``outside_name``, default «<a> intra» / «<a> extra»;
+    ``scale`` default a's), inside ``parent`` (default ``"a"``: the city holds
+    both; None: no container), method ``clip``, citing as its sources the
+    sources of BOTH starting areals; ``data.representation.clip`` says the
+    operation and the two patterns.
+
+    Refuses (:class:`RepresentationRefused`) a pattern without a declared
+    AREAL (a point has no inside). Returns ``{a, b, crs, sources, inside,
+    outside, written}`` — ``inside`` / ``outside`` ``{operation, wkt,
+    polygons, area, empty}`` (``wkt`` None and ``empty`` True when nothing is
+    left; ``area`` in the CRS's square units); ``written`` None, or ``{inside,
+    outside}`` the :func:`pattern_from_geometry` answers (None for an empty one)."""
+    from .geometry.wkt import polygon_to_wkt  # noqa: PLC0415
+    da, db = declared(graph, a_id), declared(graph, b_id)
+    for fid, d in ((a_id, da), (b_id, db)):
+        node = graph.find_node_by_id(fid)
+        if node is None:
+            raise KeyError(f"no node {fid!r} in the graph")
+        if not _is_pattern(node):
+            raise RepresentationRefused(f"{fid} is not a pattern")
+        if not d or d.get("form") != "areal":
+            raise RepresentationRefused(
+                f"«{getattr(node, 'name', fid)}» has no declared AREAL "
+                f"({'a point' if d and d.get('form') == 'point' else 'nothing'} of its own): "
+                "draw its extent first")
+    crs = da.get("crs")
+    if db.get("crs") != crs:
+        db = in_crs(db, crs)
+        if db.get("error"):
+            raise RepresentationRefused(db["error"])
+    A, B = _to_shape(da["polygons"]), _to_shape(db["polygons"])
+    sources: List[str] = []
+    for x in (da.get("sources") or []) + (db.get("sources") or []):
+        if x["id"] not in sources:
+            sources.append(x["id"])
+
+    def part(op: str, shape) -> Dict[str, Any]:
+        polys = _from_shape(shape)
+        return {"operation": op, "polygons": polys,
+                "wkt": polygon_to_wkt(polys, crs, z=False, max_vertices=None) if polys else None,
+                "area": round(float(shape.area), 3), "empty": not polys}
+
+    out = {"a": a_id, "b": b_id, "crs": crs, "sources": sources,
+           "inside": part("intersection", A.intersection(B)),
+           "outside": part("difference", A.difference(B)), "written": None}
+    if write:
+        from . import functional_units as FU  # noqa: PLC0415
+        na = graph.find_node_by_id(a_id)
+        a_name = str(getattr(na, "name", "") or a_id)
+        par = a_id if parent == "a" else parent
+        sc = scale if scale is not None else FU.scale_of(na)
+        written: Dict[str, Any] = {}
+        for key, default in (("inside", f"{a_name} intra"), ("outside", f"{a_name} extra")):
+            got = out[key]
+            if got["empty"]:
+                written[key] = None
+                continue
+            name = (inside_name if key == "inside" else outside_name) or default
+            written[key] = pattern_from_geometry(
+                graph, got["wkt"], name=name, scale=sc, parent=par, method="clip",
+                source=sources[0] if sources else None, sources=sources[1:], author=author,
+                details={"clip": {"operation": got["operation"], "a": a_id, "b": b_id}})
+        out["written"] = written
+    return out
+
+
 # ── MICRO-PT8 · from the geometry to the pattern ─────────────────────────────
+
+def _in_ring(pt: Sequence[float], ring: Sequence[Sequence[float]]) -> bool:
+    """even-odd: is ``pt`` inside ``ring``"""
+    x, y = pt[0], pt[1]
+    inside = False
+    n = len(ring)
+    for i in range(n):
+        x1, y1 = ring[i][0], ring[i][1]
+        x2, y2 = ring[(i + 1) % n][0], ring[(i + 1) % n][1]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / ((y2 - y1) or 1e-300) + x1:
+            inside = not inside
+    return inside
+
+
+def group_rings(rings: Sequence[Sequence[Sequence[float]]]) -> List[List[List[List[float]]]]:
+    """Loose rings → polygons ``[[outer, hole, …], …]`` (MICRO-PT10): a ring
+    inside an odd number of the others is a HOLE of the smallest ring that
+    holds it, otherwise an outer ring — by containment, not by orientation, so
+    a shapefile (outer clockwise) and a GeoJSON (outer counter-clockwise) read
+    the same. The outer rings keep their order."""
+    rs = [[list(q) for q in r] for r in rings if len(r) >= 3]
+    holders = [[j for j, s in enumerate(rs) if j != i and _in_ring(r[0], s)] for i, r in enumerate(rs)]
+    out: Dict[int, List[List[List[float]]]] = {}
+    order: List[int] = []
+    for i, r in enumerate(rs):
+        if len(holders[i]) % 2 == 0:
+            out[i] = [r]
+            order.append(i)
+    for i, r in enumerate(rs):
+        if len(holders[i]) % 2 == 1:
+            # the direct holder: the outer ring among the holders held by the most
+            outer = [j for j in holders[i] if j in out]
+            if outer:
+                j = max(outer, key=lambda k: len(holders[k]))
+                out[j].append(r)
+    return [out[i] for i in order]
+
 
 def _feature_wkt(feature: Dict[str, Any], crs: Optional[str]) -> Optional[str]:
     """A feature of :func:`s3dgraphy.gis.layer.read_features` as a WKT literal:
-    a Point → POINT, a Polygon → its largest part's outer ring (holes kept), a
-    MultiPolygon → MULTIPOLYGON. Lines and the rest: None."""
+    a Point → POINT, a Polygon / MultiPolygon → POLYGON or MULTIPOLYGON with
+    its HOLES kept (MICRO-PT10: the suburb as the ring outside the walls) —
+    from the feature's ``polygons`` when the reader kept the structure
+    (GeoPackage, SpatiaLite, GeoJSON), else the loose rings grouped by
+    containment (:func:`group_rings`: a shapefile's parts). Lines and the rest:
+    None."""
     from .geometry.wkt import polygon_to_wkt  # noqa: PLC0415
     t = str(feature.get("type") or "")
     c = feature.get("coords")
@@ -644,23 +1001,25 @@ def _feature_wkt(feature: Dict[str, Any], crs: Optional[str]) -> Optional[str]:
         return None
     if "Point" in t and c and isinstance(c[0], (int, float)):
         return point_to_wkt([float(v) for v in c[:3]], crs)
-    if t in ("Polygon", "PolygonZ", "PolygonM"):
-        rings = [r for r in c if isinstance(r, list) and len(r) >= 3]
-        if not rings:
-            return None
-        return polygon_to_wkt([[[float(v) for v in q[:2]] for q in r] for r in rings], crs, z=False, max_vertices=None)
-    if "MultiPolygon" in t:
-        polys = [[[[float(v) for v in q[:2]] for q in r] for r in poly if len(r) >= 3] for poly in c]
-        polys = [p for p in polys if p]
-        return polygon_to_wkt(polys, crs, z=False, max_vertices=None) if polys else None
-    return None
+    if "Polygon" not in t:
+        return None
+    structured = feature.get("polygons")
+    if structured:
+        polys = [[[[float(v) for v in q[:2]] for q in r] for r in poly if len(r) >= 3] for poly in structured]
+    else:
+        flat = c if c and c[0] and c[0][0] and isinstance(c[0][0][0], (int, float)) else \
+            [r for poly in c for r in poly]   # a MultiPolygon given as polygons of rings
+        polys = group_rings([[[float(v) for v in q[:2]] for q in r] for r in flat if isinstance(r, list)])
+    polys = [p for p in polys if p]
+    return polygon_to_wkt(polys, crs, z=False, max_vertices=None) if polys else None
 
 
 def pattern_from_geometry(graph: Any, geometry: str, *, name: str, scale: Optional[str] = None,
                           role: str = "exemplar", parent: Optional[str] = None, epoch: Optional[str] = None,
                           method: str = "gis_layer", source: Optional[str] = None,
                           feature: Any = None, feature_key: Optional[str] = None,
-                          author: Optional[str] = None, node_id: Optional[str] = None) -> Dict[str, Any]:
+                          author: Optional[str] = None, node_id: Optional[str] = None,
+                          sources: Sequence[str] = (), details: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """A NEW pattern whose declared representation is ``geometry`` (a feature,
     a sketch, a point), its source the layer / the sketch. ``scale`` None →
     :func:`scale_from_size` of the geometry, else «building» [scelta PT8: a
@@ -684,12 +1043,15 @@ def pattern_from_geometry(graph: Any, geometry: str, *, name: str, scale: Option
     graph.add_node(fu)
     try:
         rep = write_declared(graph, fid, geometry, method=method, source=source, feature=feature,
-                             feature_key=feature_key, author=author)
+                             feature_key=feature_key, author=author, sources=sources, details=details)
     except Exception:
         graph.remove_node(fid)
         raise
     if parent:
-        graph.add_edge(f"{fid}__is_in_functional_unit__{parent}", fid, parent, "is_in_functional_unit")
+        # MICRO-PT10: through the guarded nesting (a new pattern cannot close a
+        # cycle, but there is one door for every route)
+        from .functional_units import nest  # noqa: PLC0415
+        nest(graph, fid, parent)
     if epoch and graph.find_node_by_id(epoch) is not None:
         graph.add_edge(f"{fid}__has_first_epoch__{epoch}", fid, epoch, "has_first_epoch")
     return {"fu_id": fid, "name": fu.name, "scale": sc, "scale_proposed": proposed,

@@ -5,6 +5,39 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The urban step, no cycle in the containment, the status of a representation, the
+  inside and the outside** (MICRO-PT10, 7 December 2026, decisions of E.D. 7 December
+  2026, evening; «sì» to the four questions of the report of PT8). **Node datamodel
+  1.6.63**: `FunctionalUnitNodeGroup.data.scale` gains `settlement` (IT «insediamento»)
+  between `territory` and `complex` — the town, the city, the village; the territory
+  becomes the land of a settlement (`em:FunctionalScaleSettlement`, **em.ttl 1.6.36**);
+  `FUNCTIONAL_SCALES`, the Landscape Matrix CSV («insediamento», and the English values
+  as themselves). **Connections (1.6.64, unchanged)**: `is_comparable_to.attributes.role`
+  suggests support · exposure · boundary beside type · variety · variant, with
+  `suggested_labels` EN / IT — suggested, never mandatory (em.ttl
+  `em:ComparisonRoleSupport` · `Exposure` · `Boundary`); `functional_relations.comparison_roles`
+  now reads them (the loader's expanded edge has no `attributes`: it always fell back to
+  the three of PT8). **Visual rules 1.6.56**: `representation.status` (declared full ·
+  derived frame · none empty with «?»), `representation.derived` does not hide its
+  sub-patterns (a dashed frame, a point only when their points gather),
+  `scale_from_size` settlement up to 5000 m. `functional_units`: `pattern_descendants`,
+  `nest_candidates` (not itself nor its descendants; by default only wider scales; an
+  unknown scale kept), `nest` (refuses a cycle: `ContainmentCycle` with its path),
+  `nesting_cycle`, `containment_cycles`, `scale_rank`, `wider_scale`;
+  `pattern_from_geometry(parent=)` nests through `nest`; the AI proposals drop a parent
+  that would close a cycle (`parent_refused`). `api.validate`: a containment cycle is an
+  ISSUE with its path; an edge whose `attributes.source` is not a node an INFO, «turn it
+  into a document» (`diagnostics.edge_source_hints`). `pattern_representation`: the
+  derived `envelope` / `bbox` / `extent_m` (the sub-patterns' places, climbing up),
+  `representation_statuses` / `representation_status`, `remove_own` (back to derived,
+  what was removed answered), `write_declared(sources=, details=)` and `declared().sources`,
+  method `clip`, `clip_areals` (the inside a ∩ b and the outside a − b, shapely, by default
+  returned; `write=True` two new patterns inside a, citing the sources of both),
+  `group_rings` and the GIS import keeping holes and parts. `functional_matrix`:
+  `units[].representation_status`. shapely in the `geo` extra (asked on demand).
+  Mappings re-stamped, registry, generated report, docs-api, core concepts. Tests
+  `test_pt10_contenimento_stato_mura`; version-pinned tests to 1.6.63 / CRMem 1.6.36 /
+  rules 1.6.56.
 - **Geometries ↔ patterns at every scale, the automatic point, the comparison between
   patterns** (MICRO-PT8, 7 December 2026, E.D.: «Voglio poter creare le geometrie per i
   nodi pattern e viceversa mentre studio ad ogni livello di scala»; «sì» to every question

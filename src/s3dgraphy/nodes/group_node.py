@@ -172,7 +172,11 @@ class LocationNodeGroup(GroupNode):
 #: the widest: a TYPE (crm:P2_has_type → em:FunctionalScale*), not a class.
 #: 1.6.62 (MICRO-PT6, E.D. 7 Dec 2026): ``region`` above ``territory`` — the
 #: province that holds several towns; the territory stays one town with its land.
-FUNCTIONAL_SCALES = ("region", "territory", "complex", "building", "room", "component")
+#: 1.6.63 (MICRO-PT10, E.D. 7 Dec 2026): ``settlement`` (IT «insediamento»)
+#: between ``territory`` and ``complex`` — the town, the city, the village: the
+#: step of the urban scale (the scale says the size, not the kind); the
+#: territory becomes the LAND of a settlement.
+FUNCTIONAL_SCALES = ("region", "territory", "settlement", "complex", "building", "room", "component")
 
 #: The roles of a pattern (node datamodel 1.6.60, data.pattern_role, MICRO-PT2,
 #: E.D. 4 Dec 2026): a TYPE of an OPEN vocabulary, not a class — «we have no
@@ -246,8 +250,8 @@ class FunctionalUnitNodeGroup(GroupNode):
 
     An identity in time (node datamodel 1.6.52, MICRO-LG2, E.D. 20–21 Nov 2026)
     ----------------------------------------------------------------------------
-    At every ``scale`` (:data:`FUNCTIONAL_SCALES`: region, territory, complex,
-    building, room, component) a Functional Unit is an IDENTITY — the villa,
+    At every ``scale`` (:data:`FUNCTIONAL_SCALES`: region, territory,
+    settlement, complex, building, room, component) a Functional Unit is an IDENTITY — the villa,
     the castle, the temple, the ruin, the restored temple — whose life is
     DECLARED (``has_first_epoch`` / ``survive_in_epoch``, absolute dates with
     their paradata), never derived from the members, which may be older (the

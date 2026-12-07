@@ -52,7 +52,7 @@ def test_THE_DATAMODEL_DECLARES_THE_ELEMENT_AND_THE_QUALE_ACCEPTS_IT():
     import pathlib
     cfg = pathlib.Path(api.__file__).parent / "JSON_config"
     nodes = json.loads((cfg / "s3Dgraphy_node_datamodel.json").read_text(encoding="utf-8"))
-    assert nodes["s3Dgraphy_data_model_version"] == "1.6.62"  # 1.6.62 dal 7 dic 2026 (MICRO-PT6: la scala regione); 1.6.61 dal 6 dic 2026 (MICRO-PT3: varietà e variante nel ruolo del pattern); 1.6.60 dal 5 dic 2026 (MICRO-PT2: il ruolo del pattern, FunctionalUnitNodeGroup data.pattern_role); 1.6.59 dal 4 dic 2026 (MICRO-RS1); 1.6.58 reading_condition
+    assert nodes["s3Dgraphy_data_model_version"] == "1.6.63"  # 1.6.63 dal 7 dic 2026 (MICRO-PT10: la scala insediamento); 1.6.62 dal 7 dic 2026 (MICRO-PT6: la scala regione); 1.6.61 dal 6 dic 2026 (MICRO-PT3: varietà e variante nel ruolo del pattern); 1.6.60 dal 5 dic 2026 (MICRO-PT2: il ruolo del pattern, FunctionalUnitNodeGroup data.pattern_role); 1.6.59 dal 4 dic 2026 (MICRO-RS1); 1.6.58 reading_condition
     prop = nodes["paradata_nodes"]["ParadataNode"]["subtypes"]["PropertyNode"]["properties"]
     assert prop["reading_condition"]["em_json"] == "data.reading_condition"
     assert prop["reading_condition"]["scheme"] == "em-reading-condition"

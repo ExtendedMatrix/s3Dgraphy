@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.55",
+  "version": "1.6.56",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -9,6 +9,7 @@
     "In breve: qui si decide di che colore DISEGNARE una US; li si registra di che colore ERA."
   ],
   "_changelog": {
+    "1.6.56": "THE STATUS OF A PATTERN'S REPRESENTATION, THE DERIVED THAT DOES NOT HIDE, THE URBAN STEP (MICRO-PT10, E.D. 7 Dec 2026, evening). (1) `node_styles.FunctionalUnitNodeGroup.pattern.representation.status`: every pattern has one of three statuses, always said in words and with a SIGN on its circle (Pattern view) and on its point / areal (Space), and in the legend — `declared` (a point or an areal of its own, with its source; «without a source» a warning) a FULL sign; `derived` (no geometry of its own, it leans on its members / sub-patterns, which and how many) a FRAME; `none` (neither its own nor derivable, «pattern without a place») an EMPTY sign with «?». Computed by s3dgraphy.pattern_representation.representation_status. (2) `representation.derived`: a pattern whose representation is DERIVED from its children does NOT hide them (`hides_sub_patterns` false) — it is drawn as a light dashed FRAME / halo around them (`frame`) and becomes a point only when its children's points gather (`becomes_point` when_sub_patterns_cluster: the cluster of 1.6.54 resolves into the container's point); a DECLARED one keeps the thresholds of 1.6.53 (E.D.: the City with no geometry took the Temple's place too early). (3) `representation.scale_from_size`: the bound of the new scale `settlement` (node datamodel 1.6.63, IT insediamento), 5000 m between complex (1000) and territory (30000). Nothing else changes.",
     "1.6.55": "THE RENDER MODES (MICRO-PT9, E.D. 7 Dec 2026, evening). A new block `render_modes`: ways of drawing that are NOT the style of a node type and write nothing in the graph — `binary` (a palaeosurface by families, the default), `evidence_gradient` (from the USD colour on the points a CombinerNode cites to the USV/s colour away from them, by the distance; radius 25 m and smoothstep as starting values; for every USV/s born from USD through a combiner, surfaces and walls alike), `point_glyph` (a reading without a body: a glyph of constant screen size, with the gradient's halo), `spot_glyphs` (by the relation of a spot height with the interface, vocabulary em-spot-height-type 0.1.0: disc, arrow up, arrow down, square, neutral ring; hollow when excluded), `core` (the core from the table, radius with a minimum on screen), `fill_map` (the thickness between two palaeosurfaces, false colours). The grammar upstream does not change.",
     "1.6.54": "THE COMPARISON BETWEEN PATTERNS, THE AUTOMATIC POINT, THE SCALE FROM THE SIZE (MICRO-PT8, E.D. 7 Dec 2026). `edge_style.is_comparable_to`: the comparison between two patterns (connections 1.6.64) — always declared, so DASHED like every declared relation between patterns (PT6), in a violet of its own, no arrow (symmetric), its role written on the line. `node_styles.FunctionalUnitNodeGroup.pattern.representation.derived`: a point (or an areal) DERIVED — the automatic point of a pattern with no geometry of its own, the barycentre of its sub-patterns' and members' representations — is drawn LIGHTER (opacity 0.55) and its outline DOTTED, as the derived relations are lighter than the declared ones. `representation.cluster`: points of patterns closer than `overlap_px` (28) on the screen gather — into the point of the pattern that contains them when there is one, else into a cluster with their number; a click opens it. `representation.scale_from_size`: the SCALE PROPOSED for a pattern made from a geometry, by the diagonal of its envelope in metres (upper bounds: component 5, room 30, building 150, complex 1000, territory 30000, region above) — a proposal, never imposed: the scale is declared.",
     "1.6.53": "THE REPRESENTATION OF A PATTERN IN SPACE: POINT, AREAL, VOLUME (MICRO-PT7, E.D. 7 Dec 2026: «nel momento in cui ho i pattern questi devono avere anche dei loro proxy specifici… più che un proxy penso a una rappresentazione. Il tempio da lontano è un punto»). `node_styles.FunctionalUnitNodeGroup.pattern.representation`: three forms, one per distance, chosen by the share of the view's diagonal the pattern's extent fills on the screen (the measure of PT3 and SP6): members read at or above volume_from 0.25, the VOLUME (see-through prism of the members' proxies, colour of the source, outline of the role) down to areal_from 0.1, the AREAL (the footprint flat) down to point_from 0.03, the POINT (the «tessere» icon on the centroid, the name beside) under it; a declared point (no extent of its own) takes over from its sub-patterns' points under point.declared_point_from 0.015; the members' proxies fade to members_min_opacity 0.15 at areal_from; hysteresis 0.1. Derived from the members' proxies, or DECLARED (the quale footprint on the pattern, qualia 1.6.23: POLYGON or POINT, with its source) — the declared wins, outlined dashed. A pattern drawn in one of the forms stands for its sub-patterns. Read by EMStudio (pattern-representation.ts) and s3dgraphy.pattern_representation; the same in 2D and 3D. Nothing else changes.",
@@ -7037,7 +7038,7 @@
           "border_style": "dashed"
         },
         "representation": {
-          "_comment": "1.6.53 (MICRO-PT7, E.D. 7 Dec 2026: «più che un proxy penso a una rappresentazione. Il tempio da lontano è un punto») · the REPRESENTATION of a pattern in space (never «proxy»): three forms, one per distance, chosen by the share of the view's diagonal the pattern's extent fills on the screen — the measure of the scale from the distance (PT3) and of «Hide when far» (SP6), never metres. At or above `volume_from` nothing is drawn for the pattern: its members are read (their proxies). Under it the VOLUME (`volume`: the hull in plan of the members' proxies extruded over their heights, see-through), under `areal_from` the AREAL (`areal`: the footprint flat, at the foot of the volume), under `point_from` the POINT (`point`: the pattern's icon — the «tessere», src/2D/FunctionalUnitNodeGroup.svg — on its centroid, its name beside). The colour is the strength of the source (`evidence_modifiers`), the line of the outline the role (`role_modifiers`: a double outline for type · variety · variant, the inner one solid / dashed / dotted). The members' proxies fade as the pattern takes over: opacity 1 at volume_from, `members_min_opacity` at areal_from, gone under it. `hysteresis`: the share has to pass a threshold by this fraction before the form changes back. DERIVED when members have proxies (the units of the sub-patterns too); DECLARED — the quale `footprint` on the pattern (qualia 1.6.23: a POLYGON or a POINT, with its source) — wins when present, as a declared life wins over the proposed one (PT6); a declared one is outlined `declared.border_style`. A declared POINT has no extent of its own: it is never a volume nor an areal (the extent its members give is only how far away it is), and it takes over from its sub-patterns as a point when that extent falls under `point.declared_point_from` — after its sub-patterns have become points (the temple a point first, then the city) — or always when it has none. NESTING: a pattern drawn in one of the three forms stands for its sub-patterns (they are not drawn); a pattern whose members are read lets its sub-patterns be measured on their own. The same rule in 2D (a map) and in 3D. Read by EMStudio (pattern-representation.ts) and s3dgraphy.pattern_representation.",
+          "_comment": "1.6.53 (MICRO-PT7, E.D. 7 Dec 2026: «più che un proxy penso a una rappresentazione. Il tempio da lontano è un punto») · the REPRESENTATION of a pattern in space (never «proxy»): three forms, one per distance, chosen by the share of the view's diagonal the pattern's extent fills on the screen — the measure of the scale from the distance (PT3) and of «Hide when far» (SP6), never metres. At or above `volume_from` nothing is drawn for the pattern: its members are read (their proxies). Under it the VOLUME (`volume`: the hull in plan of the members' proxies extruded over their heights, see-through), under `areal_from` the AREAL (`areal`: the footprint flat, at the foot of the volume), under `point_from` the POINT (`point`: the pattern's icon — the «tessere», src/2D/FunctionalUnitNodeGroup.svg — on its centroid, its name beside). The colour is the strength of the source (`evidence_modifiers`), the line of the outline the role (`role_modifiers`: a double outline for type · variety · variant, the inner one solid / dashed / dotted). The members' proxies fade as the pattern takes over: opacity 1 at volume_from, `members_min_opacity` at areal_from, gone under it. `hysteresis`: the share has to pass a threshold by this fraction before the form changes back. DERIVED when members have proxies (the units of the sub-patterns too); DECLARED — the quale `footprint` on the pattern (qualia 1.6.23: a POLYGON or a POINT, with its source) — wins when present, as a declared life wins over the proposed one (PT6); a declared one is outlined `declared.border_style`. A declared POINT has no extent of its own: it is never a volume nor an areal (the extent its members give is only how far away it is), and it takes over from its sub-patterns as a point when that extent falls under `point.declared_point_from` — after its sub-patterns have become points (the temple a point first, then the city) — or always when it has none. NESTING: a pattern drawn in one of the three forms stands for its sub-patterns (they are not drawn) — 1.6.56 (MICRO-PT10): only when its representation is DECLARED; a DERIVED one is a frame around its children (`derived.hides_sub_patterns` false); a pattern whose members are read lets its sub-patterns be measured on their own. The same rule in 2D (a map) and in 3D. Read by EMStudio (pattern-representation.ts) and s3dgraphy.pattern_representation.",
           "measure": "screen_share_of_diagonal",
           "volume_from": 0.25,
           "areal_from": 0.1,
@@ -7065,9 +7066,43 @@
             "border_style": "dashed"
           },
           "derived": {
-            "_comment": "1.6.54 (MICRO-PT8) · a representation DERIVED where nothing is declared and no member has a proxy: the point is the barycentre of the representations (declared or derived) of the sub-patterns and the members, climbing up the patterns; nothing has geometry → no point («pattern without a place», in the panel of the warnings). Drawn lighter and dotted, as a derived relation is lighter than a declared one.",
+            "_comment": "1.6.54 (MICRO-PT8) · a representation DERIVED where nothing is declared and no member has a proxy: the point is the barycentre of the representations (declared or derived) of the sub-patterns and the members, climbing up the patterns; nothing has geometry → no point («pattern without a place», in the panel of the warnings). Drawn lighter and dotted, as a derived relation is lighter than a declared one. 1.6.56 (MICRO-PT10, E.D. 7 Dec 2026: the City with no geometry took the Temple's place too early): a pattern whose representation is DERIVED from its children does NOT stand for them (`hides_sub_patterns` false): it is drawn as a light dashed FRAME / halo around them (`frame`, the envelope of s3dgraphy.pattern_representation.derived_points: the places of its sub-patterns, declared or derived, and its members' footprints) and becomes a POINT only when its children's points gather (`becomes_point`: when_sub_patterns_cluster — the cluster of `cluster` resolves into the container's point). A DECLARED representation keeps the thresholds of 1.6.53.",
             "opacity": 0.55,
-            "border_style": "dotted"
+            "border_style": "dotted",
+            "hides_sub_patterns": false,
+            "becomes_point": "when_sub_patterns_cluster",
+            "frame": {
+              "border_style": "dashed",
+              "border_width": 1.2,
+              "fill_from": "border",
+              "fill_opacity": 0.06,
+              "padding_px": 6
+            }
+          },
+          "status": {
+            "_comment": "1.6.56 (MICRO-PT10, E.D. 7 Dec 2026: «mi serve che sia esplicito se il nodo NON ha visualizzazione di qualche tipo personalizzata o se si appoggia a geometrie degli elementi che contiene») · THE STATUS OF THE REPRESENTATION, always said in words and with a SIGN: on the pattern's circle (Pattern view), on its point / areal (Space), in the legend, in the Inspector at the top of the Representation section and in the tooltip. `declared`: a point or an areal of its own, with its source («without a source» a warning) — a FULL sign. `derived`: no geometry of its own, it leans on its members / sub-patterns (which, how many) — a FRAME. `none`: neither its own nor derivable («pattern without a place») — an EMPTY sign with «?». Computed by s3dgraphy.pattern_representation.representation_status (functional_matrix units[].representation_status). [scelta PT10] the sign is a small disc at the top right of the circle / beside the point, `size` px.",
+            "sign": {
+              "position": "top_right",
+              "size": 8
+            },
+            "declared": {
+              "sign": "full",
+              "fill_from": "border",
+              "fill_opacity": 1.0
+            },
+            "derived": {
+              "sign": "frame",
+              "fill_opacity": 0.0,
+              "border_style": "solid",
+              "border_width": 1.4
+            },
+            "none": {
+              "sign": "empty",
+              "glyph": "?",
+              "fill_opacity": 0.0,
+              "border_style": "dotted",
+              "border_width": 1.0
+            }
           },
           "cluster": {
             "_comment": "1.6.54 (MICRO-PT8) · points of patterns that overlap on the screen (centres closer than overlap_px) gather: into the point of the pattern that contains them all when it exists, else into a cluster showing their number; a click on the cluster frames them (opens it). [scelta PT8] 28 px ≈ one icon and a quarter.",
@@ -7075,7 +7110,7 @@
             "min_count": 2
           },
           "scale_from_size": {
-            "_comment": "1.6.54 (MICRO-PT8) · the scale PROPOSED for a pattern made from a geometry (a GIS feature, a sketch, a point): the diagonal of the envelope in metres, each value the upper bound of its scale; above the last, «region». A point has no extent: no proposal (the scale of the dialog stays). A proposal, never imposed: the scale is declared (PT2). [scelta PT8] the bounds.",
+            "_comment": "1.6.54 (MICRO-PT8) · the scale PROPOSED for a pattern made from a geometry (a GIS feature, a sketch, a point): the diagonal of the envelope in metres, each value the upper bound of its scale; above the last, «region». A point has no extent: no proposal (the scale of the dialog stays). A proposal, never imposed: the scale is declared (PT2). [scelta PT8] the bounds. 1.6.56 (MICRO-PT10): `settlement` up to 5000 m — a village of a few hundred metres to a town of a few kilometres; the complex keeps 1000 [scelta PT10].",
             "unit": "m",
             "bounds": [
               [
@@ -7093,6 +7128,10 @@
               [
                 "complex",
                 1000
+              ],
+              [
+                "settlement",
+                5000
               ],
               [
                 "territory",

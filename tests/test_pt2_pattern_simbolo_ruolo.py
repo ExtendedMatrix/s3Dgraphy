@@ -39,7 +39,7 @@ def _hex(v):
 def test_the_visual_rules_carry_the_pattern_symbol():
     rules = _json("em_visual_rules.json")
     # 1.6.52 (MICRO-PT3) builds on it: the canvas box, four roles, the icon
-    assert rules["version"] in ("1.6.51", "1.6.52", "1.6.53", "1.6.54", "1.6.55")
+    assert rules["version"] in ("1.6.51", "1.6.52", "1.6.53", "1.6.54", "1.6.55", "1.6.56")
     assert "1.6.51" in rules["_changelog"]
     fu = rules["node_styles"]["FunctionalUnitNodeGroup"]
     st = fu["style"]
@@ -79,7 +79,7 @@ def test_the_membership_edge_has_its_style():
 
 def test_the_role_lives_where_the_scale_lives():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.62"  # 1.6.62 dal 7 dic 2026 (MICRO-PT6: la scala regione); 1.6.61 MICRO-PT3: variety, variant
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.63"  # 1.6.63 dal 7 dic 2026 (MICRO-PT10: la scala insediamento); 1.6.62 dal 7 dic 2026 (MICRO-PT6: la scala regione); 1.6.61 MICRO-PT3: variety, variant
     props = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]["properties"]
     scale, role = props["scale"], props["pattern_role"]
     # the same mechanism: a node element, an enum, a TYPE on crm:P2_has_type
@@ -94,10 +94,10 @@ def test_the_role_lives_where_the_scale_lives():
     # …but OPEN, unlike the scale
     assert role["open"] is True and "open" not in scale
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.35"' in ttl  # 1.6.35 MICRO-PT8; 1.6.34: em:FunctionalScaleRegion (MICRO-PT6, 7 Dec); 1.6.33 MICRO-PT3
+    assert 'owl:versionInfo "1.6.36"' in ttl  # 1.6.36: em:FunctionalScaleSettlement, em:ComparisonRole* (MICRO-PT10, 7 Dec); 1.6.35 MICRO-PT8; 1.6.34: em:FunctionalScaleRegion (MICRO-PT6, 7 Dec); 1.6.33 MICRO-PT3
     for c in ("em:PatternRoleExemplar", "em:PatternRoleType"):
         assert f"{c}\n    a crm:E55_Type" in ttl
-    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.35"
+    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.36"
     # no new class
     reg = _json("node_registry.generated.json")
     assert not any("Pattern" in k for k in reg["node_types"])

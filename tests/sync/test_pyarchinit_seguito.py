@@ -88,7 +88,7 @@ def test_2_the_datamodel_says_source_code_for_every_unit():
     import s3dgraphy
     path = Path(s3dgraphy.__file__).parent / "JSON_config" / "s3Dgraphy_node_datamodel.json"
     dm = json.loads(path.read_text(encoding="utf-8"))
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.62"  # 1.6.62 dal 7 dic 2026 (MICRO-PT6: la scala regione); 1.6.61 dal 6 dic 2026 (MICRO-PT3: varietà e variante nel ruolo del pattern); 1.6.60 dal 5 dic 2026 (MICRO-PT2: il ruolo del pattern, FunctionalUnitNodeGroup data.pattern_role); 1.6.59 dal 4 dic 2026 (MICRO-RS1: l'RM senza indirizzo proprio, ResourceNode data.master_confirmed); 1.6.58 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: PropertyNode data.reading_condition)
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.63"  # 1.6.63 dal 7 dic 2026 (MICRO-PT10: la scala insediamento); 1.6.62 dal 7 dic 2026 (MICRO-PT6: la scala regione); 1.6.61 dal 6 dic 2026 (MICRO-PT3: varietà e variante nel ruolo del pattern); 1.6.60 dal 5 dic 2026 (MICRO-PT2: il ruolo del pattern, FunctionalUnitNodeGroup data.pattern_role); 1.6.59 dal 4 dic 2026 (MICRO-RS1: l'RM senza indirizzo proprio, ResourceNode data.master_confirmed); 1.6.58 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: PropertyNode data.reading_condition)
     def find(o):
         if isinstance(o, dict):
             if isinstance(o.get("source_code"), dict):

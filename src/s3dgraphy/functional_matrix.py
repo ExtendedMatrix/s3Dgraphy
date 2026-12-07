@@ -308,16 +308,25 @@ def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
     was declared in another CRS (``reprojected_from``);
     ``units[].representation_derived`` (MICRO-PT8) — the AUTOMATIC point of a
     pattern that declares nothing (:func:`s3dgraphy.pattern_representation.derived_points`),
-    None otherwise; ``representation_issues`` — the warnings «without a
+    None otherwise — MICRO-PT10: with its ``envelope``, ``bbox``, ``extent_m``
+    (the places of its sub-patterns, declared or derived, and its members'
+    footprints); ``units[].representation_status`` (MICRO-PT10) —
+    :func:`s3dgraphy.pattern_representation.representation_statuses`: ``{status
+    declared|derived|none, form, source, sources, warning, from, n,
+    n_patterns, n_units, text}``; ``representation_issues`` — the warnings «without a
     source» / «without a place»; ``relations_depth`` the steps of the
     transitive order (:data:`s3dgraphy.functional_relations.TRANSITIVE_DEPTH`)."""
     chron = graph.chronology() if chronology is None else chronology
     scrs = scene_crs or _graph_crs(graph)
-    from .pattern_representation import derived_points, representation_issues
+    from .pattern_representation import derived_points, representation_issues, representation_statuses
     try:
         derived_pts = derived_points(graph, crs=scrs)
     except Exception:  # noqa: BLE001 — the automatic point never breaks the answer
         derived_pts = {}
+    try:
+        rep_status = representation_statuses(graph, lang=lang)
+    except Exception:  # noqa: BLE001 — nor does the status
+        rep_status = {}
     intervals = graph.epoch_intervals()
     L = matrix_lanes(graph, lanes)
     order = {ln["id"]: i for i, ln in enumerate(L)}
@@ -406,8 +415,11 @@ def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
                       # MICRO-PT7 · the DECLARED representation in space (a POINT or an
                       # areal, the quale footprint on the pattern), None when not declared
                       "representation": _declared_rep(graph, fid, scrs),
-                      # MICRO-PT8 · the automatic point (the barycentre climbing up)
-                      "representation_derived": derived_pts.get(fid)})
+                      # MICRO-PT8 · the automatic point (the barycentre climbing up);
+                      # MICRO-PT10 · with its envelope (the sub-patterns' places too)
+                      "representation_derived": derived_pts.get(fid),
+                      # MICRO-PT10 · the status, explicit: declared / derived / none
+                      "representation_status": rep_status.get(fid)})
 
     def sort_key(u: Dict[str, Any]):
         s = u["life"][0]

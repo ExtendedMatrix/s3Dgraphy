@@ -154,6 +154,12 @@ def validate(graph: Graph) -> Dict[str, Any]:
     D.nn series (:func:`diagnostics.document_series_hints`). A unit
     without a number is a WARNING (``[unnumbered]``, MICRO-LG11,
     :func:`diagnostics.unnumbered_hints`).
+    MICRO-PT10: a CYCLE in the containment between patterns
+    (``is_in_functional_unit``, a pattern inside itself through others) is an
+    ISSUE, with its path (:func:`s3dgraphy.functional_units.containment_cycles`);
+    an edge whose ``attributes.source`` is not the id of a node is an INFO
+    with the action «turn it into a document»
+    (:func:`diagnostics.edge_source_hints`), never a refusal.
     Minimal and extensible; adds no side effects."""
     nodes = list(getattr(graph, "nodes", []) or [])
     edges = list(getattr(graph, "edges", []) or [])
@@ -170,6 +176,16 @@ def validate(graph: Graph) -> Dict[str, Any]:
             f"property '{r['property_name']}' ({r['property']}) is in the "
             f"paradata group of '{r['owner_name']}' ({r['owner']}) but "
             f"'{r['owner_name']}' has no has_property to it")
+    # MICRO-PT10: a pattern that contains itself (a file written before the
+    # guard of functional_units.nest, or by hand)
+    from .functional_units import containment_cycles
+    for path in containment_cycles(graph):
+        names = [str(getattr(graph.find_node_by_id(i), "name", "") or i) for i in path]
+        issues.append(
+            "containment cycle (is_in_functional_unit): "
+            + " ⊂ ".join(f"'{n}'" for n in names)
+            + " (" + " → ".join(path) + "): a pattern cannot be inside itself — "
+            "remove one of these edges")
     from .diagnostics import extraction_source_hints
     info: List[str] = []
     for r in extraction_source_hints(graph):
@@ -185,6 +201,13 @@ def validate(graph: Graph) -> Dict[str, Any]:
             f"property '{r['source_name']}' ({r['source']}) is documented in "
             f"'{r['target_name']}' ({r['target']}) without an extractor "
             f"({r['edge_type']}): insert the extractor?")
+    # MICRO-PT10: an edge whose source is a text, not a node
+    from .diagnostics import edge_source_hints
+    for r in edge_source_hints(graph):
+        info.append(
+            f"edge '{r['edge']}' ({r['edge_type']} '{r['source']}' → '{r['target']}') "
+            f"cites as its source «{r['text']}», which is not a node of the graph: "
+            f"turn it into a document?")
     # MICRO-FOTO-DOCUMENTI-BBOX C: a document named outside the D.nn series
     from .diagnostics import document_series_hints
     for r in document_series_hints(graph):

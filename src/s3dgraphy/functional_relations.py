@@ -518,13 +518,16 @@ def comparison_roles(graph: Any = None) -> List[str]:
     ``attributes.role``): the suggested values of the connections datamodel,
     then every other word already used in ``graph`` — an OPEN vocabulary that
     grows with the study, never invented here (MICRO-PT8)."""
-    from .edges import get_connections_datamodel  # noqa: PLC0415
-    dm = get_connections_datamodel()
+    # MICRO-PT10: read from the datamodel FILE — the loader's expanded edge
+    # carries no `attributes`, so until PT10 this always fell back to the list
+    # written here (the three of PT8; support, exposure, boundary were missed)
+    from .nodes.base_node import load_json_mapping  # noqa: PLC0415
     try:
-        spec = (dm.get_edge_definition("is_comparable_to") or {})["attributes"]["role"]
+        raw = load_json_mapping("s3Dgraphy_connections_datamodel.json")
+        spec = raw["edge_types"]["is_comparable_to"]["attributes"]["role"]
         out = list(spec.get("suggested_values") or [])
     except Exception:  # noqa: BLE001 — an older datamodel
-        out = ["type", "variety", "variant"]
+        out = ["type", "variety", "variant", "support", "exposure", "boundary"]
     for e in getattr(graph, "edges", None) or []:
         if e.edge_type != "is_comparable_to":
             continue

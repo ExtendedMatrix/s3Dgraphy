@@ -56,8 +56,11 @@ from ..nodes.group_node import FunctionalUnitNodeGroup
 from ..nodes.landscape_unit_node import TopographicUnitNode
 from ..nodes.property_node import PropertyNode
 
-#: ``scala`` of the table → ``data.scale`` (node datamodel 1.6.52)
-SCALES_IT = {"regione": "region", "territorio": "territory", "complesso": "complex", "edificio": "building",
+#: ``scala`` of the table → ``data.scale`` (node datamodel 1.6.52; 1.6.63
+#: MICRO-PT10: «insediamento» → settlement). The English values of the
+#: vocabulary are read as themselves too.
+SCALES_IT = {"regione": "region", "territorio": "territory", "insediamento": "settlement",
+             "complesso": "complex", "edificio": "building",
              "ambiente": "room", "componente": "component"}
 
 _SITE_ID = re.compile(r"^\s*(S\d+)\b\s*(.*)$")
@@ -294,7 +297,7 @@ def import_landscape_matrix_csv(path: str, *, title: str = "Landscape Matrix",
             b.warnings.append(f"[phase] row v0 {r['riga_v0']}: a phase with no identity before it on {sid} — kept as its own unit")
         fid = "fu_" + _sid("fu", sid, r["riga_v0"], r.get("identita"))
         scale_it = (r.get("scala") or "").strip()
-        scale = SCALES_IT.get(scale_it)
+        scale = SCALES_IT.get(scale_it.lower()) or (scale_it.lower() if scale_it.lower() in SCALES_IT.values() else None)
         if scale_it and scale is None:
             b.warnings.append(f"[scale] row v0 {r['riga_v0']}: «{scale_it}» is not a scale of the vocabulary")
         node = FunctionalUnitNodeGroup(fid, (r.get("identita") or "").strip(),

@@ -259,9 +259,28 @@
           "suggested_values": [
             "type",
             "variety",
-            "variant"
+            "variant",
+            "support",
+            "exposure",
+            "boundary"
           ],
-          "description": "IN WHAT SENSE the two patterns are compared. An OPEN vocabulary: the suggested values are the roles of a pattern of PT3 (type · variety · variant: «this villa is a variant of that type»), read from the TARGET's side (the source is a <role> of the target); any other word is kept as written and read back unchanged — the comparison of a villa with its plateau (landscape) needs roles that are not type/variety/variant (support, exposure, boundary were heard), which are NOT added here: proposed in the report of MICRO-PT8, to be decided by E.D. A client extends the list it offers from the words already used in the graph (s3dgraphy.functional_relations.comparison_roles).",
+          "suggested_labels": {
+            "type": {"en": "type", "it": "tipo"},
+            "variety": {"en": "variety", "it": "varietà"},
+            "variant": {"en": "variant", "it": "variante"},
+            "support": {"en": "support", "it": "supporto"},
+            "exposure": {"en": "exposure", "it": "esposizione"},
+            "boundary": {"en": "boundary", "it": "confine"}
+          },
+          "suggested_concepts": {
+            "type": "em:PatternRoleType",
+            "variety": "em:PatternRoleVariety",
+            "variant": "em:PatternRoleVariant",
+            "support": "em:ComparisonRoleSupport",
+            "exposure": "em:ComparisonRoleExposure",
+            "boundary": "em:ComparisonRoleBoundary"
+          },
+          "description": "IN WHAT SENSE the two patterns are compared. An OPEN vocabulary: the suggested values are the roles of a pattern of PT3 (type · variety · variant: «this villa is a variant of that type»), read from the TARGET's side (the source is a <role> of the target), and — MICRO-PT10, E.D. 7 Dec 2026, «sì» to the question of the report of MICRO-PT8 — the words of the LANDSCAPE: support (the plateau that bears the villa), exposure (the slope, the aspect, the view), boundary (the river, the ridge, the walls that limit), em.ttl 1.6.36 em:ComparisonRoleSupport · em:ComparisonRoleExposure · em:ComparisonRoleBoundary. SUGGESTED, NOT MANDATORY: any other word is kept as written and read back unchanged. `suggested_labels` the words in English and Italian; `suggested_concepts` what each suggested word means in em.ttl (the role still leaves to RDF as the plain literal em:comparisonRole). A client extends the list it offers from the words already used in the graph (s3dgraphy.functional_relations.comparison_roles).",
           "mapping": {
             "rdf": "em:comparisonRole on the em:Assertion of the edge (declared_source_assertion)",
             "extension_status": "proposed"

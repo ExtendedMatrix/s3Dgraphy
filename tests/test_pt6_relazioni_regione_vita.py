@@ -101,15 +101,15 @@ def _from_above(g):
 def test_region_is_the_widest_scale_there_and_back():
     assert FUNCTIONAL_SCALES[0] == "region" and FUNCTIONAL_SCALES[1] == "territory"
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.62"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.63"  # 1.6.63 MICRO-PT10: la scala insediamento
     sc = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]["properties"]["scale"]
     assert tuple(sc["values"]) == FUNCTIONAL_SCALES
     assert sc["labels"]["region"] == "region"
     assert sc["rdf"]["concepts"]["region"] == "em:FunctionalScaleRegion"
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.35"' in ttl
+    assert 'owl:versionInfo "1.6.36"' in ttl
     assert "em:FunctionalScaleRegion\n    a crm:E55_Type" in ttl
-    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.35"
+    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.36"
     assert FunctionalUnitNodeGroup("p", "Provincia", scale="region").scale == "region"
 
 

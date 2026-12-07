@@ -32,7 +32,7 @@ def _json(name):
 
 def test_the_rules_carry_the_canvas_box_and_four_roles():
     rules = _json("em_visual_rules.json")
-    assert rules["version"] in ("1.6.52", "1.6.53", "1.6.54", "1.6.55")  # 1.6.53 MICRO-PT7: the representation; 1.6.54 MICRO-PT8; 1.6.55 MICRO-PT9
+    assert rules["version"] in ("1.6.52", "1.6.53", "1.6.54", "1.6.55", "1.6.56")  # 1.6.53 MICRO-PT7: the representation; 1.6.54 MICRO-PT8; 1.6.55 MICRO-PT9; 1.6.56 MICRO-PT10
     assert "1.6.52" in rules["_changelog"]
     fu = rules["node_styles"]["FunctionalUnitNodeGroup"]
     cb = fu["pattern"]["canvas_box"]
@@ -87,7 +87,7 @@ def test_the_pattern_has_its_icon_by_name():
 
 def test_the_role_vocabulary_is_the_triad_and_stays_open():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.62"  # 1.6.62 MICRO-PT6: la scala regione
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.63"  # 1.6.63 dal 7 dic 2026 (MICRO-PT10: la scala insediamento); 1.6.62 MICRO-PT6: la scala regione
     role = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]["properties"]["pattern_role"]
     assert tuple(role["values"]) == PATTERN_ROLES == ("exemplar", "type", "variety", "variant")
     assert role["labels"]["variety"] == "variety" and role["labels"]["variant"] == "variant"
@@ -95,7 +95,7 @@ def test_the_role_vocabulary_is_the_triad_and_stays_open():
     assert role["rdf"]["concepts"]["variant"] == "em:PatternRoleVariant"
     assert role["open"] is True
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.35"' in ttl
+    assert 'owl:versionInfo "1.6.36"' in ttl
     for c in ("em:PatternRoleVariety", "em:PatternRoleVariant"):
         assert f"{c}\n    a crm:E55_Type" in ttl
     # no new class

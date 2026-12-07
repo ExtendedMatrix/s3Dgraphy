@@ -160,6 +160,169 @@ def sites_of_unit(graph: Any, fu_id: str) -> List[str]:
     return _targets_of(graph, fu_id, "is_in_location")
 
 
+# ── MICRO-PT10 · containment without cycles ──────────────────────────────────
+#
+# E.D., 7 Dec 2026 (lab dev.171, Templu v14): «Fa parte di» proposed Columnade,
+# Courtyard, Temple — patterns CONTAINED in TempluMare, which the new pattern
+# contains: choosing one makes a cycle. A pattern may be put only inside a
+# pattern that is neither itself nor one of its descendants; by default only
+# inside a WIDER one (a higher scale).
+
+class ContainmentCycle(ValueError):
+    """An ``is_in_functional_unit`` that would make a pattern contain itself.
+    ``path`` the chain ``[container, …, member]`` that the new edge would close
+    (each one is in the next), ``[member]`` for a pattern put inside itself."""
+
+    def __init__(self, message: str, path: Optional[List[str]] = None):
+        super().__init__(message)
+        self.path = list(path or [])
+
+
+def scale_rank(scale: Optional[str]) -> Optional[int]:
+    """The position of ``scale`` in :data:`FUNCTIONAL_SCALES` (0 = region, the
+    widest); None for a scale not said or not of the vocabulary."""
+    return FUNCTIONAL_SCALES.index(scale) if scale in FUNCTIONAL_SCALES else None
+
+
+def wider_scale(scale: Optional[str]) -> Optional[str]:
+    """The step above ``scale`` — what a pattern grouping patterns of this scale
+    is PROPOSED to be (the «Group into a pattern…» of PT5: above a complex, a
+    settlement). None above region, or for a scale not said."""
+    r = scale_rank(scale)
+    return FUNCTIONAL_SCALES[r - 1] if r else None
+
+
+def pattern_descendants(graph: Any, fu_id: str) -> List[str]:
+    """Every PATTERN inside ``fu_id``, recursively through
+    ``is_in_functional_unit`` (its sub-patterns, theirs, …), each once, the
+    nearest first. ``fu_id`` itself is never in the list, even when a cycle
+    already present in the graph comes back to it."""
+    out: List[str] = []
+    seen = {fu_id}
+    todo = [fu_id]
+    while todo:
+        cur = todo.pop(0)
+        for c in children(graph, cur):
+            if c not in seen:
+                seen.add(c)
+                out.append(c)
+                todo.append(c)
+    return out
+
+
+def nesting_cycle(graph: Any, member_id: str, container_id: str) -> Optional[List[str]]:
+    """The cycle ``member is_in_functional_unit container`` would close, or
+    None: ``[member]`` when the two are the same pattern, else the chain
+    ``[container, …, member]`` by which the container is ALREADY inside the
+    member (each one is in the next)."""
+    if member_id == container_id:
+        return [member_id]
+    prev: Dict[str, Optional[str]] = {member_id: None}
+    todo = [member_id]
+    while todo:
+        cur = todo.pop(0)
+        for c in children(graph, cur):
+            if c in prev:
+                continue
+            prev[c] = cur
+            if c == container_id:
+                path = [c]
+                while prev[path[-1]] is not None:
+                    path.append(prev[path[-1]])
+                return path
+            todo.append(c)
+    return None
+
+
+def nest_candidates(graph: Any, member_id: str, *, higher_only: bool = True) -> List[Dict[str, Any]]:
+    """The patterns ``member_id`` may be put INSIDE (``is_in_functional_unit``)
+    without a cycle: every pattern of the graph except the member itself and
+    ALL its descendants (:func:`pattern_descendants`).
+
+    ``higher_only`` (the default): only patterns of a strictly HIGHER scale —
+    wider, earlier in :data:`FUNCTIONAL_SCALES` (a building inside a complex,
+    a settlement, a territory, a region). A scale NOT SAID cannot be judged
+    [scelta PT10]: a member with no scale keeps every candidate, and a candidate
+    with no scale is kept (``scale_known`` False) — excluding it would hide
+    every pattern made without a scale; the cycle is excluded whatever the
+    scales. ``higher_only=False``: any scale, the cycle still excluded.
+
+    ``[{id, name, scale, scale_known, contains}]`` — ``contains`` True when
+    the candidate already holds the member — the nearest step first (the
+    unknown scales last), then by name."""
+    member = graph.find_node_by_id(member_id)
+    excluded = {member_id, *pattern_descendants(graph, member_id)}
+    m_rank = scale_rank(scale_of(member)) if is_functional_unit(member) else None
+    holders = set(parents(graph, member_id))
+    out: List[Dict[str, Any]] = []
+    for fu in functional_units_of(graph):
+        if fu.node_id in excluded:
+            continue
+        sc = scale_of(fu)
+        r = scale_rank(sc)
+        if higher_only and m_rank is not None and r is not None and r >= m_rank:
+            continue
+        out.append({"id": fu.node_id, "name": getattr(fu, "name", None) or fu.node_id,
+                    "scale": sc, "scale_known": r is not None, "contains": fu.node_id in holders})
+    out.sort(key=lambda c: (scale_rank(c["scale"]) is None, -(scale_rank(c["scale"]) or 0), str(c["name"])))
+    return out
+
+
+def nest(graph: Any, member_id: str, container_id: str, *, edge_id: Optional[str] = None) -> Any:
+    """Put ``member_id`` (a pattern or a unit) inside the pattern
+    ``container_id``: the ``is_in_functional_unit`` edge, REFUSED with
+    :class:`ContainmentCycle` when it would make a pattern contain itself
+    (:func:`nesting_cycle`). The scale is not judged here (a narrower container
+    is the person's choice; :func:`nest_candidates` only proposes the wider).
+    Already inside → the edge that is there. Returns the edge."""
+    member = graph.find_node_by_id(member_id)
+    container = graph.find_node_by_id(container_id)
+    if member is None:
+        raise KeyError(f"no node {member_id!r} in the graph")
+    if not is_functional_unit(container):
+        raise ValueError(f"{container_id!r} is not a pattern (FunctionalUnitNodeGroup)")
+    for e in graph.edges:
+        if e.edge_type == MEMBER_EDGE and e.edge_source == member_id and e.edge_target == container_id:
+            return e
+    path = nesting_cycle(graph, member_id, container_id)
+    if path is not None:
+        names = [str(getattr(graph.find_node_by_id(i), "name", "") or i) for i in path]
+        if len(path) == 1:
+            msg = f"«{names[0]}» cannot be inside itself"
+        else:
+            msg = (f"«{names[0]}» is already inside «{names[-1]}» ("
+                   + " ⊂ ".join(f"«{n}»" for n in names)
+                   + f"): putting «{names[-1]}» inside it would make a cycle")
+        raise ContainmentCycle(msg, path)
+    return graph.add_edge(edge_id or f"{member_id}__{MEMBER_EDGE}__{container_id}",
+                          member_id, container_id, MEMBER_EDGE)
+
+
+def containment_cycles(graph: Any, *, limit: int = 20) -> List[List[str]]:
+    """The cycles ALREADY in a graph's containment between patterns (a file
+    written before the guard, or by hand): one per strongly connected component
+    of ``is_in_functional_unit`` among patterns (a self-loop too), as the path
+    ``[a, b, …, a]`` (each one is in the next), at most ``limit``."""
+    import networkx as nx  # noqa: PLC0415 — a strict dependency of the library
+    G = nx.DiGraph()
+    for e in graph.edges:
+        if e.edge_type != MEMBER_EDGE:
+            continue
+        if is_functional_unit(graph.find_node_by_id(e.edge_source)) \
+                and is_functional_unit(graph.find_node_by_id(e.edge_target)):
+            G.add_edge(e.edge_source, e.edge_target)
+    out: List[List[str]] = []
+    for comp in sorted(nx.strongly_connected_components(G), key=lambda c: sorted(c)):
+        start = sorted(comp)[0]
+        if len(comp) == 1 and not G.has_edge(start, start):
+            continue
+        cyc = nx.find_cycle(G.subgraph(comp), source=start)
+        out.append([u for u, _v in cyc] + [cyc[0][0]])
+        if len(out) >= limit:
+            break
+    return out
+
+
 def transformations(graph: Any, fu_id: Optional[str] = None) -> List[Dict[str, Any]]:
     """The chain of identities: ``changed_from`` between two functional units,
     ``{edge_id, latter, former, change_type, transformation_kind, note}``
@@ -892,6 +1055,8 @@ __all__ = [
     "DISPLACEMENT_ORIGIN_TYPES",
     "is_functional_unit", "functional_units_of", "scale_of", "role_of", "evidence_of_unit",
     "children", "parents", "members", "handles", "sites_of_unit",
+    "ContainmentCycle", "scale_rank", "wider_scale", "pattern_descendants", "nesting_cycle",
+    "nest_candidates", "nest", "containment_cycles",
     "transformations", "uses", "declared_life", "life", "instances", "coherence", "evidence",
     "presence", "changed_from_to_review",
     "span_horizons", "life_for_horizons", "horizons_of_life",

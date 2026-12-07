@@ -608,6 +608,21 @@ is a cycle, an error with its paths. A GIS layer given as the source of a repres
 is cited through its document (the one linked to the layer, else one promoted beside it):
 a file is not a source, and ``extracted_from`` does not take one.
 
+The urban step (MICRO-PT10, 7 Dec 2026): between the territory and the complex sits the
+SETTLEMENT (IT «insediamento», node datamodel 1.6.63, em.ttl 1.6.36) -- the town, the
+city, the village: the scale says the size, not the kind, and the territory becomes the
+land of a settlement. A pattern is never inside itself: it may be put only inside a
+pattern that is neither itself nor one of its descendants, by default a wider one
+(``functional_units.nest_candidates``), and the library's nesting (``functional_units.nest``,
+a pattern from a geometry, the proposals) refuses a cycle; a cycle already in a file is an
+error of ``api.validate``, with its path. Every pattern says the STATUS of its
+representation: declared (its own point or areal, with its source), derived (it leans on
+its sub-patterns and members, which and how many: drawn as a frame around them, it does not
+hide them) or none («pattern without a place»); the derived envelope takes in the places
+of the sub-patterns, climbing up as the point does. Two declared areals -- the city and the
+circuit of its walls -- give the inside and the outside (``pattern_representation.clip_areals``,
+with shapely): new areals, the outside a polygon with a hole, citing the sources of both.
+
 The chain is traversed transitively: if A ``changed_from`` B and B ``changed_from`` C,
 then A, B, and C form a single instance chain representing the complete biography of
 a physical object through time.

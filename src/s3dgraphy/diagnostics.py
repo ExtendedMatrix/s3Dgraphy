@@ -543,6 +543,36 @@ def read_only_edge_hints(graph) -> List[dict]:
 
 
 # ---------------------------------------------------------------------------
+# An edge whose source is a text, not a node (MICRO-PT10, E.D. 7 Dec 2026)
+# ---------------------------------------------------------------------------
+
+def edge_source_hints(graph) -> List[dict]:
+    """The edges whose ``attributes.source`` is NOT the id of a node of the
+    graph — a bibliographic citation typed in, a name, an id of a node no
+    longer there: the declared relations between patterns (is_after,
+    has_same_time, changed_from, is_comparable_to, connections 1.6.63 / 1.6.64)
+    want the id of a DocumentNode or ExtractorNode, so the source leaves to RDF
+    (em:Assertion, crm:P70i). An INFORMATION with its action, «turn it into a
+    document», never an issue and never a refusal: ``api.validate`` lists it
+    under ``info``; the edge is kept as written. One record per edge:
+    ``{edge, edge_type, source, target, text, action}`` (``action``
+    ``make_document``). Read-only."""
+    ids = {n.node_id for n in graph.nodes}
+    out: List[dict] = []
+    for e in graph.edges:
+        attrs = getattr(e, "attributes", None)
+        if not isinstance(attrs, dict):
+            continue
+        src = attrs.get("source")
+        if not isinstance(src, str) or not src.strip() or src in ids:
+            continue
+        out.append({"edge": e.edge_id, "edge_type": e.edge_type,
+                    "source": e.edge_source, "target": e.edge_target,
+                    "text": src, "action": "make_document"})
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Units without a number (node datamodel 1.6.55, MICRO-LG11)
 # ---------------------------------------------------------------------------
 

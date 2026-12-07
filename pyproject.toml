@@ -137,6 +137,11 @@ geo = [
     # Only that function imports it, lazily; reading the palaeosurface of an
     # epoch, the boreholes table, the rasters stay pure Python.
     "numpy>=1.21",
+    # MICRO-PT10: «Clip with…» — the inside and the outside of two declared
+    # areals (the city and its walls), polygons with holes
+    # (s3dgraphy.pattern_representation.clip_areals). Only that function imports
+    # it, lazily; without it the clip answers MissingDependency.
+    "shapely>=2.0",
 ]
 pdf = [
     # Text extraction from PDF sources, for StratiMiner's Path A
