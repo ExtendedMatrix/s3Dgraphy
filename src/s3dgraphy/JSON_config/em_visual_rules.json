@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.52",
+  "version": "1.6.53",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -9,6 +9,7 @@
     "In breve: qui si decide di che colore DISEGNARE una US; li si registra di che colore ERA."
   ],
   "_changelog": {
+    "1.6.53": "THE REPRESENTATION OF A PATTERN IN SPACE: POINT, AREAL, VOLUME (MICRO-PT7, E.D. 7 Dec 2026: «nel momento in cui ho i pattern questi devono avere anche dei loro proxy specifici… più che un proxy penso a una rappresentazione. Il tempio da lontano è un punto»). `node_styles.FunctionalUnitNodeGroup.pattern.representation`: three forms, one per distance, chosen by the share of the view's diagonal the pattern's extent fills on the screen (the measure of PT3 and SP6): members read at or above volume_from 0.25, the VOLUME (see-through prism of the members' proxies, colour of the source, outline of the role) down to areal_from 0.1, the AREAL (the footprint flat) down to point_from 0.03, the POINT (the «tessere» icon on the centroid, the name beside) under it; a declared point (no extent of its own) takes over from its sub-patterns' points under point.declared_point_from 0.015; the members' proxies fade to members_min_opacity 0.15 at areal_from; hysteresis 0.1. Derived from the members' proxies, or DECLARED (the quale footprint on the pattern, qualia 1.6.23: POLYGON or POINT, with its source) — the declared wins, outlined dashed. A pattern drawn in one of the forms stands for its sub-patterns. Read by EMStudio (pattern-representation.ts) and s3dgraphy.pattern_representation; the same in 2D and 3D. Nothing else changes.",
     "1.6.52": "THE PATTERN IN THE MATRIX CANVAS, ITS ICON, FOUR ROLES (MICRO-PT3, decisions of E.D. 5–6 Dec 2026). (1) `node_styles.FunctionalUnitNodeGroup.pattern.canvas_box`: the BOX a pattern takes in a graph drawn by its nodes (the Matrix canvas), so the layout makes room for the circle — a pattern is no longer stretched over the 90×32 box of a unit: the circle of `pattern.radius` (r from the members and sub-patterns, counted on `members_edge` = is_in_functional_unit, every incoming one) at the top centre, its name under it in a band of `label_band`, the width at least `min_width` so the name has room; the drawn circle (and the connect handle) is the 2r square, the rest of the box is the name's. em-core reads it (EMStudio crates/em-core geometry.rs: no type and no number cabled); the views of the Pattern tab keep their own bubble boxes. (2) `role_modifiers` += variety and variant (node datamodel 1.6.61: the role vocabulary becomes exemplar · type · variety · variant, E.D.'s notes p. 59, still OPEN): all three non-exemplar roles have the double border, and the INNER line says how far from the type — type solid, variety dashed, variant dotted (`inner_style`); the outer line stays the strength of the source. A value not listed is still drawn as an exemplar. (3) The pattern has an ICON: src/2D/FunctionalUnitNodeGroup.svg, the «tessere» chosen by E.D. on 6 Dec 2026 — a ring with three full tiles and an empty one, the unit the pattern makes one wait for (notes p. 25); white glyph like its siblings ActivityNodeGroup.svg / ParadataNodeGroup.svg, resolved by the type's name (no declaration: replaceable by replacing the file). em_palette_icons.json (the GraphML label prefixes) is unchanged: a pattern has no yEd image node.",
     "1.6.51": "THE PATTERN'S SYMBOL IS THE LANGUAGE'S, NOT A VIEW'S (MICRO-PT2, decision of E.D. 4 Dec 2026, after the report of MICRO-PT1). `node_styles.FunctionalUnitNodeGroup` (it had none: every consumer fell back to `unknown`, the red question mark): the pattern is a CIRCLE whose radius grows with its members (`pattern.radius`); open, the BRACES with its members; its sub-patterns circles inside the circle (two levels); the BORDER is the strength of the source, read from the members (`evidence_modifiers`: stratigraphic → the border of US, documentary → USD, reconstructive → USVs, symbol → grey #8C8C8C dotted); the ROLE (node datamodel 1.6.60, data.pattern_role, an OPEN vocabulary) draws an exemplar with a single border and a type with a double one (`role_modifiers`, a value not listed = exemplar); closed by the zoom = a veil of its border colour and the number of members, content NOT KNOWN (no member read, no sub-pattern) = no fill and «?» (`content_modifiers.unknown`); a unit in more than one pattern carries the number of its patterns (`shared_member`). `style` keeps plain sRGB hex (fill #FFFFFF, border the symbol grey) so the Matrix canvas, the palette and em-core read it as any other type; the veil is `pattern.closed.fill_from` + `fill_opacity`, not a colour. `edge_style.is_in_functional_unit` (the gap noted under is_in_representation_model_group): a tag, not structure — dotted, the symbol grey. One rule for 2D and 3D: EMStudio's Functional Matrix, the Landscape Matrix and the tab «Pattern» read this entry; EM Tools draws no pattern in 3D today (nothing to read yet).",
     "1.6.49": "THE VOICE IS AN ACT, THE DOCUMENT IS THE EXCEPTION (MICRO la voce è un atto, E.D. 1 Dec 2026). StratiField records a voice command held down or a dictation filling a sheet; the file (FLAC, Opus, MP3) goes to the bucket and its normal status is to be the GUARANTEE of the act it produced, on the DTC plane — a Document only by explicit promotion, when the sound itself is cited. Three vocabulary entries, no node and no class: `dtc_kinds.acquisition.audio_recording` (family capture, mapping crmdig:D2 Digitization Process ⊂ D11 ⊂ D7 + prov:Activity like `photo` — to be confirmed by E.D., see its `_mapping_note`), `dtc_kinds.device.microphone`, `document_content_natures.audio_object` (metadata, no glyph). Glyphs 20_audio_recording and 11_device_microphone (2d_glyphs dtc:audio_recording, dtc:microphone, generated by tools/glyphs_from_svg). No format hierarchy: the container is on the Resource. Nothing written before is migrated.",
@@ -7032,6 +7033,35 @@
         },
         "appearance": {
           "border_style": "dashed"
+        },
+        "representation": {
+          "_comment": "1.6.53 (MICRO-PT7, E.D. 7 Dec 2026: «più che un proxy penso a una rappresentazione. Il tempio da lontano è un punto») · the REPRESENTATION of a pattern in space (never «proxy»): three forms, one per distance, chosen by the share of the view's diagonal the pattern's extent fills on the screen — the measure of the scale from the distance (PT3) and of «Hide when far» (SP6), never metres. At or above `volume_from` nothing is drawn for the pattern: its members are read (their proxies). Under it the VOLUME (`volume`: the hull in plan of the members' proxies extruded over their heights, see-through), under `areal_from` the AREAL (`areal`: the footprint flat, at the foot of the volume), under `point_from` the POINT (`point`: the pattern's icon — the «tessere», src/2D/FunctionalUnitNodeGroup.svg — on its centroid, its name beside). The colour is the strength of the source (`evidence_modifiers`), the line of the outline the role (`role_modifiers`: a double outline for type · variety · variant, the inner one solid / dashed / dotted). The members' proxies fade as the pattern takes over: opacity 1 at volume_from, `members_min_opacity` at areal_from, gone under it. `hysteresis`: the share has to pass a threshold by this fraction before the form changes back. DERIVED when members have proxies (the units of the sub-patterns too); DECLARED — the quale `footprint` on the pattern (qualia 1.6.23: a POLYGON or a POINT, with its source) — wins when present, as a declared life wins over the proposed one (PT6); a declared one is outlined `declared.border_style`. A declared POINT has no extent of its own: it is never a volume nor an areal (the extent its members give is only how far away it is), and it takes over from its sub-patterns as a point when that extent falls under `point.declared_point_from` — after its sub-patterns have become points (the temple a point first, then the city) — or always when it has none. NESTING: a pattern drawn in one of the three forms stands for its sub-patterns (they are not drawn); a pattern whose members are read lets its sub-patterns be measured on their own. The same rule in 2D (a map) and in 3D. Read by EMStudio (pattern-representation.ts) and s3dgraphy.pattern_representation.",
+          "measure": "screen_share_of_diagonal",
+          "volume_from": 0.25,
+          "areal_from": 0.1,
+          "point_from": 0.03,
+          "hysteresis": 0.1,
+          "members_min_opacity": 0.15,
+          "volume": {
+            "fill_from": "border",
+            "fill_opacity": 0.22,
+            "edge_width": 1.6
+          },
+          "areal": {
+            "fill_from": "border",
+            "fill_opacity": 0.32,
+            "outline_width": 2
+          },
+          "point": {
+            "icon": "FunctionalUnitNodeGroup",
+            "size": 22,
+            "label": "name",
+            "label_position": "right",
+            "declared_point_from": 0.015
+          },
+          "declared": {
+            "border_style": "dashed"
+          }
         }
       },
       "evidence_modifiers": {

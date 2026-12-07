@@ -39,7 +39,7 @@ def _hex(v):
 def test_the_visual_rules_carry_the_pattern_symbol():
     rules = _json("em_visual_rules.json")
     # 1.6.52 (MICRO-PT3) builds on it: the canvas box, four roles, the icon
-    assert rules["version"] in ("1.6.51", "1.6.52")
+    assert rules["version"] in ("1.6.51", "1.6.52", "1.6.53")
     assert "1.6.51" in rules["_changelog"]
     fu = rules["node_styles"]["FunctionalUnitNodeGroup"]
     st = fu["style"]

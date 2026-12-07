@@ -57,7 +57,7 @@ def test_THE_DATAMODEL_DECLARES_THE_ELEMENT_AND_THE_QUALE_ACCEPTS_IT():
     assert prop["reading_condition"]["em_json"] == "data.reading_condition"
     assert prop["reading_condition"]["scheme"] == "em-reading-condition"
     qualia = json.loads((cfg / "em_qualia_types.json").read_text(encoding="utf-8"))
-    assert qualia["metadata"]["version"] == "1.6.22"
+    assert qualia["metadata"]["version"] == "1.6.23"  # 1.6.23 MICRO-PT7
     ids = {q["id"]: q for c in qualia["qualia_categories"]
            for s in (c.get("subcategories") or {}).values() for q in s.get("qualia", [])}
     assert ids["color"]["reading_condition"]["values"] == ["moist", "dry"]

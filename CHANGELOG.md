@@ -5,6 +5,29 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The representation of a pattern in space: point, areal, volume** (MICRO-PT7,
+  7 December 2026, E.D.: «più che un proxy penso a una rappresentazione. Il tempio da
+  lontano è un punto»). Never «proxy»: a proxy is the geometry of a unit of matter. Three
+  forms, one per distance, chosen by the share of the view's diagonal the pattern fills on
+  the screen (the measure of the scale from the distance, PT3, and of «Hide when far»,
+  SP6): **visual rules 1.6.53** `node_styles.FunctionalUnitNodeGroup.pattern.representation`
+  — members read at or above `volume_from` 0.25, the volume down to `areal_from` 0.1, the
+  areal down to `point_from` 0.03, the point (the «tessere» icon, the name) under it, the
+  members' proxies fading to `members_min_opacity`, `hysteresis` 0.1, a declared one dashed.
+  **Derived** from the members' proxies (computed by the drawer, never written) or
+  **declared** for a pattern with nothing to derive it from (the City, the Province): no new
+  type — the quale `footprint`, which already keeps the extent of a place as a WKT literal
+  with its CRS and its source chain, gains the pattern as an owner (**qualia 1.6.23**,
+  `applies_to[].forms`: POLYGON · MULTIPOLYGON · **POINT**, the point admitted for the
+  pattern only). New module `s3dgraphy.pattern_representation`: `declared`,
+  `representation(s)`, `write_declared` (method point · gis_layer · sketch · other, the
+  source as footprint → extractor → layer / document, the ids of the footprint),
+  `remove_declared`, `form_for_share`, `members_opacity`, `representation_rules`,
+  `parse_point` / `point_to_wkt`. The Functional Matrix's answer carries
+  `units[].representation` (the declared one, else None). `gis.footprint.footprints` (a map
+  of places) still reads polygons only: a pattern's point is skipped there. Tests
+  `test_pt7_rappresentazione_pattern` (7); version-pinned tests to qualia 1.6.23 / visual
+  rules 1.6.53; the generated report.
 - **The relations between patterns, the scale «region», the proposed life** (MICRO-PT6,
   7 December 2026, decisions of E.D. 7 December 2026). New module
   `s3dgraphy.functional_relations`: four bonds join two patterns — containment

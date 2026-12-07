@@ -79,7 +79,7 @@ def _rows(d):
 
 def test_the_datamodel_says_the_obliteration_its_values_and_its_projection():
     q = json.loads((CONFIG / "em_qualia_types.json").read_text(encoding="utf-8"))
-    assert q["metadata"]["version"] == "1.6.22"  # 1.6.22 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: color.reading_condition); 1.6.21 MICRO-PX1c (to_refine); 1.6.20 MICRO-LG12 (proxy_status); 1.6.19 MICRO-LG8 (the layer that obliterates); 1.6.18 MICRO-LG7 (observation)
+    assert q["metadata"]["version"] == "1.6.23"  # 1.6.23 dal 7 dic 2026 (MICRO-PT7: footprint sul pattern, il POINT); 1.6.22 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: color.reading_condition); 1.6.21 MICRO-PX1c (to_refine); 1.6.20 MICRO-LG12 (proxy_status); 1.6.19 MICRO-LG8 (the layer that obliterates); 1.6.18 MICRO-LG7 (observation)
     pn = q["property_names"]
     assert "visibility" not in pn                      # replaced, read only by the migration
     ob = pn["obliteration"]

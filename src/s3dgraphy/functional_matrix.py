@@ -248,6 +248,15 @@ def how_we_know(graph: Any, fu_id: str, *, chronology: Optional[Dict[str, Any]] 
             "sites": sites_of_unit(graph, fu_id)}
 
 
+def _declared_rep(graph: Any, fid: str) -> Optional[Dict[str, Any]]:
+    from .pattern_representation import declared
+    d = declared(graph, fid)
+    if d is None:
+        return None
+    return {k: d.get(k) for k in ("form", "crs", "wkt", "point", "polygons", "centroid",
+                                  "property_id", "method", "source", "error") if k in d}
+
+
 def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
                       chronology: Optional[Dict[str, Any]] = None,
                       lang: str = "en", collapse_at: int = COLLAPSE_AT) -> Dict[str, Any]:
@@ -276,7 +285,10 @@ def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
     the PROPOSAL of :func:`s3dgraphy.functional_relations.proposed_life` with
     its ``lanes``, ``lane`` and the ``epochs`` that would declare it (None
     otherwise: the declared life wins);
-    ``relations`` (MICRO-PT6) — :func:`s3dgraphy.functional_relations.pattern_relations`."""
+    ``relations`` (MICRO-PT6) — :func:`s3dgraphy.functional_relations.pattern_relations`;
+    ``units[].representation`` (MICRO-PT7) — the DECLARED representation of the
+    pattern in space (:func:`s3dgraphy.pattern_representation.declared`: a
+    POINT or an areal with its CRS, its source), None when not declared."""
     chron = graph.chronology() if chronology is None else chronology
     intervals = graph.epoch_intervals()
     L = matrix_lanes(graph, lanes)
@@ -362,7 +374,10 @@ def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
                       "evidence": evidence(graph, every),
                       "evidence_own": evidence(graph, [r["id"] for r in rows]),
                       "collapsed": len(rows) > collapse_at,
-                      "life_proposed": proposal})
+                      "life_proposed": proposal,
+                      # MICRO-PT7 · the DECLARED representation in space (a POINT or an
+                      # areal, the quale footprint on the pattern), None when not declared
+                      "representation": _declared_rep(graph, fid)})
 
     def sort_key(u: Dict[str, Any]):
         s = u["life"][0]

@@ -32,8 +32,8 @@ def _json(name):
 
 def test_the_rules_carry_the_canvas_box_and_four_roles():
     rules = _json("em_visual_rules.json")
-    assert rules["version"] == "1.6.52"
-    assert next(iter(rules["_changelog"])) == "1.6.52"
+    assert rules["version"] in ("1.6.52", "1.6.53")  # 1.6.53 MICRO-PT7: the representation
+    assert "1.6.52" in rules["_changelog"]
     fu = rules["node_styles"]["FunctionalUnitNodeGroup"]
     cb = fu["pattern"]["canvas_box"]
     # the members are counted on the membership edge the connections declare

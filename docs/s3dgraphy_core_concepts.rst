@@ -583,6 +583,16 @@ neither -- and never written; when they have none the bond is DECLARED, with its
 consolidated, one they contradict is a warning to verify. A pattern that declares no
 life is answered the life of its sub-patterns and members as a PROPOSAL, never written.
 
+A pattern has a **representation** in space (MICRO-PT7, 7 Dec 2026) -- never called a
+proxy, which is the geometry of a unit of matter: from near a VOLUME (the hull of its
+members' proxies over their heights), farther an AREAL (that hull flat), from afar a
+POINT (its icon on its centroid, with its name). The form follows the share of the view
+the pattern fills on the screen (visual rules 1.6.53, ``pattern.representation``). It is
+DERIVED from the members' proxies, never written, or -- for a pattern with nothing to
+derive it from, the City, the Province -- DECLARED as the quale ``footprint`` on the
+pattern (qualia 1.6.23: a POLYGON or, for the pattern only, a POINT), with its source
+in the ordinary chain; the declared one wins (``s3dgraphy.pattern_representation``).
+
 The chain is traversed transitively: if A ``changed_from`` B and B ``changed_from`` C,
 then A, B, and C form a single instance chain representing the complete biography of
 a physical object through time.
