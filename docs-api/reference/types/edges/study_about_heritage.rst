@@ -5,7 +5,7 @@ study_about_heritage
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.62, connections 1.6.63) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.62, connections 1.6.64) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links an HC9 Study to the HC1 Heritage Entity it investigated.*
 

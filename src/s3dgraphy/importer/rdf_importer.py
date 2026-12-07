@@ -882,6 +882,7 @@ class RDFImporter:
         self._rebuild_has_property_from_i17(store, node_prefix, id_of, g)
         self._mark_inherited_properties(store, id_of, g)
         self._mark_transformations(store, id_of, g)
+        self._mark_source_assertions(store, id_of, g)
 
     @staticmethod
     def _mark_inherited_properties(store: ConjunctiveGraph,
@@ -934,6 +935,58 @@ class RDFImporter:
                 for e in g.edges:
                     if e.edge_type == edge_type and (e.edge_source, e.edge_target) in pairs:
                         e.attributes[rule.get("attribute")] = value
+
+    def _mark_source_assertions(self, store: ConjunctiveGraph,
+                                id_of: Dict[str, str], g: S3DGraph) -> None:
+        """Put ``attributes.source`` (and ``role``) back on the edges between two
+        patterns the exporter restated as an assertion (connections 1.6.64,
+        ``declared_source_assertion``, MICRO-PT8): <A> a em:Assertion; P140
+        <subject>; P141 <object>; P177 <predicate>; P70i <source>;
+        em:comparisonRole "role". The edge itself came back from its
+        predicates; A is no node (no dcterms:identifier)."""
+        rule = self.inverse.dm.connections_datamodel.get("declared_source_assertion")
+        if not isinstance(rule, dict):
+            return
+        klass = _resolve_prefixed_name(rule.get("class"))
+        p_s, p_o = _resolve_prefixed_name(rule.get("subject")), _resolve_prefixed_name(rule.get("object"))
+        p_p, p_src = _resolve_prefixed_name(rule.get("property")), _resolve_prefixed_name(rule.get("source"))
+        p_role = _resolve_prefixed_name(rule.get("role"))
+        if klass is None or p_s is None or p_o is None:
+            return
+        edges = set(rule.get("edges") or [])
+        preds: Dict[str, str] = {}
+        for et in edges:
+            core, ext, _tag, _dep = self.inverse.dm.get_edge_mapping(et)
+            for p in (ext, core):
+                if p is not None:
+                    preds.setdefault(str(p), et)
+        by_pair: Dict[Tuple[str, str], List[Any]] = {}
+        for e in g.edges:
+            canonical, inverted = self.inverse.dm.resolve_edge_direction(e.edge_type)
+            if canonical not in edges:
+                continue
+            a, b = (e.edge_target, e.edge_source) if inverted else (e.edge_source, e.edge_target)
+            by_pair.setdefault((a, b), []).append((canonical, e))
+            if self.inverse.dm.connections_datamodel.get("edge_types", {}).get(canonical, {}).get("reverse") is None:
+                by_pair.setdefault((b, a), []).append((canonical, e))
+        for ast in store.subjects(RDF.type, klass):
+            if str(ast) in id_of:
+                continue  # a node of the graph typed so, not a restatement
+            subj = [id_of.get(str(o)) for o in store.objects(ast, p_s)]
+            obj = [id_of.get(str(o)) for o in store.objects(ast, p_o)]
+            if len(subj) != 1 or len(obj) != 1 or not subj[0] or not obj[0]:
+                continue
+            want = {preds.get(str(o)) for o in store.objects(ast, p_p)} - {None} if p_p is not None else set()
+            src = [id_of.get(str(o)) for o in store.objects(ast, p_src)] if p_src is not None else []
+            role = [str(o) for o in store.objects(ast, p_role)] if p_role is not None else []
+            for canonical, e in by_pair.get((subj[0], obj[0]), []):
+                if want and canonical not in want:
+                    continue
+                if src and src[0]:
+                    e.attributes["source"] = src[0]
+                if role:
+                    e.attributes["role"] = role[0]
+                self.stats["source_assertions"] = self.stats.get("source_assertions", 0) + 1
 
     @staticmethod
     def _collect_node_iris(store: ConjunctiveGraph, node_prefix: str) -> List[str]:
@@ -1788,8 +1841,20 @@ class RDFImporter:
             resolved: List[Tuple[str, bool]] = []
             covered_cores: Set[str] = set()
 
+            # MICRO-PT8 · a core predicate that is ALSO another edge's signature
+            # (P130: generic_connection's, and the core of is_comparable_to) is
+            # the companion of the specific triple on the same pair, not a second edge
+            implied: Set[str] = set()
+            for pred in preds:
+                for cand in self.inverse.candidates_for_predicate(pred):
+                    core = self.inverse.core_of_edge.get(cand)
+                    if core and core != pred and core in preds:
+                        implied.add(core)
+
             # 1) the specific predicates name the edge almost by themselves
             for pred in sorted(preds):
+                if pred in implied:
+                    continue
                 cands = self.inverse.candidates_for_predicate(pred)
                 if not cands:
                     continue

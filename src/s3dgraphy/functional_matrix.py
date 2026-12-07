@@ -248,18 +248,33 @@ def how_we_know(graph: Any, fu_id: str, *, chronology: Optional[Dict[str, Any]] 
             "sites": sites_of_unit(graph, fu_id)}
 
 
-def _declared_rep(graph: Any, fid: str) -> Optional[Dict[str, Any]]:
-    from .pattern_representation import declared
+def _declared_rep(graph: Any, fid: str, scene_crs: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    from .pattern_representation import declared, in_crs
     d = declared(graph, fid)
     if d is None:
         return None
+    # MICRO-PT8 · in another CRS than the scene's: reprojected here (pyproj),
+    # the original kept in `wkt`, `reprojected_from` its CRS
+    if scene_crs and d.get("form"):
+        d = in_crs(d, scene_crs)
     return {k: d.get(k) for k in ("form", "crs", "wkt", "point", "polygons", "centroid",
-                                  "property_id", "method", "source", "error") if k in d}
+                                  "property_id", "method", "source", "error", "reprojected_from") if k in d}
+
+
+def _graph_crs(graph: Any) -> Optional[str]:
+    """The CRS of the graph's frame (``EPSG:n``), None without one."""
+    try:
+        from .gis.layer import _graph_crs as gc
+        return gc(graph)
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
                       chronology: Optional[Dict[str, Any]] = None,
-                      lang: str = "en", collapse_at: int = COLLAPSE_AT) -> Dict[str, Any]:
+                      lang: str = "en", collapse_at: int = COLLAPSE_AT,
+                      relations_depth: Optional[int] = None,
+                      scene_crs: Optional[str] = None) -> Dict[str, Any]:
     """What the Functional Matrix draws (MICRO-MF01), computed in one pass:
 
     ``lanes`` — :func:`matrix_lanes` (the Matrix's, in its order);
@@ -288,8 +303,21 @@ def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
     ``relations`` (MICRO-PT6) — :func:`s3dgraphy.functional_relations.pattern_relations`;
     ``units[].representation`` (MICRO-PT7) — the DECLARED representation of the
     pattern in space (:func:`s3dgraphy.pattern_representation.declared`: a
-    POINT or an areal with its CRS, its source), None when not declared."""
+    POINT or an areal with its CRS, its source), None when not declared;
+    MICRO-PT8: carried into ``scene_crs`` (default the graph's frame) when it
+    was declared in another CRS (``reprojected_from``);
+    ``units[].representation_derived`` (MICRO-PT8) — the AUTOMATIC point of a
+    pattern that declares nothing (:func:`s3dgraphy.pattern_representation.derived_points`),
+    None otherwise; ``representation_issues`` — the warnings «without a
+    source» / «without a place»; ``relations_depth`` the steps of the
+    transitive order (:data:`s3dgraphy.functional_relations.TRANSITIVE_DEPTH`)."""
     chron = graph.chronology() if chronology is None else chronology
+    scrs = scene_crs or _graph_crs(graph)
+    from .pattern_representation import derived_points, representation_issues
+    try:
+        derived_pts = derived_points(graph, crs=scrs)
+    except Exception:  # noqa: BLE001 — the automatic point never breaks the answer
+        derived_pts = {}
     intervals = graph.epoch_intervals()
     L = matrix_lanes(graph, lanes)
     order = {ln["id"]: i for i, ln in enumerate(L)}
@@ -377,7 +405,9 @@ def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
                       "life_proposed": proposal,
                       # MICRO-PT7 · the DECLARED representation in space (a POINT or an
                       # areal, the quale footprint on the pattern), None when not declared
-                      "representation": _declared_rep(graph, fid)})
+                      "representation": _declared_rep(graph, fid, scrs),
+                      # MICRO-PT8 · the automatic point (the barycentre climbing up)
+                      "representation_derived": derived_pts.get(fid)})
 
     def sort_key(u: Dict[str, Any]):
         s = u["life"][0]
@@ -398,7 +428,14 @@ def functional_matrix(graph: Any, *, lanes: Optional[Iterable[Any]] = None,
     # MICRO-PT6 · the relations between patterns, derived from the units and
     # declared with their source, compared (consolidated / conflict)
     from .functional_relations import pattern_relations
-    out["relations"] = pattern_relations(graph, lang=lang)
+    out["relations"] = pattern_relations(graph, lang=lang, depth=relations_depth)
+    # MICRO-PT8 · the representation without a source, the pattern without a place
+    try:
+        out["representation_issues"] = representation_issues(graph, lang=lang, derived=derived_pts)
+    except Exception:  # noqa: BLE001
+        out["representation_issues"] = []
+    from .functional_relations import comparison_roles
+    out["comparison_roles"] = comparison_roles(graph)
     return out
 
 

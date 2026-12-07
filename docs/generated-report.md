@@ -10,9 +10,9 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev163 |
+| s3dgraphy (library) | 1.6.0.dev164 |
 | nodes datamodel | 1.6.62 |
-| connections datamodel | 1.6.63 |
+| connections datamodel | 1.6.64 |
 | qualia datamodel | 1.6.23 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
@@ -42,8 +42,8 @@ Abstract family bases: `GroupNode`, `Node`, `ParadataNode`, `StratigraphicNode`.
 
 | What | Count |
 | --- | --- |
-| declared in the connections datamodel | 64 |
-| — of which live (not deprecated) | 63 |
+| declared in the connections datamodel | 65 |
+| — of which live (not deprecated) | 64 |
 | — declaring a named reverse direction | 57 |
 
 ## Python classes
@@ -63,7 +63,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 292 |
-| test modules in tests/ | 299 |
+| test modules in tests/ | 300 |
 | test modules in tests/*/ | 84 |
 
 ## Alignment by ontology
@@ -86,7 +86,7 @@ Edge types, by the ontology of the CIDOC predicate they emit. An edge with no CI
 
 | Ontology | Edge types |
 | --- | --- |
-| crm | 38 |
+| crm | 39 |
 | (none declared) | 10 |
 | crmdig | 6 |
 | hdto | 6 |
@@ -97,7 +97,7 @@ Edge types carrying a second, extension predicate beside (or instead of) the CID
 
 | Ontology | Edge types |
 | --- | --- |
-| em | 14 |
+| em | 15 |
 | CRMarchaeo | 11 |
 | prov | 7 |
 | CIDOC-CRM | 5 |

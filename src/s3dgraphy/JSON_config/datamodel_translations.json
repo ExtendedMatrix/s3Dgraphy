@@ -5232,6 +5232,27 @@
     "de": "VERWENDEN zwischen zwei stratigraphischen Einheiten, wenn die MATERIE BEWEGT WURDE: ein versetzter Fund (RSF), ein abgebauter und wieder aufgesetzter Block, eine Anastylose, ein herabgefallenes Element (die USD des Einsturzes, der heute gefundene SF) eines rekonstruierten Originals (US, USV/s, VSF). Von der ursprünglichen Lage zur neuen; die neue Instanz trägt das Suffix b (US12 → US12b) oder ist eine RSF. NICHT VERWENDEN für einen FUNKTIONSWECHSEL einer Einheit, die an ihrem Ort bleibt: das sind zwei Mitgliedschaften is_in_functional_unit (die Mauer der Villa, dann der Burg), nie eine neue Instanz; auch nicht für einen Wechsel der DEUTUNG zwischen Forschenden: der bleibt in den Paradaten und alternativen Lesarten — nicht die Mauer hat sich geändert, sondern unsere Meinung. ERZÄHLUNG: das Kapitell der römischen Kolonnade stand an seinem Platz (USV/s 120); im 5. Jahrhundert wird es als RSF 120b in einen Kanal vermauert — changed_from führt von USV/s 120 zu RSF 120b. Die Mauer der Villa, die zur Kurtine der Burg wird, bleibt US 30, Mitglied der Villa und dann der Burg."
    }
   },
+  "is_comparable_to": {
+   "label": {
+    "en": "Is comparable to",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Si confronta con",
+    "el": "Συγκρίνεται με",
+    "he": "ניתן להשוואה עם",
+    "es": "Se compara con",
+    "pl": "Porównywalny z",
+    "ro": "Se compară cu",
+    "fr": "Se compare à",
+    "de": "Vergleichbar mit"
+   }
+  },
   "combines": {
    "ui_phrase_as_source": {
     "en": "{node} of {x}",

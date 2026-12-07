@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.53",
+  "version": "1.6.54",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -9,6 +9,7 @@
     "In breve: qui si decide di che colore DISEGNARE una US; li si registra di che colore ERA."
   ],
   "_changelog": {
+    "1.6.54": "THE COMPARISON BETWEEN PATTERNS, THE AUTOMATIC POINT, THE SCALE FROM THE SIZE (MICRO-PT8, E.D. 7 Dec 2026). `edge_style.is_comparable_to`: the comparison between two patterns (connections 1.6.64) — always declared, so DASHED like every declared relation between patterns (PT6), in a violet of its own, no arrow (symmetric), its role written on the line. `node_styles.FunctionalUnitNodeGroup.pattern.representation.derived`: a point (or an areal) DERIVED — the automatic point of a pattern with no geometry of its own, the barycentre of its sub-patterns' and members' representations — is drawn LIGHTER (opacity 0.55) and its outline DOTTED, as the derived relations are lighter than the declared ones. `representation.cluster`: points of patterns closer than `overlap_px` (28) on the screen gather — into the point of the pattern that contains them when there is one, else into a cluster with their number; a click opens it. `representation.scale_from_size`: the SCALE PROPOSED for a pattern made from a geometry, by the diagonal of its envelope in metres (upper bounds: component 5, room 30, building 150, complex 1000, territory 30000, region above) — a proposal, never imposed: the scale is declared.",
     "1.6.53": "THE REPRESENTATION OF A PATTERN IN SPACE: POINT, AREAL, VOLUME (MICRO-PT7, E.D. 7 Dec 2026: «nel momento in cui ho i pattern questi devono avere anche dei loro proxy specifici… più che un proxy penso a una rappresentazione. Il tempio da lontano è un punto»). `node_styles.FunctionalUnitNodeGroup.pattern.representation`: three forms, one per distance, chosen by the share of the view's diagonal the pattern's extent fills on the screen (the measure of PT3 and SP6): members read at or above volume_from 0.25, the VOLUME (see-through prism of the members' proxies, colour of the source, outline of the role) down to areal_from 0.1, the AREAL (the footprint flat) down to point_from 0.03, the POINT (the «tessere» icon on the centroid, the name beside) under it; a declared point (no extent of its own) takes over from its sub-patterns' points under point.declared_point_from 0.015; the members' proxies fade to members_min_opacity 0.15 at areal_from; hysteresis 0.1. Derived from the members' proxies, or DECLARED (the quale footprint on the pattern, qualia 1.6.23: POLYGON or POINT, with its source) — the declared wins, outlined dashed. A pattern drawn in one of the forms stands for its sub-patterns. Read by EMStudio (pattern-representation.ts) and s3dgraphy.pattern_representation; the same in 2D and 3D. Nothing else changes.",
     "1.6.52": "THE PATTERN IN THE MATRIX CANVAS, ITS ICON, FOUR ROLES (MICRO-PT3, decisions of E.D. 5–6 Dec 2026). (1) `node_styles.FunctionalUnitNodeGroup.pattern.canvas_box`: the BOX a pattern takes in a graph drawn by its nodes (the Matrix canvas), so the layout makes room for the circle — a pattern is no longer stretched over the 90×32 box of a unit: the circle of `pattern.radius` (r from the members and sub-patterns, counted on `members_edge` = is_in_functional_unit, every incoming one) at the top centre, its name under it in a band of `label_band`, the width at least `min_width` so the name has room; the drawn circle (and the connect handle) is the 2r square, the rest of the box is the name's. em-core reads it (EMStudio crates/em-core geometry.rs: no type and no number cabled); the views of the Pattern tab keep their own bubble boxes. (2) `role_modifiers` += variety and variant (node datamodel 1.6.61: the role vocabulary becomes exemplar · type · variety · variant, E.D.'s notes p. 59, still OPEN): all three non-exemplar roles have the double border, and the INNER line says how far from the type — type solid, variety dashed, variant dotted (`inner_style`); the outer line stays the strength of the source. A value not listed is still drawn as an exemplar. (3) The pattern has an ICON: src/2D/FunctionalUnitNodeGroup.svg, the «tessere» chosen by E.D. on 6 Dec 2026 — a ring with three full tiles and an empty one, the unit the pattern makes one wait for (notes p. 25); white glyph like its siblings ActivityNodeGroup.svg / ParadataNodeGroup.svg, resolved by the type's name (no declaration: replaceable by replacing the file). em_palette_icons.json (the GraphML label prefixes) is unchanged: a pattern has no yEd image node.",
     "1.6.51": "THE PATTERN'S SYMBOL IS THE LANGUAGE'S, NOT A VIEW'S (MICRO-PT2, decision of E.D. 4 Dec 2026, after the report of MICRO-PT1). `node_styles.FunctionalUnitNodeGroup` (it had none: every consumer fell back to `unknown`, the red question mark): the pattern is a CIRCLE whose radius grows with its members (`pattern.radius`); open, the BRACES with its members; its sub-patterns circles inside the circle (two levels); the BORDER is the strength of the source, read from the members (`evidence_modifiers`: stratigraphic → the border of US, documentary → USD, reconstructive → USVs, symbol → grey #8C8C8C dotted); the ROLE (node datamodel 1.6.60, data.pattern_role, an OPEN vocabulary) draws an exemplar with a single border and a type with a double one (`role_modifiers`, a value not listed = exemplar); closed by the zoom = a veil of its border colour and the number of members, content NOT KNOWN (no member read, no sub-pattern) = no fill and «?» (`content_modifiers.unknown`); a unit in more than one pattern carries the number of its patterns (`shared_member`). `style` keeps plain sRGB hex (fill #FFFFFF, border the symbol grey) so the Matrix canvas, the palette and em-core read it as any other type; the veil is `pattern.closed.fill_from` + `fill_opacity`, not a colour. `edge_style.is_in_functional_unit` (the gap noted under is_in_representation_model_group): a tag, not structure — dotted, the symbol grey. One rule for 2D and 3D: EMStudio's Functional Matrix, the Landscape Matrix and the tab «Pattern» read this entry; EM Tools draws no pattern in 3D today (nothing to read yet).",
@@ -7061,6 +7062,43 @@
           },
           "declared": {
             "border_style": "dashed"
+          },
+          "derived": {
+            "_comment": "1.6.54 (MICRO-PT8) · a representation DERIVED where nothing is declared and no member has a proxy: the point is the barycentre of the representations (declared or derived) of the sub-patterns and the members, climbing up the patterns; nothing has geometry → no point («pattern without a place», in the panel of the warnings). Drawn lighter and dotted, as a derived relation is lighter than a declared one.",
+            "opacity": 0.55,
+            "border_style": "dotted"
+          },
+          "cluster": {
+            "_comment": "1.6.54 (MICRO-PT8) · points of patterns that overlap on the screen (centres closer than overlap_px) gather: into the point of the pattern that contains them all when it exists, else into a cluster showing their number; a click on the cluster frames them (opens it). [scelta PT8] 28 px ≈ one icon and a quarter.",
+            "overlap_px": 28,
+            "min_count": 2
+          },
+          "scale_from_size": {
+            "_comment": "1.6.54 (MICRO-PT8) · the scale PROPOSED for a pattern made from a geometry (a GIS feature, a sketch, a point): the diagonal of the envelope in metres, each value the upper bound of its scale; above the last, «region». A point has no extent: no proposal (the scale of the dialog stays). A proposal, never imposed: the scale is declared (PT2). [scelta PT8] the bounds.",
+            "unit": "m",
+            "bounds": [
+              [
+                "component",
+                5
+              ],
+              [
+                "room",
+                30
+              ],
+              [
+                "building",
+                150
+              ],
+              [
+                "complex",
+                1000
+              ],
+              [
+                "territory",
+                30000
+              ]
+            ],
+            "above": "region"
           }
         }
       },
@@ -7826,6 +7864,17 @@
         "width": 1.2
       },
       "label": "Is in Functional Unit"
+    },
+    "is_comparable_to": {
+      "_comment": "1.6.54 (MICRO-PT8) · the COMPARISON between two patterns (connections 1.6.64, is_comparable_to): always declared → dashed (PT6: declared relations between patterns are dashed); symmetric → no arrow; the role (type · variety · variant, or another word: an open vocabulary) is written on the line.",
+      "style": {
+        "color": "#8E5BB5",
+        "line_style": "dashed",
+        "width": 1.5,
+        "arrow": false
+      },
+      "label": "Is comparable to",
+      "role_label": true
     }
   }
 }

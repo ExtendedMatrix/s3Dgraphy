@@ -36,6 +36,29 @@ How it was declared stays on the property: ``data.representation`` =
 ``{origin: "declared", method}`` with ``method`` one of :data:`METHODS`
 (``point`` clicked in the Space, ``gis_layer`` a polygon of a loaded layer,
 ``sketch`` drawn with the sketch tool, ``other``).
+
+**MICRO-PT8 (E.D., 7 Dec 2026: «Voglio poter creare le geometrie per i nodi
+pattern e viceversa mentre studio ad ogni livello di scala. Serve qualche
+automatismo se la resa di un sito come un punto nel paesaggio quando è troppo
+piccolo»).**
+
+* THE AUTOMATIC POINT (:func:`derived_points`): every pattern has a
+  representation from afar. With nothing declared and no member with a
+  footprint, the point is DERIVED climbing up: the barycentre of the
+  representations (declared or derived) of its sub-patterns and members.
+  Nothing has geometry → no point, and :func:`representation_issues` says
+  «pattern without a place». A declared one with no source is said too
+  («representation without a source»: the source is always asked, PT7 answer 6).
+* FROM THE GEOMETRY TO THE PATTERN (:func:`pattern_from_geometry`,
+  :func:`patterns_from_features`): a feature, a sketch, a point becomes a new
+  pattern whose declared representation it is, its source the layer or the
+  sketch; the scale PROPOSED from the size (:func:`scale_from_size`: the
+  diagonal of the envelope in metres, visual rules 1.6.54); in bulk, one
+  pattern per feature of a layer, named from a field (else the layer's name and
+  a number — never a unit number invented).
+* REPROJECTION (:func:`in_crs`): a declared representation in another CRS
+  than the scene's is reprojected with pyproj (:func:`s3dgraphy.api.reproject_many`);
+  EPSG 31700 / 3844 stay one grid (:func:`s3dgraphy.gis.crs.same_grid`).
 """
 
 from __future__ import annotations
@@ -50,7 +73,11 @@ from .geometry.wkt import WktError, crs_iri, crs_of_iri, wkt_to_polygons, is_pol
 
 QUALIA = "footprint"
 FORMS = ("volume", "areal", "point")
-METHODS = ("point", "gis_layer", "sketch", "other")
+#: how a representation was declared: a point clicked in the Space (``point``)
+#: or on the globe (``globe``, MICRO-PT8), a polygon of a GIS layer
+#: (``gis_layer``), the sketch tool (``sketch``), the derived one made
+#: declared («Make the derived representation declared», ``derived``), other
+METHODS = ("point", "globe", "gis_layer", "sketch", "derived", "other")
 #: the defaults of the visual rules (1.6.53), used when a rule file lacks them
 DEFAULT_RULES: Dict[str, Any] = {"volume_from": 0.25, "areal_from": 0.1, "point_from": 0.03,
                                  "hysteresis": 0.1, "members_min_opacity": 0.15}
@@ -279,6 +306,8 @@ def write_declared(graph: Any, fu_id: str, geometry: str, *, method: str = "othe
     forms = allowed_forms(node)
     if source is not None and graph.find_node_by_id(source) is None:
         raise KeyError(f"the source {source!r} is not a node of this graph")
+    layer = source
+    source = citable_source(graph, source)
     pt = parse_point(geometry) if isinstance(geometry, str) else None
     if pt is not None:
         if "POINT" not in forms:
@@ -305,7 +334,7 @@ def write_declared(graph: Any, fu_id: str, geometry: str, *, method: str = "othe
         if not isinstance(geometry, str) or not is_polygon_wkt(geometry):
             raise RepresentationRefused("a representation is a WKT POINT or POLYGON / MULTIPOLYGON literal")
         got = write_footprint(graph, node, geometry, crs, sources=[source] if source else (),
-                              layer=source if method == "gis_layer" else None,
+                              layer=layer if method == "gis_layer" else None,
                               feature_key=feature_key, feature=feature,
                               extractor_name="D.representation",
                               method="gis_analysis" if method == "gis_layer" else "drawing_measurement",
@@ -315,6 +344,33 @@ def write_declared(graph: Any, fu_id: str, geometry: str, *, method: str = "othe
     prop = graph.find_node_by_id(out["property_id"])
     prop.data["representation"] = {"origin": "declared", "method": method}
     return out
+
+
+def citable_source(graph: Any, source: Optional[str]) -> Optional[str]:
+    """What the chain may CITE for ``source`` (MICRO-PT8). A document is cited
+    as it is; a GIS layer is a RESOURCE, and ``extracted_from`` deliberately
+    does not take one (connections datamodel, extracted_from ``_comment``: a
+    file is not a source — the edge degraded to ``generic_connection`` and the
+    source read back was the extractor, PT7's bench): the resource is PROMOTED
+    as the annotations do (:func:`s3dgraphy.annotation.paradata._source_document`
+    — the document that ``has_linked_resource`` it, else one minted beside it
+    with a stable id, the layer's name). None → None; an id not in the graph is
+    the caller's error."""
+    if not source:
+        return source
+    node = graph.find_node_by_id(source)
+    from .nodes.resource_file_node import ResourceFileNode  # noqa: PLC0415
+    from .nodes.resource_node import ResourceNode  # noqa: PLC0415
+    if not isinstance(node, (ResourceNode, ResourceFileNode)):
+        return source
+    for e in graph.edges:
+        if e.edge_type == "has_linked_resource" and e.edge_target == source:
+            d = graph.find_node_by_id(e.edge_source)
+            if d is not None and getattr(d, "node_type", None) == "document":
+                return e.edge_source
+    from .annotation.paradata import AnnotationParadataResult, _source_document  # noqa: PLC0415
+    res = AnnotationParadataResult(region_id="", property_id="", extractor_id="", image_id=source, target_unit_id=None)
+    return _source_document(graph, source, node, res) or source
 
 
 def _chain(graph: Any, pid: str, xid: str, source: Optional[str], method: str,
@@ -356,3 +412,320 @@ def remove_declared(graph: Any, fu_id: str) -> bool:
             if graph.find_node_by_id(xid) is not None:
                 graph.remove_node(xid)
     return True
+
+
+# ── MICRO-PT8 · the size, the scale it proposes ──────────────────────────────
+
+#: the defaults of visual rules 1.6.54 ``representation.scale_from_size``
+DEFAULT_SCALE_BOUNDS = (("component", 5.0), ("room", 30.0), ("building", 150.0),
+                        ("complex", 1000.0), ("territory", 30000.0))
+
+
+def _is_geographic(crs: Optional[str]) -> bool:
+    return str(crs or "").upper() in ("EPSG:4326", "EPSG:4258", "EPSG:4269", "CRS84", "OGC:CRS84")
+
+
+def extent_m(geometry: Any) -> Optional[float]:
+    """The diagonal, in metres, of the envelope of a declared literal (or of a
+    :func:`read_geometry` dict). A point → 0. A geographic CRS is measured on the
+    sphere (equirectangular, enough for a proposal); a projected one is taken as
+    metres. None when unreadable."""
+    import math  # noqa: PLC0415
+    try:
+        g = read_geometry(geometry) if isinstance(geometry, str) else geometry
+    except WktError:
+        return None
+    if not g or g.get("form") == "point":
+        return 0.0 if g else None
+    pts = [q for poly in g.get("polygons") or [] for q in poly[0]]
+    if not pts:
+        return None
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    dx, dy = max(xs) - min(xs), max(ys) - min(ys)
+    if _is_geographic(g.get("crs")):
+        lat = math.radians((max(ys) + min(ys)) / 2)
+        dx, dy = dx * 111320.0 * math.cos(lat), dy * 110540.0
+    return math.hypot(dx, dy)
+
+
+def scale_from_size(diag_m: Optional[float], rules: Optional[Dict[str, Any]] = None) -> Optional[str]:
+    """The scale a geometry of this size PROPOSES (never imposes): the first
+    scale whose upper bound holds the diagonal; above the last, «region». None
+    for a point (no extent) or an unknown size."""
+    if diag_m is None or diag_m <= 0:
+        return None
+    r = (rules or representation_rules()).get("scale_from_size") or {}
+    bounds = [(str(a), float(b)) for a, b in (r.get("bounds") or DEFAULT_SCALE_BOUNDS)]
+    for scale, top in bounds:
+        if diag_m <= top:
+            return scale
+    return str(r.get("above") or "region")
+
+
+# ── MICRO-PT8 · reprojection ─────────────────────────────────────────────────
+
+def _epsg(crs: Optional[str]) -> Optional[int]:
+    m = re.fullmatch(r"(?i)\s*epsg:(\d+)\s*", str(crs or ""))
+    return int(m.group(1)) if m else None
+
+
+def in_crs(geom: Dict[str, Any], crs: Optional[str]) -> Dict[str, Any]:
+    """A :func:`declared` / :func:`read_geometry` dict carried into ``crs``:
+    the same dict when it is already there (or one grid with it, EPSG 31700 ↔
+    3844), else reprojected with pyproj — ``{…, crs, point | polygons,
+    centroid, reprojected_from}``. ``{…, error}`` when it cannot be (no pyproj,
+    a CRS that is not EPSG, a local frame)."""
+    from .gis.crs import same_grid  # noqa: PLC0415
+    if not geom or not geom.get("form") or not crs:
+        return geom
+    src = geom.get("crs")
+    if same_grid(src, crs) or str(src or "").upper() == str(crs).upper():
+        return geom
+    a, b = _epsg(src), _epsg(crs)
+    if a is None or b is None:
+        return {**geom, "error": f"cannot reproject {src} → {crs}: not an EPSG code"}
+    from . import api  # noqa: PLC0415
+    try:
+        nd = 9 if _is_geographic(crs) else 3  # degrees need more digits than metres
+
+        def rd(v: float) -> float:
+            return round(v, nd)
+        if geom["form"] == "point":
+            p = geom["point"]
+            (x, y), = api.reproject_many([(p[0], p[1])], a, b)
+            pt = [rd(x), rd(y)] + list(p[2:])
+            return {**geom, "crs": crs, "point": pt, "centroid": pt[:2], "reprojected_from": src}
+        polys = []
+        for poly in geom.get("polygons") or []:
+            rings = []
+            for ring in poly:
+                xy = api.reproject_many([(q[0], q[1]) for q in ring], a, b)
+                rings.append([[rd(x), rd(y)] + list(q[2:]) for (x, y), q in zip(xy, ring)])
+            polys.append(rings)
+        pts = [q for poly in polys for q in poly[0]]
+        c = [rd(sum(q[0] for q in pts) / len(pts)), rd(sum(q[1] for q in pts) / len(pts))] if pts else None
+        return {**geom, "crs": crs, "polygons": polys, "centroid": c, "reprojected_from": src}
+    except Exception as exc:  # noqa: BLE001 — pyproj missing, out of domain
+        return {**geom, "error": f"cannot reproject {src} → {crs}: {exc}"}
+
+
+# ── MICRO-PT8 · the automatic point ──────────────────────────────────────────
+
+def derived_points(graph: Any, *, crs: Optional[str] = None,
+                   footprints: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Dict[str, Any]]:
+    """The point every pattern has from afar when it declares nothing:
+    ``{fu_id: {point: [x, y], crs, from: [ids], rule: "barycentre"}}`` — the
+    barycentre (each one counts once) of the representations of its
+    sub-patterns (declared, else their own derived point, recursively) and of
+    its DIRECT members' footprints (:func:`s3dgraphy.functional_cube.unit_footprints`,
+    their own footprint property, or the proxy's when ``footprints`` carries
+    it). A pattern that DECLARES a representation is not here (the declared
+    wins); one under which nothing has geometry is not here either («without
+    a place», :func:`representation_issues`). Centres in another CRS than the
+    first met (or ``crs``) are reprojected, skipped when they cannot be."""
+    from . import functional_units as FU  # noqa: PLC0415
+    from .functional_cube import unit_footprints  # noqa: PLC0415
+    fps = footprints if footprints is not None else unit_footprints(graph)
+    pats = [n.node_id for n in graph.nodes if _is_pattern(n)]
+    target: List[Optional[str]] = [crs]
+    memo: Dict[str, Optional[Dict[str, Any]]] = {}
+
+    def centre_of(geom: Dict[str, Any]) -> Optional[List[float]]:
+        if not geom or not geom.get("form") or geom.get("centroid") is None:
+            return None
+        if target[0] is None:
+            target[0] = geom.get("crs")
+        g2 = in_crs(geom, target[0])
+        return None if g2.get("error") else list(g2["centroid"][:2])
+
+    def point_of(fid: str, path: frozenset) -> Optional[Dict[str, Any]]:
+        if fid in memo:
+            return memo[fid]
+        d = declared(graph, fid)
+        if d and d.get("form"):
+            c = centre_of(d)
+            return {"point": c, "crs": target[0], "declared": True} if c else None
+        centres: List[List[float]] = []
+        used: List[str] = []
+        for c in FU.children(graph, fid):
+            if c in path:
+                continue
+            sub = point_of(c, path | {c})
+            if sub and sub.get("point"):
+                centres.append(sub["point"])
+                used.append(c)
+        for m in FU.members(graph, fid):
+            node = graph.find_node_by_id(m)
+            if FU.is_functional_unit(node):
+                continue
+            fp = fps.get(m)
+            if not fp or not fp.get("rings"):
+                continue
+            pts = [p for r in fp["rings"] for p in r]
+            if not pts:
+                continue
+            c = centre_of({"form": "areal", "crs": fp.get("crs"),
+                           "polygons": [[r] for r in fp["rings"]],
+                           "centroid": [sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)]})
+            if c:
+                centres.append(c)
+                used.append(m)
+        out = None
+        if centres:
+            out = {"point": [round(sum(c[0] for c in centres) / len(centres), 3),
+                             round(sum(c[1] for c in centres) / len(centres), 3)],
+                   "crs": target[0], "from": used, "rule": "barycentre"}
+        memo[fid] = out
+        return out
+
+    result: Dict[str, Dict[str, Any]] = {}
+    for fid in pats:
+        p = point_of(fid, frozenset({fid}))
+        if p and not p.get("declared"):
+            result[fid] = p
+    return result
+
+
+def representation_issues(graph: Any, *, lang: str = "en",
+                          derived: Optional[Dict[str, Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
+    """The warnings of the representations (MICRO-PT8), for the panel:
+    ``[{id, node, kind, text}]`` — ``no_source`` a DECLARED representation
+    with no source (the source is always asked; empty is allowed, and said);
+    ``no_place`` a pattern with nothing declared, no derived point and no unit
+    under it at all (whatever may draw it: nothing can)."""
+    from . import functional_units as FU  # noqa: PLC0415
+    it = str(lang or "en").lower().startswith("it")
+    der = derived_points(graph) if derived is None else derived
+    out: List[Dict[str, Any]] = []
+    for n in graph.nodes:
+        if not _is_pattern(n):
+            continue
+        d = declared(graph, n.node_id)
+        name = str(getattr(n, "name", "") or n.node_id)
+        if d and d.get("form"):
+            if not d.get("source"):
+                out.append({"id": f"representation:no_source:{n.node_id}", "node": n.node_id, "kind": "no_source",
+                            "text": (f"«{name}»: rappresentazione senza fonte" if it
+                                     else f"«{name}»: representation without a source")})
+            continue
+        if n.node_id in der or FU.members(graph, n.node_id, recursive=True):
+            continue
+        out.append({"id": f"representation:no_place:{n.node_id}", "node": n.node_id, "kind": "no_place",
+                    "text": (f"«{name}»: pattern senza luogo (nessuna rappresentazione, niente sotto con una geometria)" if it
+                             else f"«{name}»: pattern without a place (no representation, nothing under it with a geometry)")})
+    return out
+
+
+def declare_derived(graph: Any, fu_id: str, geometry: str, *, source: Optional[str] = None,
+                    author: Optional[str] = None) -> Dict[str, Any]:
+    """«Make the derived representation declared»: the hull (or the
+    barycentre) the drawer derived becomes the declared one, ``method``
+    ``derived``, with its source — as «Accept the proposed life» (PT6). When
+    ``geometry`` is empty the derived POINT of :func:`derived_points` is used."""
+    if not geometry:
+        p = derived_points(graph).get(fu_id)
+        if not p or not p.get("point"):
+            raise RepresentationRefused("nothing derived for this pattern: no sub-pattern nor member with a geometry")
+        geometry = point_to_wkt(p["point"], p.get("crs"))
+    return write_declared(graph, fu_id, geometry, method="derived", source=source, author=author,
+                          note="The derived representation of the pattern, made declared")
+
+
+# ── MICRO-PT8 · from the geometry to the pattern ─────────────────────────────
+
+def _feature_wkt(feature: Dict[str, Any], crs: Optional[str]) -> Optional[str]:
+    """A feature of :func:`s3dgraphy.gis.layer.read_features` as a WKT literal:
+    a Point → POINT, a Polygon → its largest part's outer ring (holes kept), a
+    MultiPolygon → MULTIPOLYGON. Lines and the rest: None."""
+    from .geometry.wkt import polygon_to_wkt  # noqa: PLC0415
+    t = str(feature.get("type") or "")
+    c = feature.get("coords")
+    if not c:
+        return None
+    if "Point" in t and c and isinstance(c[0], (int, float)):
+        return point_to_wkt([float(v) for v in c[:3]], crs)
+    if t in ("Polygon", "PolygonZ", "PolygonM"):
+        rings = [r for r in c if isinstance(r, list) and len(r) >= 3]
+        if not rings:
+            return None
+        return polygon_to_wkt([[[float(v) for v in q[:2]] for q in r] for r in rings], crs, z=False, max_vertices=None)
+    if "MultiPolygon" in t:
+        polys = [[[[float(v) for v in q[:2]] for q in r] for r in poly if len(r) >= 3] for poly in c]
+        polys = [p for p in polys if p]
+        return polygon_to_wkt(polys, crs, z=False, max_vertices=None) if polys else None
+    return None
+
+
+def pattern_from_geometry(graph: Any, geometry: str, *, name: str, scale: Optional[str] = None,
+                          role: str = "exemplar", parent: Optional[str] = None, epoch: Optional[str] = None,
+                          method: str = "gis_layer", source: Optional[str] = None,
+                          feature: Any = None, feature_key: Optional[str] = None,
+                          author: Optional[str] = None, node_id: Optional[str] = None) -> Dict[str, Any]:
+    """A NEW pattern whose declared representation is ``geometry`` (a feature,
+    a sketch, a point), its source the layer / the sketch. ``scale`` None →
+    :func:`scale_from_size` of the geometry, else «building» [scelta PT8: a
+    point has no size]; the proposal is answered (``scale_proposed``).
+    ``parent`` the pattern it is inside (optional). Returns ``{fu_id, name,
+    scale, scale_proposed, extent_m, representation}``."""
+    import uuid  # noqa: PLC0415
+    from .nodes.group_node import FUNCTIONAL_SCALES, FunctionalUnitNodeGroup  # noqa: PLC0415
+    if parent and graph.find_node_by_id(parent) is None:
+        raise KeyError(f"no pattern {parent!r} in the graph")
+    if parent and not _is_pattern(graph.find_node_by_id(parent)):
+        raise RepresentationRefused(f"{parent} is not a pattern")
+    try:
+        size = extent_m(geometry)
+    except Exception:  # noqa: BLE001
+        size = None
+    proposed = scale_from_size(size)
+    sc = scale if scale in FUNCTIONAL_SCALES else (proposed or "building")
+    fid = node_id or str(uuid.uuid4())
+    fu = FunctionalUnitNodeGroup(fid, str(name or "").strip() or fid, scale=sc, pattern_role=role or "exemplar")
+    graph.add_node(fu)
+    try:
+        rep = write_declared(graph, fid, geometry, method=method, source=source, feature=feature,
+                             feature_key=feature_key, author=author)
+    except Exception:
+        graph.remove_node(fid)
+        raise
+    if parent:
+        graph.add_edge(f"{fid}__is_in_functional_unit__{parent}", fid, parent, "is_in_functional_unit")
+    if epoch and graph.find_node_by_id(epoch) is not None:
+        graph.add_edge(f"{fid}__has_first_epoch__{epoch}", fid, epoch, "has_first_epoch")
+    return {"fu_id": fid, "name": fu.name, "scale": sc, "scale_proposed": proposed,
+            "extent_m": None if size is None else round(size, 2), "representation": rep}
+
+
+def patterns_from_features(graph: Any, features: Sequence[Dict[str, Any]], *, crs: Optional[str],
+                           layer_name: str, name_field: Optional[str] = None,
+                           scale: Optional[str] = None, parent: Optional[str] = None,
+                           source: Optional[str] = None, feature_key: Optional[str] = None,
+                           epoch: Optional[str] = None, author: Optional[str] = None) -> Dict[str, Any]:
+    """«Create a pattern for every feature…»: one pattern per feature of a
+    vector layer (:func:`s3dgraphy.gis.layer.read_features`), each with the
+    feature as its declared representation and the layer as its source.
+    ``name_field`` the attribute that names it — EMPTY (or absent) → the
+    layer's name and a progressive number («Pianori 3»), never a unit number
+    invented; ``scale`` a scale, or None = from each one's size; ``parent`` the
+    pattern that contains them all (optional). Lines and empty geometries are
+    skipped and said. ``{made: [...], skipped: [{index, why}]}``."""
+    made: List[Dict[str, Any]] = []
+    skipped: List[Dict[str, Any]] = []
+    k = 0
+    for i, f in enumerate(features):
+        wkt = _feature_wkt(f, crs)
+        if not wkt:
+            skipped.append({"index": f.get("index", i), "why": f"geometry {f.get('type')!s} is neither a point nor a polygon"})
+            continue
+        k += 1
+        attrs = f.get("attributes") or {}
+        raw = attrs.get(name_field) if name_field else None
+        nm = str(raw).strip() if raw not in (None, "") and str(raw).strip() else f"{layer_name} {k}"
+        key = attrs.get(feature_key) if feature_key else None
+        got = pattern_from_geometry(graph, wkt, name=nm, scale=scale, parent=parent, epoch=epoch,
+                                    method="gis_layer", source=source,
+                                    feature=key if key not in (None, "") else f.get("index", i),
+                                    feature_key=feature_key, author=author)
+        made.append(got)
+    return {"made": made, "skipped": skipped}
+

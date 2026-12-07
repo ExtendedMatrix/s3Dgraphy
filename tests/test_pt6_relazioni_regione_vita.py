@@ -107,9 +107,9 @@ def test_region_is_the_widest_scale_there_and_back():
     assert sc["labels"]["region"] == "region"
     assert sc["rdf"]["concepts"]["region"] == "em:FunctionalScaleRegion"
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.34"' in ttl
+    assert 'owl:versionInfo "1.6.35"' in ttl
     assert "em:FunctionalScaleRegion\n    a crm:E55_Type" in ttl
-    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.34"
+    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.35"
     assert FunctionalUnitNodeGroup("p", "Provincia", scale="region").scale == "region"
 
 
@@ -135,7 +135,7 @@ def test_region_round_trips_through_rdf(tmp_path):
 
 def test_the_source_of_a_declared_relation_is_in_the_connections():
     conn = load_json_mapping("s3Dgraphy_connections_datamodel.json")
-    assert conn["s3Dgraphy_connections_model_version"] == "1.6.63"
+    assert conn["s3Dgraphy_connections_model_version"] == "1.6.64"  # 1.6.64 MICRO-PT8
     assert "source" in conn["edge_types"]["changed_from"]["attributes"]
     assert "1.6.63" in conn["_relative_chronology_origin_note"]
     for name in ("is_after", "has_same_time", "changed_from"):

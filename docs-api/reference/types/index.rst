@@ -5,7 +5,7 @@ Types — nodes and edges
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.62, connections 1.6.63) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.62, connections 1.6.64) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 The types of the EM language: what ``em.graph`` returns as :class:`~s3dgraphy.em.NodeView` and :class:`~s3dgraphy.em.EdgeView`, and what ``tx.add_node`` / ``tx.add_edge`` accept. The edges a node may have are checked by the contract at every write.
 
@@ -483,6 +483,10 @@ Edge types
    * - :ref:`is_bonded_to <edge-is_bonded_to>`
      - Is bonded to
      - Si lega a
+     - —
+   * - :ref:`is_comparable_to <edge-is_comparable_to>`
+     - Is comparable to
+     - Si confronta con
      - —
    * - :ref:`is_in_activity <edge-is_in_activity>`
      - Is in activity

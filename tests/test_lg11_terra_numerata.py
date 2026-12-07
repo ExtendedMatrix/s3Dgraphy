@@ -147,7 +147,7 @@ def test_the_warning_of_the_coherence_check():
 
 def test_a_negative_unit_can_be_the_only_member_of_a_functional_unit():
     cdm = get_connections_datamodel()
-    assert cdm.get_version() == "1.6.63"  # 1.6.63 MICRO-PT6 (la fonte di un legame fra pattern); 1.6.62 MICRO-RUOLI-PERSONE (27 nov 2026): il ruolo in un atto
+    assert cdm.get_version() == "1.6.64"  # 1.6.64 MICRO-PT8 (il confronto fra pattern); 1.6.63 MICRO-PT6 (la fonte di un legame fra pattern); 1.6.62 MICRO-RUOLI-PERSONE (27 nov 2026): il ruolo in un atto
     assert "NegativeStratigraphicUnit" in cdm.get_allowed_sources("is_in_functional_unit")
     raw = json.loads((CONFIG / "s3Dgraphy_connections_datamodel.json").read_text(encoding="utf-8"))
     assert "functional STATE" in raw["edge_types"]["is_in_functional_unit"]["scope_note"]

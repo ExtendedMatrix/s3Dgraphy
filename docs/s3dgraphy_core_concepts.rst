@@ -593,6 +593,21 @@ derive it from, the City, the Province -- DECLARED as the quale ``footprint`` on
 pattern (qualia 1.6.23: a POLYGON or, for the pattern only, a POINT), with its source
 in the ordinary chain; the declared one wins (``s3dgraphy.pattern_representation``).
 
+Every pattern has a representation from afar (MICRO-PT8, 7 Dec 2026): with nothing
+declared and no member with a geometry, its POINT is derived climbing up -- the
+barycentre of the representations of its sub-patterns and members -- and drawn lighter
+(visual rules 1.6.54); with nothing under it that has a geometry it has no point, and the
+warnings say «pattern without a place». The way back works too: a feature of a GIS layer,
+a sketch, a point become a new pattern whose declared representation they are, one or a
+whole layer at once, the scale proposed from the size of the envelope. A fourth bond joins
+two patterns: the COMPARISON, ``is_comparable_to`` (connections 1.6.64, symmetric, its
+``role`` an open vocabulary), always declared; the source of a declared bond between
+patterns leaves to RDF as an ``em:Assertion`` (em.ttl 1.6.35). The derived order is now
+transitive (A covers X covers B: A after B, up to a depth), and a pair ordered both ways
+is a cycle, an error with its paths. A GIS layer given as the source of a representation
+is cited through its document (the one linked to the layer, else one promoted beside it):
+a file is not a source, and ``extracted_from`` does not take one.
+
 The chain is traversed transitively: if A ``changed_from`` B and B ``changed_from`` C,
 then A, B, and C form a single instance chain representing the complete biography of
 a physical object through time.

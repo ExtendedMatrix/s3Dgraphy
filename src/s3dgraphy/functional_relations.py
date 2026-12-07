@@ -13,10 +13,12 @@ Four bonds join two patterns (approved by E.D.):
 * **order in time** — before / after: ``is_after`` later → earlier, and its
   companion ``has_same_time`` (both already allowed between two patterns since
   connections 1.6.56);
-* **comparison** — type · variety · variant, across sites too: NO edge of the
-  datamodel says it (``generic_connection`` → P130 is generic, not a
-  comparison); MICRO-PT6 forbids inventing one, so nothing is computed here —
-  the proposal is in the report of MICRO-PT6.
+* **comparison** — type · variety · variant, across sites too, and at the
+  scale of the landscape the villa and the plateau it stands on:
+  ``is_comparable_to`` (connections 1.6.64, MICRO-PT8, approved by E.D. on the
+  proposal of the report of MICRO-PT6), symmetric in reading, with
+  ``attributes.role`` (an OPEN vocabulary, :func:`comparison_roles`) and
+  ``attributes.source``. Always DECLARED: a comparison is never derived.
 
 DERIVED AND DECLARED. When the patterns have units, the bonds are DERIVED
 from them — computed, never written:
@@ -26,7 +28,14 @@ from them — computed, never written:
   and every physical relation the connections datamodel says orders two units:
   ``overlies``, ``cuts``, ``fills``, ``abuts`` and their reverses,
   :meth:`~s3dgraphy.edges.connections_loader.ConnectionsDatamodel.ordering_edges`)
-  and NO unit of A is more recent than a unit of B. The units are the members
+  and NO unit of A is more recent than a unit of B. Since MICRO-PT8 (E.D. 7
+  Dec 2026, «sì» to question 3 of PT6) the relation is TRANSITIVE: the
+  reachability over the same temporal edges the Matrix derives its order from
+  (A covers X covers B ⇒ A after B), through any node, up to ``depth`` steps
+  (:data:`TRANSITIVE_DEPTH`; ``depth=1`` is the direct rule of PT6). A MIXED
+  pair is then a CYCLE between the two patterns (a unit of A before one of B
+  and a unit of B before one of A, or a cycle among the units themselves): an
+  error, answered in ``cycles`` with its paths for the panel of the warnings. The units are the members
   of each pattern, its sub-patterns' included. A unit that is in BOTH patterns
   (shared) counts for neither; two patterns of which one contains the other
   are not compared (the room is not «after» its building). When relations go
@@ -68,8 +77,9 @@ ORDER = "order"
 SAME_TIME = "same_time"
 SUCCESSION = "succession"
 CONTACT = "contact"
+COMPARISON = "comparison"
 #: the kinds of a relation between two patterns this module answers
-RELATION_KINDS = (ORDER, SAME_TIME, SUCCESSION, CONTACT)
+RELATION_KINDS = (ORDER, SAME_TIME, SUCCESSION, CONTACT, COMPARISON)
 
 DERIVED = "derived"
 DECLARED = "declared"
@@ -79,7 +89,14 @@ CONFLICT = "conflict"
 STATUSES = (DERIVED, DECLARED, CONSOLIDATED, CONFLICT)
 
 #: the declared edges between two patterns and the kind they state
-DECLARED_EDGES = {"is_after": ORDER, "has_same_time": SAME_TIME, "changed_from": SUCCESSION}
+DECLARED_EDGES = {"is_after": ORDER, "has_same_time": SAME_TIME, "changed_from": SUCCESSION,
+                  "is_comparable_to": COMPARISON}
+
+#: how many steps of the stratigraphy the derived order follows (MICRO-PT8,
+#: [scelta PT8]): deep enough for the longest chain of a real Matrix seen so far
+#: (Porta Nord, villa–castello), shallow enough that a far, unrelated chain does
+#: not order two patterns by accident. ``depth=1`` = the direct rule of PT6.
+TRANSITIVE_DEPTH = 32
 
 #: how many edges of evidence a derived relation carries as examples
 EVIDENCE_SAMPLE = 6
@@ -135,12 +152,64 @@ def _physical() -> Set[str]:
 
 # ── the derivation ───────────────────────────────────────────────────────────
 
-def derived_pairs(graph: Any) -> Dict[str, Any]:
-    """What the units say of every pair of patterns, computed in one pass over
-    the edges: ``{"before": {(a, b): [edge ids]}, "contact": {(a, b): {shared,
-    physical}}}`` — ``before[(a, b)]`` the edges by which a unit of ``b`` is
-    more recent than a unit of ``a`` (a before b); ``contact`` keyed by the
-    sorted pair."""
+def _temporal_adjacency(graph: Any) -> Dict[str, List[Tuple[str, str]]]:
+    """``{later: [(earlier, edge_id)]}`` — the temporal edges the Matrix orders
+    by (the connections datamodel's ordering edges, ``is_after`` among them,
+    read in their direction), over EVERY node: a chain may pass through units
+    that are in no pattern."""
+    ordering = _ordering()
+    adj: Dict[str, List[Tuple[str, str]]] = {}
+    for e in graph.edges:
+        direction = ordering.get(e.edge_type)
+        if direction is None or e.edge_source == e.edge_target:
+            continue
+        later, earlier = (e.edge_source, e.edge_target) if direction else (e.edge_target, e.edge_source)
+        adj.setdefault(later, []).append((earlier, e.edge_id))
+    return adj
+
+
+def _reach(adj: Dict[str, List[Tuple[str, str]]], start: str, depth: int) -> Dict[str, Tuple[str, Optional[str], int]]:
+    """Breadth first from ``start`` towards the EARLIER, at most ``depth``
+    steps: ``{reached: (previous node, edge id, steps)}`` (shortest paths)."""
+    seen: Dict[str, Tuple[str, Optional[str], int]] = {start: (start, None, 0)}
+    frontier = [start]
+    d = 0
+    while frontier and d < depth:
+        d += 1
+        nxt: List[str] = []
+        for n in frontier:
+            for m, eid in adj.get(n, ()):
+                if m in seen:
+                    continue
+                seen[m] = (n, eid, d)
+                nxt.append(m)
+        frontier = nxt
+    seen.pop(start, None)
+    return seen
+
+
+def _path(tree: Dict[str, Tuple[str, Optional[str], int]], start: str, end: str) -> Tuple[List[str], List[str]]:
+    """``(nodes, edges)`` from ``start`` to ``end`` in a tree of :func:`_reach`."""
+    nodes, edges = [end], []
+    cur = end
+    while cur != start and cur in tree:
+        prev, eid, _d = tree[cur]
+        if eid:
+            edges.append(eid)
+        nodes.append(prev)
+        cur = prev
+    return list(reversed(nodes)), list(reversed(edges))
+
+
+def derived_pairs(graph: Any, *, depth: Optional[int] = None) -> Dict[str, Any]:
+    """What the units say of every pair of patterns: ``{"before": {(a, b):
+    [{later, earlier, steps, edges, nodes}]}, "contact": {(a, b): {shared,
+    physical}}, "depth"}`` — ``before[(a, b)]`` the chains by which a unit of
+    ``b`` is more recent than a unit of ``a`` (a before b), each with its
+    path (MICRO-PT8: transitive, at most ``depth`` steps, default
+    :data:`TRANSITIVE_DEPTH`); ``contact`` keyed by the sorted pair, from the
+    DIRECT physical relations and the shared units only."""
+    depth = TRANSITIVE_DEPTH if depth is None else max(1, int(depth))
     fus = [f.node_id for f in FU.functional_units_of(graph)]
     units = _units_of(graph, fus)
     anc = {f: _ancestors(graph, f) for f in fus}
@@ -150,7 +219,7 @@ def derived_pairs(graph: Any) -> Dict[str, Any]:
 
     ordering = _ordering()
     physical = _physical()
-    before: Dict[Tuple[str, str], List[str]] = {}
+    before: Dict[Tuple[str, str], List[Dict[str, Any]]] = {}
     contact: Dict[Tuple[str, str], Dict[str, Any]] = {}
 
     def touch(a: str, b: str) -> Dict[str, Any]:
@@ -167,43 +236,65 @@ def derived_pairs(graph: Any) -> Dict[str, Any]:
                 if not nested(a, b):
                     touch(a, b)["shared"].append(u)
 
+    # the contact: direct physical relations
     for e in graph.edges:
         s, t = e.edge_source, e.edge_target
-        if s == t or s not in units or t not in units:
+        if s == t or s not in units or t not in units or e.edge_type not in physical:
             continue
-        direction = ordering.get(e.edge_type)
-        is_phys = e.edge_type in physical
-        if direction is None and not is_phys:
-            continue
-        later, earlier = (s, t) if direction in (True, None) else (t, s)
-        for x in units[later]:
-            for y in units[earlier]:
-                if x == y or nested(x, y):
+        for x in units[s]:
+            for y in units[t]:
+                if x == y or nested(x, y) or y in units[s] or x in units[t]:
                     continue
-                # a unit in both patterns counts for neither
-                if later in units and y in units[later]:
-                    continue
-                if earlier in units and x in units[earlier]:
-                    continue
-                if direction is not None:
-                    before.setdefault((y, x), []).append(e.edge_id)
-                if is_phys:
-                    touch(x, y)["physical"].append(e.edge_id)
-    return {"before": before, "contact": contact}
+                touch(x, y)["physical"].append(e.edge_id)
+
+    # the order: reachability, transitive up to `depth`
+    adj = _temporal_adjacency(graph)
+    for later in sorted(units):
+        tree = _reach(adj, later, depth)
+        for earlier, (_p, _e, steps) in tree.items():
+            if earlier not in units:
+                continue
+            for x in units[later]:
+                for y in units[earlier]:
+                    if x == y or nested(x, y):
+                        continue
+                    # a unit in both patterns counts for neither
+                    if y in units[later] or x in units[earlier]:
+                        continue
+                    nodes, edges = _path(tree, later, earlier)
+                    before.setdefault((y, x), []).append(
+                        {"later": later, "earlier": earlier, "steps": steps, "edges": edges, "nodes": nodes})
+    return {"before": before, "contact": contact, "depth": depth}
 
 
 def derived_order(pairs: Dict[str, Any], a: str, b: str) -> Optional[Dict[str, Any]]:
     """The order the units give between ``a`` and ``b``: ``{before: a|b|None,
-    mixed, ab, ba, evidence}`` — ``before`` the earlier pattern when the
-    relations go one way only; ``mixed`` when they go both ways (no order);
-    None when no relation joins their units."""
+    mixed, ab, ba, evidence, direct, transitive, steps, paths}`` — ``before``
+    the earlier pattern when the chains go one way only; ``mixed`` when they go
+    both ways (no order: a cycle, :func:`pattern_relations` ``cycles``); None
+    when no chain joins their units. ``ab`` / ``ba`` count the chains (unit
+    pairs) each way; ``direct`` those of one step (the rule of PT6),
+    ``transitive`` the longer ones; ``evidence`` the edges of the shortest
+    chains, ``paths`` their units (a sample)."""
     ab = pairs["before"].get((a, b), [])
     ba = pairs["before"].get((b, a), [])
     if not ab and not ba:
         return None
     first = a if ab and not ba else b if ba and not ab else None
+    chains = sorted(ab if first == a else ba if first == b else ab + ba, key=lambda c: (c["steps"], c["later"], c["earlier"]))
+    sample = chains[:EVIDENCE_SAMPLE] if first else (sorted(ab, key=lambda c: c["steps"])[:3] + sorted(ba, key=lambda c: c["steps"])[:3])
+    evidence: List[str] = []
+    for c in sample:
+        for eid in c["edges"]:
+            if eid not in evidence:
+                evidence.append(eid)
+    both = ab + ba
     return {"before": first, "mixed": bool(ab and ba), "ab": len(ab), "ba": len(ba),
-            "evidence": (ab or ba)[:EVIDENCE_SAMPLE] if first else (ab[:3] + ba[:3])}
+            "direct": sum(1 for c in both if c["steps"] == 1),
+            "transitive": sum(1 for c in both if c["steps"] > 1),
+            "steps": min(c["steps"] for c in both),
+            "evidence": evidence[:EVIDENCE_SAMPLE * 2],
+            "paths": [c["nodes"] for c in sample]}
 
 
 # ── the declarations ─────────────────────────────────────────────────────────
@@ -234,14 +325,17 @@ def declared_relations(graph: Any) -> List[Dict[str, Any]]:
         if not (FU.is_functional_unit(s) and FU.is_functional_unit(t)) or s is t:
             continue
         attrs = getattr(e, "attributes", None) or {}
-        if kind == SAME_TIME:
+        if kind in (SAME_TIME, COMPARISON):
             a, b = sorted((e.edge_source, e.edge_target))
         else:
             a, b = e.edge_target, e.edge_source
         out.append({"kind": kind, "a": a, "b": b, "edge_id": e.edge_id, "edge_type": e.edge_type,
                     "origin": attrs.get("origin"), "source": _source_of(graph, e),
                     "change_type": attrs.get("change_type"),
-                    "transformation_kind": attrs.get("transformation_kind")})
+                    "transformation_kind": attrs.get("transformation_kind"),
+                    # MICRO-PT8 · the comparison: in what sense, and who drew it (the source side)
+                    "role": attrs.get("role") if kind == COMPARISON else None,
+                    "drawn_from": e.edge_source if kind == COMPARISON else None})
     return out
 
 
@@ -249,7 +343,7 @@ def declared_relations(graph: Any) -> List[Dict[str, Any]]:
 
 def _judge(declared: Dict[str, Any], derived: Optional[Dict[str, Any]]) -> Tuple[str, Optional[str]]:
     """``(status, reason)`` of a declared relation against what the units say."""
-    if derived is None:
+    if derived is None or declared["kind"] == COMPARISON:
         return DECLARED, None
     if declared["kind"] in (ORDER, SUCCESSION):
         if derived["mixed"]:
@@ -264,7 +358,7 @@ def _judge(declared: Dict[str, Any], derived: Optional[Dict[str, Any]]) -> Tuple
     return DECLARED, None
 
 
-def pattern_relations(graph: Any, *, lang: str = "en") -> Dict[str, Any]:
+def pattern_relations(graph: Any, *, lang: str = "en", depth: Optional[int] = None) -> Dict[str, Any]:
     """Every relation between two patterns of ``graph`` (MICRO-PT6):
 
     ``relations`` — ``[{id, kind, a, b, status, reason, derived, declared,
@@ -274,15 +368,24 @@ def pattern_relations(graph: Any, *, lang: str = "en") -> Dict[str, Any]:
     (:func:`derived_order`), ``declared`` the edge (:func:`declared_relations`);
     ``conflicts`` — the relations in ``conflict``, with a sentence in ``lang``
     («to verify»);
+    ``cycles`` (MICRO-PT8) — every MIXED pair (a cycle between two patterns)
+    and every cycle among the units themselves, with its path and a sentence
+    for the panel of the warnings;
+    ``depth`` — the steps the derived order follows;
     ``rule`` — the rule in words, for the legend and the report."""
     it = str(lang or "en").lower().startswith("it")
-    pairs = derived_pairs(graph)
+    pairs = derived_pairs(graph, depth=depth)
     names = {f.node_id: f.name for f in FU.functional_units_of(graph)}
     rels: List[Dict[str, Any]] = []
     judged_orders: Set[Tuple[str, str]] = set()
 
     for d in declared_relations(graph):
         der = derived_order(pairs, d["a"], d["b"])
+        if d["kind"] == COMPARISON:
+            # a comparison says nothing of time: the pair keeps its derived order
+            rels.append({"id": f"comparison:{d['edge_id']}", "kind": COMPARISON, "a": d["a"], "b": d["b"],
+                         "status": DECLARED, "reason": None, "derived": None, "declared": d})
+            continue
         status, reason = _judge(d, der)
         judged_orders.add(tuple(sorted((d["a"], d["b"]))))
         rels.append({"id": f"{d['kind']}:{d['edge_id']}", "kind": d["kind"], "a": d["a"], "b": d["b"],
@@ -342,15 +445,93 @@ def pattern_relations(graph: Any, *, lang: str = "en") -> Dict[str, Any]:
         conflicts.append({"id": r["id"], "a": r["a"], "b": r["b"], "kind": r["kind"],
                           "reason": r["reason"], "text": txt})
 
-    rule = ("A prima di B quando qualche US di B è più recente di qualche US di A per una relazione diretta "
-            "(is_after, copre, taglia, riempie, si appoggia) e nessuna US di A è più recente di una di B; "
+    # MICRO-PT8 · a mixed pair is a cycle between two patterns: an error, with its paths
+    cycles: List[Dict[str, Any]] = []
+    for r in rels:
+        der = r.get("derived") or {}
+        if r["kind"] != ORDER or not der.get("mixed"):
+            continue
+        ab = sorted(pairs["before"].get((r["a"], r["b"]), []), key=lambda c: c["steps"])[:1]
+        ba = sorted(pairs["before"].get((r["b"], r["a"]), []), key=lambda c: c["steps"])[:1]
+        paths = [c["nodes"] for c in ab + ba]
+
+        def chain(p: List[str]) -> str:
+            return " → ".join(nm(x) for x in p)
+        txt = (f"Ciclo tra «{nm(r['a'])}» e «{nm(r['b'])}»: le US vanno nei due versi "
+               f"({der.get('ab')} e {der.get('ba')}) — percorsi: " + " · ".join(chain(p) for p in paths)) if it else \
+              (f"Cycle between «{nm(r['a'])}» and «{nm(r['b'])}»: the units go both ways "
+               f"({der.get('ab')} and {der.get('ba')}) — paths: " + " · ".join(chain(p) for p in paths))
+        cycles.append({"id": f"cycle:{r['a']}:{r['b']}", "kind": "patterns", "a": r["a"], "b": r["b"],
+                       "paths": paths, "text": txt})
+    for cyc in unit_cycles(graph):
+        txt = ("Ciclo tra le US: " if it else "Cycle among the units: ") + " → ".join(nm(x) for x in cyc + cyc[:1])
+        cycles.append({"id": "cycle:units:" + ":".join(cyc), "kind": "units", "a": cyc[0], "b": cyc[-1],
+                       "paths": [cyc + cyc[:1]], "text": txt})
+
+    d = pairs["depth"]
+    rule = (f"A prima di B quando qualche US di B è più recente di qualche US di A per una catena di relazioni "
+            f"(is_after, copre, taglia, riempie, si appoggia; transitiva, al più {d} passi, anche attraverso US "
+            "che non sono in nessun pattern) e nessuna US di A è più recente di una di B; "
             "le US condivise non contano; un pattern non si confronta con quelli che lo contengono; "
-            "nei due versi = misto, nessun ordine.") if it else \
-           ("A before B when some unit of B is more recent than some unit of A by a direct relation "
-            "(is_after, overlies, cuts, fills, abuts) and no unit of A is more recent than one of B; "
+            "nei due versi = misto, nessun ordine: è un ciclo, un errore.") if it else \
+           (f"A before B when some unit of B is more recent than some unit of A by a chain of relations "
+            f"(is_after, overlies, cuts, fills, abuts; transitive, at most {d} steps, through units in no "
+            "pattern too) and no unit of A is more recent than one of B; "
             "shared units do not count; a pattern is not compared with those that contain it; "
-            "both ways = mixed, no order.")
-    return {"relations": rels, "conflicts": conflicts, "rule": rule}
+            "both ways = mixed, no order: a cycle, an error.")
+    return {"relations": rels, "conflicts": conflicts, "cycles": cycles, "depth": d, "rule": rule}
+
+
+def unit_cycles(graph: Any, *, limit: int = 20) -> List[List[str]]:
+    """The cycles among the units of the patterns' stratigraphy: one cycle per
+    strongly connected component of the temporal edges (never all the simple
+    cycles: exponential, issue #27), only components that hold a member of a
+    pattern; at most ``limit``."""
+    try:
+        import networkx as nx  # noqa: PLC0415
+    except ImportError:  # pragma: no cover
+        return []
+    fus = [f.node_id for f in FU.functional_units_of(graph)]
+    members = set(_units_of(graph, fus))
+    if not members:
+        return []
+    G = nx.DiGraph()
+    for later, outs in _temporal_adjacency(graph).items():
+        for earlier, _eid in outs:
+            G.add_edge(later, earlier)
+    out: List[List[str]] = []
+    for comp in nx.strongly_connected_components(G):
+        if len(comp) < 2 or not (comp & members):
+            continue
+        try:
+            cyc = [u for u, _v in nx.find_cycle(G.subgraph(comp))]
+        except nx.NetworkXNoCycle:  # pragma: no cover
+            continue
+        out.append(cyc)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def comparison_roles(graph: Any = None) -> List[str]:
+    """The roles a client offers for a comparison (``is_comparable_to``
+    ``attributes.role``): the suggested values of the connections datamodel,
+    then every other word already used in ``graph`` — an OPEN vocabulary that
+    grows with the study, never invented here (MICRO-PT8)."""
+    from .edges import get_connections_datamodel  # noqa: PLC0415
+    dm = get_connections_datamodel()
+    try:
+        spec = (dm.get_edge_definition("is_comparable_to") or {})["attributes"]["role"]
+        out = list(spec.get("suggested_values") or [])
+    except Exception:  # noqa: BLE001 — an older datamodel
+        out = ["type", "variety", "variant"]
+    for e in getattr(graph, "edges", None) or []:
+        if e.edge_type != "is_comparable_to":
+            continue
+        r = (getattr(e, "attributes", None) or {}).get("role")
+        if isinstance(r, str) and r.strip() and r.strip() not in out:
+            out.append(r.strip())
+    return out
 
 
 # ── the proposed life ────────────────────────────────────────────────────────
@@ -433,7 +614,8 @@ def proposed_epochs(graph: Any, span: Interval, *,
     return {"first": first, "last": last}
 
 
-__all__ = ["RELATION_KINDS", "STATUSES", "ORDER", "SAME_TIME", "SUCCESSION", "CONTACT",
+__all__ = ["RELATION_KINDS", "STATUSES", "ORDER", "SAME_TIME", "SUCCESSION", "CONTACT", "COMPARISON",
+           "TRANSITIVE_DEPTH", "unit_cycles", "comparison_roles",
            "DERIVED", "DECLARED", "CONSOLIDATED", "CONFLICT", "DECLARED_EDGES",
            "derived_pairs", "derived_order", "declared_relations", "pattern_relations",
            "proposed_life", "proposed_epochs"]

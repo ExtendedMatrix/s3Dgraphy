@@ -1178,6 +1178,16 @@ class RDFExporter:
                 self.stats["edges_transformation_events"] = (
                     self.stats.get("edges_transformation_events", 0) + 1)
 
+        # MICRO-PT8 · who STATES a relation drawn between two patterns (connections
+        # 1.6.64, declared_source_assertion): an em:Assertion minted from the edge
+        for edge in g.edges:
+            projected = self._source_assertion_triples(g, edge)
+            for triple in projected:
+                ctx.add(triple)
+            if projected:
+                self.stats["edges_source_assertions"] = (
+                    self.stats.get("edges_source_assertions", 0) + 1)
+
         # A1 · the qualia with a predicate of their own on the unit: an
         # alternative_label leaves as <unit> crm:P1_is_identified_by <label>
         # and <unit> skos:altLabel "the label" — beside em:hasQualia, so a
@@ -2786,6 +2796,51 @@ class RDFExporter:
         event = URIRef(f"{latter_iri}/transformation/{str(former_id).replace(' ', '_')}")
         return [(event, RDF.type, klass), (event, p_former, former_iri),
                 (event, p_latter, latter_iri)]
+
+    def _source_assertion_triples(self, g: S3DGraph, edge: Any) -> List[Tuple[Any, Any, Any]]:
+        """``declared_source_assertion`` of the connections datamodel (1.6.64,
+        MICRO-PT8): for an edge it lists, between two nodes of the classes in
+        ``between``, carrying ``attributes.source`` (or a ``role``), the
+        reification of WHO STATES it — ``<A> a em:Assertion; P140 <subject>;
+        P141 <object>; P177 <core predicate>; P70i <source>; em:comparisonRole
+        "role"`` — A minted as ``<subject>/assertion/<edge type>/<object id>``
+        (no node of the graph). The subject is the LOGICAL source (a reverse
+        edge is read canonically). Empty otherwise."""
+        rule = self.datamodel.connections_datamodel.get("declared_source_assertion")
+        if not isinstance(rule, dict):
+            return []
+        canonical, inverted = self.datamodel.resolve_edge_direction(edge.edge_type)
+        if canonical not in (rule.get("edges") or []):
+            return []
+        attrs = getattr(edge, "attributes", None) or {}
+        source = attrs.get("source")
+        role = attrs.get("role")
+        if not (isinstance(source, str) and source) and not (isinstance(role, str) and role):
+            return []
+        subj_id = edge.edge_target if inverted else edge.edge_source
+        obj_id = edge.edge_source if inverted else edge.edge_target
+        subj, obj = g.find_node_by_id(subj_id), g.find_node_by_id(obj_id)
+        between = set(rule.get("between") or [])
+        if subj is None or obj is None or (between and (type(subj).__name__ not in between
+                                                        or type(obj).__name__ not in between)):
+            return []
+        klass = _resolve_prefixed(rule.get("class"))
+        p_s, p_o = _resolve_prefixed(rule.get("subject")), _resolve_prefixed(rule.get("object"))
+        p_p, p_src = _resolve_prefixed(rule.get("property")), _resolve_prefixed(rule.get("source"))
+        p_role = _resolve_prefixed(rule.get("role"))
+        pred = self.datamodel.get_edge_mapping(canonical)[1] or self.datamodel.get_edge_mapping(canonical)[0]
+        if klass is None or p_s is None or p_o is None:
+            return []
+        s_iri, o_iri = self._node_iri(g.graph_id, subj_id), self._node_iri(g.graph_id, obj_id)
+        a = URIRef(f"{s_iri}/assertion/{canonical}/{str(obj_id).replace(' ', '_')}")
+        out: List[Tuple[Any, Any, Any]] = [(a, RDF.type, klass), (a, p_s, s_iri), (a, p_o, o_iri)]
+        if p_p is not None and pred is not None:
+            out.append((a, p_p, pred))
+        if isinstance(source, str) and source and p_src is not None and g.find_node_by_id(source) is not None:
+            out.append((a, p_src, self._node_iri(g.graph_id, source)))
+        if isinstance(role, str) and role and p_role is not None:
+            out.append((a, p_role, Literal(role)))
+        return out
 
     def _serialize_edge(self, g: S3DGraph, edge: Any, ctx) -> None:
         edge_type = edge.edge_type

@@ -5,6 +5,43 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **Geometries ↔ patterns at every scale, the automatic point, the comparison between
+  patterns** (MICRO-PT8, 7 December 2026, E.D.: «Voglio poter creare le geometrie per i
+  nodi pattern e viceversa mentre studio ad ogni livello di scala»; «sì» to every question
+  of the reports of PT6 and PT7). **Connections 1.6.64**: a new edge `is_comparable_to`
+  (FunctionalUnitNodeGroup ↔ FunctionalUnitNodeGroup, `crm:P130_shows_features_of` +
+  `em:isComparableTo`, symmetric), `attributes.role` an OPEN vocabulary (type · variety ·
+  variant suggested; other words kept — the roles of the landscape are not invented) and
+  `attributes.source`; `declared_source_assertion`: the source of a declared relation
+  between patterns (is_after, has_same_time, changed_from, is_comparable_to) leaves to RDF
+  as an **`em:Assertion`** (a `crm:E13_Attribute_Assignment`: P140 / P141 / P177, the
+  source on P70i, the role on `em:comparisonRole`) and comes back on the edge (**em.ttl
+  1.6.35**). The importer no longer reads the P130 companion of `em:isComparableTo` as a
+  second `generic_connection`. `functional_relations`: the derived ORDER is transitive
+  (the reachability over the Matrix's temporal edges, through any unit, at most
+  `TRANSITIVE_DEPTH` 32 steps; `depth=1` = PT6), each chain with its path; a mixed pair is
+  a CYCLE answered in `relations.cycles` with its paths, and so is a cycle among the units
+  (one per strongly connected component); the comparison (`kind: comparison`, always
+  declared, `role`, `drawn_from`) never hides the derived order of its pair;
+  `comparison_roles`. **Visual rules 1.6.54**: `edge_style.is_comparable_to` (dashed, no
+  arrow, the role on the line), `pattern.representation.derived` (lighter, dotted),
+  `.cluster` (points closer than 28 px gather), `.scale_from_size` (component 5 m · room 30
+  · building 150 · complex 1000 · territory 30 km · region above). `pattern_representation`:
+  `derived_points` (the automatic point climbing up), `representation_issues` («without a
+  source», «without a place»), `declare_derived` («make the derived declared», method
+  `derived`), `extent_m`, `scale_from_size`, `pattern_from_geometry`,
+  `patterns_from_features` (a name from a field, else the layer and a number — never a
+  unit number invented), `in_crs` (reprojection with pyproj, 31700 ≡ 3844); methods
+  `globe` and `derived`. `functional_matrix` answers `units[].representation_derived`, the
+  declared one carried into the scene's CRS (`reprojected_from`), `representation_issues`,
+  `comparison_roles`, `relations.depth` / `.cycles` (`relations_depth`, `scene_crs`
+  arguments). A GIS layer given as the SOURCE of a representation is cited through its
+  document (`citable_source`: the one that `has_linked_resource` it, else one promoted
+  beside it as the annotations do) — `extracted_from` takes no resource, and before this
+  the edge degraded to `generic_connection` and the source read back was the extractor
+  (PT7's bench). Node datamodel: the CRMem reference to 1.6.35 (no version bump). Tests
+  `test_pt8_geometrie_pattern` (15); version-pinned tests to connections 1.6.64 / CRMem
+  1.6.35 / rules 1.6.54; mappings re-stamped; generated report; docs-api.
 - **The representation of a pattern in space: point, areal, volume** (MICRO-PT7,
   7 December 2026, E.D.: «più che un proxy penso a una rappresentazione. Il tempio da
   lontano è un punto»). Never «proxy»: a proxy is the geometry of a unit of matter. Three

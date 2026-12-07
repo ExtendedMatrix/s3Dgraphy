@@ -5,7 +5,7 @@ CombinerNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.62, connections 1.6.63) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.62, connections 1.6.64) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node that represents the act of combining MULTIPLE extracted beliefs into a single conclusion.*
 
