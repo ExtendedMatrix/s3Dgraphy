@@ -194,11 +194,10 @@ def set_refers_to(graph: Any, extractor_ids: Iterable[str], *, start: Any = None
             out["kept"].append(xid)
             continue
         if val:
-            # MICRO-PT18: a property the extractor states (provenance), tied to
-            # the units its heights already describe (the second shore)
+            # MICRO-PT18: a property the extractor states (provenance); of
+            # scope ACT (MICRO-PT21): never tied to a unit — the unit's time
+            # is its epoch
             R.assert_reading(graph, xid, R.REFERS_QUALE, dict(val))
-            for u in R._units_of_reading(graph, xid):
-                R.link_reading(graph, xid, u, qualia=[R.REFERS_QUALE])
             out["written"].append(xid)
         elif cur is not None:
             R.clear_reading(graph, xid, R.REFERS_QUALE)
@@ -257,14 +256,21 @@ def _campaigns_by_document(graph: Any, ix: Dict[str, Any]) -> Dict[str, Dict[str
 
 
 def _heights(ix: Dict[str, Any], xid: str) -> Dict[str, Optional[float]]:
+    """The heights of a reading: those it states, else those its place
+    combiner wrote from its depths along the core (MICRO-PT21)."""
+    from . import readings as R  # noqa: PLC0415
     out: Dict[str, Optional[float]] = {}
     nodes = ix["nodes"]
-    for pid in ix["in"].get((xid, "has_data_provenance"), []):
+    pids = list(ix["in"].get((xid, "has_data_provenance"), []))
+    c = R.place_combiner_of(None, xid, index=ix)
+    if c is not None:
+        pids += [p for p in ix["in"].get((c, "has_data_provenance"), [])]
+    for pid in pids:
         p = nodes.get(pid)
         if p is None or _type_of(p) != "property":
             continue
         q = getattr(p, "property_type", None) or _data(p).get("property_type") or getattr(p, "name", None)
-        if q in HEIGHT_QUALIA:
+        if q in HEIGHT_QUALIA and q not in out:
             v = getattr(p, "value", None)
             out[q] = _num(v if v is not None else _data(p).get("value"))
     return out

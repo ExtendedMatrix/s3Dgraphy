@@ -52,12 +52,12 @@ def test_THE_DATAMODEL_DECLARES_THE_ELEMENT_AND_THE_QUALE_ACCEPTS_IT():
     import pathlib
     cfg = pathlib.Path(api.__file__).parent / "JSON_config"
     nodes = json.loads((cfg / "s3Dgraphy_node_datamodel.json").read_text(encoding="utf-8"))
-    assert nodes["s3Dgraphy_data_model_version"] == "1.6.68"  #   1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 dal 8 dic 2026 (MICRO-PT16: i punti quota dall'import mappato, spot_height allargato); 1.6.66 dal 8 dic 2026 (MICRO-PT14: l'epoca a cui si riferisce l'estrattore, ExtractorNode data.refers_to); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 dal 8 dic 2026 (MICRO-PT12: la regione del punto quota, spot_height, collar_elevation, interpolation); 1.6.63 dal 7 dic 2026 (MICRO-PT10: la scala insediamento); 1.6.62 dal 7 dic 2026 (MICRO-PT6: la scala regione); 1.6.61 dal 6 dic 2026 (MICRO-PT3: varietà e variante nel ruolo del pattern); 1.6.60 dal 5 dic 2026 (MICRO-PT2: il ruolo del pattern, FunctionalUnitNodeGroup data.pattern_role); 1.6.59 dal 4 dic 2026 (MICRO-RS1); 1.6.58 reading_condition
+    assert nodes["s3Dgraphy_data_model_version"] == "1.6.69"  # 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);   1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 dal 8 dic 2026 (MICRO-PT16: i punti quota dall'import mappato, spot_height allargato); 1.6.66 dal 8 dic 2026 (MICRO-PT14: l'epoca a cui si riferisce l'estrattore, ExtractorNode data.refers_to); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 dal 8 dic 2026 (MICRO-PT12: la regione del punto quota, spot_height, collar_elevation, interpolation); 1.6.63 dal 7 dic 2026 (MICRO-PT10: la scala insediamento); 1.6.62 dal 7 dic 2026 (MICRO-PT6: la scala regione); 1.6.61 dal 6 dic 2026 (MICRO-PT3: varietà e variante nel ruolo del pattern); 1.6.60 dal 5 dic 2026 (MICRO-PT2: il ruolo del pattern, FunctionalUnitNodeGroup data.pattern_role); 1.6.59 dal 4 dic 2026 (MICRO-RS1); 1.6.58 reading_condition
     prop = nodes["paradata_nodes"]["ParadataNode"]["subtypes"]["PropertyNode"]["properties"]
     assert prop["reading_condition"]["em_json"] == "data.reading_condition"
     assert prop["reading_condition"]["scheme"] == "em-reading-condition"
     qualia = json.loads((cfg / "em_qualia_types.json").read_text(encoding="utf-8"))
-    assert qualia["metadata"]["version"] == "1.6.25"  # 1.6.25 MICRO-PT18; 1.6.24 MICRO-PT12; 1.6.23 MICRO-PT7
+    assert qualia["metadata"]["version"] == "1.6.26"  # 1.6.26 MICRO-PT21 (scope unit | act); 1.6.25 MICRO-PT18; 1.6.24 MICRO-PT12; 1.6.23 MICRO-PT7
     ids = {q["id"]: q for c in qualia["qualia_categories"]
            for s in (c.get("subcategories") or {}).values() for q in s.get("qualia", [])}
     assert ids["color"]["reading_condition"]["values"] == ["moist", "dry"]

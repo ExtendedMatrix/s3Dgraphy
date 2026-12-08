@@ -187,7 +187,7 @@ def _index(graph: Any) -> Dict[str, Any]:
     for e in graph.edges:
         out.setdefault((e.edge_source, e.edge_type), []).append(e.edge_target)
         inn.setdefault((e.edge_target, e.edge_type), []).append(e.edge_source)
-    return {"out": out, "in": inn}
+    return {"out": out, "in": inn, "nodes": {n.node_id: n for n in graph.nodes}}
 
 
 def region_of(graph: Any, extractor_id: str, *, index: Optional[Dict[str, Any]] = None) -> Optional[Any]:
@@ -221,10 +221,20 @@ def document_of(graph: Any, extractor_id: str, *, index: Optional[Dict[str, Any]
 
 
 def _heights(graph: Any, extractor_id: str, ix: Dict[str, Any]) -> Dict[str, Any]:
-    """{quale: value} of the height PropertyNodes whose provenance is the
-    extractor (elevation_max/min_absolute), and the units that carry them."""
+    """{quale: value} of the height PropertyNodes of a reading
+    (elevation_max/min_absolute) — those it states, else those its place
+    combiner wrote from its depths along the core (MICRO-PT21,
+    :func:`s3dgraphy.readings.heights_of`) — and the units that carry them."""
+    from . import readings as R  # noqa: PLC0415
     out: Dict[str, Any] = {"units": []}
-    for pid in ix["in"].get((extractor_id, "has_data_provenance"), []):
+    pids = list(ix["in"].get((extractor_id, "has_data_provenance"), []))
+    c = R.place_combiner_of(graph, extractor_id, index=ix)
+    if c is not None:
+        mine = {R._quale(_node(graph, p)) for p in pids if _node(graph, p) is not None}
+        pids += [p for p in ix["in"].get((c, "has_data_provenance"), [])
+                 if _node(graph, p) is not None and R._quale(_node(graph, p)) in HEIGHT_QUALIA
+                 and R._quale(_node(graph, p)) not in mine]
+    for pid in pids:
         pn = _node(graph, pid)
         if pn is None or _type_of(pn) != "property":
             continue
@@ -265,7 +275,7 @@ def spot_heights(graph: Any) -> List[Dict[str, Any]]:
         rd = R.readings_of(graph, n.node_id, index=rix)
         legacy = _data(n).get(SPOT_KEY)
         legacy = legacy if isinstance(legacy, dict) else None
-        if legacy is None and not any(q in rd for q in R.HEIGHT_QUALIA + R.TYPE_QUALIA):
+        if legacy is None and not any(q in rd for q in R.HEIGHT_QUALIA + R.TYPE_QUALIA + R.DEPTH_QUALIA):
             continue
         sp = _spot_values(rd, legacy)
         doc = document_of(graph, n.node_id, index=ix)

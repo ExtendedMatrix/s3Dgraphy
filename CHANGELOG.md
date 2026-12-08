@@ -5,6 +5,37 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The core in E.D.'s form, the scope of a quale, no «extruded» extractor** (MICRO-PT21,
+  8 December 2026; E.D.'s answers to MICRO-PT19: «tutto quanto»).
+  - Qualia 1.6.26: every quale may declare `scope` = `unit` | `act` (`metadata.scope_rule`;
+    undeclared = unit). Of scope **act**: `evidence_type_max/min`, `depth_top/bottom`,
+    `refers_to_time`, `computation_parameter/descriptor` — their property keeps its provenance
+    only, is never tied to a unit (`readings.link_reading` skips them even when asked by
+    name) and is not «to link» (`readings.unlinked_readings`). `absolute_position` is ONE value
+    [E, N] with `data.crs` (its `coordinate_system` now 2D with the CRS); the height is a quale
+    of its own.
+  - The place of a sounding is READ on its record: the head (`<document>.head`) states
+    `absolute_position` and `elevation` (the collar), the axis (`<document>.axis`) states
+    `orientation` — provenance only, no longer properties of the document
+    (`readings.set_head`, `head_of`).
+  - New `readings.declare_place`: the PLACE COMBINER of a reading (`<reading>.place`,
+    combines head, axis, reading) writes on the unit — the USD of the tract — its
+    `absolute_position` and, from depths along the core, its `elevation_max/min_absolute`,
+    with `has_data_provenance` → the combiner. `heights_of`, `place_combiner_of`,
+    `is_place_reading`, `scope_of`, `unlink_act`. The mapped import (`importer.spot_heights`)
+    writes this form; `paleosurface.spot_heights` and `extractors_space` read the heights
+    through the place combiner; `set_refers_to` no longer ties the time to the units.
+  - `readings.migrate` → `migrate_place` moves the files of MICRO-PT18 (collar and axis of
+    the document → readings of the head and the axis; the act qualia untied; a place combiner
+    per reading; a height that came from a depth becomes the combiner's). No number changes.
+  - Node datamodel 1.6.69 (text only: the collar is the head's `elevation`), registry
+    regenerated, shipped mappings re-stamped.
+  - Visual rules 1.6.63: `render_modes.extractors_in_space.draw_as.options = [glyph]` — the
+    tube of «extruded» is gone (alias of `glyph`), `colour_on = [stroke]`: the «sigaretta» is
+    the USD's (`render_modes.core`), the extractors show their EM glyph on the tracts they feed.
+  - New `tests/test_pt21_carota_forma_ed_scope.py`; PT12/PT16/PT18/PT19 tests and the
+    version pins follow.
+
 - **The view of patterns: the time in vertical, a nested pattern once, no contemporaneity**
   (MICRO-PT20, 8 December 2026). Visual rules 1.6.62:
   `node_styles.FunctionalUnitNodeGroup.pattern.relations` declares how a view of patterns lays

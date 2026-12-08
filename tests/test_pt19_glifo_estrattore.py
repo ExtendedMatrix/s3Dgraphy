@@ -15,7 +15,7 @@ RM = VR["render_modes"]
 
 
 def test_version():
-    assert VR["version"] in ("1.6.61", "1.6.62") and "1.6.61" in VR["_changelog"]  # 1.6.62 MICRO-PT20
+    assert VR["version"] in ("1.6.61", "1.6.62", "1.6.63") and "1.6.61" in VR["_changelog"]  # 1.6.62 MICRO-PT20
 
 
 def test_the_form_is_the_language_glyph():
@@ -31,11 +31,12 @@ def test_the_form_is_the_language_glyph():
 def test_no_invented_form_left():
     ext = RM["extractors_in_space"]
     d = ext["draw_as"]
-    assert d["options"] == ["glyph", "extruded"] and d["default"] == "glyph"
-    assert d["aliases"] == {"circle": "glyph"} and "circle" not in d
+    # MICRO-PT21: no «extruded» any more (the core is the USD's)
+    assert d["options"] == ["glyph"] and d["default"] == "glyph"
+    assert d["aliases"] == {"circle": "glyph", "extruded": "glyph"} and "circle" not in d and "extruded" not in d
     assert ext["size_px"] == d["glyph"]["size_px"] >= 14
     # the kind's colour never on the glyph: the ground of the pictogram is not recolourable
-    assert ext["colour_on"] == ["stroke", "tube"]
+    assert ext["colour_on"] == ["stroke"]
     roles = VR["2d_glyphs"]["_roles"]
     assert any(l["role"] == "ground" for l in VR["2d_glyphs"]["extractor"]["layers"])
     assert roles["ground"]["recolor"] is False

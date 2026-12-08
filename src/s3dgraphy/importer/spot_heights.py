@@ -20,7 +20,11 @@ reading of a row, through the nodes that already exist —
   [E, N, H]) on the document, when the row has a position; without one the
   extractor reads the document directly and is reported «not placed»;
 * a **USD** with ``elevation_max_absolute`` / ``elevation_min_absolute``
-  whose provenance is the extractor, in the EPOCH the category is mapped on
+  whose provenance is the extractor (a height read) or, for depths along
+  the core, the PLACE COMBINER of the reading, which also writes the USD's
+  ``absolute_position`` (MICRO-PT21, :func:`s3dgraphy.readings.
+  declare_place`; the collar and the axis are readings of the record's head
+  and axis), in the EPOCH the category is mapped on
   (``has_first_epoch``) — the same epoch written in bulk as the time the
   reading refers to (``data.refers_to``, set_by ``import``);
 * the **campaign** of the row (a DTC acquisition of kind ``coring``, as
@@ -1234,6 +1238,13 @@ def run(graph: Any, mapping: Mapping[str, Any], path: str, *, epochs: Optional[M
             if node(uid) is None:
                 graph.add_node(DocumentaryStratigraphicUnit(uid, f"{r['name']} {rd['key']}"))
             units.append(uid)
+            # MICRO-PT21: a depth along the core is not a height read — the
+            # place combiner (head + axis + reading) writes the unit's heights
+            computed = head_here and rd["mode"] == "depth"
+            if computed:
+                R.declare_place(graph, xid, uid, heights={
+                    q: (None if v is None else round(float(v), 3))
+                    for q, v in zip(HEIGHT_QUALIA, (rd["max"], rd["min"]))})
             for qual, val in zip(HEIGHT_QUALIA, (rd["max"], rd["min"])):
                 if val is None:
                     continue
@@ -1255,9 +1266,19 @@ def run(graph: Any, mapping: Mapping[str, Any], path: str, *, epochs: Optional[M
                     # the datum the height was read from (not the collar: that is
                     # the document's georeference)
                     node(pid).data["reference"] = dict(r["reference"])
-                add_edge(pid, xid, "has_data_provenance")
-            # the second shore: the unit has the properties the reading states
+                if not computed:
+                    add_edge(pid, xid, "has_data_provenance")
+                    if graph.find_node_by_id(R.place_id(xid)) is not None:
+                        # an earlier import from depths: the height is read now
+                        stale = f"{pid}__has_data_provenance__{R.place_id(xid)}"
+                        if graph.find_edge_by_id(stale) is not None:
+                            graph.remove_edge(stale)
+            # the second shore: the unit has the properties of scope «unit»
+            # the reading states (MICRO-PT21: never the type, the depth, the time)
             R.link_reading(graph, xid, uid)
+            if head_here and not computed:
+                # MICRO-PT21: the «where» of the unit, written by its place combiner
+                R.declare_place(graph, xid, uid)
             eid = ep_of.get(rd["key"])
             if eid:
                 add_edge(uid, eid, "has_first_epoch")

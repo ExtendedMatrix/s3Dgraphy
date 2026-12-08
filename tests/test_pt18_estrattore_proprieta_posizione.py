@@ -51,9 +51,10 @@ def test_a_reading_writes_no_key_in_data_and_the_link_is_one_edge_more():
     xid = _reading(g, "D1", "GEO", z_max=22.0)
     assert R.data_keys(g) == []
     assert set(g.find_node_by_id(xid).data) == set()               # the act: nothing but its tie and its text
-    # the state «to link»: properties with provenance and no unit
+    # the state «to link»: properties of scope «unit» with provenance and no
+    # unit (MICRO-PT21: the type of evidence is of the act, never to link)
     todo = R.unlinked_readings(g)
-    assert {r["quale"] for r in todo} == {"evidence_type_max", "evidence_category", "elevation_max_absolute"}
+    assert {r["quale"] for r in todo} == {"evidence_category", "elevation_max_absolute"}
     nodes_before = {n.node_id for n in g.nodes}
     edges_before = {(e.edge_source, e.edge_type, e.edge_target) for e in g.edges}
     g.add_node(DocumentaryStratigraphicUnit("USD1", "GEO in S1"))
@@ -62,23 +63,27 @@ def test_a_reading_writes_no_key_in_data_and_the_link_is_one_edge_more():
     # only has_property edges are added, one per property; nothing moves, nothing changes type
     assert edges_before <= edges_after
     assert {t for _, t, _ in edges_after - edges_before} == {"has_property"}
-    assert len(edges_after - edges_before) == len(added) == 3
+    assert len(edges_after - edges_before) == len(added) == 2
     assert {n.node_id for n in g.nodes} == nodes_before | {"USD1"}
     assert R.unlinked_readings(g) == []
     assert R.link_reading(g, xid, "USD1") == []                    # idempotent
 
 
 def test_the_georeference_is_the_documents_and_the_collar_is_not_in_data():
+    """MICRO-PT21: the collar and the axis are READINGS of the record (the head,
+    the axis), no longer properties of the document."""
     g = _graph()
     g.add_node(DocumentNode("D1", "Sondaggio 1"))
     got = R.set_head(g, "D1", position=[1000.0, 2000.0, 30.0], crs=CRS, inclination=12, azimuth=45,
                      fields={"ATTGEO": 8.0})
     edges = {(e.edge_source, e.edge_type, e.edge_target) for e in g.edges}
-    assert ("D1.head", "extracted_from", "D1") in edges
-    assert ("D1", "has_property", got["position"]) in edges and (got["position"], "has_data_provenance", "D1.head") in edges
+    assert ("D1.head", "extracted_from", "D1") in edges and ("D1.axis", "extracted_from", "D1") in edges
+    assert ("D1", "has_property", got["position"]) not in edges
+    assert (got["position"], "has_data_provenance", "D1.head") in edges
+    assert (got["orientation"], "has_data_provenance", "D1.axis") in edges
     h = R.head_of(g, "D1")
     assert h == {"position": [1000.0, 2000.0, 30.0], "crs": CRS, "inclination": 12.0, "azimuth": 45.0,
-                 "fields": {"ATTGEO": 8.0}}
+                 "fields": {"ATTGEO": 8.0}, "head": "D1.head", "axis": "D1.axis"}
     assert "collar_elevation" not in g.find_node_by_id("D1").data
     with pytest.raises(ValueError, match="CRS"):
         R.set_head(g, "D1", position=[1.0, 2.0])
@@ -272,7 +277,8 @@ def test_refers_to_is_a_property_written_by_hand_and_kept_by_an_import():
     assert got["written"] == [x]
     assert "refers_to" not in g.find_node_by_id(x).data
     rd = R.readings_of(g, x)["refers_to_time"]
-    assert rd["value"]["from"] == 350 and rd["units"] == ["sond.S1.TA"]
+    # MICRO-PT21: the time referred to is of scope «act», never tied to the unit
+    assert rd["value"]["from"] == 350 and rd["units"] == []
     assert XS.set_refers_to(g, [x], from_epoch="EP.GEO", set_by="import", only_unset=True)["kept"] == [x]
     assert XS.set_refers_to(g, [x])["cleared"] == [x]
     assert "refers_to_time" not in R.readings_of(g, x)

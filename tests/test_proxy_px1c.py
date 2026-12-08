@@ -131,7 +131,7 @@ def test_to_refine_without_the_proxy_is_still_to_draw():
 
 def test_the_datamodel_says_to_refine():
     q = json.loads((CFG / "em_qualia_types.json").read_text(encoding="utf-8"))
-    assert q["metadata"]["version"] == "1.6.25"  # 1.6.25 MICRO-PT18;  # 1.6.24 dal 8 dic 2026 (MICRO-PT12: palaeosurface); 1.6.23 dal 7 dic 2026 (MICRO-PT7: footprint sul pattern, il POINT); 1.6.22 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: color.reading_condition)
+    assert q["metadata"]["version"] == "1.6.26"  # 1.6.26 MICRO-PT21 (scope unit | act); 1.6.25 MICRO-PT18;  # 1.6.24 dal 8 dic 2026 (MICRO-PT12: palaeosurface); 1.6.23 dal 7 dic 2026 (MICRO-PT7: footprint sul pattern, il POINT); 1.6.22 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: color.reading_condition)
     ps = q["property_names"]["proxy_status"]
     assert "to_refine" in ps["values"]
     assert ps["rdf"]["concepts"]["to_refine"] == "em:ProxyToRefine"
