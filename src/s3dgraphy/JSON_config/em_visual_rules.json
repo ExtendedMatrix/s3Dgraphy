@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.58",
+  "version": "1.6.59",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -9,6 +9,7 @@
     "In breve: qui si decide di che colore DISEGNARE una US; li si registra di che colore ERA."
   ],
   "_changelog": {
+    "1.6.59": "THE EXTRACTORS IN THE SPACE (MICRO-PT14, E.D. 8 Dec 2026: «estraggo da un carotaggio una serie di punti che sono interpretati … dovrei poterli accendere come oggetti tridimensionali per poterci modellare sopra»). render_modes.extractors_in_space: an extractor whose region is placed in the world (an AnnotationRegion point in a CRS, or a region on a georeferenced model) is drawn, when a person lights it, as a glyph of constant screen size coloured by its kind, a vertical stroke between its top and its bottom when it has both, its label on hover; a drawing tool snaps to its ends. Off by default (a function for very complex contexts). Declarations only: the drawing is the tool's.",
     "1.6.58": "THE CARTA DEGLI INTERRI AND THE CORING CAMPAIGN (MICRO-PT13, E.D. 8 Dec 2026). (1) dtc_kinds.process gains `map_algebra`: a raster computed cell by cell from other rasters — the thickness top − bottom of a carta degli interri (s3dgraphy.paleosurface.write_burial_map); its classes as polygons are `classification`, a kind that exists. (2) dtc_kinds.acquisition gains `coring` (family capture): a CORING CAMPAIGN, the set of cores of one campaign as a photogrammetric campaign is the set of its photographs; the cores are drilled and logged by hand, so crm:E65 Creation as for a recording sheet (no D7 machine event). (3) render_modes.fill_map: `ramp_ref` names the scale in em_color_ramps (sequential.burial, the same five colours), `classes` the default step of the partition (5 m) and its start (0), `negative` stays the colour of a thickness below zero (the top under the bottom: to verify). (4) render_modes.evidence_gradient.proxies: the gradient on the proxies has a switch of its own among the overlays of the proxies, independent of the palaeosurface section.",
     "1.6.57": "THE INTERPOLATION AS A DTC STEP (MICRO-PT12, E.D. 8 Dec 2026: «e se lo producessi qui in EMStudio? Si tratta di un DEM da cui estraevo curve con cui creavo la mesh»). dtc_kinds.process gains `interpolation`: a surface computed from points (spot heights) — the raster DEM a palaeosurface's combiner produces (s3dgraphy.paleosurface.export_dem), method and parameters in `parameters`. glyph null (none drawn yet, like the four retrieval kinds). The contours of that DEM are `vectorization`, its mesh `format_conversion`: kinds that exist.",
     "1.6.56": "THE STATUS OF A PATTERN'S REPRESENTATION, THE DERIVED THAT DOES NOT HIDE, THE URBAN STEP (MICRO-PT10, E.D. 7 Dec 2026, evening). (1) `node_styles.FunctionalUnitNodeGroup.pattern.representation.status`: every pattern has one of three statuses, always said in words and with a SIGN on its circle (Pattern view) and on its point / areal (Space), and in the legend — `declared` (a point or an areal of its own, with its source; «without a source» a warning) a FULL sign; `derived` (no geometry of its own, it leans on its members / sub-patterns, which and how many) a FRAME; `none` (neither its own nor derivable, «pattern without a place») an EMPTY sign with «?». Computed by s3dgraphy.pattern_representation.representation_status. (2) `representation.derived`: a pattern whose representation is DERIVED from its children does NOT hide them (`hides_sub_patterns` false) — it is drawn as a light dashed FRAME / halo around them (`frame`) and becomes a point only when its children's points gather (`becomes_point` when_sub_patterns_cluster: the cluster of 1.6.54 resolves into the container's point); a DECLARED one keeps the thresholds of 1.6.53 (E.D.: the City with no geometry took the Temple's place too early). (3) `representation.scale_from_size`: the bound of the new scale `settlement` (node datamodel 1.6.63, IT insediamento), 5000 m between complex (1000) and territory (30000). Nothing else changes.",
@@ -7415,6 +7416,28 @@
       },
       "excluded": {
         "fill": "none"
+      }
+    },
+    "extractors_in_space": {
+      "_comment": "THE EXTRACTORS IN THE SPACE (MICRO-PT14). Not a representation model: the person's INTERPRETATIONS placed in the world (an extractor's region: a point in a CRS, or a region on a georeferenced model), lit to model on them. A glyph of CONSTANT SCREEN SIZE coloured by the extractor's kind (the package's em_kind, else the type of the reading — a spot height's code —, else the plain extractor); a vertical STROKE between its top and its bottom when the reading has both (the «sigaretta» of a core is one case); the label on hover only. A drawing tool of the proxies SNAPS to the glyph and to the two ends of the stroke within snap_px. OFF by default: lit from the Overlays and the Outliner, filtered by document or campaign, kind, the time it refers to (data.refers_to), the date of the document, linked to a property or not.",
+      "default": "off",
+      "size_px": 9,
+      "outline_px": 1.5,
+      "outline": "#FFFFFF",
+      "stroke_px": 2,
+      "label": "hover",
+      "snap_px": 12,
+      "colour_from": {
+        "node_style": "EXT",
+        "key": "border_color"
+      },
+      "colour_by": "kind",
+      "kind_palette": "qualitative.set1",
+      "_kind_palette": "the scale of em_color_ramps (ramps.qualitative.set1) the kinds take in order (sorted by their name, so the same kinds keep the same colours); the plain extractor without a kind takes colour_from",
+      "linked_outline": {
+        "_comment": "an extractor already linked to a property (has_data_provenance, or combined into one) keeps the colour of its kind and gains a full outline; one not yet linked a dashed ring",
+        "linked": "solid",
+        "unlinked": "dashed"
       }
     },
     "core": {

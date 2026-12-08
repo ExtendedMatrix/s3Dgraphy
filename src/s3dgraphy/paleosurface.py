@@ -2240,7 +2240,10 @@ def import_boreholes(graph: Any, rows: Sequence[Dict[str, Any]], mapping: Dict[s
     * for each category, one USD — the tract between max and min, or the
       point of a top — with PropertyNodes ``elevation_max_absolute`` /
       ``elevation_min_absolute`` whose provenance is the extractor, in the
-      epoch the person mapped the category on (``has_first_epoch``);
+      epoch the person mapped the category on (``has_first_epoch``); the same
+      epoch is the TIME THE READING REFERS TO, written in bulk on the
+      extractor (``data.refers_to``, set_by ``import``, node datamodel 1.6.66 —
+      MICRO-PT14: what a person wrote by hand is kept);
     * with ``stratigraphy`` (default), the STRATIGRAPHY INSIDE THE CORE
       (:func:`core_stratigraphy`): ``overlies`` from the higher category to
       the lower where the heights say so; a natural reading above an
@@ -2399,11 +2402,24 @@ def import_boreholes(graph: Any, rows: Sequence[Dict[str, Any]], mapping: Dict[s
                 add_edge(pid, xid, "has_data_provenance")
             if c.get("epoch"):
                 add_edge(uid, c["epoch"], "has_first_epoch")
+                # MICRO-PT14 · the time the reading REFERS TO, in bulk: the
+                # category's epoch (a field of the extractor, set_by «import»;
+                # what a person wrote by hand is kept)
+                _refers_in_bulk(graph, xid, c["epoch"])
     strat = core_stratigraphy(graph, sorted(set(docs))) if stratigraphy else None
     camps = write_campaigns(graph, by_campaign, table=table, field=camp_field, prefix=prefix) if camp_field else None
     return {"documents": docs, "extractors": exts, "units": units, "regions": regions,
             "skipped": skipped, "stratigraphy": strat,
             "anomalies": (strat or {}).get("anomalies") or [], "campaigns": camps}
+
+
+def _refers_in_bulk(graph: Any, extractor_id: str, epoch_id: str) -> None:
+    from .extractors_space import set_refers_to  # noqa: PLC0415
+    set_refers_to(graph, [extractor_id], from_epoch=epoch_id, to_epoch=epoch_id, set_by="import", only_unset=True)
+    n = _node(graph, extractor_id)
+    r = (n.data or {}).get("refers_to") if n is not None else None
+    if isinstance(r, dict) and r.get("set_by") == "import":   # importing again follows the mapping
+        r["from_epoch"] = r["to_epoch"] = epoch_id
 
 
 #: the category of the present ground read on the collar (MICRO-PT13)

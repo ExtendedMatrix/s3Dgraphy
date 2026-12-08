@@ -1988,7 +1988,8 @@ def proxy_from_points(graph: Graph, unit_id: str, points: List[Dict[str, Any]], 
                       document_id: Optional[str] = None,
                       document_extractor_name: Optional[str] = None,
                       document_extractor_description: Optional[str] = None,
-                      document_reading: Optional[Dict[str, Any]] = None):
+                      document_reading: Optional[Dict[str, Any]] = None,
+                      cited_extractors: Optional[List[str]] = None):
     """The paradata of a proxy drawn from clicked points — ONE chain for EM
     Tools' Proxy Box Creator and EMStudio's «Wall from plan» (MICRO-PX1): one
     extractor per point (``extracted_from`` the document it fell on; point_type,
@@ -1999,7 +2000,10 @@ def proxy_from_points(graph: Graph, unit_id: str, points: List[Dict[str, Any]], 
     ``document_id`` the document the proxy as a whole is extracted from (one
     extractor when no point reads it; ``points`` may be empty). MICRO-PX3:
     ``document_reading`` gives that extractor its point_type, attributes and
-    the place of its reading (an areal's contour, ``surface``). Returns a
+    the place of its reading (an areal's contour, ``surface``). MICRO-PT14:
+    ``cited_extractors`` the extractors already in the graph a drawing tool
+    snapped to — combined by the combiner, not written again, no
+    attribution. Returns a
     :class:`s3dgraphy.geometry.proxy_points.ProxyPointsResult`. See
     :mod:`s3dgraphy.geometry.proxy_points`."""
     from .geometry.proxy_points import proxy_from_points as _make
@@ -2009,7 +2013,7 @@ def proxy_from_points(graph: Graph, unit_id: str, points: List[Dict[str, Any]], 
                 combiner_description=combiner_description, author=author,
                 document_id=document_id, document_extractor_name=document_extractor_name,
                 document_extractor_description=document_extractor_description,
-                document_reading=document_reading)
+                document_reading=document_reading, cited_extractors=list(cited_extractors or ()))
     _born(graph, before)
     return out
 

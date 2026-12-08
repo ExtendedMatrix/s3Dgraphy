@@ -84,7 +84,7 @@ def _georef(g, sx=1000.0, sy=2000.0, sz=0.0):
 
 def test_the_datamodel_declares_the_three_properties_and_the_world_point():
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.65"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.66"
     sub = dm["paradata_nodes"]["ParadataNode"]["subtypes"]
     assert sub["ExtractorNode"]["properties"]["spot_height"]["em_json"] == "data.spot_height"
     sh = json.dumps(sub["ExtractorNode"]["properties"]["spot_height"]["shape"])
@@ -97,7 +97,7 @@ def test_the_datamodel_declares_the_three_properties_and_the_world_point():
     assert "1.6.64" in ar["geometry_kinds"]["point"] and "WORLD" in ar["coords"]["frame"]
     # no new class, no new edge
     reg = load_json_mapping("node_registry.generated.json")
-    assert reg["s3Dgraphy_data_model_version"] == "1.6.65"
+    assert reg["s3Dgraphy_data_model_version"] == "1.6.66"
 
 
 def test_the_quale_palaeosurface_and_the_dtc_kind_interpolation():
@@ -108,7 +108,7 @@ def test_the_quale_palaeosurface_and_the_dtc_kind_interpolation():
     assert pal["applies_to"][0]["node_type"] == "StructuralVirtualStratigraphicUnit"
     assert P.SURFACE_PROPERTY == "palaeosurface" and P.LEGACY_SURFACE_PROPERTY == "surface"
     rules = load_json_mapping("em_visual_rules.json")
-    assert rules["version"] in ("1.6.57", "1.6.58") and "interpolation" in rules["dtc_kinds"]["process"]
+    assert rules["version"] in ("1.6.57", "1.6.58", "1.6.59") and "interpolation" in rules["dtc_kinds"]["process"]
     tr = load_json_mapping("datamodel_translations.json")
     assert tr["version"] in ("1.29", "1.30")  # 1.30 MICRO-PT13
     assert tr["qualia"]["palaeosurface"]["label"]["it"] == "Paleosuperficie"

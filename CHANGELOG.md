@@ -5,6 +5,23 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The extractors in the Space** (MICRO-PT14, 8 December 2026). **Node datamodel
+  1.6.66**: `ExtractorNode.refers_to` — the time the extractor REFERS TO, distinct
+  from its act (`act_start`/`act_end`) and from its document's date: `from`/`to` in
+  years and/or `from_epoch`/`to_epoch`, `uncertainty` (a number or `{from, to}`),
+  `set_by` (`hand` | `import`), `note`; years win, an epoch gives a missing bound, one
+  epoch alone stands for both sides. **Visual rules 1.6.59**:
+  `render_modes.extractors_in_space` (off by default; glyph at screen size, coloured by
+  code / kind from `qualitative.set1`, vertical stroke from max to min, label on hover,
+  snap radius, solid / dashed outline for linked / not yet linked). New module
+  `extractors_space`: `refers_to_of`, `overlaps`, `set_refers_to` (by hand or in bulk,
+  `only_unset`), `placed_extractors` (the extractors with a region, their document,
+  campaign, kind, code, heights and whether they already feed a property), `matches`
+  (the filters). `proxy_from_points` / `api.proxy_from_points` take `cited_extractors`:
+  the extractors a drawing tool snapped to are COMBINED in the proxy's provenance
+  (`combines`, `data.cited_extractors`) — no new extractor, nothing attributed.
+  `paleosurface.import_boreholes` writes `refers_to` (set_by `import`) from the epoch of
+  each reading (only a field written; no calculation added there).
 - **The carta degli interri, the tension calibrated, the coring campaigns** (MICRO-PT13,
   8 December 2026, answers of E.D. to the reports of PT10–PT12). **Node datamodel
   1.6.65**: `CombinerNode.interpolation` carries `params_origin` (each parameter

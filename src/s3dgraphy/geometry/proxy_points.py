@@ -99,6 +99,8 @@ class ProxyPointsResult:
     property_created: bool = False
     group_created: bool = False
     warnings: List[str] = field(default_factory=list)
+    #: MICRO-PT14 · the extractors already in the graph the combiner combines (snapped to)
+    cited_extractors: List[str] = field(default_factory=list)
 
     def as_dict(self) -> Dict[str, Any]:
         return {
@@ -107,6 +109,7 @@ class ProxyPointsResult:
             "extractor_ids": list(self.extractor_ids), "region_ids": list(self.region_ids),
             "documents": list(self.documents), "property_created": self.property_created,
             "group_created": self.group_created, "warnings": list(self.warnings),
+            "cited_extractors": list(self.cited_extractors),
         }
 
 
@@ -183,6 +186,7 @@ def proxy_from_points(
     document_extractor_name: Optional[str] = None,
     document_extractor_description: Optional[str] = None,
     document_reading: Optional[Dict[str, Any]] = None,
+    cited_extractors: Sequence[str] = (),
 ) -> ProxyPointsResult:
     """Write the paradata of a proxy drawn from `points` on the unit `unit_id`.
 
@@ -210,9 +214,19 @@ def proxy_from_points(
     the place of the reading (the model's glTF frame, Y up; ``on_id`` the node
     it is on, the document by default). Only with ``document_id``.
 
+    ``cited_extractors`` (MICRO-PT14, E.D. 8 Dec 2026: «nel proxy creato così
+    la provenienza dice quali estrattori sono stati usati»): extractors
+    ALREADY in the graph a drawing tool snapped to (a spot height, a reading of
+    a historical view lit in the Space). They are not written again: the
+    combiner ``combines`` them beside the new ones — the provenance of the
+    proxy's geometry, and nothing else. NO ATTRIBUTION: their properties,
+    their units and their paradata groups are left as they are (the unit is
+    tied to them later, by a person, through a property).
+
     Raises ``ValueError`` before writing anything when the unit is not a
-    stratigraphic unit, there is no point and no document, or a point's
-    document (or ``document_id``) is not a DocumentNode of the graph.
+    stratigraphic unit, there is no point, no document and no cited
+    extractor, a point's document (or ``document_id``) is not a DocumentNode
+    of the graph, or a cited id is not an extractor of the graph.
     """
     make = new_id or (lambda: str(uuid.uuid4()))
     unit = graph.find_node_by_id(unit_id)
@@ -221,7 +235,14 @@ def proxy_from_points(
     pts = list(points or [])
     if document_id is not None and not isinstance(graph.find_node_by_id(str(document_id)), DocumentNode):
         raise ValueError(f"proxy from points: the proxy's document {document_id!r} is not a document of the graph")
-    if not pts and not document_id:
+    cited: List[str] = []
+    for xid in cited_extractors or ():
+        xn = graph.find_node_by_id(str(xid))
+        if not isinstance(xn, ExtractorNode):
+            raise ValueError(f"proxy from points: the cited {xid!r} is not an extractor of the graph")
+        if str(xid) not in cited:
+            cited.append(str(xid))
+    if not pts and not document_id and not cited:
         raise ValueError("proxy from points: no point")
     reading = dict(document_reading or {})
     if reading and not document_id:
@@ -341,7 +362,7 @@ def proxy_from_points(
     # ── the combiner (only the proxy's document, no point: the property reaches it directly) ─
     combiner_id: Optional[str] = None
     combiner_name: Optional[str] = None
-    if pts or len(extractor_ids) > 1:
+    if pts or cited or len(extractor_ids) > 1:
         combiner_id = make()
         combiner_name = next_combiner_name(graph)
         combiner = CombinerNode(node_id=combiner_id, name=combiner_name,
@@ -354,6 +375,12 @@ def proxy_from_points(
         graph.add_node(combiner)
         for ext_id in extractor_ids:
             _edge(graph, combiner_id, ext_id, "combines", warnings)
+        # MICRO-PT14 · the extractors snapped to: combined, not written again
+        for ext_id in cited:
+            if ext_id not in extractor_ids:
+                _edge(graph, combiner_id, ext_id, "combines", warnings)
+        if cited:
+            combiner.data["cited_extractors"] = list(cited)
 
     # ── the property (reused when the unit has one) ──────────────────────────
     prop = proxy_geometry_property(graph, unit_id)
@@ -389,4 +416,5 @@ def proxy_from_points(
                              combiner_name=combiner_name, group_id=group.node_id,
                              extractor_ids=extractor_ids, region_ids=region_ids,
                              documents=documents, property_created=created,
-                             group_created=group_created, warnings=warnings)
+                             group_created=group_created, warnings=warnings,
+                             cited_extractors=cited)

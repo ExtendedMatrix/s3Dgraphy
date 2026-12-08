@@ -89,7 +89,7 @@ def bench():
 
 def test_render_modes_in_the_visual_rules():
     rules = load_json_mapping("em_visual_rules.json")
-    assert rules["version"] in ("1.6.55", "1.6.56", "1.6.57", "1.6.58") and "1.6.55" in rules["_changelog"]  # 1.6.56 MICRO-PT10
+    assert rules["version"] in ("1.6.55", "1.6.56", "1.6.57", "1.6.58", "1.6.59") and "1.6.55" in rules["_changelog"]  # 1.6.56 MICRO-PT10
     rm = rules["render_modes"]
     assert set(rm) >= {"binary", "evidence_gradient", "point_glyph", "spot_glyphs", "core", "fill_map"}
     eg = rm["evidence_gradient"]
@@ -111,7 +111,7 @@ def test_render_modes_in_the_visual_rules():
 
 def test_the_datamodel_declares_the_spot_height():
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.65"  #  1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 MICRO-PT12: proposed in PT9, declared in PT12
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.66"  #  1.6.66 dal 8 dic 2026 (MICRO-PT14: l'epoca a cui si riferisce l'estrattore, ExtractorNode data.refers_to); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 MICRO-PT12: proposed in PT9, declared in PT12
     ext = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["ExtractorNode"]["properties"]
     assert P.SPOT_KEY in ext and "position" not in json.dumps(ext[P.SPOT_KEY]["shape"])
 
