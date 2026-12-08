@@ -16,27 +16,38 @@ interface. The TRAY (vassoio) is the district of 2017 and is not this.
   of the negative units alive in it (where a cut took the layer away). Every
   portion inherits the family of its unit (stratigraphic · documentary ·
   reconstructive, :func:`s3dgraphy.functional_units.evidence_of_unit`).
-* A SPOT HEIGHT is an ExtractorNode on a document (a core, a sounding, an
-  excavation height, a geophysical reading) that supports a USD, through the
-  grammar that exists: USD → has_property → PropertyNode
-  ``elevation_max_absolute`` / ``elevation_min_absolute`` (qualia that exist)
-  → has_data_provenance → ExtractorNode → extracted_from → DocumentNode.
-  Where it is (x, y), its PQ code and the collar of the borehole are NOT in
-  the datamodel yet: they live, PROVISIONALLY and under one key each, in
-  ``ExtractorNode.data.spot_height`` and ``DocumentNode.data.collar_elevation``
-  (:data:`SPOT_KEY`, :data:`COLLAR_KEY`) — proposed to E.D. in the report of
-  MICRO-PT9, not added to the node datamodel.
+* A SPOT HEIGHT is an ExtractorNode that reads a document (a core, a
+  sounding, an excavation height, a geophysical reading) and supports a USD,
+  through the grammar that exists: USD → has_property → PropertyNode
+  ``elevation_max_absolute`` / ``elevation_min_absolute`` (the HEIGHTS: qualia
+  that exist) → has_data_provenance → ExtractorNode. WHERE it is, is where the
+  position of every extractor is (E.D. 8 Dec 2026: «un estrattore su un
+  modello 3D ha una posizione già adesso»): its REGION — extracted_from →
+  AnnotationRegion (``geometry_kind`` point, ``crs`` ``EPSG:<n>``, coords
+  ``[[E, N, H]]`` in the coordinates of the WORLD, node datamodel 1.6.64) →
+  is_on_resource → the document of the sounding. The extractor keeps only the
+  VALUES it read, ``data.spot_height`` (the PQ codes, the category, the depths
+  when the table gave depths: declared on ExtractorNode, 1.6.64); the collar
+  of the borehole is a measure of the document, ``data.collar_elevation``
+  (declared on DocumentNode, 1.6.64). MICRO-PT12.
 * An INTERPOLATION is a CombinerNode that ``combines`` the extractors it
-  ADMITS and produces, through a PropertyNode ``surface`` (has_data_provenance),
-  the USV/s of the continuation of the layer. Its method, parameters, filter,
-  cross-validation and checks live in ``CombinerNode.data.interpolation``
-  (:data:`INTERP_KEY`, provisional as above). An extractor EXCLUDED by the
-  filter stays in the graph and in the drawing but is not cited.
+  ADMITS and produces, through a PropertyNode of the quale ``palaeosurface``
+  (em_qualia_types 1.6.24; ``surface`` in MICRO-PT9, migrated), the USV/s of
+  the continuation of the layer. Its method, parameters, filter,
+  cross-validation and checks are ``CombinerNode.data.interpolation``
+  (declared, 1.6.64). An extractor EXCLUDED by the filter stays in the graph
+  and in the drawing but is not cited.
 * The surface itself is DERIVED from the combiner (:func:`surface_of`): the
   same method on the same cited points gives the same grid — nothing heavy is
-  written. A surface computed elsewhere (GRASS ``v.surf.rst``) is imported as
-  the result of a combiner DECLARED with its method and parameters and the
-  raster it produced (:func:`import_surface`).
+  written in the graph. The chain that leaves EMStudio (E.D. 8 Dec 2026: «un
+  DEM da cui estraevo curve con cui creavo la mesh») is made of FILES, each a
+  resource with its DTC: the RASTER DEM (:func:`export_dem`, a GeoTIFF, an
+  OUTPUT RESOURCE of the combiner — has_linked_resource — not a RM), its
+  CONTOUR LINES (:func:`palaeo_contours`, a layer derived from the raster, as
+  for the landscape's surface) and the MESH of the surface
+  (:func:`surface_mesh`, the proxy of the USV/s). A surface computed
+  elsewhere (GRASS ``v.surf.rst``) is imported as the raster of a combiner
+  DECLARED external (:func:`import_surface`), and the same chain follows.
 * THE GRADIENT OF EVIDENCE is a RENDER MODE, not a datum
   (``em_visual_rules.render_modes.evidence_gradient``, 1.6.55):
   :func:`evidence_weight`. «Un conto è la grammatica, un conto è la capacità
@@ -55,20 +66,58 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 from . import functional_units as _fu
 
-# ── the provisional keys (proposed to E.D., not in the node datamodel) ───────
+# ── the declared properties (node datamodel 1.6.64, MICRO-PT12) ─────────────
 
-#: ``ExtractorNode.data.spot_height`` = {position: [x, y], crs, z_max, z_min,
-#: type_max, type_min, category, from_collar, depth_max, depth_min}
+#: ``ExtractorNode.data.spot_height`` = the VALUES a spot height read: {type_max,
+#: type_min (the PQ codes as written), category (the acronym of the table),
+#: from_collar, depth_max, depth_min (when the table gave depths)}. The heights
+#: are the qualia elevation_max/min_absolute, the position the extractor's region.
 SPOT_KEY = "spot_height"
 #: ``DocumentNode.data.collar_elevation`` = the absolute height of the collar
 #: (boccaforo) of a borehole, a measure of the document
 COLLAR_KEY = "collar_elevation"
+#: ``DocumentNode.data.borehole`` = the row of the table the document is: {table,
+#: row, fields: {the fields kept as read — a control such as ATTGEO}}
+BOREHOLE_KEY = "borehole"
 #: ``CombinerNode.data.interpolation`` = {category, method, tool, params,
-#: filter, crs, grid, cross_validation, checks, polygons, result}
+#: normalization, filter, crs, grid, cross_validation, checks, polygons,
+#: result: {kind derived|raster, path?, dem?}, external?}
 INTERP_KEY = "interpolation"
 
-#: the PropertyNode that ties the USV/s to its combiner
-SURFACE_PROPERTY = "surface"
+#: the quale of the PropertyNode that ties the USV/s to its combiner
+#: (em_qualia_types 1.6.24); ``surface`` was MICRO-PT9's provisional name
+SURFACE_PROPERTY = "palaeosurface"
+LEGACY_SURFACE_PROPERTY = "surface"
+#: the qualia of the heights a spot height gives
+HEIGHT_QUALIA = ("elevation_max_absolute", "elevation_min_absolute")
+
+#: the categories of the Metro C tables (Amba Aradam, 2011), confirmed by E.D.
+#: on 8 Dec 2026: the LABEL written on import and the EPOCH proposed in the
+#: dialog (``epoch_words`` matched against the names of the graph's epochs; the
+#: person confirms). An acronym not here is kept as it is.
+KNOWN_CATEGORIES: Dict[str, Dict[str, Any]] = {
+    "MOD": {"label": {"en": "modern", "it": "moderno"}, "epoch_words": ("modern", "moderno", "moderna")},
+    "AL_M": {"label": {"en": "medieval alluvial", "it": "alluvionale medievale"},
+             "epoch_words": ("medieval", "medievale", "medioevo")},
+    "AL_A": {"label": {"en": "ancient alluvial", "it": "alluvionale antico"},
+             "epoch_words": ("ancient", "antico", "antica", "roman", "romano", "romana")},
+    "TA": {"label": {"en": "late antique", "it": "tardoantico"},
+           "epoch_words": ("late antique", "late antiquity", "tardoantico", "tardoantica", "tardo antico")},
+    "GEO": {"label": {"en": "geological (not anthropic)", "it": "geologico (non antropico)"},
+            "epoch_words": ("not anthropic", "non antropico", "non antropica", "natural", "naturale",
+                            "geologic", "geologico")},
+    "ST_I": {"label": {"en": "imperial structures", "it": "strutture imperiali"},
+             "epoch_words": ("imperial", "imperiale", "ancient", "antico", "antica", "roman", "romano", "romana")},
+    "S_A1": {"label": {"en": "ancient structures, phase 1", "it": "strutture antiche, fase 1"},
+             "epoch_words": ("imperial", "imperiale", "ancient", "antico", "antica", "roman", "romano", "romana")},
+    "S_A2": {"label": {"en": "ancient structures, phase 2", "it": "strutture antiche, fase 2"},
+             "epoch_words": ("imperial", "imperiale", "ancient", "antico", "antica", "roman", "romano", "romana")},
+    "S_A5": {"label": {"en": "ancient structures, phase 5", "it": "strutture antiche, fase 5"},
+             "epoch_words": ("imperial", "imperiale", "ancient", "antico", "antica", "roman", "romano", "romana")},
+    "S_MD1": {"label": {"en": "medieval structures, phase 1", "it": "strutture medievali, fase 1"},
+              "epoch_words": ("medieval", "medievale", "medioevo")},
+}
+KNOWN_CATEGORIES_SOURCE = "E.D., 8 Dec 2026 (Metro C, Amba Aradam, 2011 tables)"
 
 EULER = 0.5772156649015329
 
@@ -100,12 +149,24 @@ SPOT_TYPES: Dict[str, Dict[str, Any]] = {
 DEFAULT_ADMITTED = ("PQ1",)
 
 METHODS = ("rst", "idw")
-#: the default tension of the RST [scelta MICRO-PT9]: on the Amba Aradam bench
-#: (226 PQ1 of the geological top) 200 with smoothing 0 passes on the points,
-#: is stable, and is the closest to E.D.'s contours of 2011 (v.surf.rst):
-#: RMSE 2.44 m, MAE 0.96 m; at 40 (GRASS's default) and smoothing 0 the
-#: system is ill-conditioned (cond ~1e18 at 20) and the surface explodes
-DEFAULT_TENSION = 200.0
+#: the default tension of the RST: 1800, the value E.D. used in 2011 with
+#: v.surf.rst on Amba Aradam (E.D. 8 Dec 2026), normalised AS GRASS DOES
+#: (:data:`DEFAULT_NORMALIZATION`). MICRO-PT9 had 200 in the «scale» form.
+DEFAULT_TENSION = 1800.0
+#: HOW the tension becomes a length (MICRO-PT12, checked on GRASS's source,
+#: vector/v.surf.rst/main.c and lib/rst/interp_float):
+#:   ``grass`` — v.surf.rst's default: the coordinates are divided by
+#:   dnorm = sqrt(Δx · Δy · npmin / N) (the data's box, npmin 300, N points)
+#:   and the tension is used as it is, so it acts as φ = tension / dnorm per
+#:   metre;
+#:   ``scale`` — v.surf.rst ``-t`` («scale dependent tension»: tension ·
+#:   dnorm / 1000 on the normalised data, dnorm cancels): φ = tension / 1000
+#:   per metre. What MICRO-PT9 wrote: a combiner with no ``normalization``
+#:   is read as ``scale``, so its surface does not move.
+NORMALIZATIONS = ("grass", "scale")
+DEFAULT_NORMALIZATION = "grass"
+#: v.surf.rst's npmin default (the points of a segment), part of dnorm
+GRASS_NPMIN = 300
 
 
 def spot_type(code: Any) -> Dict[str, Any]:
@@ -162,46 +223,103 @@ def provenance(graph: Any, unit_id: str) -> List[Dict[str, Any]]:
     return out
 
 
-def document_of(graph: Any, extractor_id: str) -> Optional[str]:
-    """The document an extractor reads (extracted_from), if any."""
-    for t in _out(graph, extractor_id, "extracted_from"):
+def _index(graph: Any) -> Dict[str, Any]:
+    """One pass on the edges: out/in by type (the readers below ask a lot)."""
+    out: Dict[Tuple[str, str], List[str]] = {}
+    inn: Dict[Tuple[str, str], List[str]] = {}
+    for e in graph.edges:
+        out.setdefault((e.edge_source, e.edge_type), []).append(e.edge_target)
+        inn.setdefault((e.edge_target, e.edge_type), []).append(e.edge_source)
+    return {"out": out, "in": inn}
+
+
+def region_of(graph: Any, extractor_id: str, *, index: Optional[Dict[str, Any]] = None) -> Optional[Any]:
+    """The REGION of an extractor (its place: extracted_from → an
+    AnnotationRegion of kind point), or None."""
+    ix = index or _index(graph)
+    for t in ix["out"].get((extractor_id, "extracted_from"), []):
         n = _node(graph, t)
-        if n is not None and _type_of(n) == "document":
-            return t
+        if n is not None and _type_of(n) == "annotation_region" and getattr(n, "geometry_kind", None) == "point":
+            return n
     return None
 
 
+def document_of(graph: Any, extractor_id: str, *, index: Optional[Dict[str, Any]] = None) -> Optional[str]:
+    """The document an extractor reads: directly (extracted_from → document)
+    or through its region (extracted_from → AnnotationRegion → is_on_resource
+    → document), if any."""
+    ix = index or _index(graph)
+    for t in ix["out"].get((extractor_id, "extracted_from"), []):
+        n = _node(graph, t)
+        if n is None:
+            continue
+        if _type_of(n) == "document":
+            return t
+        if _type_of(n) == "annotation_region":
+            for r in ix["out"].get((t, "is_on_resource"), []):
+                rn = _node(graph, r)
+                if rn is not None and _type_of(rn) == "document":
+                    return r
+    return None
+
+
+def _heights(graph: Any, extractor_id: str, ix: Dict[str, Any]) -> Dict[str, Any]:
+    """{quale: value} of the height PropertyNodes whose provenance is the
+    extractor (elevation_max/min_absolute), and the units that carry them."""
+    out: Dict[str, Any] = {"units": []}
+    for pid in ix["in"].get((extractor_id, "has_data_provenance"), []):
+        pn = _node(graph, pid)
+        if pn is None or _type_of(pn) != "property":
+            continue
+        q = getattr(pn, "property_type", None) or _data(pn).get("property_type") or getattr(pn, "name", None)
+        if q in HEIGHT_QUALIA:
+            v = getattr(pn, "value", None)
+            if v is None:
+                v = _data(pn).get("value")
+            try:
+                out[q] = None if v is None else float(v)
+            except (TypeError, ValueError):
+                out[q] = None
+        out["units"].extend(ix["in"].get((pid, "has_property"), []))
+    return out
+
+
 def spot_heights(graph: Any) -> List[Dict[str, Any]]:
-    """Every extractor that carries a spot height (``data.spot_height`` with a
-    position): ``{extractor, name, document, document_name, units, position,
-    crs, z, z_max, z_min, type_max, type_min, relation, group, known,
-    category, collar}``. ``z`` is the height the point gives to its interface
-    (the top: ``z_max``, else ``z_min``)."""
-    users: Dict[str, List[str]] = {}
-    for e in graph.edges:
-        if e.edge_type == "has_data_provenance":
-            for u in _in(graph, e.edge_source, "has_property"):
-                users.setdefault(e.edge_target, []).append(u)
+    """Every extractor that is a spot height: it reads the values
+    ``data.spot_height`` (codes, category) and has a REGION of kind point —
+    ``{extractor, name, document, document_name, units, region, position,
+    crs, z, z_max, z_min, type_max, type_min, relation, group, known, code,
+    category, label, collar}``. ``z_max`` / ``z_min`` are the qualia
+    elevation_max/min_absolute it is the provenance of; ``z`` is the height
+    the point gives to its interface (the top: ``z_max``, else ``z_min``);
+    ``position`` [E, N] and ``crs`` are its region's."""
+    ix = _index(graph)
     out = []
     for n in graph.nodes:
         if _type_of(n) != "extractor":
             continue
         sp = _data(n).get(SPOT_KEY)
-        if not isinstance(sp, dict) or not isinstance(sp.get("position"), (list, tuple)) or len(sp["position"]) < 2:
+        if not isinstance(sp, dict):
             continue
-        doc = document_of(graph, n.node_id)
+        reg = region_of(graph, n.node_id, index=ix)
+        coords = list(getattr(reg, "coords", None) or _data(reg).get("coords") or []) if reg is not None else []
+        if not coords or len(coords[0]) < 2:
+            continue
+        doc = document_of(graph, n.node_id, index=ix)
         dn = _node(graph, doc) if doc else None
-        zmax, zmin = sp.get("z_max"), sp.get("z_min")
+        hs = _heights(graph, n.node_id, ix)
+        zmax, zmin = hs.get("elevation_max_absolute"), hs.get("elevation_min_absolute")
         z = zmax if zmax is not None else zmin
         t = spot_type(sp.get("type_max") if zmax is not None else sp.get("type_min"))
         out.append({"extractor": n.node_id, "name": getattr(n, "name", None), "document": doc,
                     "document_name": getattr(dn, "name", None) if dn else None,
-                    "units": sorted(set(users.get(n.node_id, []))),
-                    "position": [float(sp["position"][0]), float(sp["position"][1])],
-                    "crs": sp.get("crs"), "z": None if z is None else float(z),
+                    "units": sorted(set(hs["units"])), "region": reg.node_id,
+                    "position": [float(coords[0][0]), float(coords[0][1])],
+                    "crs": getattr(reg, "crs", None) or _data(reg).get("crs"),
+                    "z": None if z is None else float(z),
                     "z_max": zmax, "z_min": zmin, "type_max": sp.get("type_max"), "type_min": sp.get("type_min"),
                     "relation": t["relation"], "group": t["group"], "known": t["known"], "code": t["code"],
-                    "category": sp.get("category"),
+                    "category": sp.get("category"), "label": sp.get("label"),
                     "collar": _data(dn).get(COLLAR_KEY) if dn else None})
     out.sort(key=lambda s: (str(s.get("category")), str(s.get("name"))))
     return out
@@ -242,17 +360,16 @@ def evidence_anchor(graph: Any, unit_id: str) -> Optional[Dict[str, Any]]:
     node = _node(graph, unit_id)
     if node is None or _fu.evidence_of_unit(node) != _fu.RECONSTRUCTIVE:
         return None
+    by = None
     for ch in provenance(graph, unit_id):
         if ch["kind"] != "combiner":
             continue
         cited = _out(graph, ch["node"], "combines")
-        pts = []
-        for xid in cited:
-            sp = _data(_node(graph, xid)).get(SPOT_KEY) if _node(graph, xid) is not None else None
-            if isinstance(sp, dict) and isinstance(sp.get("position"), (list, tuple)):
-                z = sp.get("z_max") if sp.get("z_max") is not None else sp.get("z_min")
-                pts.append([float(sp["position"][0]), float(sp["position"][1]), None if z is None else float(z)])
-        return {"unit": unit_id, "combiner": ch["node"], "cited": cited, "points": pts}
+        if by is None:
+            by = {sp["extractor"]: sp for sp in spot_heights(graph)}
+        pts = [[sp["position"][0], sp["position"][1], sp["z"]] for sp in (by.get(x) for x in cited) if sp]
+        return {"unit": unit_id, "combiner": ch["node"], "cited": cited, "points": pts,
+                "crs": next((by[x]["crs"] for x in cited if x in by and by[x].get("crs")), None)}
     return None
 
 
@@ -305,6 +422,7 @@ def epoch_paleosurface(graph: Any, epoch_id: str, *, chronology: Optional[Dict[s
     cover = _covering(graph)
     spots = {s["extractor"]: s for s in spot_heights(graph)}
     portions, covered, points = [], [], []
+    seen_spots: set = set()
     for r in split["perceivable"]:
         uid = r["unit"]
         node = _node(graph, uid)
@@ -317,7 +435,10 @@ def epoch_paleosurface(graph: Any, epoch_id: str, *, chronology: Optional[Dict[s
             continue
         chains = provenance(graph, uid)
         comb = next((c for c in chains if c["kind"] == "combiner" and interpolation_of(graph, c["node"])), None)
-        own_spots = [spots[c["node"]] for c in chains if c["kind"] == "extractor" and c["node"] in spots]
+        # one spot per extractor: a reading with a top AND a bottom reaches its
+        # extractor through two properties (elevation_max/min), not two points
+        own_spots = list({c["node"]: spots[c["node"]] for c in chains
+                          if c["kind"] == "extractor" and c["node"] in spots}.values())
         if _type_of(node) == "USN":
             row["role"] = "cut"
         elif comb is not None:
@@ -331,7 +452,8 @@ def epoch_paleosurface(graph: Any, epoch_id: str, *, chronology: Optional[Dict[s
             row["role"] = "top"
         if own_spots:
             row["spots"] = [s["extractor"] for s in own_spots]
-            points.extend(own_spots)
+            points.extend(s for s in own_spots if s["extractor"] not in seen_spots)
+            seen_spots.update(s["extractor"] for s in own_spots)
         portions.append(row)
     return {"epoch": epoch_id, "name": getattr(ep, "name", None), "horizon": horizon,
             "portions": portions, "covered": covered, "undated": split["undated"],
@@ -393,11 +515,37 @@ def rst_basis(r, phi: float):
     return out
 
 
-def _phi(tension: float) -> float:
-    """GRASS normalises the tension (``fi · dnorm / 1000`` with the
-    coordinates divided by ``dnorm``): in metres the tension acts as
-    φ = tension / 1000 per metre."""
-    return max(float(tension), 1e-9) / 1000.0
+def dnorm(points: Sequence[Sequence[float]], npmin: int = GRASS_NPMIN) -> float:
+    """v.surf.rst's normalisation length: sqrt(Δx · Δy · npmin / N) on the
+    points' box (main.c: ``dnorm = sqrt((deltx * delty * KMIN) / NPOINT)``,
+    KMIN = npmin). A box with no area (points on a line) falls back on the
+    larger side squared."""
+    xs = [float(p[0]) for p in points]
+    ys = [float(p[1]) for p in points]
+    dx, dy = (max(xs) - min(xs)) if xs else 0.0, (max(ys) - min(ys)) if ys else 0.0
+    area = dx * dy if dx > 0 and dy > 0 else max(dx, dy, 1.0) ** 2
+    return math.sqrt(area * float(npmin) / max(len(points), 1))
+
+
+def _phi(tension: float, normalization: str = "scale", points: Optional[Sequence[Sequence[float]]] = None,
+         npmin: int = GRASS_NPMIN) -> float:
+    """φ, the tension per metre the basis uses (ρ = (φ r / 2)²):
+    ``tension / dnorm`` (``grass``) or ``tension / 1000`` (``scale``, -t)."""
+    t = max(float(tension), 1e-9)
+    if normalization == "grass":
+        if not points:
+            raise ValueError("the grass normalisation needs the points (dnorm)")
+        return t / dnorm(points, npmin)
+    if normalization != "scale":
+        raise ValueError(f"normalization {normalization!r}: one of {', '.join(NORMALIZATIONS)}")
+    return t / 1000.0
+
+
+def phi_of(params: Dict[str, Any], points: Sequence[Sequence[float]]) -> float:
+    """The φ of a combiner's parameters on its points (``normalization``
+    absent = ``scale``, the form MICRO-PT9 wrote)."""
+    return _phi(params.get("tension", DEFAULT_TENSION), params.get("normalization") or "scale",
+                _dedupe(points), int(params.get("npmin", GRASS_NPMIN)))
 
 
 def _dedupe(points: Sequence[Sequence[float]], tol: float = 0.01) -> List[Tuple[float, float, float]]:
@@ -429,7 +577,9 @@ class _Model:
         self.z = self.P[:, 2]
         if method == "rst":
             n = len(pts)
-            phi = _phi(params.get("tension", DEFAULT_TENSION))
+            # «_phi» fixed by the cross-validation: every fold keeps the φ of
+            # the whole set (dnorm is the data's, not the fold's)
+            phi = float(params["_phi"]) if params.get("_phi") else phi_of(params, pts)
             self.phi = phi
             if n == 1:
                 self.lam = np.zeros(1)
@@ -538,6 +688,7 @@ def interpolate(points: Sequence[Sequence[float]], *, method: str = "rst",
     if method == "rst":
         params.setdefault("tension", DEFAULT_TENSION)
         params.setdefault("smooth", 0.0)
+        params.setdefault("normalization", DEFAULT_NORMALIZATION)
     else:
         params.setdefault("power", 2.0)
     g = dict(grid) if grid else grid_spec(points, **grid_kw)
@@ -615,13 +766,19 @@ def cross_validate(points: Sequence[Sequence[float]], *, method: str = "rst",
     if n < 3:
         return {"k": 0, "n": n, "rmse": None, "mae": None, "max_abs": None, "bias": None, "residuals": []}
     k = max(2, min(int(k), n))
+    params = dict(params or {})
+    if method == "rst":
+        params.setdefault("tension", DEFAULT_TENSION)
+        params.setdefault("smooth", 0.0)
+        params.setdefault("normalization", DEFAULT_NORMALIZATION)
+        params["_phi"] = phi_of(params, pts)
     order = list(range(n))
     random.Random(seed).shuffle(order)
     res = []
     for f in range(k):
         test = order[f::k]
         train = [pts[i] for i in order if i not in set(test)]
-        m = _Model(train, method, dict(params or {}))
+        m = _Model(train, method, params)
         pred = m.predict([pts[i][0] for i in test], [pts[i][1] for i in test])
         for i, pv in zip(test, pred):
             res.append({"i": i, "x": pts[i][0], "y": pts[i][1], "z": pts[i][2],
@@ -721,7 +878,7 @@ def read_raster(path: str) -> Dict[str, Any]:
         return read_ascii_grid(path)
     from .gis import geotiff as GT  # noqa: PLC0415
     band = GT.read_band(path)
-    rows, aff = band["rows"], band["affine"]
+    rows, aff = band["rows"], band["info"]["affine"]  # PT12: the affine is in info (PT9 read only ASCII)
     ny, nx = len(rows), len(rows[0]) if rows else 0
     c = float(aff[1])
     x0 = float(aff[0]) + c / 2
@@ -801,6 +958,7 @@ def write_interpolation(graph: Any, extractor_ids: Sequence[str], *, method: str
     if method == "rst":
         params.setdefault("tension", DEFAULT_TENSION)
         params.setdefault("smooth", 0.0)
+        params.setdefault("normalization", DEFAULT_NORMALIZATION)
     else:
         params.setdefault("power", 2.0)
     pts = [[s["position"][0], s["position"][1], s["z"]] for s in cited]
@@ -816,9 +974,12 @@ def write_interpolation(graph: Any, extractor_ids: Sequence[str], *, method: str
     codes_seen = sorted({s["code"] or "—" for s in spots})
     data = {INTERP_KEY: {
         "category": cat, "method": method,
-        "tool": "s3dgraphy RST (regularized spline with tension, Mitasova & Mitas 1993, as GRASS v.surf.rst)"
+        "tool": ("s3dgraphy RST (regularized spline with tension, Mitasova & Mitas 1993; the tension "
+                 + ("normalised as GRASS v.surf.rst: φ = tension / dnorm)" if params.get("normalization") == "grass"
+                    else "normalised as v.surf.rst -t: φ = tension / 1000)"))
                 if method == "rst" else "s3dgraphy IDW (inverse distance weighting)",
         "params": params, "crs": crs,
+        "phi_per_m": round(phi_of(params, pts), 6) if method == "rst" else None,
         "filter": {"admitted": sorted(adm), "excluded": sorted(c for c in codes_seen if c not in adm),
                    "excluded_extractors": [s["extractor"] for s in excluded],
                    "vocabulary": {"scheme": SPOT_TYPES_SCHEME, "version": SPOT_TYPES_VERSION}},
@@ -836,7 +997,7 @@ def write_interpolation(graph: Any, extractor_ids: Sequence[str], *, method: str
     comb = _node(graph, cid)
     if comb is None:
         comb = CombinerNode(cid, f"Interpolazione {cat or ''} ({method})".strip(),
-                            description="Spot heights interpolated into the surface of the layer (MICRO-PT9)", data=data)
+                            description="Spot heights interpolated into the surface of the layer (MICRO-PT9, PT12)", data=data)
         graph.add_node(comb)
     else:
         comb.data.update(data)
@@ -870,11 +1031,14 @@ def import_surface(graph: Any, raster_path: str, *, extractor_ids: Sequence[str]
                    admitted: Optional[Sequence[str]] = None, category: Optional[str] = None,
                    epoch: Optional[str] = None, name: Optional[str] = None, crs: Optional[str] = None,
                    base_dir: Optional[str] = None) -> Dict[str, Any]:
-    """A surface computed OUTSIDE (GRASS, QGIS) brought in as the result of a
-    combiner DECLARED with its tool, parameters and filter: the raster is read
-    (refused when empty), its path kept relative to ``base_dir`` (the em.json's
-    folder) in ``data.interpolation.result``; the admitted extractors are cited
-    and the limits checked on it. No RM, no new node type."""
+    """The way (a): a surface computed OUTSIDE (GRASS, QGIS) brought in as the
+    result of a combiner DECLARED external, with its tool, parameters and
+    filter: the raster is read (refused when empty), its path kept relative to
+    ``base_dir`` (the em.json's folder) in ``data.interpolation.result``; a
+    GeoTIFF is also registered as the combiner's OUTPUT RESOURCE (a
+    ``gis_layer`` DEM, has_linked_resource — no RM), as :func:`export_dem`
+    does for a surface computed here, so the same chain follows (contours,
+    mesh). The admitted extractors are cited and the limits checked on it."""
     grid = read_raster(raster_path)
     rel = os.path.relpath(raster_path, base_dir) if base_dir else raster_path
     spots = _points_of(graph, extractor_ids)
@@ -891,8 +1055,10 @@ def import_surface(graph: Any, raster_path: str, *, extractor_ids: Sequence[str]
         zs = sample(grid, s["position"][0], s["position"][1])
         if zs is not None and s["z"] is not None:
             misfit.append(zs - s["z"])
+    crs = crs or next((s["crs"] for s in cited if s.get("crs")), None)
     data = {INTERP_KEY: {
-        "category": category, "method": "external", "tool": tool, "params": dict(params or {}), "crs": crs,
+        "category": category, "method": "external", "external": True, "tool": tool,
+        "params": dict(params or {}), "crs": crs,
         "filter": {"admitted": sorted(adm), "excluded_extractors": [s["extractor"] for s in excluded],
                    "vocabulary": {"scheme": SPOT_TYPES_SCHEME, "version": SPOT_TYPES_VERSION}},
         "grid": {k2: grid[k2] for k2 in ("origin", "cell", "nx", "ny")},
@@ -903,7 +1069,7 @@ def import_surface(graph: Any, raster_path: str, *, extractor_ids: Sequence[str]
         "checks": check_limits(grid, excluded),
     }}
     graph.add_node(CombinerNode(cid, name or f"Superficie {category or ''} importata".strip(),
-                                description=f"A surface computed with {tool}, imported (MICRO-PT9)", data=data))
+                                description=f"A surface computed with {tool}, imported (MICRO-PT9, PT12)", data=data))
     for s in cited:
         graph.add_edge(f"{cid}__combines__{s['extractor']}", cid, s["extractor"], "combines")
     graph.add_node(StructuralVirtualStratigraphicUnit(uid, name or f"Paleosuperficie {category or ''}".strip()))
@@ -913,9 +1079,17 @@ def import_surface(graph: Any, raster_path: str, *, extractor_ids: Sequence[str]
     graph.add_edge(f"{pid}__has_data_provenance__{cid}", pid, cid, "has_data_provenance")
     if epoch:
         graph.add_edge(f"{uid}__has_first_epoch__{epoch}", uid, epoch, "has_first_epoch")
+    dem = None
+    if raster_path.lower().endswith((".tif", ".tiff")):
+        from .gis.layer import add_gis_layer  # noqa: PLC0415
+        got = add_gis_layer(graph, raster_path, url=rel, crs=crs, attach_to=cid,
+                            name=f"DEM · {name or category or ''}".strip(" ·"))
+        dem = got["resource_id"]
+        _mark_dem(graph, dem)
+        data[INTERP_KEY]["result"]["dem"] = dem
     return {"combiner_id": cid, "unit_id": uid, "property_id": pid, "cited": [s["extractor"] for s in cited],
             "fit_on_cited": data[INTERP_KEY]["fit_on_cited"], "checks": data[INTERP_KEY]["checks"],
-            "grid": data[INTERP_KEY]["grid"]}
+            "grid": data[INTERP_KEY]["grid"], "dem": dem}
 
 
 _SURF_CACHE: Dict[str, Dict[str, Any]] = {}
@@ -953,6 +1127,365 @@ def surface_of(graph: Any, node_id: str, *, base_dir: Optional[str] = None,
         _SURF_CACHE[sig] = interpolate(pts, method=it.get("method") or "rst", params=it.get("params"),
                                        grid=it.get("grid") or None, crs=it.get("crs"))
     return {**_SURF_CACHE[sig], "combiner": cid}
+
+
+# ── the chain that leaves EMStudio: raster DEM → contours → mesh (MICRO-PT12) ─
+
+#: the DTC process kind of a surface computed here (em_visual_rules 1.6.57)
+DTC_INTERPOLATION = "interpolation"
+#: the folder, beside the em.json, the chain's files are written in
+CHAIN_FOLDER = "paleosurface"
+NODATA = -9999.0
+
+
+def _combiner_of(graph: Any, node_id: str) -> Optional[str]:
+    node = _node(graph, node_id)
+    if node is None:
+        return None
+    if _type_of(node) == "combiner":
+        return node_id
+    return next((c["node"] for c in provenance(graph, node_id) if c["kind"] == "combiner"), None)
+
+
+def _unit_of(graph: Any, combiner_id: str) -> Optional[str]:
+    it = interpolation_of(graph, combiner_id) or {}
+    return (it.get("units") or [None])[0]
+
+
+def _epsg(crs: Optional[str]) -> Optional[int]:
+    c = str(crs or "")
+    if c.upper().startswith("EPSG:") and c[5:].isdigit():
+        return int(c[5:])
+    return None
+
+
+def _mark_dem(graph: Any, rid: str) -> None:
+    """A GeoTIFF the combiner produced is an ELEVATION raster: say it (kind
+    dem) when the reader could not tell from the file (one float band is
+    already «dem» for :mod:`.gis.geotiff`)."""
+    res = _node(graph, rid)
+    if res is None:
+        return
+    ras = res.data.setdefault("raster", {})
+    ras.setdefault("kind", "dem")
+
+
+def grid_rows(grid: Dict[str, Any], nodata: float = NODATA) -> Tuple[List[List[float]], List[float]]:
+    """A grid of this module as GeoTIFF rows (from the NORTH) and its affine
+    ``[x0, a, 0, y0, 0, e]`` (pixel corners, north-up)."""
+    nx, ny, c = int(grid["nx"]), int(grid["ny"]), float(grid["cell"])
+    z = grid["z"]
+    rows = []
+    for r in range(ny):
+        j = ny - 1 - r
+        rows.append([nodata if z[j * nx + i] is None else float(z[j * nx + i]) for i in range(nx)])
+    x0 = float(grid["origin"][0]) - c / 2
+    ytop = float(grid["origin"][1]) + (ny - 1) * c + c / 2
+    return rows, [x0, c, 0.0, ytop, 0.0, -c]
+
+
+def full_surface(graph: Any, node_id: str, *, base_dir: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """The surface at the resolution of its combiner (its declared grid, or
+    the raster as it is — not thinned for drawing): what the DEM is."""
+    cid = _combiner_of(graph, node_id)
+    it = interpolation_of(graph, cid) if cid else None
+    if not it:
+        return None
+    res = it.get("result") or {}
+    if res.get("kind") == "raster":
+        path = res.get("path") or ""
+        full = path if os.path.isabs(path) else os.path.join(base_dir or "", path)
+        return {**read_raster(full), "combiner": cid, "method": "external", "crs": it.get("crs")}
+    return surface_of(graph, cid, base_dir=base_dir)
+
+
+def export_dem(graph: Any, node_id: str, out_path: str, *, base_dir: Optional[str] = None,
+               url: Optional[str] = None, author: Optional[str] = None, at: Optional[str] = None,
+               software: Optional[Sequence[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """«Export the DEM (GeoTIFF)…»: the surface of a USV/s (or of its
+    combiner) written as a float32 GeoTIFF in the combiner's CRS, registered
+    as the combiner's OUTPUT RESOURCE (``gis_layer``, raster kind dem;
+    combiner ─has_linked_resource→ resource) with the DTC step that made it
+    (who, when, the parameters): ``interpolation`` for a surface computed here,
+    ``format_conversion`` for one imported (way (a), its combiner external).
+    Not a RM: the raster is the result of a computation, not a model to show.
+    ``{resource_id, process_id, path, grid, warnings}``."""
+    from . import __version__ as _v  # noqa: PLC0415
+    from .dtc.ingest import declare_derivation  # noqa: PLC0415
+    from .gis.geotiff import write_geotiff  # noqa: PLC0415
+    from .gis.layer import add_gis_layer  # noqa: PLC0415
+    cid = _combiner_of(graph, node_id)
+    it = interpolation_of(graph, cid) if cid else None
+    if not it:
+        raise ValueError(f"{node_id!r} has no interpolation (a USV/s produced by a combiner, or the combiner)")
+    grid = full_surface(graph, cid, base_dir=base_dir)
+    if grid is None:
+        raise ValueError(f"{node_id!r}: no surface to write (fewer than 3 cited points?)")
+    crs = it.get("crs")
+    rows, aff = grid_rows(grid)
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
+    write_geotiff(out_path, rows, affine=aff, epsg=_epsg(crs), nodata=NODATA)
+    got = add_gis_layer(graph, out_path, url=url or os.path.basename(out_path), crs=crs, attach_to=cid,
+                        name=f"DEM · {it.get('name') or it.get('category') or cid}")
+    rid = got["resource_id"]
+    _mark_dem(graph, rid)
+    res = _node(graph, rid)
+    if res is not None:
+        res.data["tier"] = "distribution"
+    external = bool(it.get("external")) or it.get("method") == "external"
+    params = {"method": it.get("method"), "params": it.get("params"), "crs": crs,
+              "grid": {k: grid[k] for k in ("origin", "cell", "nx", "ny")},
+              "cited": len(it.get("cited") or []),
+              "filter": {k: (it.get("filter") or {}).get(k) for k in ("admitted", "excluded")}}
+    if it.get("phi_per_m") is not None:
+        params["phi_per_m"] = it["phi_per_m"]
+    sw = list(software or []) or ([{"name": "s3dgraphy", "version": str(_v)}] if not external
+                                  else [{"name": str(it.get("tool") or "external")},
+                                        {"name": "s3dgraphy", "version": str(_v)}])
+    step = declare_derivation(graph, rid, [], dtc_kind="format_conversion" if external else DTC_INTERPOLATION,
+                              technique=("the imported raster written as GeoTIFF" if external else
+                                         "regularized spline with tension" if it.get("method") == "rst"
+                                         else "inverse distance weighting"),
+                              parameters=params, software=sw, author=author, at=at,
+                              name=f"DEM · {it.get('name') or cid}")
+    result = dict(it.get("result") or {})
+    result["dem"] = rid
+    _node(graph, cid).data[INTERP_KEY]["result"] = result
+    return {"resource_id": rid, "process_id": step.get("process_id"), "path": out_path,
+            "grid": {k: grid[k] for k in ("origin", "cell", "nx", "ny")},
+            "warnings": got["warnings"] + (step.get("warnings") or [])}
+
+
+def dem_of(graph: Any, node_id: str) -> Optional[str]:
+    """The DEM resource of a USV/s or its combiner (``result.dem``, or the
+    first gis_layer DEM the combiner reaches), if one was written."""
+    cid = _combiner_of(graph, node_id)
+    it = interpolation_of(graph, cid) if cid else None
+    if not it:
+        return None
+    rid = (it.get("result") or {}).get("dem")
+    if rid and _node(graph, rid) is not None:
+        return rid
+    for t in _out(graph, cid, "has_linked_resource"):
+        d = _data(_node(graph, t))
+        if d.get("gis_format") == "geotiff":
+            return t
+    return None
+
+
+def palaeo_contours(graph: Any, node_id: str, out_path: str, *, interval: float = 1.0,
+                    base: float = 0.0, base_dir: Optional[str] = None, url: Optional[str] = None,
+                    author: Optional[str] = None, at: Optional[str] = None) -> Dict[str, Any]:
+    """«Contour lines…»: the contours of the DEM of a palaeosurface every
+    ``interval`` metres — a layer DERIVED from the raster, as for the
+    landscape's surface (:func:`s3dgraphy.gis.landscape.add_contours`: a
+    GeoJSON, a ``gis_layer`` resource, the DTC step ``vectorization`` with the
+    interval). The DEM must have been written (:func:`export_dem`)."""
+    from .gis.geotiff import read_band  # noqa: PLC0415
+    from .gis.landscape import add_contours  # noqa: PLC0415
+    dem = dem_of(graph, node_id)
+    if dem is None:
+        raise ValueError("export the DEM first: the contours are derived from the raster")
+    dn = _node(graph, dem)
+    d = _data(dn)
+    rel = getattr(dn, "url", None) or d.get("url") or ""
+    path = rel if os.path.isabs(rel) else os.path.join(base_dir or "", rel)
+    band = read_band(path)
+    cid = _combiner_of(graph, node_id)
+    it = interpolation_of(graph, cid) or {}
+    return add_contours(graph, dem, band["rows"], band["info"]["affine"], interval=float(interval), out_path=out_path,
+                        crs=it.get("crs") or d.get("crs"), nodata=band.get("nodata"), base=base,
+                        url=url or os.path.basename(out_path),
+                        name=f"{it.get('name') or 'Paleosuperficie'} · curve {float(interval):g} m",
+                        author=author, at=at)
+
+
+def to_scene(graph: Any, e: float, n: float, h: float) -> List[float]:
+    """A point of the graph's CRS [E, N, H] in the scene-local glTF frame
+    (Y up, -Z north): the inverse of :func:`s3dgraphy.annotation.reading.position_in_crs`."""
+    from .api import _geo_anchor  # noqa: PLC0415
+    a = _geo_anchor(graph)
+    de, dn = e - a["shift_x"], n - a["shift_y"]
+    t = math.radians(float(a.get("rotation") or 0.0))
+    east = de * math.cos(t) - dn * math.sin(t)
+    north = de * math.sin(t) + dn * math.cos(t)
+    return [east, h - a["shift_z"], -north]
+
+
+#: the mark of a proxy :func:`surface_mesh` wrote (its resource's data): the unit it
+#: belongs to — a new mesh REPLACES the earlier one, never a second proxy
+MESH_MARK = "palaeosurface_mesh"
+
+
+def _drop_old_mesh(graph: Any, uid: str, *, keep_url: str) -> List[str]:
+    """The proxies an earlier :func:`surface_mesh` wrote for ``uid`` (their
+    resource marked :data:`MESH_MARK`) under ANOTHER url: their property, shape and resource go (the file stays on disk; the
+    DTC step of that mesh loses its output with them). → the urls dropped."""
+    from .geometry.proxy import linked_proxy_resources  # noqa: PLC0415
+    dropped: List[str] = []
+    for pid in _out(graph, uid, "has_property"):
+        p = _node(graph, pid)
+        if p is None or getattr(p, "property_type", None) != "geometry":
+            continue
+        sid = getattr(p, "value", None)
+        if not sid or _node(graph, sid) is None:
+            continue
+        for res in linked_proxy_resources(graph, sid):
+            d = res.data or {}
+            if d.get(MESH_MARK) != uid or d.get("url") == keep_url:
+                continue
+            dropped.append(str(d.get("url")))
+            for nid in (res.node_id, sid, pid):
+                graph.remove_node(nid)
+            break
+    return dropped
+
+
+def surface_mesh(graph: Any, node_id: str, out_path: str, *, base_dir: Optional[str] = None,
+                 url: Optional[str] = None, author: Optional[str] = None, at: Optional[str] = None,
+                 max_cells: int = 90000) -> Dict[str, Any]:
+    """The MESH of the palaeosurface — the REPRESENTATION of the USV/s, its
+    proxy: the DEM's grid triangulated (two triangles per cell with four
+    heights; none across a hole), in the scene-local glTF frame (the graph's
+    GeoPositionNode shift), written as a .glb and made the unit's geometry
+    (:func:`s3dgraphy.geometry.proxy.create_geometry_proxy`); its resource
+    is DERIVED from the DEM resource (DTC ``format_conversion``: the same
+    heights, another form). The graph must be georeferenced in the CRS of the
+    surface. ``{unit_id, resource_id, process_id, triangles, path}``."""
+    from . import __version__ as _v  # noqa: PLC0415
+    from .api import _geo_anchor  # noqa: PLC0415
+    from .dtc.ingest import declare_derivation  # noqa: PLC0415
+    from .geometry.gltf import _glb  # noqa: PLC0415
+    from .geometry.proxy import create_geometry_proxy, proxy_resource_id  # noqa: PLC0415
+    cid = _combiner_of(graph, node_id)
+    it = interpolation_of(graph, cid) if cid else None
+    if not it:
+        raise ValueError(f"{node_id!r} has no interpolation")
+    uid = node_id if _node(graph, node_id) is not None and _type_of(_node(graph, node_id)) != "combiner" \
+        else _unit_of(graph, cid)
+    anchor = _geo_anchor(graph)
+    gcrs = f"EPSG:{anchor['epsg']}" if anchor.get("epsg") else None
+    if not gcrs:
+        raise ValueError("the graph is not georeferenced: the mesh has no frame to be written in")
+    if it.get("crs") and _epsg(it["crs"]) != anchor["epsg"]:
+        raise ValueError(f"the surface is in {it['crs']}, the graph in {gcrs}: reproject first")
+    grid = resample(full_surface(graph, cid, base_dir=base_dir), max_cells=max_cells)
+    nx, ny, c = int(grid["nx"]), int(grid["ny"]), float(grid["cell"])
+    z = grid["z"]
+    o = grid["origin"]
+
+    def v(i, j):
+        h = z[j * nx + i]
+        return None if h is None else to_scene(graph, o[0] + i * c, o[1] + j * c, h)
+    tris: List[List[float]] = []
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            a, b, cc, d = v(i, j), v(i + 1, j), v(i + 1, j + 1), v(i, j + 1)
+            if None in (a, b, cc, d):
+                continue
+            # counter-clockwise seen from above (+Y): a b c, a c d in -Z north
+            tris += [a, cc, b, a, d, cc]
+    if not tris:
+        raise ValueError("the surface has no cell with four heights")
+    data = _glb([(4, tris)], name=str(getattr(_node(graph, uid), "name", uid) or uid),
+                extras={"palaeosurface": cid, "crs": gcrs, "frame": "scene-local (GeoPosition shift)"})
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)) or ".", exist_ok=True)
+    with open(out_path, "wb") as fh:
+        fh.write(data)
+    rel = url or (os.path.relpath(out_path, base_dir) if base_dir else os.path.basename(out_path))
+    replaced = _drop_old_mesh(graph, uid, keep_url=rel)
+    got = create_geometry_proxy(graph, uid, {"url": rel}, author=author)
+    rid = proxy_resource_id(got.shape_id)
+    res = _node(graph, rid)
+    if res is not None:
+        # the file is THERE, just written: its digest, size and media type (what
+        # EMStudio's proxies carry, so the Space draws it at once)
+        import hashlib  # noqa: PLC0415
+        res.data.update({"checksum": "sha256:" + hashlib.sha256(data).hexdigest(), "residency": "resident",
+                         "media_type": "model/gltf-binary", "size_bytes": len(data), MESH_MARK: uid})
+    dem = dem_of(graph, cid)
+    step = declare_derivation(graph, rid, [dem] if dem else [], dtc_kind="format_conversion",
+                              technique="grid triangulation (two triangles per cell)",
+                              parameters={"cell_m": c, "nx": nx, "ny": ny, "triangles": len(tris) // 3,
+                                          "frame": "scene-local", "crs": gcrs},
+                              software=[{"name": "s3dgraphy", "version": str(_v)}], author=author, at=at,
+                              name=f"Mesh · {it.get('name') or cid}")
+    return {"unit_id": uid, "property_id": got.property_id, "shape_id": got.shape_id, "resource_id": rid,
+            "process_id": step.get("process_id"), "triangles": len(tris) // 3, "path": out_path, "url": rel,
+            "replaced": replaced,
+            "warnings": list(got.warnings) + (step.get("warnings") or [])}
+
+
+def surface_at(graph: Any, node_id: str, xy: Sequence[Sequence[float]], *,
+               base_dir: Optional[str] = None) -> List[Optional[float]]:
+    """The heights of a palaeosurface at points [[x, y]]: EXACT for a surface
+    computed here (the model evaluated on the points, not the grid sampled),
+    bilinear on the raster for an imported one."""
+    cid = _combiner_of(graph, node_id)
+    it = interpolation_of(graph, cid) if cid else None
+    if not it:
+        return [None for _ in xy]
+    if (it.get("result") or {}).get("kind") == "raster":
+        g = full_surface(graph, cid, base_dir=base_dir)
+        return [sample(g, p[0], p[1]) for p in xy]
+    pts = [[s["position"][0], s["position"][1], s["z"]] for s in _points_of(graph, it["cited"]) if s["z"] is not None]
+    if len(pts) < 3:
+        return [None for _ in xy]
+    m = _Model(pts, it.get("method") or "rst", dict(it.get("params") or {}))
+    return [float(v) for v in m.predict([p[0] for p in xy], [p[1] for p in xy])]
+
+
+def thickness_check(graph: Any, bottom: str, *, field: str = "ATTGEO", base_dir: Optional[str] = None,
+                    tolerance: float = 0.05) -> Dict[str, Any]:
+    """The CONTROL of the carta degli interri «present – not anthropic» on the
+    boreholes (MICRO-PT12, ATTGEO = the total thickness of the stratigraphy,
+    collar − top of the geological, E.D. 8 Dec 2026): at each borehole whose
+    document kept ``field``, the thickness the map gives — the collar (the
+    present surface passes on it) minus the palaeosurface ``bottom`` there,
+    evaluated exactly — against the value of the table. ``{field, n,
+    mean_diff, max_abs, within, rows: [{document, name, table, map, diff,
+    cited}]}``; diff = map − table, ≈ 0 where the surface passes on the
+    borehole's own point."""
+    cid = _combiner_of(graph, bottom)
+    it = interpolation_of(graph, cid) if cid else None
+    if not it:
+        raise ValueError(f"{bottom!r} has no interpolation")
+    cited_docs = {s["document"] for s in _points_of(graph, it["cited"])}
+    ix = _index(graph)
+    rows = []
+    pos: Dict[str, List[float]] = {}
+    for s in spot_heights(graph):
+        if s["document"] and s["document"] not in pos:
+            pos[s["document"]] = s["position"]
+    for n in graph.nodes:
+        if _type_of(n) != "document":
+            continue
+        d = _data(n)
+        bh = d.get(BOREHOLE_KEY) or {}
+        val = (bh.get("fields") or {}).get(field)
+        collar = d.get(COLLAR_KEY)
+        if not isinstance(val, (int, float)) or not val or collar is None or n.node_id not in pos:
+            continue
+        rows.append({"document": n.node_id, "name": getattr(n, "name", None), "table": float(val),
+                     "collar": float(collar), "xy": pos[n.node_id], "cited": n.node_id in cited_docs})
+    hs = surface_at(graph, cid, [r["xy"] for r in rows], base_dir=base_dir)
+    out = []
+    for r, h in zip(rows, hs):
+        if h is None:
+            continue
+        mp = r["collar"] - h
+        out.append({"document": r["document"], "name": r["name"], "table": round(r["table"], 3),
+                    "map": round(mp, 3), "diff": round(mp - r["table"], 3), "cited": r["cited"]})
+    del ix
+    diffs = [o["diff"] for o in out]
+    cited = [o["diff"] for o in out if o["cited"]]
+    return {"field": field, "bottom": _unit_of(graph, cid), "n": len(out),
+            "mean_diff": round(sum(diffs) / len(diffs), 4) if diffs else None,
+            "max_abs": round(max(abs(v) for v in diffs), 4) if diffs else None,
+            "within": sum(1 for v in diffs if abs(v) <= tolerance),
+            "cited": {"n": len(cited), "max_abs": round(max(abs(v) for v in cited), 4) if cited else None,
+                      "within": sum(1 for v in cited if abs(v) <= tolerance)},
+            "tolerance": tolerance, "rows": out}
 
 
 # ── the boreholes: a table in, documents / extractors / USD out ──────────────
@@ -1079,31 +1612,77 @@ def _val(r: Dict[str, Any], f: Optional[str], zero_is_absent: bool) -> Optional[
     return float(v)
 
 
+def category_label(key: str, lang: str = "it") -> Optional[str]:
+    """The label of a known acronym (:data:`KNOWN_CATEGORIES`), else None."""
+    k = KNOWN_CATEGORIES.get(str(key or "").strip().upper())
+    return (k["label"].get(lang) or k["label"]["en"]) if k else None
+
+
+def propose_epochs(graph: Any, keys: Sequence[str]) -> Dict[str, Optional[str]]:
+    """For each category acronym, the epoch of the graph PROPOSED in the
+    dialog (the person confirms): the first epoch whose name contains one of
+    the category's ``epoch_words`` (:data:`KNOWN_CATEGORIES`, in their order —
+    «tardoantico» before «antico»). None when nothing matches."""
+    eps = [(n.node_id, str(getattr(n, "name", "") or "").lower()) for n in graph.nodes if _type_of(n) == "EpochNode"
+           or type(n).__name__ == "EpochNode"]
+    out: Dict[str, Optional[str]] = {}
+    for key in keys:
+        k = KNOWN_CATEGORIES.get(str(key or "").strip().upper())
+        hit = None
+        if k:
+            for w in k["epoch_words"]:
+                # «antico» must not take «tardoantico»: a word, not a substring
+                hit = next((eid for eid, nm in eps if _has_word(nm, w)), None)
+                if hit:
+                    break
+        out[key] = hit
+    return out
+
+
+def _has_word(text: str, word: str) -> bool:
+    import re  # noqa: PLC0415
+    return re.search(r"(?<![a-zà-ù])" + re.escape(word.lower()) + r"(?![a-zà-ù])", text) is not None
+
+
 def import_boreholes(graph: Any, rows: Sequence[Dict[str, Any]], mapping: Dict[str, Any], *,
-                     crs: Optional[str] = None, prefix: str = "sond") -> Dict[str, Any]:
+                     crs: Optional[str] = None, prefix: str = "sond", table: Optional[str] = None,
+                     stratigraphy: bool = True, lang: str = "it") -> Dict[str, Any]:
     """«Import boreholes…»: the table becomes, through the grammar that
     exists,
 
     * one DocumentNode per borehole (the interpreted reading of the sounding:
-      its row), ``data.collar_elevation`` its collar;
-    * for each category read, one ExtractorNode on it with ``data.spot_height``
-      (position, z_max, z_min, their PQ codes kept as VALUES, the category);
-      when the table gives DEPTHS from the collar the absolute height is
-      COMPUTED (collar − depth) and ``from_collar`` says so;
+      its row), ``data.collar_elevation`` its collar, ``data.borehole`` the
+      row ({table, row, fields: the fields kept — a control such as ATTGEO});
+    * for each category read, one ExtractorNode with ``data.spot_height`` (the
+      VALUES: its PQ codes, the category and its label, the depths when the
+      table gave depths) and its REGION: an AnnotationRegion of kind point in
+      the coordinates of the WORLD (``crs``, [E, N, H] with H the height the
+      reading gives) on the document (is_on_resource), the extractor
+      extracted_from it;
     * for each category, one USD — the tract between max and min, or the
       point of a top — with PropertyNodes ``elevation_max_absolute`` /
       ``elevation_min_absolute`` whose provenance is the extractor, in the
-      epoch the person mapped the category on (``has_first_epoch``).
+      epoch the person mapped the category on (``has_first_epoch``);
+    * with ``stratigraphy`` (default), the STRATIGRAPHY INSIDE THE CORE
+      (:func:`core_stratigraphy`): ``overlies`` from the higher category to
+      the lower where the heights say so.
 
-    ``mapping`` = ``{name, x?, y?, collar, depths: bool, zero_is_absent:
-    bool (default True), categories: [{key, max, min, type_max, type_min,
-    epoch?, label?}]}``; x / y absent = the row's geometry (``_x``, ``_y``).
+    ``crs`` is REQUIRED (MICRO-PT12: the CRS is declared in the dialog —
+    proposed from the .prj when coherent — never guessed here). ``mapping`` =
+    ``{name, x?, y?, collar, depths: bool, zero_is_absent: bool (default
+    True), keep: [fields], categories: [{key, max, min, type_max, type_min,
+    epoch?, label?}]}``; x / y absent = the row's geometry (``_x``, ``_y``);
+    ``label`` absent = the label of a known acronym (:data:`KNOWN_CATEGORIES`).
     Ids are stable (``<prefix>.<name>…``): importing again updates.
-    ``{documents, extractors, units, skipped: [{row, why}]}``."""
+    ``{documents, extractors, units, regions, skipped: [{row, why}],
+    stratigraphy}``."""
+    from .nodes.annotation_region_node import AnnotationRegionNode  # noqa: PLC0415
     from .nodes.document_node import DocumentNode  # noqa: PLC0415
     from .nodes.extractor_node import ExtractorNode  # noqa: PLC0415
     from .nodes.property_node import PropertyNode  # noqa: PLC0415
     from .nodes.stratigraphic_node import DocumentaryStratigraphicUnit  # noqa: PLC0415
+    if not crs:
+        raise ValueError("declare the CRS of the positions (EPSG:<n>): a borehole is a place in the world")
     nf = mapping.get("name")
     xf, yf = mapping.get("x"), mapping.get("y")
     cf = mapping.get("collar")
@@ -1113,7 +1692,7 @@ def import_boreholes(graph: Any, rows: Sequence[Dict[str, Any]], mapping: Dict[s
     for c in cats:
         if c.get("epoch") and _node(graph, c["epoch"]) is None:
             raise KeyError(f"no epoch {c['epoch']!r} in this graph (category {c['key']})")
-    docs, exts, units, skipped = [], [], [], []
+    docs, exts, units, regions, skipped = [], [], [], [], []
     seen: Dict[str, int] = {}
 
     def slug(s: str) -> str:
@@ -1140,8 +1719,9 @@ def import_boreholes(graph: Any, rows: Sequence[Dict[str, Any]], mapping: Dict[s
         sid = slug(name) + (f"~{n + 1}" if n else "")
         did = f"{prefix}.{sid}"
         doc = _node(graph, did)
-        ddata = {COLLAR_KEY: collar, "borehole": {"position": [x, y], "crs": crs,
-                                                   **{k: r.get(k) for k in mapping.get("keep") or [] if k in r}}}
+        bh = {"table": table, "row": i,
+              "fields": {k: r.get(k) for k in mapping.get("keep") or [] if k in r}}
+        ddata = {COLLAR_KEY: collar, BOREHOLE_KEY: bh}
         if doc is None:
             graph.add_node(DocumentNode(did, name, description=f"Borehole {name}: the interpreted reading of the sounding",
                                         data=ddata))
@@ -1162,23 +1742,38 @@ def import_boreholes(graph: Any, rows: Sequence[Dict[str, Any]], mapping: Dict[s
             tmax = r.get(c.get("type_max")) if c.get("type_max") else None
             tmin = r.get(c.get("type_min")) if c.get("type_min") else None
             ck = slug(str(c["key"]))
-            xid, uid = f"{did}.{ck}.x", f"{did}.{ck}"
-            sp = {"position": [x, y], "crs": crs, "z_max": hi, "z_min": lo,
-                  "type_max": (str(tmax).strip() or None) if tmax is not None else None,
+            label = c.get("label") or category_label(c["key"], lang)
+            xid, uid, rid = f"{did}.{ck}.x", f"{did}.{ck}", f"{did}.{ck}.r"
+            sp = {"type_max": (str(tmax).strip() or None) if tmax is not None else None,
                   "type_min": (str(tmin).strip() or None) if tmin is not None else None,
-                  "category": c.get("label") or c["key"], "from_collar": depths}
+                  "category": c["key"], "from_collar": depths}
+            if label:
+                sp["label"] = label
             if depths:
                 sp["depth_max"], sp["depth_min"] = dmax, dmin
             ext = _node(graph, xid)
+            shown = f"{c['key']} ({label})" if label else c["key"]
             if ext is None:
-                graph.add_node(ExtractorNode(xid, f"{name} · {c.get('label') or c['key']}",
+                graph.add_node(ExtractorNode(xid, f"{name} · {shown}",
                                              description="A spot height read from the borehole", data={SPOT_KEY: sp}))
             else:
                 ext.data[SPOT_KEY] = sp
-            add_edge(xid, did, "extracted_from")
+            h = hi if hi is not None else lo
+            reg = _node(graph, rid)
+            pt = [[float(x), float(y), float(h)]]
+            if reg is None:
+                graph.add_node(AnnotationRegionNode(rid, f"{name} · {c['key']}", geometry_kind="point",
+                                                    coords=pt, crs=crs, resource_id=did,
+                                                    description="Where the borehole is, in the world: the point of this reading"))
+            else:   # importing again: the point moves with the row
+                reg.coords, reg.crs = pt, crs
+                reg.data.update({"coords": pt, "vertex_count": 1, "crs": crs, "resource_id": did})
+            add_edge(rid, did, "is_on_resource")
+            add_edge(xid, rid, "extracted_from")
             exts.append(xid)
+            regions.append(rid)
             if _node(graph, uid) is None:
-                graph.add_node(DocumentaryStratigraphicUnit(uid, f"{name} {c.get('label') or c['key']}"))
+                graph.add_node(DocumentaryStratigraphicUnit(uid, f"{name} {c['key']}"))
             units.append(uid)
             for qual, val in (("elevation_max_absolute", hi), ("elevation_min_absolute", lo)):
                 if val is None:
@@ -1195,7 +1790,134 @@ def import_boreholes(graph: Any, rows: Sequence[Dict[str, Any]], mapping: Dict[s
                 add_edge(pid, xid, "has_data_provenance")
             if c.get("epoch"):
                 add_edge(uid, c["epoch"], "has_first_epoch")
-    return {"documents": docs, "extractors": exts, "units": units, "skipped": skipped}
+    strat = core_stratigraphy(graph, sorted(set(docs))) if stratigraphy else None
+    return {"documents": docs, "extractors": exts, "units": units, "regions": regions,
+            "skipped": skipped, "stratigraphy": strat}
+
+
+def core_stratigraphy(graph: Any, documents: Optional[Sequence[str]] = None, *,
+                      tolerance: float = 0.01) -> Dict[str, Any]:
+    """THE STRATIGRAPHY INSIDE THE CORE (MICRO-PT12, E.D. 8 Dec 2026): within
+    each borehole, the units of its readings ordered by height, and
+    ``overlies`` from the higher to the next lower WHEN THE HEIGHTS SAY SO —
+    the bottom of the upper (its min, else its top) not below the top of the
+    lower (its max, else its min) beyond ``tolerance``. Two readings whose
+    tracts overlap (a structure inside a layer) say nothing: no edge. The
+    relation is DEDUCED FROM THE DOCUMENT: the edge carries ``attributes``
+    {source: the extractor of the upper reading, sources: both extractors,
+    document, origin: «deduced_from_document»}. So the rule «in view» covers
+    the geological under the late antique in the late antique epoch.
+    ``{edges: [id], pairs, overlapping, boreholes}``."""
+    from .edges.edge import Edge  # noqa: F401,PLC0415
+    by_doc: Dict[str, List[Dict[str, Any]]] = {}
+    for s in spot_heights(graph):
+        if s["document"] and (documents is None or s["document"] in documents) and s["units"]:
+            by_doc.setdefault(s["document"], []).append(s)
+    edges, overlapping = [], 0
+
+    def bottom(s):
+        return s["z_min"] if s["z_min"] is not None else s["z"]
+
+    def top(s):
+        return s["z_max"] if s["z_max"] is not None else s["z_min"]
+    for doc, ss in by_doc.items():
+        ss = [s for s in ss if s["z"] is not None]
+        ss.sort(key=lambda s: -s["z"])
+        pairs = []
+        for i, up in enumerate(ss):
+            below = [lo for lo in ss[i + 1:] if top(lo) <= bottom(up) + tolerance]
+            overlapping += sum(1 for lo in ss[i + 1:] if lo not in below)
+            if not below:
+                continue
+            # the reading IMMEDIATELY under: the highest top among those wholly below
+            hi = max(top(lo) for lo in below)
+            pairs += [(up, lo) for lo in below if top(lo) >= hi - tolerance]
+        for up, lo in pairs:
+            for a in up["units"]:
+                for b in lo["units"]:
+                    if a == b:
+                        continue
+                    eid = f"{a}__overlies__{b}"
+                    e = graph.find_edge_by_id(eid)
+                    if e is None:
+                        e = graph.add_edge(eid, a, b, "overlies")
+                    attrs = getattr(e, "attributes", None)
+                    if attrs is None:
+                        e.attributes = attrs = {}
+                    attrs.update({"source": up["extractor"], "sources": [up["extractor"], lo["extractor"]],
+                                  "document": doc, "origin": "deduced_from_document"})
+                    edges.append(eid)
+    return {"edges": edges, "pairs": len(edges), "overlapping": overlapping, "boreholes": len(by_doc)}
+
+
+def migrate_provisional(graph: Any) -> Dict[str, Any]:
+    """MICRO-PT9's PROVISIONAL keys → the declared form (node datamodel
+    1.6.64, MICRO-PT12). Idempotent:
+
+    * ``ExtractorNode.data.spot_height.position`` (+ ``crs``, ``z_max`` /
+      ``z_min``) → a REGION: an AnnotationRegion of kind point in the
+      coordinates of the world, on the extractor's document, the extractor
+      extracted_from it (and no longer extracted_from the document directly);
+      position, crs and the heights leave the extractor (the heights are the
+      qualia it is the provenance of);
+    * ``DocumentNode.data.borehole.position`` / ``crs`` leave (the regions say
+      where); the kept fields go under ``fields``;
+    * the PropertyNode ``surface`` of an interpolation → ``palaeosurface``.
+
+    ``{regions, extractors, documents, properties}`` (counts)."""
+    from .nodes.annotation_region_node import AnnotationRegionNode  # noqa: PLC0415
+    n_reg = n_ext = n_doc = n_prop = 0
+    for n in list(graph.nodes):
+        t = _type_of(n)
+        d = _data(n)
+        if t == "extractor" and isinstance(d.get(SPOT_KEY), dict) and "position" in d[SPOT_KEY]:
+            sp = d[SPOT_KEY]
+            pos = sp.get("position") or []
+            doc = None
+            for e in list(graph.edges):
+                if e.edge_source == n.node_id and e.edge_type == "extracted_from":
+                    tn = _node(graph, e.edge_target)
+                    if tn is not None and _type_of(tn) == "document":
+                        doc = e.edge_target
+            z = sp.get("z_max") if sp.get("z_max") is not None else sp.get("z_min")
+            if len(pos) >= 2 and sp.get("crs"):
+                rid = f"{n.node_id[:-2] if n.node_id.endswith('.x') else n.node_id}.r"
+                if _node(graph, rid) is None:
+                    graph.add_node(AnnotationRegionNode(
+                        rid, f"{getattr(n, 'name', n.node_id)}", geometry_kind="point",
+                        coords=[[float(pos[0]), float(pos[1]), float(z if z is not None else 0.0)]],
+                        crs=sp["crs"], resource_id=doc,
+                        description="Where the borehole is, in the world: the point of this reading (migrated from MICRO-PT9)"))
+                    n_reg += 1
+                if doc:
+                    eid = f"{rid}__is_on_resource__{doc}"
+                    if graph.find_edge_by_id(eid) is None:
+                        graph.add_edge(eid, rid, doc, "is_on_resource")
+                    old = f"{n.node_id}__extracted_from__{doc}"
+                    if graph.find_edge_by_id(old) is not None and hasattr(graph, "remove_edge"):
+                        graph.remove_edge(old)
+                eid = f"{n.node_id}__extracted_from__{rid}"
+                if graph.find_edge_by_id(eid) is None:
+                    graph.add_edge(eid, n.node_id, rid, "extracted_from")
+            n.data[SPOT_KEY] = {k: v for k, v in sp.items() if k not in ("position", "crs", "z_max", "z_min")}
+            n_ext += 1
+        elif t == "document" and isinstance(d.get(BOREHOLE_KEY), dict) and (
+                "position" in d[BOREHOLE_KEY] or "crs" in d[BOREHOLE_KEY]):
+            bh = d[BOREHOLE_KEY]
+            fields = {k: v for k, v in bh.items() if k not in ("position", "crs", "table", "row", "fields")}
+            n.data[BOREHOLE_KEY] = {"table": bh.get("table"), "row": bh.get("row"),
+                                    "fields": {**(bh.get("fields") or {}), **fields}}
+            n_doc += 1
+        elif t == "property" and (getattr(n, "name", None) == LEGACY_SURFACE_PROPERTY or
+                                  getattr(n, "property_type", None) == LEGACY_SURFACE_PROPERTY):
+            if any(_type_of(_node(graph, x)) == "combiner" and isinstance(_data(_node(graph, x)).get(INTERP_KEY), dict)
+                   for x in _out(graph, n.node_id, "has_data_provenance") if _node(graph, x) is not None):
+                n.name = SURFACE_PROPERTY
+                if hasattr(n, "property_type"):
+                    n.property_type = SURFACE_PROPERTY
+                n.data["property_type"] = SURFACE_PROPERTY
+                n_prop += 1
+    return {"regions": n_reg, "extractors": n_ext, "documents": n_doc, "properties": n_prop}
 
 
 # ── the render mode (visual rules), read here for every consumer ─────────────
@@ -1225,10 +1947,16 @@ def evidence_weight(d: Optional[float], radius: float, curve: str = "smoothstep"
 
 
 __all__ = [
-    "SPOT_KEY", "COLLAR_KEY", "INTERP_KEY", "SURFACE_PROPERTY", "SPOT_TYPES", "SPOT_TYPES_SCHEME",
-    "SPOT_TYPES_VERSION", "DEFAULT_ADMITTED", "METHODS", "DEFAULT_TENSION", "spot_type", "provenance", "document_of",
+    "SPOT_KEY", "COLLAR_KEY", "BOREHOLE_KEY", "INTERP_KEY", "SURFACE_PROPERTY", "LEGACY_SURFACE_PROPERTY",
+    "HEIGHT_QUALIA", "KNOWN_CATEGORIES", "SPOT_TYPES", "SPOT_TYPES_SCHEME",
+    "SPOT_TYPES_VERSION", "DEFAULT_ADMITTED", "METHODS", "DEFAULT_TENSION", "NORMALIZATIONS",
+    "DEFAULT_NORMALIZATION", "GRASS_NPMIN", "DTC_INTERPOLATION", "CHAIN_FOLDER",
+    "spot_type", "provenance", "document_of", "region_of",
     "spot_heights", "interpolation_of", "interpolations", "evidence_anchor", "epoch_paleosurface",
-    "rst_basis", "grid_spec", "interpolate", "sample", "cross_validate", "check_limits", "fill_map",
-    "read_ascii_grid", "read_raster", "resample", "write_interpolation", "import_surface", "surface_of",
-    "read_table", "guess_categories", "import_boreholes", "render_rules", "evidence_weight",
+    "rst_basis", "dnorm", "phi_of", "grid_spec", "interpolate", "sample", "cross_validate", "check_limits",
+    "fill_map", "read_ascii_grid", "read_raster", "resample", "write_interpolation", "import_surface",
+    "surface_of", "full_surface", "grid_rows", "export_dem", "dem_of", "palaeo_contours", "to_scene",
+    "surface_mesh", "MESH_MARK", "surface_at", "thickness_check",
+    "read_table", "guess_categories", "category_label", "propose_epochs", "import_boreholes",
+    "core_stratigraphy", "migrate_provisional", "render_rules", "evidence_weight",
 ]

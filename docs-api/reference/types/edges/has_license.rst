@@ -5,7 +5,7 @@ has_license
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.63, connections 1.6.64) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.64, connections 1.6.64) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Indicates that a resource is subject to a specific license.*
 

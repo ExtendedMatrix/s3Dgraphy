@@ -68,6 +68,63 @@ def crs_of_prj(text: str) -> Optional[str]:
     for rx, code in _NAMES:
         if rx.search(name):
             return code
+    tm = _tm_by_params(text)
+    if tm:
+        return tm
+    # a bare geographic WGS 84 (ESRI writes no AUTHORITY): EPSG:4326
+    if text.strip().upper().startswith("GEOGCS") and re.search(r"WGS[_ ]?(19)?84", text, re.I):
+        return "EPSG:4326"
+    return None
+
+
+def is_geographic(crs) -> bool:
+    """True for a CRS in degrees (EPSG 4xxx: WGS 84, ETRS89 geographic…)."""
+    c = normalise_crs(crs) or ""
+    m = re.match(r"EPSG:(\d+)$", c)
+    return bool(m) and 4000 <= int(m.group(1)) < 5000
+
+
+def coherence(crs, bbox) -> Optional[str]:
+    """Why ``crs`` cannot be the CRS of coordinates spanning ``bbox`` (x0, y0,
+    x1, y1), or None when nothing says it is wrong. A geographic CRS with
+    numbers beyond ±180 / ±90 is WRONG (MICRO-PT12: the base of Metro C says
+    WGS 84 and holds Gauss-Boaga metres); a projected one with numbers that
+    all fit in degrees is suspicious."""
+    if not crs or not bbox:
+        return None
+    x0, y0, x1, y1 = [float(v) for v in bbox]
+    if is_geographic(crs):
+        if max(abs(x0), abs(x1)) > 180 or max(abs(y0), abs(y1)) > 90:
+            return (f"{crs} is in degrees, the coordinates are not (x {x0:.0f}…{x1:.0f}, "
+                    f"y {y0:.0f}…{y1:.0f}): they are metres of a projected CRS")
+        return None
+    if max(abs(x0), abs(x1)) <= 180 and max(abs(y0), abs(y1)) <= 90:
+        return f"{crs} is in metres, the coordinates all fit in degrees (x {x0}…{x1}, y {y0}…{y1})"
+    return None
+
+
+#: a Transverse Mercator .prj with no AUTHORITY, told by its parameters
+#: (central meridian, false easting, ellipsoid) — MICRO-PT12: the Gauss-Boaga
+#: contours of Metro C say «Transverse_Mercator», CM 15, FE 2 520 000, Hayford
+#: («intl»): Monte Mario / Italy zone 2 (EPSG:3004), confirmed by E.D. 8 Dec 2026
+_TM_PARAMS = (
+    (15.0, 2520000.0, ("intl", "hayford", "international"), "EPSG:3004"),   # Monte Mario / Italy zone 2
+    (9.0, 1500000.0, ("intl", "hayford", "international"), "EPSG:3003"),    # Monte Mario / Italy zone 1
+)
+
+
+def _tm_by_params(text: str) -> Optional[str]:
+    if not re.search(r"transverse[_ ]mercator", text, re.I):
+        return None
+    def par(name):
+        m = re.search(r'PARAMETER\s*\[\s*"%s"\s*,\s*(-?[\d.]+)' % name, text, re.I)
+        return float(m.group(1)) if m else None
+    cm, fe = par("central_meridian"), par("false_easting")
+    low = text.lower()
+    for want_cm, want_fe, ells, code in _TM_PARAMS:
+        if cm is not None and fe is not None and abs(cm - want_cm) < 1e-6 and abs(fe - want_fe) < 0.5 \
+                and any(e in low for e in ells):
+            return code
     return None
 
 

@@ -5,6 +5,32 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The follow-ups of the palaeosurface** (MICRO-PT12, 8 December 2026, answers of
+  E.D. 8 December 2026 to the report of PT9). **Node datamodel 1.6.64**: the place of a
+  spot height is its EXTRACTOR'S REGION — an `AnnotationRegion` point in WORLD
+  coordinates (`coords.crs` declared, not `local`) on the borehole's document
+  (`extracted_from` → region `is_on_resource` → document); `DocumentNode.collar_elevation`
+  and `DocumentNode.borehole` {table, row, fields}, `ExtractorNode.spot_height` (values
+  only) and `CombinerNode.interpolation` (with `normalization`, `phi_per_m`,
+  `result.dem`) declared. **Qualia 1.6.24**: spatial `palaeosurface` (the property that
+  holds the surface of a USV/s, instead of PT9's provisional `surface`). **Visual rules
+  1.6.57**: DTC kind `interpolation`. **Translations 1.29**. `paleosurface`:
+  `migrate_provisional` (PT9's keys → region, declared properties; idempotent, read in
+  memory), `spot_heights` from the regions; the tension NORMALISED as GRASS v.surf.rst
+  (`dnorm`, φ = tension/dnorm; `normalization` grass | scale, legacy combiners read as
+  scale; default tension 1800); the chain that leaves EMStudio — `export_dem` (GeoTIFF,
+  an output resource of the combiner with its DTC), `palaeo_contours` (a derived layer),
+  `surface_mesh` (the USV/s's proxy) — `dem_of`, `surface_at`, `to_scene`,
+  `thickness_check` (ATTGEO as a control); `import_boreholes(crs=…)` requires the CRS,
+  writes regions, labels the Metro C acronyms (`KNOWN_CATEGORIES`, `category_label`,
+  `propose_epochs`) and the stratigraphy INSIDE the cores (`core_stratigraphy`:
+  `overlies` deduced from the document, the extractor as provenance); external rasters
+  declared `external`. `annotation.reading.measure` measures a world point.
+  `gis.crs`: `crs_of_prj` reads a Transverse Mercator by its parameters (Monte Mario
+  zones) and a bare WGS84, `is_geographic`, `coherence` (degrees on metres). `read_raster`
+  read the affine of a GeoTIFF from the wrong key (fixed). Mappings re-stamped,
+  registry, generated report, docs-api. Tests `test_pt12_seguiti_paleosuperficie`;
+  version-pinned tests to 1.6.64 / qualia 1.6.24 / rules 1.6.57 / translations 1.29.
 - **The urban step, no cycle in the containment, the status of a representation, the
   inside and the outside** (MICRO-PT10, 7 December 2026, decisions of E.D. 7 December
   2026, evening; «sì» to the four questions of the report of PT8). **Node datamodel

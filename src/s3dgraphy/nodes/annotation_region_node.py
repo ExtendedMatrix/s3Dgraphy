@@ -125,6 +125,16 @@ DEFAULT_UNIT = "m"
 DEFAULT_CRS = "local"
 
 
+def is_world_crs(crs: Optional[str]) -> bool:
+    """True when a 3D kind's ``crs`` names a CRS of the WORLD (``EPSG:<n>``,
+    node datamodel 1.6.64, MICRO-PT12): its ``coords`` are then ``[E, N, H]``
+    in that CRS (Z up, its own units, never shifted), not the model's glTF
+    frame. The place a reading looked at when the source is not a 3D model —
+    the spot height of a borehole read from a table (the document of the
+    sounding): «where, in the world, this row says the hole is»."""
+    return bool(crs) and str(crs).strip().lower() != DEFAULT_CRS
+
+
 @functools.lru_cache(maxsize=1)
 def _coords_spec() -> Dict[str, Any]:
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),

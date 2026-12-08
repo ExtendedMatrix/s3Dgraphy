@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.28",
+ "version": "1.29",
  "languages": [
   "en",
   "it",
@@ -55,7 +55,7 @@
   },
   "AnnotationRegionNode": {
    "description": {
-    "en": "The PLACE A READING LOOKED AT, in the source it read (geometry_kind): a region of one image or page in NORMALISED image coordinates [0,1] (region2d, the default: shape_kind rect|polygon, rect [x,y,w,h] or points [[x,y], ...], page index), a passage of a text (passage: start, end, text — character offsets plus the quoted words), or a point, a line or an open polyline on a 3D model (point|line|polyline), or a volume on it (volume: an annotation on the asset whose convex hulls and spheres are the SemanticShape it reaches with has_semantic_shape, node datamodel 1.6.16). For the 3D kinds the vertices ARE in the node (node datamodel 1.6.15): data.coords with crs and, for a line or a polyline, the length with its unit — up to coords.inline_max_vertices, above which they go to a .glb resource (has_linked_resource). Attached to what it is on (the image, the document, the model) with is_on_resource, read by an extractor with extracted_from, and the precise target of has_visual_reference from a PropertyNode.",
+    "en": "The PLACE A READING LOOKED AT, in the source it read (geometry_kind): a region of one image or page in NORMALISED image coordinates [0,1] (region2d, the default: shape_kind rect|polygon, rect [x,y,w,h] or points [[x,y], ...], page index), a passage of a text (passage: start, end, text — character offsets plus the quoted words), or a point, a line or an open polyline on a 3D model (point|line|polyline), or a volume on it (volume: an annotation on the asset whose convex hulls and spheres are the SemanticShape it reaches with has_semantic_shape, node datamodel 1.6.16). 1.6.64: a point may be IN THE WORLD (crs EPSG:<n>, [E, N, H]) on a source that is not a model — the place of a spot height read from a borehole's document (MICRO-PT12). For the 3D kinds the vertices ARE in the node (node datamodel 1.6.15): data.coords with crs and, for a line or a polyline, the length with its unit — up to coords.inline_max_vertices, above which they go to a .glb resource (has_linked_resource). Attached to what it is on (the image, the document, the model) with is_on_resource, read by an extractor with extracted_from, and the precise target of has_visual_reference from a PropertyNode.",
     "validated_it": false,
     "validated_el": false,
     "validated_he": false,
@@ -64,7 +64,7 @@
     "validated_ro": false,
     "validated_fr": false,
     "validated_de": false,
-    "it": "Il LUOGO IN CUI UNA LETTURA HA GUARDATO, nella fonte che ha letto (geometry_kind): una regione di un'immagine o di una pagina in coordinate immagine NORMALIZZATE [0,1] (region2d, il predefinito: shape_kind rect|polygon, rect [x,y,w,h] o points [[x,y], ...], indice di pagina), un passo di un testo (passage: start, end, text — offset dei caratteri più le parole citate), oppure un punto, una linea o una polilinea aperta su un modello 3D (point|line|polyline). Per i tipi 3D le coordinate NON stanno nel nodo: sono un .glb collegato con has_semantic_shape, come il payload di un proxy; il nodo conserva vertex_count e, per una linea o una polilinea, la lunghezza con la sua unità e il suo crs. Collegato a ciò su cui si trova (l'immagine, il documento, il modello) con is_on_resource, letto da un estrattore con extracted_from, ed è il bersaglio preciso di has_visual_reference da un PropertyNode.",
+    "it": "Il LUOGO IN CUI UNA LETTURA HA GUARDATO, nella fonte che ha letto (geometry_kind): una regione di un'immagine o di una pagina in coordinate immagine NORMALIZZATE [0,1] (region2d, il predefinito: shape_kind rect|polygon, rect [x,y,w,h] o points [[x,y], ...], indice di pagina), un passo di un testo (passage: start, end, text — offset dei caratteri più le parole citate), oppure un punto, una linea o una polilinea aperta su un modello 3D (point|line|polyline). Per i tipi 3D le coordinate NON stanno nel nodo: sono un .glb collegato con has_semantic_shape, come il payload di un proxy; il nodo conserva vertex_count e, per una linea o una polilinea, la lunghezza con la sua unità e il suo crs. Collegato a ciò su cui si trova (l'immagine, il documento, il modello) con is_on_resource, letto da un estrattore con extracted_from, ed è il bersaglio preciso di has_visual_reference da un PropertyNode. 1.6.64: un punto può stare NEL MONDO (crs EPSG:<n>, [E, N, H]) su una fonte che non è un modello: il luogo di un punto quota letto dal documento di un sondaggio (MICRO-PT12).",
     "el": "Ο ΤΟΠΟΣ ΟΠΟΥ ΚΟΙΤΑΞΕ ΜΙΑ ΑΝΑΓΝΩΣΗ, στην πηγή που διάβασε (geometry_kind): μια περιοχή εικόνας ή σελίδας σε ΚΑΝΟΝΙΚΟΠΟΙΗΜΕΝΕΣ συντεταγμένες εικόνας [0,1] (region2d, προεπιλογή: shape_kind rect|polygon, rect [x,y,w,h] ή points [[x,y], ...], δείκτης σελίδας), ένα απόσπασμα κειμένου (passage: start, end, text — θέσεις χαρακτήρων και οι παρατιθέμενες λέξεις), ή ένα σημείο, μια γραμμή ή μια ανοιχτή πολυγραμμή σε τρισδιάστατο μοντέλο (point|line|polyline). Για τα 3D είδη οι συντεταγμένες ΔΕΝ βρίσκονται στον κόμβο: είναι ένα .glb συνδεδεμένο με has_semantic_shape, όπως το φορτίο ενός proxy· ο κόμβος κρατά vertex_count και, για γραμμή ή πολυγραμμή, το μήκος με τη μονάδα και το crs του. Συνδέεται με ό,τι βρίσκεται (εικόνα, έγγραφο, μοντέλο) μέσω is_on_resource, διαβάζεται από έναν εξαγωγέα μέσω extracted_from και είναι ο ακριβής στόχος του has_visual_reference από ένα PropertyNode.",
     "he": "המקום שבו הביטה קריאה, במקור שקראה (geometry_kind): אזור של תמונה או עמוד בקואורדינטות תמונה מנורמלות [0,1] (region2d, ברירת המחדל: shape_kind rect|polygon, rect [x,y,w,h] או points [[x,y], ...], מספר עמוד), קטע של טקסט (passage: start, end, text — מיקומי תווים והמילים המצוטטות), או נקודה, קו או קו שבור פתוח על מודל תלת־ממדי (point|line|polyline). בסוגים התלת־ממדיים הקואורדינטות אינן בצומת: הן קובץ ‎.glb‎ המקושר ב־has_semantic_shape, כמו המטען של proxy; הצומת שומר vertex_count, ולקו או לקו שבור — את האורך עם היחידה וה־crs. מחובר למה שהוא נמצא עליו (התמונה, המסמך, המודל) ב־is_on_resource, נקרא על ידי מחלץ ב־extracted_from, והוא היעד המדויק של has_visual_reference מ־PropertyNode.",
     "es": "El LUGAR DONDE MIRÓ UNA LECTURA, en la fuente que leyó (geometry_kind): una región de una imagen o página en coordenadas de imagen NORMALIZADAS [0,1] (region2d, el valor por defecto: shape_kind rect|polygon, rect [x,y,w,h] o points [[x,y], ...], índice de página), un pasaje de un texto (passage: start, end, text — posiciones de caracteres y palabras citadas), o un punto, una línea o una polilínea abierta sobre un modelo 3D (point|line|polyline). En los tipos 3D las coordenadas NO están en el nodo: son un .glb enlazado con has_semantic_shape, como la carga de un proxy; el nodo conserva vertex_count y, para una línea o polilínea, la longitud con su unidad y su crs. Unido a aquello sobre lo que está (la imagen, el documento, el modelo) con is_on_resource, leído por un extractor con extracted_from, y destino preciso de has_visual_reference desde un PropertyNode.",
@@ -3917,6 +3917,27 @@
     "ro": "Lanțul proprietarilor",
     "fr": "Chaîne de propriété",
     "de": "Eigentümerkette"
+   }
+  },
+  "palaeosurface": {
+   "label": {
+    "en": "Palaeosurface",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Paleosuperficie",
+    "el": "Παλαιοεπιφάνεια",
+    "he": "פני שטח קדומים",
+    "es": "Paleosuperficie",
+    "pl": "Paleopowierzchnia",
+    "ro": "Paleosuprafață",
+    "fr": "Paléosurface",
+    "de": "Paläooberfläche"
    }
   },
   "patina": {
@@ -8394,6 +8415,27 @@
     "ro": "Ingest",
     "el": "Εισαγωγή (ingest)",
     "he": "קליטה"
+   }
+  },
+  "interpolation": {
+   "label": {
+    "en": "Interpolation",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Interpolazione",
+    "el": "Παρεμβολή",
+    "he": "אינטרפולציה",
+    "es": "Interpolación",
+    "pl": "Interpolacja",
+    "ro": "Interpolare",
+    "fr": "Interpolation",
+    "de": "Interpolation"
    }
   },
   "laserscanner": {

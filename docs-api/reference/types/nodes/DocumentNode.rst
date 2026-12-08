@@ -5,7 +5,7 @@ DocumentNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.63, connections 1.6.64) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.64, connections 1.6.64) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node that represents a document or source.*
 
@@ -46,6 +46,10 @@ Fields
    * - ``valid_until``
      - date
    * - ``catalog_stamp``
+     - —
+   * - ``collar_elevation``
+     - float (m, the vertical of the CRS of the borehole's region)
+   * - ``borehole``
      - —
    * - ``name``
      - P102\_has\_title

@@ -38,6 +38,7 @@ from ..nodes.annotation_region_node import (
     MEASURE_KINDS,
     VOLUME_KINDS,
     AnnotationRegionError,
+    is_world_crs,
     AnnotationRegionNode,
     area_unit,
     chain_length,
@@ -503,6 +504,20 @@ def measure(graph: Graph, region_id: str, *,
                    area_unit=area_unit(stored_unit))
         if area is not None:
             number, power = float(area), 2
+    elif kind == "point" and coords and is_world_crs(data.get("crs")):
+        # 1.6.64 (MICRO-PT12): a point in the coordinates of the WORLD — [E, N,
+        # H] in its own CRS, Z up — read from a source that is not a model (the
+        # document of a borehole): the elevation is its H, absolute, as written
+        pts = [[float(v) for v in p] for p in coords]
+        out["position_crs"] = pts[0]
+        if len(pts) > 1:
+            out["positions_crs"] = pts
+        elev = {"value": pts[0][2], "unit": "m", "reference": ELEVATION_ABSOLUTE,
+                "crs": str(data.get("crs")), "model_value": None}
+        out["elevation"] = elev
+        if len(pts) == 1:
+            number = elev["value"]
+            suffix = f" ({elev['crs']})"
     elif kind == "point" and coords:
         pts = [[float(v) for v in p] for p in coords]
         out["position"] = pts[0]

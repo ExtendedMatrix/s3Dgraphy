@@ -101,7 +101,7 @@ def _from_above(g):
 def test_region_is_the_widest_scale_there_and_back():
     assert FUNCTIONAL_SCALES[0] == "region" and FUNCTIONAL_SCALES[1] == "territory"
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.63"  # 1.6.63 MICRO-PT10: la scala insediamento
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.64"  # 1.6.64 MICRO-PT12; 1.6.63 MICRO-PT10: la scala insediamento
     sc = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]["properties"]["scale"]
     assert tuple(sc["values"]) == FUNCTIONAL_SCALES
     assert sc["labels"]["region"] == "region"

@@ -28,19 +28,26 @@ CRS = "EPSG:3004"
 
 
 def _spot(g, xid, name, doc, usd, x, y, z, code, *, cat="GEO", zmin=None, code_min=None, epoch=None):
-    """A spot height through the grammar that exists: USD → property →
-    has_data_provenance → extractor → extracted_from → document."""
-    g.add_node(ExtractorNode(xid, name, data={P.SPOT_KEY: {"position": [x, y], "crs": CRS, "z_max": z, "z_min": zmin,
-                                                         "type_max": code, "type_min": code_min, "category": cat}}))
-    g.add_edge(f"{xid}_from", xid, doc, "extracted_from")
+    """A spot height through the grammar (node datamodel 1.6.64, MICRO-PT12):
+    USD → property → has_data_provenance → extractor → extracted_from → its
+    REGION (a point in the world) → is_on_resource → document."""
+    from s3dgraphy.nodes.annotation_region_node import AnnotationRegionNode
+    g.add_node(ExtractorNode(xid, name, data={P.SPOT_KEY: {"type_max": code, "type_min": code_min, "category": cat}}))
+    g.add_node(AnnotationRegionNode(f"{xid}.r", name, geometry_kind="point", coords=[[x, y, z]], crs=CRS,
+                                    resource_id=doc))
+    g.add_edge(f"{xid}_on", f"{xid}.r", doc, "is_on_resource")
+    g.add_edge(f"{xid}_from", xid, f"{xid}.r", "extracted_from")
     if g.find_node_by_id(usd) is None:
         g.add_node(DocumentaryStratigraphicUnit(usd, usd))
         if epoch:
             g.add_edge(f"{usd}_ep", usd, epoch, "has_first_epoch")
-    pid = f"{usd}.{xid}.zmax"
-    g.add_node(PropertyNode(pid, "elevation_max_absolute", value=z, property_type="elevation_max_absolute"))
-    g.add_edge(f"{usd}_{pid}", usd, pid, "has_property")
-    g.add_edge(f"{pid}_prov", pid, xid, "has_data_provenance")
+    for q, v in (("elevation_max_absolute", z), ("elevation_min_absolute", zmin)):
+        if v is None:
+            continue
+        pid = f"{usd}.{xid}.{q}"
+        g.add_node(PropertyNode(pid, q, value=v, property_type=q))
+        g.add_edge(f"{usd}_{pid}", usd, pid, "has_property")
+        g.add_edge(f"{pid}_prov", pid, xid, "has_data_provenance")
 
 
 def bench():
@@ -82,7 +89,7 @@ def bench():
 
 def test_render_modes_in_the_visual_rules():
     rules = load_json_mapping("em_visual_rules.json")
-    assert rules["version"] in ("1.6.55", "1.6.56") and "1.6.55" in rules["_changelog"]  # 1.6.56 MICRO-PT10
+    assert rules["version"] in ("1.6.55", "1.6.56", "1.6.57") and "1.6.55" in rules["_changelog"]  # 1.6.56 MICRO-PT10
     rm = rules["render_modes"]
     assert set(rm) >= {"binary", "evidence_gradient", "point_glyph", "spot_glyphs", "core", "fill_map"}
     eg = rm["evidence_gradient"]
@@ -102,11 +109,11 @@ def test_render_modes_in_the_visual_rules():
     assert P.render_rules()["evidence_gradient"]["radius_m"] == eg["radius_m"]
 
 
-def test_the_datamodel_is_not_touched():
+def test_the_datamodel_declares_the_spot_height():
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.63"  # 1.6.63 MICRO-PT10: la scala insediamento
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.64"  # 1.6.64 MICRO-PT12: proposed in PT9, declared in PT12
     ext = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["ExtractorNode"]["properties"]
-    assert P.SPOT_KEY not in ext  # PROPOSED in the report, not added
+    assert P.SPOT_KEY in ext and "position" not in json.dumps(ext[P.SPOT_KEY]["shape"])
 
 
 # ── the classification of the spot heights ───────────────────────────────────
@@ -191,7 +198,7 @@ def test_write_interpolation_cites_only_the_admitted():
     comb = g.find_node_by_id(r["combiner_id"])
     assert comb.node_type == "combiner"
     it = comb.data[P.INTERP_KEY]
-    assert it["method"] == "rst" and it["params"] == {"tension": 200, "smooth": 0}
+    assert it["method"] == "rst" and it["params"] == {"tension": 200, "smooth": 0, "normalization": "grass"}  # PT12
     assert "v.surf.rst" in it["tool"]
     assert it["filter"]["admitted"] == ["PQ1"] and set(it["filter"]["excluded"]) == {"PQ2", "PQ3", "PQ5"}
     assert sorted(it["filter"]["excluded_extractors"]) == ["X6", "X7", "X8"]
@@ -202,7 +209,7 @@ def test_write_interpolation_cites_only_the_admitted():
     u = g.find_node_by_id(r["unit_id"])
     assert isinstance(u, StructuralVirtualStratigraphicUnit)
     chain = P.provenance(g, r["unit_id"])
-    assert chain == [{"property": r["property_id"], "name": "surface", "node": r["combiner_id"], "kind": "combiner"}]
+    assert chain == [{"property": r["property_id"], "name": "palaeosurface", "node": r["combiner_id"], "kind": "combiner"}]
     assert sorted(e.edge_target for e in g.edges if e.edge_source == r["combiner_id"] and e.edge_type == "combines") == r["cited"]
     assert any(e.edge_source == r["unit_id"] and e.edge_target == "EP.R" and e.edge_type == "has_first_epoch" for e in g.edges)
     # the excluded stay in the graph
@@ -237,7 +244,7 @@ def test_a_too_low_tension_is_flagged():
     s = P.interpolate(pts, method="rst", params={"tension": 1, "smooth": 0})
     t = P.interpolate(pts, method="rst", params={"tension": 200, "smooth": 0})
     assert t["overshoot_m"] <= s["overshoot_m"]
-    assert isinstance(s["unstable"], bool) and P.DEFAULT_TENSION == 200.0
+    assert isinstance(s["unstable"], bool) and P.DEFAULT_TENSION == 1800.0  # PT12: E.D.'s 1800, GRASS-normalised
 
 
 def test_cross_validation_is_repeatable():
@@ -335,7 +342,9 @@ def test_import_boreholes_absolute_and_from_the_collar():
     doc = g.find_node_by_id("sond.S1")
     assert doc.node_type == "document" and doc.data[P.COLLAR_KEY] == 30.0
     sp = g.find_node_by_id("sond.S1.R.x").data[P.SPOT_KEY]
-    assert sp["z_max"] == 27.0 and sp["z_min"] == 25.0 and sp["type_max"] == "PQ5" and sp["type_min"] == "PQ7"
+    assert sp["type_max"] == "PQ5" and sp["type_min"] == "PQ7" and "z_max" not in sp  # PT12: the heights are the qualia
+    rd = {s["extractor"]: s for s in P.spot_heights(g)}["sond.S1.R.x"]
+    assert rd["z_max"] == 27.0 and rd["z_min"] == 25.0 and rd["position"] == [100.0, 200.0]
     usd = g.find_node_by_id("sond.S1.R")
     assert usd.node_type == "USD"
     assert {c["name"] for c in P.provenance(g, "sond.S1.R")} == {"elevation_max_absolute", "elevation_min_absolute"}
@@ -347,9 +356,9 @@ def test_import_boreholes_absolute_and_from_the_collar():
     g2 = Graph("B2")
     rows2 = [{"NOME": "S1", "_x": 0.0, "_y": 0.0, "BOCCAF": 30.0, "GEO": 10.0, "N_GEO": "PQ1"}]
     P.import_boreholes(g2, rows2, {"name": "NOME", "collar": "BOCCAF", "depths": True,
-                                   "categories": [{"key": "GEO", "max": "GEO", "type_max": "N_GEO"}]})
+                                   "categories": [{"key": "GEO", "max": "GEO", "type_max": "N_GEO"}]}, crs=CRS)
     sp2 = g2.find_node_by_id("sond.S1.GEO.x").data[P.SPOT_KEY]
-    assert sp2["z_max"] == 20.0 and sp2["from_collar"] is True and sp2["depth_max"] == 10.0
+    assert P.spot_heights(g2)[0]["z_max"] == 20.0 and sp2["from_collar"] is True and sp2["depth_max"] == 10.0
 
 
 def test_read_table_csv(tmp_path):
