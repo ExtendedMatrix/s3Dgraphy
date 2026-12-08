@@ -511,7 +511,12 @@ def is_place_reading(graph: Any, extractor_id: str, *, index: Optional[Dict[str,
     a sounding (MICRO-PT21)? It is when it states nothing but the place
     qualia (position, height of the collar, orientation; the fields kept on
     the record) and is the head or
-    the axis of the document it reads, or a place combiner cites it."""
+    the axis of the document it reads, or a place combiner cites it.
+
+    Confirmed by E.D. (MICRO-PT23, answer to PT21 (a), 8 Dec 2026): the
+    readings of the head and of the axis are recognised by their ROLE (this
+    function), not by a third qualia scope «source» — the qualia vocabulary
+    keeps ``unit`` and ``act`` only."""
     ix = index or globals()["index"](graph)
     rd = readings_of(graph, extractor_id, index=ix)
     # the head also reads the fields kept on the record (record_field)
@@ -674,7 +679,16 @@ def declare_place(graph: Any, extractor_id: str, unit_id: Optional[str] = None, 
     ``has_property`` (the state «to link»). Idempotent. None when the record
     has no place (no head with a position). ``index`` (:func:`index`) may be
     given by a caller placing many readings: only the reading, its record and
-    the unit are read from it. → ``{combiner, position, heights}``."""
+    the unit are read from it. → ``{combiner, position, heights}``.
+
+    Confirmed by E.D. (MICRO-PT23, answers to PT21 (b)–(d), 8 Dec 2026):
+    (b) the unit's ``absolute_position`` is the point of the TOP on the axis,
+    one value [E, N] — the bottom on an inclined core is derived (head, axis,
+    depth), not a second value or a LINESTRING on the unit; (c) ONE place
+    combiner PER READING (``<reading>.place``), not one per sounding; (d) the
+    absolute heights a record READS stay the reading's — the combiner writes
+    heights only when they are born from depths, so no number read becomes
+    «computed»."""
     from .nodes.combiner_node import CombinerNode  # noqa: PLC0415
     ix = index or globals()["index"](graph)
     x = ix["nodes"].get(extractor_id)

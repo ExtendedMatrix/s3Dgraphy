@@ -1578,6 +1578,7 @@ class RDFExporter:
         self._serialize_typed_elements(node, node_iri, ctx)
 
         # Type-specific (node_type already computed above for primary IRI logic)
+        self._current_graph = g          # the declared CRS of a position (PT23)
         self._serialize_type_specific(node, node_type, node_iri, ctx,
                                       graph_id=g.graph_id)
 
@@ -2022,6 +2023,27 @@ class RDFExporter:
                     return qualia_iri
         return self.datamodel.get_node_primary_iri(cls_name)
 
+    def _declared_crs(self) -> Optional[str]:
+        """The coordinate system the graph being written DECLARES: the EPSG of
+        its geo_position (``data.epsg``), as ``EPSG:<n>``; None when it
+        declares none. Cached per graph (MICRO-PT23)."""
+        g = getattr(self, "_current_graph", None)
+        if g is None:
+            return None
+        cache = self.__dict__.setdefault("_declared_crs_cache", {})
+        key = id(g)
+        if key not in cache:
+            crs = None
+            for n in getattr(g, "nodes", []):
+                if getattr(n, "node_type", None) == "geo_position":
+                    epsg = (getattr(n, "data", None) or {}).get("epsg") or getattr(n, "epsg", None)
+                    if epsg not in (None, "", 0, "0"):
+                        text = str(epsg).strip()
+                        crs = text if text.lower().startswith("epsg:") else f"EPSG:{text}"
+                        break
+            cache[key] = crs
+        return cache[key]
+
     def _serialize_type_specific(self, node: Any, node_type: Optional[str],
                                  node_iri: URIRef, ctx,
                                  graph_id: Optional[str] = None) -> None:
@@ -2128,6 +2150,27 @@ class RDFExporter:
                     ctx.add((geom, RDF.type, GEO.Geometry))
                     ctx.add((geom, GEO.asWKT, Literal(raw_value.strip(),
                                                       datatype=GEO.wktLiteral)))
+            # MICRO-PT23 (PT19 §8b) · absolute_position, ONE value [E, N] with
+            # data.crs, left as P90 Literal(list) and LOST its CRS: it leaves
+            # also on the footprint's road — <prop> geo:hasGeometry
+            # <prop/geometry>, geo:asWKT "<CRS IRI> POINT (E N)". The CRS is
+            # the node's data.crs (the head's, written by the place combiner),
+            # else the coordinate system the graph declares (its geo_position
+            # EPSG); with neither, no geometry (no CRS is asserted that nobody
+            # declared) and the value stays only as P90.
+            if (ptype or "").lower() == "absolute_position":
+                crs = data.get("crs") or self._declared_crs()
+                if crs:
+                    from ..geometry.wkt import WktError, position_to_wkt
+                    try:
+                        wkt = position_to_wkt(raw_value, crs)
+                    except WktError:
+                        wkt = None
+                    if wkt:
+                        geom = URIRef(str(node_iri) + "/geometry")
+                        ctx.add((node_iri, GEO.hasGeometry, geom))
+                        ctx.add((geom, RDF.type, GEO.Geometry))
+                        ctx.add((geom, GEO.asWKT, Literal(wkt, datatype=GEO.wktLiteral)))
 
         # BUGFIX (2026-08-11, found by the RDF round-trip): the branch tested for
         # "epoch", but EpochNode.node_type is "EpochNode" — so it NEVER fired and

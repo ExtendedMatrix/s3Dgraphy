@@ -5,6 +5,25 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The two exporters, the declared parameters of a profile** (MICRO-PT23, 8 December 2026;
+  E.D.'s «procedi con tutto» on the questions of MICRO-PT21 and PT22).
+  - em.json: the EMPTY value of a field read from a table (`record_field`) stays `''`
+    through the round trip — also for a graph itself read from an em.json, which wrote it out
+    as nothing and read it back as None (AREA of `sond.C.PMT_S5`, Amba). Every other empty
+    lifted attribute keeps the old rule (left out): `emjson_exporter._EMPTY_IS_READ`.
+  - RDF: `absolute_position` carries its CRS on the footprint's road — `geo:hasGeometry →
+    geo:asWKT "<CRS IRI> POINT (E N)"` (`POINT Z` for an [E, N, Z] of an older file); the
+    CRS is the node's `data.crs`, else the EPSG of the graph's geo_position; with neither, no
+    geometry. The RDF importer gives `data.crs` back. `geometry.wkt.position_to_wkt` /
+    `wkt_point` (PT19 §8b).
+  - Profile schema 0.2: `computation_parameters` — the parameters of a package's
+    computations declared by the community (`key`, `value`, `unit`, `applies_to`, labels),
+    read by its plugin, archived as `computation_parameter` where used (em-profiles SPEC
+    §5.13; the profile `quote` declares `residual_tolerance` = 1 mm). A declaration, no code.
+  - `readings.is_place_reading` / `declare_place` docstrings record E.D.'s confirmations of
+    PT21 (a)–(d): head and axis by role (no scope «source»), the unit's position the top on
+    the axis, one place combiner per reading, the heights read stay the reading's.
+  - New `tests/test_pt23_esportatori.py`.
 - **The instances without a number, the contact only physical** (MICRO-PT22, 8 December 2026;
   E.D.'s «procedi» on questions 1–2 of the report of MICRO-PT20).
   - Visual rules 1.6.64: `node_styles.FunctionalUnitNodeGroup.shared_member.mark` count → none.

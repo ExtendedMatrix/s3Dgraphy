@@ -137,6 +137,35 @@ def wkt_to_coords(literal: str) -> Tuple[str, str, List[List[float]]]:
     return crs_of_iri(iri), shape, _parse_triples(body)
 
 
+# ── a place in the world: absolute_position (MICRO-PT23) ─────────────────
+
+def position_to_wkt(value, crs: Optional[str]) -> str:
+    """An ``absolute_position`` as ONE GeoSPARQL literal with its CRS inside
+    (MICRO-PT23, PT19 §8b): [E, N] → ``<crs> POINT (E N)``; an [E, N, Z] of a
+    file before MICRO-PT21 → ``POINT Z (E N Z)``. The same road as the
+    footprint and the 3D readings: the IRI of the CRS heads the literal."""
+    if not isinstance(value, (list, tuple)) or len(value) not in (2, 3):
+        raise WktError(f"a position is [E, N] (or [E, N, Z]), got {value!r}")
+    try:
+        nums = [float(v) for v in value]
+    except (TypeError, ValueError) as exc:
+        raise WktError(f"a position is numbers, got {value!r}") from exc
+    body = f"POINT ({_triple(nums)})" if len(nums) == 2 else f"POINT Z ({_triple(nums)})"
+    return f"<{crs_iri(crs)}> {body}"
+
+
+def wkt_point(literal: str) -> Tuple[str, List[float]]:
+    """The inverse of :func:`position_to_wkt`: ``(crs, [E, N] | [E, N, Z])``."""
+    m = _WKT_RE.match(literal or "")
+    if not m or m.group(2).upper() != "POINT":
+        raise WktError(f"not a WKT POINT: {literal!r}")
+    parts = m.group(4).strip().split()
+    want = 3 if m.group(3) else 2
+    if len(parts) != want:
+        raise WktError(f"POINT{' Z' if want == 3 else ''} wants {want} numbers, got {m.group(4)!r}")
+    return crs_of_iri(m.group(1)), [float(v) for v in parts]
+
+
 # ── polygons: the footprint of a place (1.6.39) ──────────────────────────
 
 def _point(p, z: bool) -> str:

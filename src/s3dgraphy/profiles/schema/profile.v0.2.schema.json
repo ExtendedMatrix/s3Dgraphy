@@ -870,6 +870,37 @@
         }
       }
     },
+    "computation_parameters": {
+      "type": "array",
+      "description": "The parameters of the package's computations with the value the community declares (MICRO-PT23): the plugin reads them; a computation archives the value it used as a computation_parameter of its combiner. A declaration, never code.",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "value"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "value": {},
+          "unit": {
+            "type": "string"
+          },
+          "applies_to": {
+            "type": "object",
+            "description": "When the parameter is used (e.g. {\"method\": \"rst\", \"smooth\": 0})."
+          },
+          "label": {
+            "$ref": "#/$defs/i18n"
+          },
+          "description": {
+            "$ref": "#/$defs/i18n"
+          }
+        }
+      }
+    },
     "color_schemes": {
       "type": "array",
       "items": {

@@ -1416,6 +1416,12 @@ class RDFImporter:
                                            "data.value")
             if value is not None:
                 data["value"] = value
+            if (ptype or "").lower() == "absolute_position":
+                # MICRO-PT23: the CRS comes back from the position's WKT
+                # (the exporter's geo:hasGeometry → geo:asWKT "<CRS> POINT")
+                crs = self._point_crs(store, ref, node_id)
+                if crs:
+                    data["crs"] = crs
             return data
 
         if node_type == "translation":
@@ -2059,6 +2065,23 @@ class RDFImporter:
             except ValueError:
                 continue
         return out
+
+    def _point_crs(self, store: ConjunctiveGraph, ref: URIRef,
+                   node_id: str) -> Optional[str]:
+        """The CRS of a position from ``geo:hasGeometry → geo:asWKT`` (the
+        inverse of the exporter's absolute_position branch, MICRO-PT23)."""
+        from ..exporter.rdf_exporter import GEO
+        from ..geometry.wkt import WktError, wkt_point
+        for geom in store.objects(ref, GEO.hasGeometry):
+            wkt = self._one_literal(store, geom, GEO.asWKT)
+            if wkt is None:
+                continue
+            try:
+                return wkt_point(wkt)[0]
+            except WktError as exc:
+                self.warnings.append(f"node '{node_id}': position geometry not readable ({exc})")
+                return None
+        return None
 
     def _wkt_coords(self, store: ConjunctiveGraph, ref: URIRef,
                     node_id: str) -> Dict[str, Any]:

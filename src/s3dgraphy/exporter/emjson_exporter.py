@@ -84,6 +84,17 @@ _LIFTED_ATTRS = (
 )
 
 
+#: The property types whose EMPTY value is a datum, not a class default: a
+#: field kept as read from a table (``record_field``, readings.FIELD_QUALE —
+#: the cell was there and empty, e.g. AREA of ``sond.C.PMT_S5`` in the Amba
+#: table). Their ``''`` goes out as ``''`` and comes back as ``''``; before
+#: MICRO-PT23 (E.D., 8 Dec 2026) a graph read from an em.json wrote it out as
+#: nothing and read it back as None. Every other lifted attribute keeps the
+#: old rule (``''`` = not set, left out): it is what GraphML imports and old
+#: documents rely on (an unset description mirrored into ``value``).
+_EMPTY_IS_READ = ("record_field",)
+
+
 def _to_text(value: Any) -> Optional[str]:
     """graph.name / node.name may be dict (multilang) or str."""
     if value is None:
@@ -193,7 +204,11 @@ def _node_payload(node: Any) -> Dict[str, Any]:
         if attr in data:
             continue
         val = getattr(node, attr, None)
-        # skip class-level defaults that are not real content
+        # skip class-level defaults that are not real content — except the
+        # empty value of a field READ FROM A TABLE (see _EMPTY_IS_READ)
+        if val == "" and attr == "value" and getattr(node, "property_type", None) in _EMPTY_IS_READ:
+            data[attr] = val
+            continue
         if val is None or val == "" or not _json_safe(val):
             continue
         data[attr] = val
