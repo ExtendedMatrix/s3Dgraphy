@@ -40,9 +40,12 @@ from them — computed, never written:
   (shared) counts for neither; two patterns of which one contains the other
   are not compared (the room is not «after» its building). When relations go
   both ways the order is MIXED: no order is derived, the counts are answered;
-* the CONTACT: the units the two patterns SHARE, and the physical relations
-  between a unit of one and a unit of the other (any physical relation,
-  contemporaneity included: ``bonded_to``, ``equals``…).
+* the CONTACT: the physical relations between a unit of one and a unit of
+  the other (any physical relation, contemporaneity included: ``bonded_to``,
+  ``equals``…) — ONLY those. Since MICRO-PT22 (E.D. 8 Dec 2026, «procedi» on
+  question 2 of the report of PT20) the units the two patterns share do not
+  make a contact: a unit in two patterns is instanced in each (visual rules
+  1.6.64, ``shared_member.mark`` none), it is not a place where they touch.
 
 Patterns with no units (drawn from above: the city, the province) have their
 bonds DECLARED, each with its source: the edge (``is_after``,
@@ -203,12 +206,12 @@ def _path(tree: Dict[str, Tuple[str, Optional[str], int]], start: str, end: str)
 
 def derived_pairs(graph: Any, *, depth: Optional[int] = None) -> Dict[str, Any]:
     """What the units say of every pair of patterns: ``{"before": {(a, b):
-    [{later, earlier, steps, edges, nodes}]}, "contact": {(a, b): {shared,
-    physical}}, "depth"}`` — ``before[(a, b)]`` the chains by which a unit of
+    [{later, earlier, steps, edges, nodes}]}, "contact": {(a, b): {physical}},
+    "depth"}`` — ``before[(a, b)]`` the chains by which a unit of
     ``b`` is more recent than a unit of ``a`` (a before b), each with its
     path (MICRO-PT8: transitive, at most ``depth`` steps, default
     :data:`TRANSITIVE_DEPTH`); ``contact`` keyed by the sorted pair, from the
-    DIRECT physical relations and the shared units only."""
+    DIRECT physical relations only (MICRO-PT22: never from the shared units)."""
     depth = TRANSITIVE_DEPTH if depth is None else max(1, int(depth))
     fus = [f.node_id for f in FU.functional_units_of(graph)]
     units = _units_of(graph, fus)
@@ -224,19 +227,10 @@ def derived_pairs(graph: Any, *, depth: Optional[int] = None) -> Dict[str, Any]:
 
     def touch(a: str, b: str) -> Dict[str, Any]:
         key = (a, b) if a < b else (b, a)
-        return contact.setdefault(key, {"shared": [], "physical": []})
+        return contact.setdefault(key, {"physical": []})
 
-    # the shared units
-    for u, owners in units.items():
-        if len(owners) < 2:
-            continue
-        own = sorted(owners)
-        for i, a in enumerate(own):
-            for b in own[i + 1:]:
-                if not nested(a, b):
-                    touch(a, b)["shared"].append(u)
-
-    # the contact: direct physical relations
+    # the contact: direct physical relations only (MICRO-PT22: a unit the two
+    # patterns share is instanced in each, it is not a contact)
     for e in graph.edges:
         s, t = e.edge_source, e.edge_target
         if s == t or s not in units or t not in units or e.edge_type not in physical:
@@ -364,7 +358,8 @@ def pattern_relations(graph: Any, *, lang: str = "en", depth: Optional[int] = No
     ``relations`` — ``[{id, kind, a, b, status, reason, derived, declared,
     label}]``: ``order`` (``a`` before ``b``), ``same_time``, ``succession``
     (``a`` the former, ``b`` the latter), ``contact`` (sorted pair; derived
-    only, ``derived = {shared, physical}``); ``derived`` what the units say
+    only, ``derived = {physical, n_physical}``, from the physical relations
+    between their units only, MICRO-PT22); ``derived`` what the units say
     (:func:`derived_order`), ``declared`` the edge (:func:`declared_relations`);
     ``conflicts`` — the relations in ``conflict``, with a sentence in ``lang``
     («to verify»);
@@ -411,7 +406,7 @@ def pattern_relations(graph: Any, *, lang: str = "en", depth: Optional[int] = No
     for (a, b), c in sorted(pairs["contact"].items()):
         rels.append({"id": f"contact:{a}:{b}", "kind": CONTACT, "a": a, "b": b, "status": DERIVED,
                      "reason": None, "declared": None,
-                     "derived": {"shared": sorted(set(c["shared"])), "physical": c["physical"][:EVIDENCE_SAMPLE],
+                     "derived": {"physical": c["physical"][:EVIDENCE_SAMPLE],
                                  "n_physical": len(c["physical"])}})
 
     def nm(i: str) -> str:

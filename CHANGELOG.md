@@ -5,6 +5,16 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The instances without a number, the contact only physical** (MICRO-PT22, 8 December 2026;
+  E.D.'s «procedi» on questions 1–2 of the report of MICRO-PT20).
+  - Visual rules 1.6.64: `node_styles.FunctionalUnitNodeGroup.shared_member.mark` count → none.
+    A unit in more than one pattern is instanced once in each; no sign counts the patterns it
+    belongs to. Selecting an instance still lights all of them (the tool's, not a sign).
+  - `functional_relations.derived_pairs` / `pattern_relations`: the CONTACT between two
+    patterns (MICRO-PT6) is born from the direct physical relations between their units
+    only; the units they share no longer make one. `contact[(a, b)]` is `{physical}` and a
+    contact relation's `derived` is `{physical, n_physical}` — **`derived.shared` is gone**.
+    No relation takes its place. New `tests/test_pt22_istanze_senza_numerino.py`.
 - **The core in E.D.'s form, the scope of a quale, no «extruded» extractor** (MICRO-PT21,
   8 December 2026; E.D.'s answers to MICRO-PT19: «tutto quanto»).
   - Qualia 1.6.26: every quale may declare `scope` = `unit` | `act` (`metadata.scope_rule`;

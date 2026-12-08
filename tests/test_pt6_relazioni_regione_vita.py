@@ -160,9 +160,9 @@ def test_the_order_is_derived_from_the_units_and_consolidates_the_succession():
     assert not [r for r in out["relations"] if {r["a"], r["b"]} == {"TOWER", "CASTLE"}]
     # no derived order duplicates the judged succession
     assert not [r for r in out["relations"] if r["kind"] == FR.ORDER and {r["a"], r["b"]} == {"VILLA", "CASTLE"}]
-    # contact: the shared USM1, and the physical relations e2, e3
+    # contact: the physical relations e2, e3 only (MICRO-PT22: the shared USM1 is no contact)
     c = rels["contact:CASTLE:VILLA"]["derived"]
-    assert c["shared"] == ["USM1"] and set(c["physical"]) == {"e2", "e3"}
+    assert "shared" not in c and set(c["physical"]) == {"e2", "e3"}
     assert out["conflicts"] == []
     json.dumps(out)
 

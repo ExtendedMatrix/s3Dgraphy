@@ -18,7 +18,7 @@ CONN = json.loads((CFG / "s3Dgraphy_connections_datamodel.json").read_text(encod
 
 
 def test_version():
-    assert VR["version"] in ("1.6.62", "1.6.63") and "1.6.62" in VR["_changelog"]
+    assert VR["version"] in ("1.6.62", "1.6.63", "1.6.64") and "1.6.62" in VR["_changelog"]
 
 
 def test_time_in_vertical():
@@ -39,4 +39,5 @@ def test_nothing_new_in_the_language():
     """a declaration of layout: no edge type, no sign, no key of the shared mark added"""
     assert "is_after" in json.dumps(CONN) and "has_same_time" in json.dumps(CONN)
     assert set(REL) == {"_comment", "time_axis", "order", "not_temporal", "nested", "hidden"}
-    assert VR["node_styles"]["FunctionalUnitNodeGroup"]["shared_member"]["mark"] == "count"  # unchanged: see the report
+    # «count» in PT20 (question 1 of its report); «none» since 1.6.64 (MICRO-PT22)
+    assert VR["node_styles"]["FunctionalUnitNodeGroup"]["shared_member"]["mark"] in ("count", "none")
