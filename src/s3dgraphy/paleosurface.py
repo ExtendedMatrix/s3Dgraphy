@@ -18,16 +18,19 @@ What lives here:
 * THE DEFINITIONS. A palaeosurface is PSEUDO-STRATIGRAPHY with the families
   that exist (US seen in a section, USD from spot heights / cores /
   geophysics, USV/s carried on by interpolation); no new node, no new RM. A
-  SPOT HEIGHT is an ExtractorNode with ``data.spot_height`` (the VALUES it
-  read: PQ codes, category, natural / present, depths) and a REGION
-  (extracted_from → AnnotationRegion, kind point, in the coordinates of the
-  WORLD, crs ``EPSG:<n>``) on the document of the sounding; the heights are
-  the qualia ``elevation_max_absolute`` / ``elevation_min_absolute`` of a USD
-  whose provenance is the extractor; the collar is ``DocumentNode.data.
-  collar_elevation``. An INTERPOLATION is a CombinerNode that ``combines``
-  the extractors it admits, its DESCRIPTOR ``data.interpolation`` (method,
-  tool, version, parameters and their ORIGIN, filter, CRS, grid, metrics,
-  result) as a datum, and produces through a PropertyNode of the quale
+  SPOT HEIGHT is an ExtractorNode that STATES heights and a type of evidence
+  (MICRO-PT18, :mod:`s3dgraphy.readings`: PropertyNodes ``evidence_type_max``
+  / ``_min``, ``evidence_category``, ``depth_top`` / ``_bottom``,
+  ``elevation_max_absolute`` / ``_min_absolute``, ``refers_to_time``, whose
+  provenance is the extractor and which its USD has); the GEOREFERENCE of the
+  sounding is its document's (``absolute_position`` of the collar,
+  ``orientation``), and the reading's PLACE IN THE WORLD is DERIVED
+  (:func:`s3dgraphy.readings.reading_position`). An INTERPOLATION is a
+  CombinerNode that ``combines`` the extractors it admits, its DESCRIPTOR
+  (method, tool, version, parameters and their ORIGIN, filter, CRS, grid,
+  metrics, result) as properties of the combiner (``computation_parameter``,
+  ``computation_descriptor``; a file before PT18: ``data.interpolation``),
+  and produces through a PropertyNode of the quale
   ``palaeosurface`` the USV/s of the continuation of the layer
   (:func:`declare_interpolation`). Its RESULTS — the DEM GeoTIFF, its
   contours, the mesh, the carta degli interri — are RESOURCES of the
@@ -239,37 +242,51 @@ def _heights(graph: Any, extractor_id: str, ix: Dict[str, Any]) -> Dict[str, Any
 
 
 def spot_heights(graph: Any) -> List[Dict[str, Any]]:
-    """Every extractor that is a spot height: it reads the values
-    ``data.spot_height`` (codes, category) and has a REGION of kind point —
-    ``{extractor, name, document, document_name, units, region, position,
-    crs, z, z_max, z_min, type_max, type_min, relation, group, known, code,
-    category, label, collar}``. ``z_max`` / ``z_min`` are the qualia
-    elevation_max/min_absolute it is the provenance of; ``z`` is the height
-    the point gives to its interface (the top: ``z_max``, else ``z_min``);
-    ``position`` [E, N] and ``crs`` are its region's."""
+    """Every extractor that is a spot height (MICRO-PT18: it STATES a height or
+    a type of evidence — properties whose provenance it is, :mod:`.readings`;
+    a file before PT18: ``data.spot_height``) and that has a PLACE IN THE
+    WORLD, DERIVED (:func:`s3dgraphy.readings.reading_position`: its own
+    position, else the georeference of its document with the depths along
+    the core, else a world region) — ``{extractor, name, document,
+    document_name, units, region, position, crs, z, z_max, z_min, top,
+    bottom, type_max, type_min, relation, group, known, code, category,
+    label, present, natural, collar, position_source}``. ``z_max`` / ``z_min``
+    are the qualia elevation_max/min_absolute it is the provenance of; ``z``
+    is the height the point gives to its interface (the top: ``z_max``, else
+    ``z_min``); ``position`` [E, N] the top's place."""
+    from . import readings as R  # noqa: PLC0415
     ix = _index(graph)
+    rix = R.index(graph)
     out = []
+    heads: Dict[str, Any] = {}
     for n in graph.nodes:
         if _type_of(n) != "extractor":
             continue
-        sp = _data(n).get(SPOT_KEY)
-        if not isinstance(sp, dict):
+        rd = R.readings_of(graph, n.node_id, index=rix)
+        legacy = _data(n).get(SPOT_KEY)
+        legacy = legacy if isinstance(legacy, dict) else None
+        if legacy is None and not any(q in rd for q in R.HEIGHT_QUALIA + R.TYPE_QUALIA):
             continue
-        reg = region_of(graph, n.node_id, index=ix)
-        coords = list(getattr(reg, "coords", None) or _data(reg).get("coords") or []) if reg is not None else []
-        if not coords or len(coords[0]) < 2:
-            continue
+        sp = _spot_values(rd, legacy)
         doc = document_of(graph, n.node_id, index=ix)
+        where = R.reading_position(graph, n.node_id, index=rix, document=doc)
+        if where is None:
+            continue
         dn = _node(graph, doc) if doc else None
         hs = _heights(graph, n.node_id, ix)
         zmax, zmin = hs.get("elevation_max_absolute"), hs.get("elevation_min_absolute")
         z = zmax if zmax is not None else zmin
         t = spot_type(sp.get("type_max") if zmax is not None else sp.get("type_min"))
+        if doc and doc not in heads:
+            heads[doc] = R.head_of(graph, doc, index=rix)
+        head = heads.get(doc) if doc else None
+        collar = (head or {}).get("position", [None, None, None])[2] if head else (_data(dn).get(COLLAR_KEY) if dn else None)
         out.append({"extractor": n.node_id, "name": getattr(n, "name", None), "document": doc,
                     "document_name": getattr(dn, "name", None) if dn else None,
-                    "units": sorted(set(hs["units"])), "region": reg.node_id,
-                    "position": [float(coords[0][0]), float(coords[0][1])],
-                    "crs": getattr(reg, "crs", None) or _data(reg).get("crs"),
+                    "units": sorted(set(hs["units"])), "region": where.get("region"),
+                    "position": [float(where["position"][0]), float(where["position"][1])],
+                    "crs": where.get("crs"), "position_source": where.get("source"),
+                    "top": where.get("top"), "bottom": where.get("bottom"),
                     "z": None if z is None else float(z),
                     "z_max": zmax, "z_min": zmin, "type_max": sp.get("type_max"), "type_min": sp.get("type_min"),
                     "relation": t["relation"], "group": t["group"], "known": t["known"], "code": t["code"],
@@ -278,18 +295,44 @@ def spot_heights(graph: Any) -> List[Dict[str, Any]]:
                     # MICRO-PT16: a category the MAPPING declares natural (the
                     # generic import, importer/spot_heights.py) — read, not computed
                     "natural": bool(sp.get("natural")),
-                    "collar": _data(dn).get(COLLAR_KEY) if dn else None})
+                    "concept_max": sp.get("concept_max"), "concept_min": sp.get("concept_min"),
+                    "category_concept": sp.get("category_concept"),
+                    "collar": collar})
     out.sort(key=lambda s: (str(s.get("category")), str(s.get("name"))))
+    return out
+
+
+def _spot_values(rd: Dict[str, Dict[str, Any]], legacy: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """The values of a spot height in the flat form PT12–PT17 readers know,
+    from the properties of the reading (MICRO-PT18); a file before PT18 from
+    ``data.spot_height``."""
+    from . import readings as R  # noqa: PLC0415
+    if legacy is not None and not any(q in rd for q in R.TYPE_QUALIA + (R.CATEGORY_QUALE,)):
+        return dict(legacy)
+    tmax, tmin = rd.get(R.TYPE_QUALIA[0]) or {}, rd.get(R.TYPE_QUALIA[1]) or {}
+    cat = rd.get(R.CATEGORY_QUALE) or {}
+    dt, db = rd.get(R.DEPTH_QUALIA[0]) or {}, rd.get(R.DEPTH_QUALIA[1]) or {}
+    out = {"type_max": tmax.get("value"), "type_min": tmin.get("value"), "category": cat.get("value"),
+           "label": cat.get("label"), "natural": bool(cat.get("natural")), "present": bool(cat.get("present")),
+           "category_concept": cat.get("concept"), "concept_max": tmax.get("concept"),
+           "concept_min": tmin.get("concept"), "qualifier_max": (rd.get(R.HEIGHT_QUALIA[0]) or {}).get("qualifier"),
+           "qualifier_min": (rd.get(R.HEIGHT_QUALIA[1]) or {}).get("qualifier"), "vocabulary": tmax.get("vocabulary") or tmin.get("vocabulary"),
+           "from_collar": dt.get("value") is not None or db.get("value") is not None,
+           "depth_max": dt.get("value"), "depth_min": db.get("value")}
     return out
 
 
 def interpolation_of(graph: Any, combiner_id: str) -> Optional[Dict[str, Any]]:
     """The interpolation a combiner declares, with what it cites and what it
-    produces: ``{combiner, name, cited, units, **data.interpolation}``."""
+    produces: ``{combiner, name, cited, units, **descriptor}`` — the
+    descriptor read from the combiner's properties (MICRO-PT18 §7,
+    :func:`s3dgraphy.readings.read_descriptor`; a file before PT18 from
+    ``data.interpolation``)."""
+    from . import readings as R  # noqa: PLC0415
     c = _node(graph, combiner_id)
     if c is None or _type_of(c) != "combiner":
         return None
-    d = _data(c).get(INTERP_KEY)
+    d = R.read_descriptor(graph, combiner_id, INTERP_KEY)
     if not isinstance(d, dict):
         return None
     units = []
@@ -301,9 +344,11 @@ def interpolation_of(graph: Any, combiner_id: str) -> Optional[Dict[str, Any]]:
 
 def interpolations(graph: Any) -> List[Dict[str, Any]]:
     """Every combiner that declares an interpolation."""
+    from . import readings as R  # noqa: PLC0415
+    rix = R.index(graph)
     out = []
     for n in graph.nodes:
-        if _type_of(n) == "combiner" and isinstance(_data(n).get(INTERP_KEY), dict):
+        if _type_of(n) == "combiner" and R.has_descriptor(graph, n.node_id, INTERP_KEY, index=rix):
             out.append(interpolation_of(graph, n.node_id))
     return out
 
@@ -448,9 +493,8 @@ def dtc_card(graph: Any, node_id: str) -> Optional[Dict[str, Any]]:
     if cid is None:
         return None
     node = _node(graph, cid)
-    d = _data(node)
-    if isinstance(d.get(BURIAL_KEY), dict):
-        b = d[BURIAL_KEY]
+    b = burial_map_of(graph, cid)
+    if b is not None:
         return {"combiner": cid, "name": getattr(node, "name", None), "kind": "burial_map",
                 "method": "map algebra (top − bottom)", "tool": "s3dgraphy",
                 "software": b.get("software") or [], "external": False,
@@ -603,17 +647,23 @@ def burial_ramp() -> List[str]:
 def burial_map_of(graph: Any, combiner_id: str) -> Optional[Dict[str, Any]]:
     """The carta degli interri a combiner declares: ``{combiner, name, cited,
     **data.burial_map}``, or None."""
+    from . import readings as R  # noqa: PLC0415
     c = _node(graph, combiner_id)
-    if c is None or _type_of(c) != "combiner" or not isinstance(_data(c).get(BURIAL_KEY), dict):
+    if c is None or _type_of(c) != "combiner":
+        return None
+    d = R.read_descriptor(graph, combiner_id, BURIAL_KEY)
+    if not isinstance(d, dict):
         return None
     return {"combiner": combiner_id, "name": getattr(c, "name", None),
-            "cited": _out(graph, combiner_id, "combines"), **_data(c)[BURIAL_KEY]}
+            "cited": _out(graph, combiner_id, "combines"), **d}
 
 
 def burial_maps(graph: Any) -> List[Dict[str, Any]]:
     """Every carta degli interri of the graph."""
+    from . import readings as R  # noqa: PLC0415
+    rix = R.index(graph)
     return [burial_map_of(graph, n.node_id) for n in graph.nodes
-            if _type_of(n) == "combiner" and isinstance(_data(n).get(BURIAL_KEY), dict)]
+            if _type_of(n) == "combiner" and R.has_descriptor(graph, n.node_id, BURIAL_KEY, index=rix)]
 
 
 #: the DTC acquisition kind of a coring campaign (em_visual_rules 1.6.58)
@@ -840,7 +890,8 @@ def migrate_provisional(graph: Any) -> Dict[str, Any]:
             n_doc += 1
         elif t == "property" and (getattr(n, "name", None) == LEGACY_SURFACE_PROPERTY or
                                   getattr(n, "property_type", None) == LEGACY_SURFACE_PROPERTY):
-            if any(_type_of(_node(graph, x)) == "combiner" and isinstance(_data(_node(graph, x)).get(INTERP_KEY), dict)
+            from . import readings as _R  # noqa: PLC0415
+            if any(_type_of(_node(graph, x)) == "combiner" and _R.has_descriptor(graph, x, INTERP_KEY)
                    for x in _out(graph, n.node_id, "has_data_provenance") if _node(graph, x) is not None):
                 n.name = SURFACE_PROPERTY
                 if hasattr(n, "property_type"):
@@ -913,7 +964,7 @@ def declare_interpolation(graph: Any, *, key: str, cited: Sequence[str], descrip
         if not isinstance(po, dict) or po.get("origin") not in PARAM_ORIGINS:
             raise ValueError(f"params_origin: an origin among {', '.join(PARAM_ORIGINS)}")
     cid, uid, pid = f"comb.surf.{key}", f"usvs.surf.{key}", f"prop.surf.{key}"
-    data: Dict[str, Any] = {INTERP_KEY: descriptor}
+    data: Dict[str, Any] = {}
     if author:
         data["author"] = author
     if act_start:
@@ -924,6 +975,9 @@ def declare_interpolation(graph: Any, *, key: str, cited: Sequence[str], descrip
         graph.add_node(comb)
     else:
         comb.data.update(data)
+    # MICRO-PT18 §7: the descriptor is properties of the combiner, not data
+    from . import readings as R  # noqa: PLC0415
+    R.write_descriptor(graph, cid, INTERP_KEY, descriptor)
     for x in cited:
         eid = f"{cid}__combines__{x}"
         if graph.find_edge_by_id(eid) is None:
@@ -949,12 +1003,16 @@ def update_interpolation(graph: Any, combiner_id: str, **fields: Any) -> Dict[st
     """The descriptor of an interpolation updated IN PLACE (a calibration:
     the combiner's id does not change, its identity is the act): the
     ``fields`` replace the descriptor's keys. → the descriptor."""
+    from . import readings as R  # noqa: PLC0415
     cid = _combiner_of(graph, combiner_id)
     node = _node(graph, cid) if cid else None
-    if node is None or not isinstance(_data(node).get(INTERP_KEY), dict):
+    d = R.read_descriptor(graph, cid, INTERP_KEY) if node is not None else None
+    if not isinstance(d, dict):
         raise ValueError(f"{combiner_id!r}: no interpolation to update")
-    node.data[INTERP_KEY].update(fields)
-    return node.data[INTERP_KEY]
+    if not fields and INTERP_KEY not in _data(node):
+        return d
+    d.update(fields)
+    return R.write_descriptor(graph, cid, INTERP_KEY, d)
 
 
 def set_result(graph: Any, combiner_id: str, **result: Any) -> Dict[str, Any]:
@@ -963,7 +1021,7 @@ def set_result(graph: Any, combiner_id: str, **result: Any) -> Dict[str, Any]:
     d = update_interpolation(graph, combiner_id)
     r = dict(d.get("result") or {})
     r.update(result)
-    d["result"] = r
+    update_interpolation(graph, combiner_id, result=r)
     return r
 
 
@@ -1084,7 +1142,8 @@ def set_burial_map(graph: Any, combiner_id: str, descriptor: Dict[str, Any], *, 
     node = _node(graph, combiner_id)
     if node is None or _type_of(node) != "combiner":
         raise ValueError(f"{combiner_id!r} is not a combiner")
-    node.data[BURIAL_KEY] = descriptor
+    from . import readings as R  # noqa: PLC0415
+    R.write_descriptor(graph, combiner_id, BURIAL_KEY, descriptor)
     if author:
         node.data["author"] = author
     if at:
@@ -1115,23 +1174,26 @@ def check(graph: Any) -> List[Dict[str, Any]]:
 
     def say(code, level, node, en, it):
         out.append({"code": code, "level": level, "node": node, "en": en, "it": it})
+    from . import readings as R  # noqa: PLC0415
     ix = _index(graph)
+    rix = R.index(graph)
     spot_ids = set()
     units = set()
     for n in graph.nodes:
-        if _type_of(n) != "extractor" or not isinstance(_data(n).get(SPOT_KEY), dict):
+        if _type_of(n) != "extractor" or not R.is_spot_reading(graph, n.node_id, index=rix):
             continue
         spot_ids.add(n.node_id)
-        reg = region_of(graph, n.node_id, index=ix)
-        if reg is None:
-            say("spot_without_region", "error", n.node_id, f"{n.node_id}: a spot height with no point region",
-                f"{n.node_id}: un punto quota senza regione puntuale")
+        where = R.reading_position(graph, n.node_id, index=rix)
+        if where is None:
+            say("spot_without_region", "error", n.node_id,
+                f"{n.node_id}: a spot height with no place (no position of its own, no georeference of its document, no region)",
+                f"{n.node_id}: un punto quota senza posto (né posizione propria, né georiferimento del documento, né regione)")
         else:
-            crs = getattr(reg, "crs", None) or _data(reg).get("crs")
+            crs = where.get("crs")
             if not crs or str(crs).lower() == "local":
                 say("region_not_in_world", "error", n.node_id,
-                    f"{n.node_id}: its region is not in the coordinates of the world (no CRS)",
-                    f"{n.node_id}: la sua regione non è nelle coordinate del mondo (manca il CRS)")
+                    f"{n.node_id}: its place is not in the coordinates of the world (no CRS)",
+                    f"{n.node_id}: il suo posto non è nelle coordinate del mondo (manca il CRS)")
         hs = _heights(graph, n.node_id, ix)
         if not hs["units"]:
             say("spot_without_unit", "warning", n.node_id, f"{n.node_id}: it supports no unit",
@@ -1140,8 +1202,7 @@ def check(graph: Any) -> List[Dict[str, Any]]:
     for n in graph.nodes:
         if _type_of(n) != "combiner":
             continue
-        d = _data(n)
-        it = d.get(INTERP_KEY)
+        it = R.read_descriptor(graph, n.node_id, INTERP_KEY, index=rix)
         if isinstance(it, dict):
             for x in ix["out"].get((n.node_id, "combines"), []):
                 if x not in spot_ids:
@@ -1154,12 +1215,16 @@ def check(graph: Any) -> List[Dict[str, Any]]:
             if dem and _node(graph, dem) is None:
                 say("output_missing", "error", n.node_id, f"{n.node_id}: its DEM {dem} is not in the graph",
                     f"{n.node_id}: il suo DEM {dem} non è nel grafo")
-        bm = d.get(BURIAL_KEY)
+        bm = R.read_descriptor(graph, n.node_id, BURIAL_KEY, index=rix)
         if isinstance(bm, dict):
             for k, v in (bm.get("result") or {}).items():
                 if v and _node(graph, v) is None:
                     say("output_missing", "error", n.node_id, f"{n.node_id}: its {k} {v} is not in the graph",
                         f"{n.node_id}: il suo {k} {v} non è nel grafo")
+    for d in R.data_keys(graph):
+        say("data_key_not_migrated", "warning", d["node"],
+            f"{d['node']}: data.{d['key']} is a fact that is a property since MICRO-PT18 (s3dgraphy.readings.migrate)",
+            f"{d['node']}: data.{d['key']} è un fatto che da MICRO-PT18 è una proprietà (s3dgraphy.readings.migrate)")
     # cycles of overlies among the units of the spot heights
     nxt: Dict[str, List[str]] = {}
     for e in graph.edges:

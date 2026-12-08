@@ -90,7 +90,7 @@ def refers_to_of(graph: Any, extractor_id: str, *, index: Optional[Dict[str, Any
     n = ix["nodes"].get(extractor_id)
     if n is None:
         return None
-    r = _data(n).get(REFERS_KEY)
+    r = _refers_raw(ix, n)
     if not isinstance(r, dict) or not any(r.get(k) not in (None, "") for k in ("from", "to", "from_epoch", "to_epoch")):
         return None
     has = lambda k: r.get(k) not in (None, "")  # noqa: E731
@@ -111,6 +111,21 @@ def refers_to_of(graph: Any, extractor_id: str, *, index: Optional[Dict[str, Any
         unc = {"from": v, "to": v}
     return {"from": r.get("from"), "to": r.get("to"), "from_epoch": r.get("from_epoch"), "to_epoch": r.get("to_epoch"),
             "uncertainty": unc, "set_by": r.get("set_by"), "note": r.get("note"), "years": [y0, y1]}
+
+
+def _refers_raw(ix: Dict[str, Any], n: Any) -> Optional[Dict[str, Any]]:
+    """The interval as written: the property ``refers_to_time`` the extractor
+    states (MICRO-PT18), else ``data.refers_to`` (a file before PT18)."""
+    from .readings import REFERS_QUALE, _quale  # noqa: PLC0415
+    for pid in ix["in"].get((n.node_id, "has_data_provenance"), []):
+        p = ix["nodes"].get(pid)
+        if p is not None and _type_of(p) == "property" and _quale(p) == REFERS_QUALE:
+            v = getattr(p, "value", None)
+            v = _data(p).get("value") if v is None else v
+            if isinstance(v, dict):
+                return v
+    r = _data(n).get(REFERS_KEY)
+    return r if isinstance(r, dict) else None
 
 
 def overlaps(years: Sequence[Optional[float]], start: Optional[float], end: Optional[float], *,
@@ -161,6 +176,7 @@ def set_refers_to(graph: Any, extractor_ids: Iterable[str], *, start: Any = None
         val["set_by"] = set_by
         if note:
             val["note"] = note
+    from . import readings as R  # noqa: PLC0415
     out: Dict[str, Any] = {"written": [], "cleared": [], "kept": [], "refused": []}
     for xid in extractor_ids:
         n = graph.find_node_by_id(xid)
@@ -169,14 +185,23 @@ def set_refers_to(graph: Any, extractor_ids: Iterable[str], *, start: Any = None
             continue
         if not isinstance(getattr(n, "data", None), dict):
             n.data = {}
-        if only_unset and isinstance(n.data.get(REFERS_KEY), dict) and n.data[REFERS_KEY]:
+        legacy = n.data.pop(REFERS_KEY, None) if REFERS_KEY in n.data else None
+        if isinstance(legacy, dict) and legacy and R._existing(graph, xid, R.REFERS_QUALE) is None:
+            # a file before MICRO-PT18: what was written becomes the property first
+            R.assert_reading(graph, xid, R.REFERS_QUALE, dict(legacy))
+        cur = R._existing(graph, xid, R.REFERS_QUALE)
+        if only_unset and cur is not None:
             out["kept"].append(xid)
             continue
         if val:
-            n.data[REFERS_KEY] = dict(val)
+            # MICRO-PT18: a property the extractor states (provenance), tied to
+            # the units its heights already describe (the second shore)
+            R.assert_reading(graph, xid, R.REFERS_QUALE, dict(val))
+            for u in R._units_of_reading(graph, xid):
+                R.link_reading(graph, xid, u, qualia=[R.REFERS_QUALE])
             out["written"].append(xid)
-        elif REFERS_KEY in n.data:
-            del n.data[REFERS_KEY]
+        elif cur is not None:
+            R.clear_reading(graph, xid, R.REFERS_QUALE)
             out["cleared"].append(xid)
     return out
 
@@ -265,7 +290,10 @@ def _linked(ix: Dict[str, Any], xid: str) -> Dict[str, Any]:
     own, other = [], []
     for p in sorted(set(props)):
         us = ix["in"].get((p, "has_property"), [])
-        if _quale(nodes.get(p)) in HEIGHT_QUALIA and us and all(_type_of(nodes.get(u)) == "USD" for u in us):
+        # MICRO-PT18: what the reading STATES about what it read (its heights,
+        # types, category, depths, the time it refers to, its own place) is its
+        # content — on its own USD or on no unit yet («to link») — not a link
+        if _quale(nodes.get(p)) in _OWN_QUALIA and all(_type_of(nodes.get(u)) == "USD" for u in us):
             own.append(p)
         else:
             other.append(p)
@@ -273,13 +301,28 @@ def _linked(ix: Dict[str, Any], xid: str) -> Dict[str, Any]:
     return {"linked": bool(other), "properties": other, "units": units, "own": own}
 
 
-def _kind_of(n: Any) -> Dict[str, Any]:
+def _own_qualia() -> Tuple[str, ...]:
+    from .readings import POSITION_QUALE, READING_QUALIA  # noqa: PLC0415
+    return READING_QUALIA + (POSITION_QUALE,)
+
+
+_OWN_QUALIA = _own_qualia()
+
+
+def _kind_of(n: Any, rd: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
     """The kind of an extractor as the Space colours and filters it: the
     community package's ``em_kind`` (1.6.50), else a spot height's code and
     category (1.6.64), else the ``point_type`` a drawing tool wrote, else none."""
     d = _data(n)
     attrs = getattr(n, "attributes", None) or {}
     sp = d.get("spot_height") if isinstance(d.get("spot_height"), dict) else None
+    if rd:
+        from .readings import CATEGORY_QUALE, TYPE_QUALIA  # noqa: PLC0415
+        if any(q in rd for q in TYPE_QUALIA + (CATEGORY_QUALE,)):
+            tmax, tmin, cat = rd.get(TYPE_QUALIA[0]) or {}, rd.get(TYPE_QUALIA[1]) or {}, rd.get(CATEGORY_QUALE) or {}
+            sp = {"type_max": tmax.get("value"), "type_min": tmin.get("value"), "category": cat.get("value"),
+                  "concept_max": tmax.get("concept"), "concept_min": tmin.get("concept"),
+                  "category_concept": cat.get("concept")}
     if d.get("em_kind"):
         return {"kind": str(d["em_kind"]), "family": "package", "code": None, "category": None}
     if sp:
@@ -326,27 +369,43 @@ def placed_extractors(graph: Any) -> Dict[str, Any]:
                 if vs:
                     region, verts = r, vs
                     break
+        from . import readings as R  # noqa: PLC0415
+        rd = R.readings_of(graph, n.node_id, index=ix)
+        track = None
         if region is None:
-            continue
-        from .nodes.annotation_region_node import is_world_crs  # noqa: PLC0415
-        crs = getattr(region, "crs", None) or _data(region).get("crs")
-        frame = "world" if is_world_crs(crs) else "model"
-        crs = crs if frame == "world" else None
-        on = (ix["out"].get((region.node_id, "is_on_resource"), []) or [None])[0]
-        doc = _document_of(ix, n.node_id, region.node_id)
+            # MICRO-PT18: the place in the world of a reading is DERIVED (its own
+            # position, else its document's georeference with the depths along
+            # the core), never written
+            where = R.reading_position(graph, n.node_id, index=ix)
+            if where is None or where.get("source") == "region":
+                continue
+            top, bot = where.get("top"), where.get("bottom")
+            first = top or bot or [where["position"][0], where["position"][1], None]
+            verts = [[float(first[0]), float(first[1]), float(first[2]) if first[2] is not None else 0.0]]
+            if top and bot and top[2] is not None and bot[2] is not None:
+                track = [[float(c) for c in top], [float(c) for c in bot]]
+            frame, crs, on = "world", where.get("crs"), None
+            doc = _document_of(ix, n.node_id, None)
+        else:
+            from .nodes.annotation_region_node import is_world_crs  # noqa: PLC0415
+            crs = getattr(region, "crs", None) or _data(region).get("crs")
+            frame = "world" if is_world_crs(crs) else "model"
+            crs = crs if frame == "world" else None
+            on = (ix["out"].get((region.node_id, "is_on_resource"), []) or [None])[0]
+            doc = _document_of(ix, n.node_id, region.node_id)
         dn = nodes.get(doc) if doc else None
         if doc and doc not in doc_date:
             doc_date[doc] = [own_time(graph, dn, "absolute_time_start"), own_time(graph, dn, "absolute_time_end")] if dn is not None else [None, None]
         hs = _heights(ix, n.node_id)
         top, bottom = hs.get("elevation_max_absolute"), hs.get("elevation_min_absolute")
         d = _data(n)
-        k = _kind_of(n)
+        k = _kind_of(n, rd)
         ln = _linked(ix, n.node_id)
         items.append({
             "extractor": n.node_id, "name": getattr(n, "name", None) or n.node_id,
             "description": getattr(n, "description", None) or None,
-            "frame": frame, "crs": crs, "region": region.node_id, "on": on,
-            **k, "vertices": verts, "top": top, "bottom": bottom,
+            "frame": frame, "crs": crs, "region": region.node_id if region is not None else None, "on": on,
+            **k, "vertices": verts, "top": top, "bottom": bottom, "track": track,
             "document": doc, "document_name": (getattr(dn, "name", None) if dn is not None else None),
             "document_date": doc_date.get(doc, [None, None]) if doc else [None, None],
             "campaign": camp.get(doc) if doc else None,

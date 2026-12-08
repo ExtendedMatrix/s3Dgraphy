@@ -133,7 +133,7 @@ def _items(g):
 
 def test_the_datamodel_declares_refers_to():
     dm = json.loads((CFG / "s3Dgraphy_node_datamodel.json").read_text())
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.67"  # 1.6.67 MICRO-PT16
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.68"  #  1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 MICRO-PT16
     ext = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["ExtractorNode"]
     p = ext["properties"]["refers_to"]
     assert p["em_json"] == "data.refers_to" and p["kind"] == "node_element"

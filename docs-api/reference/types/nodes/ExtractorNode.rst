@@ -5,7 +5,7 @@ ExtractorNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.67, connections 1.6.65) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.68, connections 1.6.65) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node that represents the act of extracting information / adopting a belief FROM a single source (DocumentNode).*
 
@@ -53,6 +53,8 @@ Fields
      - enum: certain \| probable \| to\_verify
    * - ``source_model``
      - string (node id)
+   * - ``record``
+     - —
    * - ``spot_height``
      - —
    * - ``refers_to``

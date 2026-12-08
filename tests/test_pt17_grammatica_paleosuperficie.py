@@ -33,22 +33,22 @@ CRS = "EPSG:3004"
 
 
 def _spot(g, name, x, y, z, code="PQ1", cat="GEO", *, crs=CRS, epoch="EP.GEO", natural=False):
-    did, xid, rid, uid = f"sond.{name}", f"sond.{name}.{cat}.x", f"sond.{name}.{cat}.r", f"sond.{name}.{cat}"
+    # MICRO-PT18: the georeference is the document's (its head), what the reading
+    # states are properties with provenance; its place in the world is derived
+    from s3dgraphy import readings as R
+    did, xid, uid = f"sond.{name}", f"sond.{name}.{cat}.x", f"sond.{name}.{cat}"
     if g.find_node_by_id(did) is None:
-        g.add_node(DocumentNode(did, name, data={G.COLLAR_KEY: z + 10.0}))
-    sp = {"type_max": code, "type_min": None, "category": cat}
-    if natural:
-        sp["natural"] = True
-    g.add_node(ExtractorNode(xid, f"{name} · {cat}", data={G.SPOT_KEY: sp}))
-    g.add_node(AnnotationRegionNode(rid, name, geometry_kind="point", coords=[[x, y, z]], crs=crs, resource_id=did))
-    g.add_edge(f"{rid}__is_on_resource__{did}", rid, did, "is_on_resource")
-    g.add_edge(f"{xid}__extracted_from__{rid}", xid, rid, "extracted_from")
+        g.add_node(DocumentNode(did, name))
+        R.set_head(g, did, position=[x, y, z + 10.0], crs=crs)
+    g.add_node(ExtractorNode(xid, f"{name} · {cat}"))
+    g.add_edge(f"{xid}__extracted_from__{did}", xid, did, "extracted_from")
+    R.write_spot(g, xid, type_max=code, category=cat, natural=natural)
     g.add_node(DocumentaryStratigraphicUnit(uid, f"{name} {cat}"))
     pid = f"{uid}.elevation_max_absolute"
     g.add_node(PropertyNode(pid, "elevation_max_absolute", value=z, property_type="elevation_max_absolute",
                             data={"property_type": "elevation_max_absolute", "value": z}))
-    g.add_edge(f"{uid}__has_property__{pid}", uid, pid, "has_property")
     g.add_edge(f"{pid}__has_data_provenance__{xid}", pid, xid, "has_data_provenance")
+    R.link_reading(g, xid, uid)
     if epoch:
         g.add_edge(f"{uid}__has_first_epoch__{epoch}", uid, epoch, "has_first_epoch")
     return xid

@@ -156,7 +156,7 @@ def synth(tmp_path):
 
 def test_the_grammar_is_declared():
     dm = json.loads((ROOT / "src/s3dgraphy/JSON_config/s3Dgraphy_node_datamodel.json").read_text(encoding="utf-8"))
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.67"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.68"  # 1.6.68 MICRO-PT18
     shape = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["ExtractorNode"]["properties"]["spot_height"]["shape"]
     for k in ("vocabulary", "concept_max", "concept_min", "qualifier_max", "qualifier_min", "reference",
               "text", "source", "record", "natural", "category_concept"):
@@ -263,38 +263,47 @@ def test_synthetic_import_and_report(synth):
     assert rep["without_time"] == {}
     assert {c["key"]: c["epoch"] for c in rep["categories"]} == {"TA": "EP.TA", "ANT": "EP.ANT", "GEO": "EP.GEO"}
     assert sorted(c["name"] for c in rep["campaigns"]) == ["Campagna A", "Campagna B"]
-    # the grammar: document per record, extractor, region in the world, USD with its heights in its epoch
+    # the grammar (MICRO-PT18): document per record with its georeference (the
+    # head: absolute_position + CRS), the extractor reads it (the act: the row),
+    # what it states are properties with provenance, tied to its USD in its epoch
+    from s3dgraphy import readings as R
     x = g.find_node_by_id("syn.S01.TA.x")
-    sp = x.data["spot_height"]
-    assert sp["category"] == "TA" and sp["label"] == "tardoantico" and sp["type_max"] == "Pq1"
-    assert sp["concept_max"] == SCHEME + "pq1" and sp["vocabulary"]["scheme"] == SCHEME
-    assert sp["record"]["row"] == 2 and sp["record"]["id"] == "S01" and sp["source"] == "Relazione 2"
-    assert x.data["refers_to"]["from_epoch"] == "EP.TA" and x.data["refers_to"]["set_by"] == "import"
+    assert set(x.data) <= {"record"} and R.data_keys(g) == []
+    rd = R.readings_of(g, "syn.S01.TA.x")
+    assert rd["evidence_category"]["value"] == "TA" and rd["evidence_category"]["label"] == "tardoantico"
+    assert rd["evidence_type_max"]["value"] == "Pq1"
+    assert rd["evidence_type_max"]["concept"] == SCHEME + "pq1" and rd["evidence_type_max"]["vocabulary"]["scheme"] == SCHEME
+    assert x.data["record"]["row"] == 2 and x.data["record"]["id"] == "S01" and x.data["record"]["source"] == "Relazione 2"
+    assert rd["refers_to_time"]["value"]["from_epoch"] == "EP.TA" and rd["refers_to_time"]["value"]["set_by"] == "import"
+    assert all(rd[q]["units"] == ["syn.S01.TA"] for q in rd)          # the second shore
     edges = {(e.edge_source, e.edge_type, e.edge_target) for e in g.edges}
-    assert ("syn.S01.TA.x", "extracted_from", "syn.S01.TA.r") in edges
-    assert ("syn.S01.TA.r", "is_on_resource", "syn.S01") in edges
+    assert ("syn.S01.TA.x", "extracted_from", "syn.S01") in edges
+    assert g.find_node_by_id("syn.S01.TA.r") is None                  # the place is derived, not written
     assert ("syn.S01.TA", "has_first_epoch", "EP.TA") in edges
     assert ("syn.S01.TA.elevation_max_absolute", "has_data_provenance", "syn.S01.TA.x") in edges
-    reg = g.find_node_by_id("syn.S01.TA.r")
-    assert reg.crs == "EPSG:3004" and reg.coords[0][:2] == [1010.0, 2005.0]
-    assert g.find_node_by_id("syn.S01").data["collar_elevation"] == pytest.approx(30.1)
-    # S07 gave DEPTHS: heights = collar − depth, and the depths kept
-    s07 = g.find_node_by_id("syn.S07.ANT.x").data["spot_height"]
-    assert s07["from_collar"] and s07["depth_max"] == 4.0 and s07["depth_min"] == 6.0
+    head = R.head_of(g, "syn.S01")
+    assert head["crs"] == "EPSG:3004" and head["position"][:2] == [1010.0, 2005.0]
+    assert head["position"][2] == pytest.approx(30.1)
+    assert "collar_elevation" not in g.find_node_by_id("syn.S01").data
+    where = R.reading_position(g, "syn.S01.TA.x")
+    assert where["source"] == "document" and where["position"] == [1010.0, 2005.0]
+    # S07 gave DEPTHS: heights = collar − depth, and the depths kept as readings
+    s07 = R.readings_of(g, "syn.S07.ANT.x")
+    assert s07["depth_top"]["value"] == 4.0 and s07["depth_bottom"]["value"] == 6.0
     assert g.find_node_by_id("syn.S07.ANT.elevation_max_absolute").value == pytest.approx(30.7 - 4.0)
     assert g.find_node_by_id("syn.S07.ANT.elevation_min_absolute").value == pytest.approx(30.7 - 6.0)
     # S05: «<=21,40» is an upper bound, kept as such
-    s05 = g.find_node_by_id("syn.S05.GEO.x").data["spot_height"]
-    assert s05["qualifier_max"] == "le" and g.find_node_by_id("syn.S05.GEO.elevation_max_absolute").value == 21.4
-    assert s05["natural"] is True
+    s05 = R.readings_of(g, "syn.S05.GEO.x")
+    assert s05["elevation_max_absolute"]["qualifier"] == "le" and g.find_node_by_id("syn.S05.GEO.elevation_max_absolute").value == 21.4
+    assert s05["evidence_category"]["natural"] is True
     # S09: a comma decimal
     assert g.find_node_by_id("syn.S09.TA.elevation_max_absolute").value == pytest.approx(26.55)
-    # S17 has no position: no region, the extractor reads its document directly
-    assert g.find_node_by_id("syn.S17.TA.r") is None
+    # S17 has no position: nothing places it, the extractor reads its document
+    assert R.reading_position(g, "syn.S17.TA.x") is None
     assert ("syn.S17.TA.x", "extracted_from", "syn.S17") in edges
     # S19's code is not in the vocabulary: kept as written, no concept
-    s19 = g.find_node_by_id("syn.S19.TA.x").data["spot_height"]
-    assert s19["type_max"] == "PQ9" and "concept_max" not in s19
+    s19 = R.readings_of(g, "syn.S19.TA.x")
+    assert s19["evidence_type_max"]["value"] == "PQ9" and "concept" not in s19["evidence_type_max"]
     # the stratigraphy inside the core: TA over ANT over GEO where the heights say so
     assert ("syn.S01.TA", "overlies", "syn.S01.ANT") in edges or any(
         e.edge_source == "syn.S01.TA" and e.edge_type == "overlies" for e in g.edges)
@@ -315,8 +324,8 @@ def test_the_epoch_table_is_changed_at_import_and_never_guessed(synth):
     assert cats["TA"]["epoch"] is None and cats["TA"]["without_time"]
     assert cats["GEO"]["epoch"] is None and any("Pleistocene" in w for w in rep["warnings"])
     assert rep["without_time"] == {"TA": 19, "GEO": 19}
-    x = g.find_node_by_id("syn.S01.TA.x")
-    assert "refers_to" not in x.data
+    from s3dgraphy import readings as R
+    assert "refers_to_time" not in R.readings_of(g, "syn.S01.TA.x")
     assert not any(e.edge_source == "syn.S01.TA" and e.edge_type == "has_first_epoch" for e in g.edges)
     assert any(e.edge_source == "syn.S01.ANT" and e.edge_target == "EP.MED" for e in g.edges)
 
@@ -327,7 +336,7 @@ def test_preview_says_the_nodes_that_will_be_born(synth):
     n0 = len(g.nodes)
     p = S.preview(m, str(path), graph=g, rows=3)
     assert len(g.nodes) == n0                      # nothing written
-    assert p["nodes"] == {"documents": 3, "extractors": 9, "units": 9, "regions": 9, "campaigns": 1}
+    assert p["nodes"] == {"documents": 3, "extractors": 9, "units": 9, "regions": 0, "placed": 9, "campaigns": 1}
     assert p["born"][0]["extractor"] == "syn.S01.TA.x"
     assert p["vocabulary"]["status"] == "read"
 
@@ -350,7 +359,7 @@ def test_apply_mapping_and_registry(synth, tmp_path):
     assert any("19" in line for line in out["report_text"]["it"])
     from s3dgraphy.contract.connector import VOLATILE_KEY
     assert g.find_node_by_id("syn.S01.TA.x").data[VOLATILE_KEY].startswith("mapping:")
-    assert A.stamp_mapping(m)[A.STAMP_KEY]["node_datamodel"] == "1.6.67"
+    assert A.stamp_mapping(m)[A.STAMP_KEY]["node_datamodel"] == "1.6.68"
     # a package's mappings are found by the registry
     from s3dgraphy.mappings.registry import MappingRegistry
     pkg = tmp_path / "pkg"
@@ -387,12 +396,14 @@ def test_a_testimony_reads_its_source_and_stays_unplaced(tmp_path):
     assert rep["documents"] == 2                   # one per SOURCE, not per row
     assert rep["without_time"] == {"senza cronologia": 1, "età neroniana": 1}
     a7 = g.find_node_by_id("t.A7.senza_cronologia.x")
-    sp = a7.data["spot_height"]
-    assert sp["reference"] == {"label": "- 3,50 «Dal piano del nuovo fabbricato»", "height": 46.0}
-    assert sp["record"]["id"] == "A7"
+    from s3dgraphy import readings as R
+    rd = R.readings_of(g, a7.node_id)
+    assert next(rd[q]["reference"] for q in R.HEIGHT_QUALIA if q in rd) == {
+        "label": "- 3,50 «Dal piano del nuovo fabbricato»", "height": 46.0}
+    assert a7.data["record"]["id"] == "A7"
     assert any(e.edge_source == a7.node_id and e.edge_type == "extracted_from" and e.edge_target == "t.doc.Gatti_1902"
                for e in g.edges)
-    assert g.find_node_by_id("t.B4.GEO.x").data["spot_height"]["qualifier_max"] == "le"
+    assert R.readings_of(g, "t.B4.GEO.x")["elevation_max_absolute"]["qualifier"] == "le"
     assert rep["stratigraphy"] is None             # a shared document is no core
 
 
@@ -468,8 +479,12 @@ def test_amba_through_the_mapping_equals_the_borehole_import():
     P.import_boreholes(g2, tab["rows"], {"name": "NOME", "collar": "BOCCAF", "categories": cats, "keep": ["ATTGEO"],
                                          "present": True, "present_epoch": "EP.MOD", "campaign": "CAMPAGNA"},
                        crs="EPSG:3004", table="carotaggi_asinaria_fori_v2.shp")
-    ids1, ids2 = {n.node_id for n in g1.nodes}, {n.node_id for n in g2.nodes}
+    # MICRO-PT18: the fields KEPT are properties of the document now (the mapping
+    # keeps more of them than the borehole import): compared apart
+    ids1 = {n.node_id for n in g1.nodes if ".field." not in n.node_id}
+    ids2 = {n.node_id for n in g2.nodes if ".field." not in n.node_id}
     assert ids1 == ids2
+    assert {n.node_id for n in g2.nodes if ".field." in n.node_id} <= {n.node_id for n in g1.nodes}
     ov1 = {(e.edge_source, e.edge_target) for e in g1.edges if e.edge_type == "overlies"}
     ov2 = {(e.edge_source, e.edge_target) for e in g2.edges if e.edge_type == "overlies"}
     assert ov1 == ov2 and len(ov1) == rep["stratigraphy"]["edges"]

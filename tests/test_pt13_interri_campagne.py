@@ -75,7 +75,7 @@ def _georef(g, sx=1040.0, sy=2040.0):
 
 def test_the_datamodels_declare_what_pt13_writes():
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.67"  # 1.6.67 MICRO-PT16
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.68"  #  1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 MICRO-PT16
     comb = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["CombinerNode"]["properties"] \
         if "subtypes" in dm["paradata_nodes"].get("ParadataNode", {}) else None
     text = json.dumps(dm)

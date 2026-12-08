@@ -5,6 +5,31 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **What an extractor takes in: nothing new in `data`, properties with provenance, the
+  position derived** (MICRO-PT18, 8 December 2026). New grammar module `s3dgraphy.readings`:
+  what a reading STATES about what it read is a PropertyNode with `has_data_provenance` →
+  the extractor (`assert_reading`, `write_spot`), tied to the unit by ONE MORE `has_property`
+  (`link_reading`: nothing moves, no edge changes type); `unlinked_readings` is the state
+  «to link». The georeference of a sounding is its DOCUMENT's (`set_head`/`head_of`:
+  `absolute_position` of the collar with its CRS, `orientation` {inclination, azimuth},
+  `record_field` for the kept fields, read by the extractor `<document>.head`). The place
+  of a reading in the world is DERIVED, never written (`reading_position`: its own
+  position, else collar + depth along the axis — inclined soundings included —, else a
+  legacy world region); the borehole imports no longer write world regions. The
+  descriptor of a computation is properties of its combiner (`write_descriptor` /
+  `read_descriptor`: `computation_parameter` with its origin, `computation_descriptor`);
+  `paleosurface.declare_interpolation`/`update_interpolation`/`set_burial_map` write
+  them and `interpolation_of`/`burial_map_of` read them in the same form. `migrate(graph)`
+  moves the files of PT9–PT17 (`data.spot_height`, `refers_to`, `collar_elevation`,
+  `borehole.fields`, `interpolation`, `burial_map`), `data_keys(graph)` lists what is
+  left, `paleosurface.check` warns `data_key_not_migrated`. `extractors_space` reads and
+  writes `refers_to_time` as a property and gives the tract (`track`) of an inclined
+  core; the mapped import `spot_heights` gains `position.inclination`/`azimuth`. Node
+  datamodel 1.6.68 (old keys SUPERSEDED, `ExtractorNode.data.record` declared), qualia
+  1.6.25 (`evidence_type_max/min`, `evidence_category`, `depth_top/bottom`,
+  `refers_to_time`, `record_field`, `computation_parameter`, `computation_descriptor`);
+  shipped mappings re-stamped. The Amba bench gives the same numbers as PT17.
+
 - **The computation leaves s3Dgraphy: `paleosurface` is grammar only** (MICRO-PT17,
   8 December 2026). The interpolation (tension spline RST, GRASS normalisation, IDW),
   cross-validation, tension calibration, grids, ASCII rasters, DEM, contours, classes,

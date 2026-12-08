@@ -865,6 +865,10 @@ def plan(mapping: Mapping[str, Any], src: Mapping[str, Any], *, graph: Any = Non
     pos = spec.get("position") or {}
     i_x = cols.index(pos.get("x")) if pos.get("x") else None
     i_y = cols.index(pos.get("y")) if pos.get("y") else None
+    # MICRO-PT18: the axis of a sounding (optional columns): inclination from
+    # the vertical and azimuth, in degrees — the georeference of the record
+    i_inc = cols.index(pos.get("inclination")) if pos.get("inclination") else None
+    i_azi = cols.index(pos.get("azimuth")) if pos.get("azimuth") else None
     use_geom = bool(pos.get("geometry"))
     ref = spec.get("reference") or {}
     i_ref = cols.index(ref.get("column")) if ref.get("column") else None
@@ -880,6 +884,8 @@ def plan(mapping: Mapping[str, Any], src: Mapping[str, Any], *, graph: Any = Non
                           ("record.document", i_doc, rec.get("document")), ("record.source", i_src, rec.get("source")),
                           ("record.campaign", i_camp, rec.get("campaign")), ("record.note", i_note, rec.get("note")),
                           ("position.x", i_x, pos.get("x")), ("position.y", i_y, pos.get("y")),
+                          ("position.inclination", i_inc, pos.get("inclination")),
+                          ("position.azimuth", i_azi, pos.get("azimuth")),
                           ("reference.column", i_ref, ref.get("column")),
                           ("heights_by.column", i_hb, hb.get("column")),
                           ("reference.label_column", i_refl, ref.get("label_column"))):
@@ -970,6 +976,8 @@ def plan(mapping: Mapping[str, Any], src: Mapping[str, Any], *, graph: Any = Non
                    "keep": {k: _cell(row, i) for k, i in keep if i is not None},
                    "reference": ({"label": ref_label, "height": refv} if (ref_label or refv is not None) else None),
                    "collar": refv if ref.get("collar") else None,
+                   "inclination": parse_value(_cell(row, i_inc), absent)["value"] if i_inc is not None else None,
+                   "azimuth": parse_value(_cell(row, i_azi), absent)["value"] if i_azi is not None else None,
                    "readings": []}
         todo = []
         for c in cats:
@@ -1004,6 +1012,10 @@ def plan(mapping: Mapping[str, Any], src: Mapping[str, Any], *, graph: Any = Non
                                              "why": f"heights «{mode}» without a reference height"})
                     continue
                 sgn = -1.0 if mode == "depth" else 1.0
+                if mode == "depth" and rec_out.get("inclination"):
+                    # MICRO-PT18: a depth is ALONG THE AXIS of an inclined sounding
+                    import math  # noqa: PLC0415
+                    sgn *= math.cos(math.radians(float(rec_out["inclination"])))
                 hi = None if hi is None else refv + sgn * hi
                 lo = None if lo is None else refv + sgn * lo
             if hi is not None and lo is not None and lo > hi:
@@ -1057,10 +1069,11 @@ def preview(mapping: Mapping[str, Any], path: str, *, graph: Any = None, rows: i
         for rd in r["readings"]:
             xid = f"{prefix}.{r['key']}.{_slug(rd['key'])}"
             nodes.append({"row": r["row"], "document": did, "extractor": f"{xid}.x", "unit": xid,
-                          "region": f"{xid}.r" if r["position"] else None,
+                          # MICRO-PT18: no region is born, the place is derived
+                          "region": None, "placed": bool(r["position"]),
                           "max": rd["max"], "min": rd["min"], "type_max": rd["type_max"], "key": rd["key"]})
     p["nodes"] = {"documents": len({n["document"] for n in nodes}), "extractors": len(nodes),
-                  "units": len(nodes), "regions": sum(1 for n in nodes if n["region"]),
+                  "units": len(nodes), "regions": 0, "placed": sum(1 for n in nodes if n["placed"]),
                   "campaigns": len({r["campaign"] for r in p["records"] if r["campaign"]})}
     p["born"] = nodes
     p["source"] = {"format": src["format"], "header": src["header"], "letters": src["letters"],
@@ -1094,6 +1107,7 @@ def run(graph: Any, mapping: Mapping[str, Any], path: str, *, epochs: Optional[M
     from ..nodes.extractor_node import ExtractorNode  # noqa: PLC0415
     from ..nodes.property_node import PropertyNode  # noqa: PLC0415
     from ..nodes.stratigraphic_node import DocumentaryStratigraphicUnit  # noqa: PLC0415
+    from .. import readings as R  # noqa: PLC0415
     verdict = validate(mapping)
     if not verdict["ok"]:
         raise SpotMappingError("; ".join(verdict["errors"]))
@@ -1142,10 +1156,9 @@ def run(graph: Any, mapping: Mapping[str, Any], path: str, *, epochs: Optional[M
         did = _doc_id(prefix, r)
         dn = node(did)
         if per_record_doc:
-            ddata: Dict[str, Any] = {BOREHOLE_KEY: {"table": table, "row": r["row"],
-                                                   "fields": {k: v for k, v in r["keep"].items()}}}
-            if r["collar"] is not None:
-                ddata[COLLAR_KEY] = r["collar"]
+            # MICRO-PT18: data keeps only WHICH row of WHICH table the document
+            # is; the collar, the axis and the kept fields are its properties
+            ddata: Dict[str, Any] = {BOREHOLE_KEY: {"table": table, "row": r["row"]}}
             dname, ddesc = r["name"], f"{r['name']}: the record of the table {table}, read as a document"
         else:
             ddata, dname = {}, r["document"]
@@ -1154,6 +1167,17 @@ def run(graph: Any, mapping: Mapping[str, Any], path: str, *, epochs: Optional[M
             graph.add_node(DocumentNode(did, dname, description=ddesc, data=ddata))
         else:
             dn.data.update(ddata)
+            for k in (COLLAR_KEY,):
+                dn.data.pop(k, None)
+            if isinstance(dn.data.get(BOREHOLE_KEY), dict):
+                dn.data[BOREHOLE_KEY].pop("fields", None)
+        head_here = per_record_doc and r["position"] is not None
+        if head_here:
+            R.set_head(graph, did, position=[r["position"][0], r["position"][1], r["collar"]], crs=crs,
+                       inclination=r.get("inclination"), azimuth=r.get("azimuth"),
+                       fields=dict(r["keep"]) or None)
+        elif per_record_doc and r["keep"]:
+            R.set_head(graph, did, fields=dict(r["keep"]))
         if did not in docs:
             docs.append(did)
         if r["campaign"]:
@@ -1167,60 +1191,45 @@ def run(graph: Any, mapping: Mapping[str, Any], path: str, *, epochs: Optional[M
             ck = _slug(rd["key"])
             base = f"{prefix}.{r['key']}.{ck}"
             xid, uid, rgid = f"{base}.x", base, f"{base}.r"
-            sp: Dict[str, Any] = {"type_max": rd["type_max"], "type_min": rd["type_min"], "category": rd["key"],
-                                  "from_collar": rd["mode"] == "depth"}
-            if rd["label"]:
-                sp["label"] = rd["label"]
-            if rd.get("category_concept"):
-                sp["category_concept"] = rd["category_concept"]
-            if rd["present"]:
-                sp["present"] = True
-            if rd["natural"]:
-                sp["natural"] = True
-            if rd["mode"] == "depth":
-                sp["depth_max"], sp["depth_min"] = rd["depth_max"], rd["depth_min"]
-            if vocab.get("status") == "read":
-                sp["vocabulary"] = {"scheme": vocab.get("scheme"), "version": vocab.get("version")}
-            for side in ("max", "min"):
-                if rd[f"concept_{side}"]:
-                    sp[f"concept_{side}"] = rd[f"concept_{side}"]
-                if rd[f"qualifier_{side}"]:
-                    sp[f"qualifier_{side}"] = rd[f"qualifier_{side}"]
-            if r["reference"]:
-                sp["reference"] = dict(r["reference"])
-            if rd["text"]:
-                sp["text"] = rd["text"]
-            if r["source"]:
-                sp["source"] = r["source"]
-            sp["record"] = {"table": table, "row": r["row"], "id": r["id"],
-                            **({"fields": dict(r["keep"])} if (r["keep"] and not per_record_doc) else {}),
-                            **({"mapping": mapping_name or mapping.get("name")} if (mapping_name or mapping.get("name")) else {})}
+            # MICRO-PT18: on the extractor only the act (the row read, by which
+            # mapping; the passage read as its description); what it states
+            # about what it read are properties whose provenance it is
+            rec_act = {"table": table, "row": r["row"], "id": r["id"],
+                       **({"fields": dict(r["keep"])} if (r["keep"] and not per_record_doc) else {}),
+                       **({"mapping": mapping_name or mapping.get("name")} if (mapping_name or mapping.get("name")) else {}),
+                       **({"source": r["source"]} if r["source"] else {})}
             ext = node(xid)
             shown = f"{rd['key']} ({rd['label']})" if rd["label"] else rd["key"]
+            desc = rd["text"] or r["note"] or "A spot height read from the table"
             if ext is None:
-                graph.add_node(ExtractorNode(xid, f"{r['name']} · {shown}",
-                                             description=(r["note"] or "A spot height read from the table"),
-                                             data={SPOT_KEY: sp}))
+                graph.add_node(ExtractorNode(xid, f"{r['name']} · {shown}", description=desc,
+                                             data={"record": rec_act}))
             else:
-                ext.data[SPOT_KEY] = sp
-            h = rd["max"] if rd["max"] is not None else rd["min"]
+                ext.data["record"] = rec_act
+                for k in (SPOT_KEY, "refers_to"):
+                    ext.data.pop(k, None)
+                if rd["text"]:
+                    ext.description = rd["text"]
+            R.write_spot(graph, xid, type_max=rd["type_max"], type_min=rd["type_min"], category=rd["key"],
+                         label=rd["label"], natural=bool(rd["natural"]), present=bool(rd["present"]),
+                         category_concept=rd.get("category_concept"),
+                         concept_max=rd["concept_max"], concept_min=rd["concept_min"],
+                         vocabulary=({"scheme": vocab.get("scheme"), "version": vocab.get("version")}
+                                     if vocab.get("status") == "read" else None),
+                         depth_top=rd["depth_max"] if rd["mode"] == "depth" else None,
+                         depth_bottom=rd["depth_min"] if rd["mode"] == "depth" else None,
+                         # a reading on a shared document states its own place
+                         position=(r["position"] if (r["position"] and not head_here) else None), crs=crs)
             if r["position"]:
-                pt = [[float(r["position"][0]), float(r["position"][1]), float(h)]]
-                reg = node(rgid)
-                if reg is None:
-                    graph.add_node(AnnotationRegionNode(rgid, f"{r['name']} · {rd['key']}", geometry_kind="point",
-                                                        coords=pt, crs=crs, resource_id=did,
-                                                        description="Where the reading is, in the world"))
-                else:
-                    reg.coords, reg.crs = pt, crs
-                    reg.data.update({"coords": pt, "vertex_count": 1, "crs": crs, "resource_id": did})
-                add_edge(rgid, did, "is_on_resource")
-                add_edge(xid, rgid, "extracted_from")
-                regions.append(rgid)
+                # the place in the world is DERIVED (readings.reading_position):
+                # no region is written; an earlier import's region goes
+                old = node(rgid)
+                if old is not None:
+                    graph.remove_node(rgid)
                 placed += 1
             else:
-                add_edge(xid, did, "extracted_from")
                 not_placed += 1
+            add_edge(xid, did, "extracted_from")
             exts.append(xid)
             if node(uid) is None:
                 graph.add_node(DocumentaryStratigraphicUnit(uid, f"{r['name']} {rd['key']}"))
@@ -1237,8 +1246,18 @@ def run(graph: Any, mapping: Mapping[str, Any], path: str, *, epochs: Optional[M
                 else:
                     pn.value = v3
                     pn.data["value"] = v3
-                add_edge(uid, pid, "has_property")
+                q_side = rd["qualifier_max" if qual == HEIGHT_QUALIA[0] else "qualifier_min"]
+                if q_side:
+                    node(pid).data["qualifier"] = q_side   # «<=21,40»: a bound of the height, kept as such
+                else:
+                    node(pid).data.pop("qualifier", None)
+                if r["reference"] and r["collar"] is None:
+                    # the datum the height was read from (not the collar: that is
+                    # the document's georeference)
+                    node(pid).data["reference"] = dict(r["reference"])
                 add_edge(pid, xid, "has_data_provenance")
+            # the second shore: the unit has the properties the reading states
+            R.link_reading(graph, xid, uid)
             eid = ep_of.get(rd["key"])
             if eid:
                 add_edge(uid, eid, "has_first_epoch")
@@ -1280,13 +1299,14 @@ def run(graph: Any, mapping: Mapping[str, Any], path: str, *, epochs: Optional[M
 def _refers_in_bulk(graph: Any, extractor_id: str, epoch_id: str) -> None:
     """The epoch of the category as the time the reading refers to (set_by
     «import»); what a person wrote by hand is kept, an import's follows the
-    mapping (MICRO-PT14)."""
+    mapping (MICRO-PT14). A property the reading states (MICRO-PT18)."""
     from ..extractors_space import set_refers_to  # noqa: PLC0415
-    set_refers_to(graph, [extractor_id], from_epoch=epoch_id, to_epoch=epoch_id, set_by="import", only_unset=True)
+    from ..extractors_space import _refers_raw, _index  # noqa: PLC0415
     n = graph.find_node_by_id(extractor_id)
-    r = (getattr(n, "data", None) or {}).get("refers_to") if n is not None else None
-    if isinstance(r, dict) and r.get("set_by") == "import":
-        r["from_epoch"] = r["to_epoch"] = epoch_id
+    cur = _refers_raw(_index(graph), n) if n is not None else None
+    if isinstance(cur, dict) and cur and cur.get("set_by") != "import":
+        return
+    set_refers_to(graph, [extractor_id], from_epoch=epoch_id, to_epoch=epoch_id, set_by="import")
 
 
 def report_text(report: Mapping[str, Any], lang: str = "it") -> List[str]:
