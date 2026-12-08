@@ -5,6 +5,16 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The extractor in the Space is drawn with its EM glyph** (MICRO-PT19, 8 December 2026).
+  Visual rules 1.6.61: `render_modes.extractors_in_space.glyph` names the form, the official
+  pictogram `2d_glyphs.extractor` (`src/2D/extractor.svg`, node style `EXT`; a 3D consumer may
+  use its `3d_file`), at `size_px` 16 on the screen and in its canonical colours. PT14's
+  diamond and PT16's disc («cerchietti», `draw_as.circle`) were forms the language does not
+  have: `draw_as.options` become `glyph | extruded` (`aliases.circle = glyph`), the tube of
+  «extruded» keeps the glyph on top, the colour of the kind or category is painted only on
+  the stroke and the tube (`colour_on`), the linked / not-yet-linked state is a neutral ring.
+  New `tests/test_pt19_glifo_estrattore.py`; EMStudio's `check-space-glyphs` holds the drawing.
+
 - **What an extractor takes in: nothing new in `data`, properties with provenance, the
   position derived** (MICRO-PT18, 8 December 2026). New grammar module `s3dgraphy.readings`:
   what a reading STATES about what it read is a PropertyNode with `has_data_provenance` →

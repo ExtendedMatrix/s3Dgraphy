@@ -145,7 +145,7 @@ def test_the_datamodel_declares_refers_to():
 
 def test_the_visual_rule_is_declared_and_off_by_default():
     vr = json.loads((CFG / "em_visual_rules.json").read_text())
-    assert vr["version"] in ("1.6.59", "1.6.60")  # 1.6.60 MICRO-PT16
+    assert vr["version"] in ("1.6.59", "1.6.60", "1.6.61")  # 1.6.60 MICRO-PT16
     r = vr["render_modes"]["extractors_in_space"]
     assert r["default"] == "off" and r["label"] == "hover" and r["snap_px"] > 0 and r["size_px"] > 0
     ramps = json.loads((CFG / "em_color_ramps.json").read_text())["ramps"]

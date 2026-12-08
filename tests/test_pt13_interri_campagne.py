@@ -82,7 +82,7 @@ def test_the_datamodels_declare_what_pt13_writes():
     assert '"burial_map"' in text and "params_origin" in text and '"record"' in text and '"campaign"' in text
     del comb
     rules = load_json_mapping("em_visual_rules.json")
-    assert rules["version"] in ("1.6.58", "1.6.59", "1.6.60")  # 1.6.59 MICRO-PT14
+    assert rules["version"] in ("1.6.58", "1.6.59", "1.6.60", "1.6.61")  # 1.6.59 MICRO-PT14
     assert "map_algebra" in rules["dtc_kinds"]["process"]
     cor = rules["dtc_kinds"]["acquisition"]["coring"]
     assert cor["family"] == "capture" and cor["mapping"]["cidoc"] == "crm:E65_Creation"

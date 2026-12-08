@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.60",
+  "version": "1.6.61",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -71,7 +71,8 @@
     "1.5.0": "Initial EM 1.5 visual rules.",
     "1.6.17": "Added RepresentationModelNodeGroup node style (EM16-RMNG): the group family's dashed roundrectangle with the RM family's #FF6600 title-tab, and the is_in_representation_model_group edge style. Additive only — no existing style touched, and the epoch↔RM / Document→RM edges keep the rendering they had.",
     "1.6.33": "Added paradata_instances (E.D. 2026-10-09, «l'istanza è una vista»): the one rule by which every client draws, inside a paradata group, the masters its readers reach from outside — documents and properties alike. Nothing in the graph: s3dgraphy.paradata_view.view_instances reads this block.",
-    "1.6.60": "THE SPOT HEIGHTS DRAWN AS CIRCLES OR EXTRUDED (MICRO-PT16, E.D. 8 Dec 2026). render_modes.extractors_in_space.draw_as: circle (default: a disc of constant screen size) or extruded (a vertical tube max–min, radius_m with a minimum on screen min_px; flat_m for a reading with one height), chosen in the overlay; colour_by_options kind | category, a package's colour scheme winning over the palette. Declarations only: the drawing is the tool's."
+    "1.6.60": "THE SPOT HEIGHTS DRAWN AS CIRCLES OR EXTRUDED (MICRO-PT16, E.D. 8 Dec 2026). render_modes.extractors_in_space.draw_as: circle (default: a disc of constant screen size) or extruded (a vertical tube max–min, radius_m with a minimum on screen min_px; flat_m for a reading with one height), chosen in the overlay; colour_by_options kind | category, a package's colour scheme winning over the palette. Declarations only: the drawing is the tool's.",
+    "1.6.61": "THE EXTRACTOR IN THE SPACE IS DRAWN WITH ITS EM GLYPH (MICRO-PT19, E.D. 8 Dec 2026: «nello Spazio l'estrattore si disegna con il suo glifo EM»). PT14 read «a glyph of constant screen size» as any marker and drew a diamond; PT16 read «cerchietti» literally and declared draw_as.circle, «a small disc»: two forms the language does not have. Now render_modes.extractors_in_space.glyph names the form: `2d_glyphs.extractor` (the official pictogram, src/2D/extractor.svg, the same as the Matrix; node_styles.EXT), at size_px on the screen; a consumer that draws in 3D may use node_styles.EXT.3d_file instead. The glyph keeps its canonical colours (its `ground` role is not recolourable): the colour of the kind or of the category goes ONLY on the additional renderings, the stroke and the extruded tube. draw_as.options become glyph | extruded (`circle` is read as `glyph`, files and preferences of PT16); extruded keeps the tube max–min WITH the glyph on top. The linked / not-yet-linked state stays a neutral ring around the glyph (solid / dashed), a state like the selection, not a form. size_px 9 → 16 (the pictogram is unreadable under ~14 px). Declarations only: the drawing is the tool's."
   },
   "2d_render_glyph_types": {
     "_comment": "Node types the 2D renderer draws as a CENTRED GLYPH (their official icon) instead of a shape. Their box is HEIGHT-DRIVEN: the height is the engine node height and the width is that height times the `aspect` below (EM2 made them square; EM3 generalised the square to a per-glyph aspect). Keyed by RUNTIME node_type, deliberately: this block is read both by EMStudio's icons.ts and by its Rust layout engine, and a list keyed by node_type needs no alias table on either side (`node_styles` is keyed by the short abbreviation, EXT/COMB/..., which the engine does not know). Added in 1.6.11 (EM2) because the fact had been living as a hand-written set inside icons.ts, and the layout engine needs the same fact to give those nodes a height-driven box: a glyph drawn 32 wide inside a 90x32 box leaves empty margins, and the connect handle — anchored to the right edge of the box — ends up floating away from the glyph. NB two things this does NOT include. (1) `document` and `property`: their LABEL sits on the drawing (a sheet with a folded corner, a bracketed text annotation), so they are not centred icons. Since 1.6.21 the document has paths all the same and is listed in `sheet_types` below; the property has none (its width is its text). (2) DTC nodes: their glyph is chosen per NODE from `data.dtc_kind` and not from the type, so a consumer decides that node by node — a plain `link` is not a glyph, a `link` with a dtc_kind is.",
@@ -7420,9 +7421,17 @@
       }
     },
     "extractors_in_space": {
-      "_comment": "THE EXTRACTORS IN THE SPACE (MICRO-PT14). Not a representation model: the person's INTERPRETATIONS placed in the world (an extractor's region: a point in a CRS, or a region on a georeferenced model), lit to model on them. A glyph of CONSTANT SCREEN SIZE coloured by the extractor's kind (the package's em_kind, else the type of the reading — a spot height's code —, else the plain extractor); a vertical STROKE between its top and its bottom when the reading has both (the «sigaretta» of a core is one case); the label on hover only. A drawing tool of the proxies SNAPS to the glyph and to the two ends of the stroke within snap_px. OFF by default: lit from the Overlays and the Outliner, filtered by document or campaign, kind, the time it refers to (data.refers_to), the date of the document, linked to a property or not.",
+      "_comment": "THE EXTRACTORS IN THE SPACE (MICRO-PT14). Not a representation model: the person's INTERPRETATIONS placed in the world (an extractor's region: a point in a CRS, or a region on a georeferenced model), lit to model on them. The EM GLYPH of the extractor (`glyph`: 2d_glyphs.extractor, MICRO-PT19) at CONSTANT SCREEN SIZE, in its canonical colours; the colour of its kind (the package's em_kind, else the type of the reading — a spot height's code —, else the plain extractor) goes on its stroke and tube; a vertical STROKE between its top and its bottom when the reading has both (the «sigaretta» of a core is one case); the label on hover only. A drawing tool of the proxies SNAPS to the glyph and to the two ends of the stroke within snap_px. OFF by default: lit from the Overlays and the Outliner, filtered by document or campaign, kind, the time it refers to (data.refers_to), the date of the document, linked to a property or not.",
       "default": "off",
-      "size_px": 9,
+      "glyph": {
+        "_comment": "MICRO-PT19 · THE FORM of an extractor in the Space is the language's: the pictogram of 2d_glyphs[key] (2D, constant screen size) — or, for a consumer drawing it as an object, the node style's 3d_file. A consumer must not draw an extractor as any other shape (disc, diamond, dot): EMStudio's check-space-glyphs fails if it does. Its colours are the canonical ones (roles: ground not recolourable; ink/paper follow the theme as in the Matrix).",
+        "key": "extractor",
+        "node_style": "EXT",
+        "source": "src/2D/extractor.svg",
+        "threed": "node_styles.EXT.3d_file",
+        "colours": "canonical"
+      },
+      "size_px": 16,
       "outline_px": 1.5,
       "outline": "#FFFFFF",
       "stroke_px": 2,
@@ -7432,36 +7441,44 @@
         "node_style": "EXT",
         "key": "border_color"
       },
+      "colour_on": [
+        "stroke",
+        "tube"
+      ],
+      "_colour_on": "MICRO-PT19 · where the colour of the kind / category is painted: the stroke (glyph mode) and the tube (extruded). NEVER on the glyph: no variant of the extractor's pictogram is declared that carries a kind colour.",
       "colour_by": "kind",
       "kind_palette": "qualitative.set1",
       "_kind_palette": "the scale of em_color_ramps (ramps.qualitative.set1) the kinds take in order (sorted by their name, so the same kinds keep the same colours); the plain extractor without a kind takes colour_from",
       "linked_outline": {
-        "_comment": "an extractor already linked to a property (has_data_provenance, or combined into one) keeps the colour of its kind and gains a full outline; one not yet linked a dashed ring",
+        "_comment": "an extractor already linked to a property (has_data_provenance, or combined into one) gains a full neutral ring around its glyph; one not yet linked a dashed ring (a state, like the selection, not a form; MICRO-PT19: neutral, the kind colour stays off the glyph)",
         "linked": "solid",
         "unlinked": "dashed"
       },
       "draw_as": {
-        "_comment": "MICRO-PT16 (E.D. 8 Dec 2026: «deve essere possibile importarli e disegnarli come cerchietti o estruderli»). HOW the placed extractors are drawn, chosen in the overlay «Extractors»: circle — a small disc of constant screen size at the top (size_px), the thin stroke to the bottom kept; extruded — a vertical TUBE from the bottom to the top of the reading (max–min) whose radius is radius_m in the world and never under min_px on the screen; a reading with one height only is a short tube of flat_m centred on it. Both keep the colour, the outline (linked / not yet linked) and the snap of the drawing tools at the two ends.",
+        "_comment": "MICRO-PT16, corrected by MICRO-PT19. HOW the placed extractors are drawn, chosen in the overlay «Extractors»: glyph — the EM glyph (see `glyph`) of constant screen size at the top, the thin stroke to the bottom kept, coloured by kind; extruded — a vertical TUBE from the bottom to the top of the reading (max–min), coloured by kind, whose radius is radius_m in the world and never under min_px on the screen, WITH the EM glyph on top; a reading with one height only is a short tube of flat_m centred on it. Both keep the ring (linked / not yet linked) and the snap of the drawing tools at the two ends. `circle` (PT16) is read as `glyph`.",
         "options": [
-          "circle",
+          "glyph",
           "extruded"
         ],
-        "default": "circle",
-        "circle": {
-          "size_px": 9
+        "default": "glyph",
+        "glyph": {
+          "size_px": 16
         },
         "extruded": {
           "radius_m": 0.25,
           "min_px": 3,
           "flat_m": 0.2,
           "opacity": 0.9
+        },
+        "aliases": {
+          "circle": "glyph"
         }
       },
       "colour_by_options": [
         "kind",
         "category"
       ],
-      "_colour_by_options": "kind: the type of the reading (a spot height's code, else the package's em_kind); category: the category of the table (spot_height.category), each with its colour in the same palette, in order of name. A community package may declare its own colours for either (a colour scheme, .emc, bound to spot_height.type or spot_height.category, keys the concept IRIs): when the package is installed its colours win over the palette, MICRO-PT16"
+      "_colour_by_options": "kind: the type of the reading (a spot height's code, else the package's em_kind); category: the category of the reading (the property evidence_category, MICRO-PT18; spot_height.category in files not migrated), each with its colour in the same palette, in order of name. A community package may declare its own colours for either (a colour scheme, .emc, bound to spot_height.type or spot_height.category, keys the concept IRIs): when the package is installed its colours win over the palette, MICRO-PT16 The colour is painted on the stroke and the tube only (colour_on, MICRO-PT19)."
     },
     "core": {
       "_comment": "THE CORE (la «sigaretta») is a render mode generated from the TABLE (E.D.: «le carote sono solo un modo di visualizzare, il dato grezzo è una tabella»): from the collar down, one cylinder per tract between a category's max and min (each tract a USD, in its family's colour, the categories of structures and those of the terrain alike), a thin line for the parts not read. A radius on the ground (radius_m) with a MINIMUM ON SCREEN (min_radius_px), so a core stays visible from afar. Nothing of it is in the data.",

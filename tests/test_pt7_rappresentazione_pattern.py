@@ -88,7 +88,7 @@ def test_the_datamodel_lets_a_pattern_carry_a_footprint_and_a_point_only_there()
 
 def test_the_visual_rules_carry_the_three_forms():
     rules = _json("em_visual_rules.json")
-    assert rules["version"] in ("1.6.53", "1.6.54", "1.6.55", "1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60")  # 1.6.54 MICRO-PT8; 1.6.55 MICRO-PT9 (render modes); 1.6.56 MICRO-PT10
+    assert rules["version"] in ("1.6.53", "1.6.54", "1.6.55", "1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61")  # 1.6.54 MICRO-PT8; 1.6.55 MICRO-PT9 (render modes); 1.6.56 MICRO-PT10
     assert "1.6.53" in rules["_changelog"]
     rep = rules["node_styles"]["FunctionalUnitNodeGroup"]["pattern"]["representation"]
     assert rep["measure"] == "screen_share_of_diagonal"

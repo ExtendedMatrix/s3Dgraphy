@@ -81,7 +81,7 @@ def test_settlement_sits_between_territory_and_complex():
 
 def test_settlement_in_the_scale_from_the_size_and_the_csv():
     rules = json.loads((CFG / "em_visual_rules.json").read_text(encoding="utf-8"))
-    assert rules["version"] in ("1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60") and "1.6.56" in rules["_changelog"]  # 1.6.57 MICRO-PT12
+    assert rules["version"] in ("1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61") and "1.6.56" in rules["_changelog"]  # 1.6.57 MICRO-PT12
     bounds = rules["node_styles"]["FunctionalUnitNodeGroup"]["pattern"]["representation"]["scale_from_size"]["bounds"]
     assert [b[0] for b in bounds] == ["component", "room", "building", "complex", "settlement", "territory"]
     assert dict(bounds)["settlement"] == 5000
