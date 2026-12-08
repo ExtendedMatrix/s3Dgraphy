@@ -5,6 +5,29 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The spot heights through the mapped import, and the `quote` profile** (MICRO-PT16,
+  8 December 2026). New importer `importer.spot_heights` (mapping kind
+  `spot_heights`): repeated groups of columns declared once (`{key}` templates or `+N`
+  offsets from a letter), columns by name / `@letter` / index, a category → epoch
+  table editable at import (an unresolved epoch is reported, never invented), the code
+  of a reading read from a SKOS vocabulary (notation + scopeNote «relation: …»),
+  sentinels for «absent», absolute heights / depths / heights relative to a reference
+  column, document · campaign · bibliographic source per row, a preview that writes
+  nothing and a report (`report_text` it/en). Sources: xlsx, ods (stdlib), csv, dbf/shp
+  (a point layer places the rows; a polygon layer gives NO position — the centroid is
+  the caller's). Values are never corrected: an inverted max/min is kept and reported,
+  qualifiers `≤ ≥ c.ca` and ranges are kept. `mapping_registry` learns the type
+  `spot_heights` and reads the mappings an installed profile declares
+  (`profile.json` → `mappings`); `authoring.apply_mapping(..., options=)` and
+  `api.mapping_apply(..., options=)` route a spot mapping to the new importer;
+  `api.spot_heights_source`, `api.spot_heights_preview`, `api.spot_heights_epochs`.
+  **Node datamodel 1.6.67**: `ExtractorNode.spot_height` gains `natural`,
+  `category_concept`, `vocabulary`, `concept_max/min`, `qualifier_max/min`,
+  `reference`, `text`, `source`, `record`. **Visual rules 1.6.60**:
+  `extractors_in_space.draw_as` (circle · extruded, with minimum radius on screen) and
+  `colour_by_options` (kind · category). `paleosurface` only READS the new `natural`
+  flag (no calculation added). The vocabulary of the categories, the colours and the two
+  example mappings live in `em-profiles/profiles/quote`.
 - **The extractors in the Space** (MICRO-PT14, 8 December 2026). **Node datamodel
   1.6.66**: `ExtractorNode.refers_to` — the time the extractor REFERS TO, distinct
   from its act (`act_start`/`act_end`) and from its document's date: `from`/`to` in

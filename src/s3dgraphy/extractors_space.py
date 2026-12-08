@@ -284,8 +284,13 @@ def _kind_of(n: Any) -> Dict[str, Any]:
         return {"kind": str(d["em_kind"]), "family": "package", "code": None, "category": None}
     if sp:
         code = sp.get("type_max") or sp.get("type_min")
+        # MICRO-PT16: the concepts the reading's code and category resolve to
+        # in their vocabularies (written by the mapped import), so a profile's
+        # colour scheme keyed by concept can colour them
         return {"kind": "spot_height", "family": "spot_height",
-                "code": str(code).strip().upper() if code else None, "category": sp.get("category")}
+                "code": str(code).strip().upper() if code else None, "category": sp.get("category"),
+                "code_concept": sp.get("concept_max") or sp.get("concept_min") or None,
+                "category_concept": sp.get("category_concept") or None}
     pt = attrs.get("point_type") or d.get("point_type")
     if pt:
         return {"kind": f"point_type:{pt}", "family": "drawn", "code": None, "category": None}

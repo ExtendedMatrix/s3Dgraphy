@@ -144,6 +144,11 @@ def normalize_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
     """
     out = json.loads(json.dumps(mapping))          # deep copy, JSON-safe by construction
     out["source_settings"] = source_settings(mapping)
+    from ..importer import spot_heights as _spot
+    if _spot.is_spot_mapping(mapping):             # MICRO-PT16: nothing to resolve
+        if not mapping.get("source_settings") and not mapping.get("table_settings"):
+            out["source_settings"].pop("format_type", None)
+        return out
     index = cidoc_index()
     for name, column in (out.get("column_mappings") or {}).items():
         if not isinstance(column, dict):
@@ -203,6 +208,12 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
     `record_path`, a CIDOC class nothing in EM implements. The split matters
     because an editor should be able to save work in progress.
     """
+    # MICRO-PT16 · a mapping of SPOT HEIGHTS (kind «spot_heights») has its own
+    # grammar — record, position, groups of repeated columns, categories and
+    # their epochs, the vocabulary of the codes — and its own validator
+    from ..importer import spot_heights as _spot
+    if _spot.is_spot_mapping(mapping):
+        return _spot.validate(mapping)
     errors: List[str] = []
     warnings: List[str] = []
     columns = mapping.get("column_mappings")
@@ -1038,8 +1049,16 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                   injector: Optional[str] = None,
                   enrich_only: bool = False,
                   header_row: Optional[int] = None,
-                  source_lang: Optional[str] = None) -> Dict[str, Any]:
+                  source_lang: Optional[str] = None,
+                  options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Run a mapping over a source. `mode` is ``"volatile"`` or ``"bake"``.
+
+    MICRO-PT16 · a mapping of SPOT HEIGHTS (``kind: "spot_heights"``) is run
+    by :func:`s3dgraphy.importer.spot_heights.run`; ``options`` carries what
+    the person said at import: ``epochs`` ({category: epoch id or name, None
+    to take it away}), ``crs``, ``positions`` ({record id: [x, y]}),
+    ``stratigraphy``, ``lang``, ``base_dir``. The answer has the usual keys
+    plus ``report`` (the import's report) and ``report_text``.
 
     `header_row` (1-based) and `source_lang` (BCP 47) override the mapping's
     ``source_settings.header_row`` / ``source_settings.source_lang``. The header
@@ -1080,6 +1099,11 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                 "warnings": verdict["warnings"], "rows": 0,
                 "nodes_added": 0, "edges_added": 0,
                 "unmatched": [], "unmatched_count": 0}
+    from ..importer import spot_heights as _spot
+    if _spot.is_spot_mapping(mapping):
+        return _apply_spot(mapping, source, graph=graph, mode=mode, mapping_name=mapping_name,
+                           injector=injector, header_row=header_row, options=options or {},
+                           warnings=list(verdict["warnings"]))
     normalized = normalize_mapping(mapping)
     if header_row is not None:
         normalized["source_settings"]["header_row"] = header_row
@@ -1191,6 +1215,50 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
         "warnings": warnings,
         "errors": [],
     }
+
+
+def _apply_spot(mapping: Dict[str, Any], source: str, *, graph: Any, mode: str,
+                mapping_name: Optional[str], injector: Optional[str],
+                header_row: Optional[int], options: Dict[str, Any],
+                warnings: List[str]) -> Dict[str, Any]:
+    """`apply_mapping` for a spot-height mapping (MICRO-PT16): the same answer
+    (counts of what THIS call added, volatile or baked), plus the report."""
+    from ..graph import Graph
+    from ..importer import spot_heights as _spot
+    m = json.loads(json.dumps(mapping))
+    if header_row is not None:
+        m.setdefault("source_settings", {})["header_row"] = header_row
+    target = graph if graph is not None else Graph(graph_id="mapping_preview")
+    before_nodes = {n.node_id for n in target.nodes}
+    before_edges = {e.edge_id for e in target.edges}
+    try:
+        rep = _spot.run(target, m, source, epochs=options.get("epochs"), crs=options.get("crs"),
+                        positions=options.get("positions"), stratigraphy=options.get("stratigraphy"),
+                        lang=options.get("lang") or "it", base_dir=options.get("base_dir"),
+                        mapping_name=mapping_name)
+    except Exception as exc:                       # noqa: BLE001 — surfaced, not raised
+        return {"ok": False, "mode": mode, "rows": 0, "nodes_added": 0, "edges_added": 0,
+                "unmatched": [], "unmatched_count": 0, "warnings": warnings,
+                "errors": [f"{type(exc).__name__}: {exc}"]}
+    added_nodes = [n for n in target.nodes if n.node_id not in before_nodes]
+    added_edges = [e for e in target.edges if e.edge_id not in before_edges]
+    stamp = injector or f"mapping:{mapping_name or mapping.get('name') or 'inline'}"
+    if mode == "volatile":
+        from ..contract.connector import VOLATILE_KEY
+        for node in added_nodes:
+            data = getattr(node, "data", None)
+            if not isinstance(data, dict):
+                data = {}
+                setattr(node, "data", data)
+            data[VOLATILE_KEY] = stamp
+    return {"ok": True, "mode": mode, "format": _spot.format_of(source, (m.get("source_settings") or {}).get("format_type")),
+            "rows": rep["rows"], "nodes_added": len(added_nodes), "edges_added": len(added_edges),
+            "unmatched": [], "unmatched_count": 0, "volatile": mode == "volatile",
+            "injector": stamp if mode == "volatile" else None, "header": None,
+            "source_lang_written": 0, "graph": target,
+            "warnings": warnings + [w for w in rep["warnings"] if w not in warnings],
+            "errors": [], "report": {k: v for k, v in rep.items() if k != "ids"},
+            "report_text": {"it": _spot.report_text(rep, "it"), "en": _spot.report_text(rep, "en")}}
 
 
 # ─────────────────────────────────────────────────────────────────────────────

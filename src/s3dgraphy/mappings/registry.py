@@ -18,7 +18,13 @@ class MappingRegistry:
             'generic': [],
             # AUX-COMPLETE (2026-08-06, DP-61): source_list — a bibliographic list
             # of sources mapped into DocumentNodes (the Documents sheet of em_data).
-            'source_list': []
+            'source_list': [],
+            # MICRO-PT16 (E.D., 8 Dec 2026): spot heights read from a table
+            # (importer/spot_heights.py). No built-in mapping: the mappings of a
+            # community (its categories, its epochs) travel in its PACKAGE —
+            # the `mappings` of a profile (em-profiles, e.g. «quote») — and are
+            # found where the package is installed (`profile_mapping_dirs`).
+            'spot_heights': []
         }
         self._initialize_builtin_paths()
     
@@ -76,8 +82,24 @@ class MappingRegistry:
             self._mapping_directories[mapping_type].append(directory)
     
     def get_mapping_directories(self, mapping_type: str) -> List[str]:
-        """Get all directories for a mapping type in search order."""
-        return self._mapping_directories.get(mapping_type, [])
+        """Get all directories for a mapping type in search order (for
+        ``spot_heights``, then the installed packages' ``mappings``)."""
+        dirs = list(self._mapping_directories.get(mapping_type, []))
+        if mapping_type == 'spot_heights':
+            dirs += [d for d in profile_mapping_dirs() if d not in dirs]
+        return dirs
+
+    def add_profile_mappings(self, profile_folder: str, priority: str = 'high') -> List[str]:
+        """Register the mappings a community package carries (MICRO-PT16):
+        the files its ``profile.json`` names in ``mappings`` (or its folder
+        ``mappings/``), filed under the type each declares (``kind``, default
+        ``spot_heights``). Returns the directories added."""
+        added = []
+        for kind, d in _profile_mapping_folders(profile_folder):
+            if d not in self._mapping_directories.get(kind, []):
+                self.add_mapping_directory(kind, d, priority)
+                added.append(d)
+        return added
     
     def find_mapping_file(self, mapping_name: str, mapping_type: str) -> Optional[str]:
         """
@@ -165,6 +187,52 @@ class MappingRegistry:
                 continue
         
         return mappings
+
+def _profile_mapping_folders(profile_folder: str) -> List[tuple]:
+    """``[(kind, directory)]`` of the mappings a package folder carries: the
+    folders of the files ``profile.json`` names in ``mappings`` (``[{id, path,
+    kind?}]``), else ``mappings/`` when it exists."""
+    base = profile_folder
+    for sub in ("", "data"):
+        cand = os.path.join(profile_folder, sub, "profile.json") if sub else os.path.join(profile_folder, "profile.json")
+        if os.path.isfile(cand):
+            base = os.path.dirname(cand)
+            break
+    out: List[tuple] = []
+    try:
+        with open(os.path.join(base, "profile.json"), encoding="utf-8") as fh:
+            prof = json.load(fh)
+    except (OSError, ValueError):
+        prof = {}
+    for m in prof.get("mappings") or []:
+        if not isinstance(m, dict) or not m.get("path"):
+            continue
+        d = os.path.dirname(os.path.join(base, str(m["path"])))
+        item = (str(m.get("kind") or "spot_heights"), d)
+        if os.path.isdir(d) and item not in out:
+            out.append(item)
+    if not out and os.path.isdir(os.path.join(base, "mappings")):
+        out.append(("spot_heights", os.path.join(base, "mappings")))
+    return out
+
+
+def profile_mapping_dirs() -> List[str]:
+    """The ``mappings`` folders of the community packages INSTALLED on this
+    machine (``~/.s3dgraphy/profiles``): their spot-height mappings are offered
+    by the registry like the built-in ones. Empty when none is installed."""
+    try:
+        from ..profiles.store import installed, profiles_dir
+        rows = installed(all_versions=False)
+        base = profiles_dir()
+    except Exception:  # noqa: BLE001 — no store, no packages
+        return []
+    out: List[str] = []
+    for r in rows:
+        for _kind, d in _profile_mapping_folders(str(base / str(r.get("path") or ""))):
+            if d not in out:
+                out.append(d)
+    return out
+
 
 # Global instance
 mapping_registry = MappingRegistry()

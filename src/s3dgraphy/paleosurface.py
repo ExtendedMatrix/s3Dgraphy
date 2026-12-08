@@ -324,6 +324,9 @@ def spot_heights(graph: Any) -> List[Dict[str, Any]]:
                     "relation": t["relation"], "group": t["group"], "known": t["known"], "code": t["code"],
                     "category": sp.get("category"), "label": sp.get("label"),
                     "present": bool(sp.get("present")),
+                    # MICRO-PT16: a category the MAPPING declares natural (the
+                    # generic import, importer/spot_heights.py) — read, not computed
+                    "natural": bool(sp.get("natural")),
                     "collar": _data(dn).get(COLLAR_KEY) if dn else None})
     out.sort(key=lambda s: (str(s.get("category")), str(s.get("name"))))
     return out
@@ -2524,7 +2527,7 @@ def core_stratigraphy(graph: Any, documents: Optional[Sequence[str]] = None, *,
     anomalies: List[Dict[str, Any]] = []
 
     def natural(s):
-        return bool((KNOWN_CATEGORIES.get(str(s.get("category") or "").upper()) or {}).get("natural"))
+        return bool(s.get("natural")) or bool((KNOWN_CATEGORIES.get(str(s.get("category") or "").upper()) or {}).get("natural"))
 
     def bottom(s):
         return s["z_min"] if s["z_min"] is not None else s["z"]

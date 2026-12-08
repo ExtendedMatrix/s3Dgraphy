@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.59",
+  "version": "1.6.60",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -70,7 +70,8 @@
     "1.5.1": "Added LocationNodeGroup node style (dashed roundrectangle, kind-based border colour) and is_in_location edge style with primary_modifier override.",
     "1.5.0": "Initial EM 1.5 visual rules.",
     "1.6.17": "Added RepresentationModelNodeGroup node style (EM16-RMNG): the group family's dashed roundrectangle with the RM family's #FF6600 title-tab, and the is_in_representation_model_group edge style. Additive only — no existing style touched, and the epoch↔RM / Document→RM edges keep the rendering they had.",
-    "1.6.33": "Added paradata_instances (E.D. 2026-10-09, «l'istanza è una vista»): the one rule by which every client draws, inside a paradata group, the masters its readers reach from outside — documents and properties alike. Nothing in the graph: s3dgraphy.paradata_view.view_instances reads this block."
+    "1.6.33": "Added paradata_instances (E.D. 2026-10-09, «l'istanza è una vista»): the one rule by which every client draws, inside a paradata group, the masters its readers reach from outside — documents and properties alike. Nothing in the graph: s3dgraphy.paradata_view.view_instances reads this block.",
+    "1.6.60": "THE SPOT HEIGHTS DRAWN AS CIRCLES OR EXTRUDED (MICRO-PT16, E.D. 8 Dec 2026). render_modes.extractors_in_space.draw_as: circle (default: a disc of constant screen size) or extruded (a vertical tube max–min, radius_m with a minimum on screen min_px; flat_m for a reading with one height), chosen in the overlay; colour_by_options kind | category, a package's colour scheme winning over the palette. Declarations only: the drawing is the tool's."
   },
   "2d_render_glyph_types": {
     "_comment": "Node types the 2D renderer draws as a CENTRED GLYPH (their official icon) instead of a shape. Their box is HEIGHT-DRIVEN: the height is the engine node height and the width is that height times the `aspect` below (EM2 made them square; EM3 generalised the square to a per-glyph aspect). Keyed by RUNTIME node_type, deliberately: this block is read both by EMStudio's icons.ts and by its Rust layout engine, and a list keyed by node_type needs no alias table on either side (`node_styles` is keyed by the short abbreviation, EXT/COMB/..., which the engine does not know). Added in 1.6.11 (EM2) because the fact had been living as a hand-written set inside icons.ts, and the layout engine needs the same fact to give those nodes a height-driven box: a glyph drawn 32 wide inside a 90x32 box leaves empty margins, and the connect handle — anchored to the right edge of the box — ends up floating away from the glyph. NB two things this does NOT include. (1) `document` and `property`: their LABEL sits on the drawing (a sheet with a folded corner, a bracketed text annotation), so they are not centred icons. Since 1.6.21 the document has paths all the same and is listed in `sheet_types` below; the property has none (its width is its text). (2) DTC nodes: their glyph is chosen per NODE from `data.dtc_kind` and not from the type, so a consumer decides that node by node — a plain `link` is not a glyph, a `link` with a dtc_kind is.",
@@ -7438,7 +7439,29 @@
         "_comment": "an extractor already linked to a property (has_data_provenance, or combined into one) keeps the colour of its kind and gains a full outline; one not yet linked a dashed ring",
         "linked": "solid",
         "unlinked": "dashed"
-      }
+      },
+      "draw_as": {
+        "_comment": "MICRO-PT16 (E.D. 8 Dec 2026: «deve essere possibile importarli e disegnarli come cerchietti o estruderli»). HOW the placed extractors are drawn, chosen in the overlay «Extractors»: circle — a small disc of constant screen size at the top (size_px), the thin stroke to the bottom kept; extruded — a vertical TUBE from the bottom to the top of the reading (max–min) whose radius is radius_m in the world and never under min_px on the screen; a reading with one height only is a short tube of flat_m centred on it. Both keep the colour, the outline (linked / not yet linked) and the snap of the drawing tools at the two ends.",
+        "options": [
+          "circle",
+          "extruded"
+        ],
+        "default": "circle",
+        "circle": {
+          "size_px": 9
+        },
+        "extruded": {
+          "radius_m": 0.25,
+          "min_px": 3,
+          "flat_m": 0.2,
+          "opacity": 0.9
+        }
+      },
+      "colour_by_options": [
+        "kind",
+        "category"
+      ],
+      "_colour_by_options": "kind: the type of the reading (a spot height's code, else the package's em_kind); category: the category of the table (spot_height.category), each with its colour in the same palette, in order of name. A community package may declare its own colours for either (a colour scheme, .emc, bound to spot_height.type or spot_height.category, keys the concept IRIs): when the package is installed its colours win over the palette, MICRO-PT16"
     },
     "core": {
       "_comment": "THE CORE (la «sigaretta») is a render mode generated from the TABLE (E.D.: «le carote sono solo un modo di visualizzare, il dato grezzo è una tabella»): from the collar down, one cylinder per tract between a category's max and min (each tract a USD, in its family's colour, the categories of structures and those of the terrain alike), a thin line for the parts not read. A radius on the ground (radius_m) with a MINIMUM ON SCREEN (min_radius_px), so a core stays visible from afar. Nothing of it is in the data.",

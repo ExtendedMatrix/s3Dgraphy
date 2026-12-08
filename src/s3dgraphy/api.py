@@ -4248,7 +4248,8 @@ def mapping_apply(mapping: Dict[str, Any], source: str, *, graph: Any = None,
                   mode: str = "volatile", mapping_name: Optional[str] = None,
                   injector: Optional[str] = None, enrich_only: bool = False,
                   header_row: Optional[int] = None,
-                  source_lang: Optional[str] = None) -> Dict[str, Any]:
+                  source_lang: Optional[str] = None,
+                  options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """Run a mapping over a source: `mode="volatile"` (an auxiliary in the graph,
     out of the saved document until a bake) or `mode="bake"` (written in).
 
@@ -4270,6 +4271,7 @@ def mapping_apply(mapping: Dict[str, Any], source: str, *, graph: Any = None,
     result = apply_mapping(mapping, source, graph=graph, mode=mode,
                            mapping_name=mapping_name, injector=injector,
                            enrich_only=enrich_only, header_row=header_row,
+                           options=options,
                            source_lang=source_lang)
     # The stamp is read at LOAD, not at validation: this is the moment someone
     # runs a descriptor written months ago against a library that has moved.
@@ -4278,6 +4280,41 @@ def mapping_apply(mapping: Dict[str, Any], source: str, *, graph: Any = None,
     if stale and isinstance(result, dict):
         result.setdefault("warnings", []).extend(stale)
     return result
+
+
+# ── MICRO-PT16 · spot heights from a mapped table ───────────────────────────
+
+def spot_heights_source(path: str, settings: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """What a table of spot heights holds, for the generator of mappings:
+    ``{format, table, sheets, header, letters, rows (count), header_row,
+    geometry, note, samples (the first five rows), proposal}`` — the proposal
+    (:func:`s3dgraphy.importer.spot_heights.propose`) is the repeated groups of
+    columns the header SEEMS to hold, never an interpretation of an acronym."""
+    from .importer import spot_heights as _s
+    src = _s.read_source(path, settings)
+    return {k: src[k] for k in ("format", "table", "sheets", "header", "letters", "header_row", "geometry", "note")} | {
+        "rows": len(src["rows"]), "positions": len(src.get("positions") or {}),
+        "samples": [[None if v is None else (v if isinstance(v, (int, float)) else str(v)) for v in r]
+                    for r in src["rows"][:5]],
+        "proposal": _s.propose(src["header"])}
+
+
+def spot_heights_preview(mapping: Dict[str, Any], path: str, *, graph: Any = None, rows: int = 5,
+                         epochs: Optional[Dict[str, Any]] = None, positions: Optional[Dict[str, Any]] = None,
+                         lang: str = "it", base_dir: Optional[str] = None) -> Dict[str, Any]:
+    """The first rows of a table read with a spot-height mapping → the nodes
+    that WILL be born, the table category → epoch (as the mapping says,
+    changed by ``epochs``), the vocabulary read, the columns not found. Writes
+    nothing (:func:`s3dgraphy.importer.spot_heights.preview`)."""
+    from .importer import spot_heights as _s
+    return _s.preview(mapping, path, graph=graph, rows=rows, epochs=epochs, positions=positions, lang=lang,
+                      base_dir=base_dir)
+
+
+def spot_heights_epochs(graph: Any) -> List[Dict[str, Any]]:
+    """The epochs of a graph a category may be mapped on: ``[{id, name, start, end}]``."""
+    from .importer import spot_heights as _s
+    return _s.graph_epochs(graph)
 
 
 def mapping_target_groups(*, include_direct: bool = True
