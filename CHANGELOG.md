@@ -5,6 +5,35 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The carta degli interri, the tension calibrated, the coring campaigns** (MICRO-PT13,
+  8 December 2026, answers of E.D. to the reports of PT10–PT12). **Node datamodel
+  1.6.65**: `CombinerNode.interpolation` carries `params_origin` (each parameter
+  declared · remembered · calibrated · default, with the values remembered and the
+  calibration curve), `software` and `validation`; `CombinerNode.burial_map` (the
+  thickness between two palaeosurfaces); `ExtractorNode.spot_height.present`;
+  `ResourceNode.record` (the row of a borehole in its table); raster kind `thickness`;
+  `DTCAcquisitionNode.campaign`. **Connections 1.6.65**: the rule
+  `declared_source_assertion` reaches the `overlies` deduced inside a core (`also`):
+  reified in RDF as an `em:Assertion` (P140/P141, source = the extractor) and read back.
+  **Visual rules 1.6.58**: DTC kinds `map_algebra` (process) and `coring` (acquisition,
+  capture, E65); `render_modes.fill_map.ramp_ref` and `classes` (5 m from 0);
+  `evidence_gradient.proxies` (a switch of its own). **Colour ramps 1.1.0**:
+  `sequential.burial`. **Translations 1.30**. `paleosurface`: `thickness_check` reads
+  ATTGEO as the TOTAL thickness — equal where the geological top is reached (PQ1), a
+  minimum («≥») elsewhere, `to_verify` when the surface goes below it;
+  `calibrate_tension` (grid + golden-section, smoothing 0, RMSE/MAE/p50/p95 on a
+  reference) and `calibrate_combiner` (in place, the remembered values kept beside it);
+  `dtc_card` (method, tool, version, parameters with their origin, validation);
+  `thickness_grid`, `class_polygons`, `write_burial_map` (a combiner with its DTC: the
+  GeoTIFF of the thickness, the classes as GeoPackage and GeoJSON), `burial_maps`;
+  `import_boreholes` with `mapping.present` (the collar as a point of the present ground,
+  category `ATT`) and `mapping.campaign` (`write_campaigns`: one `DTCAcquisitionNode`
+  kind `coring` per campaign, its outputs the boreholes' record resources, the same form
+  as a photogrammetric campaign), `campaigns`; `core_stratigraphy` flags natural above
+  anthropic as `to_verify` (not corrected), `core_anomalies`. `gis.geopackage`:
+  `write_gpkg_polygons`, `write_polygons_geojson`. `pattern_representation.clip_areals`
+  takes the first `epoch` of both new patterns.
+
 - **The follow-ups of the palaeosurface** (MICRO-PT12, 8 December 2026, answers of
   E.D. 8 December 2026 to the report of PT9). **Node datamodel 1.6.64**: the place of a
   spot height is its EXTRACTOR'S REGION — an `AnnotationRegion` point in WORLD

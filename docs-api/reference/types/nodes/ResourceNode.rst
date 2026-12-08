@@ -5,7 +5,7 @@ ResourceNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.64, connections 1.6.64) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.65, connections 1.6.65) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Class to represent a link node (ResourceNode) in the graph.*
 
@@ -128,6 +128,8 @@ Fields
    * - ``z_range``
      - —
    * - ``raster``
+     - —
+   * - ``record``
      - —
 
 Edges

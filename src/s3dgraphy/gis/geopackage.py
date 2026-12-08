@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from .geojson import summarise
 from .wkb import read_gpkg_geometry
@@ -120,3 +120,130 @@ def read_gpkg_layer(path: str, layer: Optional[str] = None) -> Dict[str, Any]:
             "bbox": s["bbox"] or pick["bbox"], "bbox_declared": pick["bbox"],
             "fields": fields, "features": feats,
             "layers": [{k: x[k] for k in ("name", "data_type", "crs", "geometry_type")} for x in layers]}
+
+
+# ── writing (MICRO-PT13: the classes of the carta degli interri) ─────────────
+
+def _wkb_multipolygon(polygons: List[List[List[List[float]]]]) -> bytes:
+    import struct  # noqa: PLC0415
+    out = struct.pack("<BII", 1, 6, len(polygons))
+    for rings in polygons:
+        out += struct.pack("<BII", 1, 3, len(rings))
+        for ring in rings:
+            out += struct.pack("<I", len(ring)) + b"".join(struct.pack("<dd", float(p[0]), float(p[1])) for p in ring)
+    return out
+
+
+def _gpkg_blob_env(srs_id: int, wkb: bytes, bbox: List[float]) -> bytes:
+    """A GeoPackage geometry blob with its xy envelope (flags: little endian,
+    envelope kind 1)."""
+    import struct  # noqa: PLC0415
+    return b"GP" + bytes([0, 0b00000011]) + struct.pack("<i", int(srs_id)) + struct.pack("<dddd", *bbox) + wkb
+
+
+def write_gpkg_polygons(path: str, layer: str, features: List[Dict[str, Any]], *,
+                        epsg: Optional[int], fields: Optional[List[Tuple[str, str]]] = None,
+                        description: str = "", overwrite: bool = False) -> Dict[str, Any]:
+    """A GeoPackage (OGC 12-128r18, no GDAL) with ONE features layer of
+    MULTIPOLYGONs: ``features`` = ``[{polygons: [[outer, hole…], …],
+    properties: {…}}]`` (rings closed or not, in the CRS ``EPSG:<epsg>``);
+    ``fields`` = ``[(name, "TEXT"|"REAL"|"INTEGER")]`` (default: from the first
+    feature). The file is CREATED: an existing one is refused unless
+    ``overwrite`` (the caller's own output, written again). ``{path, layer,
+    features, bbox}``."""
+    import os  # noqa: PLC0415
+    if os.path.exists(path) and overwrite:
+        os.remove(path)
+    if os.path.exists(path):
+        raise GeoPackageError(f"{os.path.basename(path)} exists: a GeoPackage is written new, never over another")
+    srs = int(epsg) if epsg else 0
+    if fields is None:
+        first = (features[0].get("properties") if features else {}) or {}
+        fields = [(k, "REAL" if isinstance(v, float) else "INTEGER" if isinstance(v, int) and not isinstance(v, bool)
+                   else "TEXT") for k, v in first.items()]
+    con = sqlite3.connect(path)
+    try:
+        con.execute("PRAGMA application_id = 1196444487")  # 'GPKG'
+        con.execute("PRAGMA user_version = 10400")
+        con.execute("CREATE TABLE gpkg_spatial_ref_sys (srs_name TEXT NOT NULL, srs_id INTEGER PRIMARY KEY, "
+                    "organization TEXT NOT NULL, organization_coordsys_id INTEGER NOT NULL, definition TEXT NOT NULL, "
+                    "description TEXT)")
+        con.executemany("INSERT INTO gpkg_spatial_ref_sys VALUES (?,?,?,?,?,?)", [
+            ("Undefined cartesian SRS", -1, "NONE", -1, "undefined", None),
+            ("Undefined geographic SRS", 0, "NONE", 0, "undefined", None),
+            ("WGS 84 geodetic", 4326, "EPSG", 4326, "undefined", None)])
+        if srs and srs not in (4326,):
+            con.execute("INSERT INTO gpkg_spatial_ref_sys VALUES (?,?,?,?,?,?)",
+                        (f"EPSG:{srs}", srs, "EPSG", srs, "undefined", None))
+        con.execute("CREATE TABLE gpkg_contents (table_name TEXT NOT NULL PRIMARY KEY, data_type TEXT NOT NULL, "
+                    "identifier TEXT UNIQUE, description TEXT DEFAULT '', last_change DATETIME NOT NULL DEFAULT "
+                    "(strftime('%Y-%m-%dT%H:%M:%fZ','now')), min_x DOUBLE, min_y DOUBLE, max_x DOUBLE, max_y DOUBLE, "
+                    "srs_id INTEGER)")
+        con.execute("CREATE TABLE gpkg_geometry_columns (table_name TEXT NOT NULL, column_name TEXT NOT NULL, "
+                    "geometry_type_name TEXT NOT NULL, srs_id INTEGER NOT NULL, z TINYINT NOT NULL, m TINYINT NOT NULL, "
+                    "CONSTRAINT pk_geom_cols PRIMARY KEY (table_name, column_name))")
+        cols = ", ".join(f'"{n}" {t}' for n, t in fields)
+        con.execute(f'CREATE TABLE "{layer}" (fid INTEGER PRIMARY KEY AUTOINCREMENT, geom MULTIPOLYGON'
+                    + (f", {cols}" if cols else "") + ")")
+        allb = [float("inf"), float("inf"), float("-inf"), float("-inf")]
+        names = [n for n, _ in fields]
+        for f in features:
+            polys = []
+            for rings in f.get("polygons") or []:
+                rr = []
+                for ring in rings:
+                    ring = [list(p[:2]) for p in ring]
+                    if ring and ring[0] != ring[-1]:
+                        ring.append(list(ring[0]))
+                    rr.append(ring)
+                polys.append(rr)
+            xs = [p[0] for rr in polys for ring in rr for p in ring]
+            ys = [p[1] for rr in polys for ring in rr for p in ring]
+            if not xs:
+                continue
+            bb = [min(xs), max(xs), min(ys), max(ys)]
+            allb = [min(allb[0], bb[0]), min(allb[1], bb[2]), max(allb[2], bb[1]), max(allb[3], bb[3])]
+            blob = _gpkg_blob_env(srs, _wkb_multipolygon(polys), bb)
+            props = f.get("properties") or {}
+            con.execute(f'INSERT INTO "{layer}" (geom' + "".join(f', "{n}"' for n in names) + ") VALUES (?"
+                        + ",?" * len(names) + ")", [blob] + [props.get(n) for n in names])
+        bbox = None if allb[0] == float("inf") else allb
+        con.execute("INSERT INTO gpkg_contents (table_name, data_type, identifier, description, min_x, min_y, max_x, "
+                    "max_y, srs_id) VALUES (?,?,?,?,?,?,?,?,?)",
+                    (layer, "features", layer, description, *(bbox or [None] * 4), srs))
+        con.execute("INSERT INTO gpkg_geometry_columns VALUES (?,?,?,?,?,?)", (layer, "geom", "MULTIPOLYGON", srs, 0, 0))
+        con.commit()
+    finally:
+        con.close()
+    return {"path": path, "layer": layer, "features": len(features), "bbox": bbox}
+
+
+def write_polygons_geojson(path: str, features: List[Dict[str, Any]], crs: Optional[str], *,
+                           name: str = "") -> None:
+    """The same features (``[{polygons, properties}]``) as a GeoJSON
+    FeatureCollection of MultiPolygons, the CRS declared as the line writer
+    does (:func:`s3dgraphy.gis.geojson.write_lines_geojson`)."""
+    import json  # noqa: PLC0415
+    from ..geometry.frame import normalise_crs  # noqa: PLC0415
+    doc: Dict[str, Any] = {"type": "FeatureCollection"}
+    if name:
+        doc["name"] = name
+    c = normalise_crs(crs)
+    if c and c != "EPSG:4326" and c.startswith("EPSG:"):
+        doc["crs"] = {"type": "name", "properties": {"name": f"urn:ogc:def:crs:EPSG::{c.split(':', 1)[1]}"}}
+    feats = []
+    for f in features:
+        polys = []
+        for rings in f.get("polygons") or []:
+            rr = []
+            for ring in rings:
+                ring = [[round(float(p[0]), 3), round(float(p[1]), 3)] for p in ring]
+                if ring and ring[0] != ring[-1]:
+                    ring.append(list(ring[0]))
+                rr.append(ring)
+            polys.append(rr)
+        feats.append({"type": "Feature", "properties": dict(f.get("properties") or {}),
+                      "geometry": {"type": "MultiPolygon", "coordinates": polys}})
+    doc["features"] = feats
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, ensure_ascii=False, separators=(",", ":"))

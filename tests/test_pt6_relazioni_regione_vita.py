@@ -101,7 +101,7 @@ def _from_above(g):
 def test_region_is_the_widest_scale_there_and_back():
     assert FUNCTIONAL_SCALES[0] == "region" and FUNCTIONAL_SCALES[1] == "territory"
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.64"  # 1.6.64 MICRO-PT12; 1.6.63 MICRO-PT10: la scala insediamento
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.65"  #  1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 MICRO-PT12; 1.6.63 MICRO-PT10: la scala insediamento
     sc = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]["properties"]["scale"]
     assert tuple(sc["values"]) == FUNCTIONAL_SCALES
     assert sc["labels"]["region"] == "region"
@@ -135,7 +135,7 @@ def test_region_round_trips_through_rdf(tmp_path):
 
 def test_the_source_of_a_declared_relation_is_in_the_connections():
     conn = load_json_mapping("s3Dgraphy_connections_datamodel.json")
-    assert conn["s3Dgraphy_connections_model_version"] == "1.6.64"  # 1.6.64 MICRO-PT8
+    assert conn["s3Dgraphy_connections_model_version"] == "1.6.65"  #  1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 MICRO-PT8
     assert "source" in conn["edge_types"]["changed_from"]["attributes"]
     assert "1.6.63" in conn["_relative_chronology_origin_note"]
     for name in ("is_after", "has_same_time", "changed_from"):

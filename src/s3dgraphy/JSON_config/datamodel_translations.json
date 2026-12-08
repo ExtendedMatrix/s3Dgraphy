@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.29",
+ "version": "1.30",
  "languages": [
   "en",
   "it",
@@ -8919,6 +8919,48 @@
     "ro": "Vectorizare",
     "el": "Διανυσματοποίηση",
     "he": "וקטוריזציה"
+   }
+  },
+  "map_algebra": {
+   "label": {
+    "en": "Map algebra",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Algebra di mappe",
+    "el": "Άλγεβρα χαρτών",
+    "he": "אלגברת מפות",
+    "es": "Álgebra de mapas",
+    "pl": "Algebra map",
+    "ro": "Algebră de hărți",
+    "fr": "Algèbre de cartes",
+    "de": "Kartenalgebra"
+   }
+  },
+  "coring": {
+   "label": {
+    "en": "Coring campaign",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Campagna di carotaggio",
+    "el": "Εκστρατεία πυρηνοληψίας",
+    "he": "מסע קידוחי ליבה",
+    "es": "Campaña de sondeos",
+    "pl": "Kampania wierceń rdzeniowych",
+    "ro": "Campanie de carotaj",
+    "fr": "Campagne de carottage",
+    "de": "Bohrkampagne"
    }
   }
  },

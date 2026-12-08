@@ -868,7 +868,7 @@ def _from_shape(shape) -> List[Any]:
 def clip_areals(graph: Any, a_id: str, b_id: str, *, write: bool = False,
                 inside_name: Optional[str] = None, outside_name: Optional[str] = None,
                 parent: Optional[str] = "a", scale: Optional[str] = None,
-                author: Optional[str] = None) -> Dict[str, Any]:
+                author: Optional[str] = None, epoch: Optional[str] = None) -> Dict[str, Any]:
     """«Clip with…»: from two DECLARED areals — ``a`` the city, ``b`` the
     circuit of the walls — the INSIDE (a ∩ b, intra moenia) and the OUTSIDE
     (a − b, extra moenia: a polygon with a hole when b lies within a) as new
@@ -885,7 +885,9 @@ def clip_areals(graph: Any, a_id: str, b_id: str, *, write: bool = False,
     ``scale`` default a's), inside ``parent`` (default ``"a"``: the city holds
     both; None: no container), method ``clip``, citing as its sources the
     sources of BOTH starting areals; ``data.representation.clip`` says the
-    operation and the two patterns.
+    operation and the two patterns. ``epoch`` (MICRO-PT13, E.D. 8 Dec 2026:
+    the dialog asks the FIRST EPOCH, proposing the one of the walls — the
+    pattern one clips with) is the first epoch of both new patterns.
 
     Refuses (:class:`RepresentationRefused`) a pattern without a declared
     AREAL (a point has no inside). Returns ``{a, b, crs, sources, inside,
@@ -940,7 +942,7 @@ def clip_areals(graph: Any, a_id: str, b_id: str, *, write: bool = False,
                 continue
             name = (inside_name if key == "inside" else outside_name) or default
             written[key] = pattern_from_geometry(
-                graph, got["wkt"], name=name, scale=sc, parent=par, method="clip",
+                graph, got["wkt"], name=name, scale=sc, parent=par, method="clip", epoch=epoch,
                 source=sources[0] if sources else None, sources=sources[1:], author=author,
                 details={"clip": {"operation": got["operation"], "a": a_id, "b": b_id}})
         out["written"] = written

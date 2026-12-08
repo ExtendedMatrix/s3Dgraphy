@@ -2810,7 +2810,17 @@ class RDFExporter:
         if not isinstance(rule, dict):
             return []
         canonical, inverted = self.datamodel.resolve_edge_direction(edge.edge_type)
-        if canonical not in (rule.get("edges") or []):
+        # the main case and the further ones (``also``, connections 1.6.65,
+        # MICRO-PT13: an overlies deduced inside a core) share the reification
+        between_list = None
+        if canonical in (rule.get("edges") or []):
+            between_list = rule.get("between") or []
+        else:
+            for sub in rule.get("also") or []:
+                if isinstance(sub, dict) and canonical in (sub.get("edges") or []):
+                    between_list = sub.get("between") or []
+                    break
+        if between_list is None:
             return []
         attrs = getattr(edge, "attributes", None) or {}
         source = attrs.get("source")
@@ -2820,9 +2830,11 @@ class RDFExporter:
         subj_id = edge.edge_target if inverted else edge.edge_source
         obj_id = edge.edge_source if inverted else edge.edge_target
         subj, obj = g.find_node_by_id(subj_id), g.find_node_by_id(obj_id)
-        between = set(rule.get("between") or [])
-        if subj is None or obj is None or (between and (type(subj).__name__ not in between
-                                                        or type(obj).__name__ not in between)):
+        between = set(between_list)
+
+        def _is(n: Any) -> bool:   # the class or one of its ancestors (StratigraphicNode covers a USD)
+            return bool(between & {c.__name__ for c in type(n).__mro__})
+        if subj is None or obj is None or (between and (not _is(subj) or not _is(obj))):
             return []
         klass = _resolve_prefixed(rule.get("class"))
         p_s, p_o = _resolve_prefixed(rule.get("subject")), _resolve_prefixed(rule.get("object"))

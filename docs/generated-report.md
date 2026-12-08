@@ -10,9 +10,9 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev164 |
-| nodes datamodel | 1.6.64 |
-| connections datamodel | 1.6.64 |
+| s3dgraphy (library) | 1.6.0.dev165 |
+| nodes datamodel | 1.6.65 |
+| connections datamodel | 1.6.65 |
 | qualia datamodel | 1.6.24 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |

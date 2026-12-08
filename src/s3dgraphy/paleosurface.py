@@ -103,7 +103,10 @@ KNOWN_CATEGORIES: Dict[str, Dict[str, Any]] = {
              "epoch_words": ("ancient", "antico", "antica", "roman", "romano", "romana")},
     "TA": {"label": {"en": "late antique", "it": "tardoantico"},
            "epoch_words": ("late antique", "late antiquity", "tardoantico", "tardoantica", "tardo antico")},
-    "GEO": {"label": {"en": "geological (not anthropic)", "it": "geologico (non antropico)"},
+    "ATT": {"label": {"en": "present ground (collar)", "it": "piano attuale (boccaforo)"},
+            "epoch_words": ("present", "attuale", "contemporary", "contemporaneo", "contemporanea",
+                            "modern", "moderno", "moderna"), "present": True},
+    "GEO": {"label": {"en": "geological (not anthropic)", "it": "geologico (non antropico)"}, "natural": True,
             "epoch_words": ("not anthropic", "non antropico", "non antropica", "natural", "naturale",
                             "geologic", "geologico")},
     "ST_I": {"label": {"en": "imperial structures", "it": "strutture imperiali"},
@@ -320,6 +323,7 @@ def spot_heights(graph: Any) -> List[Dict[str, Any]]:
                     "z_max": zmax, "z_min": zmin, "type_max": sp.get("type_max"), "type_min": sp.get("type_min"),
                     "relation": t["relation"], "group": t["group"], "known": t["known"], "code": t["code"],
                     "category": sp.get("category"), "label": sp.get("label"),
+                    "present": bool(sp.get("present")),
                     "collar": _data(dn).get(COLLAR_KEY) if dn else None})
     out.sort(key=lambda s: (str(s.get("category")), str(s.get("name"))))
     return out
@@ -791,6 +795,93 @@ def cross_validate(points: Sequence[Sequence[float]], *, method: str = "rst",
             "bias": round(sum(rs) / len(rs), 4), "residuals": sorted(res, key=lambda r: r["i"])}
 
 
+#: WHERE A PARAMETER OF A COMPUTATION COMES FROM (MICRO-PT13, E.D. 8 Dec 2026:
+#: «la tensione, onestamente incerta»): ``declared`` (the person said it, and
+#: it is documented), ``remembered`` (the person remembers it, nothing
+#: documents it: «ricordata, non documentata», with the values remembered),
+#: ``calibrated`` (computed here by minimising a metric against a reference),
+#: ``default`` (nobody said it: the tool's default). Kept in
+#: ``CombinerNode.data.interpolation.params_origin`` (node datamodel 1.6.65).
+PARAM_ORIGINS = ("declared", "remembered", "calibrated", "default")
+#: the tensions tried by :func:`calibrate_tension` before the refinement
+CALIBRATION_TENSIONS = (100.0, 150.0, 200.0, 250.0, 300.0, 400.0, 500.0, 700.0, 900.0, 1000.0,
+                        1200.0, 1500.0, 1800.0, 2500.0, 4000.0)
+
+
+def _errors(d) -> Dict[str, Any]:
+    np = _np()
+    d = d[np.isfinite(d)]
+    if not len(d):
+        return {"n": 0, "rmse": None, "mae": None, "bias": None, "p50": None, "p95": None, "max": None}
+    a = np.sort(np.abs(d))
+    return {"n": int(len(d)), "rmse": round(float(np.sqrt((d * d).mean())), 4), "mae": round(float(a.mean()), 4),
+            "bias": round(float(d.mean()), 4), "p50": round(float(a[len(a) // 2]), 4),
+            "p95": round(float(a[min(len(a) - 1, int(0.95 * len(a)))]), 4), "max": round(float(a[-1]), 4)}
+
+
+def calibrate_tension(points: Sequence[Sequence[float]], reference: Sequence[Sequence[float]], *,
+                      tensions: Optional[Sequence[float]] = None, normalization: str = DEFAULT_NORMALIZATION,
+                      npmin: int = GRASS_NPMIN, smooth: float = 0.0, refine: bool = True, tol: float = 1.0,
+                      metric: str = "rmse", reference_name: Optional[str] = None) -> Dict[str, Any]:
+    """THE TENSION CALIBRATED on a reference surface (MICRO-PT13): the RST
+    through ``points`` with ``smooth`` (0 = the surface PASSES EXACTLY on the
+    points, v.surf.rst ``smooth=0``; GRASS's default is 0.1) evaluated at the
+    ``reference`` vertices [[x, y, z]] (the contours of 2011: E.D.'s product
+    of v.surf.rst), for every tension in ``tensions``; the one that minimises
+    ``metric`` (rmse · mae · p50) is refined by golden section to ``tol``.
+    ``{metric, normalization, smooth, npmin, dnorm_m, reference: {n, name},
+    curve: [{tension, phi_per_m, rmse, mae, bias, p50, p95, max, n,
+    refine?}], best}`` — the curve sorted by tension (the ERROR/TENSION
+    curve the DTC card draws)."""
+    np = _np()
+    pts = _dedupe(points)
+    if len(pts) < 3:
+        raise ValueError("at least 3 points are needed to calibrate")
+    R = np.asarray([[float(q[0]), float(q[1]), float(q[2])] for q in reference], dtype=float)
+    if not len(R):
+        raise ValueError("no reference vertex")
+    if metric not in ("rmse", "mae", "p50"):
+        raise ValueError("metric: rmse · mae · p50")
+    seen: Dict[float, Dict[str, Any]] = {}
+
+    def score(t: float, refined: bool = False) -> Dict[str, Any]:
+        t = round(float(t), 3)
+        if t not in seen:
+            m = _Model(pts, "rst", {"tension": t, "normalization": normalization, "npmin": npmin, "smooth": smooth})
+            row = {"tension": t, "phi_per_m": round(float(m.phi), 6),
+                   **_errors(m.predict(R[:, 0], R[:, 1]) - R[:, 2])}
+            if refined:
+                row["refine"] = True
+            seen[t] = row
+        return seen[t]
+
+    def val(r):
+        v = r.get(metric)
+        return float("inf") if v is None else v
+    grid = sorted({float(t) for t in (tensions or CALIBRATION_TENSIONS) if t > 0})
+    for t in grid:
+        score(t)
+    best = min(seen.values(), key=val)
+    if refine and len(grid) >= 2:
+        i = grid.index(best["tension"]) if best["tension"] in grid else 0
+        a, b = grid[max(0, i - 1)], grid[min(len(grid) - 1, i + 1)]
+        g = (math.sqrt(5) - 1) / 2
+        c, d = b - g * (b - a), a + g * (b - a)
+        for _ in range(40):
+            if b - a <= tol:
+                break
+            if val(score(c, True)) < val(score(d, True)):
+                b, d = d, c
+                c = b - g * (b - a)
+            else:
+                a, c = c, d
+                d = a + g * (b - a)
+        best = min(seen.values(), key=val)
+    return {"metric": metric, "normalization": normalization, "smooth": smooth, "npmin": npmin,
+            "dnorm_m": round(dnorm(pts, npmin), 3), "reference": {"n": int(len(R)), "name": reference_name},
+            "curve": [seen[k] for k in sorted(seen)], "best": dict(best)}
+
+
 def check_limits(grid: Dict[str, Any], spots: Iterable[Dict[str, Any]], *, tolerance: float = 0.05) -> List[Dict[str, Any]]:
     """The LIMITS verified after (Demetrescu & Fontana 2011): a PQ2 says the
     original interface was HIGHER (> its height), a PQ3 that it is LOWER (<):
@@ -928,7 +1019,8 @@ def write_interpolation(graph: Any, extractor_ids: Sequence[str], *, method: str
                         name: Optional[str] = None, polygons: Optional[Sequence[Dict[str, Any]]] = None,
                         polygons_source: Optional[str] = None, crs: Optional[str] = None,
                         cell: Optional[float] = None, k: int = 5, seed: int = 1,
-                        author: Optional[str] = None, act_start: Optional[str] = None) -> Dict[str, Any]:
+                        author: Optional[str] = None, act_start: Optional[str] = None,
+                        params_origin: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
     """«Interpolate the spot heights…»: a CombinerNode that ``combines`` the
     ADMITTED extractors and a USV/s (the continuation of the layer) whose
     PropertyNode ``surface`` has the combiner as its provenance; in the same
@@ -954,6 +1046,7 @@ def write_interpolation(graph: Any, extractor_ids: Sequence[str], *, method: str
     excluded = [s for s in spots if s not in cited]
     if len(cited) < 3:
         raise ValueError(f"{len(cited)} spot heights admitted: at least 3 are needed to interpolate")
+    given = set((params or {}).keys())
     params = dict(params or {})
     if method == "rst":
         params.setdefault("tension", DEFAULT_TENSION)
@@ -961,6 +1054,13 @@ def write_interpolation(graph: Any, extractor_ids: Sequence[str], *, method: str
         params.setdefault("normalization", DEFAULT_NORMALIZATION)
     else:
         params.setdefault("power", 2.0)
+    # WHERE EACH PARAMETER COMES FROM (MICRO-PT13): said by the caller =
+    # declared, filled here = default, unless params_origin says otherwise
+    origins = {k2: {"origin": "declared" if k2 in given else "default"} for k2 in params if not k2.startswith("_")}
+    for k2, o in (params_origin or {}).items():
+        if not isinstance(o, dict) or o.get("origin") not in PARAM_ORIGINS:
+            raise ValueError(f"params_origin[{k2!r}]: an origin among {', '.join(PARAM_ORIGINS)}")
+        origins[k2] = dict(o)
     pts = [[s["position"][0], s["position"][1], s["z"]] for s in cited]
     crs = crs or next((s["crs"] for s in cited if s.get("crs")), None)
     g = grid_spec(pts, cell=cell)
@@ -978,7 +1078,8 @@ def write_interpolation(graph: Any, extractor_ids: Sequence[str], *, method: str
                  + ("normalised as GRASS v.surf.rst: φ = tension / dnorm)" if params.get("normalization") == "grass"
                     else "normalised as v.surf.rst -t: φ = tension / 1000)"))
                 if method == "rst" else "s3dgraphy IDW (inverse distance weighting)",
-        "params": params, "crs": crs,
+        "params": params, "params_origin": origins, "crs": crs,
+        "software": [{"name": "s3dgraphy", "version": _version()}],
         "phi_per_m": round(phi_of(params, pts), 6) if method == "rst" else None,
         "filter": {"admitted": sorted(adm), "excluded": sorted(c for c in codes_seen if c not in adm),
                    "excluded_extractors": [s["extractor"] for s in excluded],
@@ -1024,6 +1125,121 @@ def write_interpolation(graph: Any, extractor_ids: Sequence[str], *, method: str
             "cited": [s["extractor"] for s in cited], "excluded": [s["extractor"] for s in excluded],
             "cross_validation": cv, "checks": checks, "grid": data[INTERP_KEY]["grid"],
             "overshoot_m": surf["overshoot_m"], "unstable": surf["unstable"]}
+
+
+def _version() -> str:
+    from . import __version__ as _v  # noqa: PLC0415
+    return str(_v)
+
+
+def calibrate_combiner(graph: Any, combiner_id: str, reference: Sequence[Sequence[float]], *,
+                       reference_name: str, tensions: Optional[Sequence[float]] = None,
+                       remembered: Optional[Sequence[float]] = None, remembered_note: Optional[str] = None,
+                       metric: str = "rmse", tol: float = 1.0, k: int = 5, seed: int = 1) -> Dict[str, Any]:
+    """MICRO-PT13 (a): the tension of an interpolation CALIBRATED on a
+    reference — the RST with smoothing 0 (exact on the cited points),
+    :func:`calibrate_tension` — and written IN PLACE on the combiner: the
+    tension becomes the best one (``params_origin.tension`` = calibrated, with
+    the error/tension curve, the metric and the reference), the values a
+    person REMEMBERS stay beside it (``remembered``: «ricordata, non
+    documentata»), φ, the cross-validation and the check of the limits are
+    computed again. The combiner's id does not change (its identity is the
+    act, not the number). ``{tension, phi_per_m, calibration, cross_validation}``."""
+    cid = _combiner_of(graph, combiner_id)
+    it = interpolation_of(graph, cid) if cid else None
+    if not it or it.get("method") != "rst":
+        raise ValueError(f"{combiner_id!r}: no RST interpolation computed here to calibrate")
+    spots = _points_of(graph, it["cited"])
+    pts = [[s["position"][0], s["position"][1], s["z"]] for s in spots if s["z"] is not None]
+    params = dict(it.get("params") or {})
+    norm = params.get("normalization") or "scale"
+    cal = calibrate_tension(pts, reference, tensions=tensions, normalization=norm,
+                            npmin=int(params.get("npmin", GRASS_NPMIN)), smooth=0.0, metric=metric, tol=tol,
+                            reference_name=reference_name)
+    params["tension"] = cal["best"]["tension"]
+    params["smooth"] = 0.0
+    origin: Dict[str, Any] = {"origin": "calibrated",
+                              "calibration": {k2: cal[k2] for k2 in ("metric", "normalization", "smooth", "npmin",
+                                                                      "dnorm_m", "reference", "curve", "best")}}
+    if remembered:
+        origin["remembered"] = {"values": [float(v) for v in remembered],
+                                "note": remembered_note or "remembered, not documented"}
+    data = _node(graph, cid).data[INTERP_KEY]
+    data["params"] = params
+    po = dict(data.get("params_origin") or {})
+    po["tension"] = origin
+    po["smooth"] = {"origin": "declared", "note": "0: the surface passes exactly on the points (v.surf.rst smooth=0)"}
+    data["params_origin"] = po
+    data["phi_per_m"] = round(phi_of(params, pts), 6)
+    cv = cross_validate(pts, method="rst", params=params, k=k, seed=seed)
+    data["cross_validation"] = {k2: cv[k2] for k2 in ("k", "n", "seed", "rmse", "mae", "max_abs", "bias")}
+    surf = interpolate(pts, method="rst", params=params, grid=data.get("grid"), crs=data.get("crs"))
+    excluded = _points_of(graph, (data.get("filter") or {}).get("excluded_extractors") or [])
+    data["checks"] = check_limits(surf, excluded)
+    data["overshoot_m"], data["unstable"] = surf["overshoot_m"], surf["unstable"]
+    data["validation"] = [{"metric": f"{metric} on the reference", "reference": reference_name,
+                           "value": cal["best"].get(metric), "n": cal["best"].get("n")},
+                          {"metric": "cross-validation rmse", "reference": f"{cv['k']} folds, seed {cv['seed']}",
+                           "value": cv["rmse"], "n": cv["n"]}]
+    data["software"] = [{"name": "s3dgraphy", "version": _version()}]
+    return {"tension": params["tension"], "phi_per_m": data["phi_per_m"], "calibration": cal,
+            "cross_validation": data["cross_validation"]}
+
+
+def dtc_card(graph: Any, node_id: str) -> Optional[Dict[str, Any]]:
+    """THE DTC CARD OF A COMBINER (MICRO-PT13 (b), the test case of the DTC for
+    the parameters of a computation): METHOD, TOOL, VERSION, the PARAMETERS
+    each with its ORIGIN (declared · remembered · calibrated · default) and
+    what the origin carries (the values remembered, the calibration curve),
+    the VALIDATION metrics. For an interpolation and for a carta degli
+    interri. None for a node with neither."""
+    cid = node_id if _type_of(_node(graph, node_id)) == "combiner" else _combiner_of(graph, node_id)
+    if cid is None:
+        return None
+    node = _node(graph, cid)
+    d = _data(node)
+    if isinstance(d.get(BURIAL_KEY), dict):
+        b = d[BURIAL_KEY]
+        return {"combiner": cid, "name": getattr(node, "name", None), "kind": "burial_map",
+                "method": "map algebra (top − bottom)", "tool": "s3dgraphy",
+                "software": b.get("software") or [], "external": False,
+                "params": [{"name": "top", "value": b.get("top_unit") or b.get("top"), "origin": "declared"},
+                           {"name": "bottom", "value": b.get("bottom_unit") or b.get("bottom"), "origin": "declared"},
+                           {"name": "class_step_m", "value": (b.get("classes") or {}).get("step"), "origin": "declared"}],
+                "validation": b.get("validation") or [], "calibration": None,
+                "outputs": b.get("result") or {}}
+    it = interpolation_of(graph, cid)
+    if not it:
+        return None
+    po = it.get("params_origin") or {}
+    params = []
+    for k2, v in (it.get("params") or {}).items():
+        if k2.startswith("_"):
+            continue
+        o = dict(po.get(k2) or {"origin": "declared" if it.get("external") else "default"})
+        row = {"name": k2, "value": v, "origin": o.get("origin")}
+        if o.get("remembered"):
+            row["remembered"] = o["remembered"]
+        if o.get("note"):
+            row["note"] = o["note"]
+        if o.get("calibration"):
+            c = o["calibration"]
+            row["calibration"] = {k3: c.get(k3) for k3 in ("metric", "reference", "best", "normalization", "smooth")}
+        params.append(row)
+    if it.get("phi_per_m") is not None:
+        params.append({"name": "phi_per_m", "value": it["phi_per_m"], "origin": "derived",
+                       "note": f"tension normalised: {it.get('params', {}).get('normalization') or 'scale'}"})
+    calib = next((dict((po.get(k2) or {}).get("calibration")) for k2 in po if (po.get(k2) or {}).get("calibration")), None)
+    validation = list(it.get("validation") or [])
+    cv = it.get("cross_validation") or {}
+    if not any(v.get("metric") == "cross-validation rmse" for v in validation) and cv.get("rmse") is not None:
+        validation.append({"metric": "cross-validation rmse", "reference": f"{cv.get('k')} folds, seed {cv.get('seed')}",
+                           "value": cv.get("rmse"), "n": cv.get("n")})
+    sw = it.get("software") or []
+    return {"combiner": cid, "name": it.get("name"), "kind": "interpolation", "method": it.get("method"),
+            "tool": it.get("tool"), "software": sw, "external": bool(it.get("external")),
+            "params": params, "validation": validation, "calibration": calib,
+            "outputs": it.get("result") or {}}
 
 
 def import_surface(graph: Any, raster_path: str, *, extractor_ids: Sequence[str] = (),
@@ -1438,25 +1654,38 @@ def surface_at(graph: Any, node_id: str, xy: Sequence[Sequence[float]], *,
 def thickness_check(graph: Any, bottom: str, *, field: str = "ATTGEO", base_dir: Optional[str] = None,
                     tolerance: float = 0.05) -> Dict[str, Any]:
     """The CONTROL of the carta degli interri «present – not anthropic» on the
-    boreholes (MICRO-PT12, ATTGEO = the total thickness of the stratigraphy,
-    collar − top of the geological, E.D. 8 Dec 2026): at each borehole whose
-    document kept ``field``, the thickness the map gives — the collar (the
-    present surface passes on it) minus the palaeosurface ``bottom`` there,
-    evaluated exactly — against the value of the table. ``{field, n,
-    mean_diff, max_abs, within, rows: [{document, name, table, map, diff,
-    cited}]}``; diff = map − table, ≈ 0 where the surface passes on the
-    borehole's own point."""
+    boreholes (MICRO-PT12; ATTGEO = «la potenza totale della stratigrafia
+    archeologica», the difference of height between the present and the
+    geological, E.D. 8 Dec 2026): at each borehole whose document kept
+    ``field``, the thickness the map gives — the collar (the present surface
+    passes on it) minus the palaeosurface ``bottom`` there, evaluated exactly —
+    against the value of the table.
+
+    WHERE THE GEOLOGICAL IS NOT REACHED (MICRO-PT13, E.D. 8 Dec 2026) the
+    value of the table is a MINIMUM («almeno»): the borehole's reading of the
+    bottom's category is not on the interface (PQ2 / PQ3, or no reading at
+    all), so the control reads ``map ≥ table`` there (``bound`` ``at_least``);
+    where the reading is a PQ1 it reads ``map = table`` (``bound`` ``equal``).
+    ``status`` ok · to_verify. ``{field, n, mean_diff, max_abs, within, equal:
+    {n, max_abs, within}, at_least: {n, ok, to_verify}, rows: [{document,
+    name, table, map, diff, cited, code, bound, status}]}``; diff = map − table."""
     cid = _combiner_of(graph, bottom)
     it = interpolation_of(graph, cid) if cid else None
     if not it:
         raise ValueError(f"{bottom!r} has no interpolation")
-    cited_docs = {s["document"] for s in _points_of(graph, it["cited"])}
-    ix = _index(graph)
+    cited_spots = _points_of(graph, it["cited"])
+    cited_docs = {s["document"] for s in cited_spots}
+    cat = it.get("category") or next((s.get("category") for s in cited_spots if s.get("category")), None)
     rows = []
     pos: Dict[str, List[float]] = {}
+    code_of: Dict[str, Optional[str]] = {}
     for s in spot_heights(graph):
         if s["document"] and s["document"] not in pos:
             pos[s["document"]] = s["position"]
+        if s["document"] and cat is not None and s.get("category") == cat:
+            # the code of the bottom's reading in this borehole (a PQ1 wins)
+            if code_of.get(s["document"]) != "PQ1":
+                code_of[s["document"]] = s.get("code")
     for n in graph.nodes:
         if _type_of(n) != "document":
             continue
@@ -1467,25 +1696,374 @@ def thickness_check(graph: Any, bottom: str, *, field: str = "ATTGEO", base_dir:
         if not isinstance(val, (int, float)) or not val or collar is None or n.node_id not in pos:
             continue
         rows.append({"document": n.node_id, "name": getattr(n, "name", None), "table": float(val),
-                     "collar": float(collar), "xy": pos[n.node_id], "cited": n.node_id in cited_docs})
+                     "collar": float(collar), "xy": pos[n.node_id], "cited": n.node_id in cited_docs,
+                     "code": code_of.get(n.node_id)})
     hs = surface_at(graph, cid, [r["xy"] for r in rows], base_dir=base_dir)
     out = []
     for r, h in zip(rows, hs):
         if h is None:
             continue
         mp = r["collar"] - h
+        diff = mp - r["table"]
+        bound = "equal" if (r["cited"] or r["code"] == "PQ1") else "at_least"
+        ok = abs(diff) <= tolerance if bound == "equal" else diff >= -tolerance
         out.append({"document": r["document"], "name": r["name"], "table": round(r["table"], 3),
-                    "map": round(mp, 3), "diff": round(mp - r["table"], 3), "cited": r["cited"]})
-    del ix
+                    "map": round(mp, 3), "diff": round(diff, 3), "cited": r["cited"], "code": r["code"],
+                    "bound": bound, "status": "ok" if ok else "to_verify"})
     diffs = [o["diff"] for o in out]
+    eq = [o for o in out if o["bound"] == "equal"]
+    al = [o for o in out if o["bound"] == "at_least"]
     cited = [o["diff"] for o in out if o["cited"]]
-    return {"field": field, "bottom": _unit_of(graph, cid), "n": len(out),
+    return {"field": field, "bottom": _unit_of(graph, cid), "category": cat, "n": len(out),
             "mean_diff": round(sum(diffs) / len(diffs), 4) if diffs else None,
             "max_abs": round(max(abs(v) for v in diffs), 4) if diffs else None,
             "within": sum(1 for v in diffs if abs(v) <= tolerance),
             "cited": {"n": len(cited), "max_abs": round(max(abs(v) for v in cited), 4) if cited else None,
                       "within": sum(1 for v in cited if abs(v) <= tolerance)},
+            "equal": {"n": len(eq), "max_abs": round(max(abs(o["diff"]) for o in eq), 4) if eq else None,
+                      "within": sum(1 for o in eq if o["status"] == "ok")},
+            "at_least": {"n": len(al), "ok": sum(1 for o in al if o["status"] == "ok"),
+                         "to_verify": sum(1 for o in al if o["status"] == "to_verify"),
+                         "min_diff": round(min(o["diff"] for o in al), 4) if al else None},
             "tolerance": tolerance, "rows": out}
+
+
+# ── the carta degli interri, a citizen of its own (MICRO-PT13) ──────────────
+
+#: ``CombinerNode.data.burial_map`` (node datamodel 1.6.65) = {top, bottom (the
+#: combiners of the two palaeosurfaces), top_unit, bottom_unit, crs, grid,
+#: stats, classes: {step, start, rows}, ramp, result: {raster, classes_gpkg,
+#: classes_geojson}, software, validation}
+BURIAL_KEY = "burial_map"
+#: the DTC process kind of the raster of the thickness (em_visual_rules 1.6.58)
+DTC_MAP_ALGEBRA = "map_algebra"
+#: the colour scale of the carta degli interri (em_color_ramps 1.1.0,
+#: sequential): the false colours of the render mode fill_map
+BURIAL_RAMP = ("sequential", "burial")
+DEFAULT_CLASS_STEP = 5.0
+
+
+def burial_ramp() -> List[str]:
+    """The colours of the carta degli interri (``em_color_ramps``
+    sequential.burial), from the thinnest to the thickest."""
+    from .nodes.base_node import load_json_mapping  # noqa: PLC0415
+    r = load_json_mapping("em_color_ramps.json").get("ramps") or {}
+    return list(((r.get(BURIAL_RAMP[0]) or {}).get(BURIAL_RAMP[1]) or {}).get("colors") or [])
+
+
+def thickness_grid(graph: Any, top: str, bottom: str, *, base_dir: Optional[str] = None) -> Dict[str, Any]:
+    """The THICKNESS between two palaeosurfaces, top − bottom, on the grid of
+    ``top`` (its declared grid, or its raster as it is): the bottom evaluated
+    EXACTLY at the nodes when computed here, bilinear on its raster when
+    imported; no value where either has none (outside the bottom's own grid:
+    no extrapolation). ``{origin, cell, nx, ny, z, min, max, mean, cells}``."""
+    tg = full_surface(graph, top, base_dir=base_dir)
+    bg = full_surface(graph, bottom, base_dir=base_dir)
+    if tg is None or bg is None:
+        raise ValueError("both palaeosurfaces must have a surface (an interpolation or a raster)")
+    nx, ny, c = int(tg["nx"]), int(tg["ny"]), float(tg["cell"])
+    o = tg["origin"]
+    idx, xy = [], []
+    for j in range(ny):
+        for i in range(nx):
+            a = tg["z"][j * nx + i]
+            x, y = o[0] + i * c, o[1] + j * c
+            if a is None or sample(bg, x, y) is None:
+                continue
+            idx.append(j * nx + i)
+            xy.append([x, y])
+    hb = surface_at(graph, bottom, xy, base_dir=base_dir) if xy else []
+    z: List[Optional[float]] = [None] * (nx * ny)
+    for k, h in zip(idx, hb):
+        if h is not None and math.isfinite(h):
+            z[k] = round(tg["z"][k] - h, 3)
+    vals = [v for v in z if v is not None]
+    return {"origin": [float(o[0]), float(o[1])], "cell": c, "nx": nx, "ny": ny, "z": z,
+            "min": min(vals) if vals else None, "max": max(vals) if vals else None,
+            "mean": round(sum(vals) / len(vals), 3) if vals else None, "cells": len(vals)}
+
+
+def class_breaks(vmin: float, vmax: float, step: float = DEFAULT_CLASS_STEP, start: float = 0.0) -> List[Dict[str, Any]]:
+    """The CLASSES of a thickness, every ``step`` metres from ``start``
+    (0–5, 5–10, 10–15 m…), as many as the values need; a negative thickness
+    (the top under the bottom: an anomaly to verify) is its own class «< start».
+    ``[{class, lo, hi, label}]`` (lo included, hi excluded; class −1 = below)."""
+    if not (step and step > 0):
+        raise ValueError("the step of the classes must be a positive number of metres")
+    out: List[Dict[str, Any]] = []
+    if vmin is not None and vmin < start:
+        out.append({"class": -1, "lo": None, "hi": float(start), "label": f"< {start:g} m"})
+    top = max(vmax if vmax is not None else start, start)
+    k = 0
+    while True:
+        lo = start + k * step
+        hi = lo + step
+        out.append({"class": k, "lo": round(lo, 6), "hi": round(hi, 6), "label": f"{lo:g}–{hi:g} m"})
+        if hi > top:
+            break
+        k += 1
+    return out
+
+
+def _class_of(v: float, step: float, start: float) -> int:
+    return -1 if v < start else int(math.floor((v - start) / step))
+
+
+def _ring_area(ring: Sequence[Sequence[float]]) -> float:
+    a = 0.0
+    for i in range(len(ring)):
+        x1, y1 = ring[i][0], ring[i][1]
+        x2, y2 = ring[(i + 1) % len(ring)][0], ring[(i + 1) % len(ring)][1]
+        a += x1 * y2 - x2 * y1
+    return a / 2.0
+
+
+def _cell_rings(cells: Iterable[Tuple[int, int]]) -> List[List[Tuple[int, int]]]:
+    """The boundary of a set of grid cells as closed rings of CORNER indices
+    (corner (i, j) = the south-west corner of cell (i, j)): every cell gives its
+    four edges counter-clockwise, the shared ones cancel, the rest chain — at a
+    corner where two loops touch the walk turns LEFT first (it hugs the inside),
+    so a ring never crosses itself. Collinear corners are dropped. Outer rings
+    come counter-clockwise, holes clockwise."""
+    cs = set(cells)
+    edges: Dict[Tuple[int, int], List[Tuple[int, int]]] = {}
+    n_edges = 0
+    for (i, j) in cs:
+        for a, b, nb in (((i, j), (i + 1, j), (i, j - 1)), ((i + 1, j), (i + 1, j + 1), (i + 1, j)),
+                         ((i + 1, j + 1), (i, j + 1), (i, j + 1)), ((i, j + 1), (i, j), (i - 1, j))):
+            if nb in cs:
+                continue
+            edges.setdefault(a, []).append(b)
+            n_edges += 1
+    rings = []
+
+    def turn_rank(din, dout):
+        # left = 0, straight = 1, right = 2 (back = 3)
+        cross = din[0] * dout[1] - din[1] * dout[0]
+        dot = din[0] * dout[0] + din[1] * dout[1]
+        return 0 if cross > 0 else 1 if dot > 0 else 2 if cross < 0 else 3
+    while edges:
+        start = next(iter(edges))
+        ring = [start]
+        cur = start
+        prev_dir = None
+        while True:
+            outs = edges.get(cur)
+            if not outs:
+                break
+            if prev_dir is None or len(outs) == 1:
+                nxt = outs[0]
+            else:
+                nxt = min(outs, key=lambda q: turn_rank(prev_dir, (q[0] - cur[0], q[1] - cur[1])))
+            outs.remove(nxt)
+            if not outs:
+                del edges[cur]
+            prev_dir = (nxt[0] - cur[0], nxt[1] - cur[1])
+            cur = nxt
+            if cur == start:
+                break
+            ring.append(cur)
+        # drop the collinear corners
+        simp = []
+        m = len(ring)
+        for k in range(m):
+            a, b, c2 = ring[k - 1], ring[k], ring[(k + 1) % m]
+            if (b[0] - a[0]) * (c2[1] - b[1]) - (b[1] - a[1]) * (c2[0] - b[0]) != 0:
+                simp.append(b)
+        if len(simp) >= 3:
+            rings.append(simp)
+    return rings
+
+
+def class_polygons(grid: Dict[str, Any], *, step: float = DEFAULT_CLASS_STEP, start: float = 0.0) -> List[Dict[str, Any]]:
+    """The PARTITION IN CLASSES of a thickness grid as POLYGONS, one
+    multipolygon per class (the vector layer of the carta degli interri, «lo
+    facevo spesso, si vede nelle tavole del libro»): each grid node is a cell
+    of ``cell`` metres centred on it, the cells of a class merged, holes kept.
+    ``[{class, lo, hi, label, cells, area_m2, polygons: [[outer, hole…]]}]``
+    in the grid's coordinates."""
+    nx, ny, c = int(grid["nx"]), int(grid["ny"]), float(grid["cell"])
+    ox, oy = float(grid["origin"][0]) - c / 2, float(grid["origin"][1]) - c / 2
+    vals = [v for v in grid["z"] if v is not None]
+    if not vals:
+        return []
+    breaks = {b["class"]: b for b in class_breaks(min(vals), max(vals), step, start)}
+    by: Dict[int, List[Tuple[int, int]]] = {}
+    for j in range(ny):
+        for i in range(nx):
+            v = grid["z"][j * nx + i]
+            if v is None:
+                continue
+            by.setdefault(_class_of(v, step, start), []).append((i, j))
+    out = []
+    for k in sorted(by):
+        rings = [[(ox + a * c, oy + b * c) for a, b in r] for r in _cell_rings(by[k])]
+        outers = [r for r in rings if _ring_area(r) > 0]
+        holes = [r for r in rings if _ring_area(r) < 0]
+        polys = [[r] for r in sorted(outers, key=_ring_area)]
+        for h in holes:
+            # a point just inside the class next to the hole's first edge
+            (x1, y1), (x2, y2) = h[0], h[1]
+            mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+            dx, dy = x2 - x1, y2 - y1
+            ln = math.hypot(dx, dy) or 1.0
+            px, py = mx - dy / ln * c * 0.25, my + dx / ln * c * 0.25
+            home = next((pp for pp in polys if _point_in_ring(px, py, pp[0])), None)
+            if home is not None:
+                home.append(h)
+        b = breaks.get(k) or {"class": k, "lo": start + k * step, "hi": start + (k + 1) * step,
+                              "label": f"{start + k * step:g}–{start + (k + 1) * step:g} m"}
+        out.append({**b, "cells": len(by[k]), "area_m2": round(len(by[k]) * c * c, 1),
+                    "polygons": [[[list(p) for p in ring] for ring in pp] for pp in polys]})
+    return out
+
+
+def burial_map_of(graph: Any, combiner_id: str) -> Optional[Dict[str, Any]]:
+    """The carta degli interri a combiner declares: ``{combiner, name, cited,
+    **data.burial_map}``, or None."""
+    c = _node(graph, combiner_id)
+    if c is None or _type_of(c) != "combiner" or not isinstance(_data(c).get(BURIAL_KEY), dict):
+        return None
+    return {"combiner": combiner_id, "name": getattr(c, "name", None),
+            "cited": _out(graph, combiner_id, "combines"), **_data(c)[BURIAL_KEY]}
+
+
+def burial_maps(graph: Any) -> List[Dict[str, Any]]:
+    """Every carta degli interri of the graph."""
+    return [burial_map_of(graph, n.node_id) for n in graph.nodes
+            if _type_of(n) == "combiner" and isinstance(_data(n).get(BURIAL_KEY), dict)]
+
+
+def write_burial_map(graph: Any, top: str, bottom: str, out_dir: str, *, step: float = DEFAULT_CLASS_STEP,
+                     start: float = 0.0, name: Optional[str] = None, stem: Optional[str] = None,
+                     base_dir: Optional[str] = None, rel_dir: str = CHAIN_FOLDER, formats: Sequence[str] = ("gpkg", "geojson"),
+                     author: Optional[str] = None, at: Optional[str] = None) -> Dict[str, Any]:
+    """«Carta degli interri…» (MICRO-PT13, E.D. 8 Dec 2026): the thickness
+    between two palaeosurfaces of epochs (present – geological by default in
+    the dialog) as the OUTPUT OF A COMBINER, with its DTC:
+
+    * a CombinerNode «Carta degli interri · <top> – <bottom>» that ``combines``
+      the extractors both surfaces cite, its ``data.burial_map`` (node
+      datamodel 1.6.65) saying top, bottom, grid, statistics, classes, ramp;
+    * the RASTER of the thickness (GeoTIFF float32, ``<stem>.tif``), the
+      combiner's output resource (``gis_layer``, raster kind ``thickness``),
+      DTC step ``map_algebra`` (em_visual_rules 1.6.58) from the DEMs of the
+      two surfaces when they were exported;
+    * the CLASSES every ``step`` metres as a VECTOR layer of polygons per class
+      (``<stem>_classi_<step>m.gpkg`` and ``.geojson``, exportable), each a
+      ``gis_layer`` of the combiner, DTC step ``classification`` from the raster.
+
+    Shown in FALSE COLOURS by the render mode ``fill_map`` with the ramp
+    ``em_color_ramps`` sequential.burial. Files are written new under
+    ``out_dir`` (their urls ``rel_dir/<file>``). ``{combiner_id, raster_id,
+    classes: {gpkg, geojson}, grid, stats, classes_rows, process_ids, warnings}``."""
+    from .dtc.ingest import declare_derivation  # noqa: PLC0415
+    from .gis.geopackage import write_gpkg_polygons, write_polygons_geojson  # noqa: PLC0415
+    from .gis.geotiff import write_geotiff  # noqa: PLC0415
+    from .gis.layer import add_gis_layer  # noqa: PLC0415
+    from .nodes.combiner_node import CombinerNode  # noqa: PLC0415
+    tc, bc = _combiner_of(graph, top), _combiner_of(graph, bottom)
+    ti = interpolation_of(graph, tc) if tc else None
+    bi = interpolation_of(graph, bc) if bc else None
+    if not ti or not bi:
+        raise ValueError("top and bottom must be palaeosurfaces (a USV/s produced by an interpolation, or its combiner)")
+    if tc == bc:
+        raise ValueError("top and bottom are the same surface")
+    crs = ti.get("crs") or bi.get("crs")
+    if ti.get("crs") and bi.get("crs") and _epsg(ti["crs"]) != _epsg(bi["crs"]):
+        raise ValueError(f"the two surfaces are in {ti['crs']} and {bi['crs']}: reproject first")
+    grid = thickness_grid(graph, tc, bc, base_dir=base_dir)
+    if not grid["cells"]:
+        raise ValueError("the two surfaces do not overlap: no thickness to map")
+    tname = (ti.get("units") and getattr(_node(graph, ti["units"][0]), "name", None)) or ti.get("name") or tc
+    bname = (bi.get("units") and getattr(_node(graph, bi["units"][0]), "name", None)) or bi.get("name") or bc
+    key = _stable("burial", tc, bc)
+    cid = f"comb.burial.{key}"
+    label = name or f"Carta degli interri · {tname} – {bname}"
+    stem = stem or f"interri_{key}"
+    os.makedirs(out_dir, exist_ok=True)
+    warnings: List[str] = []
+    # ── the combiner
+    comb = _node(graph, cid)
+    if comb is None:
+        comb = CombinerNode(cid, label, description="The thickness between two palaeosurfaces (carta degli interri, MICRO-PT13)",
+                            data={})
+        graph.add_node(comb)
+    else:
+        comb.name = label
+    for x in sorted(set(ti.get("cited") or []) | set(bi.get("cited") or [])):
+        eid = f"{cid}__combines__{x}"
+        if graph.find_edge_by_id(eid) is None:
+            graph.add_edge(eid, cid, x, "combines")
+    # ── the raster
+    tif = os.path.join(out_dir, f"{stem}.tif")
+    rows, aff = grid_rows(grid)
+    write_geotiff(tif, rows, affine=aff, epsg=_epsg(crs), nodata=NODATA)
+    got = add_gis_layer(graph, tif, url=f"{rel_dir}/{stem}.tif" if rel_dir else os.path.basename(tif), crs=crs,
+                        attach_to=cid, name=f"Interri · {tname} – {bname}")
+    rid = got["resource_id"]
+    warnings += got["warnings"]
+    res = _node(graph, rid)
+    if res is not None:
+        res.data.setdefault("raster", {})["kind"] = "thickness"
+        res.data["tier"] = "distribution"
+    inputs = [d for d in (dem_of(graph, tc), dem_of(graph, bc)) if d]
+    sw = [{"name": "s3dgraphy", "version": _version()}]
+    st = declare_derivation(graph, rid, inputs, dtc_kind=DTC_MAP_ALGEBRA, technique="thickness: top − bottom",
+                            parameters={"expression": "top − bottom", "top": tc, "bottom": bc, "crs": crs,
+                                        "grid": {k: grid[k] for k in ("origin", "cell", "nx", "ny")},
+                                        "bottom_evaluated": "exactly at the nodes (computed here)"
+                                        if (bi.get("result") or {}).get("kind") != "raster" else "bilinear on its raster"},
+                            software=sw, author=author, at=at, name=f"Interri · {tname} – {bname}")
+    pids = [st.get("process_id")]
+    warnings += st.get("warnings") or []
+    # ── the classes, a vector layer
+    rows_c = class_polygons(grid, step=step, start=start)
+    feats = [{"polygons": r["polygons"],
+              "properties": {"class": int(r["class"]), "lo_m": r["lo"], "hi_m": r["hi"], "label": r["label"],
+                             "area_m2": float(r["area_m2"])}} for r in rows_c]
+    fields = [("class", "INTEGER"), ("lo_m", "REAL"), ("hi_m", "REAL"), ("label", "TEXT"), ("area_m2", "REAL")]
+    out_cls: Dict[str, str] = {}
+    for fmt in formats:
+        fn = f"{stem}_classi_{step:g}m.{fmt}"
+        fp = os.path.join(out_dir, fn)
+        if fmt == "gpkg":
+            write_gpkg_polygons(fp, f"interri_classi_{step:g}m".replace(".", "_"), feats, epsg=_epsg(crs), fields=fields,
+                                description=label, overwrite=True)
+        elif fmt == "geojson":
+            write_polygons_geojson(fp, feats, crs, name=f"{label} · classi {step:g} m")
+        else:
+            raise ValueError(f"format {fmt!r}: gpkg · geojson")
+        g2 = add_gis_layer(graph, fp, url=f"{rel_dir}/{fn}" if rel_dir else fn, crs=crs, attach_to=cid,
+                           name=f"Interri · classi {step:g} m ({fmt})", feature_key="class")
+        warnings += g2["warnings"]
+        r2 = _node(graph, g2["resource_id"])
+        if r2 is not None:
+            r2.data["tier"] = "distribution"
+        s2 = declare_derivation(graph, g2["resource_id"], [rid], dtc_kind="classification",
+                                technique=f"classes every {step:g} m from {start:g} m, cells merged into polygons",
+                                parameters={"step_m": float(step), "start_m": float(start), "classes": len(rows_c),
+                                            "format": fmt},
+                                software=sw, author=author, at=at, name=f"Interri · classi {step:g} m ({fmt})")
+        pids.append(s2.get("process_id"))
+        warnings += s2.get("warnings") or []
+        out_cls[fmt] = g2["resource_id"]
+    stats = {k: grid[k] for k in ("min", "max", "mean", "cells")}
+    comb.data[BURIAL_KEY] = {
+        "top": tc, "bottom": bc, "top_unit": (ti.get("units") or [None])[0], "bottom_unit": (bi.get("units") or [None])[0],
+        "crs": crs, "grid": {k: grid[k] for k in ("origin", "cell", "nx", "ny")}, "stats": stats,
+        "classes": {"step": float(step), "start": float(start),
+                    "rows": [{k: r[k] for k in ("class", "lo", "hi", "label", "cells", "area_m2")} for r in rows_c]},
+        "ramp": list(BURIAL_RAMP), "software": sw,
+        "result": {"raster": rid, "classes_gpkg": out_cls.get("gpkg"), "classes_geojson": out_cls.get("geojson")},
+    }
+    if author:
+        comb.data["author"] = author
+    if at:
+        comb.data["act_start"] = at
+    return {"combiner_id": cid, "raster_id": rid, "classes": out_cls, "grid": comb.data[BURIAL_KEY]["grid"],
+            "stats": stats, "classes_rows": comb.data[BURIAL_KEY]["classes"]["rows"], "process_ids": pids,
+            "path": tif, "warnings": warnings}
 
 
 # ── the boreholes: a table in, documents / extractors / USD out ──────────────
@@ -1665,7 +2243,16 @@ def import_boreholes(graph: Any, rows: Sequence[Dict[str, Any]], mapping: Dict[s
       epoch the person mapped the category on (``has_first_epoch``);
     * with ``stratigraphy`` (default), the STRATIGRAPHY INSIDE THE CORE
       (:func:`core_stratigraphy`): ``overlies`` from the higher category to
-      the lower where the heights say so.
+      the lower where the heights say so; a natural reading above an
+      anthropic one is FLAGGED «to verify», never corrected (MICRO-PT13);
+    * with ``mapping.present`` (MICRO-PT13), the COLLAR read as a point of the
+      PRESENT GROUND (category ``ATT``, PQ1: the collar is on the present
+      interface), its USD in ``mapping.present_epoch``: the present surface is
+      then interpolated as any other palaeosurface (the top of the carta degli
+      interri present – geological);
+    * with ``mapping.campaign`` (the field of the campaign, MICRO-PT13: «una
+      campagna di carotaggio è un insieme di carote, come una campagna
+      fotogrammetrica è un insieme di foto»), the CAMPAIGNS (:func:`write_campaigns`).
 
     ``crs`` is REQUIRED (MICRO-PT12: the CRS is declared in the dialog —
     proposed from the .prj when coherent — never guessed here). ``mapping`` =
@@ -1692,6 +2279,14 @@ def import_boreholes(graph: Any, rows: Sequence[Dict[str, Any]], mapping: Dict[s
     for c in cats:
         if c.get("epoch") and _node(graph, c["epoch"]) is None:
             raise KeyError(f"no epoch {c['epoch']!r} in this graph (category {c['key']})")
+    if mapping.get("present"):
+        if mapping.get("present_epoch") and _node(graph, mapping["present_epoch"]) is None:
+            raise KeyError(f"no epoch {mapping['present_epoch']!r} in this graph (the present ground)")
+        if not cf:
+            raise ValueError("the present ground is read on the collar: map the collar field")
+        cats = cats + [{"key": PRESENT_CATEGORY, "_present": True, "epoch": mapping.get("present_epoch")}]
+    camp_field = mapping.get("campaign")
+    by_campaign: Dict[str, Dict[str, Any]] = {}
     docs, exts, units, regions, skipped = [], [], [], [], []
     seen: Dict[str, int] = {}
 
@@ -1728,28 +2323,42 @@ def import_boreholes(graph: Any, rows: Sequence[Dict[str, Any]], mapping: Dict[s
         else:
             doc.data.update(ddata)
         docs.append(did)
+        if camp_field:
+            cv_ = str(r.get(camp_field) or "").strip()
+            if cv_:
+                ck_ = " ".join(cv_.lower().split())
+                b_ = by_campaign.setdefault(ck_, {"name": cv_, "forms": [], "members": []})
+                if cv_ not in b_["forms"]:
+                    b_["forms"].append(cv_)
+                b_["members"].append((did, name, i))
         for c in cats:
-            hi = _val(r, c.get("max"), zabs)
-            lo = _val(r, c.get("min"), zabs)
+            present = bool(c.get("_present"))
+            if present:
+                hi, lo = (float(collar) if collar is not None else None), None
+            else:
+                hi = _val(r, c.get("max"), zabs)
+                lo = _val(r, c.get("min"), zabs)
             if hi is None and lo is None:
                 continue
-            dmax, dmin = (hi, lo) if depths else (None, None)
-            if depths:
+            dmax, dmin = (hi, lo) if (depths and not present) else (None, None)
+            if depths and not present:
                 hi = None if hi is None else collar - hi
                 lo = None if lo is None else collar - lo
                 if hi is not None and lo is not None and lo > hi:
                     hi, lo = lo, hi
-            tmax = r.get(c.get("type_max")) if c.get("type_max") else None
+            tmax = "PQ1" if present else (r.get(c.get("type_max")) if c.get("type_max") else None)
             tmin = r.get(c.get("type_min")) if c.get("type_min") else None
             ck = slug(str(c["key"]))
             label = c.get("label") or category_label(c["key"], lang)
             xid, uid, rid = f"{did}.{ck}.x", f"{did}.{ck}", f"{did}.{ck}.r"
             sp = {"type_max": (str(tmax).strip() or None) if tmax is not None else None,
                   "type_min": (str(tmin).strip() or None) if tmin is not None else None,
-                  "category": c["key"], "from_collar": depths}
+                  "category": c["key"], "from_collar": depths and not present}
+            if present:
+                sp["present"] = True
             if label:
                 sp["label"] = label
-            if depths:
+            if depths and not present:
                 sp["depth_max"], sp["depth_min"] = dmax, dmin
             ext = _node(graph, xid)
             shown = f"{c['key']} ({label})" if label else c["key"]
@@ -1791,8 +2400,81 @@ def import_boreholes(graph: Any, rows: Sequence[Dict[str, Any]], mapping: Dict[s
             if c.get("epoch"):
                 add_edge(uid, c["epoch"], "has_first_epoch")
     strat = core_stratigraphy(graph, sorted(set(docs))) if stratigraphy else None
+    camps = write_campaigns(graph, by_campaign, table=table, field=camp_field, prefix=prefix) if camp_field else None
     return {"documents": docs, "extractors": exts, "units": units, "regions": regions,
-            "skipped": skipped, "stratigraphy": strat}
+            "skipped": skipped, "stratigraphy": strat,
+            "anomalies": (strat or {}).get("anomalies") or [], "campaigns": camps}
+
+
+#: the category of the present ground read on the collar (MICRO-PT13)
+PRESENT_CATEGORY = "ATT"
+#: the DTC acquisition kind of a coring campaign (em_visual_rules 1.6.58)
+CAMPAIGN_KIND = "coring"
+
+
+def write_campaigns(graph: Any, by_campaign: Dict[str, Dict[str, Any]], *, table: Optional[str] = None,
+                    field: Optional[str] = None, prefix: str = "sond") -> List[Dict[str, Any]]:
+    """THE CAMPAIGNS OF CORING (MICRO-PT13, E.D. 8 Dec 2026: «una campagna di
+    carotaggio è un insieme di carote, come una campagna fotogrammetrica è un
+    insieme di foto»), in THE SAME FORM as a photogrammetric campaign: ONE
+    DTCAcquisitionNode (kind ``coring``, family capture, em_visual_rules
+    1.6.58) whose ``dtc_had_output`` are the RESOURCES of its members
+    (:func:`s3dgraphy.dtc.ingest.bucket_acquisition`) — here the RECORD of
+    each borehole (a ResourceNode ``<document>.rec``, the row of the table:
+    ``data.record`` {table, row}), which the borehole's DOCUMENT (the core
+    read and interpreted) references with ``has_linked_resource``, as a
+    document references its photographs. The campaign is named as the table
+    writes it; two spellings that differ only in case or spaces («Metro C
+    diagnostica», «metro C diagnostica») are ONE campaign (``data.forms``
+    keeps both). ``by_campaign`` = ``{key: {name, forms, members: [(document,
+    name, row)]}}``. ``[{acquisition_id, name, documents, count}]``."""
+    from .dtc.ingest import bucket_acquisition  # noqa: PLC0415
+    from .resources.files import add_resource  # noqa: PLC0415
+    out = []
+    for key in sorted(by_campaign):
+        b = by_campaign[key]
+        recs = []
+        for did, name, row in b["members"]:
+            rid = f"{did}.rec"
+            if _node(graph, rid) is None:
+                res = add_resource(graph, name=f"{name} · registrazione del sondaggio", resource_id=rid,
+                                   description="The record of the borehole in the table of the campaign (MICRO-PT13)")
+                if table:
+                    res.url = f"{table}#row={row}"
+            res = _node(graph, rid)
+            res.data["record"] = {"table": table, "row": row}
+            eid = f"{did}__has_linked_resource__{rid}"
+            if graph.find_edge_by_id(eid) is None:
+                graph.add_edge(eid, did, rid, "has_linked_resource")
+            recs.append(rid)
+        aid = f"{prefix}.campagna.{_stable(key)}"
+        got = bucket_acquisition(graph, recs, acquisition_id=aid, name=b["name"], dtc_kind=CAMPAIGN_KIND,
+                                 metadata={"campaign": b["name"], "forms": list(b["forms"]),
+                                           "field": field, "table": table})
+        acq = _node(graph, got["acquisition_id"])
+        if acq is not None:
+            acq.data["dtc_kind"] = CAMPAIGN_KIND
+        out.append({"acquisition_id": got["acquisition_id"], "name": b["name"], "forms": list(b["forms"]),
+                    "documents": [m[0] for m in b["members"]], "count": len(b["members"])})
+    return out
+
+
+def campaigns(graph: Any) -> List[Dict[str, Any]]:
+    """The coring campaigns of the graph and the boreholes in them (read off
+    the edges: acquisition → record ← document). ``[{acquisition_id, name,
+    documents, count}]``."""
+    from .dtc.ingest import acquisition_members  # noqa: PLC0415
+    out = []
+    for n in graph.nodes:
+        if getattr(n, "node_type", None) != "dtc_acquisition" or _data(n).get("dtc_kind") != CAMPAIGN_KIND:
+            continue
+        docs = []
+        for rid in acquisition_members(graph, n.node_id):
+            docs.extend(d for d in _in(graph, rid, "has_linked_resource") if _type_of(_node(graph, d)) == "document")
+        out.append({"acquisition_id": n.node_id, "name": getattr(n, "name", None), "documents": sorted(set(docs)),
+                    "count": len(set(docs))})
+    out.sort(key=lambda c: str(c["name"]))
+    return out
 
 
 def core_stratigraphy(graph: Any, documents: Optional[Sequence[str]] = None, *,
@@ -1803,17 +2485,30 @@ def core_stratigraphy(graph: Any, documents: Optional[Sequence[str]] = None, *,
     the bottom of the upper (its min, else its top) not below the top of the
     lower (its max, else its min) beyond ``tolerance``. Two readings whose
     tracts overlap (a structure inside a layer) say nothing: no edge. The
+    reading of the present ground on the collar (``ATT``) is no layer: left
+    out. A NATURAL reading (GEO) above an ANTHROPIC one is written as the
+    heights say and FLAGGED (MICRO-PT13, E.D.: «segnalate all'import come da
+    verificare, non corrette»): the edge's ``attributes.check`` =
+    ``to_verify``, ``attributes.anomaly`` = ``natural_over_anthropic``, and
+    the pair listed in ``anomalies``. The
     relation is DEDUCED FROM THE DOCUMENT: the edge carries ``attributes``
     {source: the extractor of the upper reading, sources: both extractors,
     document, origin: «deduced_from_document»}. So the rule «in view» covers
     the geological under the late antique in the late antique epoch.
-    ``{edges: [id], pairs, overlapping, boreholes}``."""
+    ``{edges: [id], pairs, overlapping, boreholes, anomalies: [{document,
+    name, upper, lower, upper_category, lower_category, edges}]}``."""
     from .edges.edge import Edge  # noqa: F401,PLC0415
     by_doc: Dict[str, List[Dict[str, Any]]] = {}
     for s in spot_heights(graph):
+        if s.get("present"):
+            continue
         if s["document"] and (documents is None or s["document"] in documents) and s["units"]:
             by_doc.setdefault(s["document"], []).append(s)
     edges, overlapping = [], 0
+    anomalies: List[Dict[str, Any]] = []
+
+    def natural(s):
+        return bool((KNOWN_CATEGORIES.get(str(s.get("category") or "").upper()) or {}).get("natural"))
 
     def bottom(s):
         return s["z_min"] if s["z_min"] is not None else s["z"]
@@ -1833,6 +2528,8 @@ def core_stratigraphy(graph: Any, documents: Optional[Sequence[str]] = None, *,
             hi = max(top(lo) for lo in below)
             pairs += [(up, lo) for lo in below if top(lo) >= hi - tolerance]
         for up, lo in pairs:
+            flag = natural(up) and not natural(lo)
+            mine = []
             for a in up["units"]:
                 for b in lo["units"]:
                     if a == b:
@@ -1846,8 +2543,31 @@ def core_stratigraphy(graph: Any, documents: Optional[Sequence[str]] = None, *,
                         e.attributes = attrs = {}
                     attrs.update({"source": up["extractor"], "sources": [up["extractor"], lo["extractor"]],
                                   "document": doc, "origin": "deduced_from_document"})
+                    if flag:
+                        attrs.update({"check": "to_verify", "anomaly": "natural_over_anthropic"})
+                    else:
+                        attrs.pop("check", None)
+                        attrs.pop("anomaly", None)
                     edges.append(eid)
-    return {"edges": edges, "pairs": len(edges), "overlapping": overlapping, "boreholes": len(by_doc)}
+                    mine.append(eid)
+            if flag:
+                anomalies.append({"document": doc, "name": up.get("document_name"), "upper": up["extractor"],
+                                  "lower": lo["extractor"], "upper_category": up.get("category"),
+                                  "lower_category": lo.get("category"), "edges": mine})
+    return {"edges": edges, "pairs": len(edges), "overlapping": overlapping, "boreholes": len(by_doc),
+            "anomalies": anomalies}
+
+
+def core_anomalies(graph: Any) -> List[Dict[str, Any]]:
+    """The relations deduced inside the cores that are FLAGGED to verify
+    (:func:`core_stratigraphy`): ``[{edge, upper, lower, document, anomaly}]``."""
+    out = []
+    for e in graph.edges:
+        a = getattr(e, "attributes", None) or {}
+        if e.edge_type == "overlies" and a.get("check") == "to_verify":
+            out.append({"edge": e.edge_id, "upper": e.edge_source, "lower": e.edge_target,
+                        "document": a.get("document"), "anomaly": a.get("anomaly")})
+    return out
 
 
 def migrate_provisional(graph: Any) -> Dict[str, Any]:
@@ -1959,4 +2679,9 @@ __all__ = [
     "surface_mesh", "MESH_MARK", "surface_at", "thickness_check",
     "read_table", "guess_categories", "category_label", "propose_epochs", "import_boreholes",
     "core_stratigraphy", "migrate_provisional", "render_rules", "evidence_weight",
+    # MICRO-PT13
+    "PARAM_ORIGINS", "CALIBRATION_TENSIONS", "calibrate_tension", "calibrate_combiner", "dtc_card",
+    "BURIAL_KEY", "DTC_MAP_ALGEBRA", "BURIAL_RAMP", "DEFAULT_CLASS_STEP", "burial_ramp", "thickness_grid",
+    "class_breaks", "class_polygons", "burial_map_of", "burial_maps", "write_burial_map",
+    "PRESENT_CATEGORY", "CAMPAIGN_KIND", "write_campaigns", "campaigns", "core_anomalies",
 ]

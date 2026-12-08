@@ -5,7 +5,7 @@ CombinerNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.64, connections 1.6.64) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.65, connections 1.6.65) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node that represents the act of combining MULTIPLE extracted beliefs into a single conclusion.*
 
@@ -52,6 +52,8 @@ Fields
    * - ``combiner``
      - —
    * - ``interpolation``
+     - —
+   * - ``burial_map``
      - —
    * - ``name``
      - P1\_is\_identified\_by

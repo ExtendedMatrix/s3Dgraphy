@@ -1,7 +1,10 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "The colour scales of the visual manager, the same as EM Tools (visual_manager/color_ramps.py), written as the hex colours a person sees (sRGB). In a .emc file a colour is stored as Blender's scene-linear floats: s3dgraphy.color_schemes converts (gamma 2.2, as EM Tools' hex_to_rgb).",
   "source": "EM-blender-tools/visual_manager/color_ramps.py",
+  "_changelog": {
+    "1.1.0": "MICRO-PT13 (E.D. 8 Dec 2026): sequential.burial — the false colours of the carta degli interri (the thickness between two palaeosurfaces), the five colours the render mode fill_map used since em_visual_rules 1.6.55, now a scale of its own so the visual manager, the Space and the legend read one list."
+  },
   "ramps": {
     "sequential": {
       "viridis": {
@@ -38,6 +41,17 @@
           "#F4A582",
           "#D6604D",
           "#B2182B"
+        ]
+      },
+      "burial": {
+        "name": "Burial (carta degli interri)",
+        "description": "The thickness of the deposits between two palaeosurfaces, from thin (light yellow) to thick (dark blue): the false colours of the carta degli interri (Demetrescu & Fontana 2011)",
+        "colors": [
+          "#FFFFCC",
+          "#A1DAB4",
+          "#41B6C4",
+          "#2C7FB8",
+          "#253494"
         ]
       }
     },

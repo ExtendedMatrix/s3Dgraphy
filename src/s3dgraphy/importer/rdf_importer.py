@@ -954,6 +954,9 @@ class RDFImporter:
         if klass is None or p_s is None or p_o is None:
             return
         edges = set(rule.get("edges") or [])
+        for sub in rule.get("also") or []:   # connections 1.6.65 (MICRO-PT13)
+            if isinstance(sub, dict):
+                edges |= set(sub.get("edges") or [])
         preds: Dict[str, str] = {}
         for et in edges:
             core, ext, _tag, _dep = self.inverse.dm.get_edge_mapping(et)

@@ -15,7 +15,8 @@ from s3dgraphy.nodes.stratigraphic_node import StratigraphicUnit
 def test_the_scales_are_em_tools():
     r = ramps()
     assert set(r) == {"sequential", "diverging", "qualitative"}
-    assert set(r["sequential"]) == {"viridis", "blues", "heat"}
+    # 1.1.0, MICRO-PT13: «burial», la carta degli interri
+    assert set(r["sequential"]) == {"viridis", "blues", "heat", "burial"}
     assert set(r["diverging"]) == {"red_blue", "brown_teal"}
     assert set(r["qualitative"]) == {"set1", "pastel"}
     # the floats EM Tools uses, as the hex they are (0.267004 → 0x44)
