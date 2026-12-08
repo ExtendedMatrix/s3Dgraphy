@@ -5,6 +5,26 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The computation leaves s3Dgraphy: `paleosurface` is grammar only** (MICRO-PT17,
+  8 December 2026). The interpolation (tension spline RST, GRASS normalisation, IDW),
+  cross-validation, tension calibration, grids, ASCII rasters, DEM, contours, classes,
+  the mesh and the carta degli interri moved to the plugin of the profile `quote`
+  (`em-profiles/profiles/quote/code`: the pure library `quote_core`, numpy only, and the
+  adapters `quote.paleo` / `quote.boreholes`, with the commands `quote.*`); the Metro C
+  reading of tables (`import_boreholes`, `KNOWN_CATEGORIES`…) went with them.
+  `s3dgraphy.paleosurface` keeps the keys, the queries (`spot_heights`,
+  `interpolation_of`, `epoch_paleosurface`, `dem_of`, `burial_maps_of`, `campaigns`,
+  `core_stratigraphy`, `core_anomalies`, `dtc_card`…), the declarative ramp, the
+  migration, and gains the WRITERS the plugin uses (`declare_interpolation`,
+  `update_interpolation`, `set_result`, `declare_output`, `attach_mesh`,
+  `declare_burial_map`, `set_burial_map`) and a structural validation `check(graph)`
+  (codes, EN + IT). A moved name raises `AttributeError` naming where it went
+  (`paleosurface.MOVED`). `core_stratigraphy` reads only the `natural` flag. No numpy in
+  the core any more: `tests/test_pt17_confine.py` fails if numpy/scipy or a raster/mesh
+  library is imported outside the allowed modules (the list, with reasons, is in the
+  test). Numerical tests moved with the plugin; the Amba bench gives identical numbers
+  before and after. No datamodel change.
+
 - **The spot heights through the mapped import, and the `quote` profile** (MICRO-PT16,
   8 December 2026). New importer `importer.spot_heights` (mapping kind
   `spot_heights`): repeated groups of columns declared once (`{key}` templates or `+N`

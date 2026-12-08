@@ -441,8 +441,17 @@ def amba_graph():
 def test_amba_through_the_mapping_equals_the_borehole_import():
     """The generic import of the Amba table writes the SAME graph shape as
     paleosurface.import_boreholes (MICRO-PT9–13): same documents, extractors,
-    units, regions and the same overlies inside the cores."""
-    from s3dgraphy import paleosurface as P
+    units, regions and the same overlies inside the cores. MICRO-PT17: that
+    import is now the plugin of the profile «quote» (quote.boreholes): read
+    from the em-profiles beside, skipped when it is not there."""
+    import sys
+    code = Path(__file__).resolve().parents[2] / "em-profiles" / "profiles" / "quote" / "code"
+    if not (code / "quote" / "boreholes.py").exists():
+        pytest.skip("the plugin of the profile «quote» is not beside (em-profiles)")
+    if str(code) not in sys.path:
+        sys.path.insert(0, str(code))
+    pytest.importorskip("numpy")
+    from quote import boreholes as P
     g1 = amba_graph()
     rep = S.run(g1, _mapping("punti_quota_sondaggi"), str(AMBA), crs="EPSG:3004")
     assert rep["rows"] == 301 and rep["extractors"] == 982 and rep["placed"] == 982

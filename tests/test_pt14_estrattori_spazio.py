@@ -28,16 +28,75 @@ import pytest
 
 from s3dgraphy import extractors_space as X
 from s3dgraphy import paleosurface as P
+from s3dgraphy.nodes.property_node import PropertyNode
 from s3dgraphy.geometry.proxy_points import proxy_from_points
 from s3dgraphy.graph import Graph
 from s3dgraphy.nodes.annotation_region_node import AnnotationRegionNode
 from s3dgraphy.nodes.document_node import DocumentNode
 from s3dgraphy.nodes.epoch_node import EpochNode
 from s3dgraphy.nodes.extractor_node import ExtractorNode
-from s3dgraphy.nodes.stratigraphic_node import StratigraphicUnit
+from s3dgraphy.nodes.stratigraphic_node import DocumentaryStratigraphicUnit, StratigraphicUnit
 
 CFG = Path(__file__).resolve().parents[1] / "src" / "s3dgraphy" / "JSON_config"
 CRS = "EPSG:3004"
+
+
+def _import(g, rows, mapping, *, crs, table=None):
+    """The boreholes of a table written through the GRAMMAR alone (MICRO-PT17:
+    ``import_boreholes`` left s3Dgraphy with the Metro C tables for the plugin
+    of the profile «quote»; these tests are about the extractors in the
+    Space, so they write the same nodes by hand): a document per row, per
+    category an extractor with its point region in the world, a USD with its
+    heights, its epoch, the time the reading refers to in bulk (set_by
+    import, what a person wrote kept), the campaigns."""
+    by_campaign = {}
+
+    def edge(a, b, t):
+        if g.find_edge_by_id(f"{a}__{t}__{b}") is None:
+            g.add_edge(f"{a}__{t}__{b}", a, b, t)
+    for i, r in enumerate(rows):
+        name = str(r[mapping["name"]])
+        did = f"sond.{name}"
+        if g.find_node_by_id(did) is None:
+            g.add_node(DocumentNode(did, name, data={P.COLLAR_KEY: r.get(mapping.get("collar")),
+                                                     P.BOREHOLE_KEY: {"table": table, "row": i, "fields": {}}}))
+        if mapping.get("campaign") and r.get(mapping["campaign"]):
+            b = by_campaign.setdefault(r[mapping["campaign"]].lower(), {"name": r[mapping["campaign"]],
+                                                                        "forms": [r[mapping["campaign"]]], "members": []})
+            b["members"].append((did, name, i))
+        for c in mapping["categories"]:
+            hi, lo = r.get(c.get("max")), r.get(c.get("min")) if c.get("min") else None
+            if hi is None and lo is None:
+                continue
+            xid, uid, rid = f"{did}.{c['key']}.x", f"{did}.{c['key']}", f"{did}.{c['key']}.r"
+            sp = {"type_max": (r.get(c.get("type_max")) or None), "type_min": None, "category": c["key"],
+                  "from_collar": False}
+            if g.find_node_by_id(xid) is None:
+                g.add_node(ExtractorNode(xid, f"{name} · {c['key']}", data={P.SPOT_KEY: sp}))
+            h = hi if hi is not None else lo
+            if g.find_node_by_id(rid) is None:
+                g.add_node(AnnotationRegionNode(rid, f"{name} · {c['key']}", geometry_kind="point",
+                                                coords=[[r["_x"], r["_y"], h]], crs=crs, resource_id=did))
+            edge(rid, did, "is_on_resource")
+            edge(xid, rid, "extracted_from")
+            if g.find_node_by_id(uid) is None:
+                g.add_node(DocumentaryStratigraphicUnit(uid, f"{name} {c['key']}"))
+            for q, v in (("elevation_max_absolute", hi), ("elevation_min_absolute", lo)):
+                if v is None:
+                    continue
+                pid = f"{uid}.{q}"
+                if g.find_node_by_id(pid) is None:
+                    g.add_node(PropertyNode(pid, q, value=v, property_type=q, data={"property_type": q, "value": v}))
+                edge(uid, pid, "has_property")
+                edge(pid, xid, "has_data_provenance")
+            if c.get("epoch"):
+                edge(uid, c["epoch"], "has_first_epoch")
+                X.set_refers_to(g, [xid], from_epoch=c["epoch"], to_epoch=c["epoch"], set_by="import", only_unset=True)
+                rt = (g.find_node_by_id(xid).data or {}).get("refers_to")
+                if isinstance(rt, dict) and rt.get("set_by") == "import":
+                    rt["from_epoch"] = rt["to_epoch"] = c["epoch"]
+    if by_campaign:
+        P.write_campaigns(g, by_campaign, table=table, field=mapping.get("campaign"))
 
 
 def _graph():
@@ -56,7 +115,7 @@ def _graph():
     mapping = {"name": "NOME", "collar": "BOCC", "campaign": "CAMPAGNA",
                "categories": [{"key": "ST_I", "max": "ST_MAX", "min": "ST_MIN", "type_max": "N_ST", "epoch": "EP.IMP"},
                               {"key": "GEO", "max": "GEO", "type_max": "N_GEO"}]}
-    P.import_boreholes(g, rows, mapping, crs=CRS, table="sondaggi.shp")
+    _import(g, rows, mapping, crs=CRS, table="sondaggi.shp")
     # a historical view of 1700, one reading placed in the world: a piece of
     # the Frangipane fortress (10th century) still standing in 1700
     g.add_node(DocumentNode("VED1700", "Veduta 1700", data={"absolute_time_start": 1700}))
@@ -109,7 +168,7 @@ def test_a_hand_written_refers_to_survives_a_new_import():
     X.set_refers_to(g, ["sond.S1.ST_I.x"], start=100, end=300, set_by="hand", note="fase severiana")
     rows = [{"NOME": "S1", "_x": 1000.0, "_y": 2000.0, "BOCC": 30.0, "ST_MAX": 26.0, "ST_MIN": 22.0, "N_ST": "PQ5",
              "GEO": 18.0, "N_GEO": "PQ1"}]
-    P.import_boreholes(g, rows, {"name": "NOME", "collar": "BOCC", "categories": [
+    _import(g, rows, {"name": "NOME", "collar": "BOCC", "categories": [
         {"key": "ST_I", "max": "ST_MAX", "min": "ST_MIN", "type_max": "N_ST", "epoch": "EP.MED"}]}, crs=CRS)
     r = X.refers_to_of(g, "sond.S1.ST_I.x")
     assert r["set_by"] == "hand" and r["years"] == [100.0, 300.0] and r["note"] == "fase severiana"

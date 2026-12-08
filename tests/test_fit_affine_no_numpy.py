@@ -39,14 +39,11 @@ PANDAS_AT_THE_TOP = {
     "s3dgraphy.importer.unified_xlsx_importer",
 }
 
-#: the modules that ask numpy on demand, inside the one function that computes
-#: (MICRO-PT9, 7 Dec 2026): the palaeosurface's interpolation (RST, IDW, the
-#: cross-validation) needs a dense solve over a grid; the module imports
-#: without numpy and reads the epoch's palaeosurface without it, and only the
-#: computation answers «install s3dgraphy[geo]». Declared here, not hidden.
-NUMPY_ON_DEMAND = {
-    "s3dgraphy/paleosurface.py",
-}
+#: the modules that ask numpy on demand. MICRO-PT9 had put the palaeosurface's
+#: interpolation here (``s3dgraphy/paleosurface.py``); MICRO-PT17 (8 Dec 2026)
+#: moved the computation to the plugin of the profile «quote» (em-profiles):
+#: none is left, and ``test_pt17_confine`` keeps it so.
+NUMPY_ON_DEMAND: set = set()
 
 
 def _numpy_fit(src, dst):
