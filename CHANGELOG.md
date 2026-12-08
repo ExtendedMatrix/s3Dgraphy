@@ -5,6 +5,17 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The view of patterns: the time in vertical, a nested pattern once, no contemporaneity**
+  (MICRO-PT20, 8 December 2026). Visual rules 1.6.62:
+  `node_styles.FunctionalUnitNodeGroup.pattern.relations` declares how a view of patterns lays
+  out their bonds — `time_axis` vertical (the more recent higher, as in the Matrix; inside a
+  lane the order derived or declared, `is_after`, in height), `order` drawn down from the more
+  recent to the older with the arrowhead on the older, the bonds not in time `side`ways, a
+  nested pattern drawn `once` inside its container, `hidden: [same_time]` (no sign of
+  contemporaneity or overlap: a node in more groups is instanced in each, EM's rule). No new
+  sign, no new edge. New `tests/test_pt20_relazioni_pattern.py`; EMStudio's
+  `check-pattern-time` holds the drawing.
+
 - **The extractor in the Space is drawn with its EM glyph** (MICRO-PT19, 8 December 2026).
   Visual rules 1.6.61: `render_modes.extractors_in_space.glyph` names the form, the official
   pictogram `2d_glyphs.extractor` (`src/2D/extractor.svg`, node style `EXT`; a 3D consumer may

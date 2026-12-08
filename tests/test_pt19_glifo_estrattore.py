@@ -15,7 +15,7 @@ RM = VR["render_modes"]
 
 
 def test_version():
-    assert VR["version"] == "1.6.61" and "1.6.61" in VR["_changelog"]
+    assert VR["version"] in ("1.6.61", "1.6.62") and "1.6.61" in VR["_changelog"]  # 1.6.62 MICRO-PT20
 
 
 def test_the_form_is_the_language_glyph():

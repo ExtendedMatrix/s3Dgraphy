@@ -91,7 +91,7 @@ def test_the_quale_palaeosurface_and_the_dtc_kind_interpolation():
     assert pal["applies_to"][0]["node_type"] == "StructuralVirtualStratigraphicUnit"
     assert P.SURFACE_PROPERTY == "palaeosurface" and P.LEGACY_SURFACE_PROPERTY == "surface"
     rules = load_json_mapping("em_visual_rules.json")
-    assert rules["version"] in ("1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61") and "interpolation" in rules["dtc_kinds"]["process"]
+    assert rules["version"] in ("1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62") and "interpolation" in rules["dtc_kinds"]["process"]
     tr = load_json_mapping("datamodel_translations.json")
     assert tr["version"] in ("1.29", "1.30")  # 1.30 MICRO-PT13
     assert tr["qualia"]["palaeosurface"]["label"]["it"] == "Paleosuperficie"
