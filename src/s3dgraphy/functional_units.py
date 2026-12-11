@@ -739,6 +739,66 @@ def changed_from_to_review(graph: Any, *, lang: str = "en") -> List[Dict[str, An
     return out
 
 
+# ── MICRO-PT40 · two functional units that are the same ──────────────────────
+#
+# E.D., 11 Dec 2026 («ok» to question 3 of the report of MICRO-PT35): in
+# TempluMare_v14 each of the six rooms exists twice — the series of 23 Nov
+# nested in TempluMare, the copy of 7 Dec left outside. Nothing tells which one
+# is meant, so nothing is deleted: the coherence SAYS it.
+
+def _declared_scale(node: Any) -> Optional[str]:
+    """``data.scale`` as written (stripped), None when not said — not filtered
+    by the vocabulary: two units that declare the same word are compared on it."""
+    data = getattr(node, "data", None)
+    value = data.get("scale") if isinstance(data, dict) else None
+    return value.strip() if isinstance(value, str) and value.strip() else None
+
+
+def _created_at(node: Any) -> Optional[str]:
+    data = getattr(node, "data", None)
+    value = data.get("created_at") if isinstance(data, dict) else None
+    return value if isinstance(value, str) and value.strip() else None
+
+
+def twins(graph: Any) -> List[Dict[str, Any]]:
+    """The groups of TWIN functional units: two or more that have
+
+    * the same name (stripped, case apart),
+    * the same declared scale (``data.scale``; none = none),
+    * the same MEMBERS — the units tagged into each (:func:`members`, not
+      recursive): a functional unit nested in one is NOT compared (the «Lintel»
+      of 23 Nov holds «Courtyard» too, its copy of 7 Dec does not, and they are
+      the same lintel).
+
+    A functional unit without a name is never a twin. ``[{name, scale, members,
+    units: [{id, name, created_at, parents}]}]``: ``members`` the sorted ids
+    the group shares, ``units`` the oldest first (``data.created_at``; one that
+    does not say it last; then by id), ``parents`` the functional units each
+    one is directly in (where it comes from). The groups by name. A reading:
+    nothing is written, nothing is chosen."""
+    groups: Dict[Tuple[str, str, Tuple[str, ...]], List[Dict[str, Any]]] = {}
+    for fu in functional_units_of(graph):
+        name = (fu.name or "").strip()
+        if not name:
+            continue
+        scale = _declared_scale(fu)
+        ms = tuple(sorted(members(graph, fu.node_id)))
+        key = (name.casefold(), scale or "", ms)
+        groups.setdefault(key, []).append({
+            "id": fu.node_id, "name": name, "scale": scale, "members": list(ms),
+            "created_at": _created_at(fu), "parents": parents(graph, fu.node_id)})
+    out: List[Dict[str, Any]] = []
+    for units in groups.values():
+        if len(units) < 2:
+            continue
+        units.sort(key=lambda u: (u["created_at"] is None, u["created_at"] or "", u["id"]))
+        first = units[0]
+        out.append({"name": first["name"], "scale": first["scale"], "members": first["members"],
+                    "units": [{k: u[k] for k in ("id", "name", "created_at", "parents")} for u in units]})
+    out.sort(key=lambda g: (g["name"].casefold(), g["units"][0]["id"]))
+    return out
+
+
 # ── U3 · coherence ───────────────────────────────────────────────────────────
 
 def coherence(graph: Any, *, chronology: Optional[Dict[str, Any]] = None,
@@ -770,6 +830,10 @@ def coherence(graph: Any, *, chronology: Optional[Dict[str, Any]] = None,
     warning — an obliteration declared where nothing more recent covers, a
     unit covered for which nobody declared anything, a member a container's
     window does not reach (:func:`s3dgraphy.obliteration.obliteration_hints`).
+
+    ``twins`` (MICRO-PT40) — the groups of functional units that are the same
+    (:func:`twins`: same name, same declared scale, same members; nested units
+    not compared); one warning per group. Only said: nothing is deleted.
 
     ``warnings`` — one sentence per incoherence, in ``lang`` (en | it)."""
     chron = graph.chronology() if chronology is None else chronology
@@ -859,6 +923,17 @@ def coherence(graph: Any, *, chronology: Optional[Dict[str, Any]] = None,
                  f"{c.get('other')} in {where}") if it else
                 (f"[obliteration] {name(c['unit'])}: two declarations say {c['declared']} and "
                  f"{c.get('other')} in {where}"))
+
+    # MICRO-PT40 · two functional units that are the same: said, never deleted
+    out["twins"] = twins(graph)
+    for g in out["twins"]:
+        n, k = len(g["members"]), len(g["units"])
+        scale = g["scale"] or ("nessuna scala" if it else "no scale")
+        out["warnings"].append(
+            (f"[funzionale] {k} unità funzionali «{g['name']}» sono la stessa ({scale}, "
+             f"{n} membri uguali): quale si intende lo decide l'utente") if it else
+            (f"[functional] {k} functional units «{g['name']}» are the same ({scale}, "
+             f"{n} identical members): which one is meant is the user's choice"))
     return out
 
 

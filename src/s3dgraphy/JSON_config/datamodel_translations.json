@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.30",
+ "version": "1.31",
  "languages": [
   "en",
   "it",
@@ -7469,6 +7469,44 @@
    }
   },
   "is_in_functional_unit": {
+   "ui_phrase_as_source": {
+    "en": "{node} in functional unit {x}",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "{node} nell'unità funzionale {x}",
+    "el": "{node} στη λειτουργική μονάδα {x}",
+    "he": "{node} ביחידה התפקודית {x}",
+    "es": "{node} en la unidad funcional {x}",
+    "pl": "{node} w jednostce funkcjonalnej {x}",
+    "ro": "{node} în unitatea funcțională {x}",
+    "fr": "{node} dans l'unité fonctionnelle {x}",
+    "de": "{node} in Funktionseinheit {x}"
+   },
+   "ui_phrase_as_target": {
+    "en": "{x} in functional unit {node}",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "{x} nell'unità funzionale {node}",
+    "el": "{x} στη λειτουργική μονάδα {node}",
+    "he": "{x} ביחידה התפקודית {node}",
+    "es": "{x} en la unidad funcional {node}",
+    "pl": "{x} w jednostce funkcjonalnej {node}",
+    "ro": "{x} în unitatea funcțională {node}",
+    "fr": "{x} dans l'unité fonctionnelle {node}",
+    "de": "{x} in Funktionseinheit {node}"
+   },
    "label": {
     "en": "Is in functional unit",
     "validated_it": false,

@@ -92,10 +92,10 @@ def test_the_datamodels_declare_what_pt13_writes():
     assert ramps["ramps"]["sequential"]["burial"]["colors"] == rules["render_modes"]["fill_map"]["ramp"]
     assert P.burial_ramp() == ramps["ramps"]["sequential"]["burial"]["colors"]
     cdm = load_json_mapping("s3Dgraphy_connections_datamodel.json")
-    assert cdm["s3Dgraphy_connections_model_version"] == "1.6.65"
+    assert cdm["s3Dgraphy_connections_model_version"] == "1.6.66"  # 1.6.66 MICRO-PT40 (la frase del work)
     assert cdm["declared_source_assertion"]["also"][0]["edges"] == ["overlies"]
     tr = load_json_mapping("datamodel_translations.json")
-    assert tr["version"] == "1.30"
+    assert tr["version"] == "1.31"  # 1.31 MICRO-PT40
     assert tr["dtc_kinds"]["map_algebra"]["label"]["it"] == "Algebra di mappe"
     assert tr["dtc_kinds"]["coring"]["label"]["it"] == "Campagna di carotaggio"
 

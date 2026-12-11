@@ -115,7 +115,7 @@ def test_settlement_round_trips_through_rdf(tmp_path):
 
 def test_support_exposure_boundary_are_suggested_not_mandatory():
     conn = load_json_mapping("s3Dgraphy_connections_datamodel.json")
-    assert conn["s3Dgraphy_connections_model_version"] == "1.6.65"  #  1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); unchanged, as decided
+    assert conn["s3Dgraphy_connections_model_version"] == "1.6.66"  #   1.6.66 dal 11 dic 2026 (MICRO-PT40: la frase di is_in_functional_unit); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); unchanged, as decided
     role = conn["edge_types"]["is_comparable_to"]["attributes"]["role"]
     assert role["vocabulary"] == "open" and role["required"] is False
     assert role["suggested_values"] == ["type", "variety", "variant", "support", "exposure", "boundary"]

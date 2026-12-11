@@ -93,7 +93,7 @@ def test_the_quale_palaeosurface_and_the_dtc_kind_interpolation():
     rules = load_json_mapping("em_visual_rules.json")
     assert rules["version"] in ("1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64") and "interpolation" in rules["dtc_kinds"]["process"]
     tr = load_json_mapping("datamodel_translations.json")
-    assert tr["version"] in ("1.29", "1.30")  # 1.30 MICRO-PT13
+    assert tr["version"] in ("1.29", "1.30", "1.31")  # 1.30 MICRO-PT13; 1.31 MICRO-PT40
     assert tr["qualia"]["palaeosurface"]["label"]["it"] == "Paleosuperficie"
     assert tr["dtc_kinds"]["interpolation"]["label"]["it"] == "Interpolazione"
 

@@ -5,6 +5,23 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The phrase of the membership, the twin functional units** (MICRO-PT40, 11 December 2026;
+  E.D.'s «ok» to question 1 of the report of MICRO-PT38 and to question 3 of MICRO-PT35).
+  - **Connections 1.6.66**: `is_in_functional_unit` gains its `ui_phrase` — as_source
+    «{node} in functional unit {x}», as_target «{x} in functional unit {node}», the member
+    first both ways, so a menu of a unit can propose its membership in an existing functional
+    unit. `is_comparable_to` keeps none (the comparison carries its role and has its own
+    gesture). No new edge. `_ui_phrase_note` updated (21 edges without a phrase).
+  - **Translations 1.31**: the phrase EN + IT («{node} nell'unità funzionale {x}»), the other
+    languages fall back to the English.
+  - **`functional_units.twins`** and the `twins` entry of `functional_units.coherence` (so of
+    `functional_matrix`): two or more functional units with the same name (stripped, case
+    apart), the same declared scale and the same members (not recursive: a nested unit is
+    not compared) — the groups, the oldest first (`data.created_at`), each with the units it
+    lies in; one warning per group (EN | IT). Said, never deleted.
+  - Shipped mappings re-stamped against connections 1.6.66; version pins in the tests.
+  - New `tests/test_pt40_frase_e_works_doppi.py` (a minimal graph, TempluMare_v14 from a copy
+    in /tmp/pt40 when present).
 - **The two exporters, the declared parameters of a profile** (MICRO-PT23, 8 December 2026;
   E.D.'s «procedi con tutto» on the questions of MICRO-PT21 and PT22).
   - em.json: the EMPTY value of a field read from a table (`record_field`) stays `''`
