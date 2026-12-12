@@ -63,6 +63,27 @@ Two more additions (2026-10-29, le traduzioni), both optional:
 `source_settings.source_lang` — the BCP 47 language of the source, written as
 `data.lang` on the nodes an import creates when it differs from the study's.
 Additions, so `SCHEMA_VERSION` stays "1".
+
+## A package of records, and the linked entity (MICRO-PT55, E.D. 12 Dec 2026)
+
+Two more additions, both optional, so `SCHEMA_VERSION` still stays "1":
+
+* **the fifth role of a field, the linked entity** — a column with
+  ``is_linked_entity: true`` makes (or finds by name, in the same graph and of
+  the same type) a node of the class it names (``cidoc``, resolved to the EM
+  type that implements it, else the generic node) and links the record to it
+  with the property it names (``link_cidoc``, or ``link_edge_type``). A list in
+  one value («stone, wood») is one node per item when the column declares its
+  ``separator``. Empty values make nothing;
+* **a package** — ``records: [{key, label?, record_path, column_mappings,
+  relations?}]`` instead of one ``column_mappings``, and ``record_links:
+  [{source, target, cidoc | edge_type, by: "tree" | "key", source_field?,
+  target_field?}]`` between them. One import makes every record and every
+  link (a key path may climb out of the record with ``../``). ``by: "tree"`` links a record to the record(s) of the other kind
+  CLOSEST to it in the document (an ancestor first, then the ones under the
+  nearest common container); ``by: "key"`` links it to the records whose
+  ``target_field`` holds the value of its ``source_field``. A package reads an
+  XML; a mapping without ``records`` reads exactly as before.
 """
 
 from __future__ import annotations
@@ -149,6 +170,19 @@ def normalize_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
         if not mapping.get("source_settings") and not mapping.get("table_settings"):
             out["source_settings"].pop("format_type", None)
         return out
+    if is_package(mapping):
+        records = []
+        for record in out.get("records") or []:
+            if not isinstance(record, dict):
+                continue
+            one = normalize_mapping(record_mapping(mapping, record))
+            fixed = dict(record)
+            fixed["column_mappings"] = one.get("column_mappings") or {}
+            if one.get("relations"):
+                fixed["relations"] = one["relations"]
+            records.append(fixed)
+        out["records"] = records
+        return out
     index = cidoc_index()
     for name, column in (out.get("column_mappings") or {}).items():
         if not isinstance(column, dict):
@@ -218,6 +252,8 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
     from ..importer import spot_heights as _spot
     if _spot.is_spot_mapping(mapping):
         return _spot.validate(mapping)
+    if is_package(mapping):
+        return validate_package(mapping)
     errors: List[str] = []
     warnings: List[str] = []
     columns = mapping.get("column_mappings")
@@ -276,6 +312,8 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
                                 f"(RDF projection only)")
         if fmt == "xml" and not column.get("source_path"):
             warnings.append(f"column {name!r}: an XML field needs source_path")
+        if column.get("is_linked_entity"):
+            _check_linked_entity(name, column, columns, index, errors, warnings)
         target = column.get("target_id_column")
         if target and target not in columns:
             errors.append(f"column {name!r}: target_id_column {target!r} is not "
@@ -1097,6 +1135,27 @@ def _xml_records(root, root_path: str, record_path: str) -> List[Any]:
     return out
 
 
+def _xml_records_at(root, record_path: str) -> List[Tuple[Any, Tuple[int, ...]]]:
+    """Every element at `record_path`, each with its POSITION: the indices of
+    the children from the root down to it (MICRO-PT55). Two parses of one file
+    give the same positions, so a package can say which record sits under, or
+    beside, which."""
+    parts = [p for p in str(record_path).split("/") if p]
+    if not parts:
+        return [(root, ())]
+    if parts[0] != _local(root.tag):
+        return []
+    out: List[Tuple[Any, Tuple[int, ...]]] = [(root, ())]
+    for step in parts[1:]:
+        nxt: List[Tuple[Any, Tuple[int, ...]]] = []
+        for element, position in out:
+            for i, child in enumerate(element):
+                if _local(child.tag) == step:
+                    nxt.append((child, position + (i,)))
+        out = nxt
+    return out
+
+
 def _xml_leaves(record, prefix: str = "") -> Dict[str, str]:
     """One record flattened to `{relative_path: value}`.
 
@@ -1123,6 +1182,308 @@ def _xml_leaves(record, prefix: str = "") -> Dict[str, str]:
         for key, value in _xml_leaves(child, f"{here}/").items():
             out.setdefault(key, value)
     return out
+
+
+# ── MICRO-PT55 · the linked entity and the package of records ────────────────
+#
+# Method decided for the XMLs of the partners (brain, progetti/echoes/
+# mapping-xml-partner): one `record_path` per kind of entity, the repeated
+# children become nodes and not columns. Measured on the STARC XML of the Cyprus
+# Institute (MICRO-PT53): five entities in one document were five mapping files
+# and five applies, the second of which, on the same graph, created nothing; and
+# half of the fields of a record were entities of their own (a place, a period,
+# a material, an actor) that could only become a property.
+
+#: How a record of a package is linked to another. Data, so an unknown one is a
+#: sentence and not a silent no-op.
+LINK_KINDS = ("tree", "key")
+
+
+def is_package(mapping: Dict[str, Any]) -> bool:
+    """A mapping with several records (`records`), rather than one
+    `column_mappings`."""
+    return isinstance(mapping, dict) and isinstance(mapping.get("records"), list) \
+        and bool(mapping.get("records"))
+
+
+def record_mapping(package: Dict[str, Any], record: Dict[str, Any]) -> Dict[str, Any]:
+    """One record of a package as an ordinary one-record mapping: the package's
+    source settings with the record's own `record_path`. What every reader of a
+    one-record mapping (validation, normalisation, the importer) already reads."""
+    settings = dict(source_settings(package))
+    settings.update(record.get("source_settings") or {})
+    if record.get("record_path"):
+        settings["record_path"] = record["record_path"]
+    out: Dict[str, Any] = {
+        "name": f"{package.get('name') or 'package'}:{record.get('key') or '?'}",
+        "version": package.get("version") or "1.0",
+        "source_settings": settings,
+        "column_mappings": record.get("column_mappings") or {},
+    }
+    if record.get("relations"):
+        out["relations"] = record["relations"]
+    return out
+
+
+def package_records(package: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """`[{key, label, record_path, mapping}]` — every record of a package, with
+    its one-record mapping."""
+    out = []
+    for record in package.get("records") or []:
+        if isinstance(record, dict):
+            out.append({"key": str(record.get("key") or ""),
+                        "label": str(record.get("label") or record.get("key") or ""),
+                        "record_path": str(record.get("record_path") or ""),
+                        "mapping": record_mapping(package, record)})
+    return out
+
+
+def _entity_type(column: Dict[str, Any], index: Dict[str, Any]) -> str:
+    """The type the datamodel's `allowed_connections` reads for what a column
+    makes: stated, or the DEFAULT candidate of its class, else the generic node."""
+    if column.get("node_type"):
+        return str(column["node_type"])
+    cidoc = str(column.get("cidoc") or "").strip()
+    chosen = default_candidate(_candidates_of(index, cidoc)) if cidoc else None
+    return chosen["em_type"] if chosen else "Node"
+
+
+def _id_column(columns: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    return next((c for c in columns.values() if isinstance(c, dict) and c.get("is_id")), None)
+
+
+def link_edge(cidoc: Optional[str], edge_type: Optional[str], source_type: str,
+              target_type: str) -> Tuple[str, bool]:
+    """The edge a link (a linked entity, a link between records) becomes:
+    `(edge_type, as_asked)`. The edge named, or the first EM edge of the CIDOC
+    property named, WHEN the datamodel allows it between the two types; else
+    `generic_connection` and `as_asked` False — the half-measure said, never
+    silent (PT53, gap 15)."""
+    legal = {e["edge_type"] for e in allowed_edges(source_type, target_type)}
+    wanted = edge_type
+    if not wanted and cidoc:
+        props = cidoc_index()["properties"].get(str(cidoc).strip()) or []
+        wanted = next((p["edge_type"] for p in props if p["edge_type"] in legal),
+                      props[0]["edge_type"] if props else None)
+    if wanted and wanted in legal:
+        return wanted, True
+    return "generic_connection", False
+
+
+def _check_linked_entity(name: str, column: Dict[str, Any], columns: Dict[str, Any],
+                         index: Dict[str, Any], errors: List[str],
+                         warnings: List[str]) -> None:
+    """The fifth role, checked: what it makes and how it is linked."""
+    if column.get("is_id") or column.get("is_description") or column.get("is_relation") \
+            or column.get("property_name"):
+        errors.append(f"column {name!r}: a linked entity is a node of its own — it cannot "
+                      f"also be the id, the description, a relation or a property")
+        return
+    sep = column.get("separator")
+    if sep is not None and (not isinstance(sep, str) or not sep):
+        errors.append(f"column {name!r}: separator must be a non-empty string")
+    if not column.get("cidoc") and not column.get("node_type"):
+        warnings.append(f"column {name!r}: a linked entity with no class — it will be "
+                        f"a generic node")
+    id_col = _id_column(columns)
+    if id_col is None:
+        return
+    record_type = _entity_type(id_col, index)
+    entity_type = _entity_type(column, index)
+    said = column.get("link_edge_type") or column.get("link_cidoc")
+    edge, as_asked = link_edge(column.get("link_cidoc"), column.get("link_edge_type"),
+                               record_type, entity_type)
+    if not said:
+        warnings.append(f"column {name!r}: a linked entity with no property — it will be "
+                        f"linked by generic_connection")
+    elif not as_asked:
+        warnings.append(f"column {name!r}: {said} has no EM edge the datamodel allows "
+                        f"from {record_type} to {entity_type} — it will be linked by "
+                        f"generic_connection")
+
+
+def validate_package(package: Dict[str, Any]) -> Dict[str, Any]:
+    """`{ok, errors, warnings}` for a package: every record as a one-record
+    mapping (its messages prefixed with its key), then the links."""
+    errors: List[str] = []
+    warnings: List[str] = []
+    fmt = format_of(package)
+    if fmt != "xml":
+        errors.append(f"a package of records reads an XML (source_settings.format_type "
+                      f"'xml'), not {fmt!r}: its records are elements of one tree")
+    keys: List[str] = []
+    types: Dict[str, str] = {}
+    index = cidoc_index()
+    for i, record in enumerate(package.get("records") or []):
+        if not isinstance(record, dict):
+            errors.append(f"records[{i}] is not an object")
+            continue
+        key = str(record.get("key") or "").strip()
+        if not key:
+            errors.append(f"records[{i}]: key is missing — a link names a record by its key")
+            key = f"#{i}"
+        elif key in keys:
+            errors.append(f"records[{i}]: key {key!r} is used twice")
+        keys.append(key)
+        if not record.get("record_path"):
+            errors.append(f"records[{key}]: record_path is missing")
+        verdict = validate_mapping(record_mapping(package, record))
+        errors.extend(f"records[{key}]: {e}" for e in verdict["errors"])
+        warnings.extend(f"records[{key}]: {w}" for w in verdict["warnings"])
+        id_col = _id_column(record.get("column_mappings") or {})
+        if id_col is not None:
+            types[key] = _entity_type(id_col, index)
+    for i, link in enumerate(package.get("record_links") or []):
+        if not isinstance(link, dict):
+            errors.append(f"record_links[{i}] is not an object")
+            continue
+        src, tgt = str(link.get("source") or ""), str(link.get("target") or "")
+        for side, key in (("source", src), ("target", tgt)):
+            if key not in keys:
+                errors.append(f"record_links[{i}]: {side} {key!r} is not a record of "
+                              f"this package")
+        if src and src == tgt:
+            errors.append(f"record_links[{i}]: a record kind linked to itself — use the "
+                          f"record's own relations")
+        by = str(link.get("by") or "tree")
+        if by not in LINK_KINDS:
+            errors.append(f"record_links[{i}]: by {by!r} is not one of {list(LINK_KINDS)}")
+        if by == "key" and not (link.get("source_field") and link.get("target_field")):
+            errors.append(f"record_links[{i}]: a link by key needs source_field and "
+                          f"target_field (paths in the two records)")
+        said = link.get("edge_type") or link.get("cidoc")
+        if src in types and tgt in types:
+            _edge, as_asked = link_edge(link.get("cidoc"), link.get("edge_type"),
+                                        types[src], types[tgt])
+            if not said:
+                warnings.append(f"record_links[{i}] {src}→{tgt}: no property — linked by "
+                                f"generic_connection")
+            elif not as_asked:
+                warnings.append(f"record_links[{i}] {src}→{tgt}: {said} has no EM edge the "
+                                f"datamodel allows from {types[src]} to {types[tgt]} — "
+                                f"linked by generic_connection")
+    return {"ok": not errors, "errors": errors, "warnings": warnings}
+
+
+class _PackageRun:
+    """What `apply_mapping` reads off an importer, for a whole package."""
+
+    def __init__(self) -> None:
+        self.rows_read = 0
+        self.warnings: List[str] = []
+        self.unmatched: List[str] = []
+        self.source_lang_written = 0
+        self.header_choice = None
+        self.records: Dict[str, Any] = {}
+        self.links_added = 0
+
+
+def _record_value(importer: Any, i: int, path: str) -> str:
+    """The value at `path` in the i-th record an importer read, stripped.
+
+    A key may live in the record's CONTAINER rather than in the record — in
+    STARC the id of the object a digital resource is about is
+    `Digital_resource/ID`, beside `PDF_3D` and not inside it — so a path may
+    climb: each leading `../` is one element up (MICRO-PT55; a link path only,
+    the fields of a record stay inside it)."""
+    steps = 0
+    while path.startswith("../"):
+        steps += 1
+        path = path[3:]
+    if not steps:
+        return str(importer.record_values[i].get(path, "") or "").strip()
+    position = importer.record_positions[i]
+    if steps > len(position):
+        return ""
+    element = importer.xml_root
+    for k in position[:len(position) - steps]:
+        element = element[k]
+    return str(_xml_leaves(element).get(path, "") or "").strip()
+
+
+def _said_by_validation(warning: str, said: List[str]) -> bool:
+    """A link that fell to generic_connection is said once: by the
+    validation, when it predicted it (the importer says it again, for whoever
+    calls it without validating)."""
+    import re
+    if "generic_connection" not in warning:
+        return False
+    m = re.search(r"linked entity '([^']+)'", warning)
+    if m:
+        return any(f"column '{m.group(1)}'" in w and "generic_connection" in w for w in said)
+    m = re.search(r"link (\S+)→(\S+):", warning)
+    if m:
+        return any(f"{m.group(1)}→{m.group(2)}" in w and "generic_connection" in w for w in said)
+    return False
+
+
+def _run_package(package: Dict[str, Any], source: str, target: Any,
+                 enrich_only: bool) -> _PackageRun:
+    """Every record of a (normalised) package on ONE graph, then the links."""
+    from ..importer.xml_importer import XMLImporter
+    run = _PackageRun()
+    for record in package.get("records") or []:
+        key = str(record.get("key") or "")
+        one = record_mapping(package, record)
+        importer = XMLImporter(source, mapping=one, existing_graph=target,
+                               enrich_only=enrich_only)
+        importer.parse()
+        run.records[key] = importer
+        run.rows_read += importer.rows_read
+        run.warnings.extend(f"{key}: {w}" for w in importer.warnings)
+        run.unmatched.extend(str(u) for u in importer.unmatched)
+        run.source_lang_written += int(getattr(importer, "source_lang_written", 0) or 0)
+    said: set = set()
+    for link in package.get("record_links") or []:
+        src = run.records.get(str(link.get("source") or ""))
+        tgt = run.records.get(str(link.get("target") or ""))
+        if src is None or tgt is None:
+            continue
+        by = str(link.get("by") or "tree")
+        targets = [(j, n) for j, n in enumerate(tgt.record_nodes) if n is not None]
+        for i, node in enumerate(src.record_nodes):
+            if node is None:
+                continue
+            if by == "key":
+                value = _record_value(src, i, str(link.get("source_field") or ""))
+                if not value:
+                    continue
+                field = str(link.get("target_field") or "")
+                matched = [n for j, n in targets if _record_value(tgt, j, field) == value]
+            else:
+                pos = src.record_positions[i]
+                best, matched = -1, []
+                for j, n in targets:
+                    other = tgt.record_positions[j]
+                    common = 0
+                    for a, b in zip(pos, other):
+                        if a != b:
+                            break
+                        common += 1
+                    if common > best:
+                        best, matched = common, [n]
+                    elif common == best:
+                        matched.append(n)
+            for other in matched:
+                if other is node:
+                    continue
+                # class names: what allowed_connections is written in
+                s_type, t_type = type(node).__name__, type(other).__name__
+                edge_type, as_asked = link_edge(link.get("cidoc"), link.get("edge_type"),
+                                                s_type, t_type)
+                if not as_asked:
+                    note = (f"link {link.get('source')}→{link.get('target')}: "
+                            f"{link.get('edge_type') or link.get('cidoc') or 'no property'} "
+                            f"has no EM edge the datamodel allows from {s_type} to {t_type} "
+                            f"— linked by generic_connection")
+                    if note not in said:
+                        said.add(note)
+                        run.warnings.append(note)
+                edge_id = f"{node.node_id}__{edge_type}__{other.node_id}"
+                if not target.find_edge_by_id(edge_id):
+                    target.add_edge(edge_id, node.node_id, other.node_id, edge_type)
+                    run.links_added += 1
+    return run
 
 
 # ── applying: a proposal, or a fact ──────────────────────────────────────────
@@ -1245,7 +1606,10 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
     importer_class = getattr(module, class_name)
     warnings: List[str] = list(verdict["warnings"])
     try:
-        if fmt in _INLINE_IMPORTERS:
+        if is_package(normalized):
+            # MICRO-PT55 · every record, then the links: one import
+            importer = _run_package(normalized, source, target, enrich_only)
+        elif fmt in _INLINE_IMPORTERS:
             importer = importer_class(source, mapping=normalized,
                                       existing_graph=target,
                                       enrich_only=enrich_only)
@@ -1270,8 +1634,10 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
             # ok with an EMPTY graph. Measured by the csv↔xlsx parity test, which
             # is exactly the failure a parity test exists to catch.
             importer._use_existing_graph = bool(enrich_only)
-        importer.parse()
-        warnings.extend(getattr(importer, "warnings", []) or [])
+        if not isinstance(importer, _PackageRun):
+            importer.parse()
+        warnings.extend(w for w in (getattr(importer, "warnings", []) or [])
+                        if not _said_by_validation(w, warnings))
     except Exception as exc:                       # noqa: BLE001 — surfaced, not raised
         return {"ok": False, "mode": mode, "rows": 0, "nodes_added": 0,
                 "edges_added": 0, "unmatched": [], "unmatched_count": 0,
@@ -1329,6 +1695,11 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
         "graph": target,
         "warnings": warnings,
         "errors": [],
+        # MICRO-PT55 · a package: the records each kind gave, the links made
+        **({"records": {k: len([n for n in imp.record_nodes if n is not None])
+                        for k, imp in importer.records.items()},
+            "links_added": importer.links_added}
+           if isinstance(importer, _PackageRun) else {}),
     }
 
 

@@ -169,6 +169,17 @@ def _isna(value) -> bool:
         result, "ndim", 0) == 0 else False
 
 
+#: MICRO-PT55 · what a node class REQUIRES beyond its name when it is born as a
+#: LINKED ENTITY — a value named in a source, with nothing else known. A place
+#: a partner's record names is a toponym (its external, administrative
+#: identity: LocationNodeGroup.VALID_KINDS); a period has no dates yet (None).
+#: Any other required argument is None.
+LINKED_ENTITY_REQUIRED: Dict[str, Dict[str, Any]] = {
+    "LocationNodeGroup": {"kind": "toponym"},
+    "EpochNode": {"start_time": None, "end_time": None},
+}
+
+
 class BaseImporter(ABC):
     """
     Abstract base class for all importers.
@@ -497,6 +508,7 @@ class BaseImporter(ABC):
             #print(f"Found existing node: {existing_node.name} (ID: {existing_node.node_id})")
             # Process properties for existing node
             self._process_properties(row_data, existing_node.node_id, existing_node)
+            self._process_linked_entities(row_data, existing_node)
             return existing_node
             
         elif is_enriching_existing:
@@ -572,6 +584,7 @@ class BaseImporter(ABC):
 
             self.graph.add_node(new_node)
             self._process_properties(row_data, new_node.node_id, new_node)
+            self._process_linked_entities(row_data, new_node)
             return new_node
 
     def _process_row_automatic(self, row_data: Dict[str, Any]) -> Node:
@@ -660,6 +673,10 @@ class BaseImporter(ABC):
             for col_name, col_config in self.mapping.get('column_mappings', {}).items():
                 if col_config.get('is_relation'):
                     skip_columns.add(col_name)
+                # MICRO-PT55 · a LINKED ENTITY is a node of its own, made (or
+                # found) by `_process_linked_entities` — never also a property
+                if col_config.get('is_linked_entity'):
+                    skip_columns.add(col_name)
 
             # 2. Epoch columns and their START/END companions (handled in _process_epochs)
             epoch_base_columns = set()
@@ -711,6 +728,166 @@ class BaseImporter(ABC):
                     prop_value = row_data[col_name]
                     if not self._is_invalid_id(prop_value):
                         self._create_property(node_id, prop_name, prop_value)
+
+    # ── MICRO-PT55 · the fifth role: a linked entity ─────────────────────────
+
+    def _process_linked_entities(self, row_data: Dict[str, Any], record_node: Node) -> None:
+        """Every column that says ``is_linked_entity: true`` makes (or finds) a
+        node of ITS class and links the record to it.
+
+        The column's class is the one the author picked (``cidoc``), already
+        resolved by ``normalize_mapping`` to the EM type that implements it
+        (``node_type``) — or marked ``cidoc_direct`` when none does, and then
+        the node is the generic ``Node``, exactly as for a record (MICRO-PT54).
+
+        * **found by name, in the same graph and of the same type**: «Cyprus»
+          twice is one place, and «stone» in a hundred records is one material;
+        * **a list in one value** («stone, wood») is one node per item, when
+          the column declares its ``separator``;
+        * **an empty value makes nothing**;
+        * the edge is the one the column names (``link_edge_type``, or the EM
+          edge of its CIDOC property ``link_cidoc``) **when the datamodel allows
+          it** between the record and the entity; otherwise
+          ``generic_connection``, said once per column in the warnings.
+
+        Opt-in: a mapping with no such column is read exactly as before.
+        """
+        columns = (self.mapping or {}).get('column_mappings', {}) or {}
+        for col_name, cfg in columns.items():
+            if not isinstance(cfg, dict) or not cfg.get('is_linked_entity'):
+                continue
+            raw = row_data.get(col_name)
+            if self._is_invalid_id(raw):
+                continue
+            text = self._clean_value_for_ui(raw)
+            sep = cfg.get('separator')
+            items = [v.strip() for v in text.split(sep)] if sep else [text.strip()]
+            seen = []
+            for item in items:
+                if item and item not in seen:
+                    seen.append(item)
+            if not seen:
+                continue
+            node_class, type_name = self._linked_entity_class(cfg)
+            edge_type = self._linked_entity_edge(col_name, cfg, record_node, type_name)
+            for value in seen:
+                entity = self._find_linked_entity(value, node_class)
+                if entity is record_node:
+                    # never the record itself: in Derynia a decoration named
+                    # «Gilding» has the type «Gilding», and two generic nodes
+                    # with one name are two things (measured, MICRO-PT55)
+                    entity = None
+                    self.warnings.append(
+                        f"linked entity {col_name!r}: {value!r} is also the record's own "
+                        f"name — a node of its own, not the record")
+                if entity is None:
+                    entity = self._new_linked_entity(value, node_class, cfg)
+                    self.linked_entities_created = getattr(self, 'linked_entities_created', 0) + 1
+                edge_id = f"{record_node.node_id}__{edge_type}__{entity.node_id}"
+                if not self.graph.find_edge_by_id(edge_id):
+                    self.graph.add_edge(edge_id, record_node.node_id, entity.node_id, edge_type)
+
+    def _linked_entity_class(self, cfg: Dict[str, Any]):
+        """The class a linked entity is born with, and the name the datamodel
+        gives its type (what ``allowed_connections`` is written in)."""
+        from ..nodes.base_node import Node as _Node
+        node_type = cfg.get('node_type')
+        if not node_type or cfg.get('cidoc_direct'):
+            return _Node, "Node"
+        cls = next((c for c in _Node.node_type_map.values()
+                    if getattr(c, '__name__', None) == node_type), None)
+        if cls is None:
+            cls = get_stratigraphic_node_class(node_type)
+        return cls, str(node_type)
+
+    def _linked_entity_edge(self, col_name: str, cfg: Dict[str, Any],
+                            record_node: Node, entity_type: str) -> str:
+        """The edge from the record to its linked entity: the one named, when the
+        datamodel allows it between the two types, else generic_connection."""
+        cache = getattr(self, '_linked_edges', None)
+        if cache is None:
+            cache = self._linked_edges = {}
+        # the CLASS name: what the registry and allowed_connections are keyed by
+        # (a node's own node_type may be a short tag, «heritage_entity»)
+        record_type = type(record_node).__name__
+        key = (col_name, record_type)
+        if key in cache:
+            return cache[key]
+        wanted = cfg.get('link_edge_type')
+        try:
+            from ..mappings.authoring import allowed_edges, cidoc_index
+            if not wanted and cfg.get('link_cidoc'):
+                props = cidoc_index()["properties"].get(str(cfg['link_cidoc']).strip()) or []
+                legal_types = {e["edge_type"] for e in allowed_edges(record_type, entity_type)}
+                # the first EM edge of that property the datamodel allows here
+                wanted = next((p["edge_type"] for p in props if p["edge_type"] in legal_types),
+                              props[0]["edge_type"] if props else None)
+            legal = {e["edge_type"] for e in allowed_edges(record_type, entity_type)}
+        except Exception:                          # noqa: BLE001 — no datamodel: say so below
+            legal = set()
+        if wanted and wanted in legal:
+            chosen = wanted
+        else:
+            chosen = "generic_connection"
+            said = cfg.get('link_cidoc') or wanted or "no property"
+            self.warnings.append(
+                f"linked entity {col_name!r}: {said} has no EM edge the datamodel allows "
+                f"from {record_type} to {entity_type} — linked by generic_connection")
+        cache[key] = chosen
+        return chosen
+
+    def _find_linked_entity(self, name: str, node_class):
+        """A node of this class with this name, already in the graph — through
+        an index per class, built once and kept by `_new_linked_entity` (a scan
+        per value would make an import of a thousand records quadratic)."""
+        index = getattr(self, '_linked_index', None)
+        if index is None or getattr(self, '_linked_index_len', -1) != len(self.graph.nodes):
+            # nodes came in some other way (a record, another importer): read again
+            index = self._linked_index = {}
+            self._linked_index_len = len(self.graph.nodes)
+        names = index.get(node_class)
+        if names is None:
+            names = index[node_class] = {}
+            for node in self.graph.nodes:
+                if type(node) is node_class:
+                    for key in (node.name, self._original_name(node)):
+                        if key and key not in names:
+                            names[key] = node
+        return names.get(name)
+
+    def _new_linked_entity(self, name: str, node_class, cfg: Dict[str, Any]):
+        import inspect
+        import uuid
+        node_id = str(uuid.uuid4())
+        kwargs: Dict[str, Any] = {"node_id": node_id, "name": name}
+        try:
+            params = inspect.signature(node_class.__init__).parameters
+        except (TypeError, ValueError):
+            params = {}
+        if "description" in params:
+            kwargs["description"] = ""
+        # what a class REQUIRES beyond its name, for an entity named in a source
+        given = LINKED_ENTITY_REQUIRED.get(getattr(node_class, '__name__', ''), {})
+        for pname, param in params.items():
+            if pname in ("self", "node_id", "name", "description") or pname in kwargs:
+                continue
+            if param.kind in (param.VAR_POSITIONAL, param.VAR_KEYWORD):
+                continue
+            if param.default is param.empty:
+                kwargs[pname] = given.get(pname)
+        node = node_class(**kwargs)
+        via = cfg.get('cidoc_via')
+        if isinstance(via, dict) and via:
+            if getattr(node, 'data', None) is None:
+                node.data = {}
+            for k, v in via.items():
+                node.data.setdefault(str(k), v)
+        self.graph.add_node(node)
+        index = getattr(self, '_linked_index', None)
+        if index is not None and node_class in index:
+            index[node_class].setdefault(name, node)
+            self._linked_index_len = len(self.graph.nodes)
+        return node
 
     def _create_property(self, node_id: str, prop_name: str, prop_value: Any):
         """Create a property node and connect it to the parent node."""
@@ -1016,6 +1193,10 @@ class BaseImporter(ABC):
         # Identify epoch columns from mapping
         epoch_columns = []
         for col_name, col_config in self.mapping.get('column_mappings', {}).items():
+            # MICRO-PT55 · a period that is a LINKED ENTITY is made by
+            # _process_linked_entities, with the edge its mapping names
+            if col_config.get('is_linked_entity'):
+                continue
             if col_config.get('node_type') == 'EpochNode':
                 epoch_columns.append(col_name)
 

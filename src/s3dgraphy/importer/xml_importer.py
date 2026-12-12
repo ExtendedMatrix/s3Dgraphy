@@ -79,6 +79,13 @@ class XMLImporter(BaseImporter):
         # succeeded with zero nodes, which is the worst kind of success.
         self._use_existing_graph = bool(enrich_only)
         self.rows_read = 0
+        #: MICRO-PT55 · per record, in reading order: where it sits in the tree
+        #: (the indices of the children from the root down) and the node it
+        #: became (None when it was skipped). What a mapping PACKAGE reads to
+        #: link one record to another by position.
+        self.record_positions: List[tuple] = []
+        self.record_nodes: List[Any] = []
+        self.record_values: List[Dict[str, Any]] = []
 
     # ── the tree becomes rows ───────────────────────────────────────────────
 
@@ -87,14 +94,18 @@ class XMLImporter(BaseImporter):
         from ..mappings.authoring import (_xml_leaves, _xml_records, _local,
                                           source_settings)
 
+        from ..mappings.authoring import _xml_records_at
         settings = source_settings(self.mapping or {})
         tree = ET.parse(self.filepath)
         root = tree.getroot()
         root_path = "/" + _local(root.tag)
         record_path = str(settings.get("record_path") or root_path)
         rows: List[Dict[str, Any]] = []
-        for element in _xml_records(root, root_path, record_path):
+        self.xml_root = root
+        self.record_positions = []
+        for element, position in _xml_records_at(root, record_path):
             rows.append(_xml_leaves(element))
+            self.record_positions.append(position)
         return rows
 
     def _row_for_mapping(self, record: Dict[str, Any]) -> Dict[str, Any]:
@@ -123,16 +134,20 @@ class XMLImporter(BaseImporter):
             raise ValueError("XMLImporter requires a mapping")
         records = self.records()
         self.rows_read = len(records)
+        self.record_nodes = []
+        self.record_values = records
         for record in records:
             row = self._row_for_mapping(record)
             if self.filters and not self._passes_filters(row):
+                self.record_nodes.append(None)
                 continue
             try:
-                self.process_row(row)
+                self.record_nodes.append(self.process_row(row))
             except Exception as exc:               # noqa: BLE001 — one bad record
                 # …must not lose the other ninety-nine. The warning names the
                 # record, because "an error occurred" in an import of 3000 rows
                 # is not information.
+                self.record_nodes.append(None)
                 self.warnings.append(
                     f"record skipped ({exc}): "
                     f"{ {k: v for k, v in list(row.items())[:3]} }")

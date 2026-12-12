@@ -5,6 +5,30 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The mapper: a package of records and the linked entity** (MICRO-PT55, 12 December 2026;
+  E.D. approves the proposals of the report of PT53, §1.3, §2.2, §3d). Grammar of the mapping
+  only, additions (`SCHEMA_VERSION` stays "1"); no datamodel change, no new field in a node's
+  `data`.
+  - **The fifth role of a field, the linked entity** (`is_linked_entity: true`): the field makes
+    (or finds by name, in the same graph and of the same type) a node of the class it names
+    (`cidoc` → the EM type that implements it, else the generic `Node`) and links the record to
+    it with `link_edge_type`, or the EM edge of `link_cidoc`, when the datamodel allows it between
+    the two types; otherwise `generic_connection`, said by the check and by the import. A list in
+    one value is one node per item with the declared `separator`; an empty value makes nothing; an
+    entity is never the record itself. A place is born a `toponym`, a period without dates
+    (`base_importer.LINKED_ENTITY_REQUIRED`). Read by every table importer too (opt-in).
+  - **A package of records** (`records: [{key, record_path, column_mappings, relations?}]`,
+    `record_links: [{source, target, cidoc | edge_type, by: tree | key, source_field?,
+    target_field?}]`): one mapping file, one import for every record of an XML document and the
+    links between them — by position in the tree (the closest record of the other kind) or by key
+    (a key path may climb out of the record with `../`). `mappings.authoring`: `is_package`,
+    `record_mapping`, `package_records`, `validate_package`, `link_edge`; `validate_mapping`,
+    `normalize_mapping` and `apply_mapping` read a package (the answer adds `records` and
+    `links_added`). A mapping without `records` reads exactly as before (the WP3 partner mappings
+    and PT53's five, measured identical).
+  - `XMLImporter` keeps, per record, its position in the tree, its node and its values
+    (`record_positions`, `record_nodes`, `record_values`).
+  - Tests: `tests/test_pt55_mapping_package.py` (16).
 - **An HDT on its own: the HDT-O view of one HC1** (MICRO-PT52, 12 December 2026; E.D.: «Come
   posso aprire un singolo hdto e portarlo in emstudio? Anche senza lavorare con la
   stratigrafia.»). Three READERS in `s3dgraphy.heritage`, nothing written, no datamodel change:
