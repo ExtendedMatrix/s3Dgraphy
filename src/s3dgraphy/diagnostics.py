@@ -636,7 +636,8 @@ def document_series_hints(graph) -> List[dict]:
 
     The series is D.<n>; an extractor's D.<n>.<mm> is a sub-level of its
     document, never a document. A document already in the series is never
-    reported. The name PROPOSED is the ``former_name`` when it is in the series
+    reported, nor an entry of a bibliography (a document typed
+    ``publication``, named by its citation: MICRO-PT47). The name PROPOSED is the ``former_name`` when it is in the series
     and free (no other node bears it, no other proposal took it), else the first
     next D.<n> (:func:`..document_names.next_document_name`, the highest + 1:
     MICRO-F p.3), written with the graph's padding (D.01…D.70 → D.71). Its extractors
@@ -654,9 +655,14 @@ def document_series_hints(graph) -> List[dict]:
     proposed: List[str] = []
     taken = set(names)
     out: List[dict] = []
+    from .bibliography import is_publication
     for doc in docs:
         name = str(getattr(doc, "name", "") or "").strip()
         if _series_number(name) is not None:
+            continue
+        # MICRO-PT47: an ENTRY of a bibliography (typed ``publication``,
+        # MICRO-PT46) is named by its citation, not in the series
+        if is_publication(doc):
             continue
         suggestion, from_former = None, False
         for former in reversed(_former_names(doc)):

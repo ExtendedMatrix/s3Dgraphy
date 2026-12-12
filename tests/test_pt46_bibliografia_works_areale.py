@@ -394,3 +394,13 @@ def test_without_shapely_the_vertices_answer(monkeypatch):
     rel = {w["id"]: w["relation"] for w in got["works"]}
     assert rel == {"TEMPIO": "inside", "ANF": "inside", "VICUS": "inside", "FORUM": "straddling"}
     assert [c["id"] for c in got["containing"]] == ["DACIA"]
+
+
+# ── MICRO-PT47: an entry of a bibliography is outside the D.nn series ───────
+
+def test_a_publication_is_not_proposed_for_the_document_series():
+    from s3dgraphy.diagnostics import document_series_hints
+    g = _minimal()
+    hints = document_series_hints(g)
+    assert all(h.get("node_id", h.get("id")) != "P" for h in hints)
+    assert "Rossi 2001" not in json.dumps(hints, default=str)
