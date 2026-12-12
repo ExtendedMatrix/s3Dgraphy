@@ -135,7 +135,7 @@ def test_region_round_trips_through_rdf(tmp_path):
 
 def test_the_source_of_a_declared_relation_is_in_the_connections():
     conn = load_json_mapping("s3Dgraphy_connections_datamodel.json")
-    assert conn["s3Dgraphy_connections_model_version"] == "1.6.67"  # 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically);   1.6.66 dal 11 dic 2026 (MICRO-PT40: la frase di is_in_functional_unit); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 MICRO-PT8
+    assert conn["s3Dgraphy_connections_model_version"] == "1.6.68"  # 1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically);   1.6.66 dal 11 dic 2026 (MICRO-PT40: la frase di is_in_functional_unit); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 MICRO-PT8
     assert "source" in conn["edge_types"]["changed_from"]["attributes"]
     assert "1.6.63" in conn["_relative_chronology_origin_note"]
     for name in ("is_after", "has_same_time", "changed_from"):

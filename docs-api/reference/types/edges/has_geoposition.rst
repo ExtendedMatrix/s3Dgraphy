@@ -5,7 +5,7 @@ has_geoposition
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.70, connections 1.6.67) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.70, connections 1.6.68) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Represents a connection with the geoposition node of a given node.*
 

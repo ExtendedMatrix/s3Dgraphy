@@ -92,7 +92,7 @@ def test_the_datamodels_declare_what_pt13_writes():
     assert ramps["ramps"]["sequential"]["burial"]["colors"] == rules["render_modes"]["fill_map"]["ramp"]
     assert P.burial_ramp() == ramps["ramps"]["sequential"]["burial"]["colors"]
     cdm = load_json_mapping("s3Dgraphy_connections_datamodel.json")
-    assert cdm["s3Dgraphy_connections_model_version"] == "1.6.67"  # 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically); 1.6.66 MICRO-PT40 (la frase del work)
+    assert cdm["s3Dgraphy_connections_model_version"] == "1.6.68"  # 1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically); 1.6.66 MICRO-PT40 (la frase del work)
     assert cdm["declared_source_assertion"]["also"][0]["edges"] == ["overlies"]
     tr = load_json_mapping("datamodel_translations.json")
     assert tr["version"] == "1.32"  # 1.32 dal 12 dic 2026 (MICRO-PT42: HC10, HC12, archi HDT-O EN + IT); 1.31 MICRO-PT40

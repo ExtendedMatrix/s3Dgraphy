@@ -116,13 +116,18 @@ def test_the_catalogue_takes_the_studys_twin_not_a_parts():
 
 
 def test_the_datamodel_admits_the_edge_from_a_unit_or_an_hc1_only():
+    # (MICRO-PT43, connections 1.6.68: and from a WORK — the twin of a crowned
+    # work, which acts as the HC1; tests/test_pt43_pannello_hdt.py)
+    from s3dgraphy.nodes.group_node import FunctionalUnitNodeGroup
     hdt = HDTNode("t", "T")
     assert connection_allowed(StratigraphicUnit("u", "US1"), hdt, "has_digital_twin")
     assert connection_allowed(HeritageEntityNode("h", "H"), hdt, "has_digital_twin")
+    assert connection_allowed(FunctionalUnitNodeGroup("w", "W"), hdt, "has_digital_twin")
     assert not connection_allowed(DocumentNode("d", "D.1"), hdt, "has_digital_twin")
     conn = load_json_mapping("s3Dgraphy_connections_datamodel.json")
     edge = conn["edge_types"]["has_digital_twin"]
-    assert edge["allowed_connections"] == {"source": ["HeritageEntityNode", "StratigraphicNode"],
+    assert edge["allowed_connections"] == {"source": ["HeritageEntityNode", "StratigraphicNode",
+                                                      "FunctionalUnitNodeGroup"],
                                            "target": ["HDTNode"]}
     assert edge["mapping"]["cidoc"] == "hdto:HP1_has_digital_twin"
     assert "hdto_role" in edge["description"] and "read_part_twins" in edge["description"]

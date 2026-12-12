@@ -5,6 +5,24 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The twin of a work, the neighbours of an HDT, the objects of the study** (MICRO-PT43,
+  12 December 2026; E.D.'s decisions of 11 December: «il work fa da HC1 quando è coronato»,
+  «essere nel grafo non basta per essere oggetto dello studio»). What EMStudio's HDT panel and
+  Study setup (lab) read through the bridge.
+  - **Connections 1.6.68**: `has_digital_twin` (HP1) admits the work (`FunctionalUnitNodeGroup`)
+    as a source — the twin of a crowned work, an HDTNode without `hdto_role`; no new edge, no
+    new field. `hdto.declare_part_twin` / `read_part_twins` accept the work.
+  - `s3dgraphy.heritage`: `twins_of` (the twins of a work), `hdt_neighbours` (identities on the
+    same object = works sharing a member unit outside the nesting; part of / components = HP3
+    derived; came before in the same place = same highest work, a shared location or a shared
+    unit, declared life beginning earlier), `study_objects` (HP23 main, HP26 specific),
+    `study_candidates` (crowned works, works of the highest declared scale; the researcher
+    confirms).
+  - **RDF**: `export_hdt` names the WRITTEN twin of a work when it has one (the HDTNode's IRI),
+    else the minted `…/hdt/<work>` as before.
+  - Shipped mappings re-stamped (1.6.70 / 1.6.68), version pins in the tests. New
+    `tests/test_pt43_pannello_hdt.py`.
+
 - **The valuation, the declaration, the work as the anchor of the HDT** (MICRO-PT42,
   12 December 2026; E.D.'s decisions of 11 December on the crown and the HDT; HDT-O v1.1,
   which prevails over D7.1).

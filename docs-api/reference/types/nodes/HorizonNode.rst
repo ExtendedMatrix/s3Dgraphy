@@ -5,7 +5,7 @@ HorizonNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.70, connections 1.6.67) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.70, connections 1.6.68) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *One span of a periodization: a label, a start and an end in years (negative = BC), a colour and its order in the periodization.*
 

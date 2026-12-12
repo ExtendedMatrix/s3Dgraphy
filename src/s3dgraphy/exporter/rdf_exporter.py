@@ -976,7 +976,14 @@ class RDFExporter:
         crm:P2_has_type em:ValuationBy*). ``at`` / ``kinds`` are the crown's
         (:func:`s3dgraphy.heritage.crowned_works`). Raises ValueError for a work
         that is not crowned: without a valuation in force there is no HDT."""
-        from ..heritage import hdt_components, is_crowned, slice_graph
+        from ..heritage import hdt_components, is_crowned, slice_graph, twins_of
+
+        def hdt_of(wid: str):
+            # MICRO-PT43 · a work whose twin is WRITTEN (has_digital_twin from
+            # the work, connections 1.6.68) is that HDTNode, so the HDT export
+            # and the graph export name one HC2; else the minted IRI
+            tw = twins_of(graph, wid)
+            return self._node_iri(graph.graph_id, tw[0]["id"]) if tw else self.hdt_iri(graph.graph_id, wid)
         if not is_crowned(graph, work_id, at=at, kinds=kinds):
             raise ValueError(f"{work_id!r} is not a crowned work: no valuation in force values it")
         sl = slice_graph(graph, work_id)
@@ -992,7 +999,7 @@ class RDFExporter:
         self.stats["graphs"] += 1
         gid = graph.graph_id
         work_iri = self._node_iri(gid, work_id)
-        hdt = self.hdt_iri(gid, work_id)
+        hdt = hdt_of(work_id)
         ctx.add((work_iri, RDF.type, HDTO.HC1_Heritage_Entity))
         ctx.add((work_iri, HDTO.HP1_has_digital_twin, hdt))
         ctx.add((hdt, RDF.type, HDTO.HC2_Heritage_Digital_Twin))
@@ -1001,8 +1008,8 @@ class RDFExporter:
         for comp in hdt_components(graph, at=at, kinds=kinds):
             if work_id not in (comp["component"], comp["of"]):
                 continue
-            child = self.hdt_iri(gid, comp["component"])
-            parent = self.hdt_iri(gid, comp["of"])
+            child = hdt_of(comp["component"])
+            parent = hdt_of(comp["of"])
             ctx.add((child, HDTO.HP3_is_digital_twin_component_of, parent))
             ctx.add((child, RDF.type, HDTO.HC2_Heritage_Digital_Twin))
             ctx.add((parent, RDF.type, HDTO.HC2_Heritage_Digital_Twin))

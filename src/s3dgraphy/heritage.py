@@ -425,6 +425,199 @@ def heritage_coherence(graph: Any, *, lang: str = "en") -> Dict[str, Any]:
     return out
 
 
+# ── MICRO-PT43 · what the HDT panel and the Study setup read ───────────────
+#
+# EMStudio's HDT panel (lab, embargo) and the «Objects of the study» of the
+# Study setup ask these through the bridge. All READ the graph; the twin of a
+# work is written by :func:`s3dgraphy.hdto.declare_part_twin` (connections
+# 1.6.68: has_digital_twin admits the work), the study's objects by the
+# declared edges study_about_heritage (HP23) and studied_specifically (HP26).
+
+def twins_of(graph: Any, work_id: str) -> List[Dict[str, Any]]:
+    """The twins (HC2) of a work: the HDTNodes it ``has_digital_twin`` towards
+    that carry no ``hdto_role`` (the study's twin is not a work's), each as
+    :func:`s3dgraphy.hdto.read_twin` reads one — ``{state, id, name, key,
+    registry}``."""
+    from .hdto import _get as _hget, _twin_view
+    out = []
+    for tid in _out(graph, work_id, "has_digital_twin"):
+        t = _node(graph, tid)
+        if t is None or getattr(t, "node_type", None) != "hdt" or _hget(t, "hdto_role"):
+            continue
+        out.append(_twin_view(t))
+    return out
+
+
+def _relatives(graph: Any, work_id: str) -> Set[str]:
+    """The work, the works it is in and the works in it (any depth): nesting
+    is HP3, never «the same object» or «another identity of the place»."""
+    seen: Set[str] = {work_id}
+    for step in (_fu.parents, _fu.children):
+        todo = [work_id]
+        while todo:
+            cur = todo.pop(0)
+            for nxt in step(graph, cur):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    todo.append(nxt)
+    return seen
+
+
+def _roots_and_sites(graph: Any, work_id: str) -> Tuple[Set[str], Set[str]]:
+    """The PLACE of a work: the highest works containing it (or itself, when
+    nothing contains it) and the locations (``is_in_location``) of it and of
+    the works it is in."""
+    roots: Set[str] = set()
+    sites: Set[str] = set(_fu.sites_of_unit(graph, work_id))
+    seen = {work_id}
+    todo = [work_id]
+    while todo:
+        cur = todo.pop(0)
+        ps = _fu.parents(graph, cur)
+        if not ps:
+            roots.add(cur)
+        for p in ps:
+            if p not in seen:
+                seen.add(p)
+                sites.update(_fu.sites_of_unit(graph, p))
+                todo.append(p)
+    return roots, sites
+
+
+def hdt_neighbours(graph: Any, work_id: str, *, at: Optional[float] = None,
+                   kinds: Optional[Iterable[str]] = None) -> Dict[str, Any]:
+    """How the HDT of a work stands towards the others (MICRO-PT43, E.D. 11
+    Dec 2026: the mosque, the church and the museum on the same units are
+    different HDTs; the Colosseum inside «Centro storico di Roma»):
+
+    * ``same_object`` — IDENTITIES ON THE SAME OBJECT: the other works that
+      share at least one member unit with it (recursively), outside its own
+      nesting; ``[{work, name, scale, crowned, shared}]`` (``shared`` the ids
+      of the units in common);
+    * ``part_of`` / ``components`` — HP3 *is digital twin component of*,
+      derived (:func:`hdt_components`): the nearest crowned works it is in,
+      the crowned works nested nearest in it; ``[{work, name, through}]``;
+    * ``came_before`` — CAME BEFORE IN THE SAME PLACE: the works of the same
+      place (the same highest work, a location they share, or a unit in
+      common), outside its nesting, whose DECLARED life
+      (:func:`s3dgraphy.functional_units.declared_life`) begins before its
+      own; earliest first. Empty when its own start is not known.
+
+    ``crowned`` says whether each one is crowned (at ``at``, of ``kinds``). A
+    work need not be crowned to be asked: the panel shows the neighbours
+    before the valuation, to help decide it. Raises ``KeyError`` for an id
+    that is not a work."""
+    if not _fu.is_functional_unit(_node(graph, work_id)):
+        raise KeyError(f"{work_id!r} is not a work (FunctionalUnitNodeGroup)")
+    crowned = {c["work"] for c in crowned_works(graph, at=at, kinds=kinds)}
+    rel = _relatives(graph, work_id)
+    mine = set(_fu.members(graph, work_id, recursive=True))
+    roots, sites = _roots_and_sites(graph, work_id)
+    intervals = graph.epoch_intervals()
+    start = _fu.declared_life(graph, work_id, epoch_intervals=intervals)[0]
+
+    def entry(w: Any) -> Dict[str, Any]:
+        return {"work": w.node_id, "name": w.name, "scale": _fu.scale_of(w),
+                "crowned": w.node_id in crowned}
+
+    same: List[Dict[str, Any]] = []
+    before: List[Tuple[float, Dict[str, Any]]] = []
+    for w in _fu.functional_units_of(graph):
+        if w.node_id in rel:
+            continue
+        theirs = _fu.members(graph, w.node_id, recursive=True)
+        shared = [m for m in theirs if m in mine]
+        if shared:
+            same.append({**entry(w), "shared": shared})
+        if start is None:
+            continue
+        r2, s2 = _roots_and_sites(graph, w.node_id)
+        if not (shared or (roots & r2) or (sites & s2)):
+            continue
+        life = _fu.declared_life(graph, w.node_id, epoch_intervals=intervals)
+        if life[0] is not None and life[0] < start:
+            before.append((life[0], {**entry(w), "life": list(life)}))
+    comps = hdt_components(graph, at=at, kinds=kinds)
+    return {
+        "work": work_id, "name": _name(graph, work_id), "crowned": work_id in crowned,
+        "start": start,
+        "same_object": same,
+        "part_of": [{"work": c["of"], "name": _name(graph, c["of"]), "through": c["through"]}
+                    for c in comps if c["component"] == work_id],
+        "components": [{"work": c["component"], "name": _name(graph, c["component"]),
+                        "through": c["through"]}
+                       for c in comps if c["of"] == work_id],
+        "came_before": [e for _s, e in sorted(before, key=lambda x: x[0])],
+    }
+
+
+def _study(graph: Any, study_id: Optional[str] = None) -> Any:
+    from .nodes.study_node import StudyNode
+    if study_id:
+        n = _node(graph, study_id)
+        return n if isinstance(n, StudyNode) else None
+    studies = [n for n in graph.nodes if isinstance(n, StudyNode)]
+    marked = [n for n in studies if (getattr(n, "data", None) or {}).get("hdto_role") == "study"]
+    return (marked or studies or [None])[0]
+
+
+def study_objects(graph: Any, *, study_id: Optional[str] = None,
+                  at: Optional[float] = None) -> Dict[str, Any]:
+    """The OBJECTS OF THE STUDY, as the study declares them (E.D., 11 Dec
+    2026: «essere nel grafo non basta per essere oggetto dello studio»):
+
+    * ``main`` — what the study ``study_about_heritage`` (HP23 *was about*):
+      a work, or an HC1;
+    * ``specific`` — what it ``studied_specifically`` (HP26), any node.
+
+    Each ``{id, name, node_type, work, crowned}``. ``study`` the study's id
+    (the one marked ``hdto_role = study``, else the first StudyNode; None when
+    the graph has no study). The rest of the graph is only CITED (P67)."""
+    st = _study(graph, study_id)
+    crowned = {c["work"] for c in crowned_works(graph, at=at)}
+
+    def entry(nid: str) -> Dict[str, Any]:
+        n = _node(graph, nid)
+        return {"id": nid, "name": _name(graph, nid),
+                "node_type": getattr(n, "node_type", None),
+                "work": _fu.is_functional_unit(n), "crowned": nid in crowned}
+
+    if st is None:
+        return {"study": None, "main": [], "specific": []}
+    return {"study": st.node_id,
+            "main": [entry(t) for t in _out(graph, st.node_id, STUDY_ABOUT)],
+            "specific": [entry(t) for t in _out(graph, st.node_id, STUDIED_SPECIFICALLY)]}
+
+
+def study_candidates(graph: Any, *, study_id: Optional[str] = None,
+                     at: Optional[float] = None) -> List[Dict[str, Any]]:
+    """The CANDIDATES the graph proposes as objects of the study — the
+    researcher confirms them, the graph never declares them: the CROWNED works
+    (``why`` contains ``crowned``) and the works of the HIGHEST scale the
+    graph declares (``highest_scale``). ``[{work, name, scale, why, crowned,
+    chosen}]`` — ``chosen`` = ``main`` / ``specific`` when the study already
+    declares it, else None. Crowned first, then by scale, in graph order."""
+    objs = study_objects(graph, study_id=study_id, at=at)
+    chosen: Dict[str, str] = {o["id"]: "specific" for o in objs["specific"]}
+    chosen.update({o["id"]: "main" for o in objs["main"]})
+    works = _fu.functional_units_of(graph)
+    crowned = {c["work"] for c in crowned_works(graph, at=at)}
+    ranks = [r for r in (_fu.scale_rank(_fu.scale_of(w)) for w in works) if r is not None]
+    top = min(ranks) if ranks else None
+    out: List[Dict[str, Any]] = []
+    for w in works:
+        why = []
+        if w.node_id in crowned:
+            why.append("crowned")
+        if top is not None and _fu.scale_rank(_fu.scale_of(w)) == top:
+            why.append("highest_scale")
+        if why:
+            out.append({"work": w.node_id, "name": w.name, "scale": _fu.scale_of(w), "why": why,
+                        "crowned": w.node_id in crowned, "chosen": chosen.get(w.node_id)})
+    out.sort(key=lambda c: (not c["crowned"], _fu.scale_rank(c["scale"]) if c["scale"] else 99))
+    return out
+
+
 # ── the two writers ─────────────────────────────────────────────────────────
 
 def _new_id(graph: Any, prefix: str) -> str:
@@ -490,4 +683,5 @@ __all__ = [
     "VALUATION_KINDS", "valuations", "declarations", "valuation_record", "valuations_of",
     "is_crowned", "crowned_works", "hdt_slice", "slice_graph", "hdt_components",
     "heritage_coherence", "add_valuation", "add_declaration",
+    "twins_of", "hdt_neighbours", "study_objects", "study_candidates",
 ]

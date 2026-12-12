@@ -5,7 +5,7 @@ initiated
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.70, connections 1.6.67) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.70, connections 1.6.68) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links an HC12 Heritage Declaration Event to the HC10 Heritage Valuation it opens: from that act on, the valued thing is treated as heritage (the UNESCO listing of the Dresden Elbe Valley in 2004 initiated its valuation).*
 

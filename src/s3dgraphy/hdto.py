@@ -442,9 +442,13 @@ PART_OF_EDGES = ("heritage_part_of", "is_part_of")
 
 
 def _is_part_source(node) -> bool:
+    """A part that may have a twin of its own: a stratigraphic unit, an HC1 of
+    the graph, or (connections 1.6.68, MICRO-PT43) a WORK — the twin of a
+    crowned work, which acts as the HC1 (:mod:`s3dgraphy.heritage`)."""
+    from .nodes.group_node import FunctionalUnitNodeGroup
     from .nodes.heritage_entity_node import HeritageEntityNode
     from .nodes.stratigraphic_node import StratigraphicNode
-    return isinstance(node, (HeritageEntityNode, StratigraphicNode))
+    return isinstance(node, (HeritageEntityNode, StratigraphicNode, FunctionalUnitNodeGroup))
 
 
 def read_part_twins(graph) -> List[Dict[str, Any]]:
@@ -479,7 +483,7 @@ def read_part_twins(graph) -> List[Dict[str, Any]]:
 def declare_part_twin(graph, part, name: Optional[str] = None,
                       key: Optional[str] = None,
                       registry: Optional[Dict[str, Any]] = None):
-    """Give ``part`` (a stratigraphic unit or an HC1 of the graph, or its id) a
+    """Give ``part`` (a stratigraphic unit, an HC1 of the graph or a work, or its id) a
     twin of its own and return the HDTNode: made when ``part`` has no part twin
     yet, else the first one, renamed by a non-empty ``name``. Never marked
     ``hdto_role``: the role chain stays the study's (:func:`declare_hdto`).
@@ -488,8 +492,8 @@ def declare_part_twin(graph, part, name: Optional[str] = None,
     from .nodes.hdt_node import HDTNode
     node = part if hasattr(part, "node_id") else graph.find_node_by_id(part)
     if node is None or not _is_part_source(node):
-        raise ValueError(f"a part twin is the twin of a stratigraphic unit or an "
-                         f"HC1 of the graph, not of {part!r}")
+        raise ValueError(f"a part twin is the twin of a stratigraphic unit, an "
+                         f"HC1 of the graph or a work, not of {part!r}")
     hdt = next((t for t in _out(graph, node, "has_digital_twin")
                 if getattr(t, "node_type", None) == "hdt"
                 and not _get(t, "hdto_role")), None)
