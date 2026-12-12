@@ -30,9 +30,21 @@ then (its own end, the date of a declaration that terminated it; a terminating
 declaration without a date ends it at an unknown time, so it is never in force
 — the prudent reading).
 
-Everything here READS the graph, except the two writers :func:`add_valuation`
-and :func:`add_declaration`, which only add nodes and edges the datamodel
-declares. Nothing is written into the ``data`` of an existing node.
+MICRO-PT45 (E.D., 12 Dec 2026, answers d.2 and d.3 to the report of PT42):
+
+* an HC1 that comes from outside (a ``HeritageEntityNode``: an entry of the
+  ECCCH catalogue) is **identified with a work** by ``identified_with`` — an
+  attribution with its author and its date (edge attributes, restated in RDF as
+  an ``em:Assertion``), never an identity. The valuations of the identified HC1
+  count as valuations of the work: they crown it (:func:`crowned_works`), each
+  record saying ``via`` which HC1 it comes from;
+* the group a valuation regards as origin (HP12) or has as target (HP13) is a
+  ``CommunityNode`` (crm:E74 Group): :func:`add_valuation` writes them.
+
+Everything here READS the graph, except the writers :func:`add_valuation`,
+:func:`add_declaration` and :func:`identify_with_work`, which only add nodes and
+edges the datamodel declares. Nothing is written into the ``data`` of an
+existing node.
 """
 
 from __future__ import annotations
@@ -49,6 +61,10 @@ INITIATED = "initiated"
 TERMINATED = "terminated"
 STUDIED_SPECIFICALLY = "studied_specifically"
 STUDY_ABOUT = "study_about_heritage"
+IDENTIFIED_WITH = "identified_with"
+IDENTIFIED_WITH_REVERSE = "has_identified_heritage_entity"
+REGARDS_AS_ORIGIN = "regards_as_origin"
+HAD_TARGET = "had_target"
 
 START = "absolute_time_start"
 END = "absolute_time_end"
@@ -149,27 +165,87 @@ def _in_force(start: Optional[float], end: Optional[float],
     return True
 
 
+# ── the identification of an HC1 from outside with a work (MICRO-PT45) ───────
+
+def _edges_between(graph: Any, a: str, b: str, canonical: str, reverse: str) -> List[Any]:
+    """The edges that say ``a —canonical→ b``, drawn either way."""
+    return [e for e in graph.edges
+            if (e.edge_type == canonical and e.edge_source == a and e.edge_target == b)
+            or (e.edge_type == reverse and e.edge_source == b and e.edge_target == a)]
+
+
+def identified_entities(graph: Any, work_id: str) -> List[str]:
+    """The HC1s (``HeritageEntityNode``) identified with ``work_id`` by
+    ``identified_with`` (or its reverse, drawn from the work), in graph order."""
+    out: List[str] = []
+    for e in graph.edges:
+        hc1 = None
+        if e.edge_type == IDENTIFIED_WITH and e.edge_target == work_id:
+            hc1 = e.edge_source
+        elif e.edge_type == IDENTIFIED_WITH_REVERSE and e.edge_source == work_id:
+            hc1 = e.edge_target
+        if hc1 is not None and hc1 not in out:
+            out.append(hc1)
+    return out
+
+
+def identifications(graph: Any, *, work_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Every identification of the graph (or of one work): ``[{entity, work,
+    edge, author, date, source}]`` — an attribution, read from the edge's
+    attributes (who states it, when, on what)."""
+    out = []
+    for e in graph.edges:
+        if e.edge_type == IDENTIFIED_WITH:
+            hc1, work = e.edge_source, e.edge_target
+        elif e.edge_type == IDENTIFIED_WITH_REVERSE:
+            hc1, work = e.edge_target, e.edge_source
+        else:
+            continue
+        if work_id is not None and work != work_id:
+            continue
+        a = getattr(e, "attributes", None) or {}
+        out.append({"entity": hc1, "work": work, "edge": e.edge_id,
+                    "author": a.get("author"), "date": a.get("date"),
+                    "source": a.get("source")})
+    return out
+
+
 def valuations_of(graph: Any, target_id: str, *, at: Optional[float] = None,
-                  kinds: Optional[Iterable[str]] = None) -> List[Dict[str, Any]]:
+                  kinds: Optional[Iterable[str]] = None,
+                  identified: bool = False) -> List[Dict[str, Any]]:
     """The valuations that ``values`` ``target_id`` (a work or an HC1), each as
-    :func:`valuation_record`; ``kinds`` keeps only those of these kinds."""
+    :func:`valuation_record`; ``kinds`` keeps only those of these kinds.
+
+    ``identified`` (MICRO-PT45): for a work, also the valuations of the HC1s
+    identified with it (:func:`identified_entities`), each record carrying
+    ``via`` = the HC1 it values (absent on the work's own)."""
     wanted = set(kinds) if kinds is not None else None
     out = []
-    for vid in _inn(graph, target_id, VALUES):
-        v = _node(graph, vid)
-        if not is_valuation(v):
-            continue
-        rec = valuation_record(graph, v, at=at)
-        if wanted is not None and rec["kind"] not in wanted:
-            continue
-        out.append(rec)
+    targets: List[Tuple[str, Optional[str]]] = [(target_id, None)]
+    if identified:
+        targets += [(h, h) for h in identified_entities(graph, target_id)]
+    seen: Set[str] = set()
+    for tid, via in targets:
+        for vid in _inn(graph, tid, VALUES):
+            v = _node(graph, vid)
+            if not is_valuation(v) or vid in seen:
+                continue
+            seen.add(vid)
+            rec = valuation_record(graph, v, at=at)
+            if wanted is not None and rec["kind"] not in wanted:
+                continue
+            if via is not None:
+                rec["via"] = via
+            out.append(rec)
     return out
 
 
 def is_crowned(graph: Any, work_id: str, *, at: Optional[float] = None,
                kinds: Optional[Iterable[str]] = None) -> bool:
-    """True when at least one valuation in force values the work."""
-    return any(r["in_force"] for r in valuations_of(graph, work_id, at=at, kinds=kinds))
+    """True when at least one valuation in force values the work (or an HC1
+    identified with it, MICRO-PT45)."""
+    return any(r["in_force"] for r in valuations_of(graph, work_id, at=at, kinds=kinds,
+                                                     identified=True))
 
 
 def crowned_works(graph: Any, *, at: Optional[float] = None,
@@ -179,14 +255,19 @@ def crowned_works(graph: Any, *, at: Optional[float] = None,
     Palimpsest). ``[{work, name, scale, valuations, in_force}]`` —
     ``valuations`` all the work's valuations (of those kinds), in force or not,
     because they may contradict each other and none is chosen; ``in_force``
-    the ids of those that crown it. In graph order."""
+    the ids of those that crown it. In graph order.
+
+    MICRO-PT45: the valuations of an HC1 identified with the work
+    (``identified_with``) are the work's too — their record says ``via`` the
+    HC1; ``identified`` lists those HC1s."""
     out = []
     for fu in _fu.functional_units_of(graph):
-        recs = valuations_of(graph, fu.node_id, at=at, kinds=kinds)
+        recs = valuations_of(graph, fu.node_id, at=at, kinds=kinds, identified=True)
         live = [r["id"] for r in recs if r["in_force"]]
         if live:
             out.append({"work": fu.node_id, "name": fu.name, "scale": _fu.scale_of(fu),
-                        "valuations": recs, "in_force": live})
+                        "valuations": recs, "in_force": live,
+                        "identified": identified_entities(graph, fu.node_id)})
     return out
 
 
@@ -220,7 +301,11 @@ def hdt_slice(graph: Any, work_id: str) -> Dict[str, Any]:
       combiners, paradata groups and their members), their authors;
     * ``documents`` — the documents and regions the chain reads;
     * ``valuations`` / ``declarations`` — the HC10 that value the work itself,
-      the HC12 that open or close them, with their dates;
+      the HC12 that open or close them, with their dates, and the groups the
+      valuations regard as origin or have as target (HP12, HP13);
+    * ``identified`` (MICRO-PT45) — the HC1s identified with the work, whose
+      valuations are in ``valuations`` too, with the author and the source of
+      the identification;
     * ``nodes`` — all the ids above, ``edges`` — the ids of every edge with
       BOTH ends in the slice («their edges»).
 
@@ -289,10 +374,19 @@ def hdt_slice(graph: Any, work_id: str) -> Dict[str, Any]:
                 file_under(t)
                 frontier.append(t)
 
-    # the valuations of the work itself, the declarations on them, their dates
+    # the valuations of the work itself, the declarations on them, their dates;
+    # MICRO-PT45: also the HC1s identified with the work, their valuations,
+    # and the author and source of the identification
     vals: List[str] = []
     decls: List[str] = []
-    for vid in _inn(graph, work_id, VALUES):
+    identified = identified_entities(graph, work_id)
+    for hc1 in identified:
+        take(hc1)
+    for ident in identifications(graph, work_id=work_id):
+        for t in (ident["author"], ident["source"]):
+            if isinstance(t, str) and take(t):
+                paradata.append(t)
+    for vid in [v for tid in [work_id] + identified for v in _inn(graph, tid, VALUES)]:
         if not is_valuation(_node(graph, vid)):
             continue
         if take(vid):
@@ -302,7 +396,7 @@ def hdt_slice(graph: Any, work_id: str) -> Dict[str, Any]:
                 if take(d):
                     decls.append(d)
     for act in vals + decls:
-        for et in ("has_property", "has_author"):
+        for et in ("has_property", "has_author", REGARDS_AS_ORIGIN, HAD_TARGET):
             for t in _out(graph, act, et):
                 if take(t):
                     paradata.append(t)
@@ -312,7 +406,7 @@ def hdt_slice(graph: Any, work_id: str) -> Dict[str, Any]:
              if e.edge_source in inside and e.edge_target in inside]
     return {"work": work_id, "works": works, "members": members,
             "epochs": epochs, "paradata": paradata, "documents": documents,
-            "valuations": vals, "declarations": decls,
+            "valuations": vals, "declarations": decls, "identified": identified,
             "nodes": nodes, "edges": edges}
 
 
@@ -382,13 +476,25 @@ def heritage_coherence(graph: Any, *, lang: str = "en") -> Dict[str, Any]:
     * ``crowned_in_uncrowned`` — ``[{work, parent}]``: a crowned work directly
       inside a work that is not crowned (legitimate — the Colosseum in a Rome
       nobody valued in this graph — but worth saying: the HDT of the work has
-      no HDT to be a component of here).
+      no HDT to be a component of here);
+    * ``identifications_without_author`` (MICRO-PT45) — an ``identified_with``
+      that does not say who states it: an identification is an attribution,
+      and an attribution without its author says nothing to anyone.
 
     ``warnings`` one sentence each, in ``lang`` (en | it)."""
     it = lang == "it"
     out: Dict[str, Any] = {"valuations_without_target": [], "valuations_with_many_targets": [],
                            "declarations_without_valuation": [], "crowned_in_uncrowned": [],
+                           "identifications_without_author": [],
                            "warnings": []}
+    for ident in identifications(graph):
+        if not ident["author"] or _node(graph, ident["author"]) is None:
+            out["identifications_without_author"].append(ident["edge"])
+            out["warnings"].append(
+                f"[patrimonio] l'identificazione di «{_name(graph, ident['entity'])}» con il work "
+                f"«{_name(graph, ident['work'])}» non dice chi la afferma" if it else
+                f"[heritage] the identification of «{_name(graph, ident['entity'])}» with the work "
+                f"«{_name(graph, ident['work'])}» does not say who states it")
     for v in valuations(graph):
         targets = _out(graph, v.node_id, VALUES)
         if not targets:
@@ -638,21 +744,35 @@ def _date_property(graph: Any, owner_id: str, quale: str, value: Any) -> str:
     return pid
 
 
+def _is_community(node: Any) -> bool:
+    from .nodes.community_node import CommunityNode
+    return isinstance(node, CommunityNode)
+
+
 def add_valuation(graph: Any, target_id: str, *, kind: Optional[str] = None,
                   name: str = "", description: str = "", start: Any = None,
-                  end: Any = None, node_id: Optional[str] = None) -> Any:
+                  end: Any = None, node_id: Optional[str] = None,
+                  origin: Iterable[str] = (), target_groups: Iterable[str] = ()) -> Any:
     """Add an HC10 that ``values`` ``target_id`` (a work or an HC1), of
     ``kind`` (one of :data:`VALUATION_KINDS` or None), with its dates as
-    ``absolute_time_start`` / ``absolute_time_end`` properties. Returns the
-    node."""
+    ``absolute_time_start`` / ``absolute_time_end`` properties. ``origin`` /
+    ``target_groups`` (MICRO-PT45): the CommunityNodes it ``regards_as_origin``
+    (HP12) and ``had_target`` (HP13). Returns the node."""
     if kind is not None and kind not in VALUATION_KINDS:
         raise ValueError(f"kind must be one of {VALUATION_KINDS}, got {kind!r}")
     if _node(graph, target_id) is None:
         raise KeyError(target_id)
+    origin, target_groups = list(origin), list(target_groups)
+    for gid in origin + target_groups:
+        if not _is_community(_node(graph, gid)):
+            raise KeyError(f"{gid!r} is not a community (CommunityNode)")
     vid = node_id or _new_id(graph, "hv")
     v = HeritageValuationNode(vid, name=name, description=description, valuation_kind=kind)
     graph.add_node(v)
     graph.add_edge(f"{vid}__{VALUES}__{target_id}", vid, target_id, VALUES)
+    for et, ids in ((REGARDS_AS_ORIGIN, origin), (HAD_TARGET, target_groups)):
+        for gid in ids:
+            graph.add_edge(f"{vid}__{et}__{gid}", vid, gid, et)
     if start is not None:
         _date_property(graph, vid, START, start)
     if end is not None:
@@ -679,7 +799,52 @@ def add_declaration(graph: Any, *, initiates: Iterable[str] = (),
     return d
 
 
+def add_community(graph: Any, name: str, *, description: str = "",
+                  node_id: Optional[str] = None) -> Any:
+    """Add a CommunityNode (crm:E74 Group, MICRO-PT45): the group a valuation
+    regards as origin or has as target. Returns the node."""
+    from .nodes.community_node import CommunityNode
+    cid = node_id or _new_id(graph, "comm")
+    c = CommunityNode(cid, name=name, description=description)
+    graph.add_node(c)
+    return c
+
+
+def identify_with_work(graph: Any, entity_id: str, work_id: str, *,
+                       author: Optional[str] = None, date: Any = None,
+                       source: Optional[str] = None) -> Any:
+    """Identify an HC1 from outside (``HeritageEntityNode``) with a work
+    (MICRO-PT45): ONE ``identified_with`` edge whose attributes say who states
+    it (``author``, an AuthorNode id), when (``date``, a year or an ISO date)
+    and on what (``source``, a document or an extractor). An attribution, not
+    an identity: it is restated in RDF as an ``em:Assertion``. Returns the
+    edge."""
+    from .nodes.heritage_entity_node import HeritageEntityNode
+    if not isinstance(_node(graph, entity_id), HeritageEntityNode):
+        raise KeyError(f"{entity_id!r} is not an HC1 (HeritageEntityNode)")
+    if not _fu.is_functional_unit(_node(graph, work_id)):
+        raise KeyError(f"{work_id!r} is not a work (FunctionalUnitNodeGroup)")
+    for nid in (author, source):
+        if nid is not None and _node(graph, nid) is None:
+            raise KeyError(nid)
+    e = graph.add_edge(f"{entity_id}__{IDENTIFIED_WITH}__{work_id}", entity_id, work_id,
+                       IDENTIFIED_WITH)
+    attrs = {}
+    if author is not None:
+        attrs["author"] = author
+    if date is not None:
+        attrs["date"] = str(date)
+    if source is not None:
+        attrs["source"] = source
+    if attrs:
+        if getattr(e, "attributes", None) is None:
+            e.attributes = {}
+        e.attributes.update(attrs)
+    return e
+
+
 __all__ = [
+    "identified_entities", "identifications", "identify_with_work", "add_community",
     "VALUATION_KINDS", "valuations", "declarations", "valuation_record", "valuations_of",
     "is_crowned", "crowned_works", "hdt_slice", "slice_graph", "hdt_components",
     "heritage_coherence", "add_valuation", "add_declaration",

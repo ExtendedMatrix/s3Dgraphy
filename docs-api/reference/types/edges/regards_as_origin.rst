@@ -5,7 +5,7 @@ regards_as_origin
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.70, connections 1.6.68) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.71, connections 1.6.69) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links an HC10 Heritage Valuation to the group for which the valued thing constitutes direct heritage, by originating, being created, valued and/or maintained in it (the valuation of the Al-Aqsa Mosque regards as origin the Muslim worshippers).*
 
@@ -21,14 +21,14 @@ regards_as_origin
    * - Source
      - :ref:`HeritageValuationNode <type-HeritageValuationNode>`
    * - Target
-     - :ref:`AuthorNode <type-AuthorNode>`
+     - :ref:`CommunityNode <type-CommunityNode>`
    * - CIDOC
      - ``hdto:HP12_regards_as_origin``
 
 Description
 -----------
 
-Links an HC10 Heritage Valuation to the group for which the valued thing constitutes direct heritage, by originating, being created, valued and/or maintained in it (the valuation of the Al-Aqsa Mosque regards as origin the Muslim worshippers). HDT-O HP12 per HDT-O v1.1 (https://echoes-eccch.github.io/HDTO-Heritage-Digital-Twin-Ontology/html/HDT\_v1.1.html). The range is crm:E74 Group, and the datamodel has NO group node yet: the only actor it has is the AuthorNode (E21 Person ⊂ E39 Actor), admitted here PROVISIONALLY as the person who speaks for the group, until E.D. decides a group node (MICRO-PT42 report, question 2).
+Links an HC10 Heritage Valuation to the group for which the valued thing constitutes direct heritage, by originating, being created, valued and/or maintained in it (the valuation of the Al-Aqsa Mosque regards as origin the Muslim worshippers). HDT-O HP12 per HDT-O v1.1 (https://echoes-eccch.github.io/HDTO-Heritage-Digital-Twin-Ontology/html/HDT\_v1.1.html). The target is a CommunityNode (crm:E74 Group; 1.6.69, MICRO-PT45, E.D. 12 Dec 2026), no longer the AuthorNode that stood for it provisionally in 1.6.67–1.6.68.
 
 From em
 -------

@@ -78,7 +78,7 @@ CRMGEO     = Namespace("http://www.cidoc-crm.org/extensions/crmgeo/")
 # CRMsci: the observation with a negative outcome, the −UT of the Landscape
 # Graph (node datamodel 1.6.41, NegativeTopographicUnitNode → S4 Observation).
 CRMSCI     = Namespace("http://www.cidoc-crm.org/extensions/crmsci/")
-HDTO       = Namespace("https://w3id.org/hdto/ontology#")
+HDTO       = Namespace("http://isl.ics.forth.gr/ontology/echoes/")
 # W3C Web Annotation: only the quote of a passage uses it (oa:TextQuoteSelector
 # + oa:exact) — the one piece of a reading's place with no fragment-string form.
 OA         = Namespace("http://www.w3.org/ns/oa#")
@@ -2935,19 +2935,24 @@ class RDFExporter:
         # the main case and the further ones (``also``, connections 1.6.65,
         # MICRO-PT13: an overlies deduced inside a core) share the reification
         between_list = None
+        always = False
         if canonical in (rule.get("edges") or []):
             between_list = rule.get("between") or []
         else:
             for sub in rule.get("also") or []:
                 if isinstance(sub, dict) and canonical in (sub.get("edges") or []):
                     between_list = sub.get("between") or []
+                    # 1.6.69 (MICRO-PT45): an identification is always an attribution
+                    always = sub.get("always") is True
                     break
         if between_list is None:
             return []
         attrs = getattr(edge, "attributes", None) or {}
         source = attrs.get("source")
         role = attrs.get("role")
-        if not (isinstance(source, str) and source) and not (isinstance(role, str) and role):
+        author = attrs.get("author")
+        date = attrs.get("date")
+        if not always and not any(isinstance(v, str) and v for v in (source, role, author, date)):
             return []
         subj_id = edge.edge_target if inverted else edge.edge_source
         obj_id = edge.edge_source if inverted else edge.edge_target
@@ -2974,6 +2979,19 @@ class RDFExporter:
             out.append((a, p_src, self._node_iri(g.graph_id, source)))
         if isinstance(role, str) and role and p_role is not None:
             out.append((a, p_role, Literal(role)))
+        # 1.6.69 (MICRO-PT45): who states it and when — an E13 is an E7 Activity
+        p_author = _resolve_prefixed(rule.get("author"))
+        if isinstance(author, str) and author and p_author is not None and g.find_node_by_id(author) is not None:
+            out.append((a, p_author, self._node_iri(g.graph_id, author)))
+        p_date = _resolve_prefixed(rule.get("date"))
+        p_date_value = _resolve_prefixed(rule.get("date_value"))
+        k_date = _resolve_prefixed(rule.get("date_class"))
+        if date not in (None, "") and p_date is not None and p_date_value is not None:
+            ts = URIRef(f"{a}/time-span")
+            out.append((a, p_date, ts))
+            if k_date is not None:
+                out.append((ts, RDF.type, k_date))
+            out.append((ts, p_date_value, Literal(str(date))))
         return out
 
     def _serialize_edge(self, g: S3DGraph, edge: Any, ctx) -> None:

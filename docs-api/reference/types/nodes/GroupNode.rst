@@ -5,7 +5,7 @@ GroupNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.70, connections 1.6.68) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.71, connections 1.6.69) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node that represents a group of nodes.*
 

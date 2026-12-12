@@ -19,7 +19,7 @@ from s3dgraphy.nodes import (
 )
 from s3dgraphy.exporter.rdf_exporter import RDFExporter
 
-HDTO = "https://w3id.org/hdto/ontology#"
+HDTO = "http://isl.ics.forth.gr/ontology/echoes/"
 CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 
 

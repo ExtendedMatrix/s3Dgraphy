@@ -101,15 +101,15 @@ def _from_above(g):
 def test_region_is_the_widest_scale_there_and_back():
     assert FUNCTIONAL_SCALES[0] == "region" and FUNCTIONAL_SCALES[1] == "territory"
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.70"  # 1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);   1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 dal 8 dic 2026 (MICRO-PT16: i punti quota dall'import mappato, spot_height allargato); 1.6.66 dal 8 dic 2026 (MICRO-PT14: l'epoca a cui si riferisce l'estrattore, ExtractorNode data.refers_to); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 MICRO-PT12; 1.6.63 MICRO-PT10: la scala insediamento
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.71"  #  1.6.71 MICRO-PT45 (CommunityNode, E74);1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);   1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 dal 8 dic 2026 (MICRO-PT16: i punti quota dall'import mappato, spot_height allargato); 1.6.66 dal 8 dic 2026 (MICRO-PT14: l'epoca a cui si riferisce l'estrattore, ExtractorNode data.refers_to); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 MICRO-PT12; 1.6.63 MICRO-PT10: la scala insediamento
     sc = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]["properties"]["scale"]
     assert tuple(sc["values"]) == FUNCTIONAL_SCALES
     assert sc["labels"]["region"] == "region"
     assert sc["rdf"]["concepts"]["region"] == "em:FunctionalScaleRegion"
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.37"' in ttl
+    assert 'owl:versionInfo "1.6.38"' in ttl
     assert "em:FunctionalScaleRegion\n    a crm:E55_Type" in ttl
-    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.37"
+    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.38"
     assert FunctionalUnitNodeGroup("p", "Provincia", scale="region").scale == "region"
 
 
@@ -135,7 +135,7 @@ def test_region_round_trips_through_rdf(tmp_path):
 
 def test_the_source_of_a_declared_relation_is_in_the_connections():
     conn = load_json_mapping("s3Dgraphy_connections_datamodel.json")
-    assert conn["s3Dgraphy_connections_model_version"] == "1.6.68"  # 1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically);   1.6.66 dal 11 dic 2026 (MICRO-PT40: la frase di is_in_functional_unit); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 MICRO-PT8
+    assert conn["s3Dgraphy_connections_model_version"] == "1.6.69"  #  1.6.69 MICRO-PT45 (had_target, identified_with);1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically);   1.6.66 dal 11 dic 2026 (MICRO-PT40: la frase di is_in_functional_unit); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 MICRO-PT8
     assert "source" in conn["edge_types"]["changed_from"]["attributes"]
     assert "1.6.63" in conn["_relative_chronology_origin_note"]
     for name in ("is_after", "has_same_time", "changed_from"):

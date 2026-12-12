@@ -102,9 +102,12 @@ def test_every_glyph_type_declares_the_svg_its_paths_come_from():
     # no glyph of a NODE TYPE is a draft since 1.6.20. A DTC kind's may be (the
     # eight of 2026-09-30 await E.D.'s approval): test_glyph_paths polices where
     # a draft lives, and that its file says so
+    # MICRO-PT45 (E.D., 12 Dec 2026, d.4): the three new glyphs of the HDT-O
+    # valuation, declaration and group are drafts by order, awaiting approval
+    awaiting = {"heritage_valuation", "heritage_declaration", "community"}
     assert not any(glyphs.get(nt, {}).get("draft")
-                   for nt in glyph_node_types(rules)), \
-        "no node-type glyph is a draft since 1.6.20"
+                   for nt in glyph_node_types(rules) if nt not in awaiting), \
+        "no node-type glyph is a draft since 1.6.20 (but PT45's, awaiting approval)"
 
 
 def test_every_node_type_the_canvas_draws_resolves_to_a_FILE():

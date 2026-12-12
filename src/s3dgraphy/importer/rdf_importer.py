@@ -951,6 +951,9 @@ class RDFImporter:
         p_s, p_o = _resolve_prefixed_name(rule.get("subject")), _resolve_prefixed_name(rule.get("object"))
         p_p, p_src = _resolve_prefixed_name(rule.get("property")), _resolve_prefixed_name(rule.get("source"))
         p_role = _resolve_prefixed_name(rule.get("role"))
+        p_author = _resolve_prefixed_name(rule.get("author"))
+        p_date = _resolve_prefixed_name(rule.get("date"))
+        p_date_value = _resolve_prefixed_name(rule.get("date_value"))
         if klass is None or p_s is None or p_o is None:
             return
         edges = set(rule.get("edges") or [])
@@ -982,6 +985,12 @@ class RDFImporter:
             want = {preds.get(str(o)) for o in store.objects(ast, p_p)} - {None} if p_p is not None else set()
             src = [id_of.get(str(o)) for o in store.objects(ast, p_src)] if p_src is not None else []
             role = [str(o) for o in store.objects(ast, p_role)] if p_role is not None else []
+            # 1.6.69 (MICRO-PT45): who states it (P14) and when (P4 → E52, P82)
+            author = [id_of.get(str(o)) for o in store.objects(ast, p_author)] if p_author is not None else []
+            date: List[str] = []
+            if p_date is not None and p_date_value is not None:
+                for ts in store.objects(ast, p_date):
+                    date += [str(v) for v in store.objects(ts, p_date_value)]
             for canonical, e in by_pair.get((subj[0], obj[0]), []):
                 if want and canonical not in want:
                     continue
@@ -989,6 +998,10 @@ class RDFImporter:
                     e.attributes["source"] = src[0]
                 if role:
                     e.attributes["role"] = role[0]
+                if author and author[0]:
+                    e.attributes["author"] = author[0]
+                if date:
+                    e.attributes["date"] = date[0]
                 self.stats["source_assertions"] = self.stats.get("source_assertions", 0) + 1
 
     @staticmethod

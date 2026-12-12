@@ -5,7 +5,7 @@ HeritageDeclarationEventNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.70, connections 1.6.68) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.71, connections 1.6.69) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *HC12 Heritage Declaration Event (HDT-O v1.1): the statement activity that leads to the identification and declaration of an E70 Thing as an HC1 Heritage Entity because of its accepted value and contribution to society, knowledge and/or culture — carried out by legal committees and authorities that decide, report and designate heritage entities following a guideline and specific criteria (the UNES…*
 

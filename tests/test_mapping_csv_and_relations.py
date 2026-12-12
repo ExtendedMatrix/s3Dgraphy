@@ -364,14 +364,19 @@ def test_the_edges_group_with_the_datamodels_real_counts():
     # regards_as_origin HP12, initiated HP16, terminated HP17,
     # studied_specifically HP26), ciascuno col suo inverso. HDT-O 6 -> 11,
     # totale 63 -> 68; elencati 122 -> 132.
-    assert canonical == {"CIDOC-CRM": 37, "CRMarchaeo": 8, "CRMdig": 6,
-                         "HDT-O": 11, "PROV-O": 2, "unmapped": 4}, canonical
-    assert sum(canonical.values()) == 68, "the datamodel's own relation count"
+    # 12 dic 2026, MICRO-PT45: had_target (HDT-O HP13, col suo inverso
+    # was_community_for) e identified_with (em:identifiedWith, un bucket
+    # CRMem nuovo: nessuna proprietà CIDOC dice «identificato con» senza
+    # dire identità; inverso has_identified_heritage_entity). HDT-O 11 -> 12,
+    # CRMem 0 -> 1, totale 68 -> 70; elencati 132 -> 136.
+    assert canonical == {"CIDOC-CRM": 37, "CRMarchaeo": 8, "CRMdig": 6, "CRMem": 1,
+                         "HDT-O": 12, "PROV-O": 2, "unmapped": 4}, canonical
+    assert sum(canonical.values()) == 70, "the datamodel's own relation count"
     listed = {g["ontology"]: g["count"] for g in groups}
-    assert listed == {"CIDOC-CRM": 72, "CRMarchaeo": 15, "CRMdig": 12,
-                      "HDT-O": 22, "PROV-O": 4, "unmapped": 7}, listed
-    assert sum(listed.values()) == 132, "68 canonical + 2 older spellings + "\
-                                        "62 reverses (8 are symmetric and "\
+    assert listed == {"CIDOC-CRM": 72, "CRMarchaeo": 15, "CRMdig": 12, "CRMem": 2,
+                      "HDT-O": 24, "PROV-O": 4, "unmapped": 7}, listed
+    assert sum(listed.values()) == 136, "70 canonical + 2 older spellings + "\
+                                        "64 reverses (8 are symmetric and "\
                                         "have none)"
     filtered = {g["ontology"]: [e["edge_type"] for e in g["edges"]]
                 for g in api.mapping_edge_groups("US", "US")}

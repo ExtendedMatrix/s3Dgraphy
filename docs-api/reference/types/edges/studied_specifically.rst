@@ -5,7 +5,7 @@ studied_specifically
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.70, connections 1.6.68) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.71, connections 1.6.69) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links an HC9 Study to an item it specifically investigated — a unit, a work, a document, an actor, an event — related to the heritage the study was about (study\_about\_heritage, HP23).*
 

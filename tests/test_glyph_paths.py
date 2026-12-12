@@ -92,6 +92,7 @@ def test_every_glyph_type_and_every_DTC_kind_has_an_entry():
     wanted = tool.glyph_node_types(rules)                  # types + sheet_types
     wanted += [f"dtc:{kind}" for _axis, kind, _g in tool.dtc_kinds(rules)]
     wanted += [key for key, _g in tool.data_glyphs(rules)]   # 1.6.32
+    wanted += [key for key, _g in tool.variant_glyphs(rules)]   # 1.6.65 (MICRO-PT45)
     missing = [k for k in wanted if k not in entries]
     assert not missing, (
         "these glyphs have no paths, so a consumer reading 2d_glyphs falls back to "
@@ -342,3 +343,24 @@ def test_every_data_glyph_is_square_in_the_DTC_frame_and_says_what_it_is():
         assert entries[key]["aspect"] == 1.0 and any(layer.get("frame") for layer in entries[key]["layers"]), key
         # the checker of the EMtools icons is never recoloured
         assert "accent" in {layer["role"] for layer in entries[key]["layers"]}, key
+
+
+def test_every_variant_glyph_names_what_it_varies_and_when():
+    """1.6.65 (MICRO-PT45): a variant is drawn in the family of the glyph it
+    varies — the researcher's proposal of an HC10 by its data, the crown of a
+    work computed (render_modes.work_crown). Each says `of`, and either `when`
+    (a node's data) or `computed` (the rule that decides)."""
+    rules = _rules()
+    table = rules["2d_render_glyph_types"]["variant_glyphs"]
+    entries = _entries(rules)
+    keys = [k for k in table if not k.startswith("_")]
+    assert {"heritage_valuation:researcher", "crown", "crown:researcher"} <= set(keys)
+    for key in keys:
+        spec = table[key]
+        assert spec["of"] and spec["label"], key
+        assert bool(spec.get("when")) != bool(spec.get("computed")), key
+        assert entries[key]["source"].endswith(spec["glyph"].split("/")[-1]), key
+        assert round(tool.declared_aspect(rules, key), 3) == entries[key]["aspect"], key
+    crown = rules["render_modes"]["work_crown"]
+    assert crown["glyph_full"] == "2d_glyphs.crown" and crown["glyph_dashed"] == "2d_glyphs.crown:researcher"
+    assert set(crown["full_when_any_kind"]) == {"community", "institution"}

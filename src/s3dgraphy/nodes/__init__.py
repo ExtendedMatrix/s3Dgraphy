@@ -42,6 +42,9 @@ from .representation_node import (RepresentationModelNode,
                                   RepresentationModelDocNode,
                                   RepresentationModelSpecialFindNode)
 from .author_node import AuthorNode, AuthorAINode
+# MICRO-PT45 (E.D. 12 Dec 2026): the group or community (crm:E74 Group), beside
+# the author — the target of HDT-O HP12 regards as origin and HP13 had target.
+from .community_node import CommunityNode
 from .resource_node import ResourceNode
 # …and each FILE of a resource (E.D. 2026-09-30): the resource is the set, the
 # file is the member, reached by has_file. Implicit when there is only one.
@@ -155,6 +158,7 @@ __all__ = [
     "RepresentationModelSpecialFindNode",
     "AuthorNode",
     "AuthorAINode",
+    "CommunityNode",
     "ResourceNode",
     "ResourceFileNode",
     "TranslationNode",

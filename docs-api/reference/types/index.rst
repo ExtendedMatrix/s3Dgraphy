@@ -5,7 +5,7 @@ Types — nodes and edges
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.70, connections 1.6.68) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.71, connections 1.6.69) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 The types of the EM language: what ``em.graph`` returns as :class:`~s3dgraphy.em.NodeView` and :class:`~s3dgraphy.em.EdgeView`, and what ``tx.add_node`` / ``tx.add_edge`` accept. The edges a node may have are checked by the contract at every write.
 
@@ -40,6 +40,10 @@ Node types
      - ``combiner``
      - Combiner
      - Combinatore
+   * - :ref:`CommunityNode <type-CommunityNode>`
+     - ``community``
+     - Community / group
+     - Comunità / gruppo
    * - :ref:`ContinuityNode <type-ContinuityNode>`
      - ``BR``
      - continuity node
@@ -372,6 +376,10 @@ Edge types
      - Generic connection
      - Connessione generica
      - —
+   * - :ref:`had_target <edge-had_target>`
+     - Had target
+     - Ha come destinatario
+     - ``was_community_for``
    * - :ref:`has_author <edge-has_author>`
      - Has author
      - Ha autore
@@ -480,6 +488,10 @@ Edge types
      - Is part of heritage entity
      - Fa parte dell'entità patrimoniale
      - ``heritage_has_part``
+   * - :ref:`identified_with <edge-identified_with>`
+     - Identified with
+     - Identificato con
+     - ``has_identified_heritage_entity``
    * - :ref:`includes_study <edge-includes_study>`
      - Includes study
      - Include lo studio

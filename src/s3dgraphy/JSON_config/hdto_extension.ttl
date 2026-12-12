@@ -1,4 +1,4 @@
-@prefix hdto:      <https://w3id.org/hdto/ontology#> .
+@prefix hdto:      <http://isl.ics.forth.gr/ontology/echoes/> .
 @prefix crm:       <http://www.cidoc-crm.org/cidoc-crm/> .
 @prefix crmdig:    <http://www.cidoc-crm.org/extensions/crmdig/> .
 @prefix crmarchaeo: <http://www.cidoc-crm.org/extensions/crmarchaeo/> .
@@ -18,11 +18,12 @@
 # B. Markoff, F. Hivert (CNRS); T. Hellmund, M. Zenner (Fraunhofer);
 # E. Demetrescu (CNR); A. Isaac (Europeana).
 #
-# Status:  ALIGNED with D7.1 declarations (was: speculative DRAFT v0.1).
-#          Namespace placeholder (w3id.org/hdto/) — to be replaced when the
-#          official HDT-O resolvable IRI is published by the ECHOES consortium.
+# Status:  ALIGNED with HDT-O v1.1 (published HTML) and D7.1 declarations.
+#          Namespace: the official HDT-O IRI published by ECHOES,
+#          http://isl.ics.forth.gr/ontology/echoes/ (HDT-O v1.1, «Namespace»;
+#          the local names, e.g. HC10_Heritage_Valuation, are v1.1's).
 # Author:  Emanuel Demetrescu (s3dgraphy v1.6.0 integration)
-# Date:    2026-12-12 (v0.6; v0.5 2026-10-20; v0.4 2026-10-10; v0.3 2026-09-30; v0.2 2026-05-23)
+# Date:    2026-12-12 (v0.7; v0.6 2026-12-12; v0.5 2026-10-20; v0.4 2026-10-10; v0.3 2026-09-30; v0.2 2026-05-23)
 #
 # v0.3 (2026-09-30): the two declarations this file carried against D7.1 final
 #          are corrected. HC9 Study becomes a subclass of crm:E65 Creation (was
@@ -49,7 +50,14 @@
 #          Heritage Declaration Event (crm:E13); HP12 regards as origin, HP14
 #          values, HP16 initiated, HP17 terminated, HP26 studied specifically.
 #          The crown of a work, the slice of an HDT and HP3 are computed by
-#          s3dgraphy.heritage. The prefix stays the placeholder below.
+#          s3dgraphy.heritage.
+# v0.7 (2026-12-12, MICRO-PT45, decided by E.D. 2026-12-12): the namespace is
+#          the official one, http://isl.ics.forth.gr/ontology/echoes/, in place
+#          of the placeholder https://w3id.org/hdto/ontology# (no migration:
+#          no HDT-O triple had been published with the placeholder). HP12
+#          regards as origin now reaches a group (crm:E74_Group, the EM
+#          CommunityNode, no longer the provisional AuthorNode) and HP13 had
+#          target is declared.
 # License: CC-BY-4.0
 #
 # What this file does:
@@ -79,8 +87,8 @@
     dcterms:source <https://www.echoes-eccch.eu/> ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:issued "2026-05-23"^^xsd:date ;
-    owl:versionInfo "0.6-aligned-with-HDT-O-v1.1" ;
-    rdfs:comment "Subset of HDT-O classes and properties (HC1, HC2, HC5, HC9, HC10, HC12, HC13, HC14, HC15, HC16, HC17; HP1, HP3, HP12, HP14, HP16, HP17, HP23, HP25, HP26, HP29, HP33) needed by s3dgraphy v1.6.0 to express granularity of heritage digital twins, the Project→Study→proposition-set framing, HC1 part-whole (crm:P46i), and Type-A annotations (HC5 on representations, HC17 on paradata). Aligned with ECHOES Deliverable D7.1 (May 2024). The namespace (w3id.org/hdto/) is a placeholder pending the official ECHOES publication."@en .
+    owl:versionInfo "0.7-aligned-with-HDT-O-v1.1" ;
+    rdfs:comment "Subset of HDT-O classes and properties (HC1, HC2, HC5, HC9, HC10, HC12, HC13, HC14, HC15, HC16, HC17; HP1, HP3, HP12, HP13, HP14, HP16, HP17, HP23, HP25, HP26, HP29, HP33) needed by s3dgraphy v1.6.0 to express granularity of heritage digital twins, the Project→Study→proposition-set framing, HC1 part-whole (crm:P46i), and Type-A annotations (HC5 on representations, HC17 on paradata). Aligned with HDT-O v1.1 (published by ECHOES) and Deliverable D7.1 (May 2024). The namespace http://isl.ics.forth.gr/ontology/echoes/ is the official one (v1.1)."@en .
 
 
 # ============================================================================
@@ -235,7 +243,14 @@ hdto:HP12_regards_as_origin
     rdfs:label "regards as origin"@en ;
     rdfs:domain hdto:HC10_Heritage_Valuation ;
     rdfs:range crm:E74_Group ;
-    rdfs:comment "Links an HC10 Heritage Valuation with an E74 Group for which the valued Heritage Entity is regarded to constitute direct heritage, by originating, being created, valued and/or maintained in this Group (HDT-O v1.1). s3dgraphy edge regards_as_origin; its target is provisionally an AuthorNode (E21 Person): the datamodel has no group node yet."@en .
+    rdfs:comment "Links an HC10 Heritage Valuation with an E74 Group for which the valued Heritage Entity is regarded to constitute direct heritage, by originating, being created, valued and/or maintained in this Group (HDT-O v1.1). s3dgraphy edge regards_as_origin; its target is a CommunityNode (crm:E74_Group: the Muslim worshippers for the Al-Aqsa Mosque), node datamodel 1.6.71."@en .
+
+hdto:HP13_had_target
+    a owl:ObjectProperty ;
+    rdfs:label "had target"@en ;
+    rdfs:domain hdto:HC10_Heritage_Valuation ;
+    rdfs:range crm:E74_Group ;
+    rdfs:comment "Links an HC10 Heritage Valuation with an E74 Group which is expected to value the respective entity as Heritage Entity following the declaration, in the case of UNESCO the nations under the UNO; many to many (0,n:0,n) (HDT-O v1.1; inverse HP13i was community for). s3dgraphy edge had_target, towards a CommunityNode (the Cypriot and Greek population for the valuation of the Icon of the Nativity by the Department of Antiquities of Cyprus)."@en .
 
 hdto:HP14_values
     a owl:ObjectProperty ;
@@ -281,9 +296,10 @@ hdto:HP26_studied_specifically
 # ============================================================================
 # Notes for further reconciliation
 # ============================================================================
-# 1. Namespace: replace https://w3id.org/hdto/ with the official ECHOES IRI
-#    when published. A single sed across this file + em.ttl + node_datamodel
-#    em_extension blocks + connections_datamodel suffices.
+# 1. Namespace: DONE in v0.7 (MICRO-PT45) — the official ECHOES IRI
+#    http://isl.ics.forth.gr/ontology/echoes/ replaced the placeholder
+#    https://w3id.org/hdto/ontology# in this file, em.ttl, the exporter and the
+#    fixtures. No migration: no triple with the placeholder had been published.
 #
 # 2. Other HDT-O classes/properties NOT yet imported but available in D7.1
 #    (to integrate as needed for future use cases):

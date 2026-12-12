@@ -5,6 +5,40 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **HDT-O: the official namespace, the group, the identification, the glyphs of the valuation**
+  (MICRO-PT45, 12 December 2026; E.D.'s answers d.1–d.6 to the report of MICRO-PT42).
+  - **Namespace**: the `hdto:` prefix is the IRI HDT-O v1.1 publishes,
+    `http://isl.ics.forth.gr/ontology/echoes/` (was the placeholder `https://w3id.org/hdto/ontology#`)
+    — in `rdf_exporter.HDTO`, `hdto_extension.ttl` 0.7, `em.ttl`, the notes of the two
+    datamodels, `tools/ontology_html`, the Vitruvio fixtures and the tests. No migration: no
+    HDT-O triple had been published with the placeholder.
+  - **Node datamodel 1.6.71**: `CommunityNode` (node_type `community`, crm:E74 Group) in
+    `rights_nodes`, beside the `AuthorNode`; no field of its own.
+  - **Connections 1.6.69**: `regards_as_origin` (HP12) goes to the CommunityNode (no longer the
+    provisional AuthorNode) and gains its `ui_phrase`; `had_target` (HP13, reverse
+    `was_community_for`) is declared; `identified_with` (HeritageEntityNode → work, reverse
+    `has_identified_heritage_entity`, `em:identifiedWith`): an HC1 from outside identified with a
+    work — an attribution with `attributes.author` / `date` / `source`, ALWAYS restated as an
+    `em:Assertion` (crm:E13), never `owl:sameAs`. `declared_source_assertion` gains `author`
+    (crm:P14_carried_out_by) and `date` (crm:P4_has_time-span → E52, P82); exporter and importer
+    write and read them back.
+  - **CRMem 1.6.38**: `em:identifiedWith`. **Translations 1.33**: the community, the two edges,
+    the phrases of regards_as_origin (EN + IT, drafts in the other languages).
+  - `s3dgraphy.heritage`: `identified_entities`, `identifications`, `identify_with_work`,
+    `add_community`; `add_valuation(origin=, target_groups=)`; `crowned_works` / `is_crowned` count
+    the valuations of an identified HC1 (records carry `via`); the slice of a work holds the
+    identified HC1, its valuations, the groups; `heritage_coherence` reports an identification
+    without author.
+  - **Visual rules 1.6.65 — DRAFT glyphs** (src/2D/bozze, `draft: true`, awaiting E.D.): HC10 = the
+    pediment of the HC1 façade in the plate, solid outline (`heritage_valuation`) or dashed for the
+    researcher's proposal (`heritage_valuation:researcher`); HC12 = the pediment with a seal;
+    the community = the author's ring with three figures; the crown of a work = the pediment
+    alone, full or dashed (`crown`, `crown:researcher`, `render_modes.work_crown`). New table
+    `2d_render_glyph_types.variant_glyphs` (variants drawn in the family of the glyph they vary,
+    by data or computed); `glyphs_from_svg` reads it.
+  - Shipped mappings re-stamped (1.6.71 / 1.6.69), registry, generated report, docs-api, version
+    and count pins in the tests. New `tests/test_pt45_comunita_identificazione_glifi.py`.
+
 - **The twin of a work, the neighbours of an HDT, the objects of the study** (MICRO-PT43,
   12 December 2026; E.D.'s decisions of 11 December: «il work fa da HC1 quando è coronato»,
   «essere nel grafo non basta per essere oggetto dello studio»). What EMStudio's HDT panel and

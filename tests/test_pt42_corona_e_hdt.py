@@ -273,7 +273,7 @@ def test_coherence_a_valuation_without_target_and_a_declaration_without_valuatio
 
 def test_the_datamodel_declares_hc10_and_hc12_from_hdto_v11():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.70"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.71"
     hv = dm["hdto_nodes"]["HeritageValuationNode"]
     hd = dm["hdto_nodes"]["HeritageDeclarationEventNode"]
     assert hv["mapping"]["cidoc"] == "hdto:HC10_Heritage_Valuation"
@@ -290,12 +290,13 @@ def test_the_datamodel_declares_hc10_and_hc12_from_hdto_v11():
 
 def test_the_connections_declare_the_hdto_edges():
     c = _json("s3Dgraphy_connections_datamodel.json")
-    assert c["s3Dgraphy_connections_model_version"] in ("1.6.67", "1.6.68")  # 1.6.68 MICRO-PT43 (HP1 admits the work)
+    assert c["s3Dgraphy_connections_model_version"] in ("1.6.67", "1.6.68", "1.6.69")  # 1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.69 MICRO-PT45
     et = c["edge_types"]
     expect = {"values": ("hdto:HP14_values", ["HeritageValuationNode"],
                          ["FunctionalUnitNodeGroup", "HeritageEntityNode"]),
+              # MICRO-PT45 (E.D. 12 Dec 2026): the group, no longer the provisional author
               "regards_as_origin": ("hdto:HP12_regards_as_origin", ["HeritageValuationNode"],
-                                    ["AuthorNode"]),
+                                    ["CommunityNode"]),
               "initiated": ("hdto:HP16_initiated", ["HeritageDeclarationEventNode"],
                             ["HeritageValuationNode"]),
               "terminated": ("hdto:HP17_terminated", ["HeritageDeclarationEventNode"],
@@ -308,7 +309,8 @@ def test_the_connections_declare_the_hdto_edges():
     assert "FunctionalUnitNodeGroup" in et["study_about_heritage"]["allowed_connections"]["target"]
     for k in ("values", "initiated", "terminated", "studied_specifically"):
         assert set(et[k]["ui_phrase"]) == {"as_source", "as_target"}, k
-    assert "ui_phrase" not in et["regards_as_origin"]
+    # MICRO-PT45: the group node exists, the menu may propose HP12
+    assert set(et["regards_as_origin"]["ui_phrase"]) == {"as_source", "as_target"}
     tr = _json("datamodel_translations.json")["edge_types"]
     for k in ("values", "initiated", "terminated", "studied_specifically"):
         for d in ("as_source", "as_target"):
@@ -404,6 +406,6 @@ def test_the_ontologies_declare_the_terms():
                  "HP14_values", "HP16_initiated", "HP17_terminated", "HP26_studied_specifically"):
         assert f"\nhdto:{term}\n" in hdto, term
     em = (CONFIG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.37"' in em
+    assert 'owl:versionInfo "1.6.38"' in em
     for c in ("ValuationByResearcher", "ValuationByCommunity", "ValuationByInstitution"):
         assert f"\nem:{c}\n    a crm:E55_Type" in em, c

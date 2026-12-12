@@ -156,13 +156,13 @@ def synth(tmp_path):
 
 def test_the_grammar_is_declared():
     dm = json.loads((ROOT / "src/s3dgraphy/JSON_config/s3Dgraphy_node_datamodel.json").read_text(encoding="utf-8"))
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.70"  # 1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.); 1.6.68 MICRO-PT18
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.71"  #  1.6.71 MICRO-PT45 (CommunityNode, E74);1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.); 1.6.68 MICRO-PT18
     shape = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["ExtractorNode"]["properties"]["spot_height"]["shape"]
     for k in ("vocabulary", "concept_max", "concept_min", "qualifier_max", "qualifier_min", "reference",
               "text", "source", "record", "natural", "category_concept"):
         assert k in shape, k
     vr = json.loads((ROOT / "src/s3dgraphy/JSON_config/em_visual_rules.json").read_text(encoding="utf-8"))
-    assert vr["version"] in ("1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64") and "1.6.60" in vr["_changelog"]  # 1.6.61 MICRO-PT19
+    assert vr["version"] in ("1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65") and "1.6.60" in vr["_changelog"]  # 1.6.61 MICRO-PT19
     d = vr["render_modes"]["extractors_in_space"]["draw_as"]
     # MICRO-PT19: the «circle» of PT16 was a form the language does not have; it is read as the EM glyph
     # MICRO-PT21: no «extruded» on the extractors (the core is the USD's); read as the glyph
@@ -362,7 +362,7 @@ def test_apply_mapping_and_registry(synth, tmp_path):
     assert any("19" in line for line in out["report_text"]["it"])
     from s3dgraphy.contract.connector import VOLATILE_KEY
     assert g.find_node_by_id("syn.S01.TA.x").data[VOLATILE_KEY].startswith("mapping:")
-    assert A.stamp_mapping(m)[A.STAMP_KEY]["node_datamodel"] == "1.6.70"
+    assert A.stamp_mapping(m)[A.STAMP_KEY]["node_datamodel"] == "1.6.71"
     # a package's mappings are found by the registry
     from s3dgraphy.mappings.registry import MappingRegistry
     pkg = tmp_path / "pkg"

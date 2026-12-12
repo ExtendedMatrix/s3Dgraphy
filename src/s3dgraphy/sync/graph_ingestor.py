@@ -1665,4 +1665,6 @@ _NON_STRAT_TYPES: frozenset[str] = frozenset({
     # are acts on value, not units.
     "HeritageValuationNode",
     "HeritageDeclarationEventNode",
+    # MICRO-PT45: a group or community (E74) is an actor, not a unit.
+    "CommunityNode",
 })

@@ -72,10 +72,18 @@ def test_the_graph_style_keeps_its_unplated_file():
     assert srcs["graph"] == CONFIG / "src/2D/hdto/graph.svg"
 
 
+# MICRO-PT45 (E.D., 12 Dec 2026, d.4): HC10 and HC12 have their glyphs, DRAFTS
+# awaiting E.D.'s approval (src/2D/bozze, draft: true)
+HDTO_DRAFTS = {"heritage_valuation": "HeritageValuationNode",
+               "heritage_declaration": "HeritageDeclarationEventNode"}
+
+
 def test_every_HDT_O_glyph_says_what_it_shows_in_en_and_it():
     table = _rules()["2d_render_glyph_types"]["hdto_glyphs"]
-    assert set(k for k in table if not k.startswith("_")) == set(HDTO)
-    for nt, cls in HDTO.items():
+    assert set(k for k in table if not k.startswith("_")) == set(HDTO) | set(HDTO_DRAFTS)
+    for nt in HDTO_DRAFTS:
+        assert table[nt]["draft"] is True, nt
+    for nt, cls in {**HDTO, **HDTO_DRAFTS}.items():
         spec = table[nt]
         assert spec["class"] == cls, nt
         assert spec["hdto"].startswith("HC"), nt

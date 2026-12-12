@@ -33,7 +33,7 @@ TEMPLU = Path("/tmp/pt40/T/EM/TempluMare_v14.em.json")
 
 def test_is_in_functional_unit_has_its_phrase_member_first():
     conn = json.loads((CFG / "s3Dgraphy_connections_datamodel.json").read_text(encoding="utf-8"))
-    assert conn["s3Dgraphy_connections_model_version"] == "1.6.68"  # 1.6.68 MICRO-PT43
+    assert conn["s3Dgraphy_connections_model_version"] == "1.6.69"  #  1.6.69 MICRO-PT45 (had_target, identified_with);1.6.68 MICRO-PT43
     edge = conn["edge_types"]["is_in_functional_unit"]
     assert edge["ui_phrase"] == {"as_source": "{node} in functional unit {x}",
                                  "as_target": "{x} in functional unit {node}"}
@@ -46,10 +46,10 @@ def test_the_phrase_in_italian_and_the_fallback():
     assert i18n.edge_ui_phrase("is_in_functional_unit", "as_target", "it") == "{x} nell'unità funzionale {node}"
     assert i18n.edge_ui_phrase("is_in_functional_unit", "as_target", "fr") == "{x} dans l'unité fonctionnelle {node}"
     tr = json.loads((CFG / "datamodel_translations.json").read_text(encoding="utf-8"))
-    assert tr["version"] == "1.32"
+    assert tr["version"] == "1.33"
 
 
-# ── 2 · the twins ───────────────────────────────────────────────────────────
+#  1.33 dal 12 dic 2026 (MICRO-PT45: CommunityNode, had_target, identified_with, frasi di regards_as_origin); ── 2 · the twins ───────────────────────────────────────────────────────────
 
 def _minimal():
     """Two «Room» (one nested in the Villa, one loose) with the same members;

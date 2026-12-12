@@ -56,7 +56,9 @@ In this order, and the first that exists wins:
 5. for a DTC kind, `src/2D/dtc/<glyph>.svg`;
 6. for a data glyph (`2d_render_glyph_types.data_glyphs`, 1.6.32: the proxy, the
    tileset, the RM container, the versions `version:<kind>`), the `glyph` file
-   the table names.
+   the table names;
+7. for a variant glyph (`2d_render_glyph_types.variant_glyphs`, 1.6.65: the
+   researcher's proposal of an HC10, the crown of a work), likewise.
 
 ## The frame (1.6.32)
 
@@ -714,7 +716,22 @@ def wanted(rules: Dict[str, object]) -> List[Tuple[str, Optional[Path]]]:
     for key, glyph in data_glyphs(rules):
         cands = [CONFIG / DRAFTS_DIR / Path(glyph).name, CONFIG / glyph]
         out.append((key, next((c for c in cands if c.is_file()), None)))
+    for key, glyph in variant_glyphs(rules):
+        cands = [CONFIG / DRAFTS_DIR / Path(glyph).name, CONFIG / glyph]
+        out.append((key, next((c for c in cands if c.is_file()), None)))
     return out
+
+
+def variant_glyphs(rules: Dict[str, object]) -> Iterator[Tuple[str, str]]:
+    """(key, glyph file) for every entry of `2d_render_glyph_types.variant_glyphs`
+    (1.6.65, MICRO-PT45): the VARIANTS of a glyph, drawn in the family of the
+    glyph they vary — the researcher's proposal of an HC10 valuation (by its
+    data), the crown of a work (computed). Same lookup of the source as a data
+    glyph: a draft in src/2D/bozze/ first."""
+    table = (rules.get("2d_render_glyph_types") or {}).get("variant_glyphs") or {}   # type: ignore[union-attr]
+    for key, spec in table.items():
+        if not key.startswith("_") and isinstance(spec, dict) and isinstance(spec.get("glyph"), str):
+            yield key, spec["glyph"]
 
 
 def data_glyphs(rules: Dict[str, object]) -> Iterator[Tuple[str, str]]:

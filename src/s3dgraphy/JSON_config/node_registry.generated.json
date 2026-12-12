@@ -1,6 +1,6 @@
 {
  "_generated": "by `python -m s3dgraphy.tools.sync_node_datamodel` — DO NOT hand-edit. The flat class hierarchy (parent/node_type/description) is derived from the Python Node subclasses; hand-authored semantics and CIDOC mappings live in s3Dgraphy_node_datamodel.json.",
- "s3Dgraphy_data_model_version": "1.6.70",
+ "s3Dgraphy_data_model_version": "1.6.71",
  "node_types": {
   "ActivityNodeGroup": {
    "parent": "GroupNode",
@@ -26,6 +26,11 @@
    "parent": "ParadataNode",
    "node_type": "combiner",
    "description": "Nodo che rappresenta un ragionamento che combina informazioni da più sorgenti."
+  },
+  "CommunityNode": {
+   "parent": "Node",
+   "node_type": "community",
+   "description": "A group or a community (crm:E74 Group): the worshippers of a sanctuary,"
   },
   "ContinuityNode": {
    "parent": "StratigraphicNode",

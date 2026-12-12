@@ -147,7 +147,7 @@ def test_the_rdf_projection_is_HP1_from_the_unit_and_from_the_entity(tmp_path):
     out = _quiet(RDFExporter(str(tmp_path / "forum.ttl"), format="turtle").export_single_graph, g)
     r = rdflib.Graph()
     r.parse(out, format="turtle")
-    hp1 = rdflib.URIRef("https://w3id.org/hdto/ontology#HP1_has_digital_twin")
+    hp1 = rdflib.URIRef("http://isl.ics.forth.gr/ontology/echoes/HP1_has_digital_twin")
     pairs = {(str(s).rsplit("/", 1)[-1], str(o).rsplit("/", 1)[-1])
              for s, o in r.subject_objects(hp1)}
     assert ("us100", "us100__hdt") in pairs

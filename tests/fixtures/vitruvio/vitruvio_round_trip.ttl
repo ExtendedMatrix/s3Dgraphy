@@ -2,15 +2,15 @@
 @prefix crminf: <http://www.cidoc-crm.org/extensions/crminf/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix em: <https://w3id.org/em/ontology#> .
-@prefix hdto: <https://w3id.org/hdto/ontology#> .
+@prefix hdto: <http://isl.ics.forth.gr/ontology/echoes/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://w3id.org/em/id/graph/vitruvio> a crm:E73_Information_Object,
+<https://w3id.org/em/id/graph/vitruvio> a hdto:HC16_Heritage_Proposition_Set,
+        crm:E73_Information_Object,
         prov:Bundle,
-        em:EMGraph,
-        hdto:HC16_Heritage_Proposition_Set ;
+        em:EMGraph ;
     dcterms:language "it" .
 
 <https://w3id.org/em/id/graph/vitruvio/node/geo_vitruvio> a crm:E53_Place,
@@ -30,10 +30,10 @@
         <https://w3id.org/em/id/graph/vitruvio/node/scan> ;
     em:originalLanguage "it" .
 
-<https://w3id.org/em/id/graph/vitruvio/node/vitruvio_graphroot> a crm:E73_Information_Object,
+<https://w3id.org/em/id/graph/vitruvio/node/vitruvio_graphroot> a hdto:HC16_Heritage_Proposition_Set,
+        crm:E73_Information_Object,
         prov:Bundle,
-        em:EMGraph,
-        hdto:HC16_Heritage_Proposition_Set ;
+        em:EMGraph ;
     rdfs:label "Graph" ;
     dcterms:identifier "vitruvio_graphroot" .
 
