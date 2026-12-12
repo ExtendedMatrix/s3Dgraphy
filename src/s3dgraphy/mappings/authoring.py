@@ -917,8 +917,9 @@ def _fields_xml(path: str, record_path: Optional[str], samples: int
 
     Which element is one record is not something a reader can know: `/site/us` and
     `/site/finds/find` are both plausible and only a person can say. So this
-    reports the repeated elements it found — the candidates, most frequent first —
-    and, once one is chosen, the fields RELATIVE to it (child elements and
+    reports the repeated elements it found — the candidates, most frequent first,
+    then (MICRO-PT53) the elements that appear once and can hold fields,
+    shallowest first — and, once one is chosen, the fields RELATIVE to it (child elements and
     `@attributes`), which is what `source_path` means in a mapping.
     """
     import xml.etree.ElementTree as ET
@@ -926,12 +927,17 @@ def _fields_xml(path: str, record_path: Optional[str], samples: int
     tree = ET.parse(path)
     root = tree.getroot()
     counts: Dict[str, int] = {}
+    # MICRO-PT53 · which paths can HOLD a record (an element with children or
+    # attributes), and in which order they first appear in the document
+    shaped: Dict[str, int] = {}
 
     def walk(element, path: str) -> None:
         for child in element:
             tag = _local(child.tag)
             here = f"{path}/{tag}"
             counts[here] = counts.get(here, 0) + 1
+            if len(child) or child.attrib:
+                shaped.setdefault(here, len(shaped))
             walk(child, here)
 
     root_path = "/" + _local(root.tag)
@@ -939,8 +945,23 @@ def _fields_xml(path: str, record_path: Optional[str], samples: int
     walk(root, root_path)
     # a RECORD is an element that repeats: one <site> is a container, twenty <us>
     # are the rows. Sorted by count so the answer is the same on every run.
-    candidates = sorted(((p, n) for p, n in counts.items() if n > 1),
-                        key=lambda pn: (-pn[1], pn[0]))
+    #
+    # MICRO-PT53 (measured on the STARC XML of the Cyprus Institute): a DOCUMENT
+    # has no repeated rows — its first-level children are five different
+    # entities (Collection, Object, Digital_resource_provenance, …) — and the
+    # only element that repeated was a leaf deep inside FTIR, a "record" with
+    # zero fields, offered as the only choice. So: a leaf with no attributes is
+    # never a candidate (it cannot hold a field), and after the repeated
+    # elements come the containers that appear ONCE, shallowest first and in
+    # document order — the entities a person picks one at a time. A table-shaped
+    # XML keeps its repeated element first and therefore as the default.
+    repeated = sorted(((p, n) for p, n in counts.items()
+                       if n > 1 and p in shaped),
+                      key=lambda pn: (-pn[1], pn[0]))
+    single = sorted(((p, n) for p, n in counts.items()
+                     if n == 1 and p in shaped),
+                    key=lambda pn: (pn[0].count("/"), shaped[pn[0]]))
+    candidates = repeated + single
     chosen = record_path or (candidates[0][0] if candidates else root_path)
     records = _xml_records(root, root_path, chosen)
     fields: Dict[str, List[Any]] = {}

@@ -492,3 +492,30 @@ def test_a_table_apply_asks_for_the_registered_name():
     report = api.mapping_apply(mapping, "whatever.xlsx")
     assert report["ok"] is False
     assert any("mapping_name" in e for e in report["errors"])
+
+
+def test_a_document_xml_offers_its_entities_not_a_deep_leaf():
+    """MICRO-PT53 · the STARC shape (Cyprus Institute): no repeated rows, five
+    different entities under the root, and one leaf repeated deep inside. The
+    leaf cannot hold a field, so it is not a candidate; the entities are, the
+    shallowest first and in document order, and the first is the default."""
+    xml = ("<STARC_collection><Collection><ID>1</ID><Title>T</Title></Collection>"
+           "<Object><Type>Church</Type><Appellation><Name type=''>Ayios</Name>"
+           "</Appellation></Object>"
+           "<Digital_resource><FTIR><Point_1><M><W>2918</W><W>2853</W></M>"
+           "</Point_1></FTIR></Digital_resource></STARC_collection>")
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "starc.xml")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(xml)
+        out = api.mapping_source_fields(path)
+        paths = [c["path"] for c in out["record_paths"]]
+        assert "/STARC_collection/Digital_resource/FTIR/Point_1/M/W" not in paths
+        assert paths[:3] == ["/STARC_collection/Collection",
+                             "/STARC_collection/Object",
+                             "/STARC_collection/Digital_resource"]
+        assert out["record_path"] == "/STARC_collection/Collection"
+        assert {f["source_path"] for f in out["fields"]} == {"ID", "Title"}
+        obj = api.mapping_source_fields(path, record_path="/STARC_collection/Object")
+        assert {f["source_path"] for f in obj["fields"]} == {
+            "Type", "Appellation/Name", "Appellation/Name/@type"}

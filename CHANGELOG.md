@@ -24,6 +24,16 @@ All notable changes to **s3dgraphy** are documented here.
   - Tests: `tests/test_pt52_apri_un_hdt.py` (5).
 
 ### Changed
+- **The record of a DOCUMENT XML can be chosen** (MICRO-PT53, 12 December 2026; the STARC XML of
+  the Cyprus Institute in the mapping editor). `mapping_source_fields` on an XML: `record_paths`
+  keeps the repeated elements first (most frequent first, the default as before), drops the
+  leaves that carry no attribute (a record with zero fields), and then offers the elements that
+  appear ONCE and can hold fields, shallowest first and in document order. Measured on STARC CS03:
+  before, the only candidate was `…/FTIR/Point_1/Material_attributes/Material_1/Wavelength_1_cm-1`
+  (2, zero fields) and `Object` could not be picked in the editor; now the five entities
+  (Collection, Object, Digital_resource_provenance, Digital_resource, Activity) come first and
+  Collection is the default. A table-shaped XML is unchanged. No datamodel change.
+  - Test: `tests/test_mapping_authoring.py::test_a_document_xml_offers_its_entities_not_a_deep_leaf`.
 - **The dashed valuation called «pending»** (MICRO-PT51, 12 December 2026; E.D.'s «Procedi pure»
   on the report of MICRO-PT50). **Visual rules 1.6.68.**
   - `heritage_valuation:researcher` → `heritage_valuation:pending` (variant_glyphs, aspect,
