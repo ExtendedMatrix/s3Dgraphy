@@ -354,7 +354,7 @@ def test_every_variant_glyph_names_what_it_varies_and_when():
     table = rules["2d_render_glyph_types"]["variant_glyphs"]
     entries = _entries(rules)
     keys = [k for k in table if not k.startswith("_")]
-    assert {"heritage_valuation:researcher", "crown", "crown:pending"} <= set(keys)   # crown:researcher until 1.6.67
+    assert {"heritage_valuation:pending", "crown", "crown:pending"} <= set(keys)   # crown:researcher until 1.6.67, heritage_valuation:researcher until 1.6.68
     for key in keys:
         spec = table[key]
         assert spec["of"] and spec["label"], key

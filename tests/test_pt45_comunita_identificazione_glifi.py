@@ -309,10 +309,10 @@ def test_the_glyphs_are_drawn_from_the_hc1_facade():
     crown «in attesa», redrawn as an outline and still a draft
     (tests/test_pt48_glifi_approvati_corona_chiara.py)."""
     vr = _json("em_visual_rules.json")
-    assert vr["version"] in ("1.6.65", "1.6.66", "1.6.67") and "1.6.65" in vr["_changelog"]
+    assert vr["version"] in ("1.6.65", "1.6.66", "1.6.67", "1.6.68") and "1.6.65" in vr["_changelog"]
     gl = vr["2d_glyphs"]
     for key, src, draft in (("heritage_valuation", "hdto/heritage_valuation.svg", False),
-                            ("heritage_valuation:researcher", "hdto/heritage_valuation_proposal.svg", False),
+                            ("heritage_valuation:pending", "hdto/heritage_valuation_proposal.svg", False),
                             ("heritage_declaration", "hdto/heritage_declaration.svg", False),
                             ("community", "2D/community.svg", False),
                             ("crown", "hdto/crown.svg", False),
@@ -321,7 +321,7 @@ def test_the_glyphs_are_drawn_from_the_hc1_facade():
         assert ("BOZZA" in (CONFIG / gl[key]["source"]).read_text(encoding="utf-8")) is draft, key
     # the HC1 family: the same ink and grey as the façade, no other colour
     hc1 = {(l.get("fill") or l.get("stroke")) for l in gl["heritage_entity"]["layers"]}
-    for key in ("heritage_valuation", "heritage_valuation:researcher", "heritage_declaration",
+    for key in ("heritage_valuation", "heritage_valuation:pending", "heritage_declaration",
                 "crown", "crown:pending"):
         cols = {(l.get("fill") or l.get("stroke")) for l in gl[key]["layers"]}
         assert cols <= hc1, (key, cols - hc1)
@@ -329,7 +329,7 @@ def test_the_glyphs_are_drawn_from_the_hc1_facade():
     t = vr["2d_render_glyph_types"]
     assert {"heritage_valuation", "heritage_declaration", "community"} <= set(t["types"])
     # PT50 (visual rules 1.6.67): a valuation of no stated kind takes the dashed plate too
-    assert t["variant_glyphs"]["heritage_valuation:researcher"]["when"] == [{"data.valuation_kind": ["researcher"]},
+    assert t["variant_glyphs"]["heritage_valuation:pending"]["when"] == [{"data.valuation_kind": ["researcher"]},
                                                                            {"data.valuation_kind": [""]}]
     crown = vr["render_modes"]["work_crown"]
     assert crown["full_when_any_kind"] == ["community", "institution"]

@@ -54,7 +54,7 @@ def _contacts(g):
 
 
 def test_visual_rules_say_no_number():
-    assert VR["version"] in ("1.6.64", "1.6.65", "1.6.66", "1.6.67") and "1.6.64" in VR["_changelog"]  # 1.6.65 MICRO-PT45
+    assert VR["version"] in ("1.6.64", "1.6.65", "1.6.66", "1.6.67", "1.6.68") and "1.6.64" in VR["_changelog"]  # 1.6.65 MICRO-PT45
     sm = VR["node_styles"]["FunctionalUnitNodeGroup"]["shared_member"]
     assert sm["mark"] == "none" and sm["min_patterns"] == 2
     assert set(sm) == {"_comment", "mark", "min_patterns"}   # no new key, no new sign

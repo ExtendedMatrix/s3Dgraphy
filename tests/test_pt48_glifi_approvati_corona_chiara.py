@@ -22,7 +22,7 @@ from s3dgraphy.tools import glyphs_from_svg as tool
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "src" / "s3dgraphy" / "JSON_config"
 HDTO_LAYER = ("graph", "hdt", "heritage_entity", "study", "project",
-              "heritage_valuation", "heritage_valuation:researcher",
+              "heritage_valuation", "heritage_valuation:pending",
               "heritage_declaration", "community", "crown", "crown:pending")
 
 
@@ -33,9 +33,9 @@ def _rules():
 def test_the_approved_glyphs_left_the_drafts_folder():
     rules = _rules()
     gl = rules["2d_glyphs"]
-    assert rules["version"] in ("1.6.66", "1.6.67") and "1.6.66" in rules["_changelog"]
+    assert rules["version"] in ("1.6.66", "1.6.67", "1.6.68") and "1.6.66" in rules["_changelog"]
     for key, src in (("heritage_valuation", "src/2D/hdto/heritage_valuation.svg"),
-                     ("heritage_valuation:researcher", "src/2D/hdto/heritage_valuation_proposal.svg"),
+                     ("heritage_valuation:pending", "src/2D/hdto/heritage_valuation_proposal.svg"),
                      ("heritage_declaration", "src/2D/hdto/heritage_declaration.svg"),
                      ("community", "src/2D/community.svg"),
                      ("crown", "src/2D/hdto/crown.svg")):
@@ -44,7 +44,7 @@ def test_the_approved_glyphs_left_the_drafts_folder():
         assert "BOZZA" not in text and "APPROVED by E.D." in text, key
         assert not (CONFIG / "src/2D/bozze" / pathlib.Path(src).name).exists(), key
     v = rules["2d_render_glyph_types"]["variant_glyphs"]
-    for key in ("heritage_valuation:researcher", "crown"):
+    for key in ("heritage_valuation:pending", "crown"):
         assert v[key]["glyph"] == gl[key]["source"] and not v[key].get("draft"), key
     h = rules["2d_render_glyph_types"]["hdto_glyphs"]
     assert not any(isinstance(s, dict) and s.get("draft") for s in h.values())

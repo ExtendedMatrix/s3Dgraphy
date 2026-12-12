@@ -5,6 +5,15 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The dashed valuation called «pending»** (MICRO-PT51, 12 December 2026; E.D.'s «Procedi pure»
+  on the report of MICRO-PT50). **Visual rules 1.6.68.**
+  - `heritage_valuation:researcher` → `heritage_valuation:pending` (variant_glyphs, aspect,
+    2d_glyphs): the dashed HC10 plate is a researcher's proposal or a valuation of no stated kind.
+    PASSAGE, declared: `glyph_key_aliases` maps the old key to the new one until visual rules
+    1.7.0, as for `crown:researcher` (1.6.67). The drawing, the `when` and the datum
+    `valuation_kind: researcher` are unchanged.
+  - The HDT-O sheet does not show the key: not redrawn (the 1.6.67 drawing, identical); its test
+    compares the drawing, not the version in its footer.
 - **The sheet of the HDT-O glyphs final, the language of the study, the name of an ORCID, the
   dataset** (MICRO-PT50, 12 December 2026; E.D. approved the proposals of the reports of PT46,
   PT47 and PT48). **Visual rules 1.6.67, node datamodel 1.6.73, em_document_types 2.4.**

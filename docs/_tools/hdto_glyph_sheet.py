@@ -46,7 +46,7 @@ ROWS = [
      "One Extended Matrix graph: a set of propositions a study makes about the entity."),
     ("heritage_valuation", "HC10", "Heritage Valuation",
      "A valuation by a community or an institution."),
-    ("heritage_valuation:researcher", "HC10", "Heritage Valuation — dashed",
+    ("heritage_valuation:pending", "HC10", "Heritage Valuation — dashed",
      "A valuation proposed by the researcher, or one whose kind is not stated: dashed = hypothesis."),
     ("heritage_declaration", "HC12", "Heritage Declaration Event",
      "The formal act of an authority that opens or closes a valuation."),
