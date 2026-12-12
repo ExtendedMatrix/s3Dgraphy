@@ -381,6 +381,47 @@ class _Datamodel:
                 result.append(iri)
         return result
 
+    def get_value_class(self, class_name: str, node: Any) -> List[URIRef]:
+        """The CRM class a node takes from its DECLARED TYPE, and that class's
+        superclasses (node datamodel 1.6.74, MICRO-PT54): for a class with a
+        field that declares ``mapping.cidoc_by_value`` (the scale of a work),
+        the value's class when it declares one, else the class's own
+        ``mapping.cidoc`` (the default: E24 for a work). It REPLACES the class
+        of the type: em:FunctionalUnit is only an E18, so a territory is an
+        E27 Site and never also an E24. Empty for every other class."""
+        from ..utils.utils import class_by_value_specs, get_value_class_mapping
+        entry = self._node_class_index.get(class_name)
+        if not entry or not class_by_value_specs(entry):
+            return []
+        mapping = (get_value_class_mapping(entry, getattr(node, "data", None))
+                   or {"cidoc": (entry.get("mapping") or {}).get("cidoc")})
+        result: List[URIRef] = []
+        for name in [mapping.get("cidoc")] + list(mapping.get("subclass_of") or []):
+            iri = _resolve_prefixed(name)
+            if iri is not None and iri not in result:
+                result.append(iri)
+        return result
+
+    def get_value_class_iris(self, class_name: str) -> List[URIRef]:
+        """Every IRI :meth:`get_value_class` may write for ``class_name`` (the
+        default and each value's class with its superclasses): for a reader,
+        types that say the class of the node and never another node type."""
+        from ..utils.utils import class_by_value_specs
+        entry = self._node_class_index.get(class_name)
+        specs = class_by_value_specs(entry)
+        if not specs:
+            return []
+        names = [(entry.get("mapping") or {}).get("cidoc")]
+        for by_value in specs.values():
+            for m in by_value.values():
+                names += [m.get("cidoc")] + list(m.get("subclass_of") or [])
+        out: List[URIRef] = []
+        for name in names:
+            iri = _resolve_prefixed(name)
+            if iri is not None and iri not in out:
+                out.append(iri)
+        return out
+
     def get_value_superclasses(self, class_name: str, node: Any) -> List[URIRef]:
         """The classes a node takes from the VALUE of one of its fields.
 
@@ -1602,6 +1643,10 @@ class RDFExporter:
         else:
             primary_iri = self._compute_primary_iri(node, cls_name, node_type)
             superclasses = self.datamodel.get_node_superclasses(cls_name)
+            # MICRO-PT54 · a work's CRM class by its declared type (the scale)
+            superclasses = superclasses + [
+                c for c in self.datamodel.get_value_class(cls_name, node)
+                if c not in superclasses]
         if primary_iri is not None:
             ctx.add((node_iri, RDF.type, primary_iri))
         else:

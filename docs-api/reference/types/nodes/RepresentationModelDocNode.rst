@@ -5,7 +5,7 @@ RepresentationModelDocNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.73, connections 1.6.70) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.74, connections 1.6.70) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *3D representation of a documentary node — e.g.*
 
@@ -23,7 +23,7 @@ RepresentationModelDocNode
    * - Label (it)
      - Modello di rappresentazione di documento
    * - CIDOC
-     - ``D1 Digital Object``
+     - ``crmdig:D1_Digital_Object``
 
 Description
 -----------

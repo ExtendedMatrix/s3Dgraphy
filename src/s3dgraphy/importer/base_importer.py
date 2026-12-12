@@ -543,6 +543,14 @@ class BaseImporter(ABC):
                      if getattr(c, '__name__', None) == _id_nt), None)
                 if _resolved is not None:
                     node_class = _resolved
+            # MICRO-PT54 · an ID column mapped to a CIDOC class no EM type
+            # implements by default (cidoc_direct, e.g. E39 Actor) is the
+            # GENERIC node — never a stratigraphic unit (PT53, gap 16)
+            _id_cfg = (self.mapping or {}).get('column_mappings', {}).get(self._get_id_column() or '', {}) or {}
+            _direct = bool(_id_cfg.get('cidoc_direct')) and not _id_cfg.get('node_type')
+            if _direct:
+                from ..nodes.base_node import Node
+                node_class = Node
 
             import uuid
             new_node = node_class(
@@ -550,7 +558,17 @@ class BaseImporter(ABC):
                 name=target_name,
                 description=description
             )
-            apply_legacy_kind(new_node, strat_type)
+            if not _direct:
+                apply_legacy_kind(new_node, strat_type)
+            # MICRO-PT54 · the declared value that makes the node the class the
+            # author picked (E22 Human-Made Object → a work whose scale is
+            # building): a field the datamodel declares, nothing new in data
+            _via = _id_cfg.get('cidoc_via')
+            if isinstance(_via, dict) and _via:
+                if getattr(new_node, 'data', None) is None:
+                    new_node.data = {}
+                for _k, _v in _via.items():
+                    new_node.data.setdefault(str(_k), _v)
 
             self.graph.add_node(new_node)
             self._process_properties(row_data, new_node.node_id, new_node)

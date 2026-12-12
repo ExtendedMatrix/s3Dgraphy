@@ -562,6 +562,39 @@ def get_dtc_kind_mappings(axis="acquisition"):
             for m in [get_dtc_kind_mapping(k, axis)] if m}
 
 
+def class_by_value_specs(entry) -> dict:
+    """``{field: {value: mapping}}`` — the fields of a node class (an entry of
+    the node datamodel) whose VALUE declares the class of the node
+    (``mapping.cidoc_by_value``, node datamodel 1.6.74, MICRO-PT54): the scale
+    of a work. Each ``mapping`` is ``{"cidoc": <class>, "subclass_of": […]}``,
+    the form of ``dtc_kinds.<axis>.<kind>.mapping``."""
+    out = {}
+    if not isinstance(entry, dict):
+        return out
+    for section in ("properties", "fields"):
+        for field, spec in (entry.get(section) or {}).items():
+            by_value = ((spec or {}).get("mapping") or {}).get("cidoc_by_value") if isinstance(spec, dict) else None
+            if isinstance(by_value, dict):
+                out[field] = {v: m for v, m in by_value.items()
+                              if not str(v).startswith("_") and isinstance(m, dict) and m.get("cidoc")}
+    return out
+
+
+def get_value_class_mapping(entry, data):
+    """The class a node takes from the value of a declared field, REPLACING the
+    class of its type (``mapping.cidoc``) — or ``None`` when no field of its
+    class declares one for the value it holds. The same rule as
+    :func:`get_dtc_kind_mapping` for an acquisition: a work whose scale is
+    ``territory`` is a crm:E27 Site, not an E24 (MICRO-PT54)."""
+    if not isinstance(data, dict):
+        return None
+    for field, by_value in class_by_value_specs(entry).items():
+        value = data.get(field)
+        if isinstance(value, str) and value in by_value:
+            return by_value[value]
+    return None
+
+
 def get_document_variant_style(variant_key: str) -> dict:
     """Return the render-style dict for a DocumentNode variant key.
 

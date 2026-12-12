@@ -124,14 +124,12 @@ def test_the_sheet_has_no_draft_and_is_up_to_date(tmp_path):
     committed = (ROOT / "docs/glyphs/hdto-glyphs.svg").read_text(encoding="utf-8")
     mod.OUT = tmp_path / "sheet.svg"
     mod.main()
-    # MICRO-PT51 · the sheet is redrawn only when what it SHOWS changes: a
-    # bump of the visual rules that leaves the drawing alone (1.6.68, a key
-    # renamed that the sheet does not show) keeps the sheet of 1.6.67
-    import re
-    vline = lambda s: re.sub(r"em_visual_rules [0-9.]+", "em_visual_rules V", s)
-    assert vline(mod.OUT.read_text(encoding="utf-8")) == vline(committed), "rerun docs/_tools/hdto_glyph_sheet.py"
+    # MICRO-PT54 (E.D., 12 Dec 2026) · the footer always says the CURRENT
+    # version of the visual rules: a bump of the rules means rerunning the
+    # sheet (and reprinting the PDF), even when the drawing is the same
+    assert mod.OUT.read_text(encoding="utf-8") == committed, "rerun docs/_tools/hdto_glyph_sheet.py"
     assert "Draft" not in committed and "thing studied" not in committed
-    assert "em_visual_rules 1.6.67" in committed
+    assert f"em_visual_rules {_json('em_visual_rules.json')['version']}," in committed
     assert (ROOT / "docs/glyphs/hdto-glyphs.pdf").stat().st_size > 10000
 
 
@@ -140,7 +138,7 @@ def test_the_sheet_has_no_draft_and_is_up_to_date(tmp_path):
 def test_the_working_language_is_declared_on_the_graph_node():
     from s3dgraphy.language import STUDY_LANG_KEY
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.73"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.74"  # 1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once);
     p = dm["container_nodes"]["GraphNode"]["properties"]["language"]
     assert p["kind"] == "node_element" and p["em_json"] == f"data.{STUDY_LANG_KEY}"
     assert p["rdf"] == "dcterms:language" and p["cidoc"].startswith("P72_has_language")

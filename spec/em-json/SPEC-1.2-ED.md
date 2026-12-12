@@ -214,6 +214,14 @@ follows, and may carry the study's `title`, `description`, `visibility` and,
 for a landscape, the `composition` (the studies it cites). A separate top-level
 `version` counts the revisions of the *work* (not of the format).
 
+**The kind of the study (optional).** `header.kind` says what the study is
+about: `site` (the default, when absent), `landscape`, `element` (§2.5) or
+`hdt`. A file of kind `hdt` is **an HDT on its own**: it holds only the HDT-O
+view of one or more heritage entities (HC1) — their digital twins, the
+valuations and declarations about them, the studies and proposition sets
+that concern them, their identifications with works — and no stratigraphy.
+The research stays in the studies; the file refers to their works by id.
+
 **Profiles (optional).** A file whose content uses the types or the
 vocabularies of a community profile declares it in `header.profiles`, a list
 of `{"iri": …, "version": …}` — the identity of each profile and the version
@@ -510,7 +518,9 @@ last resort.
   connections 1.6.52); the units of the landscape (`UT`, `UT0`, `district`),
   `is_in_district` and `header.kind` `element` (nodes 1.6.41, connections
   1.6.53). No key of the container changes; the 1.1
-  schema validates the files. Added on 28 October 2026 (decided by E.D.): §2.2,
+  schema validates the files. Added on 12 December 2026 (decided by E.D.):
+  §2.7, `header.kind` `hdt`, an HDT on its own (the schema's description of
+  `kind` names it; no key changes). Added on 28 October 2026 (decided by E.D.): §2.2,
   a property's value is written in `description` and mirrored in `data.value`;
   §2.4, a property is documented through its extractor, never straight to a
   document (connections datamodel 1.6.51, `read_only_sources`).

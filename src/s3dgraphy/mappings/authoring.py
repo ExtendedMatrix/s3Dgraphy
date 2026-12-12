@@ -165,10 +165,14 @@ def normalize_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
             continue
         if column.get("node_type"):
             continue                                # the author was explicit; leave it
-        candidates = index["classes"].get(cidoc) or []
-        if candidates:
-            column["node_type"] = candidates[0]["em_type"]
+        candidates = _candidates_of(index, cidoc)
+        chosen = default_candidate(candidates)
+        if chosen:
+            column["node_type"] = chosen["em_type"]
             column["cidoc_resolved_from"] = cidoc
+            if chosen.get("via"):
+                # MICRO-PT54 · the declared value that makes the node this class
+                column["cidoc_via"] = dict(chosen["via"])
         else:
             column["cidoc_direct"] = True
     for relation in (out.get("relations") or []):
@@ -257,10 +261,19 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
             errors.append(f"column {name!r} is not an object")
             continue
         cidoc = str(column.get("cidoc") or "").strip()
-        if cidoc and cidoc not in index["classes"] and not column.get("node_type"):
-            warnings.append(f"column {name!r}: no EM node type implements "
-                            f"{cidoc!r} — it will be a CIDOC-direct node "
-                            f"(RDF projection only)")
+        if cidoc and not default_candidate(_candidates_of(index, cidoc)) \
+                and not column.get("node_type"):
+            narrower = [c["em_type"] for c in _candidates_of(index, cidoc)]
+            if narrower:
+                # MICRO-PT54 · E39 Actor: AuthorAINode implements it, but is narrower
+                warnings.append(f"column {name!r}: only a narrower EM type implements "
+                                f"{cidoc!r} ({', '.join(narrower)}) — by default it will "
+                                f"be a CIDOC-direct node (RDF projection only); name "
+                                f"node_type to choose it")
+            else:
+                warnings.append(f"column {name!r}: no EM node type implements "
+                                f"{cidoc!r} — it will be a CIDOC-direct node "
+                                f"(RDF projection only)")
         if fmt == "xml" and not column.get("source_path"):
             warnings.append(f"column {name!r}: an XML field needs source_path")
         target = column.get("target_id_column")
@@ -418,9 +431,17 @@ def cidoc_index() -> Dict[str, Any]:
     node_dm = _load(_NODE_DATAMODEL)
     conn_dm = _load(_CONNECTIONS_DATAMODEL)
     classes: Dict[str, List[Dict[str, Any]]] = {}
+    by_type: List[Tuple[str, str, Tuple[str, ...], Dict[str, Any], str, Dict[str, str]]] = []
     for section in _NODE_SECTIONS:
         for path, key, entry in _node_entries(node_dm.get(section) or {}):
             mapping = entry.get("mapping") or {}
+            # MICRO-PT54 · the classes a type's DECLARED VALUE gives (the scale
+            # of a work: E22 a building, E27 a region or a territory), offered
+            # after every class claimed by a type, the value said
+            from ..utils.utils import class_by_value_specs
+            for field, values in class_by_value_specs(entry).items():
+                for value, m in values.items():
+                    by_type.append((section, key, path, entry, str(m["cidoc"]).strip(), {field: value}))
             cidoc = str(mapping.get("cidoc") or "").strip()
             if not cidoc:
                 continue
@@ -442,6 +463,25 @@ def cidoc_index() -> Dict[str, Any]:
                 "path": "/".join(path + (key,)),
                 "label": str(entry.get("label") or entry.get("class") or key),
             })
+    for section, key, path, entry, cidoc, via in by_type:
+        em_type = _em_type_for(section, key, entry)
+        have = classes.setdefault(cidoc, [])
+        if any(c["em_type"] == em_type for c in have):
+            continue                     # the first declared value says it (region before territory)
+        have.append({
+            "em_type": em_type, "class": str(entry.get("class") or key), "cidoc": cidoc,
+            "extension": _extension_of(cidoc), "extension_inferred": True, "section": section,
+            "path": "/".join(path + (key,)),
+            "label": str(entry.get("label") or entry.get("class") or key),
+            # the value the node gets so that it IS this class (data.<field>)
+            "via": dict(via),
+        })
+    # MICRO-PT54 · a candidate that is a NARROWER thing than the class is never
+    # its default: E39 Actor is not an AI author
+    for cands in classes.values():
+        for c in cands:
+            if c["class"] in NOT_A_DEFAULT:
+                c["not_default"] = True
     properties: Dict[str, List[Dict[str, Any]]] = {}
     for name, entry in (conn_dm.get("edge_types") or {}).items():
         mapping = entry.get("mapping") or {}
@@ -466,7 +506,54 @@ def cidoc_index() -> Dict[str, Any]:
             if not str((entry.get("mapping") or {}).get("cidoc") or "").strip()),
         "classes_without_em": [],
         "properties_without_em": [],
+        # a class written in two ways, the old spelling → the one the datamodel uses
+        "spelling_transitions": spelling_transitions(),
     }
+
+
+#: MICRO-PT54 (E.D. 12 Dec 2026) · the EM types that implement a CIDOC class
+#: but are a NARROWER thing than it, so a field mapped to that class must not
+#: become one by default: they stay among the candidates, never first. A field
+#: mapped to «E39 Actor» names a person, an institution, a company — not an AI.
+NOT_A_DEFAULT: Dict[str, str] = {
+    "AuthorAINode": "an AI agent (prov:SoftwareAgent) is one narrow kind of E39 Actor",
+}
+
+
+def spelling_transitions() -> Dict[str, Dict[str, str]]:
+    """``{old spelling: {"now": class as the datamodel writes it,
+    "default_was": the EM type it resolved to}}`` — node datamodel
+    ``cidoc_spelling_transitions`` (1.6.74: «D1 Digital Object» →
+    ``crmdig:D1_Digital_Object``, RepresentationModelNode). A mapping written
+    with the old spelling resolves as it did."""
+    out: Dict[str, Dict[str, str]] = {}
+    for old, spec in (_load(_NODE_DATAMODEL).get("cidoc_spelling_transitions") or {}).items():
+        if not str(old).startswith("_") and isinstance(spec, dict) and spec.get("now"):
+            out[str(old)] = {"now": str(spec["now"]), "default_was": str(spec.get("default_was") or "")}
+    return out
+
+
+def default_candidate(candidates: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """The candidate a class resolves to by default: the first that is not a
+    narrower thing than the class (:data:`NOT_A_DEFAULT`); None when every one
+    is — the class is then mapped CIDOC-direct."""
+    return next((c for c in candidates if not c.get("not_default")), None)
+
+
+def _class_of(index: Dict[str, Any], cidoc: str) -> str:
+    """A class as the index keys it: an old spelling read as the new one."""
+    return ((index.get("spelling_transitions") or {}).get(cidoc) or {}).get("now") or cidoc
+
+
+def _candidates_of(index: Dict[str, Any], cidoc: str) -> List[Dict[str, Any]]:
+    """The candidates of a class as a mapping names it: an old spelling's
+    former default first (MICRO-PT54: «D1 Digital Object» still gives a
+    representation model)."""
+    cands = list(index["classes"].get(_class_of(index, cidoc)) or [])
+    was = ((index.get("spelling_transitions") or {}).get(cidoc) or {}).get("default_was")
+    if was:
+        cands.sort(key=lambda c: c["em_type"] != was)
+    return cands
 
 
 #: identifier prefix → the ontology that defines it. The CIDOC family's own
@@ -597,14 +684,21 @@ def target_catalog(*, include_direct: bool = True) -> List[Dict[str, Any]]:
     index = cidoc_index()
     out: List[Dict[str, Any]] = []
     for cidoc, candidates in index["classes"].items():
-        out.append({
+        chosen = default_candidate(candidates)
+        # the default first; a narrower type (AuthorAINode for E39) after it,
+        # still offered, never chosen by itself (MICRO-PT54)
+        ordered = ([chosen] if chosen else []) + [c for c in candidates if c is not chosen]
+        entry = {
             "cidoc": cidoc,
-            "em_type": candidates[0]["em_type"],
-            "em_candidates": [c["em_type"] for c in candidates],
+            "em_type": chosen["em_type"] if chosen else None,
+            "em_candidates": [c["em_type"] for c in ordered],
             "extension": candidates[0]["extension"],
-            "label": candidates[0]["label"],
-            "cidoc_direct": False,
-        })
+            "label": chosen["label"] if chosen else cidoc,
+            "cidoc_direct": chosen is None,
+        }
+        if chosen and chosen.get("via"):
+            entry["via"] = dict(chosen["via"])   # E22 → a work whose scale is building
+        out.append(entry)
     if include_direct:
         for cidoc in index["classes_without_em"]:
             out.append({"cidoc": cidoc, "em_type": None, "em_candidates": [],

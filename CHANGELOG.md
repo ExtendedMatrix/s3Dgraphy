@@ -24,6 +24,31 @@ All notable changes to **s3dgraphy** are documented here.
   - Tests: `tests/test_pt52_apri_un_hdt.py` (5).
 
 ### Changed
+- **The class of a work by its declared type; E39 is not an AI; D1 written once** (MICRO-PT54,
+  12 December 2026; E.D. approves the proposals of the reports of PT51–PT53). **Node datamodel
+  1.6.74, em.ttl 1.6.39.**
+  - A `FunctionalUnitNodeGroup` takes its CIDOC class from its declared scale when the value
+    declares one (`properties.scale.mapping.cidoc_by_value`, the rule of
+    `dtc_kinds.<axis>.<kind>.mapping` for an acquisition): `region`, `territory` → `E27 Site`
+    (⊂ E26 Physical Feature: land, not a thing made by hand); `building` → `E22 Human-Made
+    Object` (⊂ E24); every other scale and no scale keep the default `E24 Physical Human-Made
+    Thing`. `em:FunctionalUnit` becomes a subclass of `crm:E18_Physical_Thing` (was E24), so the
+    class written on each work is the only one a reader gets. The RDF exporter writes it
+    (`get_value_class`), the RDF importer reads it back as the same work with its scale, the
+    mapper's catalog offers `E22` and `E27` → the work with the value (`via: {scale: …}`), and an
+    import sets that value on the node (`cidoc_via` on the column). `utils.class_by_value_specs`,
+    `utils.get_value_class_mapping`. No field in `data`.
+  - The mapper's catalog: `E39 Actor` is CIDOC-direct by default; `AuthorAINode` stays among the
+    candidates (`mappings.authoring.NOT_A_DEFAULT`, `default_candidate`). A record whose id is
+    mapped CIDOC-direct becomes the generic `Node`, never a `US` (PT53, gap 16).
+  - D1 once: the three representation models declare `crmdig:D1_Digital_Object` (was
+    «D1 Digital Object», the same IRI); `cidoc_spelling_transitions` accepts the old spelling
+    until 1.7.0 and keeps its former default (`RepresentationModelNode`). The catalog shows one D1.
+  - `spec/em-json`: the schema's description of `header.kind` names `element` and `hdt`; the
+    Editor's Draft 1.2 says what an HDT document is (§2.7).
+  - The sheet of the HDT-O glyphs regenerated: its footer says the visual rules in force (1.6.68).
+  - Mappings re-stamped, registry regenerated. No package bump.
+  - Test: `tests/test_pt54_classi_cidoc.py` (8).
 - **The record of a DOCUMENT XML can be chosen** (MICRO-PT53, 12 December 2026; the STARC XML of
   the Cyprus Institute in the mapping editor). `mapping_source_fields` on an XML: `record_paths`
   keeps the repeated elements first (most frequent first, the default as before), drops the

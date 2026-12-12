@@ -163,7 +163,9 @@ def test_declared_in_the_categorized_section_with_its_mapping():
     assert entry["mapping"]["cidoc"] == "E24 Physical Human-Made Thing"
     assert "P46" in entry["mapping"]["alternative"]
     assert entry["em_extension"]["uri"] == "em:FunctionalUnit"
-    assert entry["em_extension"]["subclass_of"] == ["crm:E24_Physical_Human-Made_Thing"]
+    # MICRO-PT54 (1.6.74): em:FunctionalUnit is an E18; E24 is the default
+    # class written on each work, the scale may give another
+    assert entry["em_extension"]["subclass_of"] == ["crm:E18_Physical_Thing"]
     # the scope note states what it is NOT (the three neighbours)
     desc = entry["description"]
     for neighbour in ("ActivityNodeGroup", "container", "LocationNodeGroup"):

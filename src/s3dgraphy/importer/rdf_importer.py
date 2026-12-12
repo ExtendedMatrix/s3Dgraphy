@@ -470,6 +470,10 @@ class _InverseDatamodel:
         }
         for iri in type_iris:
             redundant |= self.kind_superclasses_by_iri.get(iri, set())
+        # MICRO-PT54 · the CRM class a work takes from its scale (E22, E27,
+        # E26, the default E24) says the class of THAT node, never another type
+        redundant |= {str(c) for n in candidates
+                      for c in self.dm.get_value_class_iris(n)}
         specific = [
             n for n in candidates
             if str(self.dm.get_node_primary_iri(n)) not in redundant

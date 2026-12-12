@@ -107,7 +107,7 @@ def test_the_ttl_parse_and_the_terms_have_v11_local_names():
 
 def test_the_datamodel_declares_the_community_beside_the_author():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.73"  # 1.6.73 MICRO-PT50
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.74"  # 1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once); 1.6.73 MICRO-PT50
     c = dm["rights_nodes"]["CommunityNode"]
     assert c["mapping"]["cidoc"] == "E74 Group"
     assert set(c["properties"]) == {"name", "description"}      # no field of its own

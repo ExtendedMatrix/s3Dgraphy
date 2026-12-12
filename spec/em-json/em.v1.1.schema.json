@@ -104,7 +104,7 @@
         },
         "kind": {
           "type": "string",
-          "description": "What the study is about: site (the default) or landscape."
+          "description": "What the study is about: site (the default), landscape, element (a movable thing with a history across contexts) or hdt (an HDT on its own: a document of the HDT-O view only, with heritage entities, their digital twins, valuations, declarations and identifications with works, and no stratigraphy)."
         },
         "composition": {
           "type": "array",

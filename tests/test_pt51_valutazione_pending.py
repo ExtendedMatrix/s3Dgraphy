@@ -64,7 +64,7 @@ def test_the_glyphs_are_in_step_with_the_svgs():
 def test_the_sheet_does_not_show_the_key_and_is_not_redrawn():
     svg = (ROOT / "docs/glyphs/hdto-glyphs.svg").read_text(encoding="utf-8")
     assert "heritage_valuation" not in svg and ":researcher" not in svg and ":pending" not in svg
-    assert "em_visual_rules 1.6.67" in svg      # the drawing of 1.6.67, identical under 1.6.68
+    assert "em_visual_rules 1.6.68" in svg      # the drawing of 1.6.67; the footer follows the rules (MICRO-PT54)
     spec = importlib.util.spec_from_file_location("hdto_glyph_sheet", ROOT / "docs/_tools/hdto_glyph_sheet.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
