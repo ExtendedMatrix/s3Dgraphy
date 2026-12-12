@@ -5,7 +5,7 @@ has_author
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.72, connections 1.6.70) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.73, connections 1.6.70) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Represents the connection of a node with its author.*
 

@@ -20,6 +20,7 @@ from __future__ import annotations
 import json
 import pathlib
 import sys
+import textwrap
 from xml.sax.saxutils import escape
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -33,7 +34,8 @@ FONT = "Baskerville, 'Libre Baskerville', Georgia, serif"
 #: (2d_glyphs key, class code, plain name, when it is used)
 ROWS = [
     ("heritage_entity", "HC1", "Heritage Entity",
-     "The thing studied — a site, a building, a unit — or a catalogue entry identified with a work."),
+     "An entity recognised as having heritage value; in EMStudio, a work once it is valued, "
+     "or a catalogue entry identified with a work."),
     ("hdt", "HC2", "Heritage Digital Twin",
      "The digital twin of a heritage entity, at any scale: it gathers the proposition sets about it."),
     ("study", "HC9", "Study",
@@ -43,23 +45,27 @@ ROWS = [
     ("graph", "HC16", "Heritage Proposition Set",
      "One Extended Matrix graph: a set of propositions a study makes about the entity."),
     ("heritage_valuation", "HC10", "Heritage Valuation",
-     "A valuation by a community or an institution (or one whose kind is not stated)."),
-    ("heritage_valuation:researcher", "HC10", "Heritage Valuation — researcher’s proposal",
-     "A valuation proposed by the researcher, not yet held by a group: dashed = hypothesis."),
+     "A valuation by a community or an institution."),
+    ("heritage_valuation:researcher", "HC10", "Heritage Valuation — dashed",
+     "A valuation proposed by the researcher, or one whose kind is not stated: dashed = hypothesis."),
     ("heritage_declaration", "HC12", "Heritage Declaration Event",
      "The formal act of an authority that opens or closes a valuation."),
     ("community", "E74", "Group — community or institution",
      "The group a valuation regards as origin (HP12) or is addressed to (HP13)."),
     ("crown", "HC10 ▸ work", "Crown of a work",
      "Over a work’s bubble while a valuation by a community or an institution is in force. Computed."),
-    ("crown:researcher", "HC10 ▸ work", "Crown of a work — pending",
-     "Over a work’s bubble while only researcher’s proposals are in force. Computed. Draft."),
+    ("crown:pending", "HC10 ▸ work", "Crown of a work — pending",
+     "Over a work’s bubble while only researcher’s proposals, or valuations of no stated kind, are in force. Computed."),
 ]
 
 
 def main() -> None:
     rules = json.loads((ROOT / "src/s3dgraphy/JSON_config/em_visual_rules.json").read_text(encoding="utf-8"))
     gl = rules["2d_glyphs"]
+    # MICRO-PT50: the sheet shows approved glyphs only
+    drafts = [k for k, _c, _n, _u in ROWS if gl[k].get("draft") or "/bozze/" in str(gl[k].get("source", ""))]
+    if drafts:
+        raise SystemExit(f"draft glyphs cannot go on the sheet: {drafts}")
     W, H = 794, 1123                         # A4 at 96 px/in
     mx, top = 96, 150                        # margins: 25 mm at the sides
     big, small = 44, 16
@@ -83,7 +89,9 @@ def main() -> None:
             p.append(inner)
         p.append(f'<text x="{col_code}" y="{y + 19}" font-size="11.5" letter-spacing="0.4">{escape(code)}</text>')
         p.append(f'<text x="{col_name}" y="{y + 17}" font-size="13" font-style="italic">{escape(name)}</text>')
-        p.append(f'<text x="{col_name}" y="{y + 35}" font-size="10.5" fill="{MUTED}">{escape(use)}</text>')
+        # MICRO-PT50: a long line of use wraps inside the right margin (two lines fit a row)
+        for j, line in enumerate(textwrap.wrap(use, 76)):
+            p.append(f'<text x="{col_name}" y="{y + 35 + j * 14}" font-size="10.5" fill="{MUTED}">{escape(line)}</text>')
     yb = top + 8 + len(ROWS) * row_h + 10
     p.append(f'<line x1="{mx}" y1="{yb}" x2="{W - mx}" y2="{yb}" stroke="{RULE}" stroke-width="0.8"/>')
     p.append(f'<text x="{mx}" y="{yb + 20}" font-size="9" fill="{MUTED}" font-variant="small-caps">'

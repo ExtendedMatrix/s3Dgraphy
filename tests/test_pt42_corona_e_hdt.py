@@ -273,7 +273,7 @@ def test_coherence_a_valuation_without_target_and_a_declaration_without_valuatio
 
 def test_the_datamodel_declares_hc10_and_hc12_from_hdto_v11():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.72"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.73"  # 1.6.73 MICRO-PT50
     hv = dm["hdto_nodes"]["HeritageValuationNode"]
     hd = dm["hdto_nodes"]["HeritageDeclarationEventNode"]
     assert hv["mapping"]["cidoc"] == "hdto:HC10_Heritage_Valuation"

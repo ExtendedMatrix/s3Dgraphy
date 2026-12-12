@@ -1,8 +1,9 @@
 {
   "metadata": {
-    "version": "2.3",
+    "version": "2.4",
     "last_updated": "2026-12-12",
     "changelog": {
+      "2.4": "MICRO-PT50 (decided by E.D. 12 Dec 2026, on the report of MICRO-PT46): bibliographic_documentation.dataset — the dataset a study produces (HP25), beside publication. Its concept is the DCMI Type Dataset (http://purl.org/dc/dcmitype/Dataset, verified on purl.org 12 Dec 2026: rdfs:Class «Data encoded in a defined structure»; the AAT has none that fits). Named by its citation, its DOI or URL the document's url, as a publication (s3dgraphy.bibliography.add_dataset).",
       "2.3": "MICRO-PT46 (decided by E.D. 12 Dec 2026, design table of the Study setup desk): bibliographic_documentation.publication — an entry of a bibliography is a DOCUMENT typed publication, not a new class (Getty AAT 300111999 «publications (documents)», verified on data.getty.edu 12 Dec 2026). Its citation is the document's name, its DOI or URL the document's url; it is bound to a work or a study as LITERATURE by the edge is_referred_to_by (connections 1.6.70, CIDOC P67i), the annotation on the edge; a publication a study produced is its HP25 (study_produced_proposition_set). s3dgraphy.bibliography writes and reads it.",
       "2.2": "MICRO-D-GIS-DOCUMENTI (decided by E.D. 15 Nov 2026): spatial_documentation.cartography — a cartographic source (a cadastre, a historical plan, an orthophoto, contour lines, a CAD plan) is a DOCUMENT; its sheets are files of one resource under it, each with its frame; in the space it has an RMDoc, never an RM; its date is a date, never an epoch (s3dgraphy.gis.document).",
       "2.1": "MICRO special find e fine dell'unità, part 5 (decided by E.D. 23 Oct 2026): the document type anastylosis — the dynamic document of the passage of each fragment from its findspot to its original position, in versions; the em_reading block says how EM reads it (argument: the paradata of the VSF; act: the activity group; backwards: the simulation of the collapse)."
@@ -421,6 +422,38 @@
               "url",
               "authors",
               "year"
+            ]
+          }
+        },
+        "dataset": {
+          "id": "dataset",
+          "name": "Dataset",
+          "description": "Data encoded in a defined structure — a table, a list, a database, a set of measurements — produced by a study (HP25) or cited by a work or a study. Named by its citation as a publication is; its DOI or URL the document's url.",
+          "vocabulary_mappings": {
+            "dcmi_type": "http://purl.org/dc/dcmitype/Dataset"
+          },
+          "formats": [
+            "csv",
+            "xlsx",
+            "json",
+            "gpkg",
+            "sqlite",
+            "zip"
+          ],
+          "possible_extractions": [
+            "citation",
+            "measurements",
+            "records"
+          ],
+          "metadata_requirements": {
+            "mandatory": [
+              "citation"
+            ],
+            "optional": [
+              "url",
+              "authors",
+              "year",
+              "license"
             ]
           }
         }

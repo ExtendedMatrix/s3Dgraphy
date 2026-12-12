@@ -5,6 +5,36 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The sheet of the HDT-O glyphs final, the language of the study, the name of an ORCID, the
+  dataset** (MICRO-PT50, 12 December 2026; E.D. approved the proposals of the reports of PT46,
+  PT47 and PT48). **Visual rules 1.6.67, node datamodel 1.6.73, em_document_types 2.4.**
+  - THE CROWN «IN ATTESA» APPROVED: `src/2D/hdto/crown_pending.svg` (out of `bozze/`, no BOZZA,
+    no `draft`); `render_modes.work_crown.draft_glyphs` gone. The HDT-O layer has no draft.
+  - NAMES THAT SAY THE TRUTH: `crown:researcher` → `crown:pending` (2d_glyphs, variant_glyphs,
+    aspect), `work_crown.glyph_dashed` → `glyph_pending`. PASSAGE, declared: the new table
+    `2d_render_glyph_types.glyph_key_aliases` maps the old key to the new one, and `glyph_dashed`
+    stays as an alias of `glyph_pending` with the same value — both read until visual rules 1.7.0.
+  - A VALUATION WITHOUT A KIND IS DASHED: the variant `heritage_valuation:researcher` is taken
+    also for `data.valuation_kind` absent or empty — in a `when` of `variant_glyphs`, `""`
+    matches a field absent, null or empty. Coherent with the crown «in attesa» it already gave.
+  - The sheet (`docs/glyphs/hdto-glyphs.svg` / `.pdf`) regenerated: HC1 «An entity recognised as
+    having heritage value…», HC10 solid «A valuation by a community or an institution.», HC10
+    dashed «…or one whose kind is not stated: dashed = hypothesis.», the crown «pending» without
+    «Draft»; the generator refuses a draft glyph and wraps a long line.
+  - THE LANGUAGE OF THE STUDY: node datamodel 1.6.73 DECLARES `GraphNode.properties.language`
+    (`data.language`, dcterms:language, CIDOC P72_has_language → E56) — the working language
+    `s3dgraphy.language` already writes on the graph-self node and the RDF exporter already emits;
+    no field is new.
+  - THE DATASET: `em_document_types.json` 2.4, `bibliographic_documentation.dataset` (DCMI Type
+    `http://purl.org/dc/dcmitype/Dataset`, verified on purl.org), beside `publication`; the
+    DocumentNode's `document_subtype` leaves it as crm:P2_has_type. `bibliography.add_dataset`,
+    `is_dataset`, `is_entry`; a dataset is an entry (named by its citation, outside D.nn:
+    `diagnostics.document_series_hints`).
+  - THE NAME OF AN ORCID: `s3dgraphy.authorities.people.orcid_name` / `api.orcid_name` — the
+    local authority directory's cache (`orcid_names.json`, never in the package) first, the public
+    ORCID registry (`pub.orcid.org/v3.0/<iD>/person`) once and only when `online`; no answer
+    leaves the iD. Nothing is written in a graph.
+  - Mappings re-stamped (node datamodel 1.6.73); node registry regenerated.
 - **The glyphs of PT45 approved; the crown «in attesa» redrawn** (MICRO-PT48, 12 December 2026;
   E.D.'s decisions on the comparison sheet of MICRO-PT45). **Visual rules 1.6.66.**
   - APPROVED, out of `src/2D/bozze/`, the word BOZZA removed, `glyphs_from_svg --write` rerun (no

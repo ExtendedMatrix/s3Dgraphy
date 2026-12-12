@@ -75,14 +75,14 @@ def _georef(g, sx=1040.0, sy=2040.0):
 
 def test_the_datamodels_declare_what_pt13_writes():
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.72"  #  1.6.72 MICRO-PT46 (publication, the literature); 1.6.71 MICRO-PT45 (CommunityNode, E74);1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);  1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 MICRO-PT16
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.73"  #  1.6.73 MICRO-PT50 (GraphNode.language declared, the dataset subtype); 1.6.72 MICRO-PT46 (publication, the literature); 1.6.71 MICRO-PT45 (CommunityNode, E74);1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);  1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 MICRO-PT16
     comb = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["CombinerNode"]["properties"] \
         if "subtypes" in dm["paradata_nodes"].get("ParadataNode", {}) else None
     text = json.dumps(dm)
     assert '"burial_map"' in text and "params_origin" in text and '"record"' in text and '"campaign"' in text
     del comb
     rules = load_json_mapping("em_visual_rules.json")
-    assert rules["version"] in ("1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66")  # 1.6.59 MICRO-PT14
+    assert rules["version"] in ("1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67")  # 1.6.59 MICRO-PT14
     assert "map_algebra" in rules["dtc_kinds"]["process"]
     cor = rules["dtc_kinds"]["acquisition"]["coring"]
     assert cor["family"] == "capture" and cor["mapping"]["cidoc"] == "crm:E65_Creation"

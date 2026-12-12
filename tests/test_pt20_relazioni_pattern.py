@@ -18,7 +18,7 @@ CONN = json.loads((CFG / "s3Dgraphy_connections_datamodel.json").read_text(encod
 
 
 def test_version():
-    assert VR["version"] in ("1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66") and "1.6.62" in VR["_changelog"]
+    assert VR["version"] in ("1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67") and "1.6.62" in VR["_changelog"]
 
 
 def test_time_in_vertical():

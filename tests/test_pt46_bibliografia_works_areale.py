@@ -135,12 +135,12 @@ def test_the_phrases_are_in_every_language():
 
 def test_the_publication_is_a_type_of_document():
     dt = _json("em_document_types.json")
-    assert dt["metadata"]["version"] == "2.3"
+    assert dt["metadata"]["version"] in ("2.3", "2.4")  # 2.4 MICRO-PT50 (dataset)
     cat = dt["document_types"]["bibliographic_documentation"]
     assert cat["vocabulary_mappings"]["getty_aat"] == "300111999"
     assert cat["subtypes"]["publication"]["vocabulary_mappings"]["getty_aat"] == "300111999"
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.72"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.73"  # 1.6.73 MICRO-PT50
     props = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["DocumentNode"]["properties"]
     assert props["document_type"]["em_json"] == "data.document_type"
     sub = props["document_subtype"]

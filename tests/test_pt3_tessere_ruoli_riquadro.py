@@ -32,7 +32,7 @@ def _json(name):
 
 def test_the_rules_carry_the_canvas_box_and_four_roles():
     rules = _json("em_visual_rules.json")
-    assert rules["version"] in ("1.6.52", "1.6.53", "1.6.54", "1.6.55", "1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66")  # 1.6.53 MICRO-PT7: the representation; 1.6.54 MICRO-PT8; 1.6.55 MICRO-PT9; 1.6.56 MICRO-PT10
+    assert rules["version"] in ("1.6.52", "1.6.53", "1.6.54", "1.6.55", "1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67")  # 1.6.53 MICRO-PT7: the representation; 1.6.54 MICRO-PT8; 1.6.55 MICRO-PT9; 1.6.56 MICRO-PT10
     assert "1.6.52" in rules["_changelog"]
     fu = rules["node_styles"]["FunctionalUnitNodeGroup"]
     cb = fu["pattern"]["canvas_box"]
@@ -87,7 +87,7 @@ def test_the_pattern_has_its_icon_by_name():
 
 def test_the_role_vocabulary_is_the_triad_and_stays_open():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.72"  #  1.6.72 MICRO-PT46 (publication, the literature); 1.6.71 MICRO-PT45 (CommunityNode, E74);1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);   1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 dal 8 dic 2026 (MICRO-PT16: i punti quota dall'import mappato, spot_height allargato); 1.6.66 dal 8 dic 2026 (MICRO-PT14: l'epoca a cui si riferisce l'estrattore, ExtractorNode data.refers_to); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 dal 8 dic 2026 (MICRO-PT12: la regione del punto quota, spot_height, collar_elevation, interpolation); 1.6.63 dal 7 dic 2026 (MICRO-PT10: la scala insediamento); 1.6.62 MICRO-PT6: la scala regione
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.73"  #  1.6.73 MICRO-PT50 (GraphNode.language declared, the dataset subtype); 1.6.72 MICRO-PT46 (publication, the literature); 1.6.71 MICRO-PT45 (CommunityNode, E74);1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);   1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 dal 8 dic 2026 (MICRO-PT16: i punti quota dall'import mappato, spot_height allargato); 1.6.66 dal 8 dic 2026 (MICRO-PT14: l'epoca a cui si riferisce l'estrattore, ExtractorNode data.refers_to); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 dal 8 dic 2026 (MICRO-PT12: la regione del punto quota, spot_height, collar_elevation, interpolation); 1.6.63 dal 7 dic 2026 (MICRO-PT10: la scala insediamento); 1.6.62 MICRO-PT6: la scala regione
     role = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]["properties"]["pattern_role"]
     assert tuple(role["values"]) == PATTERN_ROLES == ("exemplar", "type", "variety", "variant")
     assert role["labels"]["variety"] == "variety" and role["labels"]["variant"] == "variant"

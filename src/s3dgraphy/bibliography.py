@@ -22,7 +22,8 @@ What the datamodel says (nothing new in a node's data):
   extractor → document), which stays the PROOF of a statement;
 * the ANNOTATION — why that text matters for that work — is on the edge
   (``attributes.annotation``), never on the document;
-* what a study PRODUCED (its publications, its datasets) is its HDT-O HP25
+* what a study PRODUCED (its publications, its datasets — typed ``dataset``
+  since em_document_types 2.4, MICRO-PT50) is its HDT-O HP25
   *has created* (``study_produced_proposition_set``, which admits a document
   since connections 1.6.70), kept apart from what it cites.
 
@@ -54,6 +55,11 @@ PRODUCED_REVERSE = "was_created_by_study"
 #: the type of an entry in em_document_types.json (2.3)
 PUBLICATION_TYPE = "bibliographic_documentation"
 PUBLICATION_SUBTYPE = "publication"
+#: MICRO-PT50 · the dataset a study produces (em_document_types 2.4, DCMI Type
+#: Dataset): an entry too, named by its citation
+DATASET_SUBTYPE = "dataset"
+#: the subtypes that make a document an ENTRY (named by its citation)
+ENTRY_SUBTYPES = (PUBLICATION_SUBTYPE, DATASET_SUBTYPE)
 
 
 # ── what a node is ───────────────────────────────────────────────────────────
@@ -80,6 +86,19 @@ def is_publication(node: Any) -> bool:
     """A document typed ``publication`` (em_document_types 2.3)."""
     d = getattr(node, "data", None) or {}
     return _is_document(node) and d.get("document_subtype") == PUBLICATION_SUBTYPE
+
+
+def is_dataset(node: Any) -> bool:
+    """A document typed ``dataset`` (em_document_types 2.4, MICRO-PT50)."""
+    d = getattr(node, "data", None) or {}
+    return _is_document(node) and d.get("document_subtype") == DATASET_SUBTYPE
+
+
+def is_entry(node: Any) -> bool:
+    """An ENTRY of a bibliography: a document typed ``publication`` or
+    ``dataset``, named by its citation (not in the D.nn series)."""
+    d = getattr(node, "data", None) or {}
+    return _is_document(node) and d.get("document_subtype") in ENTRY_SUBTYPES
 
 
 def _can_cite(node: Any) -> bool:
@@ -110,7 +129,7 @@ def _entry(graph: Any, node_id: str, edge: Any) -> Dict[str, Any]:
     ann = (getattr(edge, "attributes", None) or {}).get("annotation")
     return {"document": did, "name": _name(graph, did),
             "url": str(getattr(d, "url", "") or "") or None,
-            "publication": is_publication(d),
+            "publication": is_publication(d), "dataset": is_dataset(d),
             "annotation": ann if isinstance(ann, str) and ann.strip() else None,
             "of": node_id, "edge": edge.edge_id}
 
@@ -128,15 +147,34 @@ def add_publication(graph: Any, citation: str, *, url: Optional[str] = None,
     ``absolute_time_start`` and ``author_id`` its ``has_author``, through
     :func:`s3dgraphy.resources.alternatives.new_document` (the one door of a
     new document). → the document's id."""
+    return _add_entry(graph, citation, PUBLICATION_SUBTYPE, url=url, description=description,
+                      date=date, author_id=author_id, node_id=node_id)
+
+
+def add_dataset(graph: Any, citation: str, *, url: Optional[str] = None,
+                description: str = "", date: Any = None,
+                author_id: Optional[str] = None,
+                node_id: Optional[str] = None) -> str:
+    """A new DATASET (MICRO-PT50): as :func:`add_publication`, typed
+    ``dataset`` (em_document_types 2.4, DCMI Type Dataset in RDF). What a
+    study produced is then bonded with :func:`add_study_product` (HP25).
+    → the document's id."""
+    return _add_entry(graph, citation, DATASET_SUBTYPE, url=url, description=description,
+                      date=date, author_id=author_id, node_id=node_id)
+
+
+def _add_entry(graph: Any, citation: str, subtype: str, *, url: Optional[str],
+               description: str, date: Any, author_id: Optional[str],
+               node_id: Optional[str]) -> str:
     from .resources.alternatives import new_document  # noqa: PLC0415
     cit = str(citation or "").strip()
     if not cit:
-        raise ValueError("a publication needs its citation")
+        raise ValueError(f"a {subtype} needs its citation")
     did = new_document(graph, cit, description=description, date=date,
                        author_id=author_id, node_id=node_id)
     doc = _node(graph, did)
     doc.data["document_type"] = PUBLICATION_TYPE
-    doc.data["document_subtype"] = PUBLICATION_SUBTYPE
+    doc.data["document_subtype"] = subtype
     if url:
         doc.url = str(url).strip()
     return did
@@ -323,7 +361,8 @@ def study_bibliography(graph: Any, study_id: Optional[str] = None) -> Dict[str, 
             if all(p["document"] != tid for p in produced):
                 produced.append({"document": tid, "name": _name(graph, tid),
                                  "url": str(getattr(t, "url", "") or "") or None,
-                                 "publication": is_publication(t), "edge": e.edge_id})
+                                 "publication": is_publication(t), "dataset": is_dataset(t),
+                                 "edge": e.edge_id})
         elif t is not None and tid not in graphs:
             graphs.append(tid)
     return {"study": sid, "cited": bibliography(graph, sid), "produced": produced, "graphs": graphs}

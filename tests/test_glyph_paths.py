@@ -354,7 +354,7 @@ def test_every_variant_glyph_names_what_it_varies_and_when():
     table = rules["2d_render_glyph_types"]["variant_glyphs"]
     entries = _entries(rules)
     keys = [k for k in table if not k.startswith("_")]
-    assert {"heritage_valuation:researcher", "crown", "crown:researcher"} <= set(keys)
+    assert {"heritage_valuation:researcher", "crown", "crown:pending"} <= set(keys)   # crown:researcher until 1.6.67
     for key in keys:
         spec = table[key]
         assert spec["of"] and spec["label"], key
@@ -362,5 +362,5 @@ def test_every_variant_glyph_names_what_it_varies_and_when():
         assert entries[key]["source"].endswith(spec["glyph"].split("/")[-1]), key
         assert round(tool.declared_aspect(rules, key), 3) == entries[key]["aspect"], key
     crown = rules["render_modes"]["work_crown"]
-    assert crown["glyph_full"] == "2d_glyphs.crown" and crown["glyph_dashed"] == "2d_glyphs.crown:researcher"
+    assert crown["glyph_full"] == "2d_glyphs.crown" and crown["glyph_pending"] == "2d_glyphs.crown:pending"
     assert set(crown["full_when_any_kind"]) == {"community", "institution"}

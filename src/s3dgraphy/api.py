@@ -2805,6 +2805,15 @@ def resolve_authority(term: str, facet: str) -> List[Dict[str, Any]]:
         return []
 
 
+def orcid_name(orcid: str, *, online: bool = False) -> Dict[str, Any]:
+    """The NAME of a person from their ORCID iD (MICRO-PT50): offline first
+    (the local authority directory's cache), the public ORCID registry only
+    when ``online``; ``{"orcid", "name", "source"}``, ``name`` None when
+    nobody answered — the caller keeps the iD. Nothing is written in a graph."""
+    from .authorities.people import orcid_name as _name
+    return _name(orcid, online=online)
+
+
 def authority_facets() -> List[str]:
     """The valid authority facet identifiers (WHEN/WHAT/WHERE/WHO)."""
     try:

@@ -63,7 +63,7 @@ def _templu():
 def test_settlement_sits_between_territory_and_complex():
     assert FUNCTIONAL_SCALES == ("region", "territory", "settlement", "complex", "building", "room", "component")
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] in ("1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72")  # 1.6.64 MICRO-PT12; 1.6.65 MICRO-PT13
+    assert dm["s3Dgraphy_data_model_version"] in ("1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73")  # 1.6.64 MICRO-PT12; 1.6.65 MICRO-PT13
     assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.38"
     sc = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]["properties"]["scale"]
     assert tuple(sc["values"]) == FUNCTIONAL_SCALES
@@ -81,7 +81,7 @@ def test_settlement_sits_between_territory_and_complex():
 
 def test_settlement_in_the_scale_from_the_size_and_the_csv():
     rules = json.loads((CFG / "em_visual_rules.json").read_text(encoding="utf-8"))
-    assert rules["version"] in ("1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66") and "1.6.56" in rules["_changelog"]  # 1.6.57 MICRO-PT12
+    assert rules["version"] in ("1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67") and "1.6.56" in rules["_changelog"]  # 1.6.57 MICRO-PT12
     bounds = rules["node_styles"]["FunctionalUnitNodeGroup"]["pattern"]["representation"]["scale_from_size"]["bounds"]
     assert [b[0] for b in bounds] == ["component", "room", "building", "complex", "settlement", "territory"]
     assert dict(bounds)["settlement"] == 5000

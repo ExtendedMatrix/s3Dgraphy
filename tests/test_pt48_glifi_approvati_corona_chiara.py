@@ -6,7 +6,8 @@
 * THE CROWN «IN ATTESA» (``crown:researcher``): the dashed pediment crumbled at
   12-16 px; now the SAME pediment as the full crown, same outer edge, as an
   OUTLINE (an even-odd ring, paper inside). Still a draft, and the only one of
-  the HDT-O layer.
+  the HDT-O layer — until MICRO-PT50 (visual rules 1.6.67), which approved it
+  and renamed it ``crown:pending`` (tests/test_pt50_foglio_lingua_orcid_dataset.py).
 * The glyphs ship: MANIFEST.in carries ``JSON_config/src`` whole.
 """
 
@@ -22,7 +23,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "src" / "s3dgraphy" / "JSON_config"
 HDTO_LAYER = ("graph", "hdt", "heritage_entity", "study", "project",
               "heritage_valuation", "heritage_valuation:researcher",
-              "heritage_declaration", "community", "crown", "crown:researcher")
+              "heritage_declaration", "community", "crown", "crown:pending")
 
 
 def _rules():
@@ -32,7 +33,7 @@ def _rules():
 def test_the_approved_glyphs_left_the_drafts_folder():
     rules = _rules()
     gl = rules["2d_glyphs"]
-    assert rules["version"] == "1.6.66" and "1.6.66" in rules["_changelog"]
+    assert rules["version"] in ("1.6.66", "1.6.67") and "1.6.66" in rules["_changelog"]
     for key, src in (("heritage_valuation", "src/2D/hdto/heritage_valuation.svg"),
                      ("heritage_valuation:researcher", "src/2D/hdto/heritage_valuation_proposal.svg"),
                      ("heritage_declaration", "src/2D/hdto/heritage_declaration.svg"),
@@ -49,21 +50,22 @@ def test_the_approved_glyphs_left_the_drafts_folder():
     assert not any(isinstance(s, dict) and s.get("draft") for s in h.values())
 
 
-def test_the_only_draft_of_the_HDT_O_layer_is_the_crown_in_attesa():
+def test_the_crown_in_attesa_was_the_last_draft_of_the_HDT_O_layer():
+    """PT48 left it the only draft; PT50 approved it (and renamed it crown:pending)."""
     gl = _rules()["2d_glyphs"]
-    assert [k for k in HDTO_LAYER if gl[k].get("draft")] == ["crown:researcher"]
-    e = gl["crown:researcher"]
-    assert e["source"] == "src/2D/bozze/crown_pending.svg"
+    assert [k for k in HDTO_LAYER if gl[k].get("draft")] == []
+    e = gl["crown:pending"]
+    assert e["source"] == "src/2D/hdto/crown_pending.svg"
     text = (CONFIG / e["source"]).read_text(encoding="utf-8")
-    assert re.search(r"<!--[^>]*BOZZA", text)
+    assert not re.search(r"<!--[^>]*BOZZA", text)
     crown = _rules()["render_modes"]["work_crown"]
-    assert crown["draft_glyphs"] == ["2d_glyphs.crown:researcher"] and "draft" not in crown
-    assert crown["glyph_dashed"] == "2d_glyphs.crown:researcher"      # the name consumers read
+    assert "draft_glyphs" not in crown and "draft" not in crown
+    assert crown["glyph_pending"] == crown["glyph_dashed"] == "2d_glyphs.crown:pending"   # the old name, an alias
 
 
 def test_the_crown_in_attesa_is_the_full_pediment_as_an_outline():
     gl = _rules()["2d_glyphs"]
-    full, pend = gl["crown"], gl["crown:researcher"]
+    full, pend = gl["crown"], gl["crown:pending"]
     assert pend["viewBox"] == full["viewBox"] and pend["aspect"] == full["aspect"] == 2.0
     # no dash: every grey layer is a filled ring (even-odd), no stroked segments
     grey = [l for l in pend["layers"] if l.get("fill") == "#6E6E6E"]
@@ -81,7 +83,7 @@ def test_the_crown_in_attesa_is_the_full_pediment_as_an_outline():
 
 
 def test_the_crown_in_attesa_says_so_in_words():
-    v = _rules()["2d_render_glyph_types"]["variant_glyphs"]["crown:researcher"]
+    v = _rules()["2d_render_glyph_types"]["variant_glyphs"]["crown:pending"]
     assert "pending" in v["label"]
     assert "OUTLINE" in v["description"]["en"] and "CONTORNO" in v["description"]["it"]
     assert "dashed" not in v["description"]["en"].lower()
