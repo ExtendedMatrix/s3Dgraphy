@@ -5,7 +5,7 @@ has_representation_model
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.71, connections 1.6.69) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.72, connections 1.6.70) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Connects epochs with their representation models in 3D space.*
 

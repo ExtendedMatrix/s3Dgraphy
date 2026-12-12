@@ -5,6 +5,39 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The literature of a study and of a work, inherited; the works inside an areal**
+  (MICRO-PT46, 12 December 2026; E.D.'s decisions at the design table of the Study setup desk,
+  ~10:30 and ~10:45).
+  - **The publication is a type of document**, not a class: `em_document_types.json` 2.3,
+    category `bibliographic_documentation`, subtype `publication` (Getty AAT 300111999
+    «publications (documents)», verified on data.getty.edu). **Node datamodel 1.6.72** DECLARES
+    on the DocumentNode the two fields that already typed a document (`data.document_type`,
+    `data.document_subtype`, written since 2.2 for a cartographic source); the subtype leaves as
+    `crm:P2_has_type` → its AAT concept (publication; cartography, AAT 300028094) and comes back
+    on import. The citation is the document's name, its DOI or URL its `url`. No new field.
+  - **Connections 1.6.70**: `is_referred_to_by` (reverse `refers_to`, CIDOC
+    `P67i_is_referred_to_by`), work (FunctionalUnitNodeGroup) or study (StudyNode) → document —
+    the LITERATURE, distinct from the chain of the paradata (the proof); its `attributes.annotation`
+    (why that text matters for that work) is on the edge, and leaves as `crm:P3_has_note` on the
+    `em:Assertion` minted from it (`declared_source_assertion` gains `annotation` and an `also`
+    entry; exporter and importer write and read it). `study_produced_proposition_set` (HDT-O HP25)
+    admits a DocumentNode as a target: what the study produced, apart from what it cites.
+    Translations 1.34 (the edge, its phrases, 8 languages; IT and EN written, the others drafts).
+  - New `s3dgraphy.bibliography`: `add_publication`, `cite` / `uncite`, `add_study_product`,
+    `bibliography`, `ancestors`, `inherited_bibliography` (computed climbing
+    `is_in_functional_unit`, the nearest container first, with the path; never written),
+    `bibliography_tree` (the cascading view from the province to the temple),
+    `study_bibliography` (cited · produced · graphs), `cited_by`.
+  - `heritage.hdt_slice` carries the works' own literature (`bibliography`, in the slice) and the
+    inherited one as context (`bibliography_context`, outside the slice's nodes).
+  - `pattern_representation.works_within` — the works whose representation (declared, else
+    derived: envelope or point) falls inside an areal (declared footprint, else a work's derived
+    envelope): `inside` · `straddling`, the works around it in `containing`; shapely when present,
+    else by the vertices. `propose_members_by_area` — the works inside and not nested yet, as
+    PROPOSALS of nesting (never written), the straddling and the not-narrower held apart.
+  - Shipped mappings re-stamped (1.6.72 / 1.6.70), generated report, docs-api, version and count
+    pins in the tests. New `tests/test_pt46_bibliografia_works_areale.py`.
+
 - **HDT-O: the official namespace, the group, the identification, the glyphs of the valuation**
   (MICRO-PT45, 12 December 2026; E.D.'s answers d.1–d.6 to the report of MICRO-PT42).
   - **Namespace**: the `hdto:` prefix is the IRI HDT-O v1.1 publishes,

@@ -273,7 +273,7 @@ def test_coherence_a_valuation_without_target_and_a_declaration_without_valuatio
 
 def test_the_datamodel_declares_hc10_and_hc12_from_hdto_v11():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.71"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.72"
     hv = dm["hdto_nodes"]["HeritageValuationNode"]
     hd = dm["hdto_nodes"]["HeritageDeclarationEventNode"]
     assert hv["mapping"]["cidoc"] == "hdto:HC10_Heritage_Valuation"
@@ -290,7 +290,7 @@ def test_the_datamodel_declares_hc10_and_hc12_from_hdto_v11():
 
 def test_the_connections_declare_the_hdto_edges():
     c = _json("s3Dgraphy_connections_datamodel.json")
-    assert c["s3Dgraphy_connections_model_version"] in ("1.6.67", "1.6.68", "1.6.69")  # 1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.69 MICRO-PT45
+    assert c["s3Dgraphy_connections_model_version"] in ("1.6.67", "1.6.68", "1.6.69", "1.6.70")  # 1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.69 MICRO-PT45
     et = c["edge_types"]
     expect = {"values": ("hdto:HP14_values", ["HeritageValuationNode"],
                          ["FunctionalUnitNodeGroup", "HeritageEntityNode"]),

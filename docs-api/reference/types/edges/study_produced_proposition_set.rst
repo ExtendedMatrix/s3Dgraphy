@@ -5,7 +5,7 @@ study_produced_proposition_set
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.71, connections 1.6.69) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.72, connections 1.6.70) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links an HC9 Study to the documentary output it created — in EM the proposition set (HC16 / em:EMGraph / GraphNode).*
 
@@ -21,7 +21,7 @@ study_produced_proposition_set
    * - Source
      - :ref:`StudyNode <type-StudyNode>`
    * - Target
-     - :ref:`GraphNode <type-GraphNode>`
+     - :ref:`GraphNode <type-GraphNode>`, :ref:`DocumentNode <type-DocumentNode>`
    * - CIDOC
      - ``hdto:HP25_has_created · P94_has_created``
 

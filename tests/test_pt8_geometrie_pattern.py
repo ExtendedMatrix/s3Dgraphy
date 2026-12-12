@@ -59,7 +59,7 @@ def _chain_graph():
 
 def test_is_comparable_to_in_the_connections():
     conn = load_json_mapping("s3Dgraphy_connections_datamodel.json")
-    assert conn["s3Dgraphy_connections_model_version"] == "1.6.69"  #  1.6.69 MICRO-PT45 (had_target, identified_with);1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically); 1.6.66 MICRO-PT40 (la frase del work)
+    assert conn["s3Dgraphy_connections_model_version"] == "1.6.70"  #  1.6.70 MICRO-PT46 (is_referred_to_by, HP25 to a document); 1.6.69 MICRO-PT45 (had_target, identified_with);1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically); 1.6.66 MICRO-PT40 (la frase del work)
     e = conn["edge_types"]["is_comparable_to"]
     assert e["allowed_connections"] == {"source": ["FunctionalUnitNodeGroup"], "target": ["FunctionalUnitNodeGroup"]}
     assert e["reverse"] is None  # symmetric

@@ -92,7 +92,7 @@ def test_direction_resolution_is_reported_and_bounded():
     # 55 since connections 1.6.53: is_in_district declares includes_in_district
     # 56 since connections 1.6.55: has_sub_resource declares is_sub_resource_of
     # 57 since connections 1.6.56: is_observed_in declares observes
-    assert len(dm._reverse_of) == 64  # 64 since connections 1.6.69 (had_target, identified_with, MICRO-PT45); 62 since connections 1.6.67 (five HDT-O edges with their reverses, MICRO-PT42); was 57
+    assert len(dm._reverse_of) == 65  # 65 since connections 1.6.70 (is_referred_to_by, MICRO-PT46); 64 since connections 1.6.69 (had_target, identified_with, MICRO-PT45); 62 since connections 1.6.67 (five HDT-O edges with their reverses, MICRO-PT42); was 57
     assert not (set(dm._reverse_of) & canonicals)
 
 

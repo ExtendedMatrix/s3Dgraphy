@@ -67,7 +67,7 @@ def _acropoli():
 
 def test_the_connections_admit_the_twin_of_a_work():
     c = json.loads((CONFIG / "s3Dgraphy_connections_datamodel.json").read_text(encoding="utf-8"))
-    assert c["s3Dgraphy_connections_model_version"] == "1.6.69"
+    assert c["s3Dgraphy_connections_model_version"] == "1.6.70"
     src = c["edge_types"]["has_digital_twin"]["allowed_connections"]["source"]
     assert "FunctionalUnitNodeGroup" in src
 

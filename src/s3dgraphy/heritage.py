@@ -306,6 +306,13 @@ def hdt_slice(graph: Any, work_id: str) -> Dict[str, Any]:
     * ``identified`` (MICRO-PT45) — the HC1s identified with the work, whose
       valuations are in ``valuations`` too, with the author and the source of
       the identification;
+    * ``bibliography`` (MICRO-PT46) — the documents the work and the works
+      nested in it are referred to by (``is_referred_to_by``, their own
+      literature: in the slice, the annotations on their edges); and
+      ``bibliography_context`` — the literature the work INHERITS from the
+      works that contain it (:func:`s3dgraphy.bibliography.inherited_bibliography`,
+      the entries with ``from`` and ``path``): CONTEXT, outside the slice's
+      nodes (it is the container's proposition, not this HDT's);
     * ``nodes`` — all the ids above, ``edges`` — the ids of every edge with
       BOTH ends in the slice («their edges»).
 
@@ -401,12 +408,25 @@ def hdt_slice(graph: Any, work_id: str) -> Dict[str, Any]:
                 if take(t):
                     paradata.append(t)
 
+    # MICRO-PT46 · the literature of the works of the slice (their own), and
+    # the inherited one as context — computed, not taken into the slice
+    from . import bibliography as _bib
+    biblio: List[str] = []
+    for w in works:
+        for b in _bib.bibliography(graph, w):
+            if b["document"] not in biblio:
+                biblio.append(b["document"])
+            if take(b["document"]):
+                documents.append(b["document"])
+    context = _bib.inherited_bibliography(graph, work_id)
+
     inside = set(nodes)
     edges = [e.edge_id for e in graph.edges
              if e.edge_source in inside and e.edge_target in inside]
     return {"work": work_id, "works": works, "members": members,
             "epochs": epochs, "paradata": paradata, "documents": documents,
             "valuations": vals, "declarations": decls, "identified": identified,
+            "bibliography": biblio, "bibliography_context": context,
             "nodes": nodes, "edges": edges}
 
 

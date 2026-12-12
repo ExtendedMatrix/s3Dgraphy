@@ -1093,3 +1093,245 @@ def patterns_from_features(graph: Any, features: Sequence[Dict[str, Any]], *, cr
         made.append(got)
     return {"made": made, "skipped": skipped}
 
+
+
+# ── MICRO-PT46 · the works inside an areal ───────────────────────────────────
+#
+# E.D., 12 Dec 2026 («tutti i work di questo livello che cadono all'interno di
+# questo areale»): the SPATIAL QUESTION on the representations — declared or
+# derived — of the works. A question on the graph (what it reads: the
+# footprint quale and the members, as the derived point does), nothing
+# written; :func:`propose_members_by_area` turns the answer into PROPOSALS of
+# nesting for Revisione · Proposte, accepted one by one with
+# :func:`s3dgraphy.functional_units.nest`.
+
+#: the relation of a work to the areal
+INSIDE = "inside"
+STRADDLING = "straddling"
+CONTAINING = "containing"
+
+
+def _shape_of(geom: Dict[str, Any]):
+    """a shapely geometry of a representation dict (point or areal), or None"""
+    _, sg = _shapely()
+    if geom.get("form") == "point":
+        p = geom.get("point") or geom.get("centroid")
+        return sg.Point(p[0], p[1]) if p else None
+    polys = geom.get("polygons") or []
+    return _to_shape(polys) if polys else None
+
+
+def _relation_shapely(area, geom: Dict[str, Any]) -> Optional[str]:
+    s = _shape_of(geom)
+    if s is None or s.is_empty:
+        return None
+    if area.covers(s):
+        return INSIDE
+    if s.geom_type != "Point" and s.covers(area):
+        return CONTAINING
+    if area.intersects(s):
+        return STRADDLING
+    return None
+
+
+def _in_polys(pt: Sequence[float], polys: List[Any]) -> bool:
+    """even-odd with holes: inside an outer ring and in none of its holes"""
+    for poly in polys:
+        if poly and _in_ring(pt, poly[0]) and not any(_in_ring(pt, h) for h in poly[1:]):
+            return True
+    return False
+
+
+def _relation_plain(area_polys: List[Any], geom: Dict[str, Any]) -> Optional[str]:
+    """without shapely: by the vertices (a point: itself) — every vertex in →
+    inside; some → straddling; none, but every vertex of the areal inside the
+    work → containing. An approximation (an edge crossing between two
+    vertices is not seen), said in the answer's ``engine``."""
+    if geom.get("form") == "point":
+        p = geom.get("point") or geom.get("centroid")
+        return INSIDE if p and _in_polys(p, area_polys) else None
+    pts = [q for poly in geom.get("polygons") or [] for q in (poly[0] if poly else [])]
+    if not pts:
+        return None
+    n_in = sum(1 for q in pts if _in_polys(q, area_polys))
+    if n_in == len(pts):
+        return INSIDE
+    if n_in:
+        return STRADDLING
+    a_pts = [q for poly in area_polys for q in (poly[0] if poly else [])]
+    if a_pts and all(_in_polys(q, geom.get("polygons") or []) for q in a_pts):
+        return CONTAINING
+    return None
+
+
+def _derived_geom(d: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """the derived representation of a work as a geometry dict: its ENVELOPE
+    when it has three vertices or more (an areal), else its POINT"""
+    env = d.get("envelope") or []
+    if len(env) >= 3:
+        ring = [list(q[:2]) for q in env] + [list(env[0][:2])]
+        return {"form": "areal", "crs": d.get("crs"), "polygons": [[ring]],
+                "centroid": d.get("point")}
+    if d.get("point"):
+        return {"form": "point", "crs": d.get("crs"), "point": d["point"], "centroid": d["point"]}
+    return None
+
+
+def works_within(graph: Any, areal_or_work_id: str, *, scale: Optional[str] = None,
+                 footprints: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """The WORKS whose representation (declared, else derived) falls inside an
+    AREAL (MICRO-PT46, E.D. 12 Dec 2026: «tutti i work di questo livello che
+    cadono all'interno di questo areale»).
+
+    The areal is the DECLARED footprint of ``areal_or_work_id`` (a work, a
+    district, a site: any node with a ``footprint`` polygon), else — for a
+    work — its DERIVED envelope (:func:`derived_points`, three vertices or
+    more). A point is no areal: :class:`RepresentationRefused`.
+
+    Every other work of the graph is read with its declared representation,
+    else its derived one (the envelope, or the point), carried into the
+    areal's CRS (:func:`in_crs`); ``scale`` keeps only the works of that scale
+    («di questo livello»). The relation, by shapely when it is there (as
+    :func:`clip_areals`), else by the vertices (``engine`` ``vertices``):
+
+    * ``inside`` — the representation lies within the areal (a point on its
+      border counts as inside);
+    * ``straddling`` — it crosses the border («a cavallo»);
+    * a work whose AREAL contains the whole areal (the province around the
+      town) is not «within»: it goes to ``containing``.
+
+    ``{areal, areal_name, crs, areal_from: declared|derived, engine, works:
+    [{id, name, scale, relation, representation: declared|derived, form,
+    nested}], containing: [...], skipped: [{id, name, why}]}`` — ``nested``
+    True when the work is already inside the areal's work by containment
+    (``is_in_functional_unit``, recursively). Works without a place, or in a
+    CRS that cannot be carried into the areal's, are in ``skipped``. Nothing
+    is written."""
+    from . import functional_units as FU  # noqa: PLC0415
+    node = graph.find_node_by_id(areal_or_work_id)
+    if node is None:
+        raise KeyError(f"no node {areal_or_work_id!r} in the graph")
+    area = declared(graph, areal_or_work_id)
+    area_from = "declared"
+    if not (area and area.get("form") == "areal"):
+        area = None
+        if _is_pattern(node):
+            d = derived_points(graph, footprints=footprints).get(areal_or_work_id)
+            g = _derived_geom(d) if d else None
+            if g and g.get("form") == "areal":
+                area, area_from = g, "derived"
+    if area is None:
+        raise RepresentationRefused(
+            f"«{getattr(node, 'name', areal_or_work_id)}» has no AREAL (declared, or derived from "
+            "three places or more): a point has no inside")
+    crs = area.get("crs")
+    derived = derived_points(graph, crs=crs, footprints=footprints)
+    try:
+        area_shape = _to_shape(area["polygons"])
+        engine = "shapely"
+    except Exception:  # noqa: BLE001 — the geo extra is missing
+        area_shape, engine = None, "vertices"
+    nested = set(FU.pattern_descendants(graph, areal_or_work_id)) if _is_pattern(node) else set()
+    works: List[Dict[str, Any]] = []
+    containing: List[Dict[str, Any]] = []
+    skipped: List[Dict[str, Any]] = []
+    for fu in FU.functional_units_of(graph):
+        fid = fu.node_id
+        if fid == areal_or_work_id:
+            continue
+        sc = FU.scale_of(fu)
+        if scale is not None and sc != scale:
+            continue
+        name = str(getattr(fu, "name", "") or fid)
+        d = declared(graph, fid)
+        if d and d.get("form"):
+            geom, rep = d, "declared"
+        else:
+            geom = _derived_geom(derived[fid]) if fid in derived else None
+            rep = "derived"
+        if geom is None:
+            skipped.append({"id": fid, "name": name, "why": "no place: nothing declared, nothing to derive"})
+            continue
+        g2 = in_crs(geom, crs) if geom.get("crs") and crs else geom
+        if g2.get("error"):
+            skipped.append({"id": fid, "name": name, "why": g2["error"]})
+            continue
+        rel = (_relation_shapely(area_shape, g2) if area_shape is not None
+               else _relation_plain(area["polygons"], g2))
+        if rel is None:
+            continue
+        rec = {"id": fid, "name": name, "scale": sc, "relation": rel, "representation": rep,
+               "form": g2.get("form"), "nested": fid in nested}
+        (containing if rel == CONTAINING else works).append(rec)
+    order = {INSIDE: 0, STRADDLING: 1}
+    works.sort(key=lambda w: (order.get(w["relation"], 2),
+                              99 if FU.scale_rank(w["scale"]) is None else FU.scale_rank(w["scale"]),
+                              w["name"]))
+    return {"areal": areal_or_work_id, "areal_name": str(getattr(node, "name", "") or areal_or_work_id),
+            "crs": crs, "areal_from": area_from, "engine": engine,
+            "works": works, "containing": containing, "skipped": skipped}
+
+
+_PROPOSAL_TEXTS = {
+    "en": {"why": "«{m}» lies inside the areal of «{c}» ({rep} representation) and is not nested in it yet.",
+           "straddling": "«{m}» crosses the border of «{c}»: not proposed, to be judged by hand.",
+           "scale": "«{m}» is not of a narrower scale than «{c}»."},
+    "it": {"why": "«{m}» cade dentro l'areale di «{c}» (rappresentazione {rep}) e non vi è ancora annidato.",
+           "straddling": "«{m}» sta a cavallo del confine di «{c}»: non proposto, da giudicare a mano.",
+           "scale": "«{m}» non è di una scala più stretta di «{c}»."},
+}
+_REP_IT = {"declared": "dichiarata", "derived": "derivata"}
+
+
+def propose_members_by_area(graph: Any, work_id: str, *, scale: Optional[str] = None,
+                            lang: str = "en",
+                            footprints: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
+    """The works that fall INSIDE the areal of ``work_id`` and are not nested
+    in it yet, as PROPOSALS of nesting (MICRO-PT46) — never written: each is
+    accepted in Revisione · Proposte with
+    :func:`s3dgraphy.functional_units.nest` (``member`` into ``container``).
+
+    From :func:`works_within`: only ``inside`` (a work «a cavallo» is listed in
+    ``straddling``, not proposed); not already a descendant; not a container of
+    the work (a cycle, :func:`s3dgraphy.functional_units.nesting_cycle`); of a
+    NARROWER scale than the work when both scales are said (a scale not said
+    cannot be judged and is kept, as :func:`s3dgraphy.functional_units.
+    nest_candidates` does; ``scale`` keeps one level only).
+
+    ``{work, proposals: [{kind: "nest", member, member_name, container,
+    container_name, scale, relation, representation, why}], straddling:
+    [{member, member_name, why}], held_back: [{member, member_name, why}],
+    engine}``."""
+    from . import functional_units as FU  # noqa: PLC0415
+    node = graph.find_node_by_id(work_id)
+    if not _is_pattern(node):
+        raise RepresentationRefused(f"{work_id} is not a work")
+    T = _PROPOSAL_TEXTS["it" if str(lang).lower().startswith("it") else "en"]
+    is_it = T is _PROPOSAL_TEXTS["it"]
+    got = works_within(graph, work_id, scale=scale, footprints=footprints)
+    c_name = got["areal_name"]
+    c_rank = FU.scale_rank(FU.scale_of(node))
+    proposals: List[Dict[str, Any]] = []
+    straddling: List[Dict[str, Any]] = []
+    held: List[Dict[str, Any]] = []
+    for w in got["works"]:
+        if w["nested"]:
+            continue
+        if w["relation"] == STRADDLING:
+            straddling.append({"member": w["id"], "member_name": w["name"],
+                               "why": T["straddling"].format(m=w["name"], c=c_name)})
+            continue
+        if FU.nesting_cycle(graph, w["id"], work_id):
+            continue
+        m_rank = FU.scale_rank(w["scale"])
+        if c_rank is not None and m_rank is not None and m_rank <= c_rank:
+            held.append({"member": w["id"], "member_name": w["name"],
+                         "why": T["scale"].format(m=w["name"], c=c_name)})
+            continue
+        rep = _REP_IT.get(w["representation"], w["representation"]) if is_it else w["representation"]
+        proposals.append({"kind": "nest", "member": w["id"], "member_name": w["name"],
+                          "container": work_id, "container_name": c_name, "scale": w["scale"],
+                          "relation": w["relation"], "representation": w["representation"],
+                          "why": T["why"].format(m=w["name"], c=c_name, rep=rep)})
+    return {"work": work_id, "proposals": proposals, "straddling": straddling,
+            "held_back": held, "engine": got["engine"]}

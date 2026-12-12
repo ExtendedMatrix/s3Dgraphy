@@ -11,8 +11,8 @@ Every figure on this page is read off the datamodels and the installed package a
 | Component | Version |
 | --- | --- |
 | s3dgraphy (library) | 1.6.0.dev191 |
-| nodes datamodel | 1.6.71 |
-| connections datamodel | 1.6.69 |
+| nodes datamodel | 1.6.72 |
+| connections datamodel | 1.6.70 |
 | qualia datamodel | 1.6.26 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
@@ -42,9 +42,9 @@ Abstract family bases: `GroupNode`, `Node`, `ParadataNode`, `StratigraphicNode`.
 
 | What | Count |
 | --- | --- |
-| declared in the connections datamodel | 72 |
-| — of which live (not deprecated) | 71 |
-| — declaring a named reverse direction | 64 |
+| declared in the connections datamodel | 73 |
+| — of which live (not deprecated) | 72 |
+| — declaring a named reverse direction | 65 |
 
 ## Python classes
 
@@ -63,7 +63,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 295 |
-| test modules in tests/ | 318 |
+| test modules in tests/ | 319 |
 | test modules in tests/*/ | 84 |
 
 ## Alignment by ontology
@@ -86,7 +86,7 @@ Edge types, by the ontology of the CIDOC predicate they emit. An edge with no CI
 
 | Ontology | Edge types |
 | --- | --- |
-| crm | 39 |
+| crm | 40 |
 | hdto | 12 |
 | (none declared) | 10 |
 | crmdig | 6 |

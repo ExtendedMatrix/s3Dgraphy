@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.33",
+ "version": "1.34",
  "languages": [
   "en",
   "it",
@@ -8795,6 +8795,65 @@
     "ro": "{node} cu care este identificat {x}",
     "fr": "{node} auquel {x} est identifié",
     "de": "{node}, mit dem {x} identifiziert ist"
+   }
+  },
+  "is_referred_to_by": {
+   "label": {
+    "en": "Is referred to by",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "È citato in",
+    "el": "Αναφέρεται σε",
+    "he": "מוזכר ב",
+    "es": "Es citado en",
+    "pl": "Jest omawiane w",
+    "ro": "Este citat în",
+    "fr": "Est cité dans",
+    "de": "Wird behandelt in"
+   },
+   "ui_phrase_as_source": {
+    "en": "{node} referred to in {x}",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "{node} di cui si parla in {x}",
+    "el": "{node} για το οποίο γίνεται λόγος στο {x}",
+    "he": "{node} שעליו נכתב ב-{x}",
+    "es": "{node} del que se habla en {x}",
+    "pl": "{node}, o którym mowa w {x}",
+    "ro": "{node} despre care se vorbește în {x}",
+    "fr": "{node} dont il est question dans {x}",
+    "de": "{node}, behandelt in {x}"
+   },
+   "ui_phrase_as_target": {
+    "en": "{node} referring to {x}",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "{node} che parla di {x}",
+    "el": "{node} που μιλά για {x}",
+    "he": "{node} העוסק ב-{x}",
+    "es": "{node} que habla de {x}",
+    "pl": "{node} mówiące o {x}",
+    "ro": "{node} care vorbește despre {x}",
+    "fr": "{node} qui parle de {x}",
+    "de": "{node}, das {x} behandelt"
    }
   }
  },

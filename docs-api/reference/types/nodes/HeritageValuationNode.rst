@@ -5,7 +5,7 @@ HeritageValuationNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.71, connections 1.6.69) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.72, connections 1.6.70) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *HC10 Heritage Valuation (HDT-O v1.1): the characterization of an E70 Thing as an HC1 Heritage Entity — an institutional fact, which comes into being by declaration of a competent authority and a related community respecting it, and ends with the loss of the heritage value, the termination of its status by the declaring authority or the loss of respect of the declaration by the related communities.*
 

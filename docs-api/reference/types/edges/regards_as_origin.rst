@@ -5,7 +5,7 @@ regards_as_origin
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.71, connections 1.6.69) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.72, connections 1.6.70) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links an HC10 Heritage Valuation to the group for which the valued thing constitutes direct heritage, by originating, being created, valued and/or maintained in it (the valuation of the Al-Aqsa Mosque regards as origin the Muslim worshippers).*
 

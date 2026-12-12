@@ -954,6 +954,7 @@ class RDFImporter:
         p_author = _resolve_prefixed_name(rule.get("author"))
         p_date = _resolve_prefixed_name(rule.get("date"))
         p_date_value = _resolve_prefixed_name(rule.get("date_value"))
+        p_note = _resolve_prefixed_name(rule.get("annotation"))   # 1.6.70 (MICRO-PT46)
         if klass is None or p_s is None or p_o is None:
             return
         edges = set(rule.get("edges") or [])
@@ -991,9 +992,12 @@ class RDFImporter:
             if p_date is not None and p_date_value is not None:
                 for ts in store.objects(ast, p_date):
                     date += [str(v) for v in store.objects(ts, p_date_value)]
+            note = [str(o) for o in store.objects(ast, p_note)] if p_note is not None else []
             for canonical, e in by_pair.get((subj[0], obj[0]), []):
                 if want and canonical not in want:
                     continue
+                if note:
+                    e.attributes["annotation"] = note[0]
                 if src and src[0]:
                     e.attributes["source"] = src[0]
                 if role:

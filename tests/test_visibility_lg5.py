@@ -45,7 +45,7 @@ def test_the_datamodel_says_it():
     # MICRO-LG6: the qualia part (visibility, _covering_note) went with the
     # visibility (tests/test_obliteration_lg6.py); the connections stay
     cdm = get_connections_datamodel()
-    assert cdm.get_version() == "1.6.69"  #  1.6.69 MICRO-PT45;1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically);  1.6.66 MICRO-PT40 (la frase di is_in_functional_unit); 1.6.65 MICRO-PT13 (l'overlies dedotto reificato); 1.6.64 MICRO-PT8; 1.6.63 MICRO-PT6 (la fonte di un legame fra pattern); 1.6.62 MICRO-RUOLI-PERSONE (il ruolo in un atto); 1.6.61 MICRO-LG11 (USN in is_in_functional_unit); 1.6.60 MICRO-LG7 (la frase di is_after)
+    assert cdm.get_version() == "1.6.70"  #  1.6.70 MICRO-PT46 (is_referred_to_by, HP25 to a document); 1.6.69 MICRO-PT45;1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically);  1.6.66 MICRO-PT40 (la frase di is_in_functional_unit); 1.6.65 MICRO-PT13 (l'overlies dedotto reificato); 1.6.64 MICRO-PT8; 1.6.63 MICRO-PT6 (la fonte di un legame fra pattern); 1.6.62 MICRO-RUOLI-PERSONE (il ruolo in un atto); 1.6.61 MICRO-LG11 (USN in is_in_functional_unit); 1.6.60 MICRO-LG7 (la frase di is_after)
     for group in ("ActivityNodeGroup", "TimeBranchNodeGroup", "FunctionalUnitNodeGroup", "EpochNode"):
         assert cdm.validate_connection(group, "PropertyNode", "has_property"), group
 

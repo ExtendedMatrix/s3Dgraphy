@@ -2952,7 +2952,10 @@ class RDFExporter:
         role = attrs.get("role")
         author = attrs.get("author")
         date = attrs.get("date")
-        if not always and not any(isinstance(v, str) and v for v in (source, role, author, date)):
+        # 1.6.70 (MICRO-PT46): the note of an annotated bibliography
+        annotation = attrs.get("annotation")
+        if not always and not any(isinstance(v, str) and v
+                                  for v in (source, role, author, date, annotation)):
             return []
         subj_id = edge.edge_target if inverted else edge.edge_source
         obj_id = edge.edge_source if inverted else edge.edge_target
@@ -2992,6 +2995,9 @@ class RDFExporter:
             if k_date is not None:
                 out.append((ts, RDF.type, k_date))
             out.append((ts, p_date_value, Literal(str(date))))
+        p_note = _resolve_prefixed(rule.get("annotation"))
+        if isinstance(annotation, str) and annotation.strip() and p_note is not None:
+            out.append((a, p_note, Literal(annotation)))
         return out
 
     def _serialize_edge(self, g: S3DGraph, edge: Any, ctx) -> None:

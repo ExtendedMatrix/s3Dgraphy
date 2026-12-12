@@ -5,7 +5,7 @@ identified_with
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.71, connections 1.6.69) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.72, connections 1.6.70) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links an HC1 Heritage Entity that comes from outside the graph (a HeritageEntityNode: an entry of the ECCCH catalogue, a listing) to the WORK (FunctionalUnitNodeGroup) a researcher identifies it with: «the catalogue's Temple of Venus is the work Temple of this graph».*
 
