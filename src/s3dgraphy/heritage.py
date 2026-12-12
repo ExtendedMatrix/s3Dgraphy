@@ -863,10 +863,293 @@ def identify_with_work(graph: Any, entity_id: str, work_id: str, *,
     return e
 
 
+# ── MICRO-PT52 · an HDT on its own: the HDT-O view of one HC1 ──────────────
+#
+# «Come posso aprire un singolo hdto e portarlo in emstudio? Anche senza
+# lavorare con la stratigrafia.» (E.D., 12 Dec 2026). An HDT opened on its own
+# is a LIGHT document centred on one HC1 — an HC1 from outside
+# (``HeritageEntityNode``) or a work, which acts as the HC1 when crowned — with
+# its valuations (HC10) and the crown that follows, the declarations (HC12),
+# its components (HP3), the studies about it (HP23 / HP26), its
+# identifications (``identified_with``) and its twins (HP1). No unit, no epoch,
+# no palimpsest: the HDT-O RING of the slice (:func:`hdt_slice`), not the slice
+# itself — the research stays in the works, in the study.
+
+#: from an act (a valuation, a declaration), what travels with it: its dates
+#: (with their paradata chain), who wrote it, the groups it regards as origin
+#: or addresses
+_ACT_EDGES = ("has_property", "has_author", REGARDS_AS_ORIGIN, HAD_TARGET)
+#: from a date property, the chain behind it (extractor, combiner, document)
+_CHAIN_EDGES = ("has_data_provenance", "combines", "extracted_from", "has_author")
+
+
+def _hdt_view_classes() -> Tuple[Any, ...]:
+    """The node classes of the HDT-O view (the ``hdto_nodes`` of the
+    datamodel, the HDT and the graph itself — HC2 and HC16 — and the group,
+    E74), and the geo position every graph is born with: always at home in an
+    HDT-only document."""
+    from .nodes.community_node import CommunityNode
+    from .nodes.geo_position_node import GeoPositionNode
+    from .nodes.graph_node import GraphNode
+    from .nodes.hdt_node import HDTNode
+    from .nodes.heritage_entity_node import HeritageEntityNode
+    from .nodes.project_node import ProjectNode
+    from .nodes.study_node import StudyNode
+    return (HeritageEntityNode, HeritageValuationNode, HeritageDeclarationEventNode,
+            ProjectNode, StudyNode, GraphNode, HDTNode, CommunityNode, GeoPositionNode)
+
+
+def _is_hc1(node: Any) -> bool:
+    from .nodes.heritage_entity_node import HeritageEntityNode
+    return isinstance(node, HeritageEntityNode)
+
+
+def _act_ring(graph: Any, act: str, take: Any) -> None:
+    """Take into the ring what travels with an act (``_ACT_EDGES``) and the
+    paradata chain behind its dates (``_CHAIN_EDGES``, to the document)."""
+    frontier = []
+    for et in _ACT_EDGES:
+        for t in _out(graph, act, et):
+            if take(t):
+                frontier.append(t)
+    while frontier:
+        cur = frontier.pop(0)
+        for et in _CHAIN_EDGES:
+            for t in _out(graph, cur, et):
+                if take(t):
+                    frontier.append(t)
+
+
+def _valuation_ring(graph: Any, target: str, take: Any) -> Tuple[List[str], List[str]]:
+    """The valuations of ``target``, the declarations on them, and what
+    travels with each act."""
+    vals: List[str] = []
+    decls: List[str] = []
+    for vid in _inn(graph, target, VALUES):
+        if not is_valuation(_node(graph, vid)):
+            continue
+        take(vid)
+        if vid not in vals:
+            vals.append(vid)
+        for et in (INITIATED, TERMINATED):
+            for d in _inn(graph, vid, et):
+                if is_declaration(_node(graph, d)):
+                    take(d)
+                    if d not in decls:
+                        decls.append(d)
+    for a in vals + decls:
+        _act_ring(graph, a, take)
+    return vals, decls
+
+
+def _centre_candidates(graph: Any) -> List[str]:
+    """The HC1s of the graph, then the works that act as one (valued, with a
+    twin, or identified with an HC1), in graph order."""
+    out = [n.node_id for n in graph.nodes if _is_hc1(n)]
+    for w in _fu.functional_units_of(graph):
+        wid = w.node_id
+        if (_inn(graph, wid, VALUES) or _out(graph, wid, "has_digital_twin")
+                or identified_entities(graph, wid)):
+            out.append(wid)
+    return out
+
+
+def hdt_centre(graph: Any) -> Optional[str]:
+    """The HC1 an HDT-only document is centred on: among the HC1s and the
+    works that act as one (valued, with a twin, identified), the one whose
+    view (:func:`hdt_view`) keeps the most of the graph — the document cut out
+    of a study around a work reopens on that work, not on the town that holds
+    it; on a tie the first, HC1s before works. None when there is none."""
+    best: Optional[str] = None
+    size = -1
+    for c in _centre_candidates(graph):
+        n = len(hdt_view(graph, c)["nodes"])
+        if n > size:
+            best, size = c, n
+    return best
+
+
+def hdt_view(graph: Any, target_id: Optional[str] = None, *,
+             at: Optional[float] = None) -> Dict[str, Any]:
+    """The HDT-O VIEW of one HC1 (MICRO-PT52): what an HDT opened on its own
+    shows, and the nodes and edges a light document of it keeps.
+
+    ``target_id`` an HC1 (``HeritageEntityNode``) or a work; None =
+    :func:`hdt_centre`. KeyError when it is neither (or the graph has none).
+
+    ``{centre: {id, name, node_type, work}, crowned, kinds, valuations,
+    declarations, twins, identifications, studies, part_of, components,
+    nodes, edges}``:
+
+    * ``valuations`` — every valuation, in force or not, as
+      :func:`valuation_record` (for a work also those of the HC1s identified
+      with it, with ``via``); ``crowned`` at least one in force, ``kinds`` the
+      kinds of those in force (the crown full or «in attesa»);
+    * ``declarations`` — the ids of the HC12 that open or close them;
+    * ``twins`` — the HDTs (HP1) of the centre, as :func:`twins_of`;
+    * ``identifications`` — ``identified_with``, from either side
+      (:func:`identifications`, with the name of the other end);
+    * ``studies`` — ``[{id, name, code, role}]``: the studies about it (HP23,
+      ``role`` main) or that study it specifically (HP26, ``specific``);
+    * ``part_of`` / ``components`` — HP3: for a work derived from the
+      nesting (:func:`hdt_components`, with ``through``); for an HC1 from
+      outside its ``heritage_part_of``. Each ``{id, name, crowned, through}``;
+    * ``nodes`` / ``edges`` — the RING: the centre, its acts and what travels
+      with them (dates and their chain to the document, authors, groups),
+      the twins, the identified ends with the author and the source of the
+      identification, the studies, the related HC1s or works with their own
+      valuations, the uncrowned works in between; the edges with both ends in
+      the ring. No unit, no epoch, no property of a unit.
+
+    Nothing is written."""
+    centre = target_id or hdt_centre(graph)
+    node = _node(graph, centre) if centre else None
+    is_work = _fu.is_functional_unit(node)
+    if node is None or not (is_work or _is_hc1(node)):
+        raise KeyError(f"{centre!r} is neither an HC1 (HeritageEntityNode) nor a work")
+    ring: List[str] = []
+    inside: Set[str] = set()
+
+    def take(nid: Any) -> bool:
+        if not isinstance(nid, str) or nid in inside or _node(graph, nid) is None:
+            return False
+        inside.add(nid)
+        ring.append(nid)
+        return True
+
+    take(centre)
+    # the valuations: the centre's, and for a work those of its identified HC1s
+    recs = valuations_of(graph, centre, at=at, identified=is_work)
+    ends = [centre] + (identified_entities(graph, centre) if is_work else [])
+    decls: List[str] = []
+    for e in ends:
+        take(e)
+        _v, d = _valuation_ring(graph, e, take)
+        decls += [x for x in d if x not in decls]
+    live = [r for r in recs if r["in_force"]]
+
+    # the identifications, from either side, with who states them and on what
+    idents = []
+    for ident in identifications(graph):
+        if centre not in (ident["entity"], ident["work"]):
+            continue
+        other = ident["work"] if ident["entity"] == centre else ident["entity"]
+        take(other)
+        for t in (ident["author"], ident["source"]):
+            take(t)
+        idents.append({**ident, "other": other, "other_name": _name(graph, other)})
+
+    # the twins (HP1) of the centre and of its identified HC1s
+    twins: List[Dict[str, Any]] = []
+    for e in ends:
+        for tw in twins_of(graph, e):
+            take(tw["id"])
+            twins.append(tw)
+
+    # the studies about it (HP23) or about it specifically (HP26)
+    studies: List[Dict[str, Any]] = []
+    for e in ends:
+        for et, role in ((STUDY_ABOUT, "main"), (STUDIED_SPECIFICALLY, "specific")):
+            for sid in _inn(graph, e, et):
+                take(sid)
+                sd = getattr(_node(graph, sid), "data", None) or {}
+                if not any(s["id"] == sid and s["role"] == role for s in studies):
+                    studies.append({"id": sid, "name": _name(graph, sid),
+                                    "code": sd.get("code"), "role": role})
+
+    # HP3: the HDTs it is a component of, and its components
+    part_of: List[Dict[str, Any]] = []
+    components: List[Dict[str, Any]] = []
+    if is_work:
+        for c in hdt_components(graph, at=at):
+            if c["component"] == centre:
+                part_of.append({"id": c["of"], "through": c["through"]})
+            elif c["of"] == centre:
+                components.append({"id": c["component"], "through": c["through"]})
+    else:
+        part_of = [{"id": x, "through": []} for x in _out(graph, centre, "heritage_part_of")
+                   if _is_hc1(_node(graph, x))]
+        components = [{"id": x, "through": []} for x in _inn(graph, centre, "heritage_part_of")
+                      if _is_hc1(_node(graph, x))]
+    for rel in part_of + components:
+        take(rel["id"])
+        for w in rel["through"]:
+            take(w)
+        _valuation_ring(graph, rel["id"], take)
+        rel["name"] = _name(graph, rel["id"])
+        rel["crowned"] = is_crowned(graph, rel["id"], at=at)
+
+    edges = [e.edge_id for e in graph.edges
+             if e.edge_source in inside and e.edge_target in inside]
+    return {
+        "centre": {"id": centre, "name": _name(graph, centre),
+                   "node_type": getattr(node, "node_type", None), "work": is_work},
+        "crowned": bool(live),
+        "kinds": sorted({r["kind"] for r in live if r["kind"]}),
+        "valuations": recs, "declarations": decls, "twins": twins,
+        "identifications": idents, "studies": studies,
+        "part_of": part_of, "components": components,
+        "nodes": ring, "edges": edges,
+    }
+
+
+#: from the graph itself (HC16), what is the graph's own: its paradata group,
+#: its author, licence, embargo
+_GRAPH_OWN_EDGES = ("has_paradata_nodegroup", "has_author", "has_license", "has_embargo")
+
+
+def _graph_own(graph: Any) -> Set[str]:
+    """The nodes that belong to the graph itself (GraphNode): reached through
+    ``_GRAPH_OWN_EDGES``, and the members of its paradata groups — every
+    document has them (EMStudio gives the graph its «Graph paradata»), and
+    they are no stratigraphy."""
+    from .nodes.graph_node import GraphNode
+    own: Set[str] = set()
+    todo = [n.node_id for n in graph.nodes if isinstance(n, GraphNode)]
+    while todo:
+        cur = todo.pop(0)
+        for et in _GRAPH_OWN_EDGES:
+            for t in _out(graph, cur, et):
+                if t not in own:
+                    own.add(t)
+                    todo.append(t)
+        for m in _inn(graph, cur, "is_in_paradata_nodegroup"):
+            if m not in own:
+                own.add(m)
+    return own
+
+
+def hdt_only(graph: Any) -> Dict[str, Any]:
+    """Is this graph an HDT on its own — only HDT-O, no stratigraphy?
+    (MICRO-PT52: «un em.json che contiene solo nodi HDT-O».)
+
+    ``{only, centre, outside}``: ``centre`` the :func:`hdt_centre`;
+    ``outside`` the ids of the nodes that are neither of the HDT-O view
+    (HC1, HC10, HC12, study, project, HDT, the graph and its geo position,
+    the group), nor the graph's own (its paradata group, author, licence), nor
+    in the
+    ring of an HC1 or of a valued work (dates and their chain, authors,
+    identified works). ``only`` true when there is a centre and nothing is
+    outside."""
+    centre = hdt_centre(graph)
+    if centre is None:
+        return {"only": False, "centre": None,
+                "outside": [n.node_id for n in graph.nodes
+                            if not isinstance(n, _hdt_view_classes())]}
+    home: Set[str] = _graph_own(graph)
+    for s in _centre_candidates(graph):
+        home.update(hdt_view(graph, s)["nodes"])
+    classes = _hdt_view_classes()
+    outside = [n.node_id for n in graph.nodes
+               if n.node_id not in home and not isinstance(n, classes)]
+    return {"only": not outside, "centre": centre, "outside": outside}
+
+
 __all__ = [
     "identified_entities", "identifications", "identify_with_work", "add_community",
     "VALUATION_KINDS", "valuations", "declarations", "valuation_record", "valuations_of",
     "is_crowned", "crowned_works", "hdt_slice", "slice_graph", "hdt_components",
     "heritage_coherence", "add_valuation", "add_declaration",
     "twins_of", "hdt_neighbours", "study_objects", "study_candidates",
+    "hdt_centre", "hdt_view", "hdt_only",
 ]

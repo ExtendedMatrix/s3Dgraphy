@@ -4,6 +4,25 @@ All notable changes to **s3dgraphy** are documented here.
 
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
+### Added
+- **An HDT on its own: the HDT-O view of one HC1** (MICRO-PT52, 12 December 2026; E.D.: «Come
+  posso aprire un singolo hdto e portarlo in emstudio? Anche senza lavorare con la
+  stratigrafia.»). Three READERS in `s3dgraphy.heritage`, nothing written, no datamodel change:
+  - `hdt_view(graph, target_id=None, at=None)`: the view of an HC1 (an HC1 from outside or a
+    work): the valuations and the crown (`crowned`, `kinds`), the declarations, the twins (HP1),
+    the identifications from either side, the studies (HP23 main, HP26 specific), HP3 (`part_of`,
+    `components`: derived from the nesting for a work, `heritage_part_of` for an HC1 from
+    outside), and the RING a light document keeps — the acts with their dates (and the chain to
+    the document), authors and groups, the twins, the identified ends with the author and source
+    of the identification, the studies, the related HDTs with their valuations, the uncrowned
+    works in between, the edges with both ends inside. No unit, no epoch: the HDT-O ring of the
+    slice, not the slice.
+  - `hdt_centre(graph)`: the HC1 a light document is centred on — the one whose view keeps the
+    most of the graph (a document cut out around a work reopens on that work).
+  - `hdt_only(graph)`: `{only, centre, outside}` — is the graph an HDT on its own (only nodes of
+    the HDT-O view, or in the ring of an HC1)?
+  - Tests: `tests/test_pt52_apri_un_hdt.py` (5).
+
 ### Changed
 - **The dashed valuation called «pending»** (MICRO-PT51, 12 December 2026; E.D.'s «Procedi pure»
   on the report of MICRO-PT50). **Visual rules 1.6.68.**
