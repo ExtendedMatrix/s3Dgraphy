@@ -162,7 +162,7 @@ def test_the_grammar_is_declared():
               "text", "source", "record", "natural", "category_concept"):
         assert k in shape, k
     vr = json.loads((ROOT / "src/s3dgraphy/JSON_config/em_visual_rules.json").read_text(encoding="utf-8"))
-    assert vr["version"] in ("1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65") and "1.6.60" in vr["_changelog"]  # 1.6.61 MICRO-PT19
+    assert vr["version"] in ("1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66") and "1.6.60" in vr["_changelog"]  # 1.6.61 MICRO-PT19
     d = vr["render_modes"]["extractors_in_space"]["draw_as"]
     # MICRO-PT19: the «circle» of PT16 was a form the language does not have; it is read as the EM glyph
     # MICRO-PT21: no «extruded» on the extractors (the core is the USD's); read as the glyph

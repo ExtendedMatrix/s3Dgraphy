@@ -303,7 +303,7 @@ def test_refers_to_written_by_hand_is_not_tied(tmp_path):
 def test_the_visual_rules_have_no_extruded_extractor():
     from s3dgraphy.nodes.base_node import load_json_mapping
     vr = load_json_mapping("em_visual_rules.json")
-    assert vr["version"] in ("1.6.63", "1.6.64", "1.6.65") and "1.6.63" in vr["_changelog"]  # 1.6.64 MICRO-PT22
+    assert vr["version"] in ("1.6.63", "1.6.64", "1.6.65", "1.6.66") and "1.6.63" in vr["_changelog"]  # 1.6.64 MICRO-PT22
     ex = vr["render_modes"]["extractors_in_space"]
     assert ex["draw_as"]["options"] == ["glyph"] and ex["draw_as"]["aliases"]["extruded"] == "glyph"
     assert "extruded" not in ex["draw_as"] and ex["colour_on"] == ["stroke"]

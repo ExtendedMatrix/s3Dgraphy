@@ -304,18 +304,21 @@ def test_the_em_json_round_trip_keeps_the_community_and_the_attribution():
 
 # ── d.4 · the glyphs ─────────────────────────────────────────────────────────
 
-def test_the_glyphs_are_drafts_from_the_hc1_facade():
+def test_the_glyphs_are_drawn_from_the_hc1_facade():
+    """PT45 drew them as drafts; PT48 (E.D., 12 Dec 2026) approved all but the
+    crown «in attesa», redrawn as an outline and still a draft
+    (tests/test_pt48_glifi_approvati_corona_chiara.py)."""
     vr = _json("em_visual_rules.json")
-    assert vr["version"] == "1.6.65" and "1.6.65" in vr["_changelog"]
+    assert vr["version"] in ("1.6.65", "1.6.66") and "1.6.65" in vr["_changelog"]
     gl = vr["2d_glyphs"]
-    for key, src in (("heritage_valuation", "bozze/heritage_valuation.svg"),
-                     ("heritage_valuation:researcher", "bozze/heritage_valuation_proposal.svg"),
-                     ("heritage_declaration", "bozze/heritage_declaration.svg"),
-                     ("community", "bozze/community.svg"),
-                     ("crown", "bozze/crown.svg"),
-                     ("crown:researcher", "bozze/crown_proposal.svg")):
-        assert gl[key]["draft"] is True and gl[key]["source"].endswith(src), key
-        assert "BOZZA" in (CONFIG / gl[key]["source"]).read_text(encoding="utf-8"), key
+    for key, src, draft in (("heritage_valuation", "hdto/heritage_valuation.svg", False),
+                            ("heritage_valuation:researcher", "hdto/heritage_valuation_proposal.svg", False),
+                            ("heritage_declaration", "hdto/heritage_declaration.svg", False),
+                            ("community", "2D/community.svg", False),
+                            ("crown", "hdto/crown.svg", False),
+                            ("crown:researcher", "bozze/crown_pending.svg", True)):
+        assert bool(gl[key].get("draft")) is draft and gl[key]["source"].endswith(src), key
+        assert ("BOZZA" in (CONFIG / gl[key]["source"]).read_text(encoding="utf-8")) is draft, key
     # the HC1 family: the same ink and grey as the façade, no other colour
     hc1 = {(l.get("fill") or l.get("stroke")) for l in gl["heritage_entity"]["layers"]}
     for key in ("heritage_valuation", "heritage_valuation:researcher", "heritage_declaration",

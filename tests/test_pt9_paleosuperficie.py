@@ -89,7 +89,7 @@ def bench():
 
 def test_render_modes_in_the_visual_rules():
     rules = load_json_mapping("em_visual_rules.json")
-    assert rules["version"] in ("1.6.55", "1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65") and "1.6.55" in rules["_changelog"]  # 1.6.56 MICRO-PT10
+    assert rules["version"] in ("1.6.55", "1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66") and "1.6.55" in rules["_changelog"]  # 1.6.56 MICRO-PT10
     rm = rules["render_modes"]
     assert set(rm) >= {"binary", "evidence_gradient", "point_glyph", "spot_glyphs", "core", "fill_map"}
     eg = rm["evidence_gradient"]

@@ -72,21 +72,25 @@ def test_the_graph_style_keeps_its_unplated_file():
     assert srcs["graph"] == CONFIG / "src/2D/hdto/graph.svg"
 
 
-# MICRO-PT45 (E.D., 12 Dec 2026, d.4): HC10 and HC12 have their glyphs, DRAFTS
-# awaiting E.D.'s approval (src/2D/bozze, draft: true)
-HDTO_DRAFTS = {"heritage_valuation": "HeritageValuationNode",
-               "heritage_declaration": "HeritageDeclarationEventNode"}
+# MICRO-PT45 (E.D., 12 Dec 2026, d.4): HC10 and HC12 have their glyphs, drawn as
+# drafts; MICRO-PT48 (E.D., same day): APPROVED, in src/2D/hdto/ (no draft flag)
+HDTO_PT45 = {"heritage_valuation": "HeritageValuationNode",
+             "heritage_declaration": "HeritageDeclarationEventNode"}
+# MICRO-PT48: the group (crm:E74, the range of HP12/HP13) is in the table too —
+# its glyph is the author's family (no plate), its class a CIDOC one
+HDTO_GROUP = {"community": "CommunityNode"}
 
 
 def test_every_HDT_O_glyph_says_what_it_shows_in_en_and_it():
     table = _rules()["2d_render_glyph_types"]["hdto_glyphs"]
-    assert set(k for k in table if not k.startswith("_")) == set(HDTO) | set(HDTO_DRAFTS)
-    for nt in HDTO_DRAFTS:
-        assert table[nt]["draft"] is True, nt
-    for nt, cls in {**HDTO, **HDTO_DRAFTS}.items():
+    assert set(k for k in table if not k.startswith("_")) == set(HDTO) | set(HDTO_PT45) | set(HDTO_GROUP)
+    for nt in table:
+        if not nt.startswith("_"):
+            assert not table[nt].get("draft"), nt
+    for nt, cls in {**HDTO, **HDTO_PT45, **HDTO_GROUP}.items():
         spec = table[nt]
         assert spec["class"] == cls, nt
-        assert spec["hdto"].startswith("HC"), nt
+        assert spec["hdto"].startswith("E74" if nt in HDTO_GROUP else "HC"), nt
         assert spec["description"]["en"].strip() and spec["description"]["it"].strip(), nt
         assert spec["description"]["en"] != spec["description"]["it"], nt
 

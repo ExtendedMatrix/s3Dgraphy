@@ -1,4 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><!-- BOZZA · heritage_valuation · HC10 Heritage Valuation: the PEDIMENT of the HC1 façade, alone (the triangle and its architrave), in the HDT-O square plate with a SOLID outline — the valuation of a community or an institution. Drawn by Claude for E.D. on 12 Dec 2026 (MICRO-PT45, proposal d.4 of the report of MICRO-PT42, accepted by E.D.), from the HC1 glyph (src/2D/hdto/heritage_entity.svg): the same plate, ink and grey; to be approved by E.D. (move it out of bozze/, remove the word BOZZA, rerun glyphs_from_svg). -->
-<rect x="4" y="4" width="120" height="120" rx="14" fill="#FFFFFF" stroke="#333333" stroke-width="7"/>
-<path d="M18 72L64 44L110 72Z" fill="#6E6E6E"/><path d="M23 77H105V84H23Z" fill="#6E6E6E"/>
-</svg>
