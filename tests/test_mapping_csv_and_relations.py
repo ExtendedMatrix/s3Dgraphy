@@ -276,7 +276,7 @@ def test_every_group_carries_the_version_the_datamodel_declares():
             assert group["version"] == versions[group["ontology"]]["version"], \
                 group["ontology"]
     assert versions["CIDOC-CRM"]["version"] == "7.1.3"
-    assert versions["HDT-O"]["version"] == "1.0"
+    assert versions["HDT-O"]["version"] == "1.1"  # 1.1 MICRO-PT42 (HDT-O v1.1 pubblicata; era D7.1 1.0)
 
 
 def test_the_edges_group_with_the_datamodels_real_counts():
@@ -360,14 +360,18 @@ def test_the_edges_group_with_the_datamodels_real_counts():
     # 7 dic 2026, MICRO-PT8: is_comparable_to (crm:P130_shows_features_of,
     # pattern ↔ pattern, SIMMETRICA: nessun inverso). CIDOC-CRM 36 -> 37,
     # totale 62 -> 63.
+    # 12 dic 2026, MICRO-PT42: cinque archi HDT-O (values HP14,
+    # regards_as_origin HP12, initiated HP16, terminated HP17,
+    # studied_specifically HP26), ciascuno col suo inverso. HDT-O 6 -> 11,
+    # totale 63 -> 68; elencati 122 -> 132.
     assert canonical == {"CIDOC-CRM": 37, "CRMarchaeo": 8, "CRMdig": 6,
-                         "HDT-O": 6, "PROV-O": 2, "unmapped": 4}, canonical
-    assert sum(canonical.values()) == 63, "the datamodel's own relation count"
+                         "HDT-O": 11, "PROV-O": 2, "unmapped": 4}, canonical
+    assert sum(canonical.values()) == 68, "the datamodel's own relation count"
     listed = {g["ontology"]: g["count"] for g in groups}
     assert listed == {"CIDOC-CRM": 72, "CRMarchaeo": 15, "CRMdig": 12,
-                      "HDT-O": 12, "PROV-O": 4, "unmapped": 7}, listed
-    assert sum(listed.values()) == 122, "63 canonical + 2 older spellings + "\
-                                        "57 reverses (8 are symmetric and "\
+                      "HDT-O": 22, "PROV-O": 4, "unmapped": 7}, listed
+    assert sum(listed.values()) == 132, "68 canonical + 2 older spellings + "\
+                                        "62 reverses (8 are symmetric and "\
                                         "have none)"
     filtered = {g["ontology"]: [e["edge_type"] for e in g["edges"]]
                 for g in api.mapping_edge_groups("US", "US")}

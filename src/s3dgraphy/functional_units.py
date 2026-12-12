@@ -835,6 +835,11 @@ def coherence(graph: Any, *, chronology: Optional[Dict[str, Any]] = None,
     (:func:`twins`: same name, same declared scale, same members; nested units
     not compared); one warning per group. Only said: nothing is deleted.
 
+    ``heritage`` (MICRO-PT42) — :func:`s3dgraphy.heritage.heritage_coherence`:
+    a valuation without target (or with more than one), a declaration that
+    opens or closes no valuation, a crowned work inside a work that is not
+    crowned; warnings only.
+
     ``warnings`` — one sentence per incoherence, in ``lang`` (en | it)."""
     chron = graph.chronology() if chronology is None else chronology
     it = lang == "it"
@@ -934,6 +939,13 @@ def coherence(graph: Any, *, chronology: Optional[Dict[str, Any]] = None,
              f"{n} membri uguali): quale si intende lo decide l'utente") if it else
             (f"[functional] {k} functional units «{g['name']}» are the same ({scale}, "
              f"{n} identical members): which one is meant is the user's choice"))
+
+    # MICRO-PT42 · the crown: a valuation that values nothing, a declaration
+    # that opens or closes nothing, a crowned work in a work that is not —
+    # warnings only (s3dgraphy.heritage.heritage_coherence)
+    from .heritage import heritage_coherence
+    out["heritage"] = heritage_coherence(graph, lang=lang)
+    out["warnings"].extend(out["heritage"]["warnings"])
     return out
 
 

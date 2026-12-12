@@ -1,6 +1,6 @@
 {
  "_generated": "by `python -m s3dgraphy.tools.sync_node_datamodel` — DO NOT hand-edit. The flat class hierarchy (parent/node_type/description) is derived from the Python Node subclasses; hand-authored semantics and CIDOC mappings live in s3Dgraphy_node_datamodel.json.",
- "s3Dgraphy_data_model_version": "1.6.69",
+ "s3Dgraphy_data_model_version": "1.6.70",
  "node_types": {
   "ActivityNodeGroup": {
    "parent": "GroupNode",
@@ -112,10 +112,20 @@
    "node_type": "hdt",
    "description": "HC2 Heritage Digital Twin (HDT-O / ECHOES D7.1)."
   },
+  "HeritageDeclarationEventNode": {
+   "parent": "Node",
+   "node_type": "heritage_declaration",
+   "description": "HC12 Heritage Declaration Event — the formal act of an authority that"
+  },
   "HeritageEntityNode": {
    "parent": "Node",
    "node_type": "heritage_entity",
    "description": "HC1 Heritage Entity (HDT-O / ECHOES D7.1)."
+  },
+  "HeritageValuationNode": {
+   "parent": "Node",
+   "node_type": "heritage_valuation",
+   "description": "HC10 Heritage Valuation — the recognition that a work (or an HC1) has"
   },
   "HorizonNode": {
    "parent": "Node",

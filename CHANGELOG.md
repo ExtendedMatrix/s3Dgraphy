@@ -5,6 +5,40 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The valuation, the declaration, the work as the anchor of the HDT** (MICRO-PT42,
+  12 December 2026; E.D.'s decisions of 11 December on the crown and the HDT; HDT-O v1.1,
+  which prevails over D7.1).
+  - **Node datamodel 1.6.70**: two HDT-O node types in `hdto_nodes` —
+    `HeritageValuationNode` (HC10, ⊂ crm:E2) with `valuation_kind` researcher · community ·
+    institution (a type of the EM vocabulary, `crm:P2_has_type` → `em:ValuationBy*`, on the
+    model of `district_kind`), and `HeritageDeclarationEventNode` (HC12, ⊂ crm:E13). Their
+    dates are `absolute_time_start` / `absolute_time_end` PropertyNodes by `has_property`
+    (not spatiotemporal entities: dates, no lanes). `referenced_ontology_versions.HDT-O` → 1.1.
+  - **Connections 1.6.67**: `values` (HP14, HC10 → work or HC1), `regards_as_origin` (HP12,
+    HC10 → AuthorNode, provisional: the datamodel has no E74 Group node), `initiated` (HP16)
+    and `terminated` (HP17, HC12 → HC10), `studied_specifically` (HP26, study → any node);
+    `study_about_heritage` (HP23) admits the work; `has_property` and `has_author` admit the
+    two acts. `ui_phrase` on values, initiated, terminated, studied_specifically.
+  - **CRMem 1.6.37** (em.ttl): `em:ValuationByResearcher`, `em:ValuationByCommunity`,
+    `em:ValuationByInstitution` (crm:E55_Type). **hdto_extension.ttl 0.6**: HC10, HC12, HP12,
+    HP14, HP16, HP17, HP26. The `hdto:` namespace is still the placeholder.
+  - **Translations 1.32**: labels, descriptions and phrases EN + IT, drafts in the other
+    languages (unvalidated).
+  - New **`s3dgraphy.heritage`**: `crowned_works` (works with at least one valuation in force,
+    with all their valuations; `at=` a year, `kinds=` the natures that count),
+    `valuations_of`, `is_crowned`, `hdt_slice` / `slice_graph` (the proposition set of an
+    HDT: the work, its nested works, their members recursively, the edges among them, epochs,
+    paradata, documents, the work's own valuations and declarations), `hdt_components` (HP3
+    derived from the nesting of crowned works, jumping uncrowned ones; no edge),
+    `heritage_coherence` (valuation without or with many targets, declaration without
+    valuation, crowned work in an uncrowned one: warnings), and the writers `add_valuation`,
+    `add_declaration`. `functional_units.coherence` carries the `heritage` entry.
+  - **RDF**: `RDFExporter.export_hdt` / `export_hdt_to_rdf` — the HDT of a crowned work: the
+    named graph is its slice (HC16), the work typed HC1 with `HP1` to the HDT, `HP33_contains`,
+    and its `HP3` both ways. The full-graph export is unchanged.
+  - Shipped mappings re-stamped (1.6.70 / 1.6.67), registry, generated report, docs-api,
+    version pins in the tests. New `tests/test_pt42_corona_e_hdt.py` (a minimal case and the
+    Colosseum: three works sharing units, valuations of three kinds, one terminated).
 - **The phrase of the membership, the twin functional units** (MICRO-PT40, 11 December 2026;
   E.D.'s «ok» to question 1 of the report of MICRO-PT38 and to question 3 of MICRO-PT35).
   - **Connections 1.6.66**: `is_in_functional_unit` gains its `ui_phrase` — as_source

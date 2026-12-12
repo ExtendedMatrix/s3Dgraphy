@@ -956,6 +956,61 @@ class RDFExporter:
         store.serialize(destination=self.output_path, format=self.rdflib_format)
         return self.output_path
 
+    def export_hdt(self, graph: S3DGraph, work_id: str, *, at: Optional[float] = None,
+                   kinds: Optional[List[str]] = None) -> str:
+        """Serialize the HDT of a CROWNED work (MICRO-PT42, E.D. 11 Dec 2026):
+
+        * the named graph is the work's SLICE (:func:`s3dgraphy.heritage.
+          hdt_slice`), typed em:EMGraph and hdto:HC16 like any proposition set —
+          not the whole graph («one identity – one HDT»);
+        * ``<work> a hdto:HC1_Heritage_Entity`` — the crowned work acts as the
+          HC1 —, ``<work> hdto:HP1_has_digital_twin <hdt>``, ``<hdt> a
+          hdto:HC2``, ``<hdt> hdto:HP33_contains <slice>``;
+        * its HP3, both ways, DERIVED from the nesting of the works
+          (:func:`s3dgraphy.heritage.hdt_components`): ``<hdt>
+          hdto:HP3_is_digital_twin_component_of <hdt of the nearest crowned
+          work it is in>``, and the same from the crowned works nested in it.
+
+        The valuations of the work, their declarations and dates are in the
+        slice and leave through the datamodel's mappings (HP14, HP16, HP17,
+        crm:P2_has_type em:ValuationBy*). ``at`` / ``kinds`` are the crown's
+        (:func:`s3dgraphy.heritage.crowned_works`). Raises ValueError for a work
+        that is not crowned: without a valuation in force there is no HDT."""
+        from ..heritage import hdt_components, is_crowned, slice_graph
+        if not is_crowned(graph, work_id, at=at, kinds=kinds):
+            raise ValueError(f"{work_id!r} is not a crowned work: no valuation in force values it")
+        sl = slice_graph(graph, work_id)
+        store = ConjunctiveGraph()
+        self._bind_namespaces(store)
+        slice_iri = self.hdt_slice_iri(graph.graph_id, work_id)
+        ctx = store.get_context(slice_iri)
+        self._slice_iri = slice_iri
+        try:
+            self._serialize_graph(sl, ctx)
+        finally:
+            self._slice_iri = None
+        self.stats["graphs"] += 1
+        gid = graph.graph_id
+        work_iri = self._node_iri(gid, work_id)
+        hdt = self.hdt_iri(gid, work_id)
+        ctx.add((work_iri, RDF.type, HDTO.HC1_Heritage_Entity))
+        ctx.add((work_iri, HDTO.HP1_has_digital_twin, hdt))
+        ctx.add((hdt, RDF.type, HDTO.HC2_Heritage_Digital_Twin))
+        ctx.add((hdt, HDTO.HP33_contains, slice_iri))
+        n = 0
+        for comp in hdt_components(graph, at=at, kinds=kinds):
+            if work_id not in (comp["component"], comp["of"]):
+                continue
+            child = self.hdt_iri(gid, comp["component"])
+            parent = self.hdt_iri(gid, comp["of"])
+            ctx.add((child, HDTO.HP3_is_digital_twin_component_of, parent))
+            ctx.add((child, RDF.type, HDTO.HC2_Heritage_Digital_Twin))
+            ctx.add((parent, RDF.type, HDTO.HC2_Heritage_Digital_Twin))
+            n += 1
+        self.stats["hdt_components"] = self.stats.get("hdt_components", 0) + n
+        store.serialize(destination=self.output_path, format=self.rdflib_format)
+        return self.output_path
+
     def export_container(self, container) -> str:
         """Serialize a whole PROJECT: every member graph plus its version (P3).
 
@@ -1044,7 +1099,24 @@ class RDFExporter:
     # ── IRI minting ─────────────────────────────────────────────────────────
 
     def _graph_iri(self, g: S3DGraph) -> URIRef:
+        # MICRO-PT42 · while an HDT is exported, the named graph is the SLICE
+        # of its work (its proposition set), not the whole graph; the node
+        # IRIs stay the full graph's (they are minted from graph_id)
+        override = getattr(self, "_slice_iri", None)
+        if override is not None:
+            return override
         return URIRef(f"{self.base_uri}graph/{g.graph_id}")
+
+    def hdt_iri(self, graph_id: str, work_id: str) -> URIRef:
+        """The IRI of the HC2 whose anchor is the work ``work_id`` (MICRO-PT42,
+        «one identity – one HDT»): minted from the work, like a node's."""
+        safe = str(work_id).replace(" ", "_")
+        return URIRef(f"{self.base_uri}graph/{graph_id}/hdt/{safe}")
+
+    def hdt_slice_iri(self, graph_id: str, work_id: str) -> URIRef:
+        """The IRI of the proposition set (HC16) of that HDT: the slice."""
+        safe = str(work_id).replace(" ", "_")
+        return URIRef(f"{self.base_uri}graph/{graph_id}/hdt/{safe}/propositions")
 
     def _node_iri(self, graph_id: str, node_id: str) -> URIRef:
         # rdflib URIRef does not URL-encode by default — keep node_id safe.
@@ -3039,6 +3111,16 @@ def export_to_rdf(output_path: str,
     exporter = RDFExporter(output_path, format=format, base_uri=base_uri,
                            parent_hdt_iri=parent_hdt_iri, mode=mode)
     return exporter.export_graphs(graph_ids)
+
+
+def export_hdt_to_rdf(graph: S3DGraph, work_id: str, output_path: str,
+                      format: str = "turtle", base_uri: str = DEFAULT_BASE_URI,
+                      mode: str = "round_trip", at: Optional[float] = None,
+                      kinds: Optional[List[str]] = None) -> str:
+    """One-call helper: the HDT of a crowned work, its slice and its HP3
+    (:meth:`RDFExporter.export_hdt`, MICRO-PT42)."""
+    exporter = RDFExporter(output_path, format=format, base_uri=base_uri, mode=mode)
+    return exporter.export_hdt(graph, work_id, at=at, kinds=kinds)
 
 
 def export_single_graph_to_rdf(graph: S3DGraph,

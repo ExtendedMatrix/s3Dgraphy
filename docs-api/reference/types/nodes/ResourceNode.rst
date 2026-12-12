@@ -5,7 +5,7 @@ ResourceNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.69, connections 1.6.66) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.70, connections 1.6.67) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Class to represent a link node (ResourceNode) in the graph.*
 
@@ -137,7 +137,7 @@ Edges
 
 **Outgoing** (this node is the source): :ref:`dtc_derived_from <edge-dtc_derived_from>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_author <edge-has_author>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_file <edge-has_file>`, :ref:`has_license <edge-has_license>`, :ref:`has_registration_transform <edge-has_registration_transform>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_sub_resource <edge-has_sub_resource>`, :ref:`has_translation <edge-has_translation>`, :ref:`was_revision_of <edge-was_revision_of>`
 
-**Incoming** (this node is the target): :ref:`dtc_derived_from <edge-dtc_derived_from>`, :ref:`dtc_had_input <edge-dtc_had_input>`, :ref:`dtc_had_output <edge-dtc_had_output>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_digital_object_part <edge-has_digital_object_part>`, :ref:`has_linked_resource <edge-has_linked_resource>`, :ref:`has_sub_resource <edge-has_sub_resource>`, :ref:`has_visual_reference <edge-has_visual_reference>`, :ref:`is_on_resource <edge-is_on_resource>`, :ref:`was_revision_of <edge-was_revision_of>`
+**Incoming** (this node is the target): :ref:`dtc_derived_from <edge-dtc_derived_from>`, :ref:`dtc_had_input <edge-dtc_had_input>`, :ref:`dtc_had_output <edge-dtc_had_output>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_digital_object_part <edge-has_digital_object_part>`, :ref:`has_linked_resource <edge-has_linked_resource>`, :ref:`has_sub_resource <edge-has_sub_resource>`, :ref:`has_visual_reference <edge-has_visual_reference>`, :ref:`is_on_resource <edge-is_on_resource>`, :ref:`studied_specifically <edge-studied_specifically>`, :ref:`was_revision_of <edge-was_revision_of>`
 
 From em
 -------

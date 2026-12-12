@@ -67,7 +67,7 @@ def _georef(g, sx=1000.0, sy=2000.0, sz=0.0):
 
 def test_the_datamodel_declares_the_three_properties_and_the_world_point():
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.69"  # 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);  1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 MICRO-PT16
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.70"  # 1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);  1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 MICRO-PT16
     sub = dm["paradata_nodes"]["ParadataNode"]["subtypes"]
     assert sub["ExtractorNode"]["properties"]["spot_height"]["em_json"] == "data.spot_height"
     sh = json.dumps(sub["ExtractorNode"]["properties"]["spot_height"]["shape"])
@@ -80,7 +80,7 @@ def test_the_datamodel_declares_the_three_properties_and_the_world_point():
     assert "1.6.64" in ar["geometry_kinds"]["point"] and "WORLD" in ar["coords"]["frame"]
     # no new class, no new edge
     reg = load_json_mapping("node_registry.generated.json")
-    assert reg["s3Dgraphy_data_model_version"] == "1.6.69"  # 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);  1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 MICRO-PT16
+    assert reg["s3Dgraphy_data_model_version"] == "1.6.70"  # 1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);  1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 MICRO-PT16
 
 
 def test_the_quale_palaeosurface_and_the_dtc_kind_interpolation():
@@ -93,7 +93,7 @@ def test_the_quale_palaeosurface_and_the_dtc_kind_interpolation():
     rules = load_json_mapping("em_visual_rules.json")
     assert rules["version"] in ("1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64") and "interpolation" in rules["dtc_kinds"]["process"]
     tr = load_json_mapping("datamodel_translations.json")
-    assert tr["version"] in ("1.29", "1.30", "1.31")  # 1.30 MICRO-PT13; 1.31 MICRO-PT40
+    assert tr["version"] in ("1.29", "1.30", "1.31", "1.32")  # 1.30 MICRO-PT13; 1.31 MICRO-PT40; 1.32 MICRO-PT42
     assert tr["qualia"]["palaeosurface"]["label"]["it"] == "Paleosuperficie"
     assert tr["dtc_kinds"]["interpolation"]["label"]["it"] == "Interpolazione"
 

@@ -1661,4 +1661,8 @@ _NON_STRAT_TYPES: frozenset[str] = frozenset({
     "HeritageEntityNode",
     "HDTNode",
     "ProjectNode",
+    # MICRO-PT42: the valuation (HC10) and the declaration (HC12) of a work
+    # are acts on value, not units.
+    "HeritageValuationNode",
+    "HeritageDeclarationEventNode",
 })

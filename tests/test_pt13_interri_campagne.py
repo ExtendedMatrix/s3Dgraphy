@@ -75,7 +75,7 @@ def _georef(g, sx=1040.0, sy=2040.0):
 
 def test_the_datamodels_declare_what_pt13_writes():
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.69"  # 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);  1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 MICRO-PT16
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.70"  # 1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);  1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 MICRO-PT16
     comb = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["CombinerNode"]["properties"] \
         if "subtypes" in dm["paradata_nodes"].get("ParadataNode", {}) else None
     text = json.dumps(dm)
@@ -92,10 +92,10 @@ def test_the_datamodels_declare_what_pt13_writes():
     assert ramps["ramps"]["sequential"]["burial"]["colors"] == rules["render_modes"]["fill_map"]["ramp"]
     assert P.burial_ramp() == ramps["ramps"]["sequential"]["burial"]["colors"]
     cdm = load_json_mapping("s3Dgraphy_connections_datamodel.json")
-    assert cdm["s3Dgraphy_connections_model_version"] == "1.6.66"  # 1.6.66 MICRO-PT40 (la frase del work)
+    assert cdm["s3Dgraphy_connections_model_version"] == "1.6.67"  # 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically); 1.6.66 MICRO-PT40 (la frase del work)
     assert cdm["declared_source_assertion"]["also"][0]["edges"] == ["overlies"]
     tr = load_json_mapping("datamodel_translations.json")
-    assert tr["version"] == "1.31"  # 1.31 MICRO-PT40
+    assert tr["version"] == "1.32"  # 1.32 dal 12 dic 2026 (MICRO-PT42: HC10, HC12, archi HDT-O EN + IT); 1.31 MICRO-PT40
     assert tr["dtc_kinds"]["map_algebra"]["label"]["it"] == "Algebra di mappe"
     assert tr["dtc_kinds"]["coring"]["label"]["it"] == "Campagna di carotaggio"
 

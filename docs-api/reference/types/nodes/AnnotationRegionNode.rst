@@ -5,7 +5,7 @@ AnnotationRegionNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.69, connections 1.6.66) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.70, connections 1.6.67) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *The PLACE A READING LOOKED AT, in the source it read (geometry\_kind): a region of one image or page in NORMALISED image coordinates [0,1] (region2d, the default: shape\_kind rect\|polygon, rect [x,y,w,h] or points [[x,y], ...], page index), a passage of a text (passage: start, end, text — character offsets plus the quoted words), or a point, a line or an open polyline on a 3D model (point\|line\|poly…*
 
@@ -83,7 +83,7 @@ Edges
 
 **Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_linked_resource <edge-has_linked_resource>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`, :ref:`is_on_resource <edge-is_on_resource>`
 
-**Incoming** (this node is the target): :ref:`extracted_from <edge-extracted_from>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_visual_reference <edge-has_visual_reference>`
+**Incoming** (this node is the target): :ref:`extracted_from <edge-extracted_from>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_visual_reference <edge-has_visual_reference>`, :ref:`studied_specifically <edge-studied_specifically>`
 
 From em
 -------

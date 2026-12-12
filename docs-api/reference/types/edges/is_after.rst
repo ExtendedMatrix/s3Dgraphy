@@ -5,7 +5,7 @@ is_after
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.69, connections 1.6.66) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.70, connections 1.6.67) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Indicates a temporal sequence where one item occurs after another.*
 

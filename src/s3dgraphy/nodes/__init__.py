@@ -54,6 +54,11 @@ from .license_node import LicenseNode
 from .graph_node import GraphNode
 from .hdt_node import HDTNode
 from .heritage_entity_node import HeritageEntityNode
+# MICRO-PT42 (E.D. 11 Dec 2026): the valuation (HC10) and the declaration
+# (HC12) — the crown of a work is computed from them (s3dgraphy.heritage).
+from .heritage_valuation_node import (HeritageValuationNode,
+                                      HeritageDeclarationEventNode,
+                                      VALUATION_KINDS)
 from .study_node import StudyNode
 from .project_node import ProjectNode
 from .semantic_shape_node import SemanticShapeNode
@@ -158,6 +163,9 @@ __all__ = [
     "GraphNode",
     "HDTNode",
     "HeritageEntityNode",
+    "HeritageValuationNode",
+    "HeritageDeclarationEventNode",
+    "VALUATION_KINDS",
     "StudyNode",
     "ProjectNode",
     "SemanticShapeNode",

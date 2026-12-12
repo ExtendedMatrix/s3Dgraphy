@@ -22,7 +22,7 @@
 #          Namespace placeholder (w3id.org/hdto/) — to be replaced when the
 #          official HDT-O resolvable IRI is published by the ECHOES consortium.
 # Author:  Emanuel Demetrescu (s3dgraphy v1.6.0 integration)
-# Date:    2026-10-20 (v0.5; v0.4 2026-10-10; v0.3 2026-09-30; v0.2 2026-05-23)
+# Date:    2026-12-12 (v0.6; v0.5 2026-10-20; v0.4 2026-10-10; v0.3 2026-09-30; v0.2 2026-05-23)
 #
 # v0.3 (2026-09-30): the two declarations this file carried against D7.1 final
 #          are corrected. HC9 Study becomes a subclass of crm:E65 Creation (was
@@ -41,6 +41,15 @@
 #          (E65 Creation, an E2) and the graph (HC16, an E77) stay distinct
 #          classes; neither is the digital twin (HC2). owl:versionInfo,
 #          left at 0.2 by the v0.3 and v0.4 passes, is realigned. CRMem 1.6.18.
+# v0.6 (2026-12-12, MICRO-PT42, decided by E.D. 2026-12-11): the valuation and
+#          the declaration, from HDT-O v1.1 (published HTML,
+#          https://echoes-eccch.github.io/HDTO-Heritage-Digital-Twin-Ontology/
+#          html/HDT_v1.1.html, namespace http://isl.ics.forth.gr/ontology/echoes/;
+#          it prevails over D7.1): HC10 Heritage Valuation (crm:E2), HC12
+#          Heritage Declaration Event (crm:E13); HP12 regards as origin, HP14
+#          values, HP16 initiated, HP17 terminated, HP26 studied specifically.
+#          The crown of a work, the slice of an HDT and HP3 are computed by
+#          s3dgraphy.heritage. The prefix stays the placeholder below.
 # License: CC-BY-4.0
 #
 # What this file does:
@@ -70,8 +79,8 @@
     dcterms:source <https://www.echoes-eccch.eu/> ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:issued "2026-05-23"^^xsd:date ;
-    owl:versionInfo "0.5-aligned-with-D7.1" ;
-    rdfs:comment "Subset of HDT-O classes and properties (HC1, HC2, HC5, HC9, HC13, HC14, HC15, HC16, HC17; HP1, HP3, HP23, HP25, HP29, HP33) needed by s3dgraphy v1.6.0 to express granularity of heritage digital twins, the Project→Study→proposition-set framing, HC1 part-whole (crm:P46i), and Type-A annotations (HC5 on representations, HC17 on paradata). Aligned with ECHOES Deliverable D7.1 (May 2024). The namespace (w3id.org/hdto/) is a placeholder pending the official ECHOES publication."@en .
+    owl:versionInfo "0.6-aligned-with-HDT-O-v1.1" ;
+    rdfs:comment "Subset of HDT-O classes and properties (HC1, HC2, HC5, HC9, HC10, HC12, HC13, HC14, HC15, HC16, HC17; HP1, HP3, HP12, HP14, HP16, HP17, HP23, HP25, HP26, HP29, HP33) needed by s3dgraphy v1.6.0 to express granularity of heritage digital twins, the Project→Study→proposition-set framing, HC1 part-whole (crm:P46i), and Type-A annotations (HC5 on representations, HC17 on paradata). Aligned with ECHOES Deliverable D7.1 (May 2024). The namespace (w3id.org/hdto/) is a placeholder pending the official ECHOES publication."@en .
 
 
 # ============================================================================
@@ -116,6 +125,18 @@ hdto:HC9_Study
     rdfs:label "Study"@en ;
     rdfs:subClassOf crm:E65_Creation ;
     rdfs:comment "A scholarly activity (research, analysis or documentation, in any SSH / natural / exact-science domain) about a Heritage Entity (HC1), explicating a disciplinary focus and the part of the entity investigated. A study is about (HP23) one or more HC1 and has created (HP25) documentary outputs (crm:E31 Document) — in s3dgraphy the EM proposition set (HC16 / em:EMGraph). A subclass of crm:E65 Creation: the study is the scholarly act, and its documentary output is a separate thing joined to it by HP25, so a report, a field note or a metadata record is never an HC9. In the Extended Matrix one study corresponds one to one to one graph: the study is the act, the em:EMGraph (HC16) what it asserts, joined by HP25. This is the sense of «a graph is a study» in StratiGraph D3.1 §3.3 and D3.2 §3.5: a correspondence between an E2 Temporal Entity and an E77 Persistent Item, which CIDOC CRM keeps disjoint, not a shared class. Neither is the digital twin (HC2), which gathers all the digital information about an asset at any scale. ECHOES D7.1 (final, V1.0)."@en .
+
+hdto:HC10_Heritage_Valuation
+    a owl:Class ;
+    rdfs:label "Heritage Valuation"@en ;
+    rdfs:subClassOf crm:E2_Temporal_Entity ;
+    rdfs:comment "The characterizations of instances of E70 Thing as instances of HC1 Heritage Entity. An instance of HC10 constitutes an institutional fact, i.e. it comes into being by declaration of a competent authority and a related community respecting it. It ends with the loss of the heritage entity value, termination of its status by the declaring authority or loss of respect of the declaration or declaring authority by the related communities (HDT-O v1.1). In s3dgraphy (node HeritageValuationNode, MICRO-PT42): it values a WORK (em:FunctionalUnit) or an HC1; a work with at least one valuation in force is CROWNED and acts as the HC1; its kind (researcher, community, institution) is a crm:E55_Type reached by crm:P2_has_type (em:ValuationBy*)."@en .
+
+hdto:HC12_Heritage_Declaration_Event
+    a owl:Class ;
+    rdfs:label "Heritage Declaration Event"@en ;
+    rdfs:subClassOf crm:E13_Attribute_Assignment ;
+    rdfs:comment "Statement activities that lead to the identification and declaration of instances of E70 Thing as instances of HC1 Heritage Entity because of their accepted value and contribution to society, knowledge and/or culture; carried out by legal committees and authorities that decide, report and designate heritage entities following a guideline and specific criteria (HDT-O v1.1). In s3dgraphy: HeritageDeclarationEventNode; it initiates (HP16) or terminates (HP17) an HC10."@en .
 
 hdto:HC13_Project
     a owl:Class ;
@@ -209,6 +230,41 @@ hdto:HP25_has_created
     rdfs:subPropertyOf crm:P94_has_created ;
     rdfs:comment "Associates an HC9 Study with the persistent documentary output it created (crm:E31 Document). Per D7.1 (subproperty of crm:E65.P94 has created; one-to-many, necessary, dependent). In s3dgraphy the created output is the EM proposition set (HC16 / em:EMGraph, an E73 Information Object): the graph the study writes, which is why an Extended Matrix graph and its study come one to one (StratiGraph D3.1 §3.3: «a graph is a study: its content is a proposition set»)."@en .
 
+hdto:HP12_regards_as_origin
+    a owl:ObjectProperty ;
+    rdfs:label "regards as origin"@en ;
+    rdfs:domain hdto:HC10_Heritage_Valuation ;
+    rdfs:range crm:E74_Group ;
+    rdfs:comment "Links an HC10 Heritage Valuation with an E74 Group for which the valued Heritage Entity is regarded to constitute direct heritage, by originating, being created, valued and/or maintained in this Group (HDT-O v1.1). s3dgraphy edge regards_as_origin; its target is provisionally an AuthorNode (E21 Person): the datamodel has no group node yet."@en .
+
+hdto:HP14_values
+    a owl:ObjectProperty ;
+    rdfs:label "values"@en ;
+    rdfs:domain hdto:HC10_Heritage_Valuation ;
+    rdfs:range hdto:HC1_Heritage_Entity ;
+    rdfs:comment "Links an HC10 Heritage Valuation with the Heritage Entity the valuation is about; many to one (1,1:0,n) (HDT-O v1.1). s3dgraphy edge values: the target may be a work (em:FunctionalUnit), which the range makes an HC1 — the work acts as the HC1 when crowned."@en .
+
+hdto:HP16_initiated
+    a owl:ObjectProperty ;
+    rdfs:label "initiated"@en ;
+    rdfs:domain hdto:HC12_Heritage_Declaration_Event ;
+    rdfs:range hdto:HC10_Heritage_Valuation ;
+    rdfs:comment "Links an HC12 Heritage Declaration Event with the HC10 Heritage Valuation that thereby begins the treatment of the valued entity as being of heritage value; one to one (HDT-O v1.1). s3dgraphy edge initiated."@en .
+
+hdto:HP17_terminated
+    a owl:ObjectProperty ;
+    rdfs:label "terminated"@en ;
+    rdfs:domain hdto:HC12_Heritage_Declaration_Event ;
+    rdfs:range hdto:HC10_Heritage_Valuation ;
+    rdfs:comment "Links an HC12 Heritage Declaration Event with the HC10 Heritage Valuation that thereby ends the treatment of the valued entity with a heritage value; one to one (HDT-O v1.1). s3dgraphy edge terminated: a terminated valuation no longer crowns its work."@en .
+
+hdto:HP26_studied_specifically
+    a owl:ObjectProperty ;
+    rdfs:label "studied specifically"@en ;
+    rdfs:domain hdto:HC9_Study ;
+    rdfs:range crm:E1_CRM_Entity ;
+    rdfs:comment "Associates an HC9 Study with an item that was specifically investigated in this study and related in some way to the HC1 the study was about (HP23); to be used only if that HC1 was not the direct object of investigation (HDT-O v1.1). s3dgraphy edge studied_specifically."@en .
+
 # Project → Study containment: D7.1 declares no direct HC13→HC9 property.
 # s3dgraphy expresses "Project includes Study" with crm:P9_consists_of
 # (activity/period composition) in the connections datamodel (edge
@@ -234,9 +290,7 @@ hdto:HP25_has_created
 #       HC3 Tangible Heritage Entity      (subclass of HC1)
 #       HC4 Intangible Heritage Entity    (subclass of HC1)
 #       HC5 Digital Representation        (3D, image, etc.)
-#       HC10 Heritage Valuation           (declaration of heritage status)
 #       HC11 Digital Twin Maintenance     (HDT lifecycle activity)
-#       HC12 Heritage Declaration Event   (the event of declaring HC1 as heritage)
 #       HC13 Project                      (research project context)
 #       HC17 Observation with Inference   (← of interest for the EM paradata chain)
 #       HC18 Provenance Statement

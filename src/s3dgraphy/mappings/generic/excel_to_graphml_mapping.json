@@ -270,8 +270,8 @@
   "_validated_against": {
     "s3dgraphy": "1.6.0.dev137",
     "schema_version": "1",
-    "node_datamodel": "1.6.69",
-    "connections_datamodel": "1.6.66",
+    "node_datamodel": "1.6.70",
+    "connections_datamodel": "1.6.67",
     "on": "2026-11-22"
   }
 }

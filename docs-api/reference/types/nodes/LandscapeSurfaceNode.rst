@@ -5,7 +5,7 @@ LandscapeSurfaceNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.69, connections 1.6.66) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.70, connections 1.6.67) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *The ground surface of a landscape: a DEM (a gis\_layer GeoTIFF of raster.kind dem) drawn as a mesh, and optionally an image (an orthophoto, raster.kind image) draped on it — the two layers reached by has\_linked\_resource, the site it is the ground of by is\_in\_location.*
 
@@ -55,7 +55,7 @@ Edges
 
 **Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_linked_resource <edge-has_linked_resource>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`, :ref:`is_in_location <edge-is_in_location>`
 
-**Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`
+**Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`studied_specifically <edge-studied_specifically>`
 
 From em
 -------

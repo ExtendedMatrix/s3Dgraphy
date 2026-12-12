@@ -5,7 +5,7 @@ DTCProcessNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.69, connections 1.6.66) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.70, connections 1.6.67) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *A DTC PROCESS step: the transformation/processing event that turns inputs into produced digital objects (data.dtc\_kind from the \`process\` axis, e.g.*
 
@@ -59,7 +59,7 @@ Edges
 
 **Outgoing** (this node is the source): :ref:`dtc_had_input <edge-dtc_had_input>`, :ref:`dtc_had_output <edge-dtc_had_output>`, :ref:`dtc_happened_on_device <edge-dtc_happened_on_device>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_author <edge-has_author>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`
 
-**Incoming** (this node is the target): :ref:`dtc_had_input <edge-dtc_had_input>`, :ref:`generic_connection <edge-generic_connection>`
+**Incoming** (this node is the target): :ref:`dtc_had_input <edge-dtc_had_input>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`studied_specifically <edge-studied_specifically>`
 
 From em
 -------

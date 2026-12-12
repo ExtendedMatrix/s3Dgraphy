@@ -80,7 +80,7 @@ def test_the_membership_edge_has_its_style():
 
 def test_the_role_lives_where_the_scale_lives():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.69"  # 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);   1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 dal 8 dic 2026 (MICRO-PT16: i punti quota dall'import mappato, spot_height allargato); 1.6.66 dal 8 dic 2026 (MICRO-PT14: l'epoca a cui si riferisce l'estrattore, ExtractorNode data.refers_to); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 dal 8 dic 2026 (MICRO-PT12: la regione del punto quota, spot_height, collar_elevation, interpolation); 1.6.63 dal 7 dic 2026 (MICRO-PT10: la scala insediamento); 1.6.62 dal 7 dic 2026 (MICRO-PT6: la scala regione); 1.6.61 MICRO-PT3: variety, variant
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.70"  # 1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);   1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 dal 8 dic 2026 (MICRO-PT16: i punti quota dall'import mappato, spot_height allargato); 1.6.66 dal 8 dic 2026 (MICRO-PT14: l'epoca a cui si riferisce l'estrattore, ExtractorNode data.refers_to); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); 1.6.64 dal 8 dic 2026 (MICRO-PT12: la regione del punto quota, spot_height, collar_elevation, interpolation); 1.6.63 dal 7 dic 2026 (MICRO-PT10: la scala insediamento); 1.6.62 dal 7 dic 2026 (MICRO-PT6: la scala regione); 1.6.61 MICRO-PT3: variety, variant
     props = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]["properties"]
     scale, role = props["scale"], props["pattern_role"]
     # the same mechanism: a node element, an enum, a TYPE on crm:P2_has_type
@@ -95,10 +95,10 @@ def test_the_role_lives_where_the_scale_lives():
     # …but OPEN, unlike the scale
     assert role["open"] is True and "open" not in scale
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.36"' in ttl  # 1.6.36: em:FunctionalScaleSettlement, em:ComparisonRole* (MICRO-PT10, 7 Dec); 1.6.35 MICRO-PT8; 1.6.34: em:FunctionalScaleRegion (MICRO-PT6, 7 Dec); 1.6.33 MICRO-PT3
+    assert 'owl:versionInfo "1.6.37"' in ttl  # 1.6.37: em:ValuationByResearcher, em:ValuationByCommunity, em:ValuationByInstitution (MICRO-PT42, 12 Dec); 1.6.36: em:FunctionalScaleSettlement, em:ComparisonRole* (MICRO-PT10, 7 Dec); 1.6.35 MICRO-PT8; 1.6.34: em:FunctionalScaleRegion (MICRO-PT6, 7 Dec); 1.6.33 MICRO-PT3
     for c in ("em:PatternRoleExemplar", "em:PatternRoleType"):
         assert f"{c}\n    a crm:E55_Type" in ttl
-    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.36"
+    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.37"
     # no new class
     reg = _json("node_registry.generated.json")
     assert not any("Pattern" in k for k in reg["node_types"])

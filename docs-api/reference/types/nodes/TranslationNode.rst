@@ -5,7 +5,7 @@ TranslationNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.69, connections 1.6.66) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.70, connections 1.6.67) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *ONE TRANSLATION of one text field of one node (E.D.*
 
@@ -65,7 +65,7 @@ Edges
 
 **Outgoing** (this node is the source): :ref:`extracted_from <edge-extracted_from>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_author <edge-has_author>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`, :ref:`was_revision_of <edge-was_revision_of>`
 
-**Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_translation <edge-has_translation>`, :ref:`was_revision_of <edge-was_revision_of>`
+**Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_translation <edge-has_translation>`, :ref:`studied_specifically <edge-studied_specifically>`, :ref:`was_revision_of <edge-was_revision_of>`
 
 From em
 -------

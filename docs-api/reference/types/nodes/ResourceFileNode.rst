@@ -5,7 +5,7 @@ ResourceFileNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.69, connections 1.6.66) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.70, connections 1.6.67) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *ONE FILE of a resource (E.D.*
 
@@ -59,7 +59,7 @@ Edges
 
 **Outgoing** (this node is the source): :ref:`dtc_derived_from <edge-dtc_derived_from>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`
 
-**Incoming** (this node is the target): :ref:`dtc_derived_from <edge-dtc_derived_from>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_file <edge-has_file>`, :ref:`is_on_resource <edge-is_on_resource>`
+**Incoming** (this node is the target): :ref:`dtc_derived_from <edge-dtc_derived_from>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_file <edge-has_file>`, :ref:`is_on_resource <edge-is_on_resource>`, :ref:`studied_specifically <edge-studied_specifically>`
 
 From em
 -------

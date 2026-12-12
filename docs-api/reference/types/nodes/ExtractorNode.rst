@@ -5,7 +5,7 @@ ExtractorNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.69, connections 1.6.66) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.70, connections 1.6.67) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node that represents the act of extracting information / adopting a belief FROM a single source (DocumentNode).*
 
@@ -73,7 +73,7 @@ Edges
 
 **Outgoing** (this node is the source): :ref:`extracted_from <edge-extracted_from>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_author <edge-has_author>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_first_epoch <edge-has_first_epoch>`, :ref:`has_geoposition <edge-has_geoposition>`, :ref:`has_license <edge-has_license>`, :ref:`has_linked_resource <edge-has_linked_resource>`, :ref:`has_representation_model_doc <edge-has_representation_model_doc>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`, :ref:`is_in_activity <edge-is_in_activity>`, :ref:`is_in_location <edge-is_in_location>`, :ref:`is_in_paradata_nodegroup <edge-is_in_paradata_nodegroup>`
 
-**Incoming** (this node is the target): :ref:`combines <edge-combines>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_data_provenance <edge-has_data_provenance>`
+**Incoming** (this node is the target): :ref:`combines <edge-combines>`, :ref:`generic_connection <edge-generic_connection>`, :ref:`has_data_provenance <edge-has_data_provenance>`, :ref:`studied_specifically <edge-studied_specifically>`
 
 From em
 -------

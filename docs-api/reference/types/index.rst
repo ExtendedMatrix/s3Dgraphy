@@ -5,7 +5,7 @@ Types — nodes and edges
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.69, connections 1.6.66) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.70, connections 1.6.67) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 The types of the EM language: what ``em.graph`` returns as :class:`~s3dgraphy.em.NodeView` and :class:`~s3dgraphy.em.EdgeView`, and what ``tx.add_node`` / ``tx.add_edge`` accept. The edges a node may have are checked by the contract at every write.
 
@@ -108,10 +108,18 @@ Node types
      - ``hdt``
      - Heritage Digital Twin
      - Gemello digitale del patrimonio
+   * - :ref:`HeritageDeclarationEventNode <type-HeritageDeclarationEventNode>`
+     - ``heritage_declaration``
+     - Heritage Declaration Event
+     - Dichiarazione patrimoniale
    * - :ref:`HeritageEntityNode <type-HeritageEntityNode>`
      - ``heritage_entity``
      - Heritage Entity
      - Entità patrimoniale
+   * - :ref:`HeritageValuationNode <type-HeritageValuationNode>`
+     - ``heritage_valuation``
+     - Heritage Valuation
+     - Valutazione patrimoniale
    * - :ref:`HorizonNode <type-HorizonNode>`
      - ``horizon``
      - Horizon
@@ -476,6 +484,10 @@ Edge types
      - Includes study
      - Include lo studio
      - ``is_study_of_project``
+   * - :ref:`initiated <edge-initiated>`
+     - Initiated
+     - Ha aperto
+     - ``was_initiated_by``
    * - :ref:`is_after <edge-is_after>`
      - Is after
      - È posteriore a
@@ -540,6 +552,14 @@ Edge types
      - Overlies
      - Copre
      - ``is_overlain_by``
+   * - :ref:`regards_as_origin <edge-regards_as_origin>`
+     - Regards as origin
+     - Considera come origine
+     - ``is_regarded_as_origin_by``
+   * - :ref:`studied_specifically <edge-studied_specifically>`
+     - Studied specifically
+     - Ha studiato in particolare
+     - ``was_studied_by``
    * - :ref:`study_about_heritage <edge-study_about_heritage>`
      - Study is about heritage entity
      - Lo studio riguarda l'entità patrimoniale
@@ -556,10 +576,18 @@ Edge types
      - Survives in epoch
      - Sopravvive nell'epoca
      - ``contains_surviving``
+   * - :ref:`terminated <edge-terminated>`
+     - Terminated
+     - Ha chiuso
+     - ``was_terminated_by``
    * - :ref:`validated_by <edge-validated_by>`
      - Validated by
      - Validato da
      - ``validated``
+   * - :ref:`values <edge-values>`
+     - Values
+     - Valuta
+     - ``is_valued_by``
    * - :ref:`was_revision_of <edge-was_revision_of>`
      - Was revision of
      - È una revisione di

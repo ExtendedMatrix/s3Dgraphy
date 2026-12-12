@@ -59,7 +59,7 @@ def _chain_graph():
 
 def test_is_comparable_to_in_the_connections():
     conn = load_json_mapping("s3Dgraphy_connections_datamodel.json")
-    assert conn["s3Dgraphy_connections_model_version"] == "1.6.66"  # 1.6.66 MICRO-PT40 (la frase del work)
+    assert conn["s3Dgraphy_connections_model_version"] == "1.6.67"  # 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically); 1.6.66 MICRO-PT40 (la frase del work)
     e = conn["edge_types"]["is_comparable_to"]
     assert e["allowed_connections"] == {"source": ["FunctionalUnitNodeGroup"], "target": ["FunctionalUnitNodeGroup"]}
     assert e["reverse"] is None  # symmetric
@@ -78,7 +78,7 @@ def test_is_comparable_to_in_the_connections():
 
 def test_em_ttl_and_visual_rules():
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.36"' in ttl
+    assert 'owl:versionInfo "1.6.37"' in ttl
     for term in ("em:isComparableTo\n    a owl:ObjectProperty , owl:SymmetricProperty",
                  "em:Assertion\n    a owl:Class", "em:comparisonRole\n    a owl:DatatypeProperty"):
         assert term in ttl
