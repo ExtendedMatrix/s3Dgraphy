@@ -5,6 +5,20 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **An author without an ORCID is an author; a lot's id is asked by name** (MICRO deposito tre
+  punti, E.D. 14 December 2026, from pyArchInit's deposits on the CNR node).
+  - `rights.declare_statements` (and so `enrich_asset_dtc`, `attribute_batch`): with `author`
+    (the ORCID) omitted, `author_name` carries the author statement — written by name, without
+    `data.orcid`, under the same tri-state (omitted leaves alone, a value declares or updates, `""`
+    retracts) and the same signature (`attributed_by`/`attributed_at`). A name-only update drops
+    an earlier ORCID rather than pin the new name on it. The reports carry `warnings:
+    ["author without ORCID: kept by name"]` (`rights.AUTHOR_WITHOUT_ORCID`,
+    `rights.author_warnings`). Until now such a name left no trace.
+  - `rights_for_digest` reads `AuthorNode`'s `noorcid` sentinel (`rights.NO_ORCID`) as no
+    identifier: every em.json reload puts it back on an author written without one.
+  - `dtc.named_acquisition_id(graph, name)`: the id a lot name designates, the one rule
+    `bucket_acquisition` uses — for a caller that must check a lot's kind before depositing
+    (StratiGraph Server's `409`), without a copy of the formula.
 - **The mapper: a package of records and the linked entity** (MICRO-PT55, 12 December 2026;
   E.D. approves the proposals of the report of PT53, §1.3, §2.2, §3d). Grammar of the mapping
   only, additions (`SCHEMA_VERSION` stays "1"); no datamodel change, no new field in a node's

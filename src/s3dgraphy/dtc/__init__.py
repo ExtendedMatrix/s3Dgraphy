@@ -59,6 +59,7 @@ from .ingest import (
     bucket_acquisition,
     declare_derivation,
     derivation_chain,
+    named_acquisition_id,
     resource_usages,
     unused_resources,
 )
@@ -89,6 +90,7 @@ __all__ = [
     "DEFAULT_ACQUISITION_KIND",
     "DEFAULT_PROCESS_KIND",
     "bucket_acquisition",
+    "named_acquisition_id",
     "acquisition_members",
     "declare_derivation",
     "derivation_chain",

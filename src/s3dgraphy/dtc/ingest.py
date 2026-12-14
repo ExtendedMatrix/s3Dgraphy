@@ -184,6 +184,19 @@ def _stamp(node: Any, *, author: Optional[str], at: Optional[str]) -> None:
 
 # ── 1 · the bucket: N files, ONE acquisition ─────────────────────────────────
 
+def named_acquisition_id(graph: Any, name: str) -> str:
+    """The id a lot NAME designates in this graph — the one rule, in one place.
+
+    :func:`bucket_acquisition` derives the acquisition's id from its name (so a
+    second drop under "Volo 2026-03" joins the same event). A caller that must
+    ask "is there already a lot by this name, and of which kind?" *before*
+    depositing — a door refusing a photo into a lot of plans — asks here, not
+    with a copy of the formula: two copies of an id rule are two lots the day
+    one of them changes (E.D., 14 Dec 2026).
+    """
+    return _stable_id(f"acquisition|{getattr(graph, 'graph_id', '')}|{name}")
+
+
 def bucket_acquisition(graph: Any, resources: Sequence[str], *,
                        acquisition_id: Optional[str] = None,
                        name: Optional[str] = None,
@@ -244,8 +257,7 @@ def bucket_acquisition(graph: Any, resources: Sequence[str], *,
         if node.node_id not in members:
             members.append(node.node_id)
 
-    named = _stable_id(f"acquisition|{getattr(graph, 'graph_id', '')}|{name}") \
-        if name else None
+    named = named_acquisition_id(graph, name) if name else None
     already = None if (acquisition_id or (named and _find(graph, named))) \
         else _common_acquisition(graph, members)
     if acquisition_id:
@@ -621,7 +633,7 @@ def attribute_batch(graph: Any, acquisition_id: str, *,
     warnings}``.
     """
     from ..editorial import now_iso
-    from ..rights import declare_statements, enrich_asset_dtc
+    from ..rights import author_warnings, declare_statements, enrich_asset_dtc
 
     acq = _find(graph, str(acquisition_id))
     if acq is None or getattr(acq, "node_type", None) != "dtc_acquisition":
@@ -641,7 +653,7 @@ def attribute_batch(graph: Any, acquisition_id: str, *,
 
     members = acquisition_members(graph, acq.node_id)
     propagated: List[str] = []
-    warnings: List[str] = []
+    warnings: List[str] = author_warnings(author, author_name, changed)
     if propagate:
         for member in members:
             node = _find(graph, member)

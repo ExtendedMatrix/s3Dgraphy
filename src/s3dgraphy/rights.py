@@ -191,9 +191,16 @@ def _embargo_of(node: Any) -> Optional[str]:
     return _text(_data(node).get("embargo_end")) or _text(_field(node, "name"))
 
 
+#: what `AuthorNode` writes when no iD was declared — the datamodel's own
+#: «no identity», which every reload of an em.json puts back on an author whose
+#: statement was written without one (the importer runs the constructor)
+NO_ORCID = "noorcid"
+
+
 def _author_of(node: Any) -> Dict[str, Optional[str]]:
+    orcid = _text(_data(node).get("orcid"))
     return {"name": _text(_field(node, "name")),
-            "orcid": _text(_data(node).get("orcid"))}
+            "orcid": None if orcid == NO_ORCID else orcid}
 
 
 def rights_for_digest(document: Any, digest: Any, *,
@@ -409,6 +416,12 @@ def enrich_asset_dtc(graph: Any, checksum: Any, *, attributor: Optional[str],
       declared", and the file must be able to say both: `license=""` retracts a
       statement, `license=None` leaves it alone.
 
+    The author is the ORCID (`author`) with its display name (`author_name`).
+    **A name without an ORCID is an author too**: with `author` omitted, the
+    name carries the statement (written without `data.orcid`) under the same
+    tri-state, and the report's `warnings` says «author without ORCID: kept by
+    name» so a depositor sees that no iD was recorded.
+
     `attributor` is the ORCID of whoever is making the claim, and it is
     **required** — an unsigned attribution is a rumour. `at` is when (ISO,
     defaulting to now), so a posthumous attribution says when it was made rather
@@ -443,7 +456,27 @@ def enrich_asset_dtc(graph: Any, checksum: Any, *, attributor: Optional[str],
                                  embargo=embargo, reason=reason, at=stamp)
 
     return {"resource_id": resource.node_id, "digest": wanted,
-            "attributor": str(attributor), "at": stamp, "changed": changed}
+            "attributor": str(attributor), "at": stamp, "changed": changed,
+            "warnings": author_warnings(author, author_name, changed)}
+
+
+#: the sentence a report carries when an author was written by name alone
+AUTHOR_WITHOUT_ORCID = "author without ORCID: kept by name"
+
+
+def author_warnings(author: Any, author_name: Any,
+                    changed: Dict[str, str]) -> List[str]:
+    """What to tell the depositor about the author statement just written.
+
+    One sentence, and only when it is true: the author was declared (or
+    updated) by NAME, with no ORCID. Not an error — a name is a legitimate
+    author — but the depositor should know no identifier was recorded, because
+    the day the person gets one somebody will want to add it.
+    """
+    if author is None and author_name is not None and str(author_name).strip() \
+            and changed.get("author") in ("declared", "updated"):
+        return [AUTHOR_WITHOUT_ORCID]
+    return []
 
 
 def declare_statements(graph: Any, node_id: str, *, attributor: str,
@@ -468,7 +501,15 @@ def declare_statements(graph: Any, node_id: str, *, attributor: str,
 
     stamp = at or now_iso()
     changed: Dict[str, str] = {}
-    for kind, value in (("author", author), ("license", license),
+    # AN AUTHOR WITHOUT AN ORCID IS STILL AN AUTHOR (E.D., 14 Dec 2026). Measured
+    # on a partner's deposit: a name with no iD left no trace at all, because the
+    # statement was keyed on the ORCID alone. A person is who they are before an
+    # identifier says so — the datamodel's AuthorNode has the ORCID optional — so
+    # the NAME carries the statement when there is no iD. Same tri-state, on
+    # whichever of the two speaks: an ORCID if there is one, else the name.
+    by_name = author is None and author_name is not None
+    author_value = author_name if by_name else author
+    for kind, value in (("author", author_value), ("license", license),
                         ("embargo", embargo)):
         if value is None:
             continue
@@ -480,7 +521,7 @@ def declare_statements(graph: Any, node_id: str, *, attributor: str,
                 changed[kind] = "removed"
             continue
         node = existing if existing is not None else _new_statement(
-            graph, node_id, kind, text)
+            graph, node_id, kind, text, orcid=not (kind == "author" and by_name))
         node.name = _display(kind, text, author_name)
         data = getattr(node, "data", None)
         if not isinstance(data, dict):
@@ -492,6 +533,13 @@ def declare_statements(graph: Any, node_id: str, *, attributor: str,
             data["embargo_end"] = text
             if reason is not None:
                 data["reason"] = reason.strip()
+        elif by_name:
+            # the name IS the statement: no iD is claimed, and an iD the person
+            # does not have is not kept from an earlier statement either — a
+            # name-only declaration that left the old ORCID in place would pin
+            # this name on somebody else's identity
+            data.pop("orcid", None)
+            data["name"] = text
         else:
             data["orcid"] = text
         # THE SIGNATURE OF THE ACT — who says so, and when. Written on every
@@ -538,7 +586,8 @@ def _statement(graph: Any, resource_id: str, kind: str) -> Optional[Any]:
     return None
 
 
-def _new_statement(graph: Any, resource_id: str, kind: str, value: str) -> Any:
+def _new_statement(graph: Any, resource_id: str, kind: str, value: str, *,
+                   orcid: bool = True) -> Any:
     from .nodes.author_node import AuthorNode
     from .nodes.embargo_node import EmbargoNode
     from .nodes.license_node import LicenseNode
@@ -552,8 +601,13 @@ def _new_statement(graph: Any, resource_id: str, kind: str, value: str) -> Any:
         # The NAME is the display value; the iD is the identity and lives in
         # `data.orcid`. Passing the orcid as the name would put an identifier
         # where a person's name goes, and every panel would show a number.
-        node = AuthorNode(node_id, name=value, orcid=value)
+        node = AuthorNode(node_id, name=value, orcid=value if orcid else None)
         node.data = dict(getattr(node, "data", None) or {})
+        if not orcid:
+            # «no iD», said by the key being ABSENT. The constructor's `noorcid`
+            # sentinel comes back on every em.json reload (the importer runs the
+            # constructor), which is why the reader above reads it as None too
+            node.data.pop("orcid", None)
     graph.add_node(node)
     edge_type = {"author": "has_author", "license": "has_license",
                  "embargo": "has_embargo"}[kind]
