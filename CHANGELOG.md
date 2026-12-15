@@ -5,6 +5,39 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The sample, the single find and the bag** (MICRO-DM1, E.D. 15 December 2026). The
+  datamodel only, so the field tools `record_sample` and `record_find` can be built by the server.
+  - **`SampleNode`** (`node_type` `sample`, CIDOC `crmsci:S13_Sample`, section `sample_nodes`;
+    nodes 1.6.75). Its name is the sample's number. The taking stays in the node as
+    PropertyNodes: date (`absolute_time_start`), who (`has_author`), position, elevation,
+    orientation, weight/volume with unit, material, `planned_analysis` (repeatable, a term of
+    the proposed vocabulary `em-sample-analysis`). A quantity «not measured» is no PropertyNode:
+    the observations say it in words. The sampling group is an identifier (`sampling_group`)
+    plus the mark `control_sample`. There is no group node. **Its glyph is left undecided**:
+    no visual rule, and `symbol` says «to be defined» (an open decision of E.D.).
+  - **`sampled_from`** (sample → US/USN, reverse `was_sampled_by`; connections 1.6.71). `cidoc`
+    stays empty on purpose: CRMsci reaches the unit through the taking. The shortcut is
+    `em:sampledFrom` (CRMem, em.ttl 1.6.40, `crmsci:` prefix added). `SampleNode` is also a
+    source of `has_property`, `has_author` and `has_documentation`.
+  - **RDF**: one `crmsci:S2_Sample_Taking` per sample (`<sample>/taking`) with `O5_removed` →
+    sample, `O3_sampled_from` → each unit, `P14_carried_out_by` → each author, `P4_has_time-span`
+    → `<taking>/time` (`P82_at_some_time_within` the date). The working graph stays lean. Read
+    back, the importer keeps `em:sampledFrom` and ignores the minted S2.
+  - **Qualia** (1.6.27): the `sampling` subcategory (`planned_analysis`, `sampling_group`,
+    `control_sample`) and the `finds` subcategory (`finds_count` with
+    `container`/`find_class`/`find_part` keys, `from_container`, `recovery_state`
+    in_situ|lifted). `volume` also accepts `l` and `ml`. PropertyNode gains the node elements
+    `container`, `find_class` and `find_part`.
+  - **The bag is not a node** (ICCD TMA): one count per unit, container, class and part, as
+    `finds_count` PropertyNodes on the unit. The merger keys them apart
+    (`finds_count@container|class|part`). A piece taken out of a bag becomes an SF `is_part_of`
+    the unit and declares `from_container` (a property, not an edge).
+  - `s3dgraphy.sampling`: `add_sample`, `add_planned_analysis`, `samples`, `samples_from`,
+    `sources_of`, `sampling_group_of`, `is_control`, `samples_in_group`, `link_to_group_of`,
+    `set_recovery_state`, `set_from_container`, `from_container`, `add_count`, `bag`, `bags`,
+    `find_out_of_bag`.
+  - Translations 1.35 (`SampleNode`, `sampled_from` in 8 languages, the six qualia, the two
+    subcategories). The shipped mappings are re-stamped (nodes 1.6.75, connections 1.6.71).
 - **An author without an ORCID is an author; a lot's id is asked by name** (MICRO deposito tre
   punti, E.D. 14 December 2026, from pyArchInit's deposits on the CNR node).
   - `rights.declare_statements` (and so `enrich_asset_dtc`, `attribute_batch`): with `author`

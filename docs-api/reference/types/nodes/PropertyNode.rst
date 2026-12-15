@@ -5,7 +5,7 @@ PropertyNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.74, connections 1.6.70) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.75, connections 1.6.71) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node representing a property (qualia) of another node.*
 
@@ -77,6 +77,12 @@ Fields
      - string
    * - ``reading_condition``
      - subject: <property>/reading, observation\_class: crmsci:S4\_Observation, from\_unit: crmsci:O8i\_was\_observed\_by, observed\_value: crmsci:O16\_observed\_value, with\_concept: crm:P2\_has\_type
+   * - ``container``
+     - string (the number of the bag or box, as written on it: P031)
+   * - ``find_class``
+     - string (the key of a concept of em-find-class: pottery, glass, metal, animal\_bone…)
+   * - ``find_part``
+     - string (the key of a concept of em-find-part: rim, base, body, handle…)
 
 Edges
 -----

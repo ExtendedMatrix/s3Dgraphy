@@ -96,7 +96,7 @@ def _dacia():
 
 def test_the_literature_is_an_edge_of_its_own_with_p67i():
     c = _json("s3Dgraphy_connections_datamodel.json")
-    assert c["s3Dgraphy_connections_model_version"] == "1.6.70"
+    assert c["s3Dgraphy_connections_model_version"] == "1.6.71"
     e = c["edge_types"]["is_referred_to_by"]
     assert e["mapping"]["cidoc"] == "P67i_is_referred_to_by"
     assert e["reverse"]["name"] == "refers_to"
@@ -124,7 +124,7 @@ def test_the_literature_is_an_edge_of_its_own_with_p67i():
 
 def test_the_phrases_are_in_every_language():
     t = _json("datamodel_translations.json")
-    assert t["version"] == "1.34"
+    assert t["version"] == "1.35"
     row = t["edge_types"]["is_referred_to_by"]
     assert row["ui_phrase_as_source"]["it"] == "{node} di cui si parla in {x}"
     assert row["ui_phrase_as_target"]["it"] == "{node} che parla di {x}"
@@ -140,7 +140,7 @@ def test_the_publication_is_a_type_of_document():
     assert cat["vocabulary_mappings"]["getty_aat"] == "300111999"
     assert cat["subtypes"]["publication"]["vocabulary_mappings"]["getty_aat"] == "300111999"
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.74"  # 1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once); 1.6.73 MICRO-PT50
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.75"  # 1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once); 1.6.73 MICRO-PT50
     props = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["DocumentNode"]["properties"]
     assert props["document_type"]["em_json"] == "data.document_type"
     sub = props["document_subtype"]

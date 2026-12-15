@@ -5,7 +5,7 @@ Types — nodes and edges
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.74, connections 1.6.70) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.75, connections 1.6.71) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 The types of the EM language: what ``em.graph`` returns as :class:`~s3dgraphy.em.NodeView` and :class:`~s3dgraphy.em.EdgeView`, and what ``tx.add_node`` / ``tx.add_edge`` accept. The edges a node may have are checked by the contract at every write.
 
@@ -224,6 +224,10 @@ Node types
      - ``RSF``
      - Repositioned Special Find
      - Reperto speciale riposizionato
+   * - :ref:`SampleNode <type-SampleNode>`
+     - ``sample``
+     - Sample
+     - Campione
    * - :ref:`SemanticShapeNode <type-SemanticShapeNode>`
      - ``semantic_shape``
      - Semantic Shape
@@ -572,6 +576,10 @@ Edge types
      - Regards as origin
      - Considera come origine
      - ``is_regarded_as_origin_by``
+   * - :ref:`sampled_from <edge-sampled_from>`
+     - Sampled from
+     - Prelevato da
+     - ``was_sampled_by``
    * - :ref:`studied_specifically <edge-studied_specifically>`
      - Studied specifically
      - Ha studiato in particolare

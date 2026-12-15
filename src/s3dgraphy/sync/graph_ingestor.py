@@ -1667,4 +1667,6 @@ _NON_STRAT_TYPES: frozenset[str] = frozenset({
     "HeritageDeclarationEventNode",
     # MICRO-PT45: a group or community (E74) is an actor, not a unit.
     "CommunityNode",
+    # MICRO-DM1: a sample (S13) is matter taken from a unit, not a unit.
+    "SampleNode",
 })

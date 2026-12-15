@@ -1,6 +1,6 @@
 {
  "_generated": "by `python -m s3dgraphy.tools.sync_node_datamodel` — DO NOT hand-edit. The flat class hierarchy (parent/node_type/description) is derived from the Python Node subclasses; hand-authored semantics and CIDOC mappings live in s3Dgraphy_node_datamodel.json.",
- "s3Dgraphy_data_model_version": "1.6.74",
+ "s3Dgraphy_data_model_version": "1.6.75",
  "node_types": {
   "ActivityNodeGroup": {
    "parent": "GroupNode",
@@ -256,6 +256,11 @@
    "parent": "StratigraphicNode",
    "node_type": "RSF",
    "description": "Repositioned Special Find (RSF) — a physical object, fixed and"
+  },
+  "SampleNode": {
+   "parent": "Node",
+   "node_type": "sample",
+   "description": "A sample taken from a unit or a cut (crmsci:S13 Sample): sediment for"
   },
   "SemanticShapeNode": {
    "parent": "Node",

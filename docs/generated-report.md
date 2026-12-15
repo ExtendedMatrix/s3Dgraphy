@@ -10,10 +10,10 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev191 |
-| nodes datamodel | 1.6.72 |
-| connections datamodel | 1.6.70 |
-| qualia datamodel | 1.6.26 |
+| s3dgraphy (library) | 1.6.0.dev196 |
+| nodes datamodel | 1.6.75 |
+| connections datamodel | 1.6.71 |
+| qualia datamodel | 1.6.27 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
 | CRMsci | 3.2 |
@@ -22,7 +22,7 @@ Every figure on this page is read off the datamodels and the installed package a
 | CRMinf | 1.2.1 |
 | HDT-O | 1.1 |
 | PROV-O | W3C Recommendation 2013-04-30 |
-| CRMem | 1.6.38 |
+| CRMem | 1.6.40 |
 
 ## Node types
 
@@ -30,10 +30,10 @@ The three populations, named apart — see this module's docstring for why there
 
 | What | Count |
 | --- | --- |
-| declared in the node datamodel | 67 |
-| — of which authorable types | 63 |
+| declared in the node datamodel | 68 |
+| — of which authorable types | 64 |
 | — of which abstract family bases | 4 |
-| field-level mapping blocks (not node types) | 9 |
+| field-level mapping blocks (not node types) | 10 |
 | entries with no mapping block | 0 |
 
 Abstract family bases: `GroupNode`, `Node`, `ParadataNode`, `StratigraphicNode`.
@@ -42,15 +42,15 @@ Abstract family bases: `GroupNode`, `Node`, `ParadataNode`, `StratigraphicNode`.
 
 | What | Count |
 | --- | --- |
-| declared in the connections datamodel | 73 |
-| — of which live (not deprecated) | 72 |
-| — declaring a named reverse direction | 65 |
+| declared in the connections datamodel | 74 |
+| — of which live (not deprecated) | 73 |
+| — declaring a named reverse direction | 66 |
 
 ## Python classes
 
 | What | Count |
 | --- | --- |
-| Python node classes in the generated registry | 71 |
+| Python node classes in the generated registry | 72 |
 | — of which abstract (no own node_type) | 4 |
 | present in the registry, absent from the datamodel | 4 |
 
@@ -62,13 +62,13 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 
 | What | Count |
 | --- | --- |
-| public API callables | 295 |
-| test modules in tests/ | 319 |
+| public API callables | 296 |
+| test modules in tests/ | 328 |
 | test modules in tests/*/ | 84 |
 
 ## Alignment by ontology
 
-Of the 67 node types declared, **22 reuse a class from an existing ontology unchanged** and **45 declare a class in the Extended Matrix namespace**. Every one of the latter keeps a CIDOC anchor, so the table below covers all of them.
+Of the 68 node types declared, **23 reuse a class from an existing ontology unchanged** and **45 declare a class in the Extended Matrix namespace**. Every one of the latter keeps a CIDOC anchor, so the table below covers all of them.
 
 Node types, by the ontology of the CIDOC class they are anchored to:
 
@@ -80,7 +80,7 @@ Node types, by the ontology of the CIDOC class they are anchored to:
 | hdto | 6 |
 | crminf | 3 |
 | crmgeo | 2 |
-| crmsci | 1 |
+| crmsci | 2 |
 
 Edge types, by the ontology of the CIDOC predicate they emit. An edge with no CIDOC predicate is a *declared absence*: the family has no term for that relation and the edge is emitted on its extension predicate alone.
 
@@ -88,7 +88,7 @@ Edge types, by the ontology of the CIDOC predicate they emit. An edge with no CI
 | --- | --- |
 | crm | 40 |
 | hdto | 12 |
-| (none declared) | 10 |
+| (none declared) | 11 |
 | crmdig | 6 |
 | crmarchaeo | 2 |
 | prov | 2 |
@@ -98,7 +98,7 @@ Edge types carrying a second, extension predicate beside (or instead of) the CID
 
 | Ontology | Edge types |
 | --- | --- |
-| em | 15 |
+| em | 16 |
 | CRMarchaeo | 11 |
 | prov | 7 |
 | CIDOC-CRM | 5 |

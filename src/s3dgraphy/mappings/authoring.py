@@ -121,7 +121,7 @@ _NODE_SECTIONS = (
     "node_types", "stratigraphic_nodes", "temporal_nodes", "group_nodes",
     "paradata_nodes", "reference_nodes", "visualization_nodes", "rights_nodes",
     "container_nodes", "hdto_nodes", "dtc_nodes", "narrative_nodes",
-    "fallback_nodes",
+    "sample_nodes", "fallback_nodes",
 )
 
 

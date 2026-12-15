@@ -40,7 +40,16 @@ from ..edges.edge import Edge
 # (``_canonical_spelling``), so two spellings of one bond are not a conflict.
 #: The qualia a unit may carry more than once, one PropertyNode each
 #: (``repeatable: true`` in em_qualia_types.json).
-REPEATABLE_QUALIA = frozenset({"alternative_label"})
+REPEATABLE_QUALIA = frozenset({"alternative_label",
+                               # MICRO-DM1: a sample may be meant for two
+                               # analyses (flotation AND radiocarbon), one
+                               # PropertyNode each
+                               "planned_analysis"})
+
+#: The node elements that tell one COUNT of a bag from another of the same unit
+#: (MICRO-DM1, E.D. 15 Dec 2026, the logic of the ICCD Tabella Materiali): the
+#: container, the class and the part — node datamodel 1.6.75, quale finds_count.
+COUNT_ELEMENTS = ("container", "find_class", "find_part")
 
 STRATIGRAPHIC_EDGE_TYPES = {
     'overlies', 'is_overlain_by',
@@ -1010,6 +1019,12 @@ class GraphMerger:
         condition = " ".join(str((getattr(pn, "data", None) or {}).get("reading_condition") or "").split())
         if condition:
             prop_type = f"{prop_type}@{condition}"
+        if prop_type == "finds_count":
+            # MICRO-DM1: one count per container, class and part — «P031:
+            # 2 rims, 1 base, 9 body sherds» are three claims, never merged
+            data = getattr(pn, "data", None) or {}
+            parts = [" ".join(str(data.get(k) or "").split()) for k in COUNT_ELEMENTS]
+            return f"{prop_type}@" + "|".join(parts)
         if prop_type in REPEATABLE_QUALIA:
             value = " ".join(str(getattr(pn, "value", "") or "").split())
             scheme = " ".join(str((getattr(pn, "data", None) or {}).get("scheme") or "").split())

@@ -5,7 +5,7 @@ has_documentation
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.74, connections 1.6.70) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.75, connections 1.6.71) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Indicates that the element has an associated documentation node.*
 
@@ -19,7 +19,7 @@ has_documentation
    * - Reverse
      - ``is_documentation_of``
    * - Source
-     - :ref:`StratigraphicNode <type-StratigraphicNode>`, :ref:`SpecialFindUnit <type-SpecialFindUnit>`, :ref:`VirtualStratigraphicUnit <type-VirtualStratigraphicUnit>`, :ref:`PropertyNode <type-PropertyNode>`
+     - :ref:`StratigraphicNode <type-StratigraphicNode>`, :ref:`SpecialFindUnit <type-SpecialFindUnit>`, :ref:`VirtualStratigraphicUnit <type-VirtualStratigraphicUnit>`, :ref:`PropertyNode <type-PropertyNode>`, :ref:`SampleNode <type-SampleNode>`
    * - Target
      - :ref:`DocumentNode <type-DocumentNode>`
    * - CIDOC

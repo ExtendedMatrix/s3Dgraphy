@@ -37,7 +37,7 @@ def _dm():
 
 def test_the_scale_declares_the_class_and_the_work_is_an_e18():
     dm = _dm()
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.74"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.75"
     fu = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]
     assert fu["mapping"]["cidoc"] == "E24 Physical Human-Made Thing"          # the default
     assert fu["em_extension"]["subclass_of"] == ["crm:E18_Physical_Thing"]

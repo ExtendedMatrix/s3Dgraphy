@@ -138,7 +138,7 @@ def test_the_sheet_has_no_draft_and_is_up_to_date(tmp_path):
 def test_the_working_language_is_declared_on_the_graph_node():
     from s3dgraphy.language import STUDY_LANG_KEY
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.74"  # 1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once);
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.75"  # 1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once);
     p = dm["container_nodes"]["GraphNode"]["properties"]["language"]
     assert p["kind"] == "node_element" and p["em_json"] == f"data.{STUDY_LANG_KEY}"
     assert p["rdf"] == "dcterms:language" and p["cidoc"].startswith("P72_has_language")

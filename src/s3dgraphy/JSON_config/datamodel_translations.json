@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.34",
+ "version": "1.35",
  "languages": [
   "en",
   "it",
@@ -2616,6 +2616,46 @@
     "fr": "Un groupe ou une communauté (crm:E74 Group) : les fidèles d'un sanctuaire, la population d'une ville, les nations d'une convention. C'est le groupe qu'une HC10 Heritage Valuation considère comme origine (HP12) ou a pour destinataire (HP13).",
     "de": "Eine Gruppe oder Gemeinschaft (crm:E74 Group): die Gläubigen eines Heiligtums, die Bevölkerung einer Stadt, die Nationen einer Konvention. Die Gruppe, die eine HC10 Heritage Valuation als Ursprung betrachtet (HP12) oder an die sie sich richtet (HP13)."
    }
+  },
+  "SampleNode": {
+   "label": {
+    "en": "Sample",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Campione",
+    "el": "Δείγμα",
+    "he": "דגימה",
+    "es": "Muestra",
+    "pl": "Próbka",
+    "ro": "Probă",
+    "fr": "Échantillon",
+    "de": "Probe"
+   },
+   "description": {
+    "en": "A sample (crmsci:S13 Sample): an amount of matter taken from a stratigraphic unit or a cut to be analysed — 10 kg of sediment for flotation (S041), charcoal from the basal lens for radiocarbon (S042), an oriented block for micromorphology (S043), 50 ml for pollen (S044). Python: SampleNode (node_type='sample'), its name the sample's number. Tied to the unit or cut it comes from by sampled_from (one or more). THE TAKING STAYS IN THE NODE (E.D., 15 Dec 2026): the date (absolute_time_start), who took it (has_author → AuthorNode), where (position in words, absolute_position, elevation), how oriented (orientation), how much (weight, volume — a quantity with its unit; absent = not measured: the box stays empty, no number is guessed, and the sample's observations say it in words, «weight not measured» — a PropertyNode cannot carry a comment beside its value, its description mirrors it), the material (material_type) and the analysis it is meant for (planned_analysis, a term of em-sample-analysis, repeatable) are its PropertyNodes; nothing of it goes in data. THE SAMPLING GROUP is an identifier on each sample (sampling_group) and the mark «control sample» (control_sample, the sample taken outside the feature to compare with): no group node. In RDF the taking is an S2 Sample Taking of its own (<sample>/taking: O3 sampled from the unit, O5 removed the sample, P14 carried out by the author, P4 its date); the working graph stays lean.",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Un campione (crmsci:S13 Sample): una quantità di materia prelevata da un'unità stratigrafica o da un taglio per essere analizzata — 10 kg di sedimento per la flottazione (S041), carbone dalla lente basale per il radiocarbonio (S042), un blocco orientato per la micromorfologia (S043), 50 ml per i pollini (S044). Python: SampleNode (node_type='sample'), il nome è il numero del campione. È legato all'unità o al taglio da cui proviene da sampled_from (uno o più). IL PRELIEVO RESTA NEL NODO (E.D., 15 dic 2026): la data (absolute_time_start), chi l'ha fatto (has_author → AuthorNode), dove (posizione a parole, absolute_position, elevation), come è orientato (orientation), quanto (weight, volume — una quantità con la sua unità; assente = non misurato: la casella resta vuota, nessun numero è indovinato, e le osservazioni del campione lo dicono a parole, «peso non misurato» — una PropertyNode non può portare un commento accanto al valore, la sua descrizione lo specchia), il materiale (material_type) e l'analisi a cui è destinato (planned_analysis, un termine di em-sample-analysis, ripetibile) sono sue PropertyNode; niente va nel data. IL GRUPPO DI CAMPIONATURA è un identificativo su ogni campione (sampling_group) più il segno «campione di controllo» (control_sample, il campione preso fuori dalla struttura per il confronto): nessun nodo gruppo. In RDF il prelievo è un S2 Sample Taking a parte (<campione>/taking: O3 prelevato da l'unità, O5 ha rimosso il campione, P14 eseguito da l'autore, P4 la sua data); il grafo di lavoro resta snello.",
+    "el": "A sample (crmsci:S13 Sample): an amount of matter taken from a stratigraphic unit or a cut to be analysed — 10 kg of sediment for flotation (S041), charcoal from the basal lens for radiocarbon (S042), an oriented block for micromorphology (S043), 50 ml for pollen (S044). Python: SampleNode (node_type='sample'), its name the sample's number. Tied to the unit or cut it comes from by sampled_from (one or more). THE TAKING STAYS IN THE NODE (E.D., 15 Dec 2026): the date (absolute_time_start), who took it (has_author → AuthorNode), where (position in words, absolute_position, elevation), how oriented (orientation), how much (weight, volume — a quantity with its unit; absent = not measured: the box stays empty, no number is guessed, and the sample's observations say it in words, «weight not measured» — a PropertyNode cannot carry a comment beside its value, its description mirrors it), the material (material_type) and the analysis it is meant for (planned_analysis, a term of em-sample-analysis, repeatable) are its PropertyNodes; nothing of it goes in data. THE SAMPLING GROUP is an identifier on each sample (sampling_group) and the mark «control sample» (control_sample, the sample taken outside the feature to compare with): no group node. In RDF the taking is an S2 Sample Taking of its own (<sample>/taking: O3 sampled from the unit, O5 removed the sample, P14 carried out by the author, P4 its date); the working graph stays lean.",
+    "he": "A sample (crmsci:S13 Sample): an amount of matter taken from a stratigraphic unit or a cut to be analysed — 10 kg of sediment for flotation (S041), charcoal from the basal lens for radiocarbon (S042), an oriented block for micromorphology (S043), 50 ml for pollen (S044). Python: SampleNode (node_type='sample'), its name the sample's number. Tied to the unit or cut it comes from by sampled_from (one or more). THE TAKING STAYS IN THE NODE (E.D., 15 Dec 2026): the date (absolute_time_start), who took it (has_author → AuthorNode), where (position in words, absolute_position, elevation), how oriented (orientation), how much (weight, volume — a quantity with its unit; absent = not measured: the box stays empty, no number is guessed, and the sample's observations say it in words, «weight not measured» — a PropertyNode cannot carry a comment beside its value, its description mirrors it), the material (material_type) and the analysis it is meant for (planned_analysis, a term of em-sample-analysis, repeatable) are its PropertyNodes; nothing of it goes in data. THE SAMPLING GROUP is an identifier on each sample (sampling_group) and the mark «control sample» (control_sample, the sample taken outside the feature to compare with): no group node. In RDF the taking is an S2 Sample Taking of its own (<sample>/taking: O3 sampled from the unit, O5 removed the sample, P14 carried out by the author, P4 its date); the working graph stays lean.",
+    "es": "A sample (crmsci:S13 Sample): an amount of matter taken from a stratigraphic unit or a cut to be analysed — 10 kg of sediment for flotation (S041), charcoal from the basal lens for radiocarbon (S042), an oriented block for micromorphology (S043), 50 ml for pollen (S044). Python: SampleNode (node_type='sample'), its name the sample's number. Tied to the unit or cut it comes from by sampled_from (one or more). THE TAKING STAYS IN THE NODE (E.D., 15 Dec 2026): the date (absolute_time_start), who took it (has_author → AuthorNode), where (position in words, absolute_position, elevation), how oriented (orientation), how much (weight, volume — a quantity with its unit; absent = not measured: the box stays empty, no number is guessed, and the sample's observations say it in words, «weight not measured» — a PropertyNode cannot carry a comment beside its value, its description mirrors it), the material (material_type) and the analysis it is meant for (planned_analysis, a term of em-sample-analysis, repeatable) are its PropertyNodes; nothing of it goes in data. THE SAMPLING GROUP is an identifier on each sample (sampling_group) and the mark «control sample» (control_sample, the sample taken outside the feature to compare with): no group node. In RDF the taking is an S2 Sample Taking of its own (<sample>/taking: O3 sampled from the unit, O5 removed the sample, P14 carried out by the author, P4 its date); the working graph stays lean.",
+    "pl": "A sample (crmsci:S13 Sample): an amount of matter taken from a stratigraphic unit or a cut to be analysed — 10 kg of sediment for flotation (S041), charcoal from the basal lens for radiocarbon (S042), an oriented block for micromorphology (S043), 50 ml for pollen (S044). Python: SampleNode (node_type='sample'), its name the sample's number. Tied to the unit or cut it comes from by sampled_from (one or more). THE TAKING STAYS IN THE NODE (E.D., 15 Dec 2026): the date (absolute_time_start), who took it (has_author → AuthorNode), where (position in words, absolute_position, elevation), how oriented (orientation), how much (weight, volume — a quantity with its unit; absent = not measured: the box stays empty, no number is guessed, and the sample's observations say it in words, «weight not measured» — a PropertyNode cannot carry a comment beside its value, its description mirrors it), the material (material_type) and the analysis it is meant for (planned_analysis, a term of em-sample-analysis, repeatable) are its PropertyNodes; nothing of it goes in data. THE SAMPLING GROUP is an identifier on each sample (sampling_group) and the mark «control sample» (control_sample, the sample taken outside the feature to compare with): no group node. In RDF the taking is an S2 Sample Taking of its own (<sample>/taking: O3 sampled from the unit, O5 removed the sample, P14 carried out by the author, P4 its date); the working graph stays lean.",
+    "ro": "A sample (crmsci:S13 Sample): an amount of matter taken from a stratigraphic unit or a cut to be analysed — 10 kg of sediment for flotation (S041), charcoal from the basal lens for radiocarbon (S042), an oriented block for micromorphology (S043), 50 ml for pollen (S044). Python: SampleNode (node_type='sample'), its name the sample's number. Tied to the unit or cut it comes from by sampled_from (one or more). THE TAKING STAYS IN THE NODE (E.D., 15 Dec 2026): the date (absolute_time_start), who took it (has_author → AuthorNode), where (position in words, absolute_position, elevation), how oriented (orientation), how much (weight, volume — a quantity with its unit; absent = not measured: the box stays empty, no number is guessed, and the sample's observations say it in words, «weight not measured» — a PropertyNode cannot carry a comment beside its value, its description mirrors it), the material (material_type) and the analysis it is meant for (planned_analysis, a term of em-sample-analysis, repeatable) are its PropertyNodes; nothing of it goes in data. THE SAMPLING GROUP is an identifier on each sample (sampling_group) and the mark «control sample» (control_sample, the sample taken outside the feature to compare with): no group node. In RDF the taking is an S2 Sample Taking of its own (<sample>/taking: O3 sampled from the unit, O5 removed the sample, P14 carried out by the author, P4 its date); the working graph stays lean.",
+    "fr": "A sample (crmsci:S13 Sample): an amount of matter taken from a stratigraphic unit or a cut to be analysed — 10 kg of sediment for flotation (S041), charcoal from the basal lens for radiocarbon (S042), an oriented block for micromorphology (S043), 50 ml for pollen (S044). Python: SampleNode (node_type='sample'), its name the sample's number. Tied to the unit or cut it comes from by sampled_from (one or more). THE TAKING STAYS IN THE NODE (E.D., 15 Dec 2026): the date (absolute_time_start), who took it (has_author → AuthorNode), where (position in words, absolute_position, elevation), how oriented (orientation), how much (weight, volume — a quantity with its unit; absent = not measured: the box stays empty, no number is guessed, and the sample's observations say it in words, «weight not measured» — a PropertyNode cannot carry a comment beside its value, its description mirrors it), the material (material_type) and the analysis it is meant for (planned_analysis, a term of em-sample-analysis, repeatable) are its PropertyNodes; nothing of it goes in data. THE SAMPLING GROUP is an identifier on each sample (sampling_group) and the mark «control sample» (control_sample, the sample taken outside the feature to compare with): no group node. In RDF the taking is an S2 Sample Taking of its own (<sample>/taking: O3 sampled from the unit, O5 removed the sample, P14 carried out by the author, P4 its date); the working graph stays lean.",
+    "de": "A sample (crmsci:S13 Sample): an amount of matter taken from a stratigraphic unit or a cut to be analysed — 10 kg of sediment for flotation (S041), charcoal from the basal lens for radiocarbon (S042), an oriented block for micromorphology (S043), 50 ml for pollen (S044). Python: SampleNode (node_type='sample'), its name the sample's number. Tied to the unit or cut it comes from by sampled_from (one or more). THE TAKING STAYS IN THE NODE (E.D., 15 Dec 2026): the date (absolute_time_start), who took it (has_author → AuthorNode), where (position in words, absolute_position, elevation), how oriented (orientation), how much (weight, volume — a quantity with its unit; absent = not measured: the box stays empty, no number is guessed, and the sample's observations say it in words, «weight not measured» — a PropertyNode cannot carry a comment beside its value, its description mirrors it), the material (material_type) and the analysis it is meant for (planned_analysis, a term of em-sample-analysis, repeatable) are its PropertyNodes; nothing of it goes in data. THE SAMPLING GROUP is an identifier on each sample (sampling_group) and the mark «control sample» (control_sample, the sample taken outside the feature to compare with): no group node. In RDF the taking is an S2 Sample Taking of its own (<sample>/taking: O3 sampled from the unit, O5 removed the sample, P14 carried out by the author, P4 its date); the working graph stays lean."
+   }
   }
  },
  "qualia": {
@@ -3178,6 +3218,27 @@
     "de": "Bautechnik"
    }
   },
+  "control_sample": {
+   "label": {
+    "en": "Control Sample",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Campione di controllo",
+    "el": "Δείγμα ελέγχου",
+    "he": "דגימת ביקורת",
+    "es": "Muestra de control",
+    "pl": "Próbka kontrolna",
+    "ro": "Probă de control",
+    "fr": "Échantillon témoin",
+    "de": "Kontrollprobe"
+   }
+  },
   "current_custodian": {
    "label": {
     "en": "Current Custodian",
@@ -3661,6 +3722,27 @@
     "de": "Form der stratigraphischen Einheit"
    }
   },
+  "finds_count": {
+   "label": {
+    "en": "Count of Finds",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Conteggio dei reperti",
+    "el": "Καταμέτρηση ευρημάτων",
+    "he": "ספירת ממצאים",
+    "es": "Recuento de hallazgos",
+    "pl": "Liczba znalezisk",
+    "ro": "Numărătoarea descoperirilor",
+    "fr": "Comptage du mobilier",
+    "de": "Fundzählung"
+   }
+  },
   "finish": {
    "label": {
     "en": "Surface Finish",
@@ -3743,6 +3825,27 @@
     "ro": "Fragilitate",
     "fr": "Fragilité",
     "de": "Fragilität"
+   }
+  },
+  "from_container": {
+   "label": {
+    "en": "From Container",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Dal contenitore",
+    "el": "Από το δοχείο",
+    "he": "ממכל",
+    "es": "Del contenedor",
+    "pl": "Z pojemnika",
+    "ro": "Din recipient",
+    "fr": "Du contenant",
+    "de": "Aus dem Behälter"
    }
   },
   "geometry": {
@@ -4249,6 +4352,27 @@
     "de": "Stilperiode"
    }
   },
+  "planned_analysis": {
+   "label": {
+    "en": "Planned Analysis",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Analisi prevista",
+    "el": "Προβλεπόμενη ανάλυση",
+    "he": "ניתוח מתוכנן",
+    "es": "Análisis previsto",
+    "pl": "Planowana analiza",
+    "ro": "Analiză prevăzută",
+    "fr": "Analyse prévue",
+    "de": "Geplante Analyse"
+   }
+  },
   "porosity": {
    "label": {
     "en": "Porosity",
@@ -4375,6 +4499,27 @@
     "de": "Feld des Datensatzes"
    }
   },
+  "recovery_state": {
+   "label": {
+    "en": "Recovery State",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Stato del recupero",
+    "el": "Κατάσταση ανάσυρσης",
+    "he": "מצב השליפה",
+    "es": "Estado de recuperación",
+    "pl": "Stan wydobycia",
+    "ro": "Starea recuperării",
+    "fr": "État du prélèvement",
+    "de": "Bergungszustand"
+   }
+  },
   "refers_to_time": {
    "label": {
     "en": "Time Referred To",
@@ -4478,6 +4623,27 @@
     "ro": "Funcție rituală",
     "fr": "Fonction rituelle",
     "de": "Rituelle Funktion"
+   }
+  },
+  "sampling_group": {
+   "label": {
+    "en": "Sampling Group",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Gruppo di campionatura",
+    "el": "Ομάδα δειγματοληψίας",
+    "he": "קבוצת דגימה",
+    "es": "Grupo de muestreo",
+    "pl": "Grupa próbkowania",
+    "ro": "Grup de eșantionare",
+    "fr": "Groupe d'échantillonnage",
+    "de": "Probengruppe"
    }
   },
   "school": {
@@ -5343,6 +5509,48 @@
     "ro": "Qualia temporale",
     "fr": "Qualia temporels",
     "de": "Zeitliche Qualia"
+   }
+  },
+  "sampling": {
+   "label": {
+    "en": "Sampling Qualia",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Qualia di campionatura",
+    "el": "Qualia δειγματοληψίας",
+    "he": "קוואליה של דגימה",
+    "es": "Qualia de muestreo",
+    "pl": "Qualia próbkowania",
+    "ro": "Qualia de eșantionare",
+    "fr": "Qualia d'échantillonnage",
+    "de": "Qualia der Probenahme"
+   }
+  },
+  "finds": {
+   "label": {
+    "en": "Finds Qualia",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Qualia dei reperti",
+    "el": "Qualia ευρημάτων",
+    "he": "קוואליה של ממצאים",
+    "es": "Qualia de hallazgos",
+    "pl": "Qualia znalezisk",
+    "ro": "Qualia descoperirilor",
+    "fr": "Qualia du mobilier",
+    "de": "Qualia der Funde"
    }
   }
  },
@@ -8854,6 +9062,65 @@
     "ro": "{node} care vorbește despre {x}",
     "fr": "{node} qui parle de {x}",
     "de": "{node}, das {x} behandelt"
+   }
+  },
+  "sampled_from": {
+   "label": {
+    "en": "Sampled from",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Prelevato da",
+    "el": "Λήφθηκε από",
+    "he": "נדגם מ",
+    "es": "Muestreado de",
+    "pl": "Pobrana z",
+    "ro": "Prelevată din",
+    "fr": "Prélevé dans",
+    "de": "Entnommen aus"
+   },
+   "ui_phrase_as_source": {
+    "en": "{node} from {x}",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "{node} da {x}",
+    "el": "{node} από {x}",
+    "he": "{node} מ{x}",
+    "es": "{node} de {x}",
+    "pl": "{node} z {x}",
+    "ro": "{node} din {x}",
+    "fr": "{node} de {x}",
+    "de": "{node} aus {x}"
+   },
+   "ui_phrase_as_target": {
+    "en": "{node} sampled by {x}",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "{node} campionata da {x}",
+    "el": "{node} δειγματοληπτήθηκε από {x}",
+    "he": "{node} נדגמה על ידי {x}",
+    "es": "{node} muestreada por {x}",
+    "pl": "{node} opróbowana przez {x}",
+    "ro": "{node} eșantionată de {x}",
+    "fr": "{node} échantillonnée par {x}",
+    "de": "{node} beprobt durch {x}"
    }
   }
  },

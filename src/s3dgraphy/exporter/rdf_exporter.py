@@ -2887,6 +2887,51 @@ class RDFExporter:
         ctx.add((role_iri, RDF.type, CRM.E55_Type))
         self.stats["acts_roles"] = self.stats.get("acts_roles", 0) + 1
 
+    def _serialize_sample_taking(self, g: S3DGraph, edge: Any, inverted: bool,
+                                 ctx) -> None:
+        """``sampled_from`` (connections 1.6.71, MICRO-DM1, E.D. 15 Dec 2026):
+        the TAKING of a sample, which the working graph keeps inside the sample
+        as its properties, written as a ``crmsci:S2_Sample_Taking`` of its own
+        (``mapping.projection``)::
+
+            <sample>/taking a crmsci:S2_Sample_Taking ;
+                crmsci:O5_removed      <sample> ;
+                crmsci:O3_sampled_from <unit> ;          # one per sampled_from
+                crm:P14_carried_out_by <author> ;        # each has_author → AuthorNode
+                crm:P4_has_time-span   <sample>/taking/time .
+            <sample>/taking/time a crm:E52_Time-Span ;
+                crm:P82_at_some_time_within "<absolute_time_start>" .
+
+        Minted, no node of the graph (as the S4 of a reading condition); the
+        shortcut ``em:sampledFrom`` goes out beside it as the edge's
+        extension. Idempotent: a sample taken from two units has one S2."""
+        sample_id = edge.edge_target if inverted else edge.edge_source
+        unit_id = edge.edge_source if inverted else edge.edge_target
+        sample = g.find_node_by_id(sample_id)
+        if sample is None or type(sample).__name__ != "SampleNode":
+            return
+        sample_iri = self._node_iri(g.graph_id, sample_id)
+        taking = URIRef(f"{sample_iri}/taking")
+        ctx.add((taking, RDF.type, CRMSCI.S2_Sample_Taking))
+        ctx.add((taking, CRMSCI.O5_removed, sample_iri))
+        ctx.add((taking, CRMSCI.O3_sampled_from, self._node_iri(g.graph_id, unit_id)))
+        for e in g.edges:
+            if e.edge_source != sample_id:
+                continue
+            other = g.find_node_by_id(e.edge_target)
+            if e.edge_type == "has_author" and type(other).__name__ == "AuthorNode":
+                ctx.add((taking, CRM.P14_carried_out_by,
+                         self._node_iri(g.graph_id, e.edge_target)))
+            elif e.edge_type == "has_property" and other is not None \
+                    and getattr(other, "property_type", None) == "absolute_time_start":
+                when = self._to_text(getattr(other, "value", None))
+                if when:
+                    ts = URIRef(f"{taking}/time")
+                    ctx.add((taking, CRM["P4_has_time-span"], ts))
+                    ctx.add((ts, RDF.type, CRM["E52_Time-Span"]))
+                    ctx.add((ts, CRM.P82_at_some_time_within, Literal(when)))
+        self.stats["sample_takings"] = self.stats.get("sample_takings", 0) + 1
+
     def _serialize_projection(self, g: S3DGraph, edge: Any, ctx) -> bool:
         """``mapping.projection_when`` (connections 1.6.45): when the RECENT end
         of the edge — its source as drawn, the target of a reverse-named edge —
@@ -3118,6 +3163,11 @@ class RDFExporter:
 
         if edge_type == "has_author" and not inverted:
             self._serialize_act_author(g, edge, source_iri, target_iri, ctx)
+
+        if edge_type == "sampled_from":
+            # MICRO-DM1: the taking as a crmsci:S2 of its own; em:sampledFrom
+            # (the declared-absent cidoc's extension) goes out below
+            self._serialize_sample_taking(g, edge, inverted, ctx)
 
         if predicate is not None:
             ctx.add((source_iri, predicate, target_iri))
