@@ -230,3 +230,91 @@ def test_section_of():
     assert rb.section_of(two, None) is None
     listed = {"graphs": [{"graph_id": "a", "nodes": []}, {"graph_id": "b", "nodes": []}]}
     assert rb.section_of(listed, "b") is listed["graphs"][1]
+
+
+# ── #47: what a client sends unstamped, the base takes stamped ───────────────
+
+def _field(uid, field, value, second=None, author=None):
+    return api.make_op("update_field", node_id=uid, field=field, value=value,
+                       **({"ts": TS % second} if second is not None else {}),
+                       **({"author": author} if author else {}))
+
+
+def _base_with(*ops):
+    doc = {"graphs": {"g1": {"nodes": [], "edges": []}}}
+    for op in ops:
+        assert api.apply_op(doc["graphs"]["g1"], op)["applied"], op
+    return doc
+
+
+def _value(doc, uid, field):
+    from s3dgraphy.crdt import get_field
+    node = next(n for n in doc["graphs"]["g1"]["nodes"] if n["id"] == uid)
+    return get_field(node, field)
+
+
+def test_an_unstamped_remove_edge_is_refused_and_says_why():
+    sec = _base_with(_unit("u1", "US 1", 1), _unit("u2", "US 2", 1),
+                     _edge("e12", "u1", "u2", 2))["graphs"]["g1"]
+    answer = api.apply_op(sec, {"op": "remove_edge", "id": "e12"})
+    assert not answer["applied"] and "without a clock" in answer["reason"]
+    assert [e["id"] for e in rb.live_document({"graphs": {"g1": sec}})["graphs"]["g1"]["edges"]] == ["e12"]
+    stamped = api.apply_op(sec, {"op": "remove_edge", "id": "e12", "ts": TS % 3, "author": "a"})
+    assert stamped["applied"]
+
+
+def test_advance_stamps_a_sent_field_edit_just_after_the_field_clock():
+    base = _base_with(_unit("u1", "US 1", 1), _field("u1", "data.colore", "rosso", 5, "b"))
+    out = rb.advance(base, [_field("u1", "data.colore", "blu")], graph_id="g1", author="me")
+    assert _value(out, "u1", "data.colore") == "blu"              # not refused as stale
+    from s3dgraphy.crdt import field_clock
+    node = out["graphs"]["g1"]["nodes"][0]
+    clock = field_clock(node, "data.colore")
+    assert clock.ts == "2026-12-15T10:00:05.001Z" and clock.by == "me"
+    assert _value(base, "u1", "data.colore") == "rosso"           # a copy
+
+
+def test_the_stamp_is_older_than_what_the_node_stamped_since():
+    """A colleague's later edit of the same field still wins in the base: the
+    stamp is the field's clock + 1 ms, not the client's wall clock."""
+    base = _base_with(_unit("u1", "US 1", 1), _field("u1", "data.colore", "rosso", 5, "b"))
+    out = rb.advance(base, [_field("u1", "data.colore", "blu")], graph_id="g1", author="me")
+    later, _ = rb.apply_feed(out, [
+        {"graph_id": "g1", "op": _field("u1", "data.colore", "blu", 7, "me")},     # ours, as the node stamped it
+        {"graph_id": "g1", "op": _field("u1", "data.colore", "verde", 8, "b")}])   # the colleague's, after
+    assert _value(later, "u1", "data.colore") == "verde"
+
+
+def test_advance_stamps_a_sent_remove_edge_and_the_relation_is_gone():
+    base = _base_with(_unit("u1", "US 1", 1), _unit("u2", "US 2", 1), _edge("e12", "u1", "u2", 2))
+    out = rb.advance(base, [{"op": "remove_edge", "id": "e12"}], graph_id="g1", author="me")
+    assert rb.live_document(out)["graphs"]["g1"]["edges"] == []
+    mark = out["graphs"]["g1"]["edges"][0]["attributes"]["removed"]
+    assert mark["ts"] == "2026-12-15T10:00:02.001Z"
+    # by the triple, and on a relation with no clock of its own: the epoch
+    bare = _base_with(_unit("u1", "US 1", 1), _unit("u2", "US 2", 1),
+                      api.make_op("add_edge", id="e", source="u1", target="u2", edge_type="is_after"))
+    gone = rb.advance(bare, [{"op": "remove_edge", "source": "u1", "edge_type": "is_after",
+                              "target": "u2"}], graph_id="g1")
+    assert rb.live_document(gone)["graphs"]["g1"]["edges"] == []
+
+
+def test_advance_stamps_a_sent_remove_node_after_every_hand_on_it():
+    """The node stamp is at the second, a field clock at the millisecond: the
+    removal must come after both, or the node stays alive (`is_removed`)."""
+    base = _base_with(_unit("u1", "US 1", 1),
+                      api.make_op("update_field", node_id="u1", field="data.colore", value="x",
+                                  ts="2026-12-15T10:00:05.700Z", author="b"))
+    out = rb.advance(base, [{"op": "remove_node", "id": "u1"}], graph_id="g1")
+    assert rb.live_document(out)["graphs"]["g1"]["nodes"] == []
+
+
+def test_advance_keeps_stamps_and_authors_it_was_given():
+    base = _base_with(_unit("u1", "US 1", 1), _field("u1", "data.colore", "rosso", 5, "b"))
+    out = rb.advance(base, [_field("u1", "data.colore", "blu", 9, "c"),
+                            {**_field("u1", "name", "US 1bis"), "author": "d"}],
+                     graph_id="g1", author="me")
+    from s3dgraphy.crdt import field_clock
+    node = out["graphs"]["g1"]["nodes"][0]
+    assert field_clock(node, "data.colore").ts == TS % 9 and field_clock(node, "data.colore").by == "c"
+    assert field_clock(node, "name").by == "d"

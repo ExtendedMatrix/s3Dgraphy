@@ -1366,6 +1366,14 @@ def apply_op_to_section(section: Dict[str, Any], op: Dict[str, Any], *,
         return OpResult(True, "added")
 
     # remove_edge
+    if not clock.stamped:
+        # (#47) unstamped, the removal would leave an EMPTY mark that
+        # `live_edges` does not read as removed: the relation stays live and
+        # the op would still be reported applied. Whoever applies a removal
+        # stamps it first (the node does on arrival, `room_base.advance` for a
+        # client's base). Same rule in EMStudio ``crdt.ts``.
+        return OpResult(False, "remove_edge without a clock (ts): a removal is "
+                               "stamped before it is applied")
     edge_id = str(op.get("id") or "")
     triple = (op.get("source"), op.get("edge_type"), op.get("target"))
     for existing in edges:

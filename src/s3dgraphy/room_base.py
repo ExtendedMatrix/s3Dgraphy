@@ -185,8 +185,72 @@ def room_now(node: str, room: str, token: Optional[str],
 
 # ── moving the base by what was sent ─────────────────────────────────────────
 
+#: The clock of something that never had one: the stamp of a sent operation
+#: on a field, relation or node the base holds without a clock.
+EPOCH_STAMP = "1970-01-01T00:00:00.001Z"
+
+
+def _just_after(ts: Optional[str]) -> Optional[str]:
+    """``ts`` plus one millisecond, in the CRDT's spelling; None if unreadable."""
+    try:
+        moment = datetime.datetime.fromisoformat(str(ts).strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=datetime.timezone.utc)
+    moment = moment.astimezone(datetime.timezone.utc) + datetime.timedelta(milliseconds=1)
+    return moment.strftime("%Y-%m-%dT%H:%M:%S.") + f"{moment.microsecond // 1000:03d}Z"
+
+
+def _after(clocks: Iterable[Any]) -> str:
+    """One millisecond after the newest of ``clocks`` (the epoch if none)."""
+    from .crdt import newer, Clock
+    best = Clock(ts=None, by=None)
+    for c in clocks:
+        if c is not None and c.stamped:
+            best = newer(best, c) if best.stamped else c
+    return (_just_after(best.ts) if best.stamped else None) or EPOCH_STAMP
+
+
+def _stamp_for_base(section: Optional[Dict[str, Any]], op: Dict[str, Any]) -> Optional[str]:
+    """The ``ts`` an unstamped SENT op takes in the base (#47): the clock of
+    what it acts on plus one millisecond. Newer than what the base holds, so
+    it is applied; older than anything the node stamped since, so when the
+    feed replays the node's own stamp of the same op, and any colleague's
+    later one, they land on top in the order the room took them. A wall clock
+    would not be safe: a client whose clock runs ahead would beat, in its own
+    base, the later edits of its colleagues. ``None``: the op needs no stamp
+    (an ``add_*`` is taken unstamped)."""
+    from .crdt import REMOVED_KEY, Clock, creation_stamp, field_clock, known_fields, node_stamp
+    kind = op.get("op")
+    section = section or {}
+    nodes = {str(n.get("id")): n for n in section.get("nodes") or []}
+    if kind == "update_field":
+        node = nodes.get(str(op.get("node_id") or op.get("id") or ""))
+        return _after([field_clock(node, str(op.get("field") or ""))] if node else [])
+    if kind == "remove_node":
+        node = nodes.get(str(op.get("id") or op.get("node_id") or ""))
+        if not node:
+            return EPOCH_STAMP
+        # after every hand on the node: a field clock newer than the mark would
+        # keep the node alive (`is_removed`), and the node stamp is at the second
+        return _after([node_stamp(node), creation_stamp(node)]
+                      + [field_clock(node, f) for f in known_fields(node)])
+    if kind == "remove_edge":
+        triple = (op.get("source"), op.get("edge_type"), op.get("target"))
+        for edge in section.get("edges") or []:
+            if (str(edge.get("id")) == str(op.get("id") or "")
+                    or (edge.get("source"), edge.get("edge_type"), edge.get("target")) == triple):
+                attrs = edge.get("attributes") or {}
+                return _after([Clock(ts=attrs.get(k), by=None) for k in ("modified_at", "created_at")]
+                              + [Clock.from_dict(attrs.get(REMOVED_KEY))
+                                 if isinstance(attrs.get(REMOVED_KEY), dict) else None])
+        return EPOCH_STAMP
+    return None
+
+
 def advance(doc: Dict[str, Any], sent: List[Dict[str, Any]], *,
-            graph_id: Optional[str] = None) -> Dict[str, Any]:
+            graph_id: Optional[str] = None, author: Optional[str] = None) -> Dict[str, Any]:
     """A copy of the base with the operations just SENT applied (rule 1).
 
     ``sent``: the operations as they went to the node, either bare ops (for
@@ -195,7 +259,24 @@ def advance(doc: Dict[str, Any], sent: List[Dict[str, Any]], *,
     exactly as the room did; when the room's log later replays them on top,
     they are refused as idempotent. The cursor is NOT moved: the next read
     starts from the old one and the feed brings those operations back,
-    harmlessly, together with whatever others sent meanwhile."""
+    harmlessly, together with whatever others sent meanwhile.
+
+    A client may send ``update_field`` / ``remove_node`` / ``remove_edge``
+    UNSTAMPED and let the node stamp them on arrival. Applied unstamped to
+    the base, an edit is refused as stale and a removal is refused (#47), and
+    the next compare would show them again as «to send». So each unstamped one
+    is stamped here, for the base only (:func:`_stamp_for_base`), with
+    ``author`` as its hand (the op's own author when it has one)."""
     items = [s if "op" in s and isinstance(s.get("op"), dict) else {"graph_id": graph_id, "op": s}
              for s in sent]
-    return apply_feed(doc, items)[0]
+    stamped = []
+    for item in items:
+        op = item["op"]
+        if not op.get("ts"):
+            ts = _stamp_for_base(section_of(doc, item.get("graph_id")), op)
+            if ts:
+                op = {**op, "ts": ts}
+                if author and not op.get("author"):
+                    op["author"] = author
+        stamped.append({**item, "op": op})
+    return apply_feed(doc, stamped)[0]
