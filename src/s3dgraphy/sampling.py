@@ -2,13 +2,14 @@
 
 E.D., 15 Dec 2026, 15:25 (the rationale «campione, reperto, promemoria,
 bozza», decisions 1 and 2). The grammar is in the datamodel (node datamodel
-1.6.75, connections 1.6.71, em_qualia_types 1.6.27); this module only adds,
+1.6.76, connections 1.6.72, em_qualia_types 1.6.27); this module only adds,
 links and reads, so that StratiField's ``record_sample`` / ``record_find``,
 EMStudio and the server write the same graph.
 
 THE SAMPLE (:class:`~s3dgraphy.nodes.sample_node.SampleNode`, crmsci:S13) is a
-node of its own, ``sampled_from`` the unit or the cut it was taken from. The
-taking stays in the node: every statement is a PropertyNode reached by
+node of its own, ``sampled_from`` the unit, the cut or the find (SF, RSF:
+the residues in a vessel, the mortar on an element — MICRO-DM2) it was taken
+from; never a virtual unit. The taking stays in the node: every statement is a PropertyNode reached by
 ``has_property`` (the date is ``absolute_time_start``), who took it is
 ``has_author``. The sampling group is a string the samples share
 (``sampling_group``), the control sample a mark (``control_sample``): no group
@@ -34,7 +35,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 from .nodes.property_node import PropertyNode
 from .nodes.sample_node import SampleNode
 
-#: The edge from a sample to the unit or cut it was taken from (connections 1.6.71).
+#: The edge from a sample to the unit, cut or find it was taken from (connections 1.6.72).
 SAMPLED_FROM = "sampled_from"
 #: The quale of the date of the taking (the grammar of the spatiotemporal entities).
 TAKEN_ON = "absolute_time_start"
@@ -54,8 +55,11 @@ QUANTITIES = {"weight": ("kg", "g", "lb"), "volume": ("m3", "cm3", "l", "ml")}
 #: PropertyNode's description mirrors its value: it cannot carry a comment) —
 #: and the statement is written in the sample's ``observations``.
 NOT_MEASURED = "not measured"
-#: The classes a sample may be taken from (connections 1.6.71, allowed targets).
-SAMPLE_SOURCES = ("StratigraphicUnit", "NegativeStratigraphicUnit")
+#: The classes a sample may be taken from (connections 1.6.72, allowed targets):
+#: the unit, the cut and, since MICRO-DM2 (E.D. 15 Dec 2026), the find — real
+#: matter only, never a virtual unit.
+SAMPLE_SOURCES = ("StratigraphicUnit", "NegativeStratigraphicUnit",
+                  "SpecialFindUnit", "ReusedSpecialFind")
 
 Term = Union[str, Dict[str, Any]]
 
@@ -120,7 +124,7 @@ def add_sample(graph: Any, number: str, *, sampled_from: Iterable[str],
                not_measured: Iterable[str] = (), material: Optional[Term] = None,
                planned_analysis: Iterable[Term] = (), sampling_group: Optional[str] = None,
                control: bool = False, observations: Optional[str] = None) -> SampleNode:
-    """Add a sample ``number`` (S041) taken from the units or cuts
+    """Add a sample ``number`` (S041) taken from the units, cuts or finds
     ``sampled_from`` (at least one). Every other argument is a statement of
     the taking, written as a PropertyNode of the sample (never in ``data``):
 
@@ -137,13 +141,14 @@ def add_sample(graph: Any, number: str, *, sampled_from: Iterable[str],
       each), ``sampling_group`` (the string the group shares), ``control``
       (``control_sample`` = true), ``observations``.
 
-    Returns the node. Raises ``KeyError`` when a source is not a unit or a cut."""
+    Returns the node. Raises ``KeyError`` when a source is not a unit, a cut or a find
+    (a virtual unit is refused)."""
     sources = list(sampled_from)
     if not sources:
-        raise ValueError("a sample is sampled_from at least one unit or cut")
+        raise ValueError("a sample is sampled_from at least one unit, cut or find")
     for uid in sources:
         if not _is_source(_node(graph, uid)):
-            raise KeyError(f"{uid!r} is not a stratigraphic unit or a cut "
+            raise KeyError(f"{uid!r} is not a stratigraphic unit, a cut or a find "
                            f"({', '.join(SAMPLE_SOURCES)})")
     authors = list(taken_by)
     for aid in authors:
@@ -214,13 +219,13 @@ def samples(graph: Any) -> List[SampleNode]:
 
 
 def sources_of(graph: Any, sample_id: str) -> List[str]:
-    """The units and cuts a sample was taken from (``sampled_from``)."""
+    """The units, cuts and finds a sample was taken from (``sampled_from``)."""
     return [e.edge_target for e in graph.edges
             if e.edge_source == sample_id and e.edge_type == SAMPLED_FROM]
 
 
 def samples_from(graph: Any, unit_id: str) -> List[SampleNode]:
-    """The samples taken from a unit or a cut."""
+    """The samples taken from a unit, a cut or a find."""
     ids = {e.edge_source for e in graph.edges
            if e.edge_target == unit_id and e.edge_type == SAMPLED_FROM}
     return [n for n in samples(graph) if n.node_id in ids]

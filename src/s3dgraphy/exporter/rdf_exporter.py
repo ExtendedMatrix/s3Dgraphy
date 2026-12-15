@@ -2889,7 +2889,8 @@ class RDFExporter:
 
     def _serialize_sample_taking(self, g: S3DGraph, edge: Any, inverted: bool,
                                  ctx) -> None:
-        """``sampled_from`` (connections 1.6.71, MICRO-DM1, E.D. 15 Dec 2026):
+        """``sampled_from`` (connections 1.6.71, MICRO-DM1, E.D. 15 Dec 2026; the
+        find as a source since 1.6.72, MICRO-DM2 — the projection is the same):
         the TAKING of a sample, which the working graph keeps inside the sample
         as its properties, written as a ``crmsci:S2_Sample_Taking`` of its own
         (``mapping.projection``)::

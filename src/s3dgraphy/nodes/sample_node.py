@@ -3,8 +3,8 @@
 E.D., 15 Dec 2026, 15:25 (decision 1 of the rationale «campione, reperto,
 promemoria, bozza», brain ``progetti/stratigraph/design/em-design-razionale-
 cinque-decisioni-20261215``): the sample is a node type of its own, mapped on
-CRMsci S13 Sample, with an edge towards the unit (or the cut) it was taken from
-(``sampled_from``).
+CRMsci S13 Sample, with an edge towards the unit (or the cut, or — since connections 1.6.72,
+MICRO-DM2 — the find, SF or RSF) it was taken from (``sampled_from``).
 
 CRMsci 3.2 (https://cidoc-crm.org/extensions/crmsci/rdfs/3.2/CRMsci_v3.2.rdf):
 
@@ -38,7 +38,7 @@ from .base_node import Node
 
 
 class SampleNode(Node):
-    """A sample taken from a unit or a cut (crmsci:S13 Sample): sediment for
+    """A sample taken from a unit, a cut or a find (crmsci:S13 Sample): sediment for
     flotation, charcoal for radiocarbon, an oriented block for micromorphology.
     ``node_type = "sample"``. Its name is the sample's number (S041)."""
     node_type = "sample"

@@ -5,6 +5,15 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **A sample taken from a find** (MICRO-DM2, E.D. 15 December 2026, 16:55; open decision 3 of
+  DM1). `sampled_from` also admits a `SpecialFindUnit` (SF) and a `ReusedSpecialFind` (RSF) as
+  its target — the residues in a vessel, the mortar on a reused element — beside the unit and
+  the cut (connections 1.6.72). A virtual unit (USV, VSF and their series) is still refused: a
+  sample comes only from real matter. `s3dgraphy.sampling.SAMPLE_SOURCES` and `add_sample`
+  follow. The RDF projection is unchanged (an S2 with `O3_sampled_from` → the find); the
+  `em:sampledFrom` comment says so (em.ttl stays 1.6.40, no new term). Nodes 1.6.76: only the
+  `SampleNode` description, scope note and mapping text. Mappings re-stamped (nodes 1.6.76,
+  connections 1.6.72).
 - **The sample, the single find and the bag** (MICRO-DM1, E.D. 15 December 2026). The
   datamodel only, so the field tools `record_sample` and `record_find` can be built by the server.
   - **`SampleNode`** (`node_type` `sample`, CIDOC `crmsci:S13_Sample`, section `sample_nodes`;
