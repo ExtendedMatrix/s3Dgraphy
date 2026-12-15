@@ -622,9 +622,11 @@ class GraphIngestor:
                 for node in graph.nodes:
                     if not _is_epoch_node_local(node):
                         continue
-                    attrs = getattr(node, "attributes", None) or {}
-                    periodo = attrs.get("periodo")
-                    fase = attrs.get("fase")
+                    # attributes, then data (an epoch read from an em.json
+                    # keeps them there), then the id: since #49 the id is
+                    # the row's node_uuid and says nothing about the row
+                    from ..unit_row import epoch_key
+                    periodo, fase = epoch_key(node)
                     if periodo is None:
                         continue
                     key = (str(periodo), str(fase) if fase is not None else "")
@@ -757,22 +759,26 @@ class GraphIngestor:
                             if not _is_epoch_node_local(node):
                                 continue
                             eattrs = getattr(node, "attributes", None) or {}
-                            periodo = eattrs.get("periodo")
-                            fase = eattrs.get("fase")
-                            # Fall back to parsing from node_id when attrs
-                            # are stripped by the importer.
-                            if periodo is None:
-                                tid = getattr(node, "node_id", "") or ""
-                                m = _re.match(
-                                    r"^epoch_([^_]+)_(.+?)(_synthetic)?$",
-                                    str(tid))
-                                if m:
-                                    periodo, fase = m.group(1), m.group(2)
+                            # attributes, data, then the id (#49: see above)
+                            from ..unit_row import epoch_key
+                            periodo, fase = epoch_key(node)
                             if periodo is None:
                                 continue
                             ekey = (str(periodo),
                                     str(fase) if fase is not None else "")
                             if ekey in existing_epochs:
+                                # a row made before #49 (no node_uuid): it
+                                # learns the epoch's id, never overwrites one
+                                epoch_uuid = _epoch_node_uuid(conn, node)
+                                if epoch_uuid:
+                                    conn.execute(
+                                        text(
+                                            "UPDATE periodizzazione_table SET node_uuid = :u "
+                                            "WHERE sito = :sito AND CAST(periodo AS TEXT) = :p "
+                                            "AND CAST(fase AS TEXT) = :f "
+                                            "AND (node_uuid IS NULL OR node_uuid = '')"),
+                                        {"u": epoch_uuid, "sito": sito,
+                                         "p": ekey[0], "f": ekey[1]})
                                 continue
                             # 27 Nov 2026 (E.D.): the row is read from the
                             # EpochNode's own fields (unit_row.epoch_columns):
@@ -797,20 +803,26 @@ class GraphIngestor:
                                 periodo_i = int(periodo)
                             except (TypeError, ValueError):
                                 periodo_i = None
+                            # #49: the row keeps the epoch's id as its
+                            # node_uuid, so the next export names the epoch
+                            # as the room does
+                            epoch_uuid = _epoch_node_uuid(conn, node)
                             conn.execute(
                                 text(
                                     "INSERT INTO periodizzazione_table "
                                     "(sito, periodo, fase, descrizione, "
                                     " cron_iniziale, cron_finale, "
-                                    " datazione_estesa) "
+                                    " datazione_estesa"
+                                    + (", node_uuid" if epoch_uuid else "") + ") "
                                     "VALUES (:sito, :periodo, :fase, :descrizione, "
-                                    " :cron_ini, :cron_fin, :datazione)"
+                                    " :cron_ini, :cron_fin, :datazione"
+                                    + (", :node_uuid" if epoch_uuid else "") + ")"
                                 ),
                                 {
                                     "sito": sito, "periodo": periodo_i, "fase": fase,
                                     "descrizione": descrizione,
                                     "cron_ini": cron_ini_i, "cron_fin": cron_fin_i,
-                                    "datazione": datazione,
+                                    "datazione": datazione, "node_uuid": epoch_uuid,
                                 },
                             )
 
@@ -1550,6 +1562,31 @@ from ..rapporti import is_declared_unnumbered as _is_declared_unnumbered  # MICR
 # periodizzazione-row matcher at ~line 1233) still reach for `_re`,
 # so we keep the local alias to avoid name-error regressions.
 import re as _re
+
+
+#: the ids an epoch takes when its row has no node_uuid: the projector's
+#: fallback and the pyarchinit importer's own
+_EPOCH_FALLBACK_ID = _re.compile(r"^epoch(_|::)")
+
+
+def _epoch_node_uuid(conn, node):
+    """The ``periodizzazione_table.node_uuid`` an epoch's row takes (#49):
+    the EpochNode's id, unless it is a fallback name (``epoch_<p>_<f>``,
+    ``epoch::…``), the table has no such column, or another row (of another
+    site) already holds it — then None, and the row is written without."""
+    from ._db_handle import _columns_of
+    nid = str(getattr(node, "node_id", "") or "").strip()
+    if not nid or _EPOCH_FALLBACK_ID.match(nid):
+        return None
+    try:
+        if "node_uuid" not in _columns_of(conn.engine, "periodizzazione_table"):
+            return None
+        taken = conn.execute(
+            text("SELECT 1 FROM periodizzazione_table WHERE node_uuid = :u LIMIT 1"),
+            {"u": nid}).fetchone()
+    except Exception:
+        return None
+    return None if taken else nid
 
 
 def _row_payload(reader, node, sito, unnumbered):
