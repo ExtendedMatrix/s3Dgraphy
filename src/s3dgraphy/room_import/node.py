@@ -600,3 +600,51 @@ def asset_reference(base: str, token: Optional[str], room_id: str, path: str,
         raise RoomError(f"could not reach the node: {exc.reason}") from exc
     info["url"] = asset_url(base, room_id, info.get("ref") or body.get("sha256") or "")
     return info
+
+
+# ── reading a room: the whole document, or the operations after a cursor ─────
+# (ExtendedMatrix/s3Dgraphy#45; used by :mod:`s3dgraphy.room_base`)
+
+#: Operations asked per page of the feed (the node's default and ceiling).
+FEED_PAGE = 500
+
+
+def _get_json(base: str, path: str, token: Optional[str], timeout: float) -> Dict[str, Any]:
+    answer = _call(urllib.request.Request(_url(base, path), method="GET",
+                                          headers=_json_headers(token)), timeout)
+    if not isinstance(answer, dict):
+        raise RoomError(f"the node gave no JSON object for {path.split('?')[0]}")
+    return answer
+
+
+def fetch_document(base: str, room_id: str, token: Optional[str], *,
+                   timeout: float = 60.0) -> Dict[str, Any]:
+    """`GET {node}/v1/rooms/{id}/document` → `{doc, cursor, …}`."""
+    return _get_json(base, f"/v1/rooms/{urllib.parse.quote(room_id, safe='')}/document",
+                     token, timeout)
+
+
+def ops_after(base: str, room_id: str, token: Optional[str], cursor: str, *,
+              page: int = FEED_PAGE, timeout: float = 60.0) -> Dict[str, Any]:
+    """Every page of `GET {node}/v1/rooms/{id}/ops?after=cursor`.
+
+    `{granted: True, cursor, operations: [{graph_id, op}, …]}`, or
+    `{granted: False, reason, detail, operations: [], cursor: None}` when the
+    node cannot serve that cursor: then read the document. A refusal never
+    gives a cursor (the node's rule: the only way to get one is the document).
+    """
+    out: List[Dict[str, Any]] = []
+    after = cursor
+    quoted = urllib.parse.quote(room_id, safe="")
+    while True:
+        answer = _get_json(base, f"/v1/rooms/{quoted}/ops?"
+                           + urllib.parse.urlencode({"after": after, "limit": page}),
+                           token, timeout)
+        if not answer.get("granted"):
+            return {"granted": False, "reason": answer.get("reason"),
+                    "detail": answer.get("detail"), "operations": [], "cursor": None}
+        out.extend(answer.get("operations") or [])
+        after = answer.get("cursor") or after
+        if not answer.get("has_more"):
+            return {"granted": True, "cursor": after, "operations": out,
+                    "reason": None, "detail": None}
