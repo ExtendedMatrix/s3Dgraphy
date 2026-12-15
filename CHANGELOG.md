@@ -5,6 +5,18 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The glyph of the sample** (MICRO-DM4, E.D. 15 December 2026, 17:14; open decision 1 of
+  DM1). The `SampleNode` is drawn in the grammar of the HDT-O layer: the square plate of
+  `heritage_entity.svg` and `study.svg` with a grey test tube holding the sediment in two layers
+  (`src/2D/hdto/sample.svg`). The control sample (`control_sample` true) has the same plate with
+  a dashed outline (`src/2D/hdto/sample_control.svg`, the dashes drawn as segments, the frame of
+  the HC10 proposal). Visual rules 1.6.69: `sample` in `2d_render_glyph_types.types`,
+  `hdto_glyphs` and `aspect`; `2d_glyphs.sample` and `2d_glyphs.sample:control` from
+  `glyphs_from_svg --write`; the variant `sample:control` is `computed` by
+  `s3dgraphy.sampling.is_control` (the mark is a PropertyNode, not a field of data);
+  `node_styles.SMP` with no 3D yet (a small cylinder at the point of the taking is open work:
+  the repo has no generator of the proxies' `.glb`). Nodes 1.6.77: only the `SampleNode`
+  symbol. Mappings re-stamped; the HDT-O sheet's footer and PDF follow the rules.
 - **A sample taken from a find** (MICRO-DM2, E.D. 15 December 2026, 16:55; open decision 3 of
   DM1). `sampled_from` also admits a `SpecialFindUnit` (SF) and a `ReusedSpecialFind` (RSF) as
   its target — the residues in a vessel, the mortar on a reused element — beside the unit and

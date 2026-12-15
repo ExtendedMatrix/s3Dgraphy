@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><!-- sample:control · EM · SampleNode, the CONTROL SAMPLE (the quale control_sample true: the sample taken outside the feature to compare with) · crmsci:S13 Sample: the same test tube with the sediment in two layers, in the same plate with a DASHED outline. The dashes are drawn as segments (the glyph format has no stroke-dasharray): the dashed frame of heritage_valuation_proposal.svg, the same plate, so the dashes of the HDT-O layer are one. Drawn for E.D. on 15 Dec 2026 (proposal .claude/wip/prompts/glifo-campione-controllo.svg, drawn there with stroke-dasharray 16 10), APPROVED by E.D. on 15 Dec 2026, 17:14, adopted in visual rules 1.6.69 (MICRO-DM4). Same licence as the datamodel. -->
+<rect x="4" y="4" width="120" height="120" rx="14" fill="#FFFFFF"/>
+<path d="M4 26L4 18A14 14 0 0 1 18 4L26 4M102 4L110 4A14 14 0 0 1 124 18L124 26M124 102L124 110A14 14 0 0 1 110 124L102 124M26 124L18 124A14 14 0 0 1 4 110L4 102M35 4L49 4M35 124L49 124M4 35L4 49M124 35L124 49M57 4L71 4M57 124L71 124M4 57L4 71M124 57L124 71M79 4L93 4M79 124L93 124M4 79L4 93M124 79L124 93" fill="none" stroke="#333333" stroke-width="7"/>
+<path d="M40 20H88V29H40Z" fill="#6E6E6E"/>
+<path d="M48 29V90A16 16 0 0 0 80 90V29" fill="none" stroke="#6E6E6E" stroke-width="7" stroke-linejoin="round"/>
+<path d="M51.5 62H76.5V90A12.5 12.5 0 0 1 51.5 90Z" fill="#6E6E6E"/>
+<path d="M51.5 76H76.5" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+</svg>

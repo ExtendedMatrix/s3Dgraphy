@@ -43,7 +43,7 @@ def _json(name):
 
 def test_the_crown_in_attesa_is_approved():
     vr = _json("em_visual_rules.json")
-    assert vr["version"] in ("1.6.67", "1.6.68") and "MICRO-PT50" in vr["_changelog"]["1.6.67"]  # 1.6.68 MICRO-PT51
+    assert vr["version"] in ("1.6.67", "1.6.68", "1.6.69") and "MICRO-PT50" in vr["_changelog"]["1.6.67"]  # 1.6.68 MICRO-PT51
     e = vr["2d_glyphs"]["crown:pending"]
     assert e["source"] == "src/2D/hdto/crown_pending.svg" and not e.get("draft")
     text = (CONFIG / e["source"]).read_text(encoding="utf-8")
@@ -138,7 +138,7 @@ def test_the_sheet_has_no_draft_and_is_up_to_date(tmp_path):
 def test_the_working_language_is_declared_on_the_graph_node():
     from s3dgraphy.language import STUDY_LANG_KEY
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.76"  #  1.6.75 MICRO-DM1 (SampleNode);1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once);
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.77"  #   1.6.77 MICRO-DM4 (the sample's symbol); 1.6.76 MICRO-DM2 (sample from a find); 1.6.75 MICRO-DM1 (SampleNode);1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once);
     p = dm["container_nodes"]["GraphNode"]["properties"]["language"]
     assert p["kind"] == "node_element" and p["em_json"] == f"data.{STUDY_LANG_KEY}"
     assert p["rdf"] == "dcterms:language" and p["cidoc"].startswith("P72_has_language")

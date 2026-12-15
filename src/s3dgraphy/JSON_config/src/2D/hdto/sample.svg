@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><!-- EM · SampleNode (sample) · crmsci:S13 Sample: a test tube with the sediment in two layers. HDT-O grammar: the pictogram (#6E6E6E, ground) inside a SQUARE plate (white paper, #333333 ink, stroke 7) — the plate of the HDT-O layer (heritage_entity.svg, study.svg). Drawn for E.D. on 15 Dec 2026 (proposal .claude/wip/prompts/glifo-campione.svg), APPROVED by E.D. on 15 Dec 2026, 17:14 (decision 1 left open by MICRO-DM1), adopted in visual rules 1.6.69 (MICRO-DM4). The control sample (control_sample true) has the same plate with a DASHED outline: sample_control.svg. Same licence as the datamodel. -->
+<rect x="4" y="4" width="120" height="120" rx="14" fill="#FFFFFF" stroke="#333333" stroke-width="7"/>
+<path d="M40 20H88V29H40Z" fill="#6E6E6E"/>
+<path d="M48 29V90A16 16 0 0 0 80 90V29" fill="none" stroke="#6E6E6E" stroke-width="7" stroke-linejoin="round"/>
+<path d="M51.5 62H76.5V90A12.5 12.5 0 0 1 51.5 90Z" fill="#6E6E6E"/>
+<path d="M51.5 76H76.5" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+</svg>

@@ -50,7 +50,7 @@ def _site() -> Graph:
 
 def test_the_sample_is_a_node_type_of_its_own_mapped_on_s13():
     dm = _load("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.76"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.77"  # 1.6.77 MICRO-DM4 (the sample's symbol)
     s = dm["sample_nodes"]["SampleNode"]
     assert s["parent"] == "Node"
     assert s["mapping"]["cidoc"] == "crmsci:S13_Sample"
@@ -65,13 +65,19 @@ def test_the_sample_is_a_node_type_of_its_own_mapped_on_s13():
     assert SampleNode.node_type == "sample"
 
 
-def test_the_glyph_of_the_sample_is_a_declared_placeholder():
-    """The glyph is E.D.'s to decide: no visual rule is written, the
-    datamodel says «to be defined»."""
+def test_the_glyph_of_the_sample_is_the_hdto_plate_with_a_test_tube():
+    """Until MICRO-DM4 the glyph was a declared placeholder («to be defined»,
+    no visual rule). E.D. decided it on 15 Dec 2026, 17:14 (MICRO-DM4): the
+    HDT-O plate with a test tube, the control sample dashed. The rule exists
+    and points to src/2D/hdto/sample.svg and sample_control.svg; the detailed
+    checks are in tests/test_dm4_glifo_del_campione.py."""
     dm = _load("s3Dgraphy_node_datamodel.json")
-    assert dm["sample_nodes"]["SampleNode"]["symbol"].startswith("to be defined")
-    vr = (CFG / "em_visual_rules.json").read_text(encoding="utf-8")
-    assert "SampleNode" not in vr and '"SMP"' not in vr
+    symbol = dm["sample_nodes"]["SampleNode"]["symbol"]
+    assert not symbol.startswith("to be defined") and "src/2D/hdto/sample.svg" in symbol
+    vr = _load("em_visual_rules.json")
+    assert vr["2d_glyphs"]["sample"]["source"] == "src/2D/hdto/sample.svg"
+    assert vr["2d_glyphs"]["sample:control"]["source"] == "src/2D/hdto/sample_control.svg"
+    assert vr["node_styles"]["SMP"]["2d_file_vect"] == "src/2D/hdto/sample.svg"
 
 
 def test_sampled_from_goes_from_the_sample_to_the_unit_or_the_cut():

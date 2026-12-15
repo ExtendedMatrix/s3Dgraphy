@@ -136,6 +136,7 @@ STYLE_KEY: Dict[str, str] = {
     "extractor": "EXT", "combiner": "COMB", "author": "AUTH",
     "author_ai": "AUTH_AI", "license": "LIC", "embargo": "EMB",
     "narrative": "NARR", "SE": "SE", "document": "DOC",
+    "sample": "SMP",                 # 1.6.69 (MICRO-DM4): the sample, HDT-O plate
 }
 
 _KAPPA = 0.5522847498307936          # a quarter circle as one cubic
