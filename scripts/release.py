@@ -65,6 +65,14 @@ HERE = Path(__file__).resolve().parent
 PARENT = Path(os.environ.get("EM_RELEASE_PARENT") or HERE.parent.parent).resolve()
 ROOT = PARENT / "s3Dgraphy"
 
+#: StratiField's repository: `stratigraph-stratifield` since 30 Nov 2026; a
+#: workspace that still has only the old folder `stratigraph-chatbot` is read
+#: there, and step 8 says so (MICRO, 18 Dec 2026). With the symbolic link
+#: stratigraph-chatbot → stratigraph-stratifield both exist: the new name wins.
+STRATIFIELD_NEW, STRATIFIELD_OLD = "stratigraph-stratifield", "stratigraph-chatbot"
+STRATIFIELD = (STRATIFIELD_OLD if not (PARENT / STRATIFIELD_NEW / ".git").exists()
+               and (PARENT / STRATIFIELD_OLD / ".git").exists() else STRATIFIELD_NEW)
+
 PIP = shlex.split(os.environ.get("EM_RELEASE_PIP") or f"{shlex.quote(sys.executable)} -m pip")
 PYTHON = os.environ.get("EM_RELEASE_PYTHON") or "python3"
 TMP = Path(os.environ.get("EM_RELEASE_TMP") or "/tmp")
@@ -81,13 +89,13 @@ EXIT_WAIT = 75   # the same code verifica-provenance.sh gives «not visible yet�
 
 #: the repositories a release touches, in the order the precondition reads them
 REPOS = ["s3Dgraphy", "dtcstamp", "EMStudio", "EM-blender-tools", "stratigraph-server",
-         "stratigraph-templates", "stratigraph-chatbot", "3D-survey-collection"]
+         "stratigraph-templates", STRATIFIELD, "3D-survey-collection"]
 
 #: what steps 6–8 write, per repository: after s3dgraphy V is on PyPI, changes
 #: HERE are the release's own work in progress, not somebody's unsaved edits
 WRITES = {
     "stratigraph-templates": ["registry/", "dist/"],
-    "stratigraph-chatbot": ["schede/", "vocabolari/", "pyproject.toml"],
+    STRATIFIELD: ["schede/", "vocabolari/", "pyproject.toml"],
     "EMStudio": ["tools/requirements.txt", "frontend/src/assets/", "crates/em-core/assets/"],
     # app/__init__.py and pyproject.toml's own `version`: bump-s3dgraphy.sh counts
     # one more iteration of the server when it moves the pin (W3, 4 Oct 2026)
@@ -101,7 +109,7 @@ WRITES = {
 def commit_messages(v: str, d: str | None) -> dict:
     return {
         "stratigraph-templates": f"Snapshot s3Dgraphy {v} from PyPI",
-        "stratigraph-chatbot": f"Vendor the schede against s3Dgraphy {v} and require it",
+        STRATIFIELD: f"Vendor the schede against s3Dgraphy {v} and require it",
         "EMStudio": f"Pin s3dgraphy {v}",
         "stratigraph-server": f"Pin s3dgraphy {v} in one place and its two copies, and count one more iteration of the server",
         "EM-blender-tools": f"Bundle s3dgraphy {v}" + (f" and dtcstamp {d}" if d else ""),
@@ -1394,27 +1402,31 @@ class EMtools(Step):
 # ── 8 · StratiField's pin ────────────────────────────────────────────────────
 
 class StratiFieldPin(Step):
-    n, title = 8, "StratiField (stratigraph-chatbot) pyproject: s3dgraphy>=V"
+    n, title = 8, "StratiField pyproject: s3dgraphy>=V"
+
+    @staticmethod
+    def where() -> str:
+        return "" if STRATIFIELD == STRATIFIELD_NEW else f" (in {STRATIFIELD_OLD}, the old folder: {STRATIFIELD_NEW} is not here)"
 
     def check(self, c):
-        if not exists("stratigraph-chatbot"):
+        if not exists(STRATIFIELD):
             return SKIP, "not here"
-        t = _read(repo("stratigraph-chatbot") / "pyproject.toml")
+        t = _read(repo(STRATIFIELD) / "pyproject.toml")
         if pin_stratifield(t, c.v):
-            return DONE, f'"s3dgraphy>={c.v}" in pyproject.toml'
+            return DONE, f'"s3dgraphy>={c.v}" in pyproject.toml' + self.where()
         m = re.search(r'"s3dgraphy>=([^"]+)"', t)
-        return TODO, f"pyproject.toml says >={m.group(1) if m else '?'}"
+        return TODO, f"pyproject.toml says >={m.group(1) if m else '?'}" + self.where()
 
     def plan(self, c):
-        return [("stratigraph-chatbot", f'pyproject.toml: "s3dgraphy>={c.v}"')]
+        return [(STRATIFIELD, f'pyproject.toml: "s3dgraphy>={c.v}"')]
 
     def run(self, c):
         state, proof = self.check(c)
         if state != TODO:
             print(f"    {proof} — skipped", flush=True)
             return
-        rewrite(repo("stratigraph-chatbot") / "pyproject.toml", r'"s3dgraphy>=[^"]+"', f'"s3dgraphy>={c.v}"')
-        ok(f'stratigraph-chatbot: "s3dgraphy>={c.v}"')
+        rewrite(repo(STRATIFIELD) / "pyproject.toml", r'"s3dgraphy>=[^"]+"', f'"s3dgraphy>={c.v}"')
+        ok(f'{STRATIFIELD}: "s3dgraphy>={c.v}"' + self.where())
 
 
 # ── 9 · the pin commits ──────────────────────────────────────────────────────
@@ -1423,7 +1435,7 @@ def at_v_in(name: str, text_of, c: Ctx) -> bool:
     """Is the pin (or snapshot) of `name` at V in the text `text_of(path)` gives?"""
     if name == "stratigraph-templates":
         return snapshot_version(text_of("registry/s3dgraphy-snapshot.json")) == c.v
-    if name == "stratigraph-chatbot":
+    if name == STRATIFIELD:
         return bool(pin_stratifield(text_of("pyproject.toml"), c.v))
     if name == "EMStudio":
         return bool(pin_studio(text_of("tools/requirements.txt"), c.v))
@@ -1436,7 +1448,7 @@ def at_v_in(name: str, text_of, c: Ctx) -> bool:
 
 
 def proof_file(name: str) -> str:
-    return {"stratigraph-templates": "registry/s3dgraphy-snapshot.json", "stratigraph-chatbot": "pyproject.toml",
+    return {"stratigraph-templates": "registry/s3dgraphy-snapshot.json", STRATIFIELD: "pyproject.toml",
             "EMStudio": "tools/requirements.txt", "stratigraph-server": "pyproject.toml",
             "EM-blender-tools": EMtools.REQ}[name]
 

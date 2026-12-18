@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -175,7 +176,8 @@ case "$1" in
     [[ "$FAKE_FAIL" == propagate ]] && { echo "after-bump failed (fake)" >&2; exit 1; }
     v="$(v_of)"; P=..
     sed -i.bak "s/\"s3dgraphy_version\": \".*\"/\"s3dgraphy_version\": \"$v\"/" $P/stratigraph-templates/registry/s3dgraphy-snapshot.json
-    echo "{\"against\": \"$v\"}" > $P/stratigraph-chatbot/schede/new.json
+    SF=$P/stratigraph-stratifield; [[ -d $SF ]] || SF=$P/stratigraph-chatbot   # the old folder
+    echo "{\"against\": \"$v\"}" > $SF/schede/new.json
     sed -i.bak "s/==.*/==$v/" $P/EMStudio/tools/requirements.txt
     sed -i.bak "s/\(s3dgraphy\[geo,rdf\]==\)[^\"]*/\1$v/" $P/stratigraph-server/pyproject.toml
     rm -f $P/*/*.bak $P/*/*/*.bak ;;
@@ -287,7 +289,8 @@ case "$1" in
     { pwd; echo "$*"; } > "$FAKE_STATE/compose.log"
     [[ -n "$FAKE_CHATBOT_STUCK" ]] && exit 0
     ( sleep "${FAKE_CHATBOT_RESTART:-0}"
-      grep -o 's3dgraphy>=[^"]*' "$FAKE_STATE/../ws/stratigraph-chatbot/pyproject.toml" | cut -d= -f2 \
+      SF="$FAKE_STATE/../ws/stratigraph-stratifield"; [[ -d $SF ]] || SF="$FAKE_STATE/../ws/stratigraph-chatbot"
+      grep -o 's3dgraphy>=[^"]*' "$SF/pyproject.toml" | cut -d= -f2 \
         > "$FAKE_STATE/chatbot.tmp"
       mv "$FAKE_STATE/chatbot.tmp" "$FAKE_STATE/chatbot.version" ) >/dev/null 2>&1 &
     exit 0 ;;
@@ -383,8 +386,8 @@ class World:
         self.repo("stratigraph-server", {"pyproject.toml": 'dependencies = [\n    "s3dgraphy[geo,rdf]==1.6.0.dev27",\n]\n',
                                          "bump-s3dgraphy.sh": SERVER_BUMP})
         self.repo("stratigraph-templates", {"registry/s3dgraphy-snapshot.json": '{\n  "s3dgraphy_version": "1.6.0.dev27"\n}\n'})
-        self.repo("stratigraph-chatbot", {"pyproject.toml": 'dependencies = [\n    "s3dgraphy>=1.6.0.dev22",\n]\n',
-                                          "schede/a.json": "{}\n"})
+        self.repo("stratigraph-stratifield", {"pyproject.toml": 'dependencies = [\n    "s3dgraphy>=1.6.0.dev22",\n]\n',
+                                              "schede/a.json": "{}\n"})
         self.repo("3D-survey-collection", {"README.md": "3DSC\n"})
 
     def repo(self, name: str, files: dict):
@@ -462,13 +465,13 @@ def test_the_round_goes_through_and_status_says_done(world):
         f"Bump version: 1.6.0.dev27 → {V}", f"Require dtcstamp {D}"]
     assert f'"dtcstamp>={D}",  # 0.1.1 lacks stamp_description' in world.git(s3d, "show", f"v{V}:pyproject.toml")
     subjects = {n: world.git(world.ws / n, "log", "-1", "--format=%s") for n in
-                ("stratigraph-templates", "stratigraph-chatbot", "stratigraph-server", "EM-blender-tools")}
+                ("stratigraph-templates", "stratigraph-stratifield", "stratigraph-server", "EM-blender-tools")}
     assert subjects == {
         "stratigraph-templates": f"Snapshot s3Dgraphy {V} from PyPI",
-        "stratigraph-chatbot": f"Vendor the schede against s3Dgraphy {V} and require it",
+        "stratigraph-stratifield": f"Vendor the schede against s3Dgraphy {V} and require it",
         "stratigraph-server": f"Pin s3dgraphy {V} in one place and its two copies, and count one more iteration of the server",
         "EM-blender-tools": f"Bundle s3dgraphy {V} and dtcstamp {D}"}
-    assert f'"s3dgraphy>={V}"' in world.git(world.ws / "stratigraph-chatbot", "show", "HEAD:pyproject.toml")
+    assert f'"s3dgraphy>={V}"' in world.git(world.ws / "stratigraph-stratifield", "show", "HEAD:pyproject.toml")
     req = world.git(world.ws / "EM-blender-tools", "show", "HEAD:scripts/requirements_wheels.txt")
     assert req.splitlines() == [f"s3dgraphy>={V},<1.7.0", f"dtcstamp>={D}"]
     assert sorted(p.name for p in (world.ws / "EM-blender-tools" / "wheels" / "cp313").iterdir()) == [
@@ -492,6 +495,44 @@ def test_the_round_goes_through_and_status_says_done(world):
     again = world.release(*FULL, "--yes")
     assert again.returncode == 0, _all(again)
     assert again.stdout.count("already done") == 11, again.stdout
+
+
+# ── StratiField by its name (MICRO, 18 Dec 2026) ─────────────────────────────
+#
+# The repository is stratigraph-stratifield since 30 Nov 2026; the release
+# found it only through the symbolic link stratigraph-chatbot → it.
+
+def test_status_reads_step_8_as_stratifield_pyproject(world):
+    st = world.release("status", *FULL)
+    assert st.returncode == 0, _all(st)
+    row = next(l for l in st.stdout.splitlines() if re.match(r"  \S +8 ", l))
+    assert row.rstrip().endswith("StratiField pyproject: s3dgraphy>=V"), row
+    assert "chatbot" not in row
+    assert "pyproject.toml says >=1.6.0.dev22" in st.stdout
+    assert "the old folder" not in st.stdout
+
+
+def test_only_the_old_folder_is_used_and_said(world):
+    (world.ws / "stratigraph-stratifield").rename(world.ws / "stratigraph-chatbot")
+    st = world.release("status", *FULL)
+    assert "(in stratigraph-chatbot, the old folder: stratigraph-stratifield is not here)" in st.stdout, st.stdout
+    r = world.release(*FULL, "--yes")
+    assert r.returncode == 0, _all(r)
+    old = world.ws / "stratigraph-chatbot"
+    assert world.git(old, "log", "-1", "--format=%s") == f"Vendor the schede against s3Dgraphy {V} and require it"
+    assert f'"s3dgraphy>={V}"' in world.git(old, "show", "HEAD:pyproject.toml")
+    assert world.git(old, "rev-list", "--count", "@{u}..HEAD") == "0"
+
+
+def test_the_symbolic_link_does_not_make_two_stratifields(world):
+    (world.ws / "stratigraph-chatbot").symlink_to("stratigraph-stratifield")
+    r = world.release(*FULL, "--yes")
+    assert r.returncode == 0, _all(r)
+    assert "stratigraph-chatbot" not in r.stdout
+    sf = world.ws / "stratigraph-stratifield"
+    assert world.git(sf, "log", "--format=%s", "-2").splitlines()[0] == \
+        f"Vendor the schede against s3Dgraphy {V} and require it"
+    assert world.git(sf, "log", "--format=%s").count("Vendor the schede") == 1
 
 
 @pytest.mark.skipif(not REAL_DTC_BUMP.exists(), reason="../dtcstamp/bump_and_push.sh is not next door")
@@ -549,7 +590,7 @@ def test_resume_after_step_6(world):
 
 
 def test_resume_after_step_9(world):
-    # the first confirmation, then templates y, chatbot y, EMStudio N, server y, EMtools y
+    # the first confirmation, then templates y, StratiField y, EMStudio N, server y, EMtools y
     r = world.release(*FULL, input="y\ny\ny\nn\ny\ny\n")
     assert r.returncode == 1, _all(r)
     assert "not committed: EMStudio" in _all(r)
@@ -557,7 +598,7 @@ def test_resume_after_step_9(world):
     assert "git push" not in r.stdout                                     # step 11 was not reached
     r = world.release(*FULL, "--yes")
     assert r.returncode == 0, _all(r)
-    for n in ("stratigraph-templates", "stratigraph-chatbot", "stratigraph-server", "EM-blender-tools"):
+    for n in ("stratigraph-templates", "stratigraph-stratifield", "stratigraph-server", "EM-blender-tools"):
         assert f"    {n}: committed (" in r.stdout, r.stdout
     assert f"EMStudio: " in r.stdout and f"Pin s3dgraphy {V}" in r.stdout
     assert world.git(world.ws / "EMStudio", "log", "--format=%s").count(f"Pin s3dgraphy {V}") == 1
