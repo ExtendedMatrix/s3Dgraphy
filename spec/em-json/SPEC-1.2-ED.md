@@ -71,6 +71,22 @@ containers can be merged by identifier, without a server.
 A relation between a unit of one graph and a unit of another is a **link**,
 kept in the graph of its source and addressed as «graph → node».
 
+**The study, its sub-studies and what each graph is (optional; 18 December
+2026).** The file is the *main study* (the monument, the collection); when it
+says so, its study node lives once, in the shelf. A study graph may carry a
+*sub-study* (one block of the monument, one face of a collection), tied to
+the main one by `includes_study` from the main study to its own, written in
+that graph, which holds the main study node by reference (the same
+identifier). A member graph may say what it is in its own `data`:
+`em_kind` `element` (a movable thing with its history), `site` or
+`landscape` — beside `em_collection`, never in the data of a node. A unit of
+one file may refer to an element studied in **another** file:
+`data.external_links` of its graph, each written like a link whose `target`
+also names the other study (`study`: `id`, `code`, `title`, `path` relative to
+this file), with an optional read-only `copy` of the element's chain for
+working offline. A reader reads the reference whether the other file is
+there or not; the truth stays in the file of the element.
+
 ### 2.2 Nodes
 
 A node has an **identifier**, a **type** and, optionally, a **name**, a
@@ -215,8 +231,9 @@ for a landscape, the `composition` (the studies it cites). A separate top-level
 `version` counts the revisions of the *work* (not of the format).
 
 **The kind of the study (optional).** `header.kind` says what the study is
-about: `site` (the default, when absent), `landscape`, `element` (§2.5) or
-`hdt`. A file of kind `hdt` is **an HDT on its own**: it holds only the HDT-O
+about: `site` (the default, when absent), `landscape`, `element` (§2.5),
+`collection` (many pieces, one graph each, each graph declaring `em_kind`
+`element`, §2.1) or `hdt`. A file of kind `hdt` is **an HDT on its own**: it holds only the HDT-O
 view of one or more heritage entities (HC1) — their digital twins, the
 valuations and declarations about them, the studies and proposition sets
 that concern them, their identifications with works — and no stratigraphy.
@@ -499,7 +516,12 @@ last resort.
 
 ## 11. Changes
 
-- **1.2 — Editor's Draft, 30 October 2026.** Additive. Added on 18 November
+- **1.2 — Editor's Draft, 30 October 2026.** Additive. Added on 18 December
+  2026 (decided by E.D. on 13 December, MICRO-PT56): §2.1, the main study in
+  the shelf and the sub-studies of the graphs (`includes_study`, connections
+  1.6.74), a member graph's `data.em_kind`, `data.external_links` towards an
+  element of another file; §2.7, `header.kind` `collection`. No key of the
+  container changes. Added on 18 November
   2026 (decided by E.D.): §2.9, controlled values kept twice (`data.concept`:
   code, label, language, vocabulary, version) and the optional top-level
   `vocabularies` that declares them, with the copy of the terms used for

@@ -900,6 +900,128 @@ def linked_graphs(container, graph_id: str) -> List[str]:
     return _linked(container, graph_id)
 
 
+# ── MICRO-PT56 · sub-studies, parallel graphs, movable things ────────────────
+
+def main_study(container):
+    """The em.json's own StudyNode — the one in the shelf — or None.
+    See :mod:`s3dgraphy.substudies`."""
+    from .substudies import main_study as _main
+    return _main(container)
+
+
+def set_main_study(container, *, graph_id: Optional[str] = None,
+                   name: Optional[str] = None, study_id: Optional[str] = None):
+    """Make the main study of the em.json, once, in the shelf (the study of
+    ``graph_id``, the same id, or a new one named ``name``)."""
+    from .substudies import set_main_study as _set
+    return _set(container, graph_id=graph_id, name=name, study_id=study_id)
+
+
+def declare_substudy(container, graph_id: str, *, name: Optional[str] = None,
+                     study_id: Optional[str] = None) -> Dict[str, Any]:
+    """Make the study of ``graph_id`` a part of the main one
+    (``includes_study``, crm:P9, written in that graph)."""
+    from .substudies import declare_substudy as _declare
+    return _declare(container, graph_id, name=name, study_id=study_id)
+
+
+def study_tree(container) -> Dict[str, Any]:
+    """The main study and, per graph, its study and role (main / sub / own)."""
+    from .substudies import study_tree as _tree
+    return _tree(container)
+
+
+def graph_kind(graph) -> Optional[str]:
+    """What a member graph declares it is (``data.em_kind``: element…)."""
+    from .substudies import graph_kind as _kind
+    return _kind(graph)
+
+
+def set_graph_kind(graph, kind: Optional[str]) -> Optional[str]:
+    """Declare what a member graph is, in its own section (never in a node)."""
+    from .substudies import set_graph_kind as _set
+    return _set(graph, kind)
+
+
+def element_of(container, graph_id: str, node_id: str, *,
+               base_dir: Optional[str] = None, resolver=None):
+    """From an SF / RSF, the graph and the chain of its element — in this
+    em.json (a link ``equals``) or in another (an external link: the file,
+    else its read-only copy, else said missing)."""
+    from .substudies import element_of as _of
+    return _of(container, graph_id, node_id, base_dir=base_dir, resolver=resolver)
+
+
+def tie_instance(container, host, element) -> Dict[str, Any]:
+    """Tie an SF / RSF of a host graph to the root of its element graph
+    (a link ``equals`` written in the host)."""
+    from .substudies import tie_instance as _tie
+    return _tie(container, host, element)
+
+
+def place_instance(container, graph_id: str, unit_id: str,
+                   model_resource_id: str, transform=None, *,
+                   name: Optional[str] = None) -> Dict[str, Any]:
+    """The proxy of an instance in the host's space: its geometry property,
+    whose shape reaches the element's model (the same resource id) and
+    carries the placement as ``data.transform``."""
+    from .substudies import place_instance as _place
+    return _place(container, graph_id, unit_id, model_resource_id, transform,
+                  name=name)
+
+
+def promote_epochs(container, graph_id: str, epoch_ids=None, *,
+                   to_graphs=None) -> Dict[str, Any]:
+    """«Promote to main graph»: the chosen epochs to the shelf, the same id;
+    ``to_graphs`` use them as shared epochs."""
+    from .substudies import promote_epochs as _promote
+    return _promote(container, graph_id, epoch_ids, to_graphs=to_graphs)
+
+
+def add_external_link(container, graph_id: str, node_id: str, *, study,
+                      target_graph_id, target_node_id: str,
+                      edge_type: str = "equals") -> Dict[str, Any]:
+    """A reference from an SF / RSF to an element of ANOTHER em.json
+    (study, graph, node) — ``graphs.<id>.data.external_links``."""
+    from .substudies import add_external_link as _add
+    return _add(container, graph_id, node_id, study=study,
+                target_graph_id=target_graph_id, target_node_id=target_node_id,
+                edge_type=edge_type)
+
+
+def move_to_graph(container, source: str, node_ids, target: str):
+    """«Move to another graph» — ids stay, cut edges become links, shared
+    paradata to the shelf. Returns a MoveResult (``undo_graph_move``).
+    See :mod:`s3dgraphy.graph_moves`."""
+    from .graph_moves import move_to_graph as _move
+    return _move(container, source, node_ids, target)
+
+
+def extract_to_parallel_graph(container, source: str, node_ids, *,
+                              graph_id: Optional[str] = None,
+                              name: Optional[str] = None,
+                              kind: Optional[str] = None):
+    """«Extract to a parallel graph»: the selection becomes a new graph."""
+    from .graph_moves import extract_to_parallel_graph as _extract
+    return _extract(container, source, node_ids, graph_id=graph_id, name=name,
+                    kind=kind)
+
+
+def merge_graphs_into(container, into: str, others):
+    """«Gather» (the gesture ``graph_moves.merge_graphs``; ``merge_graphs``
+    of this module is the read-only merged view): every node of ``others``
+    passes to ``into``, the links between them become edges, the gathered
+    graphs leave the container."""
+    from .graph_moves import merge_graphs as _merge
+    return _merge(container, into, others)
+
+
+def undo_graph_move(container, result):
+    """Take a gesture back (move, extract, gather)."""
+    from .graph_moves import undo as _undo
+    return _undo(container, result)
+
+
 # ── editorial stamps (last hand) ──────────────────────────────────────────────
 def stamp_created(node, *, by=None, at: Optional[str] = None,
                   auth=None) -> Dict[str, Any]:

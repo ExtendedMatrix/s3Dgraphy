@@ -44,7 +44,12 @@ value came from:
 * **hc1 / hc2** — the HDT-O nodes, if the study carries them;
 * **studies** — per member graph, its StudyNode and the place it took place
   at (:func:`s3dgraphy.hdto.read_hdto`): ``{graph_id, study, place}``, each
-  ``None`` when the graph does not say (MICRO lo studio usabile);
+  ``None`` when the graph does not say (MICRO lo studio usabile); from
+  MICRO-PT56 also ``role`` (``main`` / ``sub`` / ``own`` / None), ``kind``
+  (what the member graph declares, ``data.em_kind``) and ``part_of`` (the
+  main study's id, for a sub-study);
+* **main_study** — the em.json's own StudyNode, the one in the shelf
+  (:func:`s3dgraphy.substudies.main_study`), ``{id, name}`` or None;
 * **spatial** — `GraphNode.data.site_position` (GEO1), which is the SITE, not
   the georeferencing shift;
 * **language** — the working language of the study (la lingua dei dati,
@@ -96,10 +101,21 @@ KIND_LANDSCAPE = "landscape"
 #: serVSF that already exist, tied to it by changed_from and equals across
 #: graphs. Declared only, never derived.
 KIND_ELEMENT = "element"
+#: MICRO-PT56 (E.D., 13 Dec 2026): a COLLECTION is a study made of many
+#: pieces, one graph each (the faces of Bursich's statues, the blocks of a
+#: monument studied apart): the em.json is the study of the collection, and
+#: each member graph says what it is in its own section
+#: (``graphs.<id>.data.em_kind`` = ``element``, :mod:`s3dgraphy.substudies`).
+#: An em.json of one piece only stays ``element``.
+KIND_COLLECTION = "collection"
+#: An HDT on its own (spec em.json §2.7, 12 Dec 2026): written in the spec and
+#: the schema, read here from PT56 on — until then it read as no kind.
+KIND_HDT = "hdt"
 
 
 def normalise_kind(raw: Any) -> Optional[str]:
-    """`site` / `landscape` / `element` from what the container says, or None."""
+    """`site` / `landscape` / `element` / `collection` / `hdt` from what the
+    container says, or None."""
     if not isinstance(raw, str):
         return None
     value = raw.strip().lower()
@@ -109,6 +125,10 @@ def normalise_kind(raw: Any) -> Optional[str]:
         return KIND_LANDSCAPE
     if value in {KIND_ELEMENT, "elemento"}:
         return KIND_ELEMENT
+    if value in {KIND_COLLECTION, "collezione"}:
+        return KIND_COLLECTION
+    if value == KIND_HDT:
+        return KIND_HDT
     return None
 
 
@@ -415,11 +435,22 @@ def study_metadata(container: Any, *, study_id: Optional[str] = None
     # study's own, else the GraphML header ID, else the retired em_id — the
     # same value the catalogue indexed as em_id; `em_id` stays on the card
     code = next((c for c in (study_code(g) for g in ordered) if c), None)
+    # MICRO-PT56 · the main study (the em.json's, in the shelf) and, per
+    # graph, its study with its role: main / sub (part of the main one) /
+    # own (a study of its own — every file written before) / None
+    from .substudies import study_tree
+    tree = study_tree(container)
+    roles = {row["graph_id"]: row for row in tree["graphs"]}
+    main = tree["main"]
     studies = []
     for gid in container.graph_ids():
         chain = read_hdto(container.graphs[gid])
+        row = roles.get(gid) or {}
         studies.append({"graph_id": gid, "study": chain["study"],
-                        "place": chain["place"]})
+                        "place": chain["place"],
+                        "role": row.get("role"), "kind": row.get("kind"),
+                        "part_of": (main["id"] if main and row.get("role") == "sub"
+                                    else None)})
 
     title = _text(header.get("title"))
     if not title and active is not None:
@@ -470,6 +501,7 @@ def study_metadata(container: Any, *, study_id: Optional[str] = None
         "hc1": hdt["hc1"],
         "hc1s": hc1s,
         "hc2": hdt["hc2"],
+        "main_study": main,
         "studies": studies,
         "spatial": spatial,
         "language": language,

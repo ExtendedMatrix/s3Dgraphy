@@ -104,7 +104,7 @@
         },
         "kind": {
           "type": "string",
-          "description": "What the study is about: site (the default), landscape, element (a movable thing with a history across contexts) or hdt (an HDT on its own: a document of the HDT-O view only, with heritage entities, their digital twins, valuations, declarations and identifications with works, and no stratigraphy)."
+          "description": "What the study is about: site (the default), landscape, element (a movable thing with a history across contexts), collection (many pieces, one graph each, each graph declaring data.em_kind element) or hdt (an HDT on its own: a document of the HDT-O view only, with heritage entities, their digital twins, valuations, declarations and identifications with works, and no stratigraphy)."
         },
         "composition": {
           "type": "array",
@@ -197,6 +197,15 @@
             "active_periodization": {
               "type": "string",
               "description": "In the Periodizations member: the id of the periodization in use."
+            },
+            "em_kind": {
+              "type": "string",
+              "description": "What a study graph is: element (a movable thing with its history), site or landscape. Declared in the member, never in the data of a node."
+            },
+            "external_links": {
+              "type": "array",
+              "description": "References from a unit of this graph to an element studied in ANOTHER em.json: each like a link whose target also names the study ({id, code, title, path}), with an optional read-only copy of the element's chain. Read whether the other file is there or not.",
+              "items": {"type": "object"}
             }
           }
         },

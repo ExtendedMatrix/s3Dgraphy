@@ -5,6 +5,35 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **Sub-studies, parallel graphs, movable things** (MICRO-PT56, 18 December 2026; design table
+  of E.D., 13 December 2026: the Basilica Iulia and its blocks, the faces of Bursich's statues, a
+  detached trench). **Connections 1.6.74**: `includes_study` admits a `StudyNode` as source —
+  the em.json is the MAIN study (its StudyNode once in the shelf), a graph may carry a SUB-STUDY
+  that is part of it (crm:P9_consists_of, main → sub; HDT-O has no HC9 → HC9 property), written in
+  the sub-study's graph, which holds the main study by reference (same id, no `hdto_role`).
+  `s3dgraphy.substudies`: `main_study`, `set_main_study`, `declare_substudy`, `study_tree`; a
+  member graph's kind in its own section, `graphs.<id>.data.em_kind` (`graph_kind`,
+  `set_graph_kind`); `element_of` (from an SF / RSF of the monument, the graph and the chain of its
+  element, through a link `equals`), `element_instances`, `tie_instance`; `place_instance` /
+  `instance_placement` (the instance's proxy — its geometry property, whose shape reaches the
+  block's model resource by the same id and carries the placement as `data.transform`);
+  `promote_epochs`, `use_shared_epochs`, `shared_epochs`, `epoch_scope` (epochs to the shelf with
+  the same id; the others stay local, the horizons stay the bridge); references to an element of
+  ANOTHER em.json in `graphs.<id>.data.external_links` (`add_external_link`,
+  `refresh_external_copy`, `resolve_external`: read from the file, else from its read-only copy,
+  else said missing). `s3dgraphy.graph_moves`: `move_to_graph`, `extract_to_parallel_graph`,
+  `merge_graphs` (the gesture; `container.merge_graphs` stays the read-only view) — ids stay,
+  what hangs on the selection only goes with it (edges walked forward), what both parts reach is
+  shared and put in the shelf with the same id, cut edges become links and links whose ends meet
+  become edges again, links towards a moved node are re-addressed; `undo`, and the CRDT
+  operations forth and back (`MoveResult.ops` / `inverse_ops`, the section `links` as a whole
+  list). `study.normalise_kind` reads `collection` and `hdt`; the catalogue card carries
+  `main_study` and, per graph, `role` / `kind` / `part_of`. em.json SPEC 1.2 ED §2.1 / §2.7 and
+  the 1.1 schema's descriptions (additive). API: `main_study`, `set_main_study`,
+  `declare_substudy`, `study_tree`, `graph_kind`, `set_graph_kind`, `element_of`,
+  `tie_instance`, `place_instance`, `promote_epochs`, `add_external_link`, `move_to_graph`,
+  `extract_to_parallel_graph`, `merge_graphs_into`, `undo_graph_move`. Shipped mappings
+  re-stamped, version pins moved. `tests/test_pt56_sottostudi_grafi_paralleli.py`.
 - **What a partner's XML package needed of the grammar** (MICRO-PT67, 18 December 2026; the
   «starc» package of em-profiles, The Cyprus Institute's STARC and Derynia records).
   **Mapping grammar 1.3** (additions only, every shipped mapping re-stamped): a linked entity's

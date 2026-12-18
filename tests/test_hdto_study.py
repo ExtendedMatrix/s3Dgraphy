@@ -313,7 +313,9 @@ def test_the_card_shows_the_study_and_the_place_of_each_graph():
     assert by_graph["s1"]["study"]["name"] == "Saggio s1"
     assert by_graph["s1"]["study"]["study_kind"] == "stratigraphic_excavation"
     assert by_graph["a1"]["place"]["name"] == "Aiano"
-    assert by_graph["bare"] == {"graph_id": "bare", "study": None, "place": None}
+    # MICRO-PT56 · role / kind / part_of beside, additive: None when unsaid
+    assert by_graph["bare"] == {"graph_id": "bare", "study": None, "place": None,
+                                "role": None, "kind": None, "part_of": None}
 
 
 # ── 11 Oct 2026: the saggio as the study's place, the em_id retired ─────────

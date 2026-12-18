@@ -19,7 +19,14 @@ Giro dell'11 ottobre (E.D., 11 Oct 2026):
   place at it — ``graphs_at(site)`` finds it going up;
 * **a graph is normally one study** (the singleton by ``hdto_role`` stays): an
   export with several saggi is one graph per saggio in a Container
-  (``GraphProjector.populate_container``);
+  (``GraphProjector.populate_container``). MICRO-PT56 (E.D., 13 Dec 2026)
+  sets it beside the Catalog's sentence «a study is one em.json»: the em.json
+  is the MAIN study, its StudyNode once in the shelf; a graph's study is then
+  either that same node (the monument's graph) or a SUB-STUDY tied to it by
+  ``includes_study`` (crm:P9, main → sub), the main one held in the graph by
+  reference without ``hdto_role`` — so the study of a graph is still its
+  ``hdto_role: study`` node, and a file with one study per graph and no
+  main one reads as before (:mod:`s3dgraphy.substudies`);
 * **the code is the study's**: the graph's «EM-ID» (``GraphNode.data.em_id``)
   is retired; :func:`migrate_em_id` carries it to ``StudyNode.data.code`` only
   when the study has none.
