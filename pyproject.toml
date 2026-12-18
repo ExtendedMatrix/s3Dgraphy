@@ -209,6 +209,10 @@ s3dgraphy = [
     "templates/*.xlsx",
     "JSON_config/*",
     "JSON_config/*.json",
+    # the CIDOC-family registry and the official RDFS it is generated from
+    # (SESSIONE registro CIDOC, 18 Dec 2026)
+    "JSON_config/cidoc_registry/*.json",
+    "JSON_config/ontologies/*",
     "mappings/*",
     "mappings/*.json",
 ]

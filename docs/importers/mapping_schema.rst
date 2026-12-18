@@ -633,6 +633,63 @@ for missing mappings) on failure.
   work unchanged. ``filters=None`` (the default) imports every row,
   matching pre-1.6 behaviour exactly.
 
+The mapping file as a contract
+------------------------------
+
+.. versionadded:: 1.6
+   18 Dec 2026 (E.D., decision of 15 Dec 2026).
+
+Every data provider lives in its own mapping file inside s3Dgraphy
+(``mappings/<provider>/``). **The file is the only contract**: a column the
+file does not name does not travel and stays in the database it came from;
+``node.data`` carries technical keys only. A provider proposes new rows to its
+file with a pull request.
+
+``s3dgraphy.mappings.contract`` checks the **targets** of a mapping, beside the
+shape checked by ``s3dgraphy.mappings.authoring.validate_mapping``. Every name
+the file points at must exist:
+
+==========================================  ==================================================
+Key                                         Must be
+==========================================  ==================================================
+``node_type``                               a node type of the EM datamodel (node registry
+                                            class, runtime type, or stratigraphic code)
+``property_name`` (PropertyNode columns)    a quale of ``em_qualia_types.json`` (id, name or
+                                            declared property name). Not checked on filter,
+                                            id, attribute, relation and epoch-companion
+                                            columns, nor for the reserved ``usType``.
+``edge_type`` / ``link_edge_type``          an edge of the connections datamodel (reverses
+                                            included), in ``relations``, ``epoch_mappings``,
+                                            ``record_links`` and linked-entity columns
+``cidoc`` on a column                       a **class** of the CIDOC-family registry
+                                            (``s3dgraphy.cidoc_registry``) or one the
+                                            datamodels claim (HDT-O, PROV-O, CRMem)
+``cidoc_property``, ``link_cidoc``,         a **property** of the registry, or one the
+a relation's ``cidoc``                      datamodels claim
+==========================================  ==================================================
+
+``cidoc_property`` is an **opt-in** key (18 Dec 2026): the CIDOC property by
+which the record's entity holds the column's value (for example
+``crm:P48_has_preferred_identifier`` for a catalogue number). The validator and
+a mapping editor read it; the importer does not act on it yet. Mappings that do
+not use it are read exactly as before, and no shipped mapping was changed to
+introduce it; ``SCHEMA_VERSION`` stays ``"1"``.
+
+Every error is a sentence naming the column and the target::
+
+   column 'consistenza': property_name 'Compaction' is not a quale of
+   em_qualia_types.json — the PropertyNode it makes would carry a name the
+   language does not declare
+
+Run it on a file, or on every mapping in the package::
+
+   python -m s3dgraphy.mappings.contract mappings/pyarchinit/pyarchinit_us_mapping.json
+   python -m s3dgraphy.mappings.contract --package
+
+The CIDOC-family registry it reads is generated from the official RDFS that
+travel in the package (``JSON_config/ontologies/``) by
+``python -m s3dgraphy.tools.cidoc_registry``; see :mod:`s3dgraphy.cidoc_registry`.
+
 Worked examples
 ---------------
 

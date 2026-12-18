@@ -1,0 +1,976 @@
+{
+ "_generated": "by `python -m s3dgraphy.tools.cidoc_registry` from the official RDFS in JSON_config/ontologies/ — DO NOT hand-edit. To adopt a new release, replace the RDFS file, update SOURCES in the tool and regenerate.",
+ "ontology": "CRMinf",
+ "prefix": "crminf",
+ "namespace": "http://www.cidoc-crm.org/extensions/crminf/",
+ "version": "1.2.1",
+ "owl_versionInfo": "CRMinf 1.2.1 (Stable) (April, 2026) including references to CIDOC-CRM 7.1.3 and CRMsci 3.2",
+ "sources": [
+  {
+   "file": "ontologies/CRMinf_v1.2.1.rdf",
+   "url": "https://cidoc-crm.org/extensions/crminf/rdfs/1.2.1/CRMinf_v1.2.1.rdf",
+   "role": "main",
+   "owl_versionInfo": "CRMinf 1.2.1 (Stable) (April, 2026) including references to CIDOC-CRM 7.1.3 and CRMsci 3.2",
+   "retrieved": "2026-12-18",
+   "sha256": "d7d9bb51339380abf56acdcc7229f529c65c547b467dc913b1c8d31bccf95298"
+  }
+ ],
+ "counts": {
+  "classes": 14,
+  "properties": 52
+ },
+ "classes": {
+  "I1_Argumentation": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I1_Argumentation",
+   "code": "I1",
+   "label": "Argumentation",
+   "superclasses": [
+    "crm:E7_Activity"
+   ],
+   "scope_note": "Scope note:\nThis class comprises the activity of making honest inferences or observations. An honest inference or observation is one, in which the E39 Actor carrying out the I1 Argumentation justifies and believes that the I6 Belief Value associated with the resulting I2 Belief about the I4 Proposition Set is the correct value at the time that the activity was undertaken and that any I3 Inference Logic or methodology was correctly applied.\nAn instance of E39 Actor may carry out an instance of I1 Argumentation, though the E39 Actor may, of course, be an instance of E74 Group.\n\nExamples:\n- My classification and dating of this bowl (I5) (fictitious)\n- My adoption of the belief that Dragendorff type 29 bowls are from the 1(st) Century AD (I7) (fictitious)\n- The gender classification of the skeleton on the left bench in La Tomba dell’Aryballos sospeso provided to the press by Prof. Alessandro Mandolesi on the 21(st) September 2013 (E17, I5) (Squires, 2013)\n- Francesca Bologna’s adoption of Tacitus’ belief concerning Emperor Nero’s whereabouts at the beginning of the Great Fire of Rome (I7) (Bologna, 2021) [Francesca Bologna adopted the belief of Tacitus, on the grounds that he was the only historian alive at the time of the Great Fire of Rome, although he was only 8 years old at the time). According to Tacitus: “Nero at this time was at Antium and did not return to Rome until the fire approached his house.” In Tacitus, Publius Cornelius. The Annals. Book 15 [15.16].]\n\nIn First Order Logic:\n- I1(x) ⇒ E7(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I2_Belief": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I2_Belief",
+   "code": "I2",
+   "label": "Belief",
+   "superclasses": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "scope_note": "Scope note:\nThis class comprises the notion that the associated I4 Proposition Set is to have a particular I6 Belief Value by a particular E39 Actor. This can be understood as the period of time that an individual group holds a particular set of propositions to be true, false, or somewhere in between.\n\nExamples:\n- Ian Hodder’s belief from 1996 on, that Floor B was earlier than wall C of building 1 in the north area of Catalhöyük (Hodder, 1999)\n- One spear being at the burial arrangement on the left bench in La Tomba dell’Aryballos sospeso following Alessandro Mandolesi’s observation (I2) (Squires, 2013) (Mandolesi, 2013) [An observed fact, be it by many people, still constitutes a belief in the most general sense.]\n- The belief of Alessandro Mandolesi in the gender of the skeleton on the left bench in La Tomba dell’Aryballos sospeso, as provided to the press on the 21(st) September 2013 (I2) (Squires, 2013)\n\nIn First Order Logic:\n- I2(x) ⇒ E2(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I3_Inference_Logic": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I3_Inference_Logic",
+   "code": "I3",
+   "label": "Inference Logic",
+   "superclasses": [
+    "crm:E89_Propositional_Object"
+   ],
+   "scope_note": "Scope note:\nThis class comprises the rules used as inputs to I5 Inference Making.\nIn this context, the term “logic” is used in the most general sense of the Greek term, and not in the mathematical sense only. Examples are the direct application of formal logic, mathematical theories, and calculus, formal or informal default reasoning based on default values associated with categories, probabilistic reasoning-based mathematical models and assumed or observed frequencies for certain categories, application of theoretical social models and comparisons with “cultural parallels”, etc. An instance of Inference Logic could also be a reference to the exact software release of a Bayesian reasoner, a rule such as “later layers are on top of earlier layers”, or even a term like “social intuition”, if this is scholarly acceptable (after Doerr, Kritsotaki and Boutsika, 2011).\nIndeed, anything that is scientifically or academically acceptable as a method for drawing conclusions may be included, for instance, human pattern recognition.\nA particular instance of I3 Inference Logic would be the algorithm implemented in a particular revision of a software package.\nInstances of I3 Inference Logic not only comprise the method of reasoning, but also the set of categorical laws or axioms used in the argumentation. Often, both are inextricably interwoven, for instance in a software implementation.\n\nExamples:\n- the statement “People buried with arms or weapons are mostly male” [that was used by Mandolesi for a first estimation of the gender of the skeleton found at the left bench in La Tomba dell’Aryballos sospeso (I2), which was subsequently provided to the press on 21(st) September 2013. (Squires, 2013)]\n- the statement “A person cannot be at two distant places at the same time” [that was implicitly applied by Bologna, in adopting the belief that Nero was at Antium, and could not have simultaneously been in Rome, at the time that the Great Fire broke. (Bologna, 2021)] \n- using the skeletal phenotype characteristics, such as the expression of the Proturberantia occipitalis externa of a skull, for making a gender estimation (Nagare et al., 2018)\n\nIn First Order Logic:\n- I3(x) ⇒ E89(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I4_Proposition_Set": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I4_Proposition_Set",
+   "code": "I4",
+   "label": "Proposition Set",
+   "superclasses": [
+    "crm:E89_Propositional_Object"
+   ],
+   "scope_note": "Scope note:\nThis class comprises sets of unambiguous propositions that are, or could, in principle, be, encoded in a knowledge representation language. These propositions should be factual, i.e., each proposition should pertain to at least one particular item, in contrast to universals, such as instances of E55 Type. The identity of an instance of I4 Proposition Set is given by the total of its content, regardless of equivalent encodings.\nAn instance of I4 Proposition Set should be regarded per se to be neutral to its relationship to reality. The relationship to reality is determined by the link using the proposition set:\nIf an instance of I2 Belief refers to an instance of I4 Proposition Set, the belief value “TRUE” means that the proposition sets are believed to correspond to reality, assuming that the propositions can be related to reality –i.e., are about real-world items, in contrast to mathematical statements, for example. A belief value “FALSE” means that at least one of the propositions in the set is regarded as not corresponding to reality. Belief values expressing possibility or probability will mean “possibly real”, given that the propositions can be related to reality.\nSome properties associating an activity with an instance of I4 Proposition Set may imply the belief of the Actor carrying out the activity that the propositions are true. This should be expressed in the respective scope notes.\nIn a Knowledge Base implementation, an instance of I4 Proposition Set may be represented by the URI of a Named Graph, but only if the propositions are encoded in the data model of the Knowledge Base and held to be true by the maintainers of the Knowledge Base, because they become part of the stated knowledge. In this case, the platform-internal relation between the URI and its content, is regarded as equivalent to the property J25 is encoded by.\nProposition Sets held to be possibly true by the maintainers of a Knowledge Base may also be introduced as Named Graphs, if the operation of the Knowledge Base foresees filtering by provenance and likelihood. In this case, Named Graphs are particularly effective.\n\nExamples:\n- the proposition set with content: {Nero in July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Timespan)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within Antium in 64AD, Italy (E53 Place)\n- P133 is spatiotemporally separated from: The Great Fire of Rome (E5 Event)\n- P1 is identified by: incendium magnum Romae (E41 Appellation)\n- P4 has timespan: July 19-27, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place)\n- } (Bologna 2021)\n- [The Proposition Set above represents Francesca Bologna’s adopted belief, according to which Publius Cornelius Tacitus meant that “Nero was at Antium when the Great Fire broke out and did not return to Rome until the fire approached his house”]\n- the proposition set with content: {Nero July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Timespan)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within Rome in 64AD, Italy (E53 Place)\n- P10 falls within (contains): Nero Singing (E7 Activity)\n- P2 has type: Singing (E55 Type)\n- P14 carried out by: Nero Claudius Caesar Drusus Germanicus (E21)\n- P4 has timespan: July 19, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place)\n- P132 spatiotemporally overlaps with: The Great Fire of Rome (E5 Event)\n- P1 is identified by: incendium magnum Romae (E41 Appellation)\n- P4 has timespan: July 19-27, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place)\n- } (Bologna 2021)\n- [The Proposition Set above represents Francesca Bologna’s intended meaning belief, according to which Gaius Suetonius Tranquillus assumed that Nero was singing in Rome while it was burning from July 19 in 64 AD.]\n\nIn First Order Logic:\n- I4(x) ⇒ E89(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I5_Inference_Making": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I5_Inference_Making",
+   "code": "I5",
+   "label": "Inference Making",
+   "superclasses": [
+    "crminf:I1_Argumentation"
+   ],
+   "scope_note": "Scope note:\nThis class comprises the action of making honest propositions and statements about particular states of affairs in reality or possible realities, or categorical descriptions of reality by using inferences from other statements based on hypotheses and any form of formal or informal logic. It includes evaluations, calculations, and interpretations, based on mathematical formulations and propositions.\nIt is characterized by the use of an existing I2 Belief as the premise that, taken together with a set of I3 Inference Logic, draws a further I2 Belief as a conclusion.\nDocumenting instances of I5 Inference making primarily enables tracing the dependency of knowledge from conclusion to premise through subsequent inferences possibly back to primary evidence, so that the range of influence of knowledge revision at any intermediate stage of complex inference chains on current convictions can be narrowed down by query. The explicit reference to the applied inference logic further allows scholars and scientists to assess if they can or would follow the documented argument. The class is not intended to promote the use of computationally decidable systems of logic as replacements of scholarly justifications of arguments, even though it allows for documenting the use of decidable logic, if that was deemed adequate for the problem at hand. Principles of scholarly justifications of arguments are also regarded as kinds of inference logic.\n\nExamples:\n- the gender classification of the skeleton on the left bench in La Tomba dell’Aryballos sospeso (E17, I5), provided to the press by Alessandro Mandolesi on the 21st September 2013 (Squires, 2013)\n- Francesca Bologna concluding that the story, according to which, Nero took in the view of the burning city of Rome from the imperial residence while playing the lyre and singing about the fall of Troy, forms a tale devised by Suetonius and Cassius Dio (Bologna, 2021).\n\nIn First Order Logic:\n- I5(x) ⇒ I1(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I7_Belief_Adoption": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I7_Belief_Adoption",
+   "code": "I7",
+   "label": "Belief Adoption",
+   "superclasses": [
+    "crminf:I1_Argumentation"
+   ],
+   "scope_note": "Scope note:\nThis class comprises the action of an E39 Actor adopting propositions taken from an interpretation of the intended meaning of an instance of E73 Information Object as being true, or in some way likely to be true. The adopted propositions constitute the conclusion of the action in the form of a new instance of I12 Adopted belief of the actor adopting it.\nThe basis of I7 Belief Adoption is the justification of trust in the source of the adopted propositions, rather than the application of rules for inferring the respective propositions from logical premises.\nTypical examples are the citation of academic papers or the reuse of datasets.\nWhere an instance of I7 Belief Adoption is based on personal communication (marked as pers.comm. in the studied text), this should be represented by using P2 has type: “Pers.Comm”, directly from the instance of I7 Belief Adoption.\n\nExamples:\n- Francesca Bologna adopting the belief of Tacitus concerning Emperor Nero’s whereabouts at the beginning of the Great Fire of Rome (I7) (Bologna, 2021). [Francesca Bologna adopted the belief of Tacitus, on the grounds that he was the only historian alive at the time of the Great Fire of Rome, although only 8 years old at the time. According to Tacitus: “Nero at this time was at Antium and did not return to Rome until the fire approached his house.” In Tacitus, Publius Cornelius. The Annals. Book 15 [15.16].\n\nIn First Order Logic:\n- I7(x) ⇒ I(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I10_Provenance_Statement": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I10_Provenance_Statement",
+   "code": "I10",
+   "label": "Provenance Statement",
+   "superclasses": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "scope_note": "Scope note:\nThis class comprises statements about the provenance of instances of E70 Thing existing at the time of making the provenance statements. An instance of I10 Provenance Statement must contain propositions about the presence of the respective instances of E70 Thing in an event or spatiotemporal context of reference. Characteristically, it may pertain to the writing by a known author at ta known or unknown date or place, or to the existence of the text known to some public, regardless of the truth of authorship.\nIn case that only information objects exist describing the proper thing of interest, such as a photo of a lost archaeological object, or a photo of a photo thereof, an instance of I10 Provenance Statement should contain the relevant chain of intermediate events transferring the information from the proper thing of interest up to the extant information objects taken into account, or they, at least, should refer to said chain of intermediate events.\nThe property J20 is about the provenance of (has provenance claim) can be used to link the instance of I10 Provenance Statement as a whole, with the proper thing of interest. It constitutes a constraint to the provenance statement that it must contain the description of the relevant context of reference, and, if applicable, to the relevant chain of intermediate events transferring the information.\n\nExamples:\n- the statement: “The copy of Tacitus, Publius Cornelius. The Annals. Book 15 [15.16] that Francesca Bologna obtained from the British Museum in 2021, represents a text written by the ancient Roman historian, Publius Cornelius Tacitus.” [This statement can be represented by a set of CRM-compatible propositions]\n- the statement: “The Latin content of the extant book De Vitae Caesarum, attributed to Gaius Suetonius Tranquillus, was published in Rome 121 AD and its propositional content has not been alienated in its current known form through transcription errors.” [This statement can be represented by a set of CRM compatible propositions]\n- the statement: “The exemplar of The Merchant of Venice, Quarto 1 (1600), owned by the British Library, shelf number ‘BL C.34.k.22’, was published in 1600 AD by Thomas Hayes.” [This statement can be represented by a set of CRM compatible propositions]\n- the statement: “The Nebra Sky Disc dates to the Early Bronze Age.” (Pernicka et al., 2020)\n\nIn First Order Logic:\n- I10(x) ⇒ I4(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I11_Situation": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I11_Situation",
+   "code": "I11",
+   "label": "Situation",
+   "superclasses": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "scope_note": "Scope note:\nThis class comprises sets of formal propositions characterizing a particular state of affairs as having certain relations between particular items or within certain ranges or kinds of related entities, over or within a timespan. The respective characterization is in general not regarded as being complete, but as constituting an aspect of interest of an actor. It may capture an observed aspect of a real situation, such as some known “persons A and B have met”, or be used for a question, such as whether “persons A and B have ever met”, or even for negation, such as “persons A and B have met is FALSE”.\nSince many kinds of properties in the knowledge representation framework, that the CRM is based on, do not specify times of validity, a particular timespan, further constraining the concerned validity of all referred properties, can optionally be specified using the property J24 held at least for (is at least validity of). The identity of an instance of I11 Situation is given its total content f propositions, regardless of encoding, or the value for the property J24 held at least for (is at least validity of), if used. If an instance of I11 Situation is used to characterize an observation, its temporal validity is necessarily constrained at least to the period of observation.\n\nExamples:\n- the persistence of the value of the pH for sample XIV during the period of the pH measurement, which took place one month after the application of Ca(OH)2 dispersion to the sample (Giorgi et al., 2002)\n- The situation reported by Shaykh Abu Abdallah (Ibn Battuta) about his visit to Cairo, Egypt, in 1326AD: “As for the Maristan [hospital], which lies \"between the two castles\" near the mausoleum of Sultan Qala'un, no description is adequate to its beauties. It contains an innumerable quantity of appliances and medicaments, and its daily revenue is put as high as a thousand dinars.”\n- [After the translation by H.A.R Gibb 1926 of the travel report by Ibn Battuta, from Tanger, Morocco. The Maristan exists still today, but this is the original report about its operation by an eye witness in the year 1326. The reported revenue came from donations. The treatment was free.] (Gibb 1926, pp. 50-51)\n- The situation reported by Shaykh Abu Abdallah (Ibn Battuta) about his visit to China, in 1345-1346 AD: “In every Chinese city there is a quarter for Muslims in which they live by themselves, and in which they have mosques both for the Friday services and for other religious purposes. The Muslims arc honoured and respected.”\n- [After the translation by H.A.R Gibb 1926 of the travel report by Ibn Battuta, from Tanger, Morocco. Ibn Battuta visited China, at least the cities of Quanzhou and Hangzhou, in the year 1345-1346] (Gibb 1926, pp. 283)\n- The situation reported by Seydi Ali Reis arriving with the remainder of his fleet in Surat, Gujarat, India in 1554AD: Sultan Ahmad Shah III, the 12-year-old new ruler of Gujarat, being at war with the usurper Nasir-ul-Mulk Khan at Burudj. Nasir-ul-Mulk Khan having allied with Portuguese colonies Goa. Melek Essed being commander of Daman, Gujarat, India and Hamza Agha commander of Surat under Sultan Ahmad. The Portuguese being at war with the Ottoman Empire over the control of the Indian Ocean. Sultan Ahmad seeking support by Seydi Ali Reis’ soldiers.\n- [Seydi Ali Reis (or Katib-I Rumi) (1498-1563), admiral of Egypt of the Ottoman Empire under Suleiman I was ordered to transfer a fleet of 15 galleys from Basra, Irak, to Egypt, and driven by heavy storms to the coast of Gujarat. In his book “The Mirror of Countries”, 1557, he reported this expedition and his return home by land through Central Asia. This is a short summary from the German translation pp. 173-176 (Diez 1815)]\n- The situation reported by Antonio Pigafetta from Magellan’s voyage at 21st of October 1520, about at S 52°24’ W 69°30’: “This strait was a round place surrounded by mountains, as I have said, and the greater number of the sailors thought that there was no place by which to go out thence to enter into the peaceful sea. But the captain-general said that there was another strait for going out, and said that he knew it well, because he had seen it by a marine chart of the King of Portugal, which map had been made by a great pilot and mariner named Martin of Bohemia”. (Pigafetta and Stanley, 1874: 58)\n- [Antonio Pigafetta was the chronicler of the voyage, one of the survivors. During the expedition, he served as Magellan's assistant until Magellan's death in the Philippine Islands, and kept an accurate journal (‘Antonio Pigafetta’, 2024).]\n- The proposition set with content:\n- {The content of the La Tomba dell'Aryballos sospeso at the time of its opening (E24 Physical Human-Made Thing) is composed of The burial arrangement in La Tomba dell'Aryballos sospeso on the left bench (E22 Human-Made Object).\n- The burial arrangement in La Tomba dell'Aryballos sospeso on the left bench (E22 Human-Made Object) is composed of The spear found in La Tomba dell'Aryballos sospeso (E22 Human-Made Object).\n- The skeleton in La Tomba dell'Aryballos sospeso on the left bench (E20 Biological Object) forms part of The burial arrangement in La Tomba dell'Aryballos sospeso on the left bench (E22 Human-Made Object).\n- The skeleton in La Tomba dell'Aryballos sospeso on the right bench (E20 Biological Object) forms part of The content of the La Tomba dell'Aryballos sospeso at the time of its opening (E24 Physical Human-Made Thing).\n- The content of the La Tomba dell'Aryballos sospeso at the time of its opening (E24 Physical Human-Made Thing) has condition The condition of the content of the La Tomba dell'Aryballos sospeso from its sealing to its opening (E3 Condition State).\n- The condition of the content of the La Tomba dell'Aryballos sospeso from its sealing to its opening (E3 Condition State) has type ‘intact’ (E55 Type).\n- The condition of the content of the La Tomba dell'Aryballos sospeso from its sealing to its opening (E3 Condition State) has time-span The time-span of La Tomba dell'Aryballos sospeso from its sealing to its opening (E52 Time-Span).\n- The time-span of La Tomba dell'Aryballos sospeso from its sealing to its opening (E52 Time-Span) ongoing throughout 570 BCE – 09-21-2013 CE (E61 Time Primitive).\n- } (I11) (Mandolesi 2013)\n- [This Situation is the strict result of an observation, except for the duration of the condition of “being intact”.]\n\nIn First Order Logic:\n- I11(x) ⇒ I4(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I12_Adopted_Belief": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I12_Adopted_Belief",
+   "code": "I12",
+   "label": "Adopted Belief",
+   "superclasses": [
+    "crminf:I2_Belief"
+   ],
+   "scope_note": "Scope note:\nThis class comprises the notion that an instance of E39 Actor adopted the meaning of an associated instance of I4 Proposition Set by arguments of trust from a source created by another instance of E39 Actor, and holds it as being true or in some way likely to be true. This source can be documented via the property J14 adopted interpretation of (has adopted interpretation). The used interpretation of the meaning of the source may be a belief of the adopting Actor or another one and can be documented as an instance of I13 Intended Meaning Belief, if this detail is relevant.\n\nExamples:\n- Francesca Bologna’s belief that Nero was at Antium, when the Great Fire broke out and did not return to Rome until the fire approached his house (Bologna, 2021)\n\nIn First Order Logic:\n- I12(x) ⇒ I2(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I13_Intended_Meaning_Belief": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I13_Intended_Meaning_Belief",
+   "code": "I13",
+   "label": "Intended Meaning Belief",
+   "superclasses": [
+    "crminf:I2_Belief"
+   ],
+   "scope_note": "Scope note:\nThis class comprises beliefs on the part of an instance of E39 Actor that a particular I4 Proposition Set formally represents (in part or in its entirety) the intended meaning that was created by another instance of E39 Actor, without considering an opinion yet about its truth or trustworthiness.\nThe belief constitutes an interpretation of the source. The respective proposition set can be documented using the property J16 assumed meaning (is supposed meaning in), whereas the respective source can be documented via the property J17 about (has interpretation) and holds as being true or in some way likely to be true.\n\nExamples:\n- Francesca Bologna’s belief that Publius Cornelius Tacitus meant that “Nero was at Antium when the Great Fire broke out and did not return to Rome until the fire approached his house.” (Bologna, 2021)\n- Francesca Bologna’s belief that Gaius Suetonius Tranquillus meant that “Nero was singing in Rome while it burned from July 19 in 64 AD.” (Bologna, 2021)\n\nIn First Order Logic:\n- I13(x) ⇒ I2(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I14_Provenance_Belief": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I14_Provenance_Belief",
+   "code": "I14",
+   "label": "Provenance Belief",
+   "superclasses": [
+    "crminf:I2_Belief"
+   ],
+   "scope_note": "Scope note:\nThis class comprises beliefs of an Actor that a particular instance of E70 Thing, in general available to this Actor, is identical to one present in a relevant event or context of reference in the past, such as a text in a book being sufficiently identical to the one in the claimed author’s original manuscript or edition, to be used by the Actor for citation. Other examples are the provenance of archaeological objects in collections, which may pertain to the claimed excavation spot or to the inferred context of their creation.\nThe term “in general available” means that the thing is either physically in the hands of the actor or that the actor or an actor of their trust has, in principle, the ability to get access to the thing. In case that only information objects exist describing the proper thing of interest, such as a photo of a lost archaeological object, an instance of I14 Provenance Belief should be based on arguments including references to provenance beliefs about descriptions, representations and the described things.\nA formal description about the assumed provenance can be documented via the property J19 that (is subject of). Note that, depending on the intended argumentation about the respective instance of E70 Thing, different aspects of provenance may be described about the same instance of E70 Thing.\n\nExamples:\n- Francesca Bologna’s belief about the authenticity of Tacitus, Publius Cornelius. The Annals. Book 15\n\nIn First Order Logic:\n- I14(x) ⇒ I2(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I15_Provenance_Assessment": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I15_Provenance_Assessment",
+   "code": "I15",
+   "label": "Provenance Assessment",
+   "superclasses": [
+    "crminf:I1_Argumentation"
+   ],
+   "scope_note": "Scope note:\nThis class comprises activities of making arguments and concluding about the likely provenance of instances of E70 Thing existing at the time of this assessment. These activities may further be about the provenance of things referred to or represented by existing information objects, and subsequent references.\n\nExamples:\n- the assessment by Ernst Pernicka et al. about the provenance of the Nebra Sky Disc (Pernicka et al., 2020)\n\nIn First Order Logic:\n- I15(x) ⇒ I1(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I16_Meaning_Comprehension": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I16_Meaning_Comprehension",
+   "code": "I16",
+   "label": "Meaning Comprehension",
+   "superclasses": [
+    "crminf:I1_Argumentation"
+   ],
+   "scope_note": "Scope note:\nThis class comprises processes of interpreting the intended meaning of parts or the whole of the content of an instance of E73 Information Object as propositions. Such interpretations may include the disambiguation of the meaning of words and expressions, expanding abbreviations, resolving named entities, references and co-references, and completing missing text parts, without however arguing about the actual truth of the information.\nIn principle, any use of an information object pertaining to its meaning implies an instance of I16 Meaning Comprehension. However, in practical applications, texts in natural language are often clear enough, so that no explicit explanation of the interpretation is needed for the user. In such cases, there is no need to create explicit instances of I16 Meaning Comprehension, but the adopted belief may directly be linked via J26 adopted interpretation (has adopted interpretation), or the instance of I16 Meaning Comprehension may be made implicit to an instance of I7 Belief Adoption by multiple instantiation.\nExplicitly documenting instances of I16 Meaning Comprehension can be very useful, especially when the interpretations are not obvious or if there exist competing arguments about them.\n\nExamples:\n- My understanding of the statements found in the book De Vita Caesarum, by Gaius Suetonius Tranquillus, concerning Emperor Nero’s whereabouts in Rome during the Great Fire of Rome, from 19(th) July 64 AD and on (‘The Twelve Ceasars’, 2024)\n\nIn First Order Logic:\n- I16(x) ⇒ I1(x)",
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "I17_One-Proposition_Set": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/I17_One-Proposition_Set",
+   "code": "I17",
+   "label": "One-Proposition Set",
+   "superclasses": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "scope_note": "Scope note:\nThis class comprises proposition sets containing exactly one proposition representing a binary relationship, which is, or could, in principle, be, encoded in a knowledge representation language. The identity of an instance of I17 One-Proposition Set is given by its entire content, regardless of equivalent encodings.\nAn instance of I17 One-Proposition Set in a Knowledge Base may, alternatively, be implemented by a ‘reification’ construct, and is regarded as logically equivalent in this model. Similarly, all triples of properties declared for one class that denote the domain, type, and range of another property, such as the properties of E13 Attribute Assignment and its subclasses, can be interpreted as shortcuts to an instance of I17 One-Proposition Set, and its properties, J30 has domain (is domain of), J31 has range (is range of), J32 has property type (is property type of). Such property triples can also be interpreted as a ‘reification’ which is implicit in the declaring class.\nAs such, the class I17 One-Proposition Set plays the role of a logical interface between different ways to document a discourse about propositions within a Knowledge Base. It is particularly relevant for implementing effective queries. For documentation, the use of simpler shortcut properties will, typically, be the preferred approach.\n\nExamples:\n- the proposition set with content: {The skeleton in La Tomba dell’Aryballos sospeso on the left Bench (E20 Biological Object) P2 has type ‘male’ (E55 Type)} (I17) (Squires, 2013)\n- the proposition set with content: {The skeleton in La Tomba dell’Aryballos sospeso on the left Bench (E20 Biological Object) P2 has type ‘female’ (E55 Type} (I17) (Mandolesi, 2013)\n- the proposition set with content: {The burial arrangement in La Tomba dell'Aryballos sospeso on the left bench (E22 Human-Made Object) is composed of the spear found in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) (Mandolesi, 2013)\n- the proposition set with content: {The skeleton in La Tomba dell'Aryballos sospeso on the left bench (E20 Biological Object) forms part of the burial arrangement in La Tomba dell'Aryballos sospeso on the left bench (E22 Human-Made Object)} (I17) (Mandolesi, 2013)\n- the proposition set with content: {The book MS Sinai Greek 418 (E22 Human-Made Object) has binding structure ‘unsupported’ (E55 Type)} (I17) (Honey & Pickwoad, 2010) [‘has binding structure’ refers to a property, external to the CIDOC CRM, which connects a book (E22 Human-Made Object) to the type of its binding structure (E55 Type)]\n\nIn First Order Logic:\n- I17(x) ⇒ I4(x)\n- I17(x) ⇒ (∃uvw) [E1(u) ˄ J30(x,u) ˄ E1(v) ˄ J31(x,v) ˄ E55(w) ˄ J32(x,w)]",
+   "file": "CRMinf_v1.2.1.rdf"
+  }
+ },
+ "properties": {
+  "J1_used_as_premise": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J1_used_as_premise",
+   "code": "J1",
+   "label": "used as premise",
+   "domain": [
+    "crminf:I5_Inference_Making"
+   ],
+   "range": [
+    "crminf:I2_Belief"
+   ],
+   "inverse": "crminf:J1i_was_premise_for",
+   "superproperties": [
+    "crm:P17_was_motivated_by"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J1i_was_premise_for": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J1i_was_premise_for",
+   "code": "J1i",
+   "label": "was premise for",
+   "domain": [
+    "crminf:I2_Belief"
+   ],
+   "range": [
+    "crminf:I5_Inference_Making"
+   ],
+   "inverse": "crminf:J1_used_as_premise",
+   "superproperties": [
+    "crm:P17i_motivated"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J2_concluded_that": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J2_concluded_that",
+   "code": "J2",
+   "label": "concluded that",
+   "domain": [
+    "crminf:I1_Argumentation"
+   ],
+   "range": [
+    "crminf:I2_Belief"
+   ],
+   "inverse": "crminf:J2i_was_concluded_by",
+   "superproperties": [
+    "crm:P175_starts_before_or_with_the_start_of",
+    "crm:P175i_starts_after_or_with_the_start_of",
+    "crm:P185_ends_before_the_end_of"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J2i_was_concluded_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J2i_was_concluded_by",
+   "code": "J2i",
+   "label": "was concluded by",
+   "domain": [
+    "crminf:I2_Belief"
+   ],
+   "range": [
+    "crminf:I1_Argumentation"
+   ],
+   "inverse": "crminf:J2_concluded_that",
+   "superproperties": [
+    "crm:P175_starts_before_or_with_the_start_of",
+    "crm:P175i_starts_after_or_with_the_start_of",
+    "crm:P185i_ends_after_the_end_of"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J3_applied": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J3_applied",
+   "code": "J3",
+   "label": "applied",
+   "domain": [
+    "crminf:I5_Inference_Making"
+   ],
+   "range": [
+    "crminf:I3_Inference_Logic"
+   ],
+   "inverse": "crminf:J3i_was_applied_by",
+   "superproperties": [
+    "crm:P16_used_specific_object"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J3i_was_applied_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J3i_was_applied_by",
+   "code": "J3i",
+   "label": "was applied by",
+   "domain": [
+    "crminf:I3_Inference_Logic"
+   ],
+   "range": [
+    "crminf:I5_Inference_Making"
+   ],
+   "inverse": "crminf:J3_applied",
+   "superproperties": [
+    "crm:P16i_was_used_for"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J4_that": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J4_that",
+   "code": "J4",
+   "label": "that",
+   "domain": [
+    "crminf:I2_Belief"
+   ],
+   "range": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "inverse": "crminf:J4i_is_subject_of",
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J4i_is_subject_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J4i_is_subject_of",
+   "code": "J4i",
+   "label": "is subject of",
+   "domain": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "range": [
+    "crminf:I2_Belief"
+   ],
+   "inverse": "crminf:J4_that",
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J5_holds_to_be": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J5_holds_to_be",
+   "code": "J5",
+   "label": "holds to be",
+   "domain": [
+    "crminf:I2_Belief"
+   ],
+   "range": [
+    "http://www.w3.org/2000/01/rdf-schema#Literal"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J7_is_based_on_evidence_from": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J7_is_based_on_evidence_from",
+   "code": "J7",
+   "label": "is based on evidence from",
+   "domain": [
+    "crminf:I7_Belief_Adoption"
+   ],
+   "range": [
+    "crm:E73_Information_Object"
+   ],
+   "inverse": "crminf:J7i_is_evidence_for",
+   "superproperties": [
+    "crm:P16_used_specific_object"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J7i_is_evidence_for": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J7i_is_evidence_for",
+   "code": "J7i",
+   "label": "is evidence for",
+   "domain": [
+    "crm:E73_Information_Object"
+   ],
+   "range": [
+    "crminf:I7_Belief_Adoption"
+   ],
+   "inverse": "crminf:J7_is_based_on_evidence_from",
+   "superproperties": [
+    "crm:P16i_was_used_for"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J13_adopted_interpretation": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J13_adopted_interpretation",
+   "code": "J13",
+   "label": "adopted interpretation",
+   "domain": [
+    "crminf:I7_Belief_Adoption"
+   ],
+   "range": [
+    "crminf:I12_Adopted_Belief"
+   ],
+   "inverse": "crminf:J13i_was_concluded_by",
+   "superproperties": [
+    "crminf:J2_concluded_that"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J13i_was_concluded_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J13i_was_concluded_by",
+   "code": "J13i",
+   "label": "was concluded by",
+   "domain": [
+    "crminf:I12_Adopted_Belief"
+   ],
+   "range": [
+    "crminf:I7_Belief_Adoption"
+   ],
+   "inverse": "crminf:J13_adopted_interpretation",
+   "superproperties": [
+    "crminf:J2i_was_concluded_by"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J14_adopted_interpretation_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J14_adopted_interpretation_of",
+   "code": "J14",
+   "label": "adopted interpretation of",
+   "domain": [
+    "crminf:I12_Adopted_Belief"
+   ],
+   "range": [
+    "crm:E73_Information_Object"
+   ],
+   "inverse": "crminf:J14i_has_adopted_interpretation",
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J14i_has_adopted_interpretation": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J14i_has_adopted_interpretation",
+   "code": "J14i",
+   "label": "has adopted interpretation",
+   "domain": [
+    "crm:E73_Information_Object"
+   ],
+   "range": [
+    "crminf:I12_Adopted_Belief"
+   ],
+   "inverse": "crminf:J14_adopted_interpretation_of",
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J15_assumed_meaning": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J15_assumed_meaning",
+   "code": "J15",
+   "label": "assumed meaning",
+   "domain": [
+    "crminf:I7_Belief_Adoption"
+   ],
+   "range": [
+    "crminf:I13_Intended_Meaning_Belief"
+   ],
+   "inverse": "crminf:J15i_was_assumed_by",
+   "superproperties": [
+    "crminf:J2_concluded_that"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J15i_was_assumed_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J15i_was_assumed_by",
+   "code": "J15i",
+   "label": "was assumed by",
+   "domain": [
+    "crminf:I13_Intended_Meaning_Belief"
+   ],
+   "range": [
+    "crminf:I7_Belief_Adoption"
+   ],
+   "inverse": "crminf:J15_assumed_meaning",
+   "superproperties": [
+    "crminf:J2i_was_concluded_by"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J16_assumed_meaning": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J16_assumed_meaning",
+   "code": "J16",
+   "label": "assumed meaning",
+   "domain": [
+    "crminf:I13_Intended_Meaning_Belief"
+   ],
+   "range": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "inverse": "crminf:J16i_is_supposed_meaning_in",
+   "superproperties": [
+    "crminf:J4_that"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J16i_is_supposed_meaning_in": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J16i_is_supposed_meaning_in",
+   "code": "J16i",
+   "label": "is supposed meaning in",
+   "domain": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "range": [
+    "crminf:I13_Intended_Meaning_Belief"
+   ],
+   "inverse": "crminf:J16_assumed_meaning",
+   "superproperties": [
+    "crminf:J4i_is_subject_of"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J17_about": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J17_about",
+   "code": "J17",
+   "label": "about",
+   "domain": [
+    "crminf:I13_Intended_Meaning_Belief"
+   ],
+   "range": [
+    "crm:E73_Information_Object"
+   ],
+   "inverse": "crminf:J17i_has_interpretation",
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J17i_has_interpretation": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J17i_has_interpretation",
+   "code": "J17i",
+   "label": "has interpretation",
+   "domain": [
+    "crm:E73_Information_Object"
+   ],
+   "range": [
+    "crminf:I13_Intended_Meaning_Belief"
+   ],
+   "inverse": "crminf:J17_about",
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J18_assumed_provenance": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J18_assumed_provenance",
+   "code": "J18",
+   "label": "assumed provenance",
+   "domain": [
+    "crminf:I7_Belief_Adoption"
+   ],
+   "range": [
+    "crminf:I14_Provenance_Belief"
+   ],
+   "inverse": "crminf:J18i_was_assumed_by",
+   "superproperties": [
+    "crm:P17_was_motivated_by"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J18i_was_assumed_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J18i_was_assumed_by",
+   "code": "J18i",
+   "label": "was assumed by",
+   "domain": [
+    "crminf:I14_Provenance_Belief"
+   ],
+   "range": [
+    "crminf:I7_Belief_Adoption"
+   ],
+   "inverse": "crminf:J18_assumed_provenance",
+   "superproperties": [
+    "crm:P17i_motivated"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J19_that": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J19_that",
+   "code": "J19",
+   "label": "that",
+   "domain": [
+    "crminf:I14_Provenance_Belief"
+   ],
+   "range": [
+    "crminf:I10_Provenance_Statement"
+   ],
+   "inverse": "crminf:J19i_is_subject_of",
+   "superproperties": [
+    "crminf:J4_that"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J19i_is_subject_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J19i_is_subject_of",
+   "code": "J19i",
+   "label": "is subject of",
+   "domain": [
+    "crminf:I10_Provenance_Statement"
+   ],
+   "range": [
+    "crminf:I14_Provenance_Belief"
+   ],
+   "inverse": "crminf:J19_that",
+   "superproperties": [
+    "crminf:J4i_is_subject_of"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J20_is_about_the_provenance_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J20_is_about_the_provenance_of",
+   "code": "J20",
+   "label": "is about the provenance of",
+   "domain": [
+    "crminf:I10_Provenance_Statement"
+   ],
+   "range": [
+    "crm:E70_Thing"
+   ],
+   "inverse": "crminf:J20i_has_provenance_claim",
+   "superproperties": [
+    "crm:P129_is_about",
+    "crminf:J28_contains_entity_reference"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J20i_has_provenance_claim": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J20i_has_provenance_claim",
+   "code": "J20i",
+   "label": "has provenance claim",
+   "domain": [
+    "crm:E70_Thing"
+   ],
+   "range": [
+    "crminf:I10_Provenance_Statement"
+   ],
+   "inverse": "crminf:J20_is_about_the_provenance_of",
+   "superproperties": [
+    "crm:P129i_is_subject_of",
+    "crminf:J28i_is_referred_to_in"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J21_concluded_provenance": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J21_concluded_provenance",
+   "code": "J21",
+   "label": "concluded provenance",
+   "domain": [
+    "crminf:I15_Provenance_Assessment"
+   ],
+   "range": [
+    "crminf:I14_Provenance_Belief"
+   ],
+   "inverse": "crminf:J21i_was_assessed_by",
+   "superproperties": [
+    "crminf:J2_concluded_that"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J21i_was_assessed_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J21i_was_assessed_by",
+   "code": "J21i",
+   "label": "was assessed by",
+   "domain": [
+    "crminf:I14_Provenance_Belief"
+   ],
+   "range": [
+    "crminf:I15_Provenance_Assessment"
+   ],
+   "inverse": "crminf:J21_concluded_provenance",
+   "superproperties": [
+    "crminf:J2i_was_concluded_by"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J22_interpreted_meaning_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J22_interpreted_meaning_of",
+   "code": "J22",
+   "label": "interpreted meaning of",
+   "domain": [
+    "crminf:I16_Meaning_Comprehension"
+   ],
+   "range": [
+    "crm:E73_Information_Object"
+   ],
+   "inverse": "crminf:J22i_was_interpreted_by",
+   "superproperties": [
+    "crm:P16_used_specific_object"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J22i_was_interpreted_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J22i_was_interpreted_by",
+   "code": "J22i",
+   "label": "was interpreted by",
+   "domain": [
+    "crm:E73_Information_Object"
+   ],
+   "range": [
+    "crminf:I16_Meaning_Comprehension"
+   ],
+   "inverse": "crminf:J22_interpreted_meaning_of",
+   "superproperties": [
+    "crm:P16i_was_used_for"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J23_interpreted_meaning_as": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J23_interpreted_meaning_as",
+   "code": "J23",
+   "label": "interpreted meaning as",
+   "domain": [
+    "crminf:I16_Meaning_Comprehension"
+   ],
+   "range": [
+    "crminf:I13_Intended_Meaning_Belief"
+   ],
+   "inverse": "crminf:J23i_was_interpretation_by",
+   "superproperties": [
+    "crminf:J2_concluded_that"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J23i_was_interpretation_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J23i_was_interpretation_by",
+   "code": "J23i",
+   "label": "was interpretation by",
+   "domain": [
+    "crminf:I13_Intended_Meaning_Belief"
+   ],
+   "range": [
+    "crminf:I16_Meaning_Comprehension"
+   ],
+   "inverse": "crminf:J23_interpreted_meaning_as",
+   "superproperties": [
+    "crminf:J2i_was_concluded_by"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J24_held_at_least_for": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J24_held_at_least_for",
+   "code": "J24",
+   "label": "held at least for",
+   "domain": [
+    "crminf:I11_Situation"
+   ],
+   "range": [
+    "crm:E52_Time-Span"
+   ],
+   "inverse": "crminf:J24i_is_at_least_validity_of",
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J24i_is_at_least_validity_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J24i_is_at_least_validity_of",
+   "code": "J24i",
+   "label": "is at least validity of",
+   "domain": [
+    "crm:E52_Time-Span"
+   ],
+   "range": [
+    "crminf:I11_Situation"
+   ],
+   "inverse": "crminf:J24_held_at_least_for",
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J25_is_encoded_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J25_is_encoded_by",
+   "code": "J25",
+   "label": "is encoded by",
+   "domain": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "range": [
+    "http://www.w3.org/2000/01/rdf-schema#Literal"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J26_has_unambiguous_description": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J26_has_unambiguous_description",
+   "code": "J26",
+   "label": "has unambiguous description",
+   "domain": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "range": [
+    "crm:E73_Information_Object"
+   ],
+   "inverse": "crminf:J26i_describes_the_formal_meaning_of",
+   "superproperties": [
+    "crm:P129i_is_subject_of"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J26i_describes_the_formal_meaning_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J26i_describes_the_formal_meaning_of",
+   "code": "J26i",
+   "label": "describes the formal meaning of",
+   "domain": [
+    "crm:E73_Information_Object"
+   ],
+   "range": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "inverse": "crminf:J26_has_unambiguous_description",
+   "superproperties": [
+    "crm:P129_is_about"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J27_that_the_formal_meaning_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J27_that_the_formal_meaning_of",
+   "code": "J27",
+   "label": "that the formal meaning of",
+   "domain": [
+    "crminf:I2_Belief"
+   ],
+   "range": [
+    "crm:E73_Information_Object"
+   ],
+   "inverse": "crminf:J27i_has_a_meaning_belief",
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J27i_has_a_meaning_belief": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J27i_has_a_meaning_belief",
+   "code": "J27i",
+   "label": "has a meaning belief",
+   "domain": [
+    "crm:E73_Information_Object"
+   ],
+   "range": [
+    "crminf:I2_Belief"
+   ],
+   "inverse": "crminf:J27_that_the_formal_meaning_of",
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J28_contains_entity_reference": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J28_contains_entity_reference",
+   "code": "J28",
+   "label": "contains entity reference",
+   "domain": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "range": [
+    "crm:E1_CRM_Entity"
+   ],
+   "inverse": "crminf:J28i_is_referred_to_in",
+   "superproperties": [
+    "crm:P67_refers_to"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J28i_is_referred_to_in": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J28i_is_referred_to_in",
+   "code": "J28i",
+   "label": "is referred to in",
+   "domain": [
+    "crm:E1_CRM_Entity"
+   ],
+   "range": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "inverse": "crminf:J28_contains_entity_reference",
+   "superproperties": [
+    "crm:P67i_is_referred_to_by"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J29_contains_property_type": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J29_contains_property_type",
+   "code": "J29",
+   "label": "contains property type",
+   "domain": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "range": [
+    "crm:E55_Type"
+   ],
+   "inverse": "crminf:J29i_is_property_type_in",
+   "superproperties": [
+    "crm:P67_refers_to"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J29i_is_property_type_in": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J29i_is_property_type_in",
+   "code": "J29i",
+   "label": "is property type in",
+   "domain": [
+    "crm:E55_Type"
+   ],
+   "range": [
+    "crminf:I4_Proposition_Set"
+   ],
+   "inverse": "crminf:J29_contains_property_type",
+   "superproperties": [
+    "crm:P67i_is_referred_to_by"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J30_has_domain": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J30_has_domain",
+   "code": "J30",
+   "label": "has domain",
+   "domain": [
+    "crminf:I17_One-Proposition_Set"
+   ],
+   "range": [
+    "crm:E1_CRM_Entity"
+   ],
+   "inverse": "crminf:J30i_is_domain_of",
+   "superproperties": [
+    "crminf:J28_contains_entity_reference"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J30i_is_domain_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J30i_is_domain_of",
+   "code": "J30i",
+   "label": "is domain of",
+   "domain": [
+    "crm:E1_CRM_Entity"
+   ],
+   "range": [
+    "crminf:I17_One-Proposition_Set"
+   ],
+   "inverse": "crminf:J30_has_domain",
+   "superproperties": [
+    "crminf:J28i_is_referred_to_in"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J31_has_range": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J31_has_range",
+   "code": "J31",
+   "label": "has range",
+   "domain": [
+    "crminf:I17_One-Proposition_Set"
+   ],
+   "range": [
+    "crm:E1_CRM_Entity"
+   ],
+   "inverse": "crminf:J31i_is_range_of",
+   "superproperties": [
+    "crminf:J28_contains_entity_reference"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J31i_is_range_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J31i_is_range_of",
+   "code": "J31i",
+   "label": "is range of",
+   "domain": [
+    "crm:E1_CRM_Entity"
+   ],
+   "range": [
+    "crminf:I17_One-Proposition_Set"
+   ],
+   "inverse": "crminf:J31_has_range",
+   "superproperties": [
+    "crminf:J28i_is_referred_to_in"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J32_has_property_type": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J32_has_property_type",
+   "code": "J32",
+   "label": "has property type",
+   "domain": [
+    "crminf:I17_One-Proposition_Set"
+   ],
+   "range": [
+    "crm:E55_Type"
+   ],
+   "inverse": "crminf:J32i_is_property_type_of",
+   "superproperties": [
+    "crminf:J29_contains_property_type"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J32i_is_property_type_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J32i_is_property_type_of",
+   "code": "J32i",
+   "label": "is property type of",
+   "domain": [
+    "crm:E55_Type"
+   ],
+   "range": [
+    "crminf:I17_One-Proposition_Set"
+   ],
+   "inverse": "crminf:J32_has_property_type",
+   "superproperties": [
+    "crminf:J29i_is_property_type_in"
+   ],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J33_assigned_propositions": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J33_assigned_propositions",
+   "code": "J33",
+   "label": "assigned propositions",
+   "domain": [
+    "crm:E13_Attribute_Assignment"
+   ],
+   "range": [
+    "crminf:I17_One-Proposition_Set"
+   ],
+   "inverse": "crminf:J33i_is_assigned_by",
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  },
+  "J33i_is_assigned_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crminf/J33i_is_assigned_by",
+   "code": "J33i",
+   "label": "is assigned by",
+   "domain": [
+    "crminf:I17_One-Proposition_Set"
+   ],
+   "range": [
+    "crm:E13_Attribute_Assignment"
+   ],
+   "inverse": "crminf:J33_assigned_propositions",
+   "superproperties": [],
+   "file": "CRMinf_v1.2.1.rdf"
+  }
+ }
+}

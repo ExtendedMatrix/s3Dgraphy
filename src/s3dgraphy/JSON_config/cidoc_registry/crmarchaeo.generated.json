@@ -1,0 +1,1062 @@
+{
+ "_generated": "by `python -m s3dgraphy.tools.cidoc_registry` from the official RDFS in JSON_config/ontologies/ — DO NOT hand-edit. To adopt a new release, replace the RDFS file, update SOURCES in the tool and regenerate.",
+ "ontology": "CRMarchaeo",
+ "prefix": "crmarchaeo",
+ "namespace": "http://www.cidoc-crm.org/extensions/crmarchaeo/",
+ "version": "2.1.1",
+ "owl_versionInfo": "CRMarchaeo 2.1.1 (April, 2024) including references to CIDOC-CRM 7.1.2 and CRMsci 2.0",
+ "sources": [
+  {
+   "file": "ontologies/CRMarchaeo_v2.1.1.rdf",
+   "url": "https://cidoc-crm.org/extensions/crmarchaeo/rdfs/2.1.1/CRMarchaeo_v2.1.1.rdf",
+   "role": "main",
+   "owl_versionInfo": "CRMarchaeo 2.1.1 (April, 2024) including references to CIDOC-CRM 7.1.2 and CRMsci 2.0",
+   "retrieved": "2026-12-18",
+   "sha256": "561a1d6fcce52b1b800ffe0f44a3aa1fcd4960494dbda2793e4e902b728613fd"
+  }
+ ],
+ "counts": {
+  "classes": 10,
+  "properties": 59
+ },
+ "classes": {
+  "A1_Excavation_Processing_Unit": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A1_Excavation_Processing_Unit",
+   "code": "A1",
+   "label": "Excavation Processing Unit",
+   "superclasses": [
+    "crm:E12_Production",
+    "crm:E64_End_of_Existence",
+    "crmsci:S1_Matter_Removal",
+    "crmsci:S4_Observation"
+   ],
+   "scope_note": "Scope note:\nThis class comprises activities of excavating in the sense of archaeology, which are documented as a coherent set of actions of progressively recording and removing matter from a pre-specified location under specific rules. Typically, an instance of A1 Excavation Processing Unit would be terminated if significant discontinuities of substance or finds come to light, or if the activity is interrupted due to external factors, such as end of a working day. In other cases, the termination would be based on predefined physical specifications, such as the boundaries of a maximal volume of matter to be excavated in one unit of excavation.\nDepending on the methodology, an instance of A1 Excavation Processing Unit may intend to remove matter only within the boundaries of a particular stratigraphic unit, or it may follow a pre-declared spatial extent such as a trench. It may only uncover, clean or expose a structure or parts of it.\nThe process of excavation results in the production of a set of recorded (documentation) data that should be sufficient to provide researchers enough information regarding the consistency and spatial distribution of the excavated Segment of Matter and things and features embedded in it. Some parts or all of the removed physical material (instances of S11 Amount of Matter) may be dispersed, whereas others may be kept in custody in the form of finds or samples, while others (such as parts of walls) may be left at the place of their discovery. The data produced by an instance of A1 Excavation Processing Unit should pertain to the material state of matter at excavation time only and should be clearly distinguished from subsequent interpretation about the causes for this state of matter.\nThe current class A1 Excavation Processing Unit is somewhat overloaded and may be split into two subclasses, one for the intellectual process and one for the physical process. This is left for a future refinement of the model.\n\nExamples:\n- The activity taking place on 21.9.2007 between 12:00 and 13:00 that excavated the Stratigraphic Volume Unit “(2)” of Figure 4 and created the surface “S1” \n- The activity that excavated the first 20 cm of a spit excavation on 21.7.2007 created the surface “S2” in Figure 4.\n\nIn First Order Logic:\n- A1(x) ⇒ S1(x)\n- A1(x) ⇒ S4(x)\n- A1(x) ⇒ E12(x)\n- A1(x) ⇒ E64(x)",
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "A2_Stratigraphic_Volume_Unit": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A2_Stratigraphic_Volume_Unit",
+   "code": "A2",
+   "label": "Stratigraphic Volume Unit",
+   "superclasses": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "scope_note": "Scope note:\nThis class comprises instances of A8 Stratigraphic Unit which are connected portions of terrain or other solid structures on, in, or under the surface of earth or seafloor exhibiting some homogeneity of structure or substance and which are completely bounded by surfaces or discontinuities in substance or structure with respect to other portions of the terrain or surfaces of objects or finds.\nNormally at least one of the surfaces, i.e. instances of A3 Stratigraphic Interface (such as the lower one), from the genesis event of the A2 Stratigraphic Volume Unit will remain during its existence.\nAn instance of A2 Stratigraphic Volume Unit may contain physical objects.\n\nExamples:\n- the stratigraphic deposit unit number “(2)” of Figure 6 representing the filling of post hole “[3]”\n- thick layer “A”, consisting of grey soil and small tuff stones [One of the principal successive layers making up a collapsed part of the roof of the West House, which was found in a horizontal position on the first floor during the excavation of Room 3 –see Figure 7] (Michailidou, 2021)\n- thinner layer “B”, consisting of brownish red soil and marine pebbles [One of the principal successive layers making up a collapsed part of the roof of the West House, which was found in a horizontal position on the first floor during the excavation of Room 3 –see Figure 7] (Michailidou, 2021)\n\nIn First Order Logic:\n- A8(x) ⇒ A2(x)",
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "A3_Stratigraphic_Interface": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A3_Stratigraphic_Interface",
+   "code": "A3",
+   "label": "Stratigraphic Interface",
+   "superclasses": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "scope_note": "Scope note:\nThis class comprises instances of A8 Stratigraphic Unit, which are coherent parts of a boundary surface that appear as the result of a stratigraphic genesis event or process. The interface marks the limit of the geometric extent of the effect of a genesis or modification event, and indicates in particular where the effect of this event ended. Each event of creation or destruction of a deposition layer implies the creation of new interfaces. Thus, there are two main types of interfaces: those that are surfaces of strata (that can be directly related to the corresponding stratum via the AP12 confines property), and those that are only surfaces, formed by the removal or destruction of existing stratifications.\n\nExamples:\n- the Stratigraphic Interface number “[19]” confining the Stratigraphic Volume Unit number “(2)” in Figure 6\n- the stratigraphic interface separating layers “A” and “B”, in Figure 7 (Michailidou, 2021)\n\nIn First Order Logic:\n- A3(x) ⇒ A8(x)",
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "A4_Stratigraphic_Genesis": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A4_Stratigraphic_Genesis",
+   "code": "A4",
+   "label": "Stratigraphic Genesis",
+   "superclasses": [
+    "crmarchaeo:A5_Stratigraphic_Modification",
+    "crmsci:S17_Physical_Genesis"
+   ],
+   "scope_note": "Scope note:\nThis class comprises activities or processes that have produced homogeneous, distinguishable units of stratification that are in a relatively stable form from the time of their genesis until they are observed. Such processes may be the aggregation of cycles of erosion/destruction, deposit/accumulation, or transformation/modification occurring on a particular site throughout a particular period of time. These processes are usually not only due to natural forces (i.e., climate, the impact of flora and fauna, other natural events), but also to human activities, in particular excavation and construction. An event of stratification genesis typically produces two main forms of stratification units, both a deposit and an interface.\n\nExamples:\n- the production of the stratigraphic interface “[3]” by the cut in the pre-existing strata of the posthole –see Figure 6\n- the production of the stratigraphic unit volume “(18)” via the filling of the posthole with detritus or some other matter –see Figure 6\n- the creation of the one-meter-thick level of pumice caused by the Minoan eruption of Thera and consisting of five distinct layers, which covers the ruins at the excavation Akrotiri, Thera –see Figure 9 (Doumas et al., 2015)\n- the creation of the 8-10-metre-thick level of successive layers volcanic ash deposed on top of the one-meter-thick level of pumice, which covers the ruins at the excavation Akrotiri, Thera—see Figure 9 (Doumas et al., 2015)\n- the production of the deposits L14-L18 and L22-L24 by at least seven (7) distinct fill episodes of a neolithic ditch, observed at the northern section of Trenches 6 and 21, at the site Paliambela, Kolindros–see Figure 10\n\nIn First Order Logic:\n- A4(x) ⇒ S17(x)\n- A4(x) ⇒ A5(x)",
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "A5_Stratigraphic_Modification": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A5_Stratigraphic_Modification",
+   "code": "A5",
+   "label": "Stratigraphic Modification",
+   "superclasses": [
+    "crmsci:S18_Alteration"
+   ],
+   "scope_note": "Scope note:\nThis class comprises activities or processes resulting in the modification of Stratigraphic Units after their genesis through instances of A4 Stratigraphic Genesis Event.\n\nExamples:\n- the event that eroded the number “(1)” Stratigraphic Volume Unit in Figure 4 and diminished it to its actual size\n- the creation of many burrows, of about 7 cm in diameter on average, due to rodents, lizards and insects disturbing otherwise intact layers, that were uncovered during the excavation at Eagle Cave, Texas (Larsen, 2015) \n- the deformation of the saturated soil at the Dutton Paleo-Indian site, Colorado [The deformation was caused by involutions (flame-structures) due to aquaturbations] (Wood and Johnson, 1978)\n\nIn First Order Logic:\n- A5(x) ⇒ S18(x)",
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "A6_Group_Declaration_Event": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A6_Group_Declaration_Event",
+   "code": "A6",
+   "label": "Group Declaration Event",
+   "superclasses": [
+    "crm:E13_Attribute_Assignment"
+   ],
+   "scope_note": "Scope note:\nThis class comprises interpretive activities that lead to the recognition two or more instances of Stratigraphic Units (A8) or other Physical Thing (E18) that simultaneously exist at the time of this activity or at the time of an archaeological observation this activity refers to as source and that are attributed to be the remains of one complete instance of Physical Thing (E18) that had existed at a time of reference in the past. Instances of this class could be, for example: two stratigraphic units (with no evident contact) cut through by a ditch having been segments of the same original stratigraphic unit, two or more surviving parts of a structure having been segments of the same wall (B5), a number of postholes being the indication of a past wooden house or a number of potsherds being segments of the same original artefact.\n\nExamples:\n- declaring post holes “[7]” and “[8]” in Figure 4 to be part of one building\n- grouping individual deposits forming the fill of the neolithic ditch (L14-18 and L22-24) in Trenches 6 and 21 at the archaeological site of Paliambela, Kolindros into larger stratigraphic entities or fill episodes –see Figure 10\n\nIn First Order Logic:\n- A6(x) ⇒ E13(x)",
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "A7_Embedding": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A7_Embedding",
+   "code": "A7",
+   "label": "Embedding",
+   "superclasses": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "scope_note": "Scope note:\nThis class comprises instances of A8 Stratigraphic Unit partially or completely embedding one or more instances of E20 Physical Thing and at a particular position with relative stability in one or more instances of A2 Stratigraphic Volume Units. Normally, an embedding is expected to have been stable from the time of generation of the first instance of A2 Stratigraphic Volume Unit that surrounds it. However, it may also be due to later intrusion. As an empirical fact, the expert may only be able to decide that a particular embedding is not recent, i.e. has been persisting for longer than the activity that encountered it. This class can be used to document the fact of embedding generally with respect to the surrounding matter or, more specifically, with respect to a more precise position within this matter.\n\nExamples:\n- the pottery vessels embedded within the deposit on the ground floor of the West House at Akrotiri, Thera [The pottery vessels were discovered during the excavation process of Room 6 of the West House at Akrotiri –see Figure 8] (Michailidou, 2001)\n- San Galgano’s sword embedded at the Hermitage of Monte Siepi [He retired around 1170 to live as a hermit. As a symbol of peace, he embedded his sword in a stone, which can still be seen today] (Wikipedia, 2023) <https://en.wikipedia.org/wiki/Galgano_Guidotti>\n\nIn First Order Logic:\n- A7(x) ⇒ A8(x)",
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "A8_Stratigraphic_Unit": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A8_Stratigraphic_Unit",
+   "code": "A8",
+   "label": "Stratigraphic Unit",
+   "superclasses": [
+    "crmsci:S20_Rigid_Physical_Feature"
+   ],
+   "scope_note": "Scope note:\nThis class comprises instances of S20 Rigid Physical Features which appear as the result of a stratigraphic genesis event or process. The form of an instance of A8 Stratigraphic Unit should be of a kind that can be attributed to a single genesis event or process and has the potential to be observed. One genesis event may have created more than one SU. An instance of A8 Stratigraphic Unit is regarded to exist as long as a part of its matter is still in place with respect to a surrounding reference space, such that its spatial features can be associated with effects of the genesis process of interest.\nThis also implies that a certain degree of coherent (“conformal”) deformation is tolerable within its time-span of existence. Therefore, the place an instance of A8 Stratigraphic Unit occupies can be uniquely identified with respect to the surrounding reference space of archaeological interest\n\nExamples:\n- post holes “[7]” and “[8]” (A3) in Figure 4 \n- the one-meter-thick level of pumice caused by the Minoan eruption of Thera, which consists of five distinct layers and covers the ruins at the excavation Akrotiri, Thera –see Figure 9 (Doumas et al., 2015)\n\nIn First Order Logic:\n- A8(x) ⇒ S20(x)",
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "A9_Archaeological_Excavation": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A9_Archaeological_Excavation",
+   "code": "A9",
+   "label": "Archaeological Excavation",
+   "superclasses": [
+    "crmsci:S4_Observation"
+   ],
+   "scope_note": "Scope note:\nThis class describes the general concept of archaeological excavation intended as a coordinated set of activities performed on an area considered as part of a broader topographical, rural, urban, or monumental context. An archaeological excavation is usually under the responsibility of a coordinator, officially designated, which is legally and scientifically responsible for all the activities carried out within each instance of A1 Excavation Processing Unit and is also responsible for the documentation of the whole process.\n\nExamples:\n- excavating the West House found at the archaeological site of Akrotiri, Thera, between 1967 and 1973, led by the archaeologist Sp. Marinatos (Michailidou, 2001)\n\nIn First Order Logic:\n- A9(x) ⇒ S4(x)",
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "A10_Excavation_Interface": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A10_Excavation_Interface",
+   "code": "A10",
+   "label": "Excavation Interface",
+   "superclasses": [
+    "crm:E25_Human-Made_Feature",
+    "crmsci:S20_Rigid_Physical_Feature"
+   ],
+   "scope_note": "Scope note:\nThis class comprises instances of S20 Rigid Physical Feature that constitutes a surface produced through one or several instances of A1 Excavation Processing Unit. Instances are often documented through drawing and/or measured by technical means such as photography, tachymetry or laser scanning. Using a planar excavation methodology this is typically the surface of a planum or the surface of a profile. Using a stratigraphic excavation methodology, the instance of A10 Excavation Interface would have the intention to approximate an instance of A3 Stratigraphic Interface. The drawing and measurement of profiles is also common practice when a stratigraphic excavation methodology is used.\n\nExamples:\n- the Excavation Interface Planum 6 of square I22 in Area F-I, documented in the field drawing “Planum 6 F-I i22”, created in Fall 1982 (Bietak, 1996)\n- the Excavation Interface Eastern profile of square I22 in Area F-I, documented in field drawing “Ostprofil F-I i22”, confining the excavation square I22 to the East (Hiebel, Aspöck and Kucera, 2017)\n\nIn First Order Logic:\n- A10(x) ⇒ S20(x)",
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  }
+ },
+ "properties": {
+  "AP1_produced": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP1_produced",
+   "code": "AP1",
+   "label": "produced",
+   "domain": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "range": [
+    "crmsci:S11_Amount_of_Matter"
+   ],
+   "inverse": "crmarchaeo:AP1i_was_produced_by",
+   "superproperties": [
+    "crmsci:O2_removed"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP1i_was_produced_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP1i_was_produced_by",
+   "code": "AP1i",
+   "label": "was produced by",
+   "domain": [
+    "crmsci:S11_Amount_of_Matter"
+   ],
+   "range": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "inverse": "crmarchaeo:AP1_produced",
+   "superproperties": [
+    "crmsci:O2i_was_removed_by"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP2_discarded": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP2_discarded",
+   "code": "AP2",
+   "label": "discarded",
+   "domain": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "range": [
+    "crmsci:S11_Amount_of_Matter"
+   ],
+   "inverse": "crmarchaeo:AP2i_was_discarded_by",
+   "superproperties": [
+    "crmsci:O2_removed"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP2i_was_discarded_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP2i_was_discarded_by",
+   "code": "AP2i",
+   "label": "was discarded by",
+   "domain": [
+    "crmsci:S11_Amount_of_Matter"
+   ],
+   "range": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "inverse": "crmarchaeo:AP2_discarded",
+   "superproperties": [
+    "crmsci:O2i_was_removed_by"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP3_investigated": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP3_investigated",
+   "code": "AP3",
+   "label": "investigated",
+   "domain": [
+    "crmarchaeo:A9_Archaeological_Excavation"
+   ],
+   "range": [
+    "crm:E27_Site"
+   ],
+   "inverse": "crmarchaeo:AP3i_was_investigated_by",
+   "superproperties": [
+    "crmsci:O8_observed"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP3i_was_investigated_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP3i_was_investigated_by",
+   "code": "AP3i",
+   "label": "was investigated by",
+   "domain": [
+    "crm:E27_Site"
+   ],
+   "range": [
+    "crmarchaeo:A9_Archaeological_Excavation"
+   ],
+   "inverse": "crmarchaeo:AP3_investigated",
+   "superproperties": [
+    "crmsci:O8i_was_observed_by"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP4_produced_surface": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP4_produced_surface",
+   "code": "AP4",
+   "label": "produced surface",
+   "domain": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "range": [
+    "crmarchaeo:A10_Excavation_Interface"
+   ],
+   "inverse": "crmarchaeo:AP4i_was_surface_produced_by",
+   "superproperties": [
+    "crm:P108_has_produced"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP4i_was_surface_produced_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP4i_was_surface_produced_by",
+   "code": "AP4i",
+   "label": "was surface produced by",
+   "domain": [
+    "crmarchaeo:A10_Excavation_Interface"
+   ],
+   "range": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "inverse": "crmarchaeo:AP4_produced_surface",
+   "superproperties": [
+    "crm:P108i_was_produced_by"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP5_removed_part_or_all_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP5_removed_part_or_all_of",
+   "code": "AP5",
+   "label": "removed part or all of",
+   "domain": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "range": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "inverse": "crmarchaeo:AP5i_was_partially_or_totally_removed_by",
+   "superproperties": [
+    "crmsci:O1_diminished"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP5i_was_partially_or_totally_removed_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP5i_was_partially_or_totally_removed_by",
+   "code": "AP5i",
+   "label": "was partially or totally removed by",
+   "domain": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "range": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "inverse": "crmarchaeo:AP5_removed_part_or_all_of",
+   "superproperties": [
+    "crmsci:O1i_was_diminished_by"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP6_intended_to_approximate": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP6_intended_to_approximate",
+   "code": "AP6",
+   "label": "intended to approximate",
+   "domain": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "range": [
+    "crmarchaeo:A3_Stratigraphic_Interface"
+   ],
+   "inverse": "crmarchaeo:AP6i_was_approximated_by",
+   "superproperties": [
+    "crmsci:O8_observed"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP6i_was_approximated_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP6i_was_approximated_by",
+   "code": "AP6i",
+   "label": "was approximated by",
+   "domain": [
+    "crmarchaeo:A3_Stratigraphic_Interface"
+   ],
+   "range": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "inverse": "crmarchaeo:AP6_intended_to_approximate",
+   "superproperties": [
+    "crmsci:O8i_was_observed_by"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP7_produced": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP7_produced",
+   "code": "AP7",
+   "label": "produced",
+   "domain": [
+    "crmarchaeo:A4_Stratigraphic_Genesis"
+   ],
+   "range": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "inverse": "crmarchaeo:AP7i_was_produced_by",
+   "superproperties": [
+    "crmsci:O17_generated"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP7i_was_produced_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP7i_was_produced_by",
+   "code": "AP7i",
+   "label": "was produced by",
+   "domain": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "range": [
+    "crmarchaeo:A4_Stratigraphic_Genesis"
+   ],
+   "inverse": "crmarchaeo:AP7_produced",
+   "superproperties": [
+    "crmsci:O17i_was_generated_by"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP8_disturbed": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP8_disturbed",
+   "code": "AP8",
+   "label": "disturbed",
+   "domain": [
+    "crmarchaeo:A5_Stratigraphic_Modification"
+   ],
+   "range": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "inverse": "crmarchaeo:AP8i_was_disturbed_by",
+   "superproperties": [
+    "crmsci:O18_altered"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP8i_was_disturbed_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP8i_was_disturbed_by",
+   "code": "AP8i",
+   "label": "was disturbed by",
+   "domain": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "range": [
+    "crmarchaeo:A5_Stratigraphic_Modification"
+   ],
+   "inverse": "crmarchaeo:AP8_disturbed",
+   "superproperties": [
+    "crmsci:O18i_was_altered_by"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP9_took_matter_from": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP9_took_matter_from",
+   "code": "AP9",
+   "label": "took matter from",
+   "domain": [
+    "crmarchaeo:A4_Stratigraphic_Genesis"
+   ],
+   "range": [
+    "crmsci:S10_Material_Substantial"
+   ],
+   "inverse": "crmarchaeo:AP9i_provided_matter_to",
+   "superproperties": [
+    "crmsci:O18_altered"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP9i_provided_matter_to": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP9i_provided_matter_to",
+   "code": "AP9i",
+   "label": "provided matter to",
+   "domain": [
+    "crmsci:S10_Material_Substantial"
+   ],
+   "range": [
+    "crmarchaeo:A4_Stratigraphic_Genesis"
+   ],
+   "inverse": "crmarchaeo:AP9_took_matter_from",
+   "superproperties": [
+    "crmsci:O18i_was_altered_by"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP10_destroyed": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP10_destroyed",
+   "code": "AP10",
+   "label": "destroyed",
+   "domain": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "range": [
+    "crmsci:S22_Segment_of_Matter"
+   ],
+   "inverse": "crmarchaeo:AP10i_was_destroyed_by",
+   "superproperties": [
+    "crm:P93_took_out_of_existence"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP10i_was_destroyed_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP10i_was_destroyed_by",
+   "code": "AP10i",
+   "label": "was destroyed by",
+   "domain": [
+    "crmsci:S22_Segment_of_Matter"
+   ],
+   "range": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "inverse": "crmarchaeo:AP10_destroyed",
+   "superproperties": [
+    "crm:P93i_was_taken_out_of_existence_by"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP11_has_physical_relation_to": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP11_has_physical_relation_to",
+   "code": "AP11",
+   "label": "has physical relation to",
+   "domain": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "range": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "inverse": "crmarchaeo:AP11i_is_physical_relation_from",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP11i_is_physical_relation_from": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP11i_is_physical_relation_from",
+   "code": "AP11i",
+   "label": "is physical relation from",
+   "domain": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "range": [
+    "crmarchaeo:A8_Stratigraphic_Unit"
+   ],
+   "inverse": "crmarchaeo:AP11_has_physical_relation_to",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP12_confines": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP12_confines",
+   "code": "AP12",
+   "label": "confines",
+   "domain": [
+    "crmarchaeo:A3_Stratigraphic_Interface"
+   ],
+   "range": [
+    "crmarchaeo:A2_Stratigraphic_Volume_Unit"
+   ],
+   "inverse": "crmarchaeo:AP12i_is_confined_by",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP12i_is_confined_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP12i_is_confined_by",
+   "code": "AP12i",
+   "label": "is confined by",
+   "domain": [
+    "crmarchaeo:A2_Stratigraphic_Volume_Unit"
+   ],
+   "range": [
+    "crmarchaeo:A3_Stratigraphic_Interface"
+   ],
+   "inverse": "crmarchaeo:AP12_confines",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP13_has_stratigraphic_relation_to": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP13_has_stratigraphic_relation_to",
+   "code": "AP13",
+   "label": "has stratigraphic relation to",
+   "domain": [
+    "crmarchaeo:A5_Stratigraphic_Modification"
+   ],
+   "range": [
+    "crmarchaeo:A5_Stratigraphic_Modification"
+   ],
+   "inverse": "crmarchaeo:AP13i_is_stratigraphic_relation_of",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP13i_is_stratigraphic_relation_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP13i_is_stratigraphic_relation_of",
+   "code": "AP13i",
+   "label": "is stratigraphic relation of",
+   "domain": [
+    "crmarchaeo:A5_Stratigraphic_Modification"
+   ],
+   "range": [
+    "crmarchaeo:A5_Stratigraphic_Modification"
+   ],
+   "inverse": "crmarchaeo:AP13_has_stratigraphic_relation_to",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP15_is_or_contains_remains_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP15_is_or_contains_remains_of",
+   "code": "AP15",
+   "label": "is or contains remains of",
+   "domain": [
+    "crmarchaeo:A2_Stratigraphic_Volume_Unit"
+   ],
+   "range": [
+    "crmsci:S10_Material_Substantial"
+   ],
+   "inverse": "crmarchaeo:AP15i_is_or_has_remains_contained_in",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP15i_is_or_has_remains_contained_in": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP15i_is_or_has_remains_contained_in",
+   "code": "AP15i",
+   "label": "is or has remains contained in",
+   "domain": [
+    "crmsci:S10_Material_Substantial"
+   ],
+   "range": [
+    "crmarchaeo:A2_Stratigraphic_Volume_Unit"
+   ],
+   "inverse": "crmarchaeo:AP15_is_or_contains_remains_of",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP16_assigned_attribute_to": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP16_assigned_attribute_to",
+   "code": "AP16",
+   "label": "assigned attribute to",
+   "domain": [
+    "crmarchaeo:A6_Group_Declaration_Event"
+   ],
+   "range": [
+    "crm:E18_Physical_Thing"
+   ],
+   "inverse": "crmarchaeo:AP16i_was_attributed_by",
+   "superproperties": [
+    "crm:P140_assigned_attribute_to"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP16i_was_attributed_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP16i_was_attributed_by",
+   "code": "AP16i",
+   "label": "was attributed by",
+   "domain": [
+    "crm:E18_Physical_Thing"
+   ],
+   "range": [
+    "crmarchaeo:A6_Group_Declaration_Event"
+   ],
+   "inverse": "crmarchaeo:AP16_assigned_attribute_to",
+   "superproperties": [
+    "crm:P140i_was_attributed_by"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP17_is_found_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP17_is_found_by",
+   "code": "AP17",
+   "label": "is found by",
+   "domain": [
+    "crmarchaeo:A7_Embedding"
+   ],
+   "range": [
+    "crmsci:S19_Encounter_Event"
+   ],
+   "inverse": "crmarchaeo:AP17i_found",
+   "superproperties": [
+    "crmsci:O8_observed"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP17i_found": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP17i_found",
+   "code": "AP17i",
+   "label": "found",
+   "domain": [
+    "crmsci:S19_Encounter_Event"
+   ],
+   "range": [
+    "crmarchaeo:A7_Embedding"
+   ],
+   "inverse": "crmarchaeo:AP17_is_found_by",
+   "superproperties": [
+    "crmsci:O8i_was_observed_by"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP18_is_embedding_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP18_is_embedding_of",
+   "code": "AP18",
+   "label": "is embedding of",
+   "domain": [
+    "crmarchaeo:A7_Embedding"
+   ],
+   "range": [
+    "crm:E18_Physical_Thing"
+   ],
+   "inverse": "crmarchaeo:AP18i_is_embedded",
+   "superproperties": [
+    "crm:P46_is_composed_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP18i_is_embedded": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP18i_is_embedded",
+   "code": "AP18i",
+   "label": "is embedded",
+   "domain": [
+    "crm:E18_Physical_Thing"
+   ],
+   "range": [
+    "crmarchaeo:A7_Embedding"
+   ],
+   "inverse": "crmarchaeo:AP18_is_embedding_of",
+   "superproperties": [
+    "crm:P46i_forms_part_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP19_is_embedding_in": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP19_is_embedding_in",
+   "code": "AP19",
+   "label": "is embedding in",
+   "domain": [
+    "crmarchaeo:A7_Embedding"
+   ],
+   "range": [
+    "crmarchaeo:A2_Stratigraphic_Volume_Unit"
+   ],
+   "inverse": "crmarchaeo:AP19i_contains_embedding",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP19i_contains_embedding": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP19i_contains_embedding",
+   "code": "AP19i",
+   "label": "contains embedding",
+   "domain": [
+    "crmarchaeo:A2_Stratigraphic_Volume_Unit"
+   ],
+   "range": [
+    "crmarchaeo:A7_Embedding"
+   ],
+   "inverse": "crmarchaeo:AP19_is_embedding_in",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP21_contains": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP21_contains",
+   "code": "AP21",
+   "label": "contains",
+   "domain": [
+    "crmarchaeo:A2_Stratigraphic_Volume_Unit"
+   ],
+   "range": [
+    "crm:E18_Physical_Thing"
+   ],
+   "inverse": "crmarchaeo:AP21i_is_contained_in",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP21i_is_contained_in": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP21i_is_contained_in",
+   "code": "AP21i",
+   "label": "is contained in",
+   "domain": [
+    "crm:E18_Physical_Thing"
+   ],
+   "range": [
+    "crmarchaeo:A2_Stratigraphic_Volume_Unit"
+   ],
+   "inverse": "crmarchaeo:AP21_contains",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP22_is_equal_in_time_to": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP22_is_equal_in_time_to",
+   "code": "AP22",
+   "label": "is equal in time to",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": null,
+   "superproperties": [
+    "crm:P175_starts_before_or_with_the_start_of",
+    "crm:P175i_starts_after_or_with_the_start_of",
+    "crm:P184_ends_before_or_with_the_end_of",
+    "crm:P184i_ends_with_or_after_the_end_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP23_finishes": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP23_finishes",
+   "code": "AP23",
+   "label": "finishes",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": "crmarchaeo:AP23i_is_finished_by",
+   "superproperties": [
+    "crm:P176i_starts_after_the_start_of",
+    "crm:P184_ends_before_or_with_the_end_of",
+    "crm:P184i_ends_with_or_after_the_end_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP23i_is_finished_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP23i_is_finished_by",
+   "code": "AP23i",
+   "label": "is finished by",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": "crmarchaeo:AP23_finishes",
+   "superproperties": [
+    "crm:P176_starts_before_the_start_of",
+    "crm:P184_ends_before_or_with_the_end_of",
+    "crm:P184i_ends_with_or_after_the_end_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP24_starts": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP24_starts",
+   "code": "AP24",
+   "label": "starts",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": "crmarchaeo:AP24i_is_started_by",
+   "superproperties": [
+    "crm:P175_starts_before_or_with_the_start_of",
+    "crm:P175i_starts_after_or_with_the_start_of",
+    "crm:P185_ends_before_the_end_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP24i_is_started_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP24i_is_started_by",
+   "code": "AP24i",
+   "label": "is started by",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": "crmarchaeo:AP24_starts",
+   "superproperties": [
+    "crm:P175_starts_before_or_with_the_start_of",
+    "crm:P175i_starts_after_or_with_the_start_of",
+    "crm:P185i_ends_after_the_end_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP25_occurs_during": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP25_occurs_during",
+   "code": "AP25",
+   "label": "occurs during",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": "crmarchaeo:AP25i_includes",
+   "superproperties": [
+    "crm:P176i_starts_after_the_start_of",
+    "crm:P185_ends_before_the_end_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP25i_includes": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP25i_includes",
+   "code": "AP25i",
+   "label": "includes",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": "crmarchaeo:AP25_occurs_during",
+   "superproperties": [
+    "crm:P176_starts_before_the_start_of",
+    "crm:P185i_ends_after_the_end_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP26_overlaps_in_time_with": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP26_overlaps_in_time_with",
+   "code": "AP26",
+   "label": "overlaps in time with",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": "crmarchaeo:AP26i_is_overlapped_in_time_by",
+   "superproperties": [
+    "crm:P174i_ends_after_the_start_of",
+    "crm:P176_starts_before_the_start_of",
+    "crm:P185_ends_before_the_end_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP26i_is_overlapped_in_time_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP26i_is_overlapped_in_time_by",
+   "code": "AP26i",
+   "label": "is overlapped in time by",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": "crmarchaeo:AP26_overlaps_in_time_with",
+   "superproperties": [
+    "crm:P174_starts_before_the_end_of",
+    "crm:P176i_starts_after_the_start_of",
+    "crm:P185i_ends_after_the_end_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP27_meets_in_time_with": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP27_meets_in_time_with",
+   "code": "AP27",
+   "label": "meets in time with",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": "crmarchaeo:AP27i_is_met_in_time_by",
+   "superproperties": [
+    "crm:P173i_ends_after_or_with_the_start_of",
+    "crm:P182_ends_before_or_with_the_start_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP27i_is_met_in_time_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP27i_is_met_in_time_by",
+   "code": "AP27i",
+   "label": "is met in time by",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": "crmarchaeo:AP27_meets_in_time_with",
+   "superproperties": [
+    "crm:P173_starts_before_or_with_the_end_of",
+    "crm:P182i_starts_after_or_with_the_end_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP28_occurs_before": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP28_occurs_before",
+   "code": "AP28",
+   "label": "occurs before",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": "crmarchaeo:AP28i_occurs_after",
+   "superproperties": [
+    "crm:P183_ends_before_the_start_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP28i_occurs_after": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP28i_occurs_after",
+   "code": "AP28i",
+   "label": "occurs after",
+   "domain": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "range": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "inverse": "crmarchaeo:AP28_occurs_before",
+   "superproperties": [
+    "crm:P183i_starts_after_the_end_of"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP29_appears_in": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP29_appears_in",
+   "code": "AP29",
+   "label": "appears in",
+   "domain": [
+    "crm:E55_Type"
+   ],
+   "range": [
+    "crm:E4_Period"
+   ],
+   "inverse": "crmarchaeo:AP29i_has_appearing_type",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP29i_has_appearing_type": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP29i_has_appearing_type",
+   "code": "AP29i",
+   "label": "has appearing type",
+   "domain": [
+    "crm:E4_Period"
+   ],
+   "range": [
+    "crm:E55_Type"
+   ],
+   "inverse": "crmarchaeo:AP29_appears_in",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP30_restricted_to": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP30_restricted_to",
+   "code": "AP30",
+   "label": "restricted to",
+   "domain": [
+    "crm:E55_Type"
+   ],
+   "range": [
+    "crm:E4_Period"
+   ],
+   "inverse": "crmarchaeo:AP30i_restricts_appearance_of",
+   "superproperties": [
+    "crmarchaeo:AP29_appears_in"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP30i_restricts_appearance_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP30i_restricts_appearance_of",
+   "code": "AP30i",
+   "label": "restricts appearance of",
+   "domain": [
+    "crm:E4_Period"
+   ],
+   "range": [
+    "crm:E55_Type"
+   ],
+   "inverse": "crmarchaeo:AP30_restricted_to",
+   "superproperties": [
+    "crmarchaeo:AP29i_has_appearing_type"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP31_typical_for": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP31_typical_for",
+   "code": "AP31",
+   "label": "typical for",
+   "domain": [
+    "crm:E55_Type"
+   ],
+   "range": [
+    "crm:E4_Period"
+   ],
+   "inverse": "crmarchaeo:AP31i_has_typical_type",
+   "superproperties": [
+    "crmarchaeo:AP29_appears_in"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP31i_has_typical_type": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP31i_has_typical_type",
+   "code": "AP31i",
+   "label": "has typical type",
+   "domain": [
+    "crm:E4_Period"
+   ],
+   "range": [
+    "crm:E55_Type"
+   ],
+   "inverse": "crmarchaeo:AP31_typical_for",
+   "superproperties": [
+    "crmarchaeo:AP29i_has_appearing_type"
+   ],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP32_discarded_into": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP32_discarded_into",
+   "code": "AP32",
+   "label": "discarded into",
+   "domain": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "range": [
+    "crmsci:S11_Amount_of_Matter"
+   ],
+   "inverse": "crmarchaeo:AP32i_was_discarded_by",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  },
+  "AP32i_was_discarded_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/AP32i_was_discarded_by",
+   "code": "AP32i",
+   "label": "was discarded by",
+   "domain": [
+    "crmsci:S11_Amount_of_Matter"
+   ],
+   "range": [
+    "crmarchaeo:A1_Excavation_Processing_Unit"
+   ],
+   "inverse": "crmarchaeo:AP32_discarded_into",
+   "superproperties": [],
+   "file": "CRMarchaeo_v2.1.1.rdf"
+  }
+ }
+}

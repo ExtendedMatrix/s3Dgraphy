@@ -1,0 +1,851 @@
+{
+ "_generated": "by `python -m s3dgraphy.tools.cidoc_registry` from the official RDFS in JSON_config/ontologies/ — DO NOT hand-edit. To adopt a new release, replace the RDFS file, update SOURCES in the tool and regenerate.",
+ "ontology": "CRMdig",
+ "prefix": "crmdig",
+ "namespace": "http://www.cidoc-crm.org/extensions/crmdig/",
+ "version": "5.0",
+ "owl_versionInfo": "CRMdig 5.0 (October, 2025) including references to CIDOC-CRM 7.1.3 and CRMsci 3.2",
+ "sources": [
+  {
+   "file": "ontologies/CRMdig_v5.0.rdf",
+   "url": "https://www.cidoc-crm.org/extensions/crmdig/rdfs/5.0/CRMdig_v5.0.rdf",
+   "role": "main",
+   "owl_versionInfo": "CRMdig 5.0 (October, 2025) including references to CIDOC-CRM 7.1.3 and CRMsci 3.2",
+   "retrieved": "2026-12-18",
+   "sha256": "bcb8f1acb0f6ba8875694769afa27e6e317f992fe53e4ce1280a5e7c337ad81e"
+  }
+ ],
+ "counts": {
+  "classes": 14,
+  "properties": 43
+ },
+ "classes": {
+  "D1_Digital_Object": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D1_Digital_Object",
+   "code": "D1",
+   "label": "Digital Object",
+   "superclasses": [
+    "crm:E73_Information_Object"
+   ],
+   "scope_note": "Scope note:\nThis class comprises identifiable immaterial items that can be represented as sets of bit sequences, such as data sets, e-texts, images, audio or video items, software, etc., and are documented as single units. Any change in the bit sequence results in a new instance of D1 Digital Object.\nAny aggregation of instances of D1 Digital Object into a whole treated as a single unit is also regarded as an instance of D1 Digital Object.\nThis means that for instance, the content of a DVD, an XML file on it, and an element of this file, are regarded as distinct instances of D1 Digital Object, mutually related by the P106 is composed of (forms part of) property. In the case of embedded metadata, the documentalist must take care to distinguish the identity of the object including the metadata from the identity of the included content described by the metadata.\nA D1 Digital Object does not depend on a specific physical carrier, and it can exist on one or more carriers simultaneously.\n\nIn First Order Logic:\n- D1(x) ⇒ E73(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D2_Digitization_Process": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D2_Digitization_Process",
+   "code": "D2",
+   "label": "Digitization Process",
+   "superclasses": [
+    "crmdig:D11_Digital_Measurement_Event"
+   ],
+   "scope_note": "Scope note:\nThis class comprises events that result in the creation of instances of D9 Data Object that represent the appearance (for instance, light reflection properties), form or recorded inner structure of an instance of E18 Physical Thing such as paper documents, statues, buildings, paintings, biological objects etc. Such methods are typically called “imaging techniques”.\nA particular case is the analogue-to-digital conversion of audiovisual material.\nThis class represents the transition from a material item to an immaterial representation of a relevant spatial distribution of local physical properties on the material item (in the case of audio material item, also along the respective sound track)\nSubsequent processing steps of the output of digitization processes that preserve or improve the relevant spatial correlations with the digitized object or a part of it are regarded as instances of D3 Formal Derivation.\n\nExamples:\n- A mummy CT, a statue scanned, a manuscript page…\n\nIn First Order Logic:\n- D2(x) ⇒ D11(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D3_Formal_Derivation": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D3_Formal_Derivation",
+   "code": "D3",
+   "label": "Formal Derivation",
+   "superclasses": [
+    "crmdig:D10_Software_Execution"
+   ],
+   "scope_note": "Scope note:\nThis class comprises events that result in the creation of a D1 Digital Object from another one following a deterministic algorithm, such that the resulting instance of digital object shares representative properties with the original object.\nIn other words, this class describes the transition from an immaterial object referred to by property L21 used as derivation source (was derivation source for) to another immaterial object referred to by property L22 created derivative (was derivative created by) preserving the representation of some things but in a different form. Characteristic examples are colour corrections, contrast changes and resizing of images.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D3(x) ⇒ D10(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D7_Digital_Machine_Event": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D7_Digital_Machine_Event",
+   "code": "D7",
+   "label": "Digital Machine Event",
+   "superclasses": [
+    "crm:E11_Modification",
+    "crm:E65_Creation"
+   ],
+   "scope_note": "Scope note:\nThis class comprises events that happen on physical digital devices following a human activity that intentionally caused its immediate or delayed initiation and results in the creation of a new instance of D1 Digital Object on behalf of the human actor.\nThe input of a D7 Digital Machine Event may be parameter settings and/or data to be processed. Some D7 Digital Machine Events may form part of a wider E65 Creation event. In this case, all machine output of the partial events is regarded as creation of the overall activity.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D7(x) ⇒ D11(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D8_Digital_Device": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D8_Digital_Device",
+   "code": "D8",
+   "label": "Digital Device",
+   "superclasses": [
+    "crm:E22_Human-Made_Object"
+   ],
+   "scope_note": "Scope note:\nThis class comprises identifiable material items such as computers, scanners, cameras, etc. that have the capability to process or produce instances of D1 Digital Object.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D8(x) ⇒ E22(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D9_Data_Object": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D9_Data_Object",
+   "code": "D9",
+   "label": "Data Object",
+   "superclasses": [
+    "crm:E31_Document",
+    "crmdig:D1_Digital_Object"
+   ],
+   "scope_note": "Scope note:\nThis class comprises instances of D1 Digital Object that are the result of measurements or other observations and / or their algorithmic evaluation in the form of structured data, such as encoded formal propositions, CSV files (“comma separated values”) or equivalent representations.\nIf an instance of D1 Digital Object contains the value set of an instance of E54 Dimension, such as the primary data from an instance of S21 Measurement, this association can be documented with the property L61 contains value set of (has value set representation).\n\nExamples:\n- …\n\nIn First Order Logic:\n- D8(x) ⇒ E22(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D10_Software_Execution": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D10_Software_Execution",
+   "code": "D10",
+   "label": "Software Execution",
+   "superclasses": [
+    "crmdig:D7_Digital_Machine_Event"
+   ],
+   "scope_note": "Scope note:\nThis class comprises events by which a digital device runs a software program or a series of computing operations on a digital object as a single task, which is completely determined by its digital input, the software and the generic properties of the device.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D10(x) ⇒ D7(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D11_Digital_Measurement_Event": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D11_Digital_Measurement_Event",
+   "code": "D11",
+   "label": "Digital Measurement Event",
+   "superclasses": [
+    "crmdig:D7_Digital_Machine_Event",
+    "crmsci:S21_Measurement"
+   ],
+   "scope_note": "Scope note:\nThis class comprises actions measuring physical properties using a digital device, that are determined by a systematic procedure and creates an instance of D9 Data Object, which is stored on an instance of D13 Digital Information Carrier.\nIn contrast to instances of D10 Software Execution, environmental factors have an intended influence on the outcome of an instance of D11 Digital Measurement Event.\nMeasurement devices may include running distinct software, such as the RAW to JPEG conversion in digital cameras, as an integral part of the overall process. If the respective software is configurable for the device, the event is regarded as an instance of both classes, D10 Software Execution and D11 Digital Measurement Event.\nThe actual physical properties measured should be documented using the property O39 observed dimension (was observed in): E54 Dimension. Note that the property L20 has created (was created by): D9 Data Object constitutes a shortcut of the full path from D11 Digital Measurement Event through O39 observed dimension (was observed in), E54 Dimension, L61 contains value set of (has value set representation), to D9 Data Object.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D11(x) ⇒ D7(x)\n- D11(x) ⇒ S21(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D12_Data_Transfer_Event": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D12_Data_Transfer_Event",
+   "code": "D12",
+   "label": "Data Transfer Event",
+   "superclasses": [
+    "crmdig:D7_Digital_Machine_Event"
+   ],
+   "scope_note": "Scope note:\nThis class comprises events that transfer a digital object from one digital carrier to another. Normally, the digital object remains the same. If in general or by observation the transfer implies or has implied some data corruption, the change of the digital objects may be documented distinguishing input and output rather than instantiating the property L14 transferred (was transferred by).\n\nExamples:\n- …\n\nIn First Order Logic:\n- D12(x) ⇒ D7(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D13_Digital_Information_Carrier": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D13_Digital_Information_Carrier",
+   "code": "D13",
+   "label": "Digital Information Carrier",
+   "superclasses": [
+    "crm:E22_Human-Made_Object"
+   ],
+   "scope_note": "Scope note:\nThis class comprises all instances of E22 Human-Made Object that are explicitly designed to be used as persistent digital physical carriers of instances of D1 Digital Object. An instance of D13 Digital Information Carrier may or may not contain information, e.g., an empty diskette.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D13(x) ⇒ E22(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D14_Software": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D14_Software",
+   "code": "D14",
+   "label": "Software",
+   "superclasses": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "scope_note": "Scope note:\nThis class comprises software codes, computer programs, procedures and functions that are used to operate a system of digital objects.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D14(x) ⇒ D1(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D29_Annotation_Object": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D29_Annotation_Object",
+   "code": "D29",
+   "label": "Annotation Object",
+   "superclasses": [
+    "crm:E89_Propositional_Object"
+   ],
+   "scope_note": "Scope note:\nThis class comprises objects that make propositions about other artefacts. Instances of this class are not the attributes themselves, by which things are annotated, but represent the connection between the concepts related in a proposition, and the activities of creation, modification and deletion. This class is specialized by appropriate subclasses to express more specific relationships between annotated things, such as knowledge object, same as etc.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D29(x) ⇒ E89(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D30_Annotation_Event": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D30_Annotation_Event",
+   "code": "D30",
+   "label": "Annotation Event",
+   "superclasses": [
+    "crm:E65_Creation"
+   ],
+   "scope_note": "Scope note:\nThis class comprises activities of creating an annotation in the form of an instance of D29 Annotation Object. These activities typically constitute characteristic parts in scholarly and scientific workflows and processes, often in a dialogue or exchange of opinions between experts.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D30(x) ⇒ E65(x)",
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "D35_Area": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/D35_Area",
+   "code": "D35",
+   "label": "Area",
+   "superclasses": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "scope_note": "Scope note:\nThis class describes a part (of any shape or size) of interest in basically any media object stored in the Object Repository, i.e., a text, an image, a video or a 3D model. It points to content consisting of just a portion or area of a file. In some contexts, however, the area can also point to content represented by an integral (i.e., proper) file. It is equal to the METS AREA element.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D35(x) ⇒ D1(x)",
+   "file": "CRMdig_v5.0.rdf"
+  }
+ },
+ "properties": {
+  "L1_digitized": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L1_digitized",
+   "code": "L1",
+   "label": "digitized",
+   "domain": [
+    "crmdig:D2_Digitization_Process"
+   ],
+   "range": [
+    "crm:E18_Physical_Thing"
+   ],
+   "inverse": "crmdig:L1i_was_digitized_by",
+   "superproperties": [
+    "crmsci:O24_measured"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L1i_was_digitized_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L1i_was_digitized_by",
+   "code": "L1i",
+   "label": "was digitized by",
+   "domain": [
+    "crm:E18_Physical_Thing"
+   ],
+   "range": [
+    "crmdig:D2_Digitization_Process"
+   ],
+   "inverse": "crmdig:L1_digitized",
+   "superproperties": [
+    "crmsci:O24i_was_measured_by"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L2_used_as_source": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L2_used_as_source",
+   "code": "L2",
+   "label": "used as source",
+   "domain": [
+    "crmdig:D10_Software_Execution"
+   ],
+   "range": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "inverse": "crmdig:L2i_was_source_for",
+   "superproperties": [
+    "crmdig:L10_had_input"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L2i_was_source_for": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L2i_was_source_for",
+   "code": "L2i",
+   "label": "was source for",
+   "domain": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "range": [
+    "crmdig:D10_Software_Execution"
+   ],
+   "inverse": "crmdig:L2_used_as_source",
+   "superproperties": [
+    "crmdig:L10i_was_input_of"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L10_had_input": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L10_had_input",
+   "code": "L10",
+   "label": "had input",
+   "domain": [
+    "crmdig:D7_Digital_Machine_Event"
+   ],
+   "range": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "inverse": "crmdig:L10i_was_input_of",
+   "superproperties": [
+    "crm:P16_used_specific_object"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L10i_was_input_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L10i_was_input_of",
+   "code": "L10i",
+   "label": "was input of",
+   "domain": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "range": [
+    "crmdig:D7_Digital_Machine_Event"
+   ],
+   "inverse": "crmdig:L10_had_input",
+   "superproperties": [
+    "crm:P16i_was_used_for"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L11_had_output": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L11_had_output",
+   "code": "L11",
+   "label": "had output",
+   "domain": [
+    "crmdig:D7_Digital_Machine_Event"
+   ],
+   "range": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "inverse": "crmdig:L11i_was_output_of",
+   "superproperties": [
+    "crm:P94_has_created"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L11i_was_output_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L11i_was_output_of",
+   "code": "L11i",
+   "label": "was output of",
+   "domain": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "range": [
+    "crmdig:D7_Digital_Machine_Event"
+   ],
+   "inverse": "crmdig:L11_had_output",
+   "superproperties": [
+    "crm:P94i_was_created_by"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L12_happened_on_device": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L12_happened_on_device",
+   "code": "L12",
+   "label": "happened on device",
+   "domain": [
+    "crmdig:D7_Digital_Machine_Event"
+   ],
+   "range": [
+    "crmdig:D8_Digital_Device"
+   ],
+   "inverse": "crmdig:L12i_was_device_for",
+   "superproperties": [
+    "crm:P12_occurred_in_the_presence_of"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L12i_was_device_for": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L12i_was_device_for",
+   "code": "L12i",
+   "label": "was device for",
+   "domain": [
+    "crmdig:D8_Digital_Device"
+   ],
+   "range": [
+    "crmdig:D7_Digital_Machine_Event"
+   ],
+   "inverse": "crmdig:L12_happened_on_device",
+   "superproperties": [
+    "crm:P12i_was_present_at"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L13_used_parameters": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L13_used_parameters",
+   "code": "L13",
+   "label": "used parameters",
+   "domain": [
+    "crmdig:D10_Software_Execution"
+   ],
+   "range": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "inverse": "crmdig:L13i_parameters_for",
+   "superproperties": [
+    "crmdig:L10_had_input"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L13i_parameters_for": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L13i_parameters_for",
+   "code": "L13i",
+   "label": "parameters for",
+   "domain": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "range": [
+    "crmdig:D10_Software_Execution"
+   ],
+   "inverse": "crmdig:L13_used_parameters",
+   "superproperties": [
+    "crmdig:L10i_was_input_of"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L14_transferred": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L14_transferred",
+   "code": "L14",
+   "label": "transferred",
+   "domain": [
+    "crmdig:D12_Data_Transfer_Event"
+   ],
+   "range": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "inverse": "crmdig:L14i_was_transferred_by",
+   "superproperties": [
+    "crmdig:L10_had_input"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L14i_was_transferred_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L14i_was_transferred_by",
+   "code": "L14i",
+   "label": "was transferred by",
+   "domain": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "range": [
+    "crmdig:D12_Data_Transfer_Event"
+   ],
+   "inverse": "crmdig:L14_transferred",
+   "superproperties": [
+    "crmdig:L10i_was_input_of"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L15_has_sender": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L15_has_sender",
+   "code": "L15",
+   "label": "has sender",
+   "domain": [
+    "crmdig:D12_Data_Transfer_Event"
+   ],
+   "range": [
+    "crmdig:D8_Digital_Device"
+   ],
+   "inverse": "crmdig:L15i_was_sender_for",
+   "superproperties": [
+    "crmdig:L12_happened_on_device"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L15i_was_sender_for": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L15i_was_sender_for",
+   "code": "L15i",
+   "label": "was sender for",
+   "domain": [
+    "crmdig:D8_Digital_Device"
+   ],
+   "range": [
+    "crmdig:D12_Data_Transfer_Event"
+   ],
+   "inverse": "crmdig:L15_has_sender",
+   "superproperties": [
+    "crmdig:L12i_was_device_for"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L16_has_receiver": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L16_has_receiver",
+   "code": "L16",
+   "label": "has receiver",
+   "domain": [
+    "crmdig:D12_Data_Transfer_Event"
+   ],
+   "range": [
+    "crmdig:D8_Digital_Device"
+   ],
+   "inverse": "crmdig:L16i_was_receiver_of",
+   "superproperties": [
+    "crmdig:L12_happened_on_device"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L16i_was_receiver_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L16i_was_receiver_of",
+   "code": "L16i",
+   "label": "was receiver of",
+   "domain": [
+    "crmdig:D8_Digital_Device"
+   ],
+   "range": [
+    "crmdig:D12_Data_Transfer_Event"
+   ],
+   "inverse": "crmdig:L16_has_receiver",
+   "superproperties": [
+    "crmdig:L12i_was_device_for"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L18_has_modified": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L18_has_modified",
+   "code": "L18",
+   "label": "has modified",
+   "domain": [
+    "crmdig:D7_Digital_Machine_Event"
+   ],
+   "range": [
+    "crmdig:D13_Digital_Information_Carrier"
+   ],
+   "inverse": "crmdig:L18i_was_modified_by",
+   "superproperties": [
+    "crm:P31_has_modified"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L18i_was_modified_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L18i_was_modified_by",
+   "code": "L18i",
+   "label": "was modified by",
+   "domain": [
+    "crmdig:D13_Digital_Information_Carrier"
+   ],
+   "range": [
+    "crmdig:D7_Digital_Machine_Event"
+   ],
+   "inverse": "crmdig:L18_has_modified",
+   "superproperties": [
+    "crm:P31i_was_modified_by"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L19_stores": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L19_stores",
+   "code": "L19",
+   "label": "stores",
+   "domain": [
+    "crmdig:D13_Digital_Information_Carrier"
+   ],
+   "range": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "inverse": "crmdig:L19i_is_stored_on",
+   "superproperties": [
+    "crm:P128_carries"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L19i_is_stored_on": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L19i_is_stored_on",
+   "code": "L19i",
+   "label": "is stored on",
+   "domain": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "range": [
+    "crmdig:D13_Digital_Information_Carrier"
+   ],
+   "inverse": "crmdig:L19_stores",
+   "superproperties": [
+    "crm:P128i_is_carried_by"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L20_has_created": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L20_has_created",
+   "code": "L20",
+   "label": "has created",
+   "domain": [
+    "crmdig:D11_Digital_Measurement_Event"
+   ],
+   "range": [
+    "crmdig:D9_Data_Object"
+   ],
+   "inverse": "crmdig:L20i_was_created_by",
+   "superproperties": [
+    "crmdig:L11_had_output"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L20i_was_created_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L20i_was_created_by",
+   "code": "L20i",
+   "label": "was created by",
+   "domain": [
+    "crmdig:D9_Data_Object"
+   ],
+   "range": [
+    "crmdig:D11_Digital_Measurement_Event"
+   ],
+   "inverse": "crmdig:L20_has_created",
+   "superproperties": [
+    "crmdig:L11i_was_output_of"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L21_used_as_derivation_source": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L21_used_as_derivation_source",
+   "code": "L21",
+   "label": "used as derivation source",
+   "domain": [
+    "crmdig:D3_Formal_Derivation"
+   ],
+   "range": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "inverse": "crmdig:L21i_was_derivation_source_for",
+   "superproperties": [
+    "crmdig:L2_used_as_source"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L21i_was_derivation_source_for": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L21i_was_derivation_source_for",
+   "code": "L21i",
+   "label": "was derivation source for",
+   "domain": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "range": [
+    "crmdig:D3_Formal_Derivation"
+   ],
+   "inverse": "crmdig:L21_used_as_derivation_source",
+   "superproperties": [
+    "crmdig:L2i_was_source_for"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L22_created_derivative": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L22_created_derivative",
+   "code": "L22",
+   "label": "created derivative",
+   "domain": [
+    "crmdig:D3_Formal_Derivation"
+   ],
+   "range": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "inverse": "crmdig:L22i_was_derivative_created_by",
+   "superproperties": [
+    "crmdig:L11_had_output"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L22i_was_derivative_created_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L22i_was_derivative_created_by",
+   "code": "L22i",
+   "label": "was derivative created by",
+   "domain": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "range": [
+    "crmdig:D3_Formal_Derivation"
+   ],
+   "inverse": "crmdig:L22_created_derivative",
+   "superproperties": [
+    "crmdig:L11i_was_output_of"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L23_used_software_or_firmware": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L23_used_software_or_firmware",
+   "code": "L23",
+   "label": "used software or firmware",
+   "domain": [
+    "crmdig:D7_Digital_Machine_Event"
+   ],
+   "range": [
+    "crmdig:D14_Software"
+   ],
+   "inverse": "crmdig:L23i_was_software_or_firmware_used_by",
+   "superproperties": [
+    "crm:P16_used_specific_object"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L23i_was_software_or_firmware_used_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L23i_was_software_or_firmware_used_by",
+   "code": "L23i",
+   "label": "was software or firmware used by",
+   "domain": [
+    "crmdig:D14_Software"
+   ],
+   "range": [
+    "crmdig:D7_Digital_Machine_Event"
+   ],
+   "inverse": "crmdig:L23_used_software_or_firmware",
+   "superproperties": [
+    "crm:P16i_was_used_for"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L24_created_logfile": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L24_created_logfile",
+   "code": "L24",
+   "label": "created logfile",
+   "domain": [
+    "crmdig:D10_Software_Execution"
+   ],
+   "range": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "inverse": "crmdig:L24i_was_logfile_created_by",
+   "superproperties": [
+    "crmdig:L11_had_output"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L24i_was_logfile_created_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L24i_was_logfile_created_by",
+   "code": "L24i",
+   "label": "was logfile created by",
+   "domain": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "range": [
+    "crmdig:D10_Software_Execution"
+   ],
+   "inverse": "crmdig:L24_created_logfile",
+   "superproperties": [
+    "crmdig:L11i_was_output_of"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L43_annotates": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L43_annotates",
+   "code": "L43",
+   "label": "annotates",
+   "domain": [
+    "crmdig:D29_Annotation_Object"
+   ],
+   "range": [
+    "crm:E1_CRM_Entity"
+   ],
+   "inverse": "crmdig:L43i_is_annotated_by",
+   "superproperties": [
+    "crm:P129_is_about"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L43i_is_annotated_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L43i_is_annotated_by",
+   "code": "L43i",
+   "label": "is annotated by",
+   "domain": [
+    "crm:E1_CRM_Entity"
+   ],
+   "range": [
+    "crmdig:D29_Annotation_Object"
+   ],
+   "inverse": "crmdig:L43_annotates",
+   "superproperties": [
+    "crm:P129i_is_subject_of"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L48_created_annotation": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L48_created_annotation",
+   "code": "L48",
+   "label": "created annotation",
+   "domain": [
+    "crmdig:D30_Annotation_Event"
+   ],
+   "range": [
+    "crmdig:D29_Annotation_Object"
+   ],
+   "inverse": "crmdig:L48i_was_annotation_created_by",
+   "superproperties": [
+    "crm:P94_has_created"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L48i_was_annotation_created_by": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L48i_was_annotation_created_by",
+   "code": "L48i",
+   "label": "was annotation created by",
+   "domain": [
+    "crmdig:D29_Annotation_Object"
+   ],
+   "range": [
+    "crmdig:D30_Annotation_Event"
+   ],
+   "inverse": "crmdig:L48_created_annotation",
+   "superproperties": [
+    "crm:P94i_was_created_by"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L49_is_primary_area_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L49_is_primary_area_of",
+   "code": "L49",
+   "label": "is primary area of",
+   "domain": [
+    "crmdig:D35_Area"
+   ],
+   "range": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "inverse": "crmdig:L49i_has_primary_area",
+   "superproperties": [
+    "crm:P106_is_composed_of"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L49i_has_primary_area": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L49i_has_primary_area",
+   "code": "L49i",
+   "label": "has primary area",
+   "domain": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "range": [
+    "crmdig:D35_Area"
+   ],
+   "inverse": "crmdig:L49_is_primary_area_of",
+   "superproperties": [
+    "crm:P106i_forms_part_of"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L50_is_propagated_area": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L50_is_propagated_area",
+   "code": "L50",
+   "label": "is propagated area",
+   "domain": [
+    "crmdig:D35_Area"
+   ],
+   "range": [
+    "crmdig:D35_Area"
+   ],
+   "inverse": "crmdig:L50i_has_propagated_area",
+   "superproperties": [
+    "crm:P106_is_composed_of"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L50i_has_propagated_area": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L50i_has_propagated_area",
+   "code": "L50i",
+   "label": "has propagated area",
+   "domain": [
+    "crmdig:D35_Area"
+   ],
+   "range": [
+    "crmdig:D35_Area"
+   ],
+   "inverse": "crmdig:L50_is_propagated_area",
+   "superproperties": [
+    "crm:P106i_forms_part_of"
+   ],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L54_is_same_as": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L54_is_same_as",
+   "code": "L54",
+   "label": "is same as",
+   "domain": [
+    "crm:E1_CRM_Entity"
+   ],
+   "range": [
+    "crm:E1_CRM_Entity"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L61_contains_value_set_of": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L61_contains_value_set_of",
+   "code": "L61",
+   "label": "contains value set of",
+   "domain": [
+    "crmdig:D9_Data_Object"
+   ],
+   "range": [
+    "crm:E54_Dimension"
+   ],
+   "inverse": "crmdig:L61i_has_value_set_representation",
+   "superproperties": [],
+   "file": "CRMdig_v5.0.rdf"
+  },
+  "L61i_has_value_set_representation": {
+   "iri": "http://www.cidoc-crm.org/extensions/crmdig/L61i_has_value_set_representation",
+   "code": "L61i",
+   "label": "has value set representation",
+   "domain": [
+    "crm:E54_Dimension"
+   ],
+   "range": [
+    "crmdig:D9_Data_Object"
+   ],
+   "inverse": "crmdig:L61_contains_value_set_of",
+   "superproperties": [],
+   "file": "CRMdig_v5.0.rdf"
+  }
+ }
+}

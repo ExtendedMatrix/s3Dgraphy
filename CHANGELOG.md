@@ -5,6 +5,25 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The CIDOC-family registry, complete, and the mapping file as a contract** (SESSIONE
+  registro CIDOC, 18 December 2026; E.D., «registry-complete, node-lean», 10 July and 15
+  December 2026). The official RDFS travel in the package, versioned, under
+  `JSON_config/ontologies/` (CIDOC-CRM 7.1.3 + PC + Supplement, CRMarchaeo 2.1.1, CRMsci 3.2,
+  CRMdig 5.0, CRMinf 1.2.1, CRMgeo 2.0.1 — the version read off `owl:versionInfo`, URL, date
+  and SHA-256 in each header). `python -m s3dgraphy.tools.cidoc_registry [--check]` generates
+  `JSON_config/cidoc_registry/<ontology>.generated.json` (DO NOT hand-edit): 168 classes and
+  595 properties, each class with IRI, code, label, superclasses and scope note, each property
+  with domain, range, inverse and superproperties. `s3dgraphy.cidoc_registry` reads it:
+  `lookup`, `resolve`, `superclasses`, `subclasses`, `properties_between`, `em_types_for`
+  (the retro-map, subclasses included; a class without EM type answers «CIDOC direct»),
+  `coverage`, `audit_datamodel`. `s3dgraphy.mappings.contract` checks the TARGETS of a mapping
+  (node types, qualia, edges, CIDOC classes and properties) with errors that name column and
+  target; `python -m s3dgraphy.mappings.contract --package`. Opt-in key `cidoc_property` on a
+  column (read by the validator, not yet by the importer); no shipped mapping changed. The IRI
+  check of `.claude/wip/verify_cidoc_iris.py` is now in the suite. Measured, not corrected: two
+  dead datamodel IRIs (`crmgeo:SP10_Declarative_Time-Span`, `crmsci:S4_Observation`) and 19
+  `property_name`s in 6 shipped mappings that are not qualia. CRMba is not registered: no
+  machine-readable 1.4.1 exists. No datamodel bump.
 - **The glyph of the sample** (MICRO-DM4, E.D. 15 December 2026, 17:14; open decision 1 of
   DM1). The `SampleNode` is drawn in the grammar of the HDT-O layer: the square plate of
   `heritage_entity.svg` and `study.svg` with a grey test tube holding the sediment in two layers

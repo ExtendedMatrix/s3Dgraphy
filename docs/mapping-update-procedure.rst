@@ -126,12 +126,15 @@ be written, the term is not ready to be coined.
 4. Verify against the official releases
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Rebuild the term index from the official RDFS/OWL serializations and check every
-IRI the datamodels cite — not only the ones being touched.
+Check every IRI the datamodels cite — not only the ones being touched — against
+the registry generated from the official RDFS in ``JSON_config/ontologies/``.
+To adopt a new release, put its RDFS there, update ``SOURCES`` in the tool and
+regenerate.
 
 .. code-block:: bash
 
-   python .claude/wip/verify_cidoc_iris.py .
+   python -m s3dgraphy.tools.cidoc_registry          # after replacing an RDFS
+   python -m pytest tests/test_cidoc_registry.py
 
 Two rules learned the hard way, both of which belong at this step:
 

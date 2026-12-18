@@ -50,11 +50,11 @@ and not a surprise:
 #. **The suite is not green** (see below). Turning the workflow on as-is turns
    every push red, which teaches everyone to ignore it.
 
-A third item, smaller but in the same family: the script that verifies every
-CIDOC-family IRI the datamodels cite against the official ontology releases lives
-at ``.claude/wip/verify_cidoc_iris.py`` and is run by hand. It is described in
-project notes as a permanent check; it is not wired to the suite or to any
-workflow. See :doc:`mapping-update-procedure`, step 4.
+A third item, now closed (18 Dec 2026): the verification of every CIDOC-family
+IRI the datamodels, ``em.ttl`` and the exporter cite runs in the suite
+(``tests/test_cidoc_registry.py``), against the registry generated from the
+official RDFS that travel in the package. See :doc:`mapping-update-procedure`,
+step 4.
 
 
 The regression suite
@@ -139,7 +139,8 @@ Other checks, all run by hand today:
    python -m s3dgraphy.tools.sync_node_datamodel --check   # registry vs classes
    python -m s3dgraphy.tools.consumer_drift --check        # consumers behind
    python -m s3dgraphy.tools.wheel_drift --check           # bundled wheel stale
-   python .claude/wip/verify_cidoc_iris.py .               # every IRI exists
+   python -m s3dgraphy.tools.cidoc_registry --check        # registry vs RDFS
+   python -m pytest tests/test_cidoc_registry.py           # every IRI exists
    black --check src/ && flake8 src/                       # style
 
 Its current state, measured

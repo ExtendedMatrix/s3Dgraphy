@@ -122,17 +122,32 @@ round-trips, it looks exactly like a good one — and it produces a triple no
 reasoner can place and no query can reach. It is a silent fault, and for that
 reason a dangerous one.
 
-The only way to know whether a cited term exists is to ask the standard. The
-repository therefore builds a **term index from the official releases** —
-downloading the RDFS/OWL serializations and parsing them — and checks every IRI
-the datamodels cite against it. On the current working tree:
+The only way to know whether a cited term exists is to ask the standard. Since
+18 Dec 2026 the official RDFS travel **in the package**, versioned, under
+``JSON_config/ontologies/`` (CIDOC-CRM 7.1.3 with its PC and Supplement files,
+CRMarchaeo 2.1.1, CRMsci 3.2, CRMdig 5.0, CRMinf 1.2.1, CRMgeo 2.0.1 — each
+version read off ``owl:versionInfo``, each file with its URL, retrieval date and
+SHA-256), and ``python -m s3dgraphy.tools.cidoc_registry`` generates from them
+the **CIDOC-family registry**, ``JSON_config/cidoc_registry/<ontology>.generated.json``:
+every class (IRI, code, label, superclasses, scope note) and every property
+(domain, range, inverse, superproperties). Nothing in it is written by hand.
 
-.. code-block:: text
+:mod:`s3dgraphy.cidoc_registry` reads it: lookup by IRI or code, sub- and
+superclasses, the properties allowed between two classes, and the retro-map
+CIDOC → EM type (the inversion of ``mapping.cidoc``, subclasses included; a
+class no EM type implements answers «CIDOC direct»).
 
-   official terms parsed: crm=425, crmarchaeo=70, crmdig=58,
-                          crmgeo=76, crminf=67, crmsci=106
-   distinct IRIs cited by the repo: 85 (in 431 citations)
-   NOT DECLARED IN ANY OFFICIAL RELEASE: 0
+The test suite checks, against the registry, every ``cidoc`` and
+``extension_mapping`` of the two datamodels, every CIDOC-family IRI in the
+triples of ``em.ttl`` and ``hdto_extension.ttl``, and every term the RDF
+exporter writes (``tests/test_cidoc_registry.py``). On 18 Dec 2026 two
+datamodel IRIs are not declared by any official release —
+``crmgeo:SP10_Declarative_Time-Span`` (CRMgeo 2.0.1 spells it
+``SP10_DeclarativeTime-Span``) and ``crmsci:S4_Observation`` (CRMsci 3.2 has
+``S4_Single_Observation``); the test lists them and fails on any new one.
+
+CRMba is not in the registry: no machine-readable release of 1.4.1 is published
+(only ``CRMba_v1.4.rdfs``, FORTH 2016, and a draft at the namespace).
 
 A second generated registry, ``node_registry.generated.json``, is derived from
 the Python node classes rather than from the ontologies: it is the flat class
@@ -144,13 +159,6 @@ consumers read for ancestry checks and palette construction. It is produced by
 The two registries answer different questions and neither replaces the other: one
 asks *does the term exist in the standard*, the other asks *does the shipped
 class hierarchy match the code*.
-
-.. warning::
-
-   The IRI verifier currently lives at ``.claude/wip/verify_cidoc_iris.py`` and
-   is **not** invoked by the test suite or by CI: it is run by hand. Until it is
-   wired in, "zero undeclared IRIs" is a measurement of a moment and not an
-   invariant the build enforces. See :doc:`mapping-update-procedure`, step 4.
 
 Counts, versions and per-ontology alignment totals are not written by hand
 anywhere in this documentation. They are generated — see :doc:`generated-report`.
