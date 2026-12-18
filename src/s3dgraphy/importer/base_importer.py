@@ -750,6 +750,9 @@ class BaseImporter(ABC):
                         # name stays the one shown
                         self._create_property(node_id, prop_name, prop_value,
                                               property_type=_declared_quale(col_config))
+                        # MICRO-PT66 · the value mapped onto a vocabulary term
+                        self._write_value_term(f"{node_id}_{prop_name}", col_config,
+                                               self._clean_value_for_ui(prop_value))
 
         elif 'property_columns' in self.mapping:
             # Formato legacy
@@ -822,6 +825,37 @@ class BaseImporter(ABC):
                 edge_id = f"{record_node.node_id}__{edge_type}__{entity.node_id}"
                 if not self.graph.find_edge_by_id(edge_id):
                     self.graph.add_edge(edge_id, record_node.node_id, entity.node_id, edge_type)
+                self._linked_entity_term(entity, cfg, value)
+
+    # ── MICRO-PT66 · a source value onto a term of a vocabulary ──────────────
+
+    def _write_value_term(self, prop_id: str, cfg: Dict[str, Any], value: Any) -> None:
+        """The term ``value_terms`` maps this source value to, written in
+        ``data.concept`` of the PropertyNode ``prop_id`` (the value stays the
+        source's word). Nothing when the column maps no term for it."""
+        from ..mappings.value_terms import term_for
+        term = term_for(cfg, value)
+        if term is None:
+            return
+        prop = self.graph.find_node_by_id(prop_id)
+        if prop is None:
+            return
+        from ..terms import set_term
+        set_term(prop, term, write_value=False)
+        self.value_terms_written = getattr(self, 'value_terms_written', 0) + 1
+
+    def _linked_entity_term(self, entity: Node, cfg: Dict[str, Any], value: str) -> None:
+        """A linked entity's term travels on a PropertyNode of the quale the
+        column names (``value_terms.quale``), linked with ``has_property`` —
+        the entity itself keeps nothing in ``data`` (a CidocEntityNode)."""
+        from ..mappings.value_terms import carrier_quale, term_for
+        if term_for(cfg, value) is None:
+            return
+        quale = carrier_quale(cfg)
+        if not quale:
+            return
+        self._create_property(entity.node_id, quale, value, property_type=quale)
+        self._write_value_term(f"{entity.node_id}_{quale}", cfg, value)
 
     def _linked_entity_class(self, cfg: Dict[str, Any]):
         """The class a linked entity is born with, and the name the datamodel

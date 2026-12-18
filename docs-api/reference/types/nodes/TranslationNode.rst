@@ -5,7 +5,7 @@ TranslationNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.78, connections 1.6.72) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.78, connections 1.6.73) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *ONE TRANSLATION of one text field of one node (E.D.*
 

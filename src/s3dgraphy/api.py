@@ -4189,7 +4189,36 @@ def mapping_open(path: str, source_columns: Optional[List[str]] = None) -> Dict[
     return {"mapping": mapping, "path": str(path), "schema_version": SCHEMA_VERSION,
             "verdict": validate_mapping(mapping), "targets": check_targets(mapping),
             "stamp": check_stamp(mapping), "capabilities": capabilities(mapping),
-            "open_items": open_items(mapping, source_columns)}
+            "open_items": open_items(mapping, source_columns),
+            "vocabularies": mapping_vocabularies(mapping)}
+
+
+def mapping_term_candidates(value: str, vocabulary: Optional[str] = None,
+                            serves: Optional[str] = None, lang: Optional[str] = None,
+                            limit: int = 12) -> List[Dict[str, Any]]:
+    """Candidate TERMS for a source value in the vocabularies installed on this
+    machine (MICRO-PT66): ``[{concept, label, lang, vocabulary, version,
+    match}]``, exact before close — what a mapping editor offers to map the
+    value onto (``value_terms``, mapping grammar 1.2). Never an identity: the
+    author of the mapping chooses."""
+    from .mappings.value_terms import candidates
+    return candidates(value, vocabulary=vocabulary, serves=serves, lang=lang, limit=limit)
+
+
+def mapping_vocabularies(mapping: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The vocabularies a mapping maps source values onto (MICRO-PT66):
+    ``[{vocabulary, version, columns, terms}]`` — what its package must say it
+    needs, and what a machine must have installed to read the terms."""
+    from .mappings.value_terms import vocabularies_used
+    return vocabularies_used(mapping)
+
+
+def cidoc_glyph_key(node_type: str) -> Optional[str]:
+    """The ``2d_glyphs`` key a CIDOC entity is drawn with (MICRO-PT66, visual
+    rules 1.6.70): its class's own glyph, else its family's, else the
+    ``entity`` family's; None for a node_type that is not a CIDOC class."""
+    from .cidoc_entities import glyph_key
+    return glyph_key(node_type)
 
 
 def mapping_normalize(mapping: Dict[str, Any]) -> Dict[str, Any]:

@@ -5,6 +5,26 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The CIDOC entities drawn, and a source value onto a vocabulary term** (MICRO-PT66, 18
+  December 2026). **Visual rules 1.6.70**: `2d_render_glyph_types.cidoc_glyphs` gives a DRAFT
+  glyph (`src/2D/bozze/cidoc_*.svg`, a hexagonal plate with a grey pictogram) to every one of
+  the 19 families of `cidoc_registry/families.json` and to three classes the family glyph would
+  misread (`crm:E57_Material`, `crm:E30_Right`, `crm:E74_Group`); `2d_glyphs` keys
+  `cidoc:<family>` and `cidoc:<class>`, all `draft: true` until E.D. approves them;
+  `glyphs_from_svg.cidoc_glyphs`, `cidoc_entities.glyph_key` (own class → family →
+  `cidoc:entity`), `api.cidoc_glyph_key`. **Connections 1.6.73**: `has_property` admits a
+  `CidocEntityNode` as source (a linked entity's term travels on a PropertyNode of its quale).
+  **Mapping grammar 1.2** (additions only, every shipped mapping re-stamped): a column's
+  `value_terms` maps a SOURCE value onto a SKOS term of an installed vocabulary (`vocabulary`,
+  `version`, `quale` for a linked entity, `terms` keyed by the source value); the importer
+  writes it in the PropertyNode's `data.concept` (the field the datamodel already declares,
+  `s3dgraphy.terms`), matching exactly and then with case, accents and spaces folded.
+  `s3dgraphy.mappings.value_terms` (`term_for`, `check`, `vocabularies_used`,
+  `unmapped_values`, `candidates`), checked by `authoring.validate_mapping` and
+  `mappings.contract`; `api.mapping_open` returns the vocabularies, `mapping_term_candidates`,
+  `mapping_vocabularies`; the mapper's capabilities (`annotations.class_capability`) call a class with a
+  CIDOC glyph of its own «own». `docs/glyphs/hdto-glyphs.{svg,pdf}` reprinted (footer), docs-api and
+  the generated report refreshed. `tests/test_pt66_glifi_cidoc_e_vocabolari.py` (16).
 - **The pyArchInit mapping made operative, its doubts in the file** (MICRO-PT68, E.D. 18
   December 2026). **Mapping grammar 1.1** (additions only; `SCHEMA_VERSION` "1" → "1.1",
   every shipped mapping re-stamped; a stamp of the same MAJOR warns «additions only», no longer

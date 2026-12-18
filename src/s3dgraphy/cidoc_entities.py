@@ -313,3 +313,33 @@ def used_classes(graph) -> Dict[str, Dict[str, Any]]:
         row = out.setdefault(e.edge_type, {"kind": "property", "count": 0})
         row["count"] += 1
     return out
+
+
+# ── MICRO-PT66 · the glyph of a CIDOC entity ───────────────────────────────
+
+@lru_cache(maxsize=1)
+def _cidoc_glyph_table() -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    import json
+    from .datamodel import JSON_CONFIG
+    rules = json.loads((JSON_CONFIG / "em_visual_rules.json").read_text(encoding="utf-8"))
+    table = (rules.get("2d_render_glyph_types") or {}).get("cidoc_glyphs") or {}
+    return dict(table.get("families") or {}), dict(table.get("classes") or {})
+
+
+def glyph_key(node_type: Optional[str]) -> Optional[str]:
+    """The ``2d_glyphs`` key of a CIDOC entity, in the order the visual rules
+    declare (``2d_render_glyph_types.cidoc_glyphs``, 1.6.70): the class's OWN
+    glyph (``cidoc:<class>``), else its FAMILY's (``cidoc:<family>``), else
+    ``cidoc:entity``. None when ``node_type`` is not a class of the registry."""
+    from .nodes.cidoc_entity_node import canonical_class
+    if not node_type or ":" not in str(node_type):
+        return None
+    cls = canonical_class(node_type)
+    if not cls:
+        return None
+    families, classes = _cidoc_glyph_table()
+    if cls in classes:
+        return f"cidoc:{cls}"
+    fam = cidoc_registry.family_of(cls) or "entity"
+    return f"cidoc:{fam}" if fam in families else "cidoc:entity"
+

@@ -82,7 +82,7 @@ def test_the_datamodels_declare_what_pt13_writes():
     assert '"burial_map"' in text and "params_origin" in text and '"record"' in text and '"campaign"' in text
     del comb
     rules = load_json_mapping("em_visual_rules.json")
-    assert rules["version"] in ("1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69")  # 1.6.59 MICRO-PT14
+    assert rules["version"] in ("1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70")  # 1.6.59 MICRO-PT14
     assert "map_algebra" in rules["dtc_kinds"]["process"]
     cor = rules["dtc_kinds"]["acquisition"]["coring"]
     assert cor["family"] == "capture" and cor["mapping"]["cidoc"] == "crm:E65_Creation"
@@ -92,7 +92,7 @@ def test_the_datamodels_declare_what_pt13_writes():
     assert ramps["ramps"]["sequential"]["burial"]["colors"] == rules["render_modes"]["fill_map"]["ramp"]
     assert P.burial_ramp() == ramps["ramps"]["sequential"]["burial"]["colors"]
     cdm = load_json_mapping("s3Dgraphy_connections_datamodel.json")
-    assert cdm["s3Dgraphy_connections_model_version"] == "1.6.72"  #   1.6.71 MICRO-DM1 (sampled_from);1.6.70 MICRO-PT46 (is_referred_to_by, HP25 to a document); 1.6.69 MICRO-PT45 (had_target, identified_with);1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically); 1.6.66 MICRO-PT40 (la frase del work)
+    assert cdm["s3Dgraphy_connections_model_version"] == "1.6.73"  #   1.6.71 MICRO-DM1 (sampled_from);1.6.70 MICRO-PT46 (is_referred_to_by, HP25 to a document); 1.6.69 MICRO-PT45 (had_target, identified_with);1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically); 1.6.66 MICRO-PT40 (la frase del work)
     assert cdm["declared_source_assertion"]["also"][0]["edges"] == ["overlies"]
     tr = load_json_mapping("datamodel_translations.json")
     assert tr["version"] == "1.35"  #  1.34 dal 12 dic 2026 (MICRO-PT46: is_referred_to_by); 1.33 dal 12 dic 2026 (MICRO-PT45: CommunityNode, had_target, identified_with, frasi di regards_as_origin); 1.32 dal 12 dic 2026 (MICRO-PT42: HC10, HC12, archi HDT-O EN + IT); 1.31 MICRO-PT40

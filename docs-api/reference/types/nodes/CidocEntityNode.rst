@@ -5,7 +5,7 @@ CidocEntityNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.78, connections 1.6.72) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.78, connections 1.6.73) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *A node of a class of the CIDOC family (CIDOC-CRM 7.1.3, CRMarchaeo 2.1.1, CRMsci 3.2, CRMdig 5.0, CRMinf 1.2.1, CRMgeo 2.0.1) that no EM type implements: an institution (E74 Group), a material as a thing (E57), a type (E55), a procedure (E29), a dimension (E54), a period read from a catalogue (E4) before a person validates it.*
 
@@ -49,7 +49,7 @@ Fields
 Edges
 -----
 
-**Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`
+**Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_property <edge-has_property>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`
 
 **Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`studied_specifically <edge-studied_specifically>`
 

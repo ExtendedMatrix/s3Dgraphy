@@ -82,7 +82,7 @@ def test_the_glyph_of_the_sample_is_the_hdto_plate_with_a_test_tube():
 
 def test_sampled_from_goes_from_the_sample_to_the_unit_or_the_cut():
     cd = _load("s3Dgraphy_connections_datamodel.json")
-    assert cd["s3Dgraphy_connections_model_version"] == "1.6.72"
+    assert cd["s3Dgraphy_connections_model_version"] == "1.6.73"
     e = cd["edge_types"]["sampled_from"]
     assert e["allowed_connections"]["source"] == ["SampleNode"]
     # the find (SF, RSF) joins since 1.6.72 (MICRO-DM2): tests/test_dm2_campione_da_reperto.py

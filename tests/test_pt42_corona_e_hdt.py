@@ -290,7 +290,7 @@ def test_the_datamodel_declares_hc10_and_hc12_from_hdto_v11():
 
 def test_the_connections_declare_the_hdto_edges():
     c = _json("s3Dgraphy_connections_datamodel.json")
-    assert c["s3Dgraphy_connections_model_version"] in ("1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72")  # 1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.69 MICRO-PT45
+    assert c["s3Dgraphy_connections_model_version"] in ("1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73")  # 1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.69 MICRO-PT45
     et = c["edge_types"]
     expect = {"values": ("hdto:HP14_values", ["HeritageValuationNode"],
                          ["FunctionalUnitNodeGroup", "HeritageEntityNode"]),

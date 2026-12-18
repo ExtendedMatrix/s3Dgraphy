@@ -81,7 +81,7 @@ def test_settlement_sits_between_territory_and_complex():
 
 def test_settlement_in_the_scale_from_the_size_and_the_csv():
     rules = json.loads((CFG / "em_visual_rules.json").read_text(encoding="utf-8"))
-    assert rules["version"] in ("1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69") and "1.6.56" in rules["_changelog"]  # 1.6.57 MICRO-PT12
+    assert rules["version"] in ("1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70") and "1.6.56" in rules["_changelog"]  # 1.6.57 MICRO-PT12
     bounds = rules["node_styles"]["FunctionalUnitNodeGroup"]["pattern"]["representation"]["scale_from_size"]["bounds"]
     assert [b[0] for b in bounds] == ["component", "room", "building", "complex", "settlement", "territory"]
     assert dict(bounds)["settlement"] == 5000
@@ -115,7 +115,7 @@ def test_settlement_round_trips_through_rdf(tmp_path):
 
 def test_support_exposure_boundary_are_suggested_not_mandatory():
     conn = load_json_mapping("s3Dgraphy_connections_datamodel.json")
-    assert conn["s3Dgraphy_connections_model_version"] == "1.6.72"  #   1.6.71 MICRO-DM1 (sampled_from);1.6.70 MICRO-PT46 (is_referred_to_by, HP25 to a document); 1.6.69 MICRO-PT45 (had_target, identified_with);1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically);   1.6.66 dal 11 dic 2026 (MICRO-PT40: la frase di is_in_functional_unit); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); unchanged, as decided
+    assert conn["s3Dgraphy_connections_model_version"] == "1.6.73"  #   1.6.71 MICRO-DM1 (sampled_from);1.6.70 MICRO-PT46 (is_referred_to_by, HP25 to a document); 1.6.69 MICRO-PT45 (had_target, identified_with);1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically);   1.6.66 dal 11 dic 2026 (MICRO-PT40: la frase di is_in_functional_unit); 1.6.65 dal 8 dic 2026 (MICRO-PT13: le origini dei parametri, la carta degli interri, la campagna di carotaggio); unchanged, as decided
     role = conn["edge_types"]["is_comparable_to"]["attributes"]["role"]
     assert role["vocabulary"] == "open" and role["required"] is False
     assert role["suggested_values"] == ["type", "variety", "variant", "support", "exposure", "boundary"]

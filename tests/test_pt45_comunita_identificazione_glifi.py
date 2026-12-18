@@ -117,7 +117,7 @@ def test_the_datamodel_declares_the_community_beside_the_author():
 
 def test_hp12_and_hp13_reach_the_group_not_the_author():
     c = _json("s3Dgraphy_connections_datamodel.json")
-    assert c["s3Dgraphy_connections_model_version"] == "1.6.72"
+    assert c["s3Dgraphy_connections_model_version"] == "1.6.73"
     et = c["edge_types"]
     for k, iri, rev in (("regards_as_origin", "hdto:HP12_regards_as_origin", "is_regarded_as_origin_by"),
                         ("had_target", "hdto:HP13_had_target", "was_community_for")):
@@ -309,7 +309,7 @@ def test_the_glyphs_are_drawn_from_the_hc1_facade():
     crown «in attesa», redrawn as an outline and still a draft
     (tests/test_pt48_glifi_approvati_corona_chiara.py)."""
     vr = _json("em_visual_rules.json")
-    assert vr["version"] in ("1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69") and "1.6.65" in vr["_changelog"]
+    assert vr["version"] in ("1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70") and "1.6.65" in vr["_changelog"]
     gl = vr["2d_glyphs"]
     for key, src, draft in (("heritage_valuation", "hdto/heritage_valuation.svg", False),
                             ("heritage_valuation:pending", "hdto/heritage_valuation_proposal.svg", False),

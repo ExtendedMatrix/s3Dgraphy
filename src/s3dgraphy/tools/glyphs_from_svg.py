@@ -58,7 +58,11 @@ In this order, and the first that exists wins:
    tileset, the RM container, the versions `version:<kind>`), the `glyph` file
    the table names;
 7. for a variant glyph (`2d_render_glyph_types.variant_glyphs`, 1.6.65: the
-   researcher's proposal of an HC10, the crown of a work), likewise.
+   researcher's proposal of an HC10, the crown of a work), likewise;
+8. for a CIDOC glyph (`2d_render_glyph_types.cidoc_glyphs`, 1.6.70, MICRO-PT66:
+   the hexagonal plate of a CIDOC entity with no EM type), the key
+   `cidoc:<family>` or `cidoc:<class>` and the `glyph` file of its entry,
+   likewise — a draft in src/2D/bozze/ under the same basename first.
 
 ## The frame (1.6.32)
 
@@ -720,7 +724,22 @@ def wanted(rules: Dict[str, object]) -> List[Tuple[str, Optional[Path]]]:
     for key, glyph in variant_glyphs(rules):
         cands = [CONFIG / DRAFTS_DIR / Path(glyph).name, CONFIG / glyph]
         out.append((key, next((c for c in cands if c.is_file()), None)))
+    for key, glyph in cidoc_glyphs(rules):
+        cands = [CONFIG / DRAFTS_DIR / Path(glyph).name, CONFIG / glyph]
+        out.append((key, next((c for c in cands if c.is_file()), None)))
     return out
+
+
+def cidoc_glyphs(rules: Dict[str, object]) -> Iterator[Tuple[str, str]]:
+    """(key, glyph file) for every entry of `2d_render_glyph_types.cidoc_glyphs`
+    (1.6.70, MICRO-PT66): `cidoc:<family>` for the family glyphs, then
+    `cidoc:<class>` for the classes with a glyph of their own — the hexagonal
+    plate of a CIDOC entity with no EM type."""
+    table = (rules.get("2d_render_glyph_types") or {}).get("cidoc_glyphs") or {}   # type: ignore[union-attr]
+    for part in ("families", "classes"):
+        for key, spec in (table.get(part) or {}).items():   # type: ignore[union-attr]
+            if not key.startswith("_") and isinstance(spec, dict) and isinstance(spec.get("glyph"), str):
+                yield f"cidoc:{key}", spec["glyph"]
 
 
 def variant_glyphs(rules: Dict[str, object]) -> Iterator[Tuple[str, str]]:

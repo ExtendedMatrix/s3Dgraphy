@@ -222,8 +222,13 @@ def check_targets(mapping: Dict[str, Any]) -> List[str]:
     MICRO-PT68) every shape error of its notes and of ``excluded_columns``
     (:func:`.annotations.check_notes`). Empty: the contract holds."""
     from .authoring import is_package
-    from .annotations import check_notes
+    from .annotations import check_notes, entries
+    from .value_terms import check as check_terms
     errors: List[str] = list(check_notes(mapping))
+    # mapping schema 1.2 (MICRO-PT66) · the shape of every column's value_terms
+    for where, name, col in entries(mapping):
+        if name is not None and not where.startswith("excluded_columns."):
+            errors += [f"{where}: {e}" for e in check_terms(name, col)[0]]
     if is_package(mapping):
         for record in mapping.get("records") or []:
             where = f"records[{record.get('key')!r}] "

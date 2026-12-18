@@ -74,6 +74,14 @@ the source columns said not to travel, each with its note. Importers ignore
 both; the contract checks their shape; an editor shows what is still open
 (:mod:`.annotations`: ``check_notes``, ``open_items``, ``capabilities``).
 
+## A value onto a term of a vocabulary (MICRO-PT66, E.D. 18 Dec 2026) — schema 1.2
+
+``value_terms`` on a column maps a SOURCE value onto a term of an installed
+SKOS vocabulary, also when the source has none: the term lands in
+``data.concept`` of a PropertyNode (the property's own, or — for a linked
+entity — the PropertyNode of the quale the column names), the value stays the
+source's word (:mod:`.value_terms`).
+
 ## A package of records, and the linked entity (MICRO-PT55, E.D. 12 Dec 2026)
 
 Two more additions, both optional, so `SCHEMA_VERSION` still stays "1":
@@ -111,7 +119,10 @@ from typing import Any, Dict, List, Optional, Tuple
 #: file and on any entry, and ``excluded_columns`` (:mod:`.annotations`) — a
 #: 1.0 reader reads a 1.1 file exactly as before, since importers ignore both.
 #: Until 1.0 every addition (`source_path`, `cidoc`, packages…) left it at "1".
-SCHEMA_VERSION = "1.1"
+#: "1.2" (MICRO-PT66, E.D. 13 and 18 Dec 2026): ``value_terms`` on a column — a
+#: source value mapped onto a term of an installed vocabulary
+#: (:mod:`.value_terms`); a 1.1 reader imports the value as text, as before.
+SCHEMA_VERSION = "1.2"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -356,6 +367,11 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
             warnings.append(f"column {name!r}: an XML field needs source_path")
         if column.get("is_linked_entity"):
             _check_linked_entity(name, column, columns, index, errors, warnings)
+        # MICRO-PT66 · a source value mapped onto a term of a vocabulary
+        from .value_terms import check as _check_terms
+        _terr, _twarn = _check_terms(name, column)
+        errors += _terr
+        warnings += _twarn
         target = column.get("target_id_column")
         if target and target not in columns:
             errors.append(f"column {name!r}: target_id_column {target!r} is not "
@@ -1930,7 +1946,8 @@ def check_stamp(mapping: Dict[str, Any]) -> List[str]:
     elif was != is_:
         out.append(
             f"mapping grammar {was!r} vs {is_!r}: additions only (notes, "
-            f"excluded columns since 1.1), the descriptor reads as before — "
+            f"excluded columns since 1.1, value_terms since 1.2), the descriptor "
+            f"reads as before — "
             f"re-validate it to record the grammar it was checked against")
     for field, label in (("node_datamodel", "node"),
                          ("connections_datamodel", "connections")):

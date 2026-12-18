@@ -353,7 +353,7 @@ def _quale(property_name: str) -> Optional[Dict[str, Any]]:
 def class_capability(term: str, via: str = "") -> Dict[str, Any]:
     """One CIDOC class, as s3Dgraphy can use it: ``{term, via, in_registry,
     compact, family, em_types, glyph}`` — ``glyph``: ``own`` (an EM type with a
-    style of its own), ``family`` (no EM type: a CidocEntityNode, drawn with its
+    style of its own, or a class with a CIDOC glyph of its own, 1.6.70), ``family`` (no EM type: a CidocEntityNode, drawn with its
     family's glyph, MICRO-PT66) or ``none`` (not in the registry)."""
     from .. import cidoc_registry as cr
     entry = cr.lookup(term)
@@ -365,8 +365,14 @@ def class_capability(term: str, via: str = "") -> Dict[str, Any]:
     compact = entry.get("compact") or cr.resolve(term)
     em = cr.em_types_for(compact)
     em_types = list(em["em_types"])
+    own = any(has_own_glyph(t) for t in em_types)
+    if not own:
+        # MICRO-PT66 (visual rules 1.6.70): a class the rules draw with a glyph
+        # of its own (cidoc:<class>, e.g. crm:E57_Material) is not «family»
+        from ..cidoc_entities import glyph_key
+        own = glyph_key(compact) == f"cidoc:{compact}"
     out.update(compact=compact, family=cr.family_of(compact), em_types=em_types,
-               glyph=("own" if any(has_own_glyph(t) for t in em_types) else "family"))
+               glyph=("own" if own else "family"))
     return out
 
 
