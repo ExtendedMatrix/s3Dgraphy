@@ -122,7 +122,10 @@ from typing import Any, Dict, List, Optional, Tuple
 #: "1.2" (MICRO-PT66, E.D. 13 and 18 Dec 2026): ``value_terms`` on a column — a
 #: source value mapped onto a term of an installed vocabulary
 #: (:mod:`.value_terms`); a 1.1 reader imports the value as text, as before.
-SCHEMA_VERSION = "1.2"
+#: "1.3" (MICRO-PT67, 18 Dec 2026): ``repeated`` on a linked-entity column of
+#: an XML — every sibling at its path is an entity of its own (Derynia's six
+#: materials of one decoration); a 1.2 reader reads the first, as before.
+SCHEMA_VERSION = "1.3"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -367,6 +370,16 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
             warnings.append(f"column {name!r}: an XML field needs source_path")
         if column.get("is_linked_entity"):
             _check_linked_entity(name, column, columns, index, errors, warnings)
+        # MICRO-PT67 · `repeated`: every sibling at the path, one entity each
+        if "repeated" in column:
+            if not isinstance(column["repeated"], bool):
+                errors.append(f"column {name!r}: repeated is true or false")
+            elif column["repeated"] and not column.get("is_linked_entity"):
+                errors.append(f"column {name!r}: repeated reads every sibling as one "
+                              f"entity each — only a linked entity may declare it")
+            elif column["repeated"] and fmt != "xml":
+                warnings.append(f"column {name!r}: repeated is read in an XML only — "
+                                f"a table cell has no siblings (use separator)")
         # MICRO-PT66 · a source value mapped onto a term of a vocabulary
         from .value_terms import check as _check_terms
         _terr, _twarn = _check_terms(name, column)
@@ -1253,6 +1266,36 @@ def _xml_leaves(record, prefix: str = "") -> Dict[str, str]:
             out.setdefault(f"{here}/@{_local(name)}", value)
         for key, value in _xml_leaves(child, f"{here}/").items():
             out.setdefault(key, value)
+    return out
+
+
+#: MICRO-PT67 · how the XML reader hands a linked entity the values of its
+#: REPEATED siblings (``repeated: true``) in one cell: a character no partner
+#: writes (U+241E, SYMBOL FOR RECORD SEPARATOR), split again by the importer.
+REPEAT_JOIN = "␞"
+
+
+def _xml_all_values(record, path: str) -> List[str]:
+    """Every value at a relative `path` under one record, in document order:
+    every element matching each step (not only the first), its text — or the
+    attribute when the last step is ``@name``. Empty values are dropped. What a
+    column declaring ``repeated: true`` reads (MICRO-PT67): in Derynia six
+    ``PaintingSurface/Materials`` of one decoration are six materials, and
+    :func:`_xml_leaves` keeps only the first."""
+    steps = [s for s in str(path).split("/") if s]
+    attr = steps.pop()[1:] if steps and steps[-1].startswith("@") else None
+    level = [record]
+    for step in steps:
+        level = [child for element in level for child in element if _local(child.tag) == step]
+    out: List[str] = []
+    for element in level:
+        if attr is not None:
+            value = next((v for k, v in (element.attrib or {}).items() if _local(k) == attr), "")
+        else:
+            value = element.text or ""
+        value = str(value).strip()
+        if value:
+            out.append(value)
     return out
 
 

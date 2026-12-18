@@ -455,6 +455,7 @@ def validate_delta(delta: Delta, *, node_types: Optional[Mapping[str, str]] = No
     would block a legitimate write into a graph this function cannot see.
     """
     from ..edges.connection_resolver import connection_allowed_by_type
+    from ..nodes.cidoc_entity_node import is_cidoc_class_type
     types: Dict[str, str] = dict(node_types or {})
     for node in delta.nodes:
         nid = str(node.get("id") or "")
@@ -473,12 +474,16 @@ def validate_delta(delta: Delta, *, node_types: Optional[Mapping[str, str]] = No
         # `"epoch"` instead of the canonical `"EpochNode"` was refused with "the
         # EM language does not allow…", which sends somebody to read the wrong
         # table.
+        # MICRO-PT67 · a CIDOC entity's node_type IS its registry class
+        # (crm:E39_Actor, PT65): the datamodel knows it through the registry,
+        # not through node_type_map, and the seam refused every one of them.
         known = _node_types_known()
-        if st not in known or tt not in known:
+        unknown = [t for t in (st, tt) if t not in known and not is_cidoc_class_type(t)]
+        if unknown:
             bad.append({"source": src, "target": tgt, "edge_type": etype,
                         "source_type": st, "target_type": tt,
                         "why": "unknown-node-type",
-                        "unknown": [t for t in (st, tt) if t not in known]})
+                        "unknown": unknown})
             continue
         if not connection_allowed_by_type(st, tt, etype):
             bad.append({"source": src, "target": tgt, "edge_type": etype,

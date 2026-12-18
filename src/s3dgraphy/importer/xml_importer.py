@@ -94,7 +94,7 @@ class XMLImporter(BaseImporter):
         from ..mappings.authoring import (_xml_leaves, _xml_records, _local,
                                           source_settings)
 
-        from ..mappings.authoring import _xml_records_at
+        from ..mappings.authoring import _xml_records_at, _xml_all_values, REPEAT_JOIN
         settings = source_settings(self.mapping or {})
         tree = ET.parse(self.filepath)
         root = tree.getroot()
@@ -103,8 +103,19 @@ class XMLImporter(BaseImporter):
         rows: List[Dict[str, Any]] = []
         self.xml_root = root
         self.record_positions = []
+        # MICRO-PT67 · a column that declares `repeated` reads EVERY sibling at
+        # its path, not the first: one cell, the values joined by REPEAT_JOIN,
+        # split again into one linked entity each (BaseImporter)
+        repeated = sorted({str(c.get("source_path") or name)
+                           for name, c in (self.mapping.get("column_mappings") or {}).items()
+                           if isinstance(c, dict) and c.get("repeated")})
         for element, position in _xml_records_at(root, record_path):
-            rows.append(_xml_leaves(element))
+            row = _xml_leaves(element)
+            for path in repeated:
+                values = _xml_all_values(element, path)
+                if values:
+                    row[path] = REPEAT_JOIN.join(values)
+            rows.append(row)
             self.record_positions.append(position)
         return rows
 

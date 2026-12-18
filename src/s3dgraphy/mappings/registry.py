@@ -82,11 +82,12 @@ class MappingRegistry:
             self._mapping_directories[mapping_type].append(directory)
     
     def get_mapping_directories(self, mapping_type: str) -> List[str]:
-        """Get all directories for a mapping type in search order (for
-        ``spot_heights``, then the installed packages' ``mappings``)."""
+        """Get all directories for a mapping type in search order, then the
+        installed packages' ``mappings`` of that type (MICRO-PT16 for
+        ``spot_heights``; MICRO-PT67: of ANY type a package declares, e.g. the
+        ``generic`` XML packages of a partner)."""
         dirs = list(self._mapping_directories.get(mapping_type, []))
-        if mapping_type == 'spot_heights':
-            dirs += [d for d in profile_mapping_dirs() if d not in dirs]
+        dirs += [d for d in profile_mapping_dirs(mapping_type) if d not in dirs]
         return dirs
 
     def add_profile_mappings(self, profile_folder: str, priority: str = 'high') -> List[str]:
@@ -216,10 +217,12 @@ def _profile_mapping_folders(profile_folder: str) -> List[tuple]:
     return out
 
 
-def profile_mapping_dirs() -> List[str]:
+def profile_mapping_dirs(kind: Optional[str] = None) -> List[str]:
     """The ``mappings`` folders of the community packages INSTALLED on this
-    machine (``~/.s3dgraphy/profiles``): their spot-height mappings are offered
-    by the registry like the built-in ones. Empty when none is installed."""
+    machine (``~/.s3dgraphy/profiles``): their mappings are offered by the
+    registry like the built-in ones — only those of ``kind`` when it is given
+    (a package's ``mappings[].kind``, default ``spot_heights``). Empty when
+    none is installed."""
     try:
         from ..profiles.store import installed, profiles_dir
         rows = installed(all_versions=False)
@@ -228,8 +231,8 @@ def profile_mapping_dirs() -> List[str]:
         return []
     out: List[str] = []
     for r in rows:
-        for _kind, d in _profile_mapping_folders(str(base / str(r.get("path") or ""))):
-            if d not in out:
+        for k, d in _profile_mapping_folders(str(base / str(r.get("path") or ""))):
+            if (kind is None or k == kind) and d not in out:
                 out.append(d)
     return out
 

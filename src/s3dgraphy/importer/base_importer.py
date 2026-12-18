@@ -180,6 +180,27 @@ LINKED_ENTITY_REQUIRED: Dict[str, Dict[str, Any]] = {
 }
 
 
+def _required_kwargs(node_class, given_names) -> Dict[str, Any]:
+    """The required arguments of ``node_class`` beyond ``given_names``, filled
+    from :data:`LINKED_ENTITY_REQUIRED` (None when it says nothing) — for a
+    node born from a value of a source with nothing else known."""
+    import inspect
+    try:
+        params = inspect.signature(node_class.__init__).parameters
+    except (TypeError, ValueError):
+        return {}
+    given = LINKED_ENTITY_REQUIRED.get(getattr(node_class, '__name__', ''), {})
+    out: Dict[str, Any] = {}
+    for pname, param in params.items():
+        if pname == "self" or pname in given_names:
+            continue
+        if param.kind in (param.VAR_POSITIONAL, param.VAR_KEYWORD):
+            continue
+        if param.default is param.empty:
+            out[pname] = given.get(pname)
+    return out
+
+
 def _declared_quale(cfg: Dict[str, Any]) -> Optional[str]:
     """The quale id a column's ``property_name`` names, or None (MICRO-PT65)."""
     name = (cfg or {}).get('property_name')
@@ -576,6 +597,14 @@ class BaseImporter(ABC):
                      if getattr(c, '__name__', None) == _id_nt), None)
                 if _resolved is not None:
                     node_class = _resolved
+                else:
+                    # MICRO-PT67 · a STRATIGRAPHIC CODE on the ID column (E25
+                    # Human-Made Feature → UL, normalize_mapping's own answer)
+                    # was dropped here and the record was born a plain US
+                    from ..utils.utils import STRATIGRAPHIC_CLASS_MAP
+                    if _id_nt in STRATIGRAPHIC_CLASS_MAP:
+                        node_class = get_stratigraphic_node_class(_id_nt)
+                        strat_type = _id_nt
             # MICRO-PT54 · an ID column mapped to a CIDOC class no EM type
             # implements by default (cidoc_direct, e.g. E39 Actor) is never a
             # stratigraphic unit (PT53, gap 16). MICRO-PT65 · it is the CIDOC
@@ -590,10 +619,15 @@ class BaseImporter(ABC):
                     node_id=str(uuid.uuid4()), name=target_name,
                     cidoc_class=_cidoc_class_of(_id_cfg), description=description)
             else:
+                # MICRO-PT67 · a record of a class that REQUIRES more than its
+                # name (LocationNodeGroup: kind) is born as a linked entity of
+                # that class is (LINKED_ENTITY_REQUIRED): Locations.xml of
+                # Derynia was skipped whole («missing … 'kind'»)
                 new_node = node_class(
                     node_id=str(uuid.uuid4()),
                     name=target_name,
-                    description=description
+                    description=description,
+                    **_required_kwargs(node_class, ("node_id", "name", "description"))
                 )
             if not _direct:
                 apply_legacy_kind(new_node, strat_type)
@@ -799,7 +833,12 @@ class BaseImporter(ABC):
                 continue
             text = self._clean_value_for_ui(raw)
             sep = cfg.get('separator')
-            items = [v.strip() for v in text.split(sep)] if sep else [text.strip()]
+            # MICRO-PT67 · the repeated siblings of an XML (`repeated: true`)
+            # arrive joined by REPEAT_JOIN: each is an item, then split by the
+            # declared separator as before
+            from ..mappings.authoring import REPEAT_JOIN
+            chunks = text.split(REPEAT_JOIN)
+            items = [v.strip() for chunk in chunks for v in (chunk.split(sep) if sep else [chunk])]
             seen = []
             for item in items:
                 if item and item not in seen:

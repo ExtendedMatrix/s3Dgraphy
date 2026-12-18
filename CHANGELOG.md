@@ -5,6 +5,18 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **What a partner's XML package needed of the grammar** (MICRO-PT67, 18 December 2026; the
+  «starc» package of em-profiles, The Cyprus Institute's STARC and Derynia records).
+  **Mapping grammar 1.3** (additions only, every shipped mapping re-stamped): a linked entity's
+  `repeated: true` reads EVERY repeated sibling of an XML element (`<Materials>` ×3), not only
+  the first (`authoring.REPEAT_JOIN`, `_xml_all_values`; `validate_mapping` refuses it off a
+  linked entity, warns off XML). The registry offers the mappings an INSTALLED package declares
+  of any kind (`profile_mapping_dirs(kind)`; before, only `spot_heights`). Fixed: an ID column
+  mapped to E25 (→ UL) was born a plain US; a record of a class that requires more than its name
+  (LocationNodeGroup: `kind`) was skipped whole; the seam (`contract.connector.validate_delta`)
+  refused every CIDOC entity (`crm:E39_Actor`, PT65) as an unknown node type, so an import inside
+  `em.write` (a plugin, EMStudio) failed. `tests/test_pt67_ripetuti_e_cucitura.py` (6).
+
 - **The CIDOC entities drawn, and a source value onto a vocabulary term** (MICRO-PT66, 18
   December 2026). **Visual rules 1.6.70**: `2d_render_glyph_types.cidoc_glyphs` gives a DRAFT
   glyph (`src/2D/bozze/cidoc_*.svg`, a hexagonal plate with a grey pictogram) to every one of

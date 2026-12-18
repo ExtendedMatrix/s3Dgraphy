@@ -64,6 +64,18 @@ Key                         Required    Purpose
                                         to travel, each with a note that says why.
 ==========================  ==========  ==========================================
 
+Repeated siblings of an XML (schema 1.3)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MICRO-PT67 (18 December 2026). A linked-entity column of an XML mapping may
+declare ``"repeated": true``: the importer reads **every** element at its
+``source_path`` inside the record, in document order, and each value is an
+entity of its own (found by name, as always; split again by the column's
+``separator`` when it has one). Without it a record keeps the first value, as
+before — in Derynia six ``PaintingSurface/Materials`` of one decoration were one
+material. Only a linked entity may declare it (an error otherwise); in a table
+it is said as a warning, a cell has no siblings. A 1.2 reader reads the first.
+
 Notes and excluded columns (schema 1.1)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
