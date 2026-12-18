@@ -21,14 +21,10 @@ CONFIG = Path(gen.__file__).resolve().parent.parent / "JSON_config"
 #: measured on 18 Dec 2026 and NOT corrected here (the session lists them;
 #: repairing a datamodel is a bump of its own). The test fails when a new dead
 #: IRI appears AND when one of these is repaired — then strike it off.
-KNOWN_DEAD = {
-    # CRMgeo 2.0.1 spells it «SP10_DeclarativeTime-Span» (no underscore)
-    ("s3Dgraphy_node_datamodel.json", "/periodization_nodes/HorizonNode/mapping/cidoc",
-     "crmgeo:SP10_Declarative_Time-Span"),
-    # CRMsci 3.2 has S4_Single_Observation; there is no S4_Observation
-    ("s3Dgraphy_node_datamodel.json", "/landscape_nodes/NegativeTopographicUnitNode/mapping/cidoc",
-     "crmsci:S4_Observation"),
-}
+KNOWN_DEAD: set = set()
+# Struck off on 18 Dec 2026 (MICRO-PT65, node datamodel 1.6.78):
+#   HorizonNode crmgeo:SP10_Declarative_Time-Span → crmgeo:SP10_DeclarativeTime-Span
+#   NegativeTopographicUnitNode crmsci:S4_Observation → crmsci:S4_Single_Observation
 
 
 # ── the sources ───────────────────────────────────────────────────────────

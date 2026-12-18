@@ -55,7 +55,7 @@ def test_the_three_units_are_declared_with_their_cidoc_class_and_no_crmem_class(
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
     section = dm["landscape_nodes"]
     assert section["TopographicUnitNode"]["mapping"]["cidoc"] == "E26 Physical Feature"
-    assert section["NegativeTopographicUnitNode"]["mapping"]["cidoc"] == "crmsci:S4_Observation"
+    assert section["NegativeTopographicUnitNode"]["mapping"]["cidoc"] == "crmsci:S4_Single_Observation"
     assert section["DistrictNode"]["mapping"]["cidoc"] == "crmgeo:SP6_Declarative_Place"
     # outside the CRMem perimeter: observed (UT, UT0) or already in CRMgeo (SP6)
     for name in ("TopographicUnitNode", "NegativeTopographicUnitNode", "DistrictNode"):
@@ -70,7 +70,7 @@ def test_the_three_units_are_declared_with_their_cidoc_class_and_no_crmem_class(
 def test_crmem_gets_two_concepts_and_still_one_landscape_class():
     ttl = (Path(load_json_mapping.__code__.co_filename).parent.parent
            / "JSON_config" / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.40"' in ttl  # 1.6.37: em:ValuationByResearcher, em:ValuationByCommunity, em:ValuationByInstitution (MICRO-PT42, 12 Dec); 1.6.36: em:FunctionalScaleSettlement, em:ComparisonRole* (MICRO-PT10, 7 Dec); 1.6.35: em:isComparableTo, em:Assertion, em:comparisonRole (MICRO-PT8, 7 Dec); 1.6.34: em:FunctionalScaleRegion (MICRO-PT6, 7 Dec); 1.6.33: em:PatternRoleVariety, em:PatternRoleVariant (MICRO-PT3, 6 Dec); 1.6.32: em:PatternRoleExemplar, em:PatternRoleType (MICRO-PT2, 5 Dec); 1.6.31: em:ProxyToRefine (MICRO-PX1c, 23 Nov); 1.6.30: em:ProxyDrawn, em:ProxyNotYetDrawn, em:ProxyNotDrawnByChoice, em:ProxyDrawable (MICRO-LG12, 23 Nov); 1.6.29: em:Obliterated, em:PartiallyObliterated, em:Visibility* deprecated (MICRO-LG6, 22 Nov); 1.6.28: the visibility concepts (MICRO-LG4, 22 Nov); 1.6.27: the scales of a functional unit (MICRO-LG2, 21 Nov); 1.6.26: em:masterKind (MICRO-TIMBRA-MASTER, 6 Nov); 1.6.25 the district kinds
+    assert 'owl:versionInfo "1.6.41"' in ttl  # 1.6.37: em:ValuationByResearcher, em:ValuationByCommunity, em:ValuationByInstitution (MICRO-PT42, 12 Dec); 1.6.36: em:FunctionalScaleSettlement, em:ComparisonRole* (MICRO-PT10, 7 Dec); 1.6.35: em:isComparableTo, em:Assertion, em:comparisonRole (MICRO-PT8, 7 Dec); 1.6.34: em:FunctionalScaleRegion (MICRO-PT6, 7 Dec); 1.6.33: em:PatternRoleVariety, em:PatternRoleVariant (MICRO-PT3, 6 Dec); 1.6.32: em:PatternRoleExemplar, em:PatternRoleType (MICRO-PT2, 5 Dec); 1.6.31: em:ProxyToRefine (MICRO-PX1c, 23 Nov); 1.6.30: em:ProxyDrawn, em:ProxyNotYetDrawn, em:ProxyNotDrawnByChoice, em:ProxyDrawable (MICRO-LG12, 23 Nov); 1.6.29: em:Obliterated, em:PartiallyObliterated, em:Visibility* deprecated (MICRO-LG6, 22 Nov); 1.6.28: the visibility concepts (MICRO-LG4, 22 Nov); 1.6.27: the scales of a functional unit (MICRO-LG2, 21 Nov); 1.6.26: em:masterKind (MICRO-TIMBRA-MASTER, 6 Nov); 1.6.25 the district kinds
     assert "em:DistrictUrban\n    a crm:E55_Type" in ttl
     assert "em:DistrictRural\n    a crm:E55_Type" in ttl
     assert "em:VirtualSite\n    a owl:Class" in ttl
@@ -279,7 +279,7 @@ def test_rdf_projection_and_back(tmp_path):
         return next(s for s in store.subjects(RDF.type, None) if str(s).endswith("/" + nid))
 
     assert (iri("UT1"), RDF.type, CRM.E26_Physical_Feature) in store
-    assert (iri("UT0_1"), RDF.type, SCI.S4_Observation) in store
+    assert (iri("UT0_1"), RDF.type, SCI.S4_Single_Observation) in store
     assert (iri("DIS1"), RDF.type, GEO.SP6_Declarative_Place) in store
     assert (iri("DIS1"), CRM.P2_has_type, EM.DistrictRural) in store
     assert (iri("UT1"), CRM.P53_has_former_or_current_location, iri("DIS1")) in store

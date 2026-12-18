@@ -54,7 +54,7 @@ def test_datamodel_declares_the_two_nodes_and_the_edge():
                         "s3Dgraphy_node_datamodel.json").read_text(encoding="utf-8"))
     sec = nodes["periodization_nodes"]
     assert sec["PeriodizationNode"]["mapping"]["cidoc"] == "E32 Authority Document"
-    assert sec["HorizonNode"]["mapping"]["cidoc"] == "crmgeo:SP10_Declarative_Time-Span"
+    assert sec["HorizonNode"]["mapping"]["cidoc"] == "crmgeo:SP10_DeclarativeTime-Span"
     dm = get_connections_datamodel()
     assert dm.validate_connection("HorizonNode", "PeriodizationNode", "is_in_periodization")
     assert dm.get_edge_definition("is_in_periodization")["mapping"]["cidoc"] == "P71_lists"

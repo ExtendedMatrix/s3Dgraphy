@@ -26,7 +26,7 @@ year itself); a continuity (BR) that closes the unit before Y gives the
 warning ``[chronology window]``. For a unit without a birth it is the window of
 dating it always was.
 
-**CIDOC**: the PropertyNode is a ``crmsci:S4_Observation`` (CRMsci: the
+**CIDOC**: the PropertyNode is a ``crmsci:S4_Single_Observation`` (CRMsci: the
 activity of gathering data about a physical thing), the unit
 ``crmsci:O8i_was_observed_by`` it, its year ``crm:P4_has_time-span`` (an E52
 with P82a = P82b = Y); the paradata chain stays on the same IRI as for every

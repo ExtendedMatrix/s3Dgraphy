@@ -536,6 +536,9 @@ class GraphMLImporter:
         # lossless for qualia-style properties.
         self._restore_property_metadata_from_side_channel(tree)
 
+        # MICRO-PT65 · the CIDOC entities and relations (their own side channel)
+        self._restore_cidoc_entities_from_side_channel(tree)
+
         # em_qualia_types 1.6.13 (MICRO-K §A, E.D. 17 Nov 2026): the property
         # the EM templates call ``definition`` IS the definition — imported as
         # it is written, never renamed (the 1.6.12 rename is withdrawn).
@@ -1333,6 +1336,58 @@ class GraphMLImporter:
                  if skipped_missing else "")
               + (f", skipped {skipped_invalid} (invalid)"
                  if skipped_invalid else ""))
+
+    def _restore_cidoc_entities_from_side_channel(self, tree):
+        """Re-add the CIDOC entities and the edges written in the
+        ``_s3d_cidoc_entities`` graph-level key (MICRO-PT65). An edge whose
+        end is not in the graph is skipped with a warning; a legacy file
+        without the key is a no-op."""
+        root = tree.getroot()
+        ns = 'http://graphml.graphdrawing.org/xmlns'
+        key_id = None
+        for key_elem in root.findall(f'.//{{{ns}}}key'):
+            if (key_elem.attrib.get('attr.name') == "_s3d_cidoc_entities"
+                    and key_elem.attrib.get('for') == 'graph'):
+                key_id = key_elem.attrib.get('id')
+                break
+        if not key_id:
+            return
+        text = None
+        for graph_elem in root.findall(f'{{{ns}}}graph'):
+            cand = graph_elem.find(f'./{{{ns}}}data[@key="{key_id}"]')
+            if cand is not None:
+                text = cand.text
+                break
+        if not (text or "").strip():
+            return
+        try:
+            payload = json.loads(text)
+        except (ValueError, TypeError) as exc:
+            self.graph.add_warning(f"_s3d_cidoc_entities unreadable: {exc}")
+            return
+        from ..nodes.cidoc_entity_node import CidocEntityNode
+        for ent in payload.get("entities") or []:
+            try:
+                if self.graph.find_node_by_id(ent["id"]) is None:
+                    self.graph.add_node(CidocEntityNode(
+                        ent["id"], ent.get("name") or ent["id"], ent.get("class"),
+                        ent.get("description") or ""))
+            except (KeyError, ValueError) as exc:
+                self.graph.add_warning(f"CIDOC entity {ent!r} not restored: {exc}")
+        for e in payload.get("edges") or []:
+            try:
+                if self.graph.find_edge_by_id(e["id"]):
+                    continue
+                if not (self.graph.find_node_by_id(e["source"])
+                        and self.graph.find_node_by_id(e["target"])):
+                    self.graph.add_warning(f"CIDOC edge {e['id']!r} skipped: an end is "
+                                           f"not in the graph")
+                    continue
+                edge = self.graph.add_edge(e["id"], e["source"], e["target"], e["type"])
+                if isinstance(e.get("attributes"), dict):
+                    edge.attributes.update(e["attributes"])
+            except (KeyError, ValueError) as exc:
+                self.graph.add_warning(f"CIDOC edge {e!r} not restored: {exc}")
 
     def _restore_property_metadata_from_side_channel(self, tree):
         """Reapply structured PropertyNode metadata from the

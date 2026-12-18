@@ -19,6 +19,7 @@ import pytest
 
 from s3dgraphy.mappings import authoring as A
 from s3dgraphy.nodes.base_node import Node
+from s3dgraphy.nodes.cidoc_entity_node import CidocEntityNode
 from s3dgraphy.nodes.group_node import LocationNodeGroup
 from s3dgraphy.nodes.license_node import LicenseNode
 
@@ -191,7 +192,7 @@ def test_a_one_record_mapping_is_not_a_package_and_reads_as_before(source):
 
 def test_a_list_is_one_node_per_item_and_a_name_is_found_again(source):
     g = A.apply_mapping(_package(), source, mode="bake")["graph"]
-    stone, wood = _named(g, Node, "stone"), _named(g, Node, "wood")
+    stone, wood = _named(g, CidocEntityNode, "stone"), _named(g, CidocEntityNode, "wood")  # PT65: E57, the class carried
     assert len(stone) == 1 and len(wood) == 1       # «wood» in two records: one node
     church = next(n for n in g.nodes if n.name == "Church of St John")
     chapel = next(n for n in g.nodes if n.name == "Chapel")
@@ -255,7 +256,8 @@ def test_a_linked_entity_reads_a_table_too(tmp_path):
                                 "separator": ";"}}}
     r = A.apply_mapping(mapping, str(csv), mode="bake")
     assert r["ok"], r["errors"]
-    names = sorted(n.name for n in r["graph"].nodes if type(n) is Node)
+    names = sorted(n.name for n in r["graph"].nodes if type(n) is CidocEntityNode
+                   and n.node_type == "crm:E57_Material")   # PT65
     assert names == ["brick", "stone"]
 
 
@@ -273,4 +275,7 @@ def test_a_linked_entity_is_never_the_record_itself(tmp_path):
     g = r["graph"]
     assert len([n for n in g.nodes if n.name == "Gilding"]) == 2
     assert not [e for e in g.edges if e.edge_source == e.edge_target]
-    assert any("also the record's own name" in w for w in r["warnings"])
+    # PT65: the record (E26 → a natural work) and the type (a CIDOC entity E55)
+    # are of two classes, so the entity is never looked for among the records
+    assert {type(n).__name__ for n in g.nodes if n.name == "Gilding"} == \
+        {"FunctionalUnitNodeGroup", "CidocEntityNode"}

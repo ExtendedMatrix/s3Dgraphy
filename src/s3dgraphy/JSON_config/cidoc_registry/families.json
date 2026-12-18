@@ -1,0 +1,29 @@
+{
+ "_note": "Hand-authored (MICRO-PT65, 18 Dec 2026). The FAMILY of every class of the CIDOC-family registry: what a class without an EM type is drawn with (the family glyph, MICRO-PT66) and how a picker groups it. A class takes the family of its NEAREST ancestor (itself included) that is an anchor below; two anchors at the same distance are decided by the order of this list. The generator (python -m s3dgraphy.tools.cidoc_registry) writes the result on every class as `family`; this file is the declaration, the registry the answer.",
+ "version": "1.0",
+ "families": [
+  {"id": "actor", "anchors": ["crm:E39_Actor"], "label": {"en": "Actor", "it": "Attore"}, "note": {"en": "People, groups, legal bodies.", "it": "Persone, gruppi, enti."}},
+  {"id": "feature", "anchors": ["crm:E26_Physical_Feature"], "label": {"en": "Physical feature", "it": "Caratteristica fisica"}, "note": {"en": "Features, sites, landforms: what nature or people leave on a thing.", "it": "Caratteristiche, siti, forme del terreno: ciò che la natura o le persone lasciano su una cosa."}},
+  {"id": "place", "anchors": ["crm:E53_Place"], "label": {"en": "Place", "it": "Luogo"}, "note": {"en": "Places and their geometric reading (CRMgeo).", "it": "Luoghi e la loro lettura geometrica (CRMgeo)."}},
+  {"id": "event", "anchors": ["crm:E5_Event"], "label": {"en": "Event", "it": "Evento"}, "note": {"en": "Events and activities: productions, excavations, observations, measurements.", "it": "Eventi e attività: produzioni, scavi, osservazioni, misure."}},
+  {"id": "period", "anchors": ["crm:E4_Period"], "label": {"en": "Period", "it": "Periodo"}, "note": {"en": "Periods as phenomena; a period read from a catalogue stays one of these until a person validates it and dates it (then it is an epoch).", "it": "Periodi come fenomeni; un periodo letto da un catalogo resta questo finché una persona non lo valida e lo data (allora è un'epoca)."}},
+  {"id": "time", "anchors": ["crm:E52_Time-Span"], "label": {"en": "Time-span", "it": "Arco di tempo"}, "note": {"en": "Time-spans and their declarations.", "it": "Archi di tempo e le loro dichiarazioni."}},
+  {"id": "spacetime", "anchors": ["crm:E92_Spacetime_Volume"], "label": {"en": "Spacetime volume", "it": "Volume spazio-temporale"}, "note": {"en": "Spacetime volumes (CRMgeo).", "it": "Volumi spazio-temporali (CRMgeo)."}},
+  {"id": "condition", "anchors": ["crm:E3_Condition_State"], "label": {"en": "Condition", "it": "Stato"}, "note": {"en": "Condition states.", "it": "Stati di conservazione."}},
+  {"id": "belief", "anchors": ["crminf:I2_Belief"], "label": {"en": "Belief", "it": "Credenza"}, "note": {"en": "Beliefs held by someone (CRMinf).", "it": "Credenze tenute da qualcuno (CRMinf)."}},
+  {"id": "appellation", "anchors": ["crm:E41_Appellation"], "label": {"en": "Appellation", "it": "Denominazione"}, "note": {"en": "Names, identifiers, titles.", "it": "Nomi, identificatori, titoli."}},
+  {"id": "type", "anchors": ["crm:E55_Type"], "label": {"en": "Type", "it": "Tipo"}, "note": {"en": "Types, materials, languages, units.", "it": "Tipi, materiali, lingue, unità."}},
+  {"id": "information", "anchors": ["crm:E73_Information_Object"], "label": {"en": "Information", "it": "Informazione"}, "note": {"en": "Documents, images, texts, digital objects.", "it": "Documenti, immagini, testi, oggetti digitali."}},
+  {"id": "conceptual", "anchors": ["crm:E28_Conceptual_Object"], "label": {"en": "Conceptual object", "it": "Oggetto concettuale"}, "note": {"en": "Propositions, symbols, rights, designs.", "it": "Proposizioni, simboli, diritti, progetti."}},
+  {"id": "dimension", "anchors": ["crm:E54_Dimension"], "label": {"en": "Dimension", "it": "Dimensione"}, "note": {"en": "Dimensions and amounts.", "it": "Dimensioni e quantità."}},
+  {"id": "matter", "anchors": ["crmsci:S10_Material_Substantial"], "label": {"en": "Matter", "it": "Materia"}, "note": {"en": "Amounts of matter and samples (CRMsci).", "it": "Quantità di materia e campioni (CRMsci)."}},
+  {"id": "object", "anchors": ["crm:E19_Physical_Object"], "label": {"en": "Physical object", "it": "Oggetto fisico"}, "note": {"en": "Objects, natural and human-made.", "it": "Oggetti, naturali e fatti dall'uomo."}},
+  {"id": "physical", "anchors": ["crm:E18_Physical_Thing"], "label": {"en": "Physical thing", "it": "Cosa fisica"}, "note": {"en": "Any other physical thing.", "it": "Ogni altra cosa fisica."}},
+  {"id": "value", "anchors": ["crm:E59_Primitive_Value"], "label": {"en": "Value", "it": "Valore"}, "note": {"en": "Primitive values: numbers, strings, time and space primitives.", "it": "Valori primitivi: numeri, stringhe, primitive di tempo e spazio."}},
+  {"id": "entity", "anchors": ["crm:E1_CRM_Entity"], "label": {"en": "Entity", "it": "Entità"}, "note": {"en": "Everything else of the family.", "it": "Tutto il resto della famiglia."}}
+ ],
+ "renamed_superclasses": {
+  "_note": "A superclass an extension still writes with the name of an older release of another extension: used only to find the family, never as an IRI (CRMarchaeo 2.1.1 says A9 ⊑ crmsci:S4_Observation; CRMsci 3.2 calls it S4_Single_Observation).",
+  "crmsci:S4_Observation": "crmsci:S4_Single_Observation"
+ }
+}

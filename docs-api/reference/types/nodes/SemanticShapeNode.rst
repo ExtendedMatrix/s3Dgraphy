@@ -5,7 +5,7 @@ SemanticShapeNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.77, connections 1.6.72) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.78, connections 1.6.72) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *3D proxy geometry (convex shapes or spheres) representing the spatial extent of a node.*
 
@@ -23,7 +23,7 @@ SemanticShapeNode
    * - Label (it)
      - Forma semantica
    * - CIDOC
-     - ``E73 Information Object``
+     - ``crm:E73_Information_Object``
 
 Description
 -----------

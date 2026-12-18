@@ -24,6 +24,19 @@ code should query :func:`s3dgraphy.edges.connections_loader.get_connections_data
 instead. ``Edge`` validates ``edge_type`` against the keys of this dict.
 """
 
+def _cidoc_property(edge_type):
+    """The registry entry of a CIDOC property written as an edge type, or None.
+    Only a prefixed name (``crm:P1_is_identified_by``) or a full IRI is read as
+    one: a bare word is an EM edge name, and a typo there must stay an error."""
+    if not isinstance(edge_type, str) or (":" not in edge_type):
+        return None
+    from ..cidoc_registry import lookup
+    entry = lookup(edge_type)
+    if not entry or entry["kind"] != "property":
+        return None
+    return entry
+
+
 class Edge:
     """
     Represents an edge in the graph, connecting two nodes with a specific relationship type.
@@ -38,15 +51,26 @@ class Edge:
     """
 
     def __init__(self, edge_id, edge_source, edge_target, edge_type):
-        if edge_type not in EDGE_TYPES:
-            raise ValueError(f"Edge type '{edge_type}' is not a recognized relationship type.")
-        
+        if edge_type in EDGE_TYPES:
+            label = EDGE_TYPES[edge_type]["label"]
+            description = EDGE_TYPES[edge_type]["description"]
+        else:
+            # MICRO-PT65 · a CIDOC relation: the edge's type is a PROPERTY of the
+            # CIDOC registry, written as its compact name (crm:P1_is_identified_by)
+            cidoc = _cidoc_property(edge_type)
+            if cidoc is None:
+                raise ValueError(f"Edge type '{edge_type}' is not a recognized relationship type.")
+            edge_type = cidoc["compact"]
+            label = cidoc["label"]
+            description = (f"CIDOC relation: {cidoc['code']} {cidoc['label']} "
+                           f"({cidoc['ontology']} {cidoc['version']})")
+
         self.edge_id = edge_id
         self.edge_source = edge_source
         self.edge_target = edge_target
         self.edge_type = edge_type
-        self.label = EDGE_TYPES[edge_type]["label"]
-        self.description = EDGE_TYPES[edge_type]["description"]
+        self.label = label
+        self.description = description
 
         self.attributes = {}
 

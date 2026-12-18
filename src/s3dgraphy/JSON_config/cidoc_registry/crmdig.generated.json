@@ -28,7 +28,8 @@
     "crm:E73_Information_Object"
    ],
    "scope_note": "Scope note:\nThis class comprises identifiable immaterial items that can be represented as sets of bit sequences, such as data sets, e-texts, images, audio or video items, software, etc., and are documented as single units. Any change in the bit sequence results in a new instance of D1 Digital Object.\nAny aggregation of instances of D1 Digital Object into a whole treated as a single unit is also regarded as an instance of D1 Digital Object.\nThis means that for instance, the content of a DVD, an XML file on it, and an element of this file, are regarded as distinct instances of D1 Digital Object, mutually related by the P106 is composed of (forms part of) property. In the case of embedded metadata, the documentalist must take care to distinguish the identity of the object including the metadata from the identity of the included content described by the metadata.\nA D1 Digital Object does not depend on a specific physical carrier, and it can exist on one or more carriers simultaneously.\n\nIn First Order Logic:\n- D1(x) ⇒ E73(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "information"
   },
   "D2_Digitization_Process": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D2_Digitization_Process",
@@ -38,7 +39,8 @@
     "crmdig:D11_Digital_Measurement_Event"
    ],
    "scope_note": "Scope note:\nThis class comprises events that result in the creation of instances of D9 Data Object that represent the appearance (for instance, light reflection properties), form or recorded inner structure of an instance of E18 Physical Thing such as paper documents, statues, buildings, paintings, biological objects etc. Such methods are typically called “imaging techniques”.\nA particular case is the analogue-to-digital conversion of audiovisual material.\nThis class represents the transition from a material item to an immaterial representation of a relevant spatial distribution of local physical properties on the material item (in the case of audio material item, also along the respective sound track)\nSubsequent processing steps of the output of digitization processes that preserve or improve the relevant spatial correlations with the digitized object or a part of it are regarded as instances of D3 Formal Derivation.\n\nExamples:\n- A mummy CT, a statue scanned, a manuscript page…\n\nIn First Order Logic:\n- D2(x) ⇒ D11(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "event"
   },
   "D3_Formal_Derivation": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D3_Formal_Derivation",
@@ -48,7 +50,8 @@
     "crmdig:D10_Software_Execution"
    ],
    "scope_note": "Scope note:\nThis class comprises events that result in the creation of a D1 Digital Object from another one following a deterministic algorithm, such that the resulting instance of digital object shares representative properties with the original object.\nIn other words, this class describes the transition from an immaterial object referred to by property L21 used as derivation source (was derivation source for) to another immaterial object referred to by property L22 created derivative (was derivative created by) preserving the representation of some things but in a different form. Characteristic examples are colour corrections, contrast changes and resizing of images.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D3(x) ⇒ D10(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "event"
   },
   "D7_Digital_Machine_Event": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D7_Digital_Machine_Event",
@@ -59,7 +62,8 @@
     "crm:E65_Creation"
    ],
    "scope_note": "Scope note:\nThis class comprises events that happen on physical digital devices following a human activity that intentionally caused its immediate or delayed initiation and results in the creation of a new instance of D1 Digital Object on behalf of the human actor.\nThe input of a D7 Digital Machine Event may be parameter settings and/or data to be processed. Some D7 Digital Machine Events may form part of a wider E65 Creation event. In this case, all machine output of the partial events is regarded as creation of the overall activity.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D7(x) ⇒ D11(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "event"
   },
   "D8_Digital_Device": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D8_Digital_Device",
@@ -69,7 +73,8 @@
     "crm:E22_Human-Made_Object"
    ],
    "scope_note": "Scope note:\nThis class comprises identifiable material items such as computers, scanners, cameras, etc. that have the capability to process or produce instances of D1 Digital Object.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D8(x) ⇒ E22(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "object"
   },
   "D9_Data_Object": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D9_Data_Object",
@@ -80,7 +85,8 @@
     "crmdig:D1_Digital_Object"
    ],
    "scope_note": "Scope note:\nThis class comprises instances of D1 Digital Object that are the result of measurements or other observations and / or their algorithmic evaluation in the form of structured data, such as encoded formal propositions, CSV files (“comma separated values”) or equivalent representations.\nIf an instance of D1 Digital Object contains the value set of an instance of E54 Dimension, such as the primary data from an instance of S21 Measurement, this association can be documented with the property L61 contains value set of (has value set representation).\n\nExamples:\n- …\n\nIn First Order Logic:\n- D8(x) ⇒ E22(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "information"
   },
   "D10_Software_Execution": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D10_Software_Execution",
@@ -90,7 +96,8 @@
     "crmdig:D7_Digital_Machine_Event"
    ],
    "scope_note": "Scope note:\nThis class comprises events by which a digital device runs a software program or a series of computing operations on a digital object as a single task, which is completely determined by its digital input, the software and the generic properties of the device.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D10(x) ⇒ D7(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "event"
   },
   "D11_Digital_Measurement_Event": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D11_Digital_Measurement_Event",
@@ -101,7 +108,8 @@
     "crmsci:S21_Measurement"
    ],
    "scope_note": "Scope note:\nThis class comprises actions measuring physical properties using a digital device, that are determined by a systematic procedure and creates an instance of D9 Data Object, which is stored on an instance of D13 Digital Information Carrier.\nIn contrast to instances of D10 Software Execution, environmental factors have an intended influence on the outcome of an instance of D11 Digital Measurement Event.\nMeasurement devices may include running distinct software, such as the RAW to JPEG conversion in digital cameras, as an integral part of the overall process. If the respective software is configurable for the device, the event is regarded as an instance of both classes, D10 Software Execution and D11 Digital Measurement Event.\nThe actual physical properties measured should be documented using the property O39 observed dimension (was observed in): E54 Dimension. Note that the property L20 has created (was created by): D9 Data Object constitutes a shortcut of the full path from D11 Digital Measurement Event through O39 observed dimension (was observed in), E54 Dimension, L61 contains value set of (has value set representation), to D9 Data Object.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D11(x) ⇒ D7(x)\n- D11(x) ⇒ S21(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "event"
   },
   "D12_Data_Transfer_Event": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D12_Data_Transfer_Event",
@@ -111,7 +119,8 @@
     "crmdig:D7_Digital_Machine_Event"
    ],
    "scope_note": "Scope note:\nThis class comprises events that transfer a digital object from one digital carrier to another. Normally, the digital object remains the same. If in general or by observation the transfer implies or has implied some data corruption, the change of the digital objects may be documented distinguishing input and output rather than instantiating the property L14 transferred (was transferred by).\n\nExamples:\n- …\n\nIn First Order Logic:\n- D12(x) ⇒ D7(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "event"
   },
   "D13_Digital_Information_Carrier": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D13_Digital_Information_Carrier",
@@ -121,7 +130,8 @@
     "crm:E22_Human-Made_Object"
    ],
    "scope_note": "Scope note:\nThis class comprises all instances of E22 Human-Made Object that are explicitly designed to be used as persistent digital physical carriers of instances of D1 Digital Object. An instance of D13 Digital Information Carrier may or may not contain information, e.g., an empty diskette.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D13(x) ⇒ E22(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "object"
   },
   "D14_Software": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D14_Software",
@@ -131,7 +141,8 @@
     "crmdig:D1_Digital_Object"
    ],
    "scope_note": "Scope note:\nThis class comprises software codes, computer programs, procedures and functions that are used to operate a system of digital objects.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D14(x) ⇒ D1(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "information"
   },
   "D29_Annotation_Object": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D29_Annotation_Object",
@@ -141,7 +152,8 @@
     "crm:E89_Propositional_Object"
    ],
    "scope_note": "Scope note:\nThis class comprises objects that make propositions about other artefacts. Instances of this class are not the attributes themselves, by which things are annotated, but represent the connection between the concepts related in a proposition, and the activities of creation, modification and deletion. This class is specialized by appropriate subclasses to express more specific relationships between annotated things, such as knowledge object, same as etc.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D29(x) ⇒ E89(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "conceptual"
   },
   "D30_Annotation_Event": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D30_Annotation_Event",
@@ -151,7 +163,8 @@
     "crm:E65_Creation"
    ],
    "scope_note": "Scope note:\nThis class comprises activities of creating an annotation in the form of an instance of D29 Annotation Object. These activities typically constitute characteristic parts in scholarly and scientific workflows and processes, often in a dialogue or exchange of opinions between experts.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D30(x) ⇒ E65(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "event"
   },
   "D35_Area": {
    "iri": "http://www.cidoc-crm.org/extensions/crmdig/D35_Area",
@@ -161,7 +174,8 @@
     "crmdig:D1_Digital_Object"
    ],
    "scope_note": "Scope note:\nThis class describes a part (of any shape or size) of interest in basically any media object stored in the Object Repository, i.e., a text, an image, a video or a 3D model. It points to content consisting of just a portion or area of a file. In some contexts, however, the area can also point to content represented by an integral (i.e., proper) file. It is equal to the METS AREA element.\n\nExamples:\n- …\n\nIn First Order Logic:\n- D35(x) ⇒ D1(x)",
-   "file": "CRMdig_v5.0.rdf"
+   "file": "CRMdig_v5.0.rdf",
+   "family": "information"
   }
  },
  "properties": {

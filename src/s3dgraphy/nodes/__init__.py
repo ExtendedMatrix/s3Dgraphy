@@ -48,6 +48,9 @@ from .community_node import CommunityNode
 # MICRO-DM1 (E.D. 15 Dec 2026): the sample (crmsci:S13 Sample), taken from a
 # unit or a cut (sampled_from); the taking projects as an S2 in RDF.
 from .sample_node import SampleNode
+# MICRO-PT65 (E.D. 18 Dec 2026): a node of a CIDOC-family class no EM type
+# implements; its node_type IS the class (crm:E74_Group).
+from .cidoc_entity_node import CidocEntityNode
 from .resource_node import ResourceNode
 # …and each FILE of a resource (E.D. 2026-09-30): the resource is the set, the
 # file is the member, reached by has_file. Implicit when there is only one.
@@ -163,6 +166,7 @@ __all__ = [
     "AuthorAINode",
     "CommunityNode",
     "SampleNode",
+    "CidocEntityNode",
     "ResourceNode",
     "ResourceFileNode",
     "TranslationNode",

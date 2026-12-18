@@ -210,6 +210,25 @@ def _is_a(cls: str, target: str) -> bool:
     return cls == target or target in superclasses(cls)
 
 
+def domain_of(term: str) -> List[str]:
+    """The effective domain of a property (its own, else its superproperty's)."""
+    return _effective(_require(term, "property"), "domain")
+
+
+def range_of(term: str) -> List[str]:
+    """The effective range of a property (its own, else its superproperty's)."""
+    return _effective(_require(term, "property"), "range")
+
+
+def is_a(cls: str, target: str) -> bool:
+    """True when ``cls`` is ``target`` or one of its subclasses (both classes of
+    the registry, any accepted spelling)."""
+    a, b = resolve(cls), resolve(target)
+    if not a or not b:
+        return False
+    return a == b or b in superclasses(a)
+
+
 def properties_between(domain: str, range_: str) -> List[str]:
     """The properties a statement «<domain> → <range>» may use: those whose
     (effective) domain is the domain class or one of its superclasses, and whose
@@ -258,7 +277,8 @@ def em_types_for(term: str) -> Dict[str, Any]:
     E18 Physical Thing has no EM type, but a US is an A8, which is one), each
     with the subclass that brings it. A class no EM type implements answers
     ``cidoc_direct: True`` and ``answer: "CIDOC direct"`` — a mapping may still
-    name it; what it becomes in the graph is the open decision of 18 Dec 2026.
+    name it, and in the graph it is a :class:`~s3dgraphy.nodes.cidoc_entity_node.CidocEntityNode`
+    that carries the class (E.D., 18 Dec 2026, MICRO-PT65).
     """
     compact = _require(term, "class")
     claims = _em_claims()
@@ -275,6 +295,34 @@ def em_types_for(term: str) -> Dict[str, Any]:
         "cidoc_direct": not exact,
         "answer": exact[0] if exact else CIDOC_DIRECT,
     }
+
+
+@lru_cache(maxsize=1)
+def _families_doc() -> Dict[str, Any]:
+    path = files("s3dgraphy") / "JSON_config" / "cidoc_registry" / "families.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def families() -> List[Dict[str, Any]]:
+    """The declared families (``cidoc_registry/families.json``), in order:
+    ``{id, anchors, label: {en, it}, note: {en, it}}``. The family is what a class
+    without an EM type is drawn with (its generic glyph, MICRO-PT66) and how a
+    picker groups the registry (MICRO-PT65)."""
+    return [dict(f) for f in _families_doc()["families"]]
+
+
+def family_of(term: Optional[str]) -> Optional[str]:
+    """The family id of a class (``crm:E74_Group`` → ``actor``), as the registry
+    declares it; ``None`` for a term that is not a class of the registry."""
+    entry = lookup(term)
+    if not entry or entry["kind"] != "class":
+        return None
+    return entry.get("family") or "entity"
+
+
+def classes_of_family(family: str) -> List[str]:
+    return [c for c, e in _index()["terms"].items()
+            if e["kind"] == "class" and e.get("family") == family]
 
 
 def classes(prefix: Optional[str] = None) -> List[str]:

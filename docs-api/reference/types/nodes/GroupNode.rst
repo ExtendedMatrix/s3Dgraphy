@@ -5,7 +5,7 @@ GroupNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.77, connections 1.6.72) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.78, connections 1.6.72) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node that represents a group of nodes.*
 
@@ -23,7 +23,7 @@ GroupNode
    * - Label (it)
      - —
    * - CIDOC
-     - ``E73 Information Object``
+     - ``crm:E73_Information_Object``
 
 Description
 -----------

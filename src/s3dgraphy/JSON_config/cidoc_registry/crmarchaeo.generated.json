@@ -31,7 +31,8 @@
     "crmsci:S4_Observation"
    ],
    "scope_note": "Scope note:\nThis class comprises activities of excavating in the sense of archaeology, which are documented as a coherent set of actions of progressively recording and removing matter from a pre-specified location under specific rules. Typically, an instance of A1 Excavation Processing Unit would be terminated if significant discontinuities of substance or finds come to light, or if the activity is interrupted due to external factors, such as end of a working day. In other cases, the termination would be based on predefined physical specifications, such as the boundaries of a maximal volume of matter to be excavated in one unit of excavation.\nDepending on the methodology, an instance of A1 Excavation Processing Unit may intend to remove matter only within the boundaries of a particular stratigraphic unit, or it may follow a pre-declared spatial extent such as a trench. It may only uncover, clean or expose a structure or parts of it.\nThe process of excavation results in the production of a set of recorded (documentation) data that should be sufficient to provide researchers enough information regarding the consistency and spatial distribution of the excavated Segment of Matter and things and features embedded in it. Some parts or all of the removed physical material (instances of S11 Amount of Matter) may be dispersed, whereas others may be kept in custody in the form of finds or samples, while others (such as parts of walls) may be left at the place of their discovery. The data produced by an instance of A1 Excavation Processing Unit should pertain to the material state of matter at excavation time only and should be clearly distinguished from subsequent interpretation about the causes for this state of matter.\nThe current class A1 Excavation Processing Unit is somewhat overloaded and may be split into two subclasses, one for the intellectual process and one for the physical process. This is left for a future refinement of the model.\n\nExamples:\n- The activity taking place on 21.9.2007 between 12:00 and 13:00 that excavated the Stratigraphic Volume Unit “(2)” of Figure 4 and created the surface “S1” \n- The activity that excavated the first 20 cm of a spit excavation on 21.7.2007 created the surface “S2” in Figure 4.\n\nIn First Order Logic:\n- A1(x) ⇒ S1(x)\n- A1(x) ⇒ S4(x)\n- A1(x) ⇒ E12(x)\n- A1(x) ⇒ E64(x)",
-   "file": "CRMarchaeo_v2.1.1.rdf"
+   "file": "CRMarchaeo_v2.1.1.rdf",
+   "family": "event"
   },
   "A2_Stratigraphic_Volume_Unit": {
    "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A2_Stratigraphic_Volume_Unit",
@@ -41,7 +42,8 @@
     "crmarchaeo:A8_Stratigraphic_Unit"
    ],
    "scope_note": "Scope note:\nThis class comprises instances of A8 Stratigraphic Unit which are connected portions of terrain or other solid structures on, in, or under the surface of earth or seafloor exhibiting some homogeneity of structure or substance and which are completely bounded by surfaces or discontinuities in substance or structure with respect to other portions of the terrain or surfaces of objects or finds.\nNormally at least one of the surfaces, i.e. instances of A3 Stratigraphic Interface (such as the lower one), from the genesis event of the A2 Stratigraphic Volume Unit will remain during its existence.\nAn instance of A2 Stratigraphic Volume Unit may contain physical objects.\n\nExamples:\n- the stratigraphic deposit unit number “(2)” of Figure 6 representing the filling of post hole “[3]”\n- thick layer “A”, consisting of grey soil and small tuff stones [One of the principal successive layers making up a collapsed part of the roof of the West House, which was found in a horizontal position on the first floor during the excavation of Room 3 –see Figure 7] (Michailidou, 2021)\n- thinner layer “B”, consisting of brownish red soil and marine pebbles [One of the principal successive layers making up a collapsed part of the roof of the West House, which was found in a horizontal position on the first floor during the excavation of Room 3 –see Figure 7] (Michailidou, 2021)\n\nIn First Order Logic:\n- A8(x) ⇒ A2(x)",
-   "file": "CRMarchaeo_v2.1.1.rdf"
+   "file": "CRMarchaeo_v2.1.1.rdf",
+   "family": "feature"
   },
   "A3_Stratigraphic_Interface": {
    "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A3_Stratigraphic_Interface",
@@ -51,7 +53,8 @@
     "crmarchaeo:A8_Stratigraphic_Unit"
    ],
    "scope_note": "Scope note:\nThis class comprises instances of A8 Stratigraphic Unit, which are coherent parts of a boundary surface that appear as the result of a stratigraphic genesis event or process. The interface marks the limit of the geometric extent of the effect of a genesis or modification event, and indicates in particular where the effect of this event ended. Each event of creation or destruction of a deposition layer implies the creation of new interfaces. Thus, there are two main types of interfaces: those that are surfaces of strata (that can be directly related to the corresponding stratum via the AP12 confines property), and those that are only surfaces, formed by the removal or destruction of existing stratifications.\n\nExamples:\n- the Stratigraphic Interface number “[19]” confining the Stratigraphic Volume Unit number “(2)” in Figure 6\n- the stratigraphic interface separating layers “A” and “B”, in Figure 7 (Michailidou, 2021)\n\nIn First Order Logic:\n- A3(x) ⇒ A8(x)",
-   "file": "CRMarchaeo_v2.1.1.rdf"
+   "file": "CRMarchaeo_v2.1.1.rdf",
+   "family": "feature"
   },
   "A4_Stratigraphic_Genesis": {
    "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A4_Stratigraphic_Genesis",
@@ -62,7 +65,8 @@
     "crmsci:S17_Physical_Genesis"
    ],
    "scope_note": "Scope note:\nThis class comprises activities or processes that have produced homogeneous, distinguishable units of stratification that are in a relatively stable form from the time of their genesis until they are observed. Such processes may be the aggregation of cycles of erosion/destruction, deposit/accumulation, or transformation/modification occurring on a particular site throughout a particular period of time. These processes are usually not only due to natural forces (i.e., climate, the impact of flora and fauna, other natural events), but also to human activities, in particular excavation and construction. An event of stratification genesis typically produces two main forms of stratification units, both a deposit and an interface.\n\nExamples:\n- the production of the stratigraphic interface “[3]” by the cut in the pre-existing strata of the posthole –see Figure 6\n- the production of the stratigraphic unit volume “(18)” via the filling of the posthole with detritus or some other matter –see Figure 6\n- the creation of the one-meter-thick level of pumice caused by the Minoan eruption of Thera and consisting of five distinct layers, which covers the ruins at the excavation Akrotiri, Thera –see Figure 9 (Doumas et al., 2015)\n- the creation of the 8-10-metre-thick level of successive layers volcanic ash deposed on top of the one-meter-thick level of pumice, which covers the ruins at the excavation Akrotiri, Thera—see Figure 9 (Doumas et al., 2015)\n- the production of the deposits L14-L18 and L22-L24 by at least seven (7) distinct fill episodes of a neolithic ditch, observed at the northern section of Trenches 6 and 21, at the site Paliambela, Kolindros–see Figure 10\n\nIn First Order Logic:\n- A4(x) ⇒ S17(x)\n- A4(x) ⇒ A5(x)",
-   "file": "CRMarchaeo_v2.1.1.rdf"
+   "file": "CRMarchaeo_v2.1.1.rdf",
+   "family": "event"
   },
   "A5_Stratigraphic_Modification": {
    "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A5_Stratigraphic_Modification",
@@ -72,7 +76,8 @@
     "crmsci:S18_Alteration"
    ],
    "scope_note": "Scope note:\nThis class comprises activities or processes resulting in the modification of Stratigraphic Units after their genesis through instances of A4 Stratigraphic Genesis Event.\n\nExamples:\n- the event that eroded the number “(1)” Stratigraphic Volume Unit in Figure 4 and diminished it to its actual size\n- the creation of many burrows, of about 7 cm in diameter on average, due to rodents, lizards and insects disturbing otherwise intact layers, that were uncovered during the excavation at Eagle Cave, Texas (Larsen, 2015) \n- the deformation of the saturated soil at the Dutton Paleo-Indian site, Colorado [The deformation was caused by involutions (flame-structures) due to aquaturbations] (Wood and Johnson, 1978)\n\nIn First Order Logic:\n- A5(x) ⇒ S18(x)",
-   "file": "CRMarchaeo_v2.1.1.rdf"
+   "file": "CRMarchaeo_v2.1.1.rdf",
+   "family": "event"
   },
   "A6_Group_Declaration_Event": {
    "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A6_Group_Declaration_Event",
@@ -82,7 +87,8 @@
     "crm:E13_Attribute_Assignment"
    ],
    "scope_note": "Scope note:\nThis class comprises interpretive activities that lead to the recognition two or more instances of Stratigraphic Units (A8) or other Physical Thing (E18) that simultaneously exist at the time of this activity or at the time of an archaeological observation this activity refers to as source and that are attributed to be the remains of one complete instance of Physical Thing (E18) that had existed at a time of reference in the past. Instances of this class could be, for example: two stratigraphic units (with no evident contact) cut through by a ditch having been segments of the same original stratigraphic unit, two or more surviving parts of a structure having been segments of the same wall (B5), a number of postholes being the indication of a past wooden house or a number of potsherds being segments of the same original artefact.\n\nExamples:\n- declaring post holes “[7]” and “[8]” in Figure 4 to be part of one building\n- grouping individual deposits forming the fill of the neolithic ditch (L14-18 and L22-24) in Trenches 6 and 21 at the archaeological site of Paliambela, Kolindros into larger stratigraphic entities or fill episodes –see Figure 10\n\nIn First Order Logic:\n- A6(x) ⇒ E13(x)",
-   "file": "CRMarchaeo_v2.1.1.rdf"
+   "file": "CRMarchaeo_v2.1.1.rdf",
+   "family": "event"
   },
   "A7_Embedding": {
    "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A7_Embedding",
@@ -92,7 +98,8 @@
     "crmarchaeo:A8_Stratigraphic_Unit"
    ],
    "scope_note": "Scope note:\nThis class comprises instances of A8 Stratigraphic Unit partially or completely embedding one or more instances of E20 Physical Thing and at a particular position with relative stability in one or more instances of A2 Stratigraphic Volume Units. Normally, an embedding is expected to have been stable from the time of generation of the first instance of A2 Stratigraphic Volume Unit that surrounds it. However, it may also be due to later intrusion. As an empirical fact, the expert may only be able to decide that a particular embedding is not recent, i.e. has been persisting for longer than the activity that encountered it. This class can be used to document the fact of embedding generally with respect to the surrounding matter or, more specifically, with respect to a more precise position within this matter.\n\nExamples:\n- the pottery vessels embedded within the deposit on the ground floor of the West House at Akrotiri, Thera [The pottery vessels were discovered during the excavation process of Room 6 of the West House at Akrotiri –see Figure 8] (Michailidou, 2001)\n- San Galgano’s sword embedded at the Hermitage of Monte Siepi [He retired around 1170 to live as a hermit. As a symbol of peace, he embedded his sword in a stone, which can still be seen today] (Wikipedia, 2023) <https://en.wikipedia.org/wiki/Galgano_Guidotti>\n\nIn First Order Logic:\n- A7(x) ⇒ A8(x)",
-   "file": "CRMarchaeo_v2.1.1.rdf"
+   "file": "CRMarchaeo_v2.1.1.rdf",
+   "family": "feature"
   },
   "A8_Stratigraphic_Unit": {
    "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A8_Stratigraphic_Unit",
@@ -102,7 +109,8 @@
     "crmsci:S20_Rigid_Physical_Feature"
    ],
    "scope_note": "Scope note:\nThis class comprises instances of S20 Rigid Physical Features which appear as the result of a stratigraphic genesis event or process. The form of an instance of A8 Stratigraphic Unit should be of a kind that can be attributed to a single genesis event or process and has the potential to be observed. One genesis event may have created more than one SU. An instance of A8 Stratigraphic Unit is regarded to exist as long as a part of its matter is still in place with respect to a surrounding reference space, such that its spatial features can be associated with effects of the genesis process of interest.\nThis also implies that a certain degree of coherent (“conformal”) deformation is tolerable within its time-span of existence. Therefore, the place an instance of A8 Stratigraphic Unit occupies can be uniquely identified with respect to the surrounding reference space of archaeological interest\n\nExamples:\n- post holes “[7]” and “[8]” (A3) in Figure 4 \n- the one-meter-thick level of pumice caused by the Minoan eruption of Thera, which consists of five distinct layers and covers the ruins at the excavation Akrotiri, Thera –see Figure 9 (Doumas et al., 2015)\n\nIn First Order Logic:\n- A8(x) ⇒ S20(x)",
-   "file": "CRMarchaeo_v2.1.1.rdf"
+   "file": "CRMarchaeo_v2.1.1.rdf",
+   "family": "feature"
   },
   "A9_Archaeological_Excavation": {
    "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A9_Archaeological_Excavation",
@@ -112,7 +120,8 @@
     "crmsci:S4_Observation"
    ],
    "scope_note": "Scope note:\nThis class describes the general concept of archaeological excavation intended as a coordinated set of activities performed on an area considered as part of a broader topographical, rural, urban, or monumental context. An archaeological excavation is usually under the responsibility of a coordinator, officially designated, which is legally and scientifically responsible for all the activities carried out within each instance of A1 Excavation Processing Unit and is also responsible for the documentation of the whole process.\n\nExamples:\n- excavating the West House found at the archaeological site of Akrotiri, Thera, between 1967 and 1973, led by the archaeologist Sp. Marinatos (Michailidou, 2001)\n\nIn First Order Logic:\n- A9(x) ⇒ S4(x)",
-   "file": "CRMarchaeo_v2.1.1.rdf"
+   "file": "CRMarchaeo_v2.1.1.rdf",
+   "family": "event"
   },
   "A10_Excavation_Interface": {
    "iri": "http://www.cidoc-crm.org/extensions/crmarchaeo/A10_Excavation_Interface",
@@ -123,7 +132,8 @@
     "crmsci:S20_Rigid_Physical_Feature"
    ],
    "scope_note": "Scope note:\nThis class comprises instances of S20 Rigid Physical Feature that constitutes a surface produced through one or several instances of A1 Excavation Processing Unit. Instances are often documented through drawing and/or measured by technical means such as photography, tachymetry or laser scanning. Using a planar excavation methodology this is typically the surface of a planum or the surface of a profile. Using a stratigraphic excavation methodology, the instance of A10 Excavation Interface would have the intention to approximate an instance of A3 Stratigraphic Interface. The drawing and measurement of profiles is also common practice when a stratigraphic excavation methodology is used.\n\nExamples:\n- the Excavation Interface Planum 6 of square I22 in Area F-I, documented in the field drawing “Planum 6 F-I i22”, created in Fall 1982 (Bietak, 1996)\n- the Excavation Interface Eastern profile of square I22 in Area F-I, documented in field drawing “Ostprofil F-I i22”, confining the excavation square I22 to the East (Hiebel, Aspöck and Kucera, 2017)\n\nIn First Order Logic:\n- A10(x) ⇒ S20(x)",
-   "file": "CRMarchaeo_v2.1.1.rdf"
+   "file": "CRMarchaeo_v2.1.1.rdf",
+   "family": "feature"
   }
  },
  "properties": {

@@ -5,6 +5,33 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **All of CIDOC callable from s3Dgraphy** (MICRO-PT65, E.D. 18 December 2026, 16:50:
+  «registry-complete, node-lean»). An entity with no EM type is a `CidocEntityNode`
+  (`s3dgraphy.nodes`, registration key `cidoc_entity`): one Python class, the instance's
+  `node_type` is the compact CURIE of its class (`crm:E74_Group`, `crmarchaeo:A1_Excavation_Process_Unit`),
+  nothing in `data`; one node per identity (name + class). `s3dgraphy.cidoc_entities`:
+  `ensure_entity`, `find_entity`, `relate` (an edge whose `edge_type` is a registry property,
+  judged on the effective domain and range), `relation_verdict`, `promote` (to an EM type,
+  same id, name and edges), `catalogue_period_sources`, `validate_period`, `entities`,
+  `relations`, `used_classes`. The registry declares a FAMILY per class
+  (`cidoc_registry/families.json`, 19 families, nearest ancestor wins) for the family glyph
+  (the glyphs are PT66); `cidoc_registry.family_of`, `classes_of_family`, `domain_of`,
+  `range_of`, `is_a`. RDF: the entity is typed with its registry IRI plus `em:CidocEntity`
+  and comes back as itself; the CIDOC relations are direct triples. GraphML: side channel
+  `d_s3d_cidoc`. em.json, GraphML and RDF round-trip. Importer: a `_direct` id column and a
+  linked entity with no EM type create a `CidocEntityNode`; a linked-entity edge with no EM
+  edge falls back on the CIDOC property when domain and range admit it; a property column
+  whose `property_name` is a declared quale gets that quale as `property_type`.
+  `authoring.validate_mapping` speaks of CIDOC entities; an unknown class is a warning.
+  **Catalogue periods**: a linked column that would make an EpochNode is a `crm:E4_Period`
+  entity outside the swimlanes until `validate_period` gives it start and end.
+- **Decisions of 13 December applied**: the origin of a work (`origin` natural → E26,
+  anthropic → the default); E27 → scale territory; `crm:E73_Information_Object` written one
+  way; E74 → CommunityNode no longer a default; the dead IRIs corrected
+  (`crmgeo:SP10_DeclarativeTime-Span`, `crmsci:S4_Single_Observation`). Nodes 1.6.78,
+  qualia 1.6.28, em.ttl 1.6.41 (`em:CidocEntity`, `em:WorkOriginNatural`,
+  `em:WorkOriginAnthropic`); mappings re-stamped, docs-api and the generated report refreshed;
+  `tests/test_pt65_tutto_cidoc.py`.
 - **The CIDOC-family registry, complete, and the mapping file as a contract** (SESSIONE
   registro CIDOC, 18 December 2026; E.D., «registry-complete, node-lean», 10 July and 15
   December 2026). The official RDFS travel in the package, versioned, under

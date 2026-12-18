@@ -9,7 +9,9 @@ official RDFS files that travel in the package, versioned, under
 ``JSON_config/cidoc_registry/<ontology>.generated.json`` — one file per
 ontology, so that adopting a new release of CRMsci is a diff of CRMsci only.
 
-For each class: IRI, code, label, direct superclasses, official scope note.
+For each class: IRI, code, label, direct superclasses, official scope note,
+and its FAMILY (``cidoc_registry/families.json``, MICRO-PT65): the generic
+glyph and group of a class no EM type implements.
 For each property: IRI, code, label, domain, range, inverse, superproperties.
 In the header: the version as ``owl:versionInfo`` states it (never the number
 in the URL), and for every source file its URL, retrieval date and SHA-256.
@@ -282,12 +284,73 @@ def registry_path(key: str) -> Path:
     return REGISTRY_DIR / f"{key}.generated.json"
 
 
+FAMILIES_PATH = REGISTRY_DIR / "families.json"
+
+
+def load_families() -> List[Dict[str, Any]]:
+    """The declared families (``cidoc_registry/families.json``, hand-authored)."""
+    return json.loads(FAMILIES_PATH.read_text(encoding="utf-8"))["families"]
+
+
+def renamed_superclasses() -> Dict[str, str]:
+    doc = json.loads(FAMILIES_PATH.read_text(encoding="utf-8"))
+    return {k: v for k, v in (doc.get("renamed_superclasses") or {}).items()
+            if not k.startswith("_")}
+
+
+def assign_families(docs: Dict[str, Dict[str, Any]]) -> None:
+    """Write ``family`` on every class of every ontology, in place (MICRO-PT65).
+
+    A class takes the family of its NEAREST ancestor — itself included — that a
+    family names as an anchor, walking the superclasses of the WHOLE family (an
+    A8 of CRMarchaeo reaches crm:E26 through CRMsci's S20); at the same distance
+    the order of ``families.json`` decides. A class no anchor reaches (none
+    should: E1 is the last anchor) gets ``entity``."""
+    families = load_families()
+    rank: Dict[str, int] = {}
+    family_of_anchor: Dict[str, str] = {}
+    for i, fam in enumerate(families):
+        for anchor in fam["anchors"]:
+            rank[anchor] = i
+            family_of_anchor[anchor] = fam["id"]
+    renamed = renamed_superclasses()
+    supers: Dict[str, List[str]] = {}
+    for key, doc in docs.items():
+        for local, entry in doc["classes"].items():
+            supers[f"{key}:{local}"] = [renamed.get(c, c)
+                                        for c in entry.get("superclasses") or ()]
+    for key, doc in docs.items():
+        for local, entry in doc["classes"].items():
+            start = f"{key}:{local}"
+            level, seen, chosen = [start], {start}, None
+            while level and chosen is None:
+                hits = [c for c in level if c in rank]
+                if hits:
+                    chosen = family_of_anchor[min(hits, key=lambda c: rank[c])]
+                    break
+                nxt = []
+                for c in level:
+                    for p in supers.get(c, ()):
+                        if p not in seen:
+                            seen.add(p)
+                            nxt.append(p)
+                level = nxt
+            entry["family"] = chosen or "entity"
+
+
+def build_all() -> Dict[str, Dict[str, Any]]:
+    docs = {key: build_ontology(key) for key in SOURCES}
+    assign_families(docs)
+    return docs
+
+
 def sync(check_only: bool = False) -> int:
     """Write (or, with ``check_only``, compare) every ontology's registry.
     Returns the number of files that differ."""
     stale = 0
+    docs = build_all()
     for key in SOURCES:
-        text = render(build_ontology(key))
+        text = render(docs[key])
         path = registry_path(key)
         current = path.read_text(encoding="utf-8") if path.exists() else None
         if current == text:

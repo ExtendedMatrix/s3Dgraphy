@@ -5,7 +5,7 @@ FunctionalUnitNodeGroup
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.77, connections 1.6.72) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.78, connections 1.6.72) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Typed aggregation of the stratigraphic units that make up one recognisable functional/architectural component — the column made of its US, the wall made of its US (DP-72).*
 
@@ -47,6 +47,8 @@ Fields
      - P3\_has\_note
    * - ``geometry_type_ref``
      - Opaque pointer into an EXTERNAL geometry-type taxonomy (bSDD / Getty AAT / an HBIM shape-grammar vocabulary).
+   * - ``origin``
+     - 1.6.78 (MICRO-PT65, E.D.
    * - ``scale``
      - 1.6.52 (MICRO-LG2, D-LG10): the SCALE of the functional unit — mereological, not a level of detail (the LOD belongs to the representation) nor a degree of evidence.
    * - ``pattern_role``

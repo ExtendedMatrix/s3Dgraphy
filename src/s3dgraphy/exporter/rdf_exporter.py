@@ -1458,7 +1458,7 @@ class RDFExporter:
         or dry — leaves with the OBSERVATION that read it, typed by the
         condition (the projection the quale declares, ``reading_condition.rdf``):
 
-            <property>/reading a crmsci:S4_Observation ;
+            <property>/reading a crmsci:S4_Single_Observation ;
                 crmsci:O16_observed_value <property> ;
                 crm:P2_has_type <https://w3id.org/extendedmatrix/vocab/reading-condition/moist> .
             <unit> crmsci:O8i_was_observed_by <property>/reading .
@@ -1638,7 +1638,16 @@ class RDFExporter:
         # Primary class — conditional for PropertyNode (qualia takes precedence)
         # and for an acquisition whose KIND declares its own class (a capture).
         kind_mapping = self._dtc_kind_mapping(node, node_type)
-        if kind_mapping is not None:
+        from ..nodes.cidoc_entity_node import CidocEntityNode
+        if isinstance(node, CidocEntityNode):
+            # MICRO-PT65 · a CIDOC entity is typed with ITS class, the IRI the
+            # registry declares, and with em:CidocEntity (em.ttl 1.6.41) — the
+            # marker that keeps an E74 from reading back as a CommunityNode
+            from .. import cidoc_registry
+            entry = cidoc_registry.lookup(node.node_type)
+            primary_iri = URIRef(entry["iri"]) if entry else None
+            superclasses = [EM.CidocEntity]
+        elif kind_mapping is not None:
             primary_iri, superclasses = kind_mapping
         else:
             primary_iri = self._compute_primary_iri(node, cls_name, node_type)
@@ -3093,6 +3102,17 @@ class RDFExporter:
 
     def _serialize_edge(self, g: S3DGraph, edge: Any, ctx) -> None:
         edge_type = edge.edge_type
+        # MICRO-PT65 · a CIDOC relation: the property IS the predicate, the edge's
+        # own direction, nothing beside it
+        from ..cidoc_entities import is_cidoc_property_type
+        if is_cidoc_property_type(edge_type):
+            from .. import cidoc_registry
+            ctx.add((self._node_iri(g.graph_id, edge.edge_source),
+                     URIRef(cidoc_registry.lookup(edge_type)["iri"]),
+                     self._node_iri(g.graph_id, edge.edge_target)))
+            self.stats["edges_emitted"] += 1
+            self.stats["cidoc_relations"] = self.stats.get("cidoc_relations", 0) + 1
+            return
         predicate, ext_iri, type_tag, deprecated = self.datamodel.get_edge_mapping(edge_type)
 
         if deprecated:

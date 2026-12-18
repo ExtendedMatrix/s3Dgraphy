@@ -51,11 +51,14 @@ def _judgeable(graph: Graph, e: Dict[str, Any], warnings: List[str]) -> bool:
     the edge is kept AS WRITTEN — em.json 1.1, §3 — instead of being rewritten
     to ``generic_connection``, which lost the relation on the next save."""
     from ..edges import get_connections_datamodel
+    from ..edges.edge import _cidoc_property
+    from ..nodes.cidoc_entity_node import node_class_for_type
     known_edge = get_connections_datamodel().get_edge_definition(
-        str(e.get("edge_type"))) is not None
+        str(e.get("edge_type"))) is not None \
+        or _cidoc_property(e.get("edge_type")) is not None   # a CIDOC relation (PT65)
     ends = [graph.find_node_by_id(e.get("source")),
             graph.find_node_by_id(e.get("target"))]
-    known_ends = all(n is None or n.node_type in Node.node_type_map
+    known_ends = all(n is None or node_class_for_type(n.node_type) is not None
                      or n.node_type == "Node" for n in ends)
     if known_edge and known_ends:
         return True
@@ -107,7 +110,10 @@ def _instantiate(node_type: str, payload: Dict[str, Any],
     migrated_data: Dict[str, Any] = {}
     if node_type in _LEGACY_NODE_TYPE_MIGRATIONS:
         node_type, migrated_data = _LEGACY_NODE_TYPE_MIGRATIONS[node_type]
-    cls = Node.node_type_map.get(node_type)
+    # MICRO-PT65 · a type spelt as a class of the CIDOC registry (crm:E74_Group)
+    # is a CidocEntityNode, and the type is its class
+    from ..nodes.cidoc_entity_node import CidocEntityNode, node_class_for_type
+    cls = node_class_for_type(node_type)
     if cls is None:
         # ``Node`` is not in the map because it is the base class, not a type:
         # a node serialised with it is one the source could not type, which is
@@ -148,6 +154,8 @@ def _instantiate(node_type: str, payload: Dict[str, Any],
             continue
         if pname == "node_id":
             kwargs[pname] = payload["id"]
+        elif pname == "cidoc_class" and cls is CidocEntityNode:
+            kwargs[pname] = None if node_type == CidocEntityNode.node_type else node_type
         elif pname == "name":
             kwargs[pname] = payload.get("name", payload["id"])
         elif pname == "description":

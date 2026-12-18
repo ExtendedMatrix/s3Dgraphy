@@ -135,9 +135,17 @@ def connection_allowed_by_type(source_node_type: str, target_node_type: str,
     conflating them is why ``"StratigraphicNode"`` used to resolve to
     ``VirtualStratigraphicUnit`` and every relation between two REAL units was
     refused. An unknown node_type is refused, as before."""
-    from ..nodes.base_node import Node
-    src_cls = Node.node_type_map.get(source_node_type)
-    tgt_cls = Node.node_type_map.get(target_node_type)
+    # MICRO-PT65 · a node whose type is a CIDOC class (a CidocEntityNode) and an
+    # edge whose type is a CIDOC property (a CIDOC relation, judged by the
+    # registry's domain and range, not by allowed_connections)
+    from ..nodes.cidoc_entity_node import node_class_for_type
+    from .edge import _cidoc_property
+    if isinstance(edge_type, str) and ":" in edge_type \
+            and _cidoc_property(edge_type) is not None:
+        from ..cidoc_entities import relation_allowed
+        return relation_allowed(source_node_type, target_node_type, edge_type)
+    src_cls = node_class_for_type(source_node_type)
+    tgt_cls = node_class_for_type(target_node_type)
     if src_cls is None or tgt_cls is None:
         return False
     return connection_allowed(src_cls, tgt_cls, edge_type)

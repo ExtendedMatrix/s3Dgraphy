@@ -59,6 +59,7 @@ class CanvasGenerator:
         # metadata side-channel (value / property_type / units /
         # arbitrary attributes). Same yEd-ignored encoding pattern.
         self._add_property_metadata_key(root)
+        self._add_cidoc_entities_key(root)
 
         # Create main graph element
         graph = ET.SubElement(root, '{http://graphml.graphdrawing.org/xmlns}graph')
@@ -186,6 +187,20 @@ class CanvasGenerator:
         key.set('attr.type', 'string')
         key.set('for', 'graph')
         key.set('id', self.PHYSICAL_RELATIONS_KEY_ID)
+
+    # MICRO-PT65 · the CIDOC entities (nodes of a CIDOC class no EM type
+    # implements) and the CIDOC relations: yEd has no glyph for them yet (the
+    # family glyphs are MICRO-PT66), so they travel in a side channel and the
+    # GraphML round trip keeps them.
+    CIDOC_ENTITIES_KEY_ID = "d_s3d_cidoc"
+    CIDOC_ENTITIES_ATTR_NAME = "_s3d_cidoc_entities"
+
+    def _add_cidoc_entities_key(self, root: ET.Element):
+        key = ET.SubElement(root, '{http://graphml.graphdrawing.org/xmlns}key')
+        key.set('attr.name', self.CIDOC_ENTITIES_ATTR_NAME)
+        key.set('attr.type', 'string')
+        key.set('for', 'graph')
+        key.set('id', self.CIDOC_ENTITIES_KEY_ID)
 
     def _add_property_metadata_key(self, root: ET.Element):
         """Declare the graph-level GraphML key for lossless storage of

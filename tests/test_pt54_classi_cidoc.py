@@ -37,7 +37,7 @@ def _dm():
 
 def test_the_scale_declares_the_class_and_the_work_is_an_e18():
     dm = _dm()
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.77"  # 1.6.77 MICRO-DM4 (the sample's symbol)
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.78"  #   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4); 1.6.77 MICRO-DM4 (the sample's symbol)
     fu = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]
     assert fu["mapping"]["cidoc"] == "E24 Physical Human-Made Thing"          # the default
     assert fu["em_extension"]["subclass_of"] == ["crm:E18_Physical_Thing"]
@@ -91,7 +91,7 @@ def test_the_catalog_offers_the_classes_of_the_types_with_the_value():
     cat = {e["cidoc"]: e for e in api.mapping_target_catalog()}
     assert cat["E22 Human-Made Object"]["em_type"] == "FunctionalUnitNodeGroup"
     assert cat["E22 Human-Made Object"]["via"] == {"scale": "building"}
-    assert cat["E27 Site"]["via"] == {"scale": "region"}           # the first declared value
+    assert cat["E27 Site"]["via"] == {"scale": "territory"}        # territory first (E.D. 13 Dec, MICRO-PT65)
     assert "via" not in cat["E24 Physical Human-Made Thing"]
 
 
@@ -126,7 +126,7 @@ def test_e39_is_cidoc_direct_and_the_ai_author_is_only_a_candidate(tmp_path):
     assert col.get("cidoc_direct") is True and "node_type" not in col
     assert any("narrower" in w for w in api.mapping_validate(m)["warnings"])
     (n,) = [n for n in g.nodes if n.name == "The Cyprus Institute"]
-    assert type(n).__name__ == "Node"               # the generic node, never a US
+    assert type(n).__name__ == "CidocEntityNode" and n.node_type == "crm:E39_Actor"  # never a US; PT65: its class carried
     # named explicitly, the AI author is still there
     m["column_mappings"]["Name"]["node_type"] = "AuthorAINode"
     assert api.mapping_normalize(m)["column_mappings"]["Name"]["node_type"] == "AuthorAINode"

@@ -1052,7 +1052,16 @@ class RDFImporter:
         # is not ambiguous (the class inverse is one-to-many by nature).
         qualia_type = self._one_literal(store, ref, EM.hasQualiaType)
         class_name: Optional[str]
-        if qualia_type is not None:
+        # MICRO-PT65 · em:CidocEntity: the node IS its CIDOC class, whatever EM
+        # type claims the same class (an E74 is not a CommunityNode here)
+        cidoc_class = None
+        if str(EM.CidocEntity) in type_iris:
+            from .. import cidoc_registry
+            cidoc_class = next((c for c in (cidoc_registry.resolve(t) for t in type_iris)
+                                if c and cidoc_registry.lookup(c)["kind"] == "class"), None)
+        if cidoc_class is not None:
+            class_name = "CidocEntityNode"
+        elif qualia_type is not None:
             class_name = "PropertyNode"
         else:
             class_name, note = self.inverse.resolve_node_class(
@@ -1091,7 +1100,10 @@ class RDFImporter:
         if data:
             payload["data"] = data
 
-        node = self._instantiate(node_type, class_name, payload)
+        if cidoc_class is not None:
+            node = self._instantiate(cidoc_class, class_name, payload)
+        else:
+            node = self._instantiate(node_type, class_name, payload)
         if node is None:
             return None, None
         # a forced export wrote «⚠︎» before the touched text; the marker came
@@ -1865,6 +1877,23 @@ class RDFImporter:
                 if not preds:
                     continue
 
+            # MICRO-PT65 · CIDOC relations: a property of the registry the EM
+            # datamodel has no edge for, or any property but the generic
+            # signature (P130 + AP11) towards or from a CIDOC entity
+            cidoc_rel, preds = self._cidoc_relations(
+                preds, src_class, tgt_class,
+                getattr(g.find_node_by_id(src_id), "node_type", None),
+                getattr(g.find_node_by_id(tgt_id), "node_type", None))
+            for prop in cidoc_rel:
+                if (src_id, tgt_id, prop) in added:
+                    continue
+                added.add((src_id, tgt_id, prop))
+                counter += 1
+                g.add_edge(f"rdf_e{counter}", src_id, tgt_id, prop)
+                self.stats["edges"] += 1
+            if not preds:
+                continue
+
             # (edge_type, read from its core predicate?) — only a core triple
             # can have been written target-first (`rdf_subject`): the em:
             # extension keeps the edge's own direction (connections 1.6.49)
@@ -1958,6 +1987,58 @@ class RDFImporter:
                 counter += 1
                 g.add_edge(f"rdf_e{counter}", a, b, edge_type)
                 self.stats["edges"] += 1
+
+    def _cidoc_relations(self, preds: Set[str], src_class: Optional[str],
+                         tgt_class: Optional[str], src_type: Optional[str] = None,
+                         tgt_type: Optional[str] = None) -> Tuple[List[str], Set[str]]:
+        """``(cidoc properties read as CIDOC relations, the predicates left)``.
+        A predicate is read as a CIDOC relation only when the registry allows it
+        between the two ends (by their node types: a CIDOC entity's is its
+        class) — a quale's own predicate (P1 towards a PropertyNode) is not."""
+        from ..cidoc_entities import relation_allowed
+        from .. import cidoc_registry
+        generic = {str(CRM.P130_shows_features_of),
+                   str(CRMARCHAEO.AP11_has_physical_relation_to)}
+        entity_end = "CidocEntityNode" in (src_class, tgt_class)
+        found: List[str] = []
+        left: Set[str] = set()
+        for pred in preds:
+            entry = cidoc_registry.lookup(pred)
+            if not entry or entry["kind"] != "property":
+                left.add(pred)
+                continue
+            cands = (list(self.inverse.candidates_for_predicate(pred))
+                     + list(self.inverse.core_candidates_for_predicate(pred)))
+            fits = relation_allowed(src_type or src_class or "", tgt_type or tgt_class or "",
+                                    entry["compact"])
+            if entity_end:
+                as_cidoc = pred not in generic and fits
+            elif not cands:
+                as_cidoc = fits
+            else:
+                # two EM nodes: a CIDOC relation when no EM edge of that
+                # predicate is allowed between their classes (the exporter
+                # chose the relation for exactly that reason)
+                as_cidoc = fits and not self._some_edge_allowed(cands, src_class, tgt_class)
+            if as_cidoc:
+                found.append(entry["compact"])
+            else:
+                left.add(pred)
+        return sorted(found), left
+
+    @staticmethod
+    def _some_edge_allowed(cands, src_class, tgt_class) -> bool:
+        from ..edges.connection_resolver import connection_allowed, resolve_node_class
+        a = resolve_node_class(src_class or "")
+        b = resolve_node_class(tgt_class or "")
+        if a is None or b is None:
+            return True                      # cannot judge: leave it to the EM path
+        return any(connection_allowed(a, b, c) for c in cands)
+
+    @staticmethod
+    def _cidoc_allowed(prop, src_class, tgt_class) -> bool:
+        from ..cidoc_entities import relation_allowed
+        return relation_allowed(src_class or "", tgt_class or "", prop)
 
     def _legacy_direction(self, edge_type: str, parent: str, sub: str,
                           pred: str) -> None:

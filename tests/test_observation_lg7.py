@@ -147,7 +147,7 @@ def test_the_datamodel_says_it():
     q = json.loads((root / "em_qualia_types.json").read_text(encoding="utf-8"))
     spec = q["property_names"]["observation"]
     assert "INDEPENDENT OF THE EPOCHS" in spec["description"]
-    assert spec["rdf"]["class"] == "crmsci:S4_Observation"
+    assert spec["rdf"]["class"] == "crmsci:S4_Single_Observation"
     assert spec["rdf"]["from_unit"] == "crmsci:O8i_was_observed_by"
     from s3dgraphy.tools import datamodel_i18n as I
     assert I.translate("property_names", "observation", "label", "it") == "Osservazione"
@@ -165,7 +165,7 @@ def test_rdf_the_observation_is_an_s4_with_its_year(tmp_path):
     store.parse(str(path), format="turtle")
     CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
     SCI = Namespace("http://www.cidoc-crm.org/extensions/crmsci/")
-    obs = set(store.subjects(RDF.type, SCI.S4_Observation))
+    obs = set(store.subjects(RDF.type, SCI.S4_Single_Observation))
     assert len(obs) == 3
     w_iri = next(s for s in store.subjects(RDF.type, None) if str(s).endswith("/node/W"))
     (o,) = list(store.objects(w_iri, SCI.O8i_was_observed_by))

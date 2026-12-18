@@ -180,6 +180,27 @@ LINKED_ENTITY_REQUIRED: Dict[str, Dict[str, Any]] = {
 }
 
 
+def _declared_quale(cfg: Dict[str, Any]) -> Optional[str]:
+    """The quale id a column's ``property_name`` names, or None (MICRO-PT65)."""
+    name = (cfg or {}).get('property_name')
+    if not name:
+        return None
+    try:
+        from ..mappings.contract import known_property_names
+        return known_property_names().get(str(name).strip().lower())
+    except Exception:                                # noqa: BLE001 — no qualia file: the old way
+        return None
+
+
+def _cidoc_class_of(cfg: Dict[str, Any]) -> str:
+    """The CIDOC class a column names (``cidoc``), in its compact name — the
+    class a CidocEntityNode is born with (MICRO-PT65). A class the registry does
+    not declare falls back to E1, the top of the family (the mapping contract
+    refuses such a column before an import gets here)."""
+    from ..nodes.cidoc_entity_node import DEFAULT_CLASS, canonical_class
+    return canonical_class(cfg.get('cidoc_resolved_from') or cfg.get('cidoc')) or DEFAULT_CLASS
+
+
 class BaseImporter(ABC):
     """
     Abstract base class for all importers.
@@ -556,20 +577,24 @@ class BaseImporter(ABC):
                 if _resolved is not None:
                     node_class = _resolved
             # MICRO-PT54 · an ID column mapped to a CIDOC class no EM type
-            # implements by default (cidoc_direct, e.g. E39 Actor) is the
-            # GENERIC node — never a stratigraphic unit (PT53, gap 16)
+            # implements by default (cidoc_direct, e.g. E39 Actor) is never a
+            # stratigraphic unit (PT53, gap 16). MICRO-PT65 · it is the CIDOC
+            # entity that CARRIES its class (no more a mute generic Node)
             _id_cfg = (self.mapping or {}).get('column_mappings', {}).get(self._get_id_column() or '', {}) or {}
             _direct = bool(_id_cfg.get('cidoc_direct')) and not _id_cfg.get('node_type')
-            if _direct:
-                from ..nodes.base_node import Node
-                node_class = Node
 
             import uuid
-            new_node = node_class(
-                node_id=str(uuid.uuid4()),
-                name=target_name,
-                description=description
-            )
+            if _direct:
+                from ..nodes.cidoc_entity_node import CidocEntityNode
+                new_node = CidocEntityNode(
+                    node_id=str(uuid.uuid4()), name=target_name,
+                    cidoc_class=_cidoc_class_of(_id_cfg), description=description)
+            else:
+                new_node = node_class(
+                    node_id=str(uuid.uuid4()),
+                    name=target_name,
+                    description=description
+                )
             if not _direct:
                 apply_legacy_kind(new_node, strat_type)
             # MICRO-PT54 · the declared value that makes the node the class the
@@ -718,7 +743,13 @@ class BaseImporter(ABC):
                     if not self._is_invalid_id(prop_value):
                         # Usa display_name se disponibile
                         prop_name = col_config.get('display_name', col_name)
-                        self._create_property(node_id, prop_name, prop_value)
+                        # MICRO-PT65 · a VALUE is a PropertyNode of a QUALE: when
+                        # the column names one (property_name, the contract), the
+                        # node's property_type is the quale — what the RDF
+                        # projection reads its CIDOC property from — and the
+                        # name stays the one shown
+                        self._create_property(node_id, prop_name, prop_value,
+                                              property_type=_declared_quale(col_config))
 
         elif 'property_columns' in self.mapping:
             # Formato legacy
@@ -738,17 +769,21 @@ class BaseImporter(ABC):
         The column's class is the one the author picked (``cidoc``), already
         resolved by ``normalize_mapping`` to the EM type that implements it
         (``node_type``) — or marked ``cidoc_direct`` when none does, and then
-        the node is the generic ``Node``, exactly as for a record (MICRO-PT54).
+        the node is a :class:`CidocEntityNode` of THAT class (MICRO-PT65).
 
-        * **found by name, in the same graph and of the same type**: «Cyprus»
-          twice is one place, and «stone» in a hundred records is one material;
+        * **found by name, in the same graph and of the same type** — for a
+          CIDOC entity, of the same CLASS: «Cyprus» twice is one place, «stone»
+          in a hundred records is one material, and «Gilding» the type and
+          «Gilding» the material stay two;
         * **a list in one value** («stone, wood») is one node per item, when
           the column declares its ``separator``;
         * **an empty value makes nothing**;
         * the edge is the one the column names (``link_edge_type``, or the EM
           edge of its CIDOC property ``link_cidoc``) **when the datamodel allows
-          it** between the record and the entity; otherwise
-          ``generic_connection``, said once per column in the warnings.
+          it** between the record and the entity; else the CIDOC property
+          itself, as a CIDOC relation, when the registry's domain and range
+          allow it (MICRO-PT65); otherwise ``generic_connection``, said once
+          per column in the warnings.
 
         Opt-in: a mapping with no such column is read exactly as before.
         """
@@ -770,8 +805,9 @@ class BaseImporter(ABC):
                 continue
             node_class, type_name = self._linked_entity_class(cfg)
             edge_type = self._linked_entity_edge(col_name, cfg, record_node, type_name)
+            cidoc_class = type_name if getattr(node_class, '__name__', '') == 'CidocEntityNode' else None
             for value in seen:
-                entity = self._find_linked_entity(value, node_class)
+                entity = self._find_linked_entity(value, node_class, cidoc_class)
                 if entity is record_node:
                     # never the record itself: in Derynia a decoration named
                     # «Gilding» has the type «Gilding», and two generic nodes
@@ -781,7 +817,7 @@ class BaseImporter(ABC):
                         f"linked entity {col_name!r}: {value!r} is also the record's own "
                         f"name — a node of its own, not the record")
                 if entity is None:
-                    entity = self._new_linked_entity(value, node_class, cfg)
+                    entity = self._new_linked_entity(value, node_class, cfg, cidoc_class)
                     self.linked_entities_created = getattr(self, 'linked_entities_created', 0) + 1
                 edge_id = f"{record_node.node_id}__{edge_type}__{entity.node_id}"
                 if not self.graph.find_edge_by_id(edge_id):
@@ -789,11 +825,13 @@ class BaseImporter(ABC):
 
     def _linked_entity_class(self, cfg: Dict[str, Any]):
         """The class a linked entity is born with, and the name the datamodel
-        gives its type (what ``allowed_connections`` is written in)."""
+        gives its type (what ``allowed_connections`` is written in) — for a
+        CIDOC entity, its CIDOC class (MICRO-PT65)."""
         from ..nodes.base_node import Node as _Node
         node_type = cfg.get('node_type')
         if not node_type or cfg.get('cidoc_direct'):
-            return _Node, "Node"
+            from ..nodes.cidoc_entity_node import CidocEntityNode
+            return CidocEntityNode, _cidoc_class_of(cfg)
         cls = next((c for c in _Node.node_type_map.values()
                     if getattr(c, '__name__', None) == node_type), None)
         if cls is None:
@@ -814,48 +852,66 @@ class BaseImporter(ABC):
         if key in cache:
             return cache[key]
         wanted = cfg.get('link_edge_type')
+        # a CIDOC entity is a CidocEntityNode for the EM datamodel (generic
+        # edges only); its class answers for the CIDOC relation below
+        from ..nodes.cidoc_entity_node import is_cidoc_class_type
+        em_entity_type = "CidocEntityNode" if is_cidoc_class_type(entity_type) else entity_type
         try:
             from ..mappings.authoring import allowed_edges, cidoc_index
             if not wanted and cfg.get('link_cidoc'):
                 props = cidoc_index()["properties"].get(str(cfg['link_cidoc']).strip()) or []
-                legal_types = {e["edge_type"] for e in allowed_edges(record_type, entity_type)}
+                legal_types = {e["edge_type"] for e in allowed_edges(record_type, em_entity_type)}
                 # the first EM edge of that property the datamodel allows here
                 wanted = next((p["edge_type"] for p in props if p["edge_type"] in legal_types),
                               props[0]["edge_type"] if props else None)
-            legal = {e["edge_type"] for e in allowed_edges(record_type, entity_type)}
+            legal = {e["edge_type"] for e in allowed_edges(record_type, em_entity_type)}
         except Exception:                          # noqa: BLE001 — no datamodel: say so below
             legal = set()
         if wanted and wanted in legal:
             chosen = wanted
         else:
-            chosen = "generic_connection"
-            said = cfg.get('link_cidoc') or wanted or "no property"
-            self.warnings.append(
-                f"linked entity {col_name!r}: {said} has no EM edge the datamodel allows "
-                f"from {record_type} to {entity_type} — linked by generic_connection")
+            # MICRO-PT65 · no EM edge: the CIDOC property itself, as a CIDOC
+            # relation, when the registry's domain and range allow it
+            from ..cidoc_entities import canonical_property, relation_verdict
+            prop = canonical_property(cfg.get('link_cidoc'))
+            ok, why = (relation_verdict(record_node.node_type, entity_type, prop)
+                       if prop else (False, "no CIDOC property named"))
+            if ok:
+                chosen = prop
+            else:
+                chosen = "generic_connection"
+                said = cfg.get('link_cidoc') or wanted or "no property"
+                self.warnings.append(
+                    f"linked entity {col_name!r}: {said} has no EM edge the datamodel allows "
+                    f"from {record_type} to {entity_type}, and no CIDOC relation ({why}) "
+                    f"— linked by generic_connection")
         cache[key] = chosen
         return chosen
 
-    def _find_linked_entity(self, name: str, node_class):
+    def _find_linked_entity(self, name: str, node_class, cidoc_class=None):
         """A node of this class with this name, already in the graph — through
         an index per class, built once and kept by `_new_linked_entity` (a scan
-        per value would make an import of a thousand records quadratic)."""
+        per value would make an import of a thousand records quadratic). A CIDOC
+        entity is found by name AND CIDOC class (MICRO-PT65)."""
         index = getattr(self, '_linked_index', None)
         if index is None or getattr(self, '_linked_index_len', -1) != len(self.graph.nodes):
             # nodes came in some other way (a record, another importer): read again
             index = self._linked_index = {}
             self._linked_index_len = len(self.graph.nodes)
-        names = index.get(node_class)
+        key = (node_class, cidoc_class)
+        names = index.get(key)
         if names is None:
-            names = index[node_class] = {}
+            names = index[key] = {}
             for node in self.graph.nodes:
-                if type(node) is node_class:
+                if type(node) is node_class and (cidoc_class is None
+                                                 or node.node_type == cidoc_class):
                     for key in (node.name, self._original_name(node)):
                         if key and key not in names:
                             names[key] = node
         return names.get(name)
 
-    def _new_linked_entity(self, name: str, node_class, cfg: Dict[str, Any]):
+    def _new_linked_entity(self, name: str, node_class, cfg: Dict[str, Any],
+                           cidoc_class=None):
         import inspect
         import uuid
         node_id = str(uuid.uuid4())
@@ -866,6 +922,8 @@ class BaseImporter(ABC):
             params = {}
         if "description" in params:
             kwargs["description"] = ""
+        if cidoc_class:
+            kwargs["cidoc_class"] = cidoc_class
         # what a class REQUIRES beyond its name, for an entity named in a source
         given = LINKED_ENTITY_REQUIRED.get(getattr(node_class, '__name__', ''), {})
         for pname, param in params.items():
@@ -884,12 +942,13 @@ class BaseImporter(ABC):
                 node.data.setdefault(str(k), v)
         self.graph.add_node(node)
         index = getattr(self, '_linked_index', None)
-        if index is not None and node_class in index:
-            index[node_class].setdefault(name, node)
+        if index is not None and (node_class, cidoc_class) in index:
+            index[(node_class, cidoc_class)].setdefault(name, node)
             self._linked_index_len = len(self.graph.nodes)
         return node
 
-    def _create_property(self, node_id: str, prop_name: str, prop_value: Any):
+    def _create_property(self, node_id: str, prop_name: str, prop_value: Any,
+                         property_type: Optional[str] = None):
         """Create a property node and connect it to the parent node."""
         
         # ✅ Skip se valore non valido
@@ -922,7 +981,7 @@ class BaseImporter(ABC):
                 name=prop_name,
                 description=str(prop_value),
                 value=str(prop_value),
-                property_type=prop_name,
+                property_type=property_type or prop_name,
                 data={},
                 url="",
             )

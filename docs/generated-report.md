@@ -10,19 +10,19 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev196 |
-| nodes datamodel | 1.6.77 |
+| s3dgraphy (library) | 1.6.0.dev197 |
+| nodes datamodel | 1.6.78 |
 | connections datamodel | 1.6.72 |
-| qualia datamodel | 1.6.27 |
+| qualia datamodel | 1.6.28 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
 | CRMsci | 3.2 |
 | CRMdig | 5.0 |
-| CRMgeo | 1.2 |
+| CRMgeo | 2.0.1 |
 | CRMinf | 1.2.1 |
 | HDT-O | 1.1 |
 | PROV-O | W3C Recommendation 2013-04-30 |
-| CRMem | 1.6.40 |
+| CRMem | 1.6.41 |
 
 ## Node types
 
@@ -30,13 +30,13 @@ The three populations, named apart — see this module's docstring for why there
 
 | What | Count |
 | --- | --- |
-| declared in the node datamodel | 68 |
+| declared in the node datamodel | 69 |
 | — of which authorable types | 64 |
-| — of which abstract family bases | 4 |
-| field-level mapping blocks (not node types) | 10 |
+| — of which abstract family bases | 5 |
+| field-level mapping blocks (not node types) | 11 |
 | entries with no mapping block | 0 |
 
-Abstract family bases: `GroupNode`, `Node`, `ParadataNode`, `StratigraphicNode`.
+Abstract family bases: `CidocEntityNode`, `GroupNode`, `Node`, `ParadataNode`, `StratigraphicNode`.
 
 ## Edge types
 
@@ -50,7 +50,7 @@ Abstract family bases: `GroupNode`, `Node`, `ParadataNode`, `StratigraphicNode`.
 
 | What | Count |
 | --- | --- |
-| Python node classes in the generated registry | 72 |
+| Python node classes in the generated registry | 73 |
 | — of which abstract (no own node_type) | 4 |
 | present in the registry, absent from the datamodel | 4 |
 
@@ -63,18 +63,18 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 296 |
-| test modules in tests/ | 330 |
+| test modules in tests/ | 333 |
 | test modules in tests/*/ | 84 |
 
 ## Alignment by ontology
 
-Of the 68 node types declared, **23 reuse a class from an existing ontology unchanged** and **45 declare a class in the Extended Matrix namespace**. Every one of the latter keeps a CIDOC anchor, so the table below covers all of them.
+Of the 69 node types declared, **23 reuse a class from an existing ontology unchanged** and **46 declare a class in the Extended Matrix namespace**. Every one of the latter keeps a CIDOC anchor, so the table below covers all of them.
 
 Node types, by the ontology of the CIDOC class they are anchored to:
 
 | Ontology | Node types |
 | --- | --- |
-| crm | 34 |
+| crm | 35 |
 | crmarchaeo | 13 |
 | crmdig | 8 |
 | hdto | 6 |

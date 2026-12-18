@@ -5,7 +5,7 @@ NegativeTopographicUnitNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.77, connections 1.6.72) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.78, connections 1.6.72) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Negative topographic unit (−UT, token UT0): the area a survey walked where nothing was found, with the conditions of the observation (visibility, season, coverage).*
 
@@ -23,7 +23,7 @@ NegativeTopographicUnitNode
    * - Label (it)
      - −UT
    * - CIDOC
-     - ``crmsci:S4_Observation``
+     - ``crmsci:S4_Single_Observation``
 
 Description
 -----------

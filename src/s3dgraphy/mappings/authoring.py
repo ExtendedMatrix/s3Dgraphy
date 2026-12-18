@@ -195,6 +195,15 @@ def normalize_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
         if column.get("property_name") and not column.get("node_type"):
             column["node_type"] = property_node_type()
         cidoc = str(column.get("cidoc") or "").strip()
+        if column.get("is_linked_entity") and _is_catalogue_period(column, index):
+            # E.D., 13 Dec 2026 (MICRO-PT65): a period READ FROM A CATALOGUE is an
+            # interpretation of whoever made the record, not an epoch of the
+            # study: a CIDOC entity E4 Period, out of the lanes, until a person
+            # validates it and gives it a start and an end (cidoc_entities.validate_period)
+            column.pop("node_type", None)
+            column["cidoc_direct"] = True
+            column["catalogue_period"] = True
+            continue
         if not cidoc:
             continue
         if column.get("node_type"):
@@ -219,6 +228,16 @@ def normalize_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
                 relation["edge_type"] = props[0]["edge_type"]
                 relation["cidoc_resolved_from"] = cidoc
     return out
+
+
+def _is_catalogue_period(column: Dict[str, Any], index: Dict[str, Any]) -> bool:
+    """A linked entity that would be an EPOCH: named EpochNode, or of a class
+    whose default EM type is one (E4 Period)."""
+    if column.get("node_type"):
+        return str(column["node_type"]) == "EpochNode"
+    cidoc = str(column.get("cidoc") or "").strip()
+    chosen = default_candidate(_candidates_of(index, cidoc)) if cidoc else None
+    return bool(chosen) and chosen["em_type"] == "EpochNode"
 
 
 @lru_cache(maxsize=1)
@@ -304,12 +323,21 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
                 # MICRO-PT54 · E39 Actor: AuthorAINode implements it, but is narrower
                 warnings.append(f"column {name!r}: only a narrower EM type implements "
                                 f"{cidoc!r} ({', '.join(narrower)}) — by default it will "
-                                f"be a CIDOC-direct node (RDF projection only); name "
+                                f"be {_cidoc_entity_phrase(cidoc)}; name "
                                 f"node_type to choose it")
-            else:
+            elif _is_cidoc_class(cidoc):
                 warnings.append(f"column {name!r}: no EM node type implements "
-                                f"{cidoc!r} — it will be a CIDOC-direct node "
-                                f"(RDF projection only)")
+                                f"{cidoc!r} — it will be {_cidoc_entity_phrase(cidoc)}")
+            else:
+                # a warning, not an error: an editor saves work in progress; the
+                # mapping contract (s3dgraphy.mappings.contract) refuses it
+                warnings.append(f"column {name!r}: {cidoc!r} is neither an EM type's class "
+                                f"nor a class of the CIDOC registry — it would be a CIDOC "
+                                f"entity of crm:E1_CRM_Entity, the top of the family")
+        if column.get("is_linked_entity") and _is_catalogue_period(column, index):
+            warnings.append(f"column {name!r}: a period read from a catalogue is the "
+                            f"record's interpretation — a CIDOC entity E4 Period, out of "
+                            f"the lanes until a person validates it and dates it")
         if fmt == "xml" and not column.get("source_path"):
             warnings.append(f"column {name!r}: an XML field needs source_path")
         if column.get("is_linked_entity"):
@@ -505,7 +533,7 @@ def cidoc_index() -> Dict[str, Any]:
         em_type = _em_type_for(section, key, entry)
         have = classes.setdefault(cidoc, [])
         if any(c["em_type"] == em_type for c in have):
-            continue                     # the first declared value says it (region before territory)
+            continue                     # the first declared value says it (territory before region, PT65)
         have.append({
             "em_type": em_type, "class": str(entry.get("class") or key), "cidoc": cidoc,
             "extension": _extension_of(cidoc), "extension_inferred": True, "section": section,
@@ -555,6 +583,9 @@ def cidoc_index() -> Dict[str, Any]:
 #: mapped to «E39 Actor» names a person, an institution, a company — not an AI.
 NOT_A_DEFAULT: Dict[str, str] = {
     "AuthorAINode": "an AI agent (prov:SoftwareAgent) is one narrow kind of E39 Actor",
+    # MICRO-PT65 (E.D. 13 Dec 2026, on PT55): a field mapped to «E74 Group» names
+    # a school, a bishopric, an institution — a heritage community is one kind
+    "CommunityNode": "a heritage community (HDT-O HP12) is one narrow kind of E74 Group",
 }
 
 
@@ -579,8 +610,19 @@ def default_candidate(candidates: List[Dict[str, Any]]) -> Optional[Dict[str, An
 
 
 def _class_of(index: Dict[str, Any], cidoc: str) -> str:
-    """A class as the index keys it: an old spelling read as the new one."""
-    return ((index.get("spelling_transitions") or {}).get(cidoc) or {}).get("now") or cidoc
+    """A class as the index keys it: an old spelling read as the new one; and
+    (MICRO-PT65) any spelling the CIDOC registry accepts — ``crm:E74_Group``
+    finds what the datamodel writes «E74 Group» — read as the datamodel's."""
+    now = ((index.get("spelling_transitions") or {}).get(cidoc) or {}).get("now") or cidoc
+    if now in index["classes"]:
+        return now
+    from .. import cidoc_registry
+    compact = cidoc_registry.resolve(now)
+    if compact:
+        for written in index["classes"]:
+            if cidoc_registry.resolve(written) == compact:
+                return written
+    return now
 
 
 def _candidates_of(index: Dict[str, Any], cidoc: str) -> List[Dict[str, Any]]:
@@ -1241,11 +1283,17 @@ def package_records(package: Dict[str, Any]) -> List[Dict[str, Any]]:
 def _entity_type(column: Dict[str, Any], index: Dict[str, Any]) -> str:
     """The type the datamodel's `allowed_connections` reads for what a column
     makes: stated, or the DEFAULT candidate of its class, else the generic node."""
+    if column.get("is_linked_entity") and _is_catalogue_period(column, index):
+        return "crm:E4_Period"
     if column.get("node_type"):
         return str(column["node_type"])
     cidoc = str(column.get("cidoc") or "").strip()
     chosen = default_candidate(_candidates_of(index, cidoc)) if cidoc else None
-    return chosen["em_type"] if chosen else "Node"
+    if chosen:
+        return chosen["em_type"]
+    # MICRO-PT65 · no EM type: a CIDOC entity, whose type is its class
+    from ..nodes.cidoc_entity_node import DEFAULT_CLASS, canonical_class
+    return canonical_class(cidoc) or DEFAULT_CLASS
 
 
 def _id_column(columns: Dict[str, Any]) -> Optional[Dict[str, Any]]:
@@ -1258,8 +1306,15 @@ def link_edge(cidoc: Optional[str], edge_type: Optional[str], source_type: str,
     `(edge_type, as_asked)`. The edge named, or the first EM edge of the CIDOC
     property named, WHEN the datamodel allows it between the two types; else
     `generic_connection` and `as_asked` False — the half-measure said, never
-    silent (PT53, gap 15)."""
-    legal = {e["edge_type"] for e in allowed_edges(source_type, target_type)}
+    silent (PT53, gap 15).
+
+    MICRO-PT65 · between the two, the CIDOC property itself — a CIDOC relation —
+    when the registry's domain and range allow it for the two ends (a type may
+    be a CIDOC class, ``crm:E74_Group``: the type of a CIDOC entity)."""
+    from ..nodes.cidoc_entity_node import is_cidoc_class_type
+    em_source = "CidocEntityNode" if is_cidoc_class_type(source_type) else source_type
+    em_target = "CidocEntityNode" if is_cidoc_class_type(target_type) else target_type
+    legal = {e["edge_type"] for e in allowed_edges(em_source, em_target)}
     wanted = edge_type
     if not wanted and cidoc:
         props = cidoc_index()["properties"].get(str(cidoc).strip()) or []
@@ -1267,7 +1322,39 @@ def link_edge(cidoc: Optional[str], edge_type: Optional[str], source_type: str,
                       props[0]["edge_type"] if props else None)
     if wanted and wanted in legal:
         return wanted, True
+    if cidoc:
+        from ..cidoc_entities import canonical_property, relation_allowed
+        prop = canonical_property(cidoc)
+        if prop and relation_allowed(source_type, target_type, prop):
+            return prop, True
     return "generic_connection", False
+
+
+def _link_type(node: Any) -> str:
+    from ..nodes.cidoc_entity_node import CidocEntityNode
+    return node.node_type if isinstance(node, CidocEntityNode) else type(node).__name__
+
+
+def _is_cidoc_class(term: str) -> bool:
+    from ..nodes.cidoc_entity_node import canonical_class
+    return canonical_class(term) is not None
+
+
+def _cidoc_entity_phrase(term: str) -> str:
+    """«a CIDOC entity crm:E74_Group (family actor)» — what a class without an
+    EM type becomes in the graph (MICRO-PT65)."""
+    from .. import cidoc_registry
+    from ..nodes.cidoc_entity_node import canonical_class
+    compact = canonical_class(term) or term
+    return (f"a CIDOC entity {compact} (family {cidoc_registry.family_of(compact) or 'entity'}), "
+            f"one node per name and class")
+
+
+def _relation_why(cidoc: Optional[str], source_type: str, target_type: str) -> str:
+    if not cidoc:
+        return "no CIDOC property named"
+    from ..cidoc_entities import relation_verdict
+    return relation_verdict(source_type, target_type, cidoc)[1]
 
 
 def _check_linked_entity(name: str, column: Dict[str, Any], columns: Dict[str, Any],
@@ -1284,7 +1371,7 @@ def _check_linked_entity(name: str, column: Dict[str, Any], columns: Dict[str, A
         errors.append(f"column {name!r}: separator must be a non-empty string")
     if not column.get("cidoc") and not column.get("node_type"):
         warnings.append(f"column {name!r}: a linked entity with no class — it will be "
-                        f"a generic node")
+                        f"{_cidoc_entity_phrase('crm:E1_CRM_Entity')}")
     id_col = _id_column(columns)
     if id_col is None:
         return
@@ -1298,8 +1385,9 @@ def _check_linked_entity(name: str, column: Dict[str, Any], columns: Dict[str, A
                         f"linked by generic_connection")
     elif not as_asked:
         warnings.append(f"column {name!r}: {said} has no EM edge the datamodel allows "
-                        f"from {record_type} to {entity_type} — it will be linked by "
-                        f"generic_connection")
+                        f"from {record_type} to {entity_type}, and no CIDOC relation "
+                        f"({_relation_why(column.get('link_cidoc'), record_type, entity_type)}) "
+                        f"— it will be linked by generic_connection")
 
 
 def validate_package(package: Dict[str, Any]) -> Dict[str, Any]:
@@ -1360,7 +1448,9 @@ def validate_package(package: Dict[str, Any]) -> Dict[str, Any]:
                                 f"generic_connection")
             elif not as_asked:
                 warnings.append(f"record_links[{i}] {src}→{tgt}: {said} has no EM edge the "
-                                f"datamodel allows from {types[src]} to {types[tgt]} — "
+                                f"datamodel allows from {types[src]} to {types[tgt]}, and "
+                                f"no CIDOC relation ("
+                                f"{_relation_why(link.get('cidoc'), types[src], types[tgt])}) — "
                                 f"linked by generic_connection")
     return {"ok": not errors, "errors": errors, "warnings": warnings}
 
@@ -1467,14 +1557,17 @@ def _run_package(package: Dict[str, Any], source: str, target: Any,
             for other in matched:
                 if other is node:
                     continue
-                # class names: what allowed_connections is written in
-                s_type, t_type = type(node).__name__, type(other).__name__
+                # class names: what allowed_connections is written in — and, for
+                # a CIDOC entity, its class (MICRO-PT65)
+                s_type, t_type = _link_type(node), _link_type(other)
                 edge_type, as_asked = link_edge(link.get("cidoc"), link.get("edge_type"),
                                                 s_type, t_type)
                 if not as_asked:
                     note = (f"link {link.get('source')}→{link.get('target')}: "
                             f"{link.get('edge_type') or link.get('cidoc') or 'no property'} "
-                            f"has no EM edge the datamodel allows from {s_type} to {t_type} "
+                            f"has no EM edge the datamodel allows from {s_type} to {t_type}, "
+                            f"and no CIDOC relation "
+                            f"({_relation_why(link.get('cidoc'), s_type, t_type)}) "
                             f"— linked by generic_connection")
                     if note not in said:
                         said.add(note)

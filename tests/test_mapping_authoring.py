@@ -335,7 +335,9 @@ def test_a_cidoc_class_no_em_type_implements_is_marked_not_dropped():
     column = api.mapping_normalize(mapping)["column_mappings"]["id"]
     assert column.get("cidoc_direct") is True
     assert "node_type" not in column
-    assert any("CIDOC-direct" in w for w in api.mapping_validate(mapping)["warnings"])
+    # MICRO-PT65: a class that is not in the CIDOC registry either is said as such
+    assert any("nor a class of the CIDOC registry" in w
+               for w in api.mapping_validate(mapping)["warnings"])
 
 
 # ── A4 · the XML importer ──────────────────────────────────────────────────

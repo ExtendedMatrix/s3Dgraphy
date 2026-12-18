@@ -510,7 +510,7 @@ def test_E_IL_MAPPING_TIENE_la_classe_del_genitore_con_la_sua_ragione():
     assert voce["mapping"]["cidoc"] == genitore["mapping"]["cidoc"]
     #: …e non è più la classe morta: E78 Collection non esiste in CRM 7.1.3
     assert "E78" not in voce["mapping"]["cidoc"]
-    assert genitore["mapping"]["cidoc"] == "E73 Information Object"
+    assert genitore["mapping"]["cidoc"] == "crm:E73_Information_Object"  # written once since 1.6.78 (MICRO-PT65)
     #: …e la ragione nomina il caso da cui si distingue
     r = voce["mapping"]["rationale"]
     assert "FunctionalUnitNodeGroup" in r and "E24" in r

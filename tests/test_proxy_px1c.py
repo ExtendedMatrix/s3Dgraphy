@@ -131,12 +131,12 @@ def test_to_refine_without_the_proxy_is_still_to_draw():
 
 def test_the_datamodel_says_to_refine():
     q = json.loads((CFG / "em_qualia_types.json").read_text(encoding="utf-8"))
-    assert q["metadata"]["version"] == "1.6.27"  # 1.6.26 MICRO-PT21 (scope unit | act); 1.6.25 MICRO-PT18;  # 1.6.24 dal 8 dic 2026 (MICRO-PT12: palaeosurface); 1.6.23 dal 7 dic 2026 (MICRO-PT7: footprint sul pattern, il POINT); 1.6.22 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: color.reading_condition)
+    assert q["metadata"]["version"] == "1.6.28"  # 1.6.26 MICRO-PT21 (scope unit | act); 1.6.25 MICRO-PT18;  # 1.6.24 dal 8 dic 2026 (MICRO-PT12: palaeosurface); 1.6.23 dal 7 dic 2026 (MICRO-PT7: footprint sul pattern, il POINT); 1.6.22 dal 4 dic 2026 (MICRO il colore letto umido o asciutto: color.reading_condition)
     ps = q["property_names"]["proxy_status"]
     assert "to_refine" in ps["values"]
     assert ps["rdf"]["concepts"]["to_refine"] == "em:ProxyToRefine"
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.40"' in ttl and "em:ProxyToRefine\n    a crm:E55_Type" in ttl
+    assert 'owl:versionInfo "1.6.41"' in ttl and "em:ProxyToRefine\n    a crm:E55_Type" in ttl
     t = json.loads((CFG / "datamodel_translations.json").read_text(encoding="utf-8"))
     assert t["version"] == "1.35"  #  1.34 dal 12 dic 2026 (MICRO-PT46: is_referred_to_by); 1.33 dal 12 dic 2026 (MICRO-PT45: CommunityNode, had_target, identified_with, frasi di regards_as_origin); 1.32 dal 12 dic 2026 (MICRO-PT42: HC10, HC12, archi HDT-O EN + IT);  1.31 dal 11 dic 2026 (MICRO-PT40: ui_phrase di is_in_functional_unit EN + IT); 1.30 dal 8 dic 2026 (MICRO-PT13: dtc_kinds map_algebra, coring); 1.29 dal 8 dic 2026 (MICRO-PT12: qualia palaeosurface, dtc_kinds interpolation); 1.28 dal 1 dic 2026 (la voce è un atto: audio_recording, microphone); value_to_refine dal 1.27
     v = t["property_names"]["proxy_status"]["value_to_refine"]

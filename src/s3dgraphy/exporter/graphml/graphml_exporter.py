@@ -165,6 +165,10 @@ class GraphMLExporter:
         # side channel restores all three on import.
         self._write_property_metadata_data(graph_elem, canvas)
 
+        # 1c-bis. MICRO-PT65 · the CIDOC entities and relations, in their own
+        # side channel (no yEd glyph yet: the family glyphs are MICRO-PT66)
+        self._write_cidoc_entities_data(graph_elem, canvas)
+
         # 1d. Snapshot per-US-node physical_relationships (the EM 1.6
         # palette per-node packed string format, byte-identical with the
         # pyArchInit ``us_table.rapporti`` column). Computed BEFORE the
@@ -289,8 +293,10 @@ class GraphMLExporter:
         }
 
         # Filter out topological, paradata-internal AND structural edges
+        from ...cidoc_entities import is_cidoc_property_type
         export_edges = [e for e in self.graph.edges
-                        if e.edge_type not in TOPOLOGICAL_EDGE_TYPES
+                        if not is_cidoc_property_type(e.edge_type)   # side channel (PT65)
+                        and e.edge_type not in TOPOLOGICAL_EDGE_TYPES
                         and e.edge_type not in PARADATA_EDGE_TYPES
                         and e.edge_type not in STRUCTURAL_EDGE_TYPES]
 
@@ -961,6 +967,36 @@ class GraphMLExporter:
                   f"{len(property_map)} PropertyNode(s) in "
                   f"{canvas.PROPERTY_METADATA_ATTR_NAME}")
         return len(property_map)
+
+    def _write_cidoc_entities_data(self, graph_elem: ET.Element,
+                                   canvas: CanvasGenerator) -> int:
+        """Emit ``_s3d_cidoc_entities``: every CIDOC entity (id, name,
+        description, class) and every edge that touches one or is a CIDOC
+        relation (id, source, target, type). Read back by
+        ``GraphMLImporter._restore_cidoc_entities_from_side_channel``.
+        Written only when the graph uses one (the container keeps only what
+        is used)."""
+        from ...cidoc_entities import entities, is_cidoc_property_type
+        ents = entities(self.graph)
+        ids = {n.node_id for n in ents}
+        rels = [e for e in self.graph.edges
+                if is_cidoc_property_type(e.edge_type)
+                or e.edge_source in ids or e.edge_target in ids]
+        if not ents and not rels:
+            return 0
+        payload = {
+            "entities": [{"id": n.node_id, "name": n.name,
+                          "description": n.description or "",
+                          "class": n.node_type} for n in ents],
+            "edges": [{"id": e.edge_id, "source": e.edge_source,
+                       "target": e.edge_target, "type": e.edge_type,
+                       **({"attributes": e.attributes} if getattr(e, "attributes", None) else {})}
+                      for e in rels],
+        }
+        data = ET.SubElement(graph_elem, '{http://graphml.graphdrawing.org/xmlns}data')
+        data.set('key', canvas.CIDOC_ENTITIES_KEY_ID)
+        data.text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        return len(ents) + len(rels)
 
     def _create_simple_swimlane(self, swimlane_id: str) -> ET.Element:
         """

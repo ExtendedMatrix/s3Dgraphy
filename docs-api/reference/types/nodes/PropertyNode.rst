@@ -5,7 +5,7 @@ PropertyNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.77, connections 1.6.72) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.78, connections 1.6.72) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node representing a property (qualia) of another node.*
 
@@ -76,7 +76,7 @@ Fields
    * - ``placeholder``
      - string
    * - ``reading_condition``
-     - subject: <property>/reading, observation\_class: crmsci:S4\_Observation, from\_unit: crmsci:O8i\_was\_observed\_by, observed\_value: crmsci:O16\_observed\_value, with\_concept: crm:P2\_has\_type
+     - subject: <property>/reading, observation\_class: crmsci:S4\_Single\_Observation, from\_unit: crmsci:O8i\_was\_observed\_by, observed\_value: crmsci:O16\_observed\_value, with\_concept: crm:P2\_has\_type
    * - ``container``
      - string (the number of the bag or box, as written on it: P031)
    * - ``find_class``

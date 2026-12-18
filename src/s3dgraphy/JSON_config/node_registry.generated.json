@@ -1,6 +1,6 @@
 {
  "_generated": "by `python -m s3dgraphy.tools.sync_node_datamodel` — DO NOT hand-edit. The flat class hierarchy (parent/node_type/description) is derived from the Python Node subclasses; hand-authored semantics and CIDOC mappings live in s3Dgraphy_node_datamodel.json.",
- "s3Dgraphy_data_model_version": "1.6.77",
+ "s3Dgraphy_data_model_version": "1.6.78",
  "node_types": {
   "ActivityNodeGroup": {
    "parent": "GroupNode",
@@ -21,6 +21,11 @@
    "parent": "Node",
    "node_type": "author",
    "description": "Human author node."
+  },
+  "CidocEntityNode": {
+   "parent": "Node",
+   "node_type": "cidoc_entity",
+   "description": "A node of a CIDOC-family class with no EM type; ``node_type`` is the class."
   },
   "CombinerNode": {
    "parent": "ParadataNode",

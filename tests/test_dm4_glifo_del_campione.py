@@ -97,7 +97,7 @@ def test_the_style_smp_declares_the_plate_and_no_3d_yet():
 
 def test_the_datamodel_names_the_glyph():
     dm = json.loads((CFG / "s3Dgraphy_node_datamodel.json").read_text(encoding="utf-8"))
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.77"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.78"  # 1.6.78 MICRO-PT65
     s = dm["sample_nodes"]["SampleNode"]
     assert s["abbreviation"] == "SMP"
     assert "src/2D/hdto/sample.svg" in s["symbol"] and "sample:control" in s["symbol"]
