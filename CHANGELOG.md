@@ -5,6 +5,26 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The pyArchInit mapping made operative, its doubts in the file** (MICRO-PT68, E.D. 18
+  December 2026). **Mapping grammar 1.1** (additions only; `SCHEMA_VERSION` "1" → "1.1",
+  every shipped mapping re-stamped; a stamp of the same MAJOR warns «additions only», no longer
+  «SHAPE»): `notes` on the file and on any entry (text, status certain · uncertain ·
+  to_validate · missing, author, ORCID, date, transient / closed, about, request glyph · class ·
+  property) and `excluded_columns` (the columns said not to travel, each with its note).
+  `s3dgraphy.mappings.annotations` (`check_notes`, `open_items`, `capabilities`, `entries`),
+  checked by `mappings.contract`; `api.mapping_open`, `mapping_open_items`,
+  `mapping_capabilities`, `mapping_note_statuses`. **pyarchinit_us_mapping 1.6.9**: every
+  column of us_table is mapped or excluded with a note (38 mapped + 7 read on the side + 86
+  excluded = 131); consistenza → `texture`, affidabilita → `certainty_level`, formazione →
+  `origin_type` (the ICCD 2021 readings), `act_date_column` (data_rilevazione /
+  data_rielaborazione → the act's `act_start`), campioni → `SampleNode` `sampled_from`,
+  rapporti named (`is_relation`, handled by `s3dgraphy.rapporti`); inclusi / attivita /
+  struttura (not qualia) excluded. **The way back** (`unit_row.RowReader`, `MAPPED_COLUMNS`)
+  writes every PropertyNode column of the mapping (by id or by quale), the dates of the acts
+  and the samples: on the demo an INSERT kept 3 of 31 mapped columns, now all but the 4
+  paradata rows. The importer gives a PropertyNode its quale as `property_type` (so the
+  CIDOC class resolves: «Conservation State» found none), reads a 0 as a value, and warns once
+  for the excluded columns that hold values. `tests/sync/test_pt68_mapping_operativo.py`.
 - **All of CIDOC callable from s3Dgraphy** (MICRO-PT65, E.D. 18 December 2026, 16:50:
   «registry-complete, node-lean»). An entity with no EM type is a `CidocEntityNode`
   (`s3dgraphy.nodes`, registration key `cidoc_entity`): one Python class, the instance's

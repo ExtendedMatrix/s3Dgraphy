@@ -19,8 +19,20 @@ column                    read from
 ``quad_par``              the column — ``quadrato`` → quad_par, ``ambiente`` →
                           ambient: :func:`place_columns`; else its id)
 ``d_stratigrafica``       the unit's ``description``
-``d_interpretativa``      its properties, ``has_property`` → ``PropertyNode``
-``attivita`` ``struttura``  (the property name of the mapping)
+``d_interpretativa``,     its properties, ``has_property`` → ``PropertyNode``
+the measures, ``quota_*``, (every PropertyNode column of the mapping, read by
+``colore``, ``consistenza``,  its id ``<unit>_<property_name>`` or by its
+``affidabilita``,         quale: :func:`property_columns`, MICRO-PT68)
+``formazione``…
+``attivita`` ``struttura``  only from an older graph (excluded since mapping
+                          1.6.9: no quale says them, E.D. to decide)
+``data_rilevazione``      the ``act_start`` of the unit's recording / revision
+``data_rielaborazione``   act, ``anno_scavo`` of its excavation act (the
+``anno_scavo``            mapping's ``act_date_column`` / ``act_year_column``:
+                          :func:`act_date_columns`, MICRO-PT68)
+``campioni``              the samples ``sampled_from`` the unit (SampleNode,
+                          their names joined by the mapping's separator,
+                          MICRO-PT68)
 ``documentazione``        the per-unit documents of the checklist,
                           ``has_documentation`` → ``<unit>_doc_<label>``
 ``doc_usv``               the file document (``doc::path::<path>``) — or, for a
@@ -160,6 +172,84 @@ PROPERTY_COLUMNS: Dict[str, str] = {
     "attivita": "Activity",
     "struttura": "Structure",
 }
+
+#: Property names an OLDER graph used for a column (mapping ≤ 1.6.8): read
+#: back as that column, never written by the importer any more. ``consistenza``
+#: was «Compaction» (not a quale; ``texture`` since 1.6.9, the ICCD 2021
+#: reading); ``attivita`` / ``struttura`` / ``inclusi`` are excluded columns
+#: since 1.6.9 (MICRO-PT68): an older graph's PropertyNode still goes back.
+LEGACY_PROPERTY_NAMES: Dict[str, Tuple[str, ...]] = {
+    "consistenza": ("Compaction",),
+    "attivita": ("Activity",),
+    "struttura": ("Structure",),
+    "inclusi": ("Inclusions",),
+}
+
+_FLAGS_NOT_A_PROPERTY = ("is_id", "is_filter", "is_passthrough", "is_relation",
+                         "is_description", "is_linked_entity")
+
+
+def _mapping() -> Dict[str, Any]:
+    try:
+        from .mappings import mapping_registry
+        return mapping_registry.load_mapping("pyarchinit_us_mapping",
+                                             "pyarchinit") or {}
+    except Exception:
+        return {}
+
+
+def property_columns(mapping: Optional[Dict[str, Any]] = None) -> Dict[str, Tuple[str, ...]]:
+    """``{column: (property_name, legacy names…)}`` — every PropertyNode
+    column of the pyArchInit mapping (a ``property_name``, no other node type,
+    no role flag), MICRO-PT68: the way back reads each of them from the
+    unit's PropertyNode of that name or quale. Plus the names an older graph
+    used (:data:`LEGACY_PROPERTY_NAMES`). :data:`PROPERTY_COLUMNS` when the
+    mapping cannot be read."""
+    mapping = _mapping() if mapping is None else mapping
+    found: Dict[str, Tuple[str, ...]] = {}
+    for col, cfg in (mapping.get("column_mappings") or {}).items():
+        if not isinstance(cfg, dict) or not cfg.get("property_name"):
+            continue
+        if cfg.get("node_type") not in (None, "", "PropertyNode"):
+            continue
+        if any(cfg.get(f) for f in _FLAGS_NOT_A_PROPERTY):
+            continue
+        found[col] = (str(cfg["property_name"]),)
+    if not found:
+        found = {c: (n,) for c, n in PROPERTY_COLUMNS.items()}
+    for col, names in LEGACY_PROPERTY_NAMES.items():
+        found[col] = tuple(dict.fromkeys(found.get(col, ()) + names))
+    return found
+
+
+def act_date_columns(mapping: Optional[Dict[str, Any]] = None) -> Dict[str, Tuple[str, bool]]:
+    """``{column: (act_kind, is_year)}`` — the columns that say WHEN an act of
+    the unit happened: a person column's ``act_date_column`` (an ISO date, as
+    the row has it) or ``act_year_column`` (a year). The importer writes it as
+    the act's ``act_start``; the way back reads it from there (MICRO-PT68)."""
+    mapping = _mapping() if mapping is None else mapping
+    out: Dict[str, Tuple[str, bool]] = {}
+    for col, cfg in (mapping.get("column_mappings") or {}).items():
+        if not isinstance(cfg, dict) or not cfg.get("act_kind"):
+            continue
+        if cfg.get("act_date_column"):
+            out[str(cfg["act_date_column"])] = (str(cfg["act_kind"]), False)
+        if cfg.get("act_year_column"):
+            out[str(cfg["act_year_column"])] = (str(cfg["act_kind"]), True)
+    if not out:
+        out = {"anno_scavo": ("excavation", True)}
+    return out
+
+
+def sample_columns(mapping: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
+    """``{column: separator}`` — the columns whose value names the SAMPLES
+    taken from the unit (``node_type: SampleNode``, MICRO-PT68): one
+    SampleNode per code, ``sampled_from`` the unit."""
+    mapping = _mapping() if mapping is None else mapping
+    return {col: str(cfg.get("separator") or ",")
+            for col, cfg in (mapping.get("column_mappings") or {}).items()
+            if isinstance(cfg, dict) and cfg.get("node_type") == "SampleNode"}
+
 
 #: The classes of the paradata rows of us_table (unita_tipo → class name).
 PARADATA_CODE_TO_CLASS: Dict[str, str] = {
@@ -476,11 +566,23 @@ class RowReader:
             v: k for k, v in person_columns().items()}
         #: level → place column (27 Nov 2026, the keys of em-place-level)
         self.place_column_of: Dict[str, str] = place_columns()
+        #: MICRO-PT68 · the mapping's property / act-date / sample columns
+        mapping = _mapping()
+        self.property_columns = property_columns(mapping)
+        self.act_date_columns = act_date_columns(mapping)
+        self.sample_columns = sample_columns(mapping)
+        from .mappings.contract import known_property_names
+        self._quale_of = known_property_names()
+        #: incoming edges, by target: (edge_type, source node, edge)
+        self.inc: Dict[str, List[Tuple[str, Any, Any]]] = {}
         for e in getattr(graph, "edges", None) or []:
             tgt = self.by_id.get(getattr(e, "edge_target", None))
             if tgt is None:
                 continue
             self.out.setdefault(e.edge_source, []).append((e.edge_type, tgt, e))
+            src = self.by_id.get(getattr(e, "edge_source", None))
+            if src is not None:
+                self.inc.setdefault(e.edge_target, []).append((e.edge_type, src, e))
 
     def is_layer_document(self, node) -> bool:
         """The document the footprint reader hangs on a pyArchInit GIS layer
@@ -510,21 +612,72 @@ class RowReader:
         return found
 
     def properties(self, node) -> Dict[str, str]:
+        """Every PropertyNode column of the mapping (MICRO-PT68; until then
+        only d_interpretativa / attivita / struttura): the unit's property
+        whose id is ``<unit>_<property_name>`` (as the importer makes it), or
+        whose ``property_type`` is the column's name or its quale (a property
+        born in EMStudio as ``color`` goes back to ``colore``)."""
         found: Dict[str, str] = {}
         nid = getattr(node, "node_id", "")
-        for prop in self._targets(node, "has_property", "PropertyNode"):
-            for col, pname in PROPERTY_COLUMNS.items():
-                if col in found:
-                    continue
+        props = list(self._targets(node, "has_property", "PropertyNode"))
+        for col, names in self.property_columns.items():
+            ids = {f"{nid}_{n}" for n in names}
+            types = {n.lower() for n in names}
+            types |= {self._quale_of[t] for t in list(types) if t in self._quale_of}
+            # the importer's own node first, then one of the same quale
+            ordered = sorted(props, key=lambda p: str(getattr(p, "node_id", "")) not in ids)
+            for prop in ordered:
                 pid = str(getattr(prop, "node_id", "") or "")
-                ptype = str(getattr(prop, "property_type", "") or "")
-                if pid == f"{nid}_{pname}" or ptype.lower() == pname.lower():
+                ptype = str(getattr(prop, "property_type", "") or "").lower()
+                if pid in ids or ptype in types:
                     value = getattr(prop, "value", None)
                     if value in (None, ""):
                         value = getattr(prop, "description", None)
                     if value not in (None, ""):
                         found[col] = str(value)
+                        break
         return found
+
+    def acts(self, node) -> Dict[str, str]:
+        """The dates of the unit's acts (MICRO-PT68): the ``act_start`` of
+        the act of each kind the mapping dates — ``data_rilevazione`` the
+        recording, ``data_rielaborazione`` the revision, ``anno_scavo`` the
+        year of the excavation."""
+        found: Dict[str, str] = {}
+        by_kind: Dict[str, Any] = {}
+        for act in self._targets(node, "is_in_activity", "ActivityNodeGroup"):
+            kind = (getattr(act, "data", None) or {}).get("act_kind")
+            if kind and kind not in by_kind:
+                by_kind[kind] = act
+        for col, (kind, is_year) in self.act_date_columns.items():
+            act = by_kind.get(kind)
+            start = (getattr(act, "data", None) or {}).get("act_start") if act else None
+            if start in (None, ""):
+                continue
+            if is_year:
+                m = re.match(r"^-?\d{1,4}", str(start).strip())
+                if m:
+                    found[col] = m.group(0)
+            else:
+                found[col] = str(start)
+        return found
+
+    def samples(self, node) -> Dict[str, str]:
+        """The samples taken from the unit (MICRO-PT68): the names of the
+        SampleNodes ``sampled_from`` it, in edge order, joined by the
+        column's separator."""
+        if not self.sample_columns:
+            return {}
+        names: List[str] = []
+        for et, src, _e in self.inc.get(getattr(node, "node_id", None), ()):
+            if et == "sampled_from" and type(src).__name__ == "SampleNode":
+                name = str(getattr(src, "name", "") or "").strip()
+                if name and name not in names:
+                    names.append(name)
+        if not names:
+            return {}
+        col, sep = next(iter(self.sample_columns.items()))
+        return {col: (sep + " " if sep.strip() else sep).join(names)}
 
     def documents(self, node) -> Dict[str, str]:
         found: Dict[str, str] = {}
@@ -617,6 +770,8 @@ class RowReader:
         row.update(self.documents(node))
         row.update(self.epochs(node))
         row.update(self.persons(node))
+        row.update(self.acts(node))
+        row.update(self.samples(node))
         # what an older graph carried on the node, where the graph is silent
         for key in ROW_COLUMNS:
             if key in row:

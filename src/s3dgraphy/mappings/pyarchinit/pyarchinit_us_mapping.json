@@ -1,7 +1,7 @@
 {
   "name": "pyArchInit US Table",
-  "description": "Mapping for pyArchInit us_table -> Extended Matrix graph. Tier 1: identity via node_uuid passthrough (#14; canonical UUID v7 column added by the pyArchInit node_uuid backfill migration), spatial via LocationNodeGroup (#24), and intrinsic qualia typed -> CIDOC (E54 Dimension / E55 Type / E57 Material) through em_qualia_types.json. Tier 2 (this version): periodo/fase -> EpochNode via has_first_epoch / survive_in_epoch (resolved against periodizzazione_table by epoch_mappings), documentazione/doc_usv -> DocumentNode via has_documentation, schedatore/direttore_us/responsabile_us -> AuthorNode, the author of an act (ActivityNodeGroup: recording / excavation / revision) via has_author, the unit is_in_activity of the act (1.6.7). 1.6.8: a place says its level with the key of em-place-level (place_level: quad_par → quadrato, ambient → ambiente), not the name of the column. Remaining deferred columns are in _tier2_pending_handlers (issue #26).",
-  "version": "1.6.8",
+  "description": "Mapping for pyArchInit us_table -> Extended Matrix graph. Tier 1: identity via node_uuid passthrough (#14; canonical UUID v7 column added by the pyArchInit node_uuid backfill migration), spatial via LocationNodeGroup (#24), and intrinsic qualia typed -> CIDOC (E54 Dimension / E55 Type / E57 Material) through em_qualia_types.json. Tier 2 (this version): periodo/fase -> EpochNode via has_first_epoch / survive_in_epoch (resolved against periodizzazione_table by epoch_mappings), documentazione/doc_usv -> DocumentNode via has_documentation, schedatore/direttore_us/responsabile_us -> AuthorNode, the author of an act (ActivityNodeGroup: recording / excavation / revision) via has_author, the unit is_in_activity of the act (1.6.7). 1.6.8: a place says its level with the key of em-place-level (place_level: quad_par → quadrato, ambient → ambiente), not the name of the column. 1.6.9 (MICRO-PT68): every column with a certain destination operates both ways (consistenza → texture, affidabilita → certainty_level, formazione → origin_type, the dates of the acts, campioni → SampleNode, rapporti named); every other column of us_table is in excluded_columns with a note that says why and what is needed to decide (mapping schema 1.1: notes, excluded_columns).",
+  "version": "1.6.9",
   "table_settings": {
     "format_type": "sqlite",
     "table_name": "us_table",
@@ -18,7 +18,16 @@
       "is_filter": true,
       "filter_required": false,
       "display_name": "SU type",
-      "_comment": "Drives the StratigraphicNode subclass (US/USM/USV...) and is a name component."
+      "_comment": "Drives the StratigraphicNode subclass (US/USM/USV...) and is a name component.",
+      "notes": [
+        {
+          "text": "CON (pyArchInit) becomes the EM continuity node, whose EM code is BR, and goes back as CON (source_code). Asked to Enzo on 27 Nov 2026: is CON in pyArchInit the EM continuity node? No answer yet.",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
     },
     "us": {
       "node_type": "US",
@@ -32,7 +41,17 @@
     "d_stratigrafica": {
       "node_type": "US",
       "is_description": true,
-      "target_id_column": "us"
+      "target_id_column": "us",
+      "notes": [
+        {
+          "text": "Today the unit's description. The ICCD 2021 sheet reads two boxes: DEFINIZIONE (PropertyNode definition, scheme em-us-definizione) and DESCRIZIONE (the node's description); pyArchInit has d_stratigrafica (a short definition, «Strato di terra bruna») and descrizione (the long text, excluded here). Which one is the description and whether d_stratigrafica becomes the definition quale: E.D. to decide.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true,
+          "about": "is_description"
+        }
+      ]
     },
     "area": {
       "node_type": "LocationNodeGroup",
@@ -63,7 +82,17 @@
       "place_level": "quadrato",
       "display_name": "Square",
       "description": "Grid square / quadrant (quadrato)",
-      "_comment": "1.6.6 (E.D., 27 Nov 2026): a place, like saggio — a LocationNodeGroup of kind study, is_in_location from the unit. Until 1.6.5 it was copied on the unit's node.data by the projector. 1.6.8 (E.D., 27 Nov 2026): its level is quadrato, the key of em-place-level (ICCD US 2021: QUADRATO/I) — the «parete» of pyArchInit's «Quadrato/Parete» is not a place and is no concept; the column's name lives only here and in the way back (unit_row.place_columns)."
+      "_comment": "1.6.6 (E.D., 27 Nov 2026): a place, like saggio — a LocationNodeGroup of kind study, is_in_location from the unit. Until 1.6.5 it was copied on the unit's node.data by the projector. 1.6.8 (E.D., 27 Nov 2026): its level is quadrato, the key of em-place-level (ICCD US 2021: QUADRATO/I) — the «parete» of pyArchInit's «Quadrato/Parete» is not a place and is no concept; the column's name lives only here and in the way back (unit_row.place_columns).",
+      "notes": [
+        {
+          "text": "Level quadrato (em-place-level, ICCD US 2021: QUADRATO/I) since 1.6.8, E.D. 27 Nov 2026. The «parete» of pyArchInit's «Quadrato/Parete» is not a place and is lost as a concept: confirm with Enzo that no row writes a wall there.",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true,
+          "about": "place_level"
+        }
+      ]
     },
     "ambient": {
       "node_type": "LocationNodeGroup",
@@ -71,12 +100,31 @@
       "place_level": "ambiente",
       "display_name": "Ambient",
       "description": "Functional space / room",
-      "_comment": "1.6.8 (E.D., 27 Nov 2026): its level is ambiente, the key of em-place-level (a room: a place answering where). Until 1.6.7 a place of kind functional carried no level."
+      "_comment": "1.6.8 (E.D., 27 Nov 2026): its level is ambiente, the key of em-place-level (a room: a place answering where). Until 1.6.7 a place of kind functional carried no level.",
+      "notes": [
+        {
+          "text": "Level ambiente (em-place-level) since 1.6.8; kind functional. A room answers «where», not «what for»: confirm the kind (functional vs study) with Enzo.",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true,
+          "about": "place_level"
+        }
+      ]
     },
     "d_interpretativa": {
       "node_type": "PropertyNode",
       "property_name": "Interpretation",
-      "display_name": "Interpretation"
+      "display_name": "Interpretation",
+      "notes": [
+        {
+          "text": "interpretation quale. pyArchInit also has interpretazione (excluded): ICCD 2021 writes INTERPRETAZIONE as the description of the definition property, falling back on interpretation. Two columns, one quale: which one travels (or both, one as description)?",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
     },
     "lunghezza_max": {
       "node_type": "PropertyNode",
@@ -110,13 +158,19 @@
     },
     "consistenza": {
       "node_type": "PropertyNode",
-      "property_name": "Compaction",
-      "display_name": "Compaction"
-    },
-    "inclusi": {
-      "node_type": "PropertyNode",
-      "property_name": "Inclusions",
-      "display_name": "Inclusions"
+      "property_name": "texture",
+      "display_name": "Compaction (texture)",
+      "_comment": "1.6.9 (MICRO-PT68): the quale texture, as the ICCD 2021 sheet reads CONSISTENZA (templates/iccd-us-2021, verdict vocabulary, qualia texture). Until 1.6.8 property_name «Compaction», not a quale (refused by the contract); an older graph's Compaction node still goes back to this column (unit_row.LEGACY_PROPERTY_NAMES). The node id is now <unit>_texture.",
+      "notes": [
+        {
+          "text": "The values are pyArchInit's words in the site's language (Compatta, Friabile, Compact…), not the keys of the texture vocabulary (smooth, rough, granular…) nor yet of em-us-consistenza: the value travels as it is. A vocabulary alignment is open.",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true,
+          "about": "property_name"
+        }
+      ]
     },
     "tecnica_muraria_usm": {
       "node_type": "PropertyNode",
@@ -128,21 +182,42 @@
       "property_name": "Conservation State",
       "display_name": "Conservation state"
     },
+    "affidabilita": {
+      "node_type": "PropertyNode",
+      "property_name": "certainty_level",
+      "display_name": "Reliability",
+      "_comment": "1.6.9 (MICRO-PT68): AFFIDABILITÀ of the ICCD 2021 sheet is the quale certainty_level (templates/iccd-us-2021: «la certezza della Extended Matrix: una qualia epistemica, non una nota»).",
+      "notes": [
+        {
+          "text": "The values are pyArchInit's (Buona, Discreta, Good, Fair…), not the keys of certainty_level (certain, highly_probable, probable…). They travel as they are; the alignment of the two lists is open (iccd-us-affidabilita / em-us-affidabilita).",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true,
+          "about": "property_name"
+        }
+      ]
+    },
+    "formazione": {
+      "node_type": "PropertyNode",
+      "property_name": "origin_type",
+      "display_name": "Formation (natural / anthropic)",
+      "_comment": "1.6.9 (MICRO-PT68): FORMAZIONE NATURALE / ARTIFICIALE of the ICCD 2021 sheet is the quale origin_type (templates/iccd-us-2021, formazione_natura). modo_formazione, the discursive line, is another column (excluded).",
+      "notes": [
+        {
+          "text": "The values are pyArchInit's words (Antropica, Naturale, Anthropic…), not the keys natural / artificial of origin_type: they travel as they are; mapping the words onto the keys is open.",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true,
+          "about": "property_name"
+        }
+      ]
+    },
     "orientamento": {
       "node_type": "PropertyNode",
       "property_name": "Orientation",
       "display_name": "Orientation"
-    },
-    "attivita": {
-      "node_type": "PropertyNode",
-      "property_name": "Activity",
-      "display_name": "Activity",
-      "_comment": "Tier-1 keeps the legacy PropertyNode behaviour; ActivityNodeGroup (is_in_activity) is a Tier-2 option."
-    },
-    "struttura": {
-      "node_type": "PropertyNode",
-      "property_name": "Structure",
-      "display_name": "Structure"
     },
     "quota_abs": {
       "node_type": "PropertyNode",
@@ -189,7 +264,9 @@
       "node_type": "AuthorNode",
       "act_kind": "recording",
       "display_name": "Compiler",
-      "_comment": "1.6.7 (27 Nov 2026, E.D.: FIRST THE ACTS): the person is the AUTHOR OF AN ACT, not of the unit — a shared AuthorNode (deduped by name), has_author from the act; the unit is_in_activity of the act (ActivityNodeGroup, data.act_kind from em-documentation-act). schedatore = the recording act, one per unit (pyArchInit's sheet: «Responsabile compilazione sul campo»). act_kind says which act; person_role (a key of em-person-role) the role on the has_author edge when the act does not say it. Until 1.6.6: has_author unit -> person, the role in the description."
+      "_comment": "1.6.7 (27 Nov 2026, E.D.: FIRST THE ACTS): the person is the AUTHOR OF AN ACT, not of the unit — a shared AuthorNode (deduped by name), has_author from the act; the unit is_in_activity of the act (ActivityNodeGroup, data.act_kind from em-documentation-act). schedatore = the recording act, one per unit (pyArchInit's sheet: «Responsabile compilazione sul campo»). act_kind says which act; person_role (a key of em-person-role) the role on the has_author edge when the act does not say it. Until 1.6.6: has_author unit -> person, the role in the description.",
+      "act_date_column": "data_rilevazione",
+      "_comment_date": "1.6.9 (MICRO-PT68): act_date_column — the DATE of the recording act is pyArchInit's data_rilevazione (ICCD 2021 DATA RILEVAMENTO SUL CAMPO, anchor recording_act.act_start). Written as the act's act_start, as the row has it; an act the row dates without a person is made without author."
     },
     "direttore_us": {
       "node_type": "AuthorNode",
@@ -202,7 +279,9 @@
       "node_type": "AuthorNode",
       "act_kind": "revision",
       "display_name": "Revision",
-      "_comment": "The revision act, one per unit: pyArchInit's own sheet calls this box «Responsabile rielaborazione» (gui/ui/US_USM.ui, the grid of «Dati schedatura»; the printed sheet, pyarchinit_exp_USsheet_pdf.py: RESPONSABILE RIELABORAZIONE / RESPONSIBLE FOR REVISION). Confirmed by E.D., 27 Nov 2026."
+      "_comment": "The revision act, one per unit: pyArchInit's own sheet calls this box «Responsabile rielaborazione» (gui/ui/US_USM.ui, the grid of «Dati schedatura»; the printed sheet, pyarchinit_exp_USsheet_pdf.py: RESPONSABILE RIELABORAZIONE / RESPONSIBLE FOR REVISION). Confirmed by E.D., 27 Nov 2026.",
+      "act_date_column": "data_rielaborazione",
+      "_comment_date": "1.6.9 (MICRO-PT68): the revision act's date, data_rielaborazione (ICCD 2021 DATA RIELABORAZIONE, revision_act.act_start)."
     },
     "documentazione": {
       "node_type": "DocumentNode",
@@ -216,6 +295,29 @@
       "doc_format": "path",
       "display_name": "USV document file",
       "_comment": "Tier-2: single file reference -> shared DocumentNode deduped by path, path stored as url."
+    },
+    "campioni": {
+      "node_type": "SampleNode",
+      "separator": ",",
+      "link_edge_type": "sampled_from",
+      "display_name": "Samples",
+      "_comment": "1.6.9 (MICRO-PT68): CAMPIONATURE of the ICCD 2021 sheet (MICRO-DM3, E.D. 15 Dec 2026): one SampleNode per code (CS-001), found or made by site and code (sample::<site>::<code>), the canonical edge sampled_from from the sample to the unit. The way back writes the names joined by the separator.",
+      "notes": [
+        {
+          "text": "pyArchInit writes one code per row on the demo (CS-001); the separator «,» is an assumption for a row with several samples. The USM sample columns (campioni_malta_usm, campioni_mattone_usm, campioni_pietra_usm) are excluded: same edge, but the way back could not tell which column a sample came from.",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true,
+          "about": "separator"
+        }
+      ]
+    },
+    "rapporti": {
+      "is_relation": true,
+      "handled_by": "s3dgraphy.rapporti",
+      "display_name": "Stratigraphic relations",
+      "_comment": "1.6.9 (MICRO-PT68): named here so the contract is complete — a column the file does not name does not travel. The relations ([['Copre','2'], …]) are read and written by the rapporti subsystem of the sync (s3dgraphy.rapporti: one edge per relation, the reverse voice on the target row), not by the column importer."
     }
   },
   "relations": [],
@@ -270,18 +372,1066 @@
     "periodo_iniziale / fase_iniziale / periodo_finale / fase_finale": "v1.6.2 EpochNode via epoch_mappings (has_first_epoch / survive_in_epoch), span resolved through the periodizzazione_table join.",
     "documentazione / doc_usv": "v1.6.2 DocumentNode via has_documentation (checklist -> per-US docs; file path -> shared doc).",
     "schedatore / direttore_us / responsabile_us": "v1.6.2 AuthorNode via has_author (deduped per person); v1.6.7 the author of an ACT — recording, excavation (shared by site, year, director), revision — the unit is_in_activity of it; the role on the edge (em-person-role) only where the act does not say it.",
-    "quota_abs / quota_relativa / quota_min_abs / quota_max_abs / quota_min_rel / quota_max_rel / quota_min_usm / quota_max_usm": "v1.6.3 spatial qualia E54 Dimension, each a distinct property_name == em_qualia_types.json elevation* id (no collision). Empty on the demo DB (quote live in pyarchinit_quote)."
-  },
-  "_tier2_pending_handlers": {
-    "_comment": "Still NOT mapped -- need new importer handlers / a modelling decision. See issue #26.",
-    "n_catalogo_generale / n_catalogo_interno / n_catalogo_internazionale": "Catalogue identifiers (empty on the demo DB). Closer to inventory ids than documents -- defer until the modelling is decided (DocumentNode vs. a dedicated identifier qualia, cf. em_qualia_types.json 'inventory_number' P48_has_preferred_identifier).",
-    "pyarchinit_quote table": "Per-point elevations (700 rows) live in the separate pyarchinit_quote table, not us_table. A future handler could join it (like periodizzazione_table) for richer elevation qualia / GeoPositionNode points."
+    "quota_abs / quota_relativa / quota_min_abs / quota_max_abs / quota_min_rel / quota_max_rel / quota_min_usm / quota_max_usm": "v1.6.3 spatial qualia E54 Dimension, each a distinct property_name == em_qualia_types.json elevation* id (no collision). Empty on the demo DB (quote live in pyarchinit_quote).",
+    "1.6.9 (MICRO-PT68)": "consistenza → texture; affidabilita → certainty_level; formazione → origin_type; data_rilevazione / data_rielaborazione → act_start of the recording / revision act; campioni → SampleNode sampled_from; rapporti named (is_relation, handled by s3dgraphy.rapporti). inclusi / attivita / struttura (not qualia) excluded with a note. Every PropertyNode column goes back to us_table (unit_row.property_columns)."
   },
   "_validated_against": {
-    "s3dgraphy": "1.6.0.dev137",
-    "schema_version": "1",
+    "s3dgraphy": "1.6.0.dev197",
+    "schema_version": "1.1",
     "node_datamodel": "1.6.78",
     "connections_datamodel": "1.6.72",
-    "on": "2026-11-22"
-  }
+    "on": "2026-12-18"
+  },
+  "excluded_columns": {
+    "id_us": {
+      "notes": [
+        {
+          "text": "A key or a lock of the database (chiave primaria del DB; l'identità nel grafo è node_uuid): it stays in the database; the graph's identity is node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "descrizione": {
+      "hypothesis": "StratigraphicNode.description · crm:P3_has_note",
+      "notes": [
+        {
+          "text": "The long description. ICCD 2021: DESCRIZIONE → the node's description; but d_stratigrafica is the description today. One of the two must become the definition quale or a note: E.D. to decide (see d_stratigrafica).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "interpretazione": {
+      "hypothesis": "PropertyNode · quale interpretation · crminf:I4_Proposition_Set",
+      "notes": [
+        {
+          "text": "ICCD 2021 writes INTERPRETAZIONE as the description of the definition property, falling back on the interpretation quale — which d_interpretativa already fills. Two columns, one quale.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "scavato": {
+      "notes": [
+        {
+          "text": "Proposed to stay in the database: stato del lavoro (Sì/No). Se serve un fatto, è l'atto di scavo: ActivityNodeGroup excavation.",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "attivita": {
+      "hypothesis": "ActivityNodeGroup --is_in_activity--> · crm:P9i_forms_part_of → crm:E7_Activity",
+      "notes": [
+        {
+          "text": "Mapped until 1.6.8 as «Activity», not a quale: excluded. Issue #26 and the ICCD 2021 table propose an ActivityNodeGroup (is_in_activity), as the acts of documentation; but an attività of pyArchInit is a narrative activity (Livellamento…), and the unit is already in its recording/excavation/revision acts. Which: an act without act_kind, a PropertyNode of a quale to add, or the description? On the demo the 4 paradata rows also lose it on the way back.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "metodo_di_scavo": {
+      "hypothesis": "ActivityNodeGroup (excavation) → PropertyNode · quale methodology_used · crm:P33_used_specific_technique → crm:E29_Design_or_Procedure",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: è dell'atto di scavo, non dell'unità.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "inclusi": {
+      "notes": [
+        {
+          "text": "Mapped until 1.6.8 as «Inclusions», which is not a quale (refused by the contract): excluded. The inclusions of a deposit have no quale of their own; material_type would say ONE material, not the list. A quale (inclusions?) or a component model is needed: E.D. to decide, em_qualia_types.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "data_schedatura": {
+      "hypothesis": "ActivityNodeGroup (recording).act_start · quale absolute_time_start · crm:P4_has_time-span → crm:E52_Time-Span",
+      "notes": [
+        {
+          "text": "The date the sheet was filled in (DD-MM-YYYY on the demo), not the date of the recording on the field (data_rilevazione, which is the recording act's act_start since 1.6.9). A third date of the recording act, or the date of a different act (the sheet's compilation)? E.D. to decide, then em-documentation-act.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "struttura": {
+      "hypothesis": "FunctionalUnitNodeGroup --is_in_functional_unit--> · crm:P46i_forms_part_of → crm:E24_Physical_Human-Made_Thing",
+      "notes": [
+        {
+          "text": "Mapped until 1.6.8 as «Structure», not a quale: excluded. The codes (ED-1, FO-1) name rows of struttura_table: the hypothesis is a FunctionalUnitNodeGroup (is_in_functional_unit) found by code, the work the unit belongs to. Needs E.D. (the work and its origin) and Enzo (struttura_table as a second table of the mapping, like periodizzazione).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "cont_per": {
+      "notes": [
+        {
+          "text": "Proposed to stay in the database: derivato: codice di periodizzazione ricalcolabile da periodo/fase.",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "order_layer": {
+      "notes": [
+        {
+          "text": "Proposed to stay in the database: derivato: posizione nella matrice, si ricalcola dal grafo.",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "elem_datanti": {
+      "hypothesis": "ExtractorNode --has_data_provenance--> (della proprietà datazione) · crminf:I5_Inference_Making",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: la ragione della datazione è paradata, non una proprietà.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "funz_statica": {
+      "hypothesis": "PropertyNode · quale structural_role · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: USM.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "lavorazione": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P32_used_general_technique → crm:E55_Type",
+      "notes": [
+        {
+          "text": "No quale says it yet. USM, lavorazione dei materiali; nessuna qualia la dice (construction_technique è già di tecnica_muraria_usm). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "spess_giunti": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P43_has_dimension → crm:E54_Dimension",
+      "notes": [
+        {
+          "text": "No quale says it yet. USM, spessore dei giunti: una misura senza qualia propria. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "letti_posa": {
+      "hypothesis": "PropertyNode · quale arrangement · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: USM.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "alt_mod": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P43_has_dimension → crm:E54_Dimension",
+      "notes": [
+        {
+          "text": "No quale says it yet. USM, altezza del modulo. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "un_ed_riass": {
+      "hypothesis": "FunctionalUnitNodeGroup --is_in_functional_unit--> · crmba:B1_Built_Work (CRMba non registrato) / crm:E24_Physical_Human-Made_Thing",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: unità edilizia di riassunto.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "reimp": {
+      "hypothesis": "PropertyNode · quale (manca) · crmba:BP14_re-used_specific_object (CRMba non registrato) / crm:P16_used_specific_object",
+      "notes": [
+        {
+          "text": "No quale says it yet. reimpiego di materiali nella muratura. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "posa_opera": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P32_used_general_technique → crm:E55_Type",
+      "notes": [
+        {
+          "text": "No quale says it yet. USM, posa in opera. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "cons_legante": {
+      "hypothesis": "PropertyNode (del componente legante) · quale texture · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "col_legante": {
+      "hypothesis": "PropertyNode (del componente legante) · quale color · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "aggreg_legante": {
+      "hypothesis": "PropertyNode (del componente legante) · quale granulometry · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "con_text_mat": {
+      "hypothesis": "PropertyNode (del componente materiale) · quale texture · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "col_materiale": {
+      "hypothesis": "PropertyNode (del componente materiale) · quale color · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "inclusi_materiali_usm": {
+      "hypothesis": "PropertyNode (del componente materiale) · quale material_type · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "n_catalogo_generale": {
+      "hypothesis": "PropertyNode · quale inventory_number · crm:P48_has_preferred_identifier → crm:E42_Identifier",
+      "notes": [
+        {
+          "text": "NCTN. Hypothesis: PropertyNode of the quale inventory_number (crm:P48_has_preferred_identifier). Deferred since #26 (identifier quale vs document); with the quale in em_qualia_types it is one line here. E.D. to confirm that NCTN is the preferred identifier.",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "n_catalogo_interno": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P1_is_identified_by → crm:E42_Identifier",
+      "notes": [
+        {
+          "text": "No quale says it yet. identificativo locale; nessuna qualia generica di identificatore (sampling_group/from_container sono altro). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "n_catalogo_internazionale": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P1_is_identified_by → crm:E42_Identifier",
+      "notes": [
+        {
+          "text": "No quale says it yet. come n_catalogo_interno. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "soprintendenza": {
+      "hypothesis": "(manca: attore istituzionale) · crm:E74_Group; crm:P14_carried_out_by",
+      "notes": [
+        {
+          "text": "An institution (the MiC office): EM has no type for an institutional actor (AuthorNode is a person). Since PT65 an E74 Group with no EM type is a CidocEntityNode crm:E74_Group, linked by P14 / P49: that is the hypothesis, to be confirmed by E.D. (ICCD 2021 keeps ufficio_mic blocked for the same reason).",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "ref_tm": {
+      "hypothesis": "SpecialFindUnit --is_part_of--> (in entrata) · crm:P46i_forms_part_of",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: riferimento a tabella materiali / reperto / numismatica: arco dal reperto all'unità.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "ref_ra": {
+      "hypothesis": "SpecialFindUnit --is_part_of--> (in entrata) · crm:P46i_forms_part_of",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: riferimento a tabella materiali / reperto / numismatica: arco dal reperto all'unità.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "ref_n": {
+      "hypothesis": "SpecialFindUnit --is_part_of--> (in entrata) · crm:P46i_forms_part_of",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: riferimento a tabella materiali / reperto / numismatica: arco dal reperto all'unità.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "posizione": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P3_has_note",
+      "notes": [
+        {
+          "text": "No quale says it yet. posizione descrittiva nel saggio, non coordinata (absolute_position è una coordinata). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "criteri_distinzione": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P3_has_note",
+      "notes": [
+        {
+          "text": "No quale says it yet. ICCD 2021 usa `criteria_of_distinction`, che non è una qualia. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "modo_formazione": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P3_has_note",
+      "notes": [
+        {
+          "text": "No quale says it yet. ICCD 2021 `formation_mode_description`, non qualia. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "componenti_organici": {
+      "hypothesis": "PropertyNode · quale (manca; material_type per i singoli termini) · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "No quale says it yet. organici/inorganici sono doppioni di componenti_* (migrazione); una coppia sola nel contratto. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "componenti_inorganici": {
+      "hypothesis": "PropertyNode · quale (manca; material_type per i singoli termini) · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "No quale says it yet. organici/inorganici sono doppioni di componenti_* (migrazione); una coppia sola nel contratto. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "altezza_min": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P43_has_dimension → crm:E54_Dimension",
+      "notes": [
+        {
+          "text": "No quale says it yet. height dice il massimo; manca un minimo (come elevation_min_*). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "profondita_min": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P43_has_dimension → crm:E54_Dimension",
+      "notes": [
+        {
+          "text": "No quale says it yet. come altezza_min. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "osservazioni": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P3_has_note",
+      "notes": [
+        {
+          "text": "No quale says it yet. ICCD 2021 `observations`, non qualia. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "datazione": {
+      "hypothesis": "PropertyNode · quale (manca; period_attribution è E55 di stile) · crm:P4_has_time-span → crm:E52_Time-Span",
+      "notes": [
+        {
+          "text": "No quale says it yet. testo di datazione; l'epoca vera viene già da periodo/fase (EpochNode). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "flottazione": {
+      "hypothesis": "PropertyNode (o atto sul campione) · quale (manca) · crm:P32_used_general_technique → crm:E55_Type",
+      "notes": [
+        {
+          "text": "No quale says it yet. Sì/No. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "setacciatura": {
+      "hypothesis": "PropertyNode (o atto sul campione) · quale (manca) · crm:P32_used_general_technique → crm:E55_Type",
+      "notes": [
+        {
+          "text": "No quale says it yet. Sì/No. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "cod_ente_schedatore": {
+      "notes": [
+        {
+          "text": "Proposed to stay in the database: codice amministrativo ICCD dell'ente; gestionale.",
+          "status": "to_validate",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "lunghezza_usm": {
+      "hypothesis": "PropertyNode · quale length · crm:P43_has_dimension → crm:E54_Dimension",
+      "notes": [
+        {
+          "text": "Issue #26: Length, «idem» lunghezza_max. But both are filled on the masonry rows of the demo: on the same unit the two would collide on the id <unit>_Length. Which one wins for a USM, or a distinct quale?",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "altezza_usm": {
+      "hypothesis": "PropertyNode · quale height · crm:P43_has_dimension → crm:E54_Dimension",
+      "notes": [
+        {
+          "text": "Issue #26: Height, «idem» altezza_max: the same collision as lunghezza_usm on masonry rows.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "modulo_usm": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P43_has_dimension → crm:E54_Dimension",
+      "notes": [
+        {
+          "text": "No quale says it yet. «5 corsi in 34 cm». A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "campioni_malta_usm": {
+      "hypothesis": "SampleNode --sampled_from--> · quale planned_analysis (sul campione) · crmsci:S13_Sample; crmsci:O5_removed",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: campioni di malta / laterizio / pietra della USM.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "campioni_mattone_usm": {
+      "hypothesis": "SampleNode --sampled_from--> · quale planned_analysis (sul campione) · crmsci:S13_Sample; crmsci:O5_removed",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: campioni di malta / laterizio / pietra della USM.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "campioni_pietra_usm": {
+      "hypothesis": "SampleNode --sampled_from--> · quale planned_analysis (sul campione) · crmsci:S13_Sample; crmsci:O5_removed",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: campioni di malta / laterizio / pietra della USM.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "provenienza_materiali_usm": {
+      "hypothesis": "PropertyNode · quale (manca) · crmba:BP14_re-used_specific_object (CRMba non registrato) / crm:P3_has_note",
+      "notes": [
+        {
+          "text": "No quale says it yet. provenienza (spesso reimpiego). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "criteri_distinzione_usm": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P3_has_note",
+      "notes": [
+        {
+          "text": "No quale says it yet. come criteri_distinzione, per la USM. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "uso_primario_usm": {
+      "hypothesis": "PropertyNode · quale primary_function · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: ATTENZIONE: i valori sono Sì/No, non una funzione: il nome della colonna e il contenuto non coincidono.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "tipologia_opera": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "No quale says it yet. «Muratura portante». A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "sezione_muraria": {
+      "hypothesis": "PropertyNode · quale (manca) · crmba:B2_Morphological_Building_Section (CRMba non registrato) / crm:P2_has_type",
+      "notes": [
+        {
+          "text": "No quale says it yet. «A sacco». A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "superficie_analizzata": {
+      "hypothesis": "PropertyNode · quale (manca) · crm:P3_has_note",
+      "notes": [
+        {
+          "text": "No quale says it yet. la porzione documentata («Prospetto sud, 4,2 x 1,1 m»). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "materiali_lat": {
+      "hypothesis": "PropertyNode (del componente laterizio) · quale material_type · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "lavorazione_lat": {
+      "hypothesis": "PropertyNode (del componente laterizio) · quale construction_technique · crm:P32_used_general_technique → crm:E55_Type",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "consistenza_lat": {
+      "hypothesis": "PropertyNode (del componente laterizio) · quale texture · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "forma_lat": {
+      "hypothesis": "PropertyNode (del componente laterizio) · quale feature_shape · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "colore_lat": {
+      "hypothesis": "PropertyNode (del componente laterizio) · quale color · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "impasto_lat": {
+      "hypothesis": "PropertyNode (del componente laterizio) · quale (manca) · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "No quale says it yet. qualia di un componente (il laterizio). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "forma_p": {
+      "hypothesis": "PropertyNode (del componente pietra) · quale feature_shape · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "colore_p": {
+      "hypothesis": "PropertyNode (del componente pietra) · quale color · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "taglio_p": {
+      "hypothesis": "PropertyNode (del componente pietra) · quale (manca) · crm:P32_used_general_technique → crm:E55_Type",
+      "notes": [
+        {
+          "text": "No quale says it yet. qualia di un componente (la pietra). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "posa_opera_p": {
+      "hypothesis": "PropertyNode (del componente pietra) · quale arrangement · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "inerti_usm": {
+      "hypothesis": "PropertyNode (del componente legante) · quale material_type · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "tipo_legante_usm": {
+      "hypothesis": "PropertyNode (del componente legante) · quale material_type · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "rifinitura_usm": {
+      "hypothesis": "PropertyNode · quale finish · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: USM.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "materiale_p": {
+      "hypothesis": "PropertyNode (del componente pietra) · quale material_type · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "consistenza_p": {
+      "hypothesis": "PropertyNode (del componente pietra) · quale texture · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "rapporti2": {
+      "hypothesis": "come rapporti (con tipo e definizione del bersaglio) · crmarchaeo:AP11_has_physical_relation_to",
+      "notes": [
+        {
+          "text": "The enriched duplicate of rapporti (type and definition of the target): only one of the two goes in the contract, and rapporti is the one the sync reads and writes. Stays in the database.",
+          "status": "certain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "quantificazioni": {
+      "hypothesis": "PropertyNode · quale finds_count · crm:P43_has_dimension → crm:E54_Dimension",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: «Frammenti ceramici: 12; laterizi: 4»: un conteggio per classe, va spezzato.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "unita_edilizie": {
+      "hypothesis": "FunctionalUnitNodeGroup --is_in_functional_unit--> · crm:E24_Physical_Human-Made_Thing",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: doppione di un_ed_riass (UE 1/UE 2).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "organici": {
+      "hypothesis": "PropertyNode · quale (manca; material_type per i singoli termini) · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "No quale says it yet. organici/inorganici sono doppioni di componenti_* (migrazione); una coppia sola nel contratto. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "inorganici": {
+      "hypothesis": "PropertyNode · quale (manca; material_type per i singoli termini) · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "No quale says it yet. organici/inorganici sono doppioni di componenti_* (migrazione); una coppia sola nel contratto. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "sing_doc": {
+      "hypothesis": "DocumentNode --has_documentation--> · crm:P70i_is_documented_in → crm:E31_Document",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: «Scheda US 1, fotopiano e sezione».",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "version_number": {
+      "notes": [
+        {
+          "text": "A key or a lock of the database (concorrenza ottimistica del DB): it stays in the database; the graph's identity is node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "editing_by": {
+      "notes": [
+        {
+          "text": "A key or a lock of the database (lock di editing): it stays in the database; the graph's identity is node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "editing_since": {
+      "notes": [
+        {
+          "text": "A key or a lock of the database (lock di editing): it stays in the database; the graph's identity is node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "last_modified_by": {
+      "notes": [
+        {
+          "text": "A key or a lock of the database (audit del DB (la paternità di un atto va in AuthorNode/has_author)): it stays in the database; the graph's identity is node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "last_modified_timestamp": {
+      "notes": [
+        {
+          "text": "A key or a lock of the database (audit del DB): it stays in the database; the graph's identity is node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "audit_trail": {
+      "notes": [
+        {
+          "text": "A key or a lock of the database (audit del DB): it stays in the database; the graph's identity is node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "entity_uuid": {
+      "notes": [
+        {
+          "text": "A key or a lock of the database (UUID v4 legacy; sostituito da node_uuid (UUID v7)): it stays in the database; the graph's identity is node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    },
+    "other_locations": {
+      "hypothesis": "LocationNodeGroup --is_in_location--> · crm:P53_has_former_or_current_location → crm:E53_Place",
+      "notes": [
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: vuota sul DB di esempio (migrazione yef_other_locations).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ]
+    }
+  },
+  "notes": [
+    {
+      "text": "Room operations (#47, closed 17 Dec 2026 with dev197): an unstamped remove_node / remove_edge is REFUSED by apply_op (it was reported applied while the edge stayed live); room_base.advance(…, author=) stamps the ops a client just sent, so an update_field is no longer refused as stale and its effect is unchanged. pyArchInit 5.27.5-alpha uses it. To validate with Enzo on screen, with this file.",
+      "status": "to_validate",
+      "author": "MICRO-PT68 (Claude Code, for E.D.)",
+      "date": "2026-12-18",
+      "transient": true
+    },
+    {
+      "text": "The id of an epoch (#49, PR #50 open): the periodisation row's node_uuid instead of epoch_<periodo>_<fase>. Agreed in principle (option b, no compatibility path for test rooms); the PR is not merged in s3dgraphy_v1.6dev: until then the projector names epochs epoch_<p>_<f>.",
+      "status": "uncertain",
+      "author": "MICRO-PT68 (Claude Code, for E.D.)",
+      "date": "2026-12-18",
+      "transient": true,
+      "about": "epoch_mappings"
+    },
+    {
+      "text": "The paradata rows of us_table (DOC, Extractor, Combinar, property): on the demo 4 of them lose attivita / d_interpretativa / struttura / periodo_finale on the way back, because a paradata node has no has_property nor survive_in_epoch (decided 27 Nov 2026: fine as it is).",
+      "status": "to_validate",
+      "author": "MICRO-PT68 (Claude Code, for E.D.)",
+      "date": "2026-12-18",
+      "transient": true
+    },
+    {
+      "text": "The per-point elevations of the separate pyarchinit_quote table (700 rows on the demo) are not read: a second table of the mapping, joined like periodizzazione_table, would give elevation qualia or GeoPositionNode points.",
+      "status": "missing",
+      "author": "MICRO-PT68 (Claude Code, for E.D.)",
+      "date": "2026-12-18",
+      "transient": true
+    }
+  ]
 }

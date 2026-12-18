@@ -40,6 +40,15 @@ def test_mapped_columns_constant_present():
         "quad_par",
         # 27 Nov 2026 (ruoli persone) · the authors of the unit's acts
         "schedatore", "direttore_us", "responsabile_us",
+        # 18 Dec 2026 (MICRO-PT68) · every PropertyNode column of the
+        # mapping, the dates of the acts, the samples
+        "lunghezza_max", "larghezza_media", "altezza_max", "profondita_max",
+        "spessore_usm", "colore", "consistenza", "tecnica_muraria_usm",
+        "stato_di_conservazione", "affidabilita", "formazione", "orientamento",
+        "quota_abs", "quota_relativa", "quota_min_abs", "quota_max_abs",
+        "quota_min_rel", "quota_max_rel", "quota_min_usm", "quota_max_usm",
+        "inclusi", "data_rilevazione", "data_rielaborazione", "anno_scavo",
+        "campioni",
     }
     assert set(MAPPED_COLUMNS) == expected
     assert isinstance(MAPPED_COLUMNS, tuple)  # immutable

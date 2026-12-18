@@ -4148,6 +4148,50 @@ def mapping_stamp_check(mapping: Dict[str, Any]) -> List[str]:
     return check_stamp(mapping)
 
 
+def mapping_capabilities(mapping: Dict[str, Any]) -> Dict[str, Any]:
+    """What s3Dgraphy can do with a mapping (MICRO-PT68): for every CIDOC class
+    and property it uses, whether it is in the registry (and so operable in
+    EMStudio), which EM type implements it and whether it has a glyph of its own
+    or only its family's — see :func:`s3dgraphy.mappings.annotations.capabilities`."""
+    from .mappings.annotations import capabilities
+    return capabilities(mapping)
+
+
+def mapping_open_items(mapping: Dict[str, Any],
+                       source_columns: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+    """What is still open in a mapping (MICRO-PT68): notes not closed and not
+    certain, excluded columns, and — given the source's columns — the ones the
+    file neither maps nor excludes."""
+    from .mappings.annotations import open_items
+    return open_items(mapping, source_columns)
+
+
+def mapping_note_statuses() -> Tuple[str, ...]:
+    """The states a note gives an entry: certain · uncertain · to_validate · missing."""
+    from .mappings.annotations import NOTE_STATUSES
+    return tuple(NOTE_STATUSES)
+
+
+def mapping_open(path: str, source_columns: Optional[List[str]] = None) -> Dict[str, Any]:
+    """Open a mapping FILE for an editor (MICRO-PT68): ``{mapping, path,
+    schema_version, verdict, targets, stamp, capabilities, open_items}`` — the
+    file as it is (an editor writes back what it does not change), the shape
+    verdict, the contract's target and annotation errors, the stamp's warnings,
+    what s3Dgraphy can do with it and what is still open."""
+    import json as _json
+    from pathlib import Path as _Path
+    from .mappings.authoring import SCHEMA_VERSION, validate_mapping, check_stamp
+    from .mappings.contract import check_targets
+    from .mappings.annotations import capabilities, open_items
+    mapping = _json.loads(_Path(path).read_text(encoding="utf-8"))
+    if not isinstance(mapping, dict):
+        raise ValueError(f"{path}: a mapping is a JSON object")
+    return {"mapping": mapping, "path": str(path), "schema_version": SCHEMA_VERSION,
+            "verdict": validate_mapping(mapping), "targets": check_targets(mapping),
+            "stamp": check_stamp(mapping), "capabilities": capabilities(mapping),
+            "open_items": open_items(mapping, source_columns)}
+
+
 def mapping_normalize(mapping: Dict[str, Any]) -> Dict[str, Any]:
     """A copy of the mapping with its CIDOC choices resolved to EM node types
     (and the ones nothing implements marked `cidoc_direct`)."""

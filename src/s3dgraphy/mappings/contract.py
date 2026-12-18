@@ -27,6 +27,13 @@ be declared somewhere the library knows —
   (:mod:`s3dgraphy.cidoc_registry`) or a term the datamodels claim (HDT-O,
   PROV-O, CRMem).
 
+…and (mapping schema 1.1, MICRO-PT68, E.D. 18 Dec 2026: «il mapping non è più
+muto») that its ANNOTATIONS are well formed: ``notes`` on the file and on any
+entry, each with a ``status`` (certain · uncertain · to_validate · missing),
+and ``excluded_columns``, the columns said on purpose not to travel, each with
+the note that says why (:mod:`.annotations`). Importers ignore both; an
+importer warns when an excluded column holds values.
+
 Every error is a sentence that names the column and the target, so a provider
 reading the CI log knows which row of the PR to fix.
 
@@ -211,9 +218,12 @@ def _check_edge_list(items: Iterable[Any], key: str, where: str) -> List[str]:
 
 
 def check_targets(mapping: Dict[str, Any]) -> List[str]:
-    """Every target error of a mapping, in prose. Empty: the contract holds."""
+    """Every target error of a mapping, in prose — and (mapping schema 1.1,
+    MICRO-PT68) every shape error of its notes and of ``excluded_columns``
+    (:func:`.annotations.check_notes`). Empty: the contract holds."""
     from .authoring import is_package
-    errors: List[str] = []
+    from .annotations import check_notes
+    errors: List[str] = list(check_notes(mapping))
     if is_package(mapping):
         for record in mapping.get("records") or []:
             where = f"records[{record.get('key')!r}] "

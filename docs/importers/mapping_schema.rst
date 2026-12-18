@@ -58,7 +58,41 @@ Key                         Required    Purpose
                                         values declare per-column behaviour.
 ``relations``               optional    Array of edge specs that turn cell values
                                         into graph edges.
+``notes``                   optional    (schema 1.1) Notes on the file; any entry
+                                        may carry its own — see below.
+``excluded_columns``        optional    (schema 1.1) The source columns said NOT
+                                        to travel, each with a note that says why.
 ==========================  ==========  ==========================================
+
+Notes and excluded columns (schema 1.1)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MICRO-PT68 (E.D., 18 December 2026: «il mapping non è più muto»). The mapping
+grammar moves from ``1`` to ``1.1`` — additions only, a 1.0 reader reads a 1.1
+file as before, since importers ignore both keys
+(:mod:`s3dgraphy.mappings.annotations`).
+
+* ``notes`` — a list, on the file and on any entry (a column, an item of
+  ``relations`` / ``epoch_mappings`` / ``record_links``, a record of a package,
+  an excluded column). A note is an object:
+
+  ``text`` (required), ``status`` (required: ``certain`` · ``uncertain`` ·
+  ``to_validate`` · ``missing``), ``author`` (a name), ``orcid`` (an ORCID
+  iD), ``date`` (ISO), ``transient`` (true: it closes when the entry is
+  decided), ``closed`` (the ISO date it was closed), ``about`` (the key of the
+  entry it speaks of: ``property_name``, ``cidoc``…), ``request`` (``glyph``,
+  ``class`` or ``property``: what it asks of the language).
+
+* ``excluded_columns`` — ``{column: {hypothesis?, display_name?, notes}}``. An
+  excluded column with values makes the importer warn once (it stays in the
+  database); a column may not be both mapped and excluded.
+
+``python -m s3dgraphy.mappings.contract`` checks the shape of both;
+``api.mapping_open_items`` lists what is still open (notes neither closed nor
+certain, excluded columns, source columns nobody mapped) and
+``api.mapping_capabilities`` says, for every CIDOC class and property the
+mapping uses, whether it is in s3Dgraphy's registry and whether it is drawn
+with a glyph of its own or its family's.
 
 Minimal skeleton:
 

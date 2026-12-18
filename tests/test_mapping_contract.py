@@ -100,7 +100,8 @@ KNOWN_TARGET_ERRORS = {
         "Building Technique", "Inorganic Components", "Organic Components", "Measures",
         "Site", "Source PDF", "Source Page", "Notes"},
     "emdb/usm_mapping.json": {"BuildingTechnique"},
-    "pyarchinit/pyarchinit_us_mapping.json": {"Compaction", "Inclusions", "Activity", "Structure"},
+    # pyarchinit_us_mapping: struck off by MICRO-PT68 (1.6.9) — consistenza
+    # → texture, inclusi / attivita / struttura in excluded_columns
     "source_list/em_sourcelist_it.json": {"description", "bibliography", "document_type"},
     "source_list/source_list_mapping.json": {"title"},
 }

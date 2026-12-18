@@ -55,6 +55,21 @@ MAPPED_COLUMNS: tuple[str, ...] = (
     "schedatore",
     "direttore_us",
     "responsabile_us",
+    # 18 Dec 2026 (MICRO-PT68, E.D.: «rendilo operativo»): every PropertyNode
+    # column of pyarchinit_us_mapping 1.6.9 goes back (unit_row.property_columns:
+    # the unit's property of that id or quale) — until now the importer made
+    # them and the way back dropped them on an INSERT —, the dates of the acts
+    # (act_start of the recording / revision / excavation act) and the samples
+    # (SampleNode sampled_from the unit). attivita / struttura above are now
+    # excluded columns: only an older graph's property still says them.
+    "lunghezza_max", "larghezza_media", "altezza_max", "profondita_max",
+    "spessore_usm", "colore", "consistenza", "tecnica_muraria_usm",
+    "stato_di_conservazione", "affidabilita", "formazione", "orientamento",
+    "quota_abs", "quota_relativa", "quota_min_abs", "quota_max_abs",
+    "quota_min_rel", "quota_max_rel", "quota_min_usm", "quota_max_usm",
+    "inclusi",
+    "data_rilevazione", "data_rielaborazione", "anno_scavo",
+    "campioni",
 )
 
 

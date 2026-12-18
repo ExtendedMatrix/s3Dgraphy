@@ -64,6 +64,16 @@ Two more additions (2026-10-29, le traduzioni), both optional:
 `data.lang` on the nodes an import creates when it differs from the study's.
 Additions, so `SCHEMA_VERSION` stays "1".
 
+## Notes and excluded columns (MICRO-PT68, E.D. 18 Dec 2026) — schema 1.1
+
+The first addition that moves the MINOR of `SCHEMA_VERSION` ("1" → "1.1"): a
+mapping carries ``notes`` (on the file and on any entry: text, author, ORCID,
+date, a status certain · uncertain · to_validate · missing, transient/closed,
+and a request for a glyph, a class or a property) and ``excluded_columns``,
+the source columns said not to travel, each with its note. Importers ignore
+both; the contract checks their shape; an editor shows what is still open
+(:mod:`.annotations`: ``check_notes``, ``open_items``, ``capabilities``).
+
 ## A package of records, and the linked entity (MICRO-PT55, E.D. 12 Dec 2026)
 
 Two more additions, both optional, so `SCHEMA_VERSION` still stays "1":
@@ -95,9 +105,13 @@ from functools import lru_cache
 from importlib.resources import files
 from typing import Any, Dict, List, Optional, Tuple
 
-#: The mapping schema this module reads and writes. Bumped on a breaking change
-#: to the shape, never on an addition — `source_path` and `cidoc` are additions.
-SCHEMA_VERSION = "1"
+#: The mapping schema this module reads and writes. The MAJOR moves on a
+#: breaking change to the shape; the MINOR on an addition a reader of the older
+#: grammar may ignore. "1.1" (MICRO-PT68, E.D. 18 Dec 2026): ``notes`` on the
+#: file and on any entry, and ``excluded_columns`` (:mod:`.annotations`) — a
+#: 1.0 reader reads a 1.1 file exactly as before, since importers ignore both.
+#: Until 1.0 every addition (`source_path`, `cidoc`, packages…) left it at "1".
+SCHEMA_VERSION = "1.1"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -1907,11 +1921,17 @@ def check_stamp(mapping: Dict[str, Any]) -> List[str]:
                 "add one"]
     now = validation_stamp()
     out: List[str] = []
-    if stamp.get("schema_version") != now["schema_version"]:
+    was, is_ = str(stamp.get("schema_version")), str(now["schema_version"])
+    if was.split(".")[0] != is_.split(".")[0]:
         out.append(
             f"mapping grammar {stamp.get('schema_version')!r} vs "
             f"{now['schema_version']!r}: the SHAPE of the descriptor changed, "
             f"which is the kind of difference that breaks reading it")
+    elif was != is_:
+        out.append(
+            f"mapping grammar {was!r} vs {is_!r}: additions only (notes, "
+            f"excluded columns since 1.1), the descriptor reads as before — "
+            f"re-validate it to record the grammar it was checked against")
     for field, label in (("node_datamodel", "node"),
                          ("connections_datamodel", "connections")):
         if stamp.get(field) != now[field]:

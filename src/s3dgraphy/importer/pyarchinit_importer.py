@@ -13,6 +13,12 @@ from ..nodes.property_node import PropertyNode
 from ..nodes.stratigraphic_node import StratigraphicNode
 
 logger = logging.getLogger(__name__)
+
+
+def _settings_of(mapping) -> Dict[str, Any]:
+    """``source_settings`` or ``table_settings`` of a mapping (MICRO-PT68)."""
+    from ..mappings.authoring import source_settings
+    return source_settings(mapping or {}) or {}
 from ..utils.utils import apply_legacy_kind, get_stratigraphic_node_class
 from ..multigraph.multigraph import multi_graph_manager
 
@@ -242,7 +248,7 @@ class PyArchInitImporter(BaseImporter):
         ``str(row_dict[id_column])``.
         """
         template = (
-            self.mapping.get('table_settings', {}).get('node_name_template')
+            _settings_of(getattr(self, 'mapping', None)).get('node_name_template')
         )
         if not template:
             return str(row_dict[id_column])
@@ -266,6 +272,14 @@ class PyArchInitImporter(BaseImporter):
         if not composed:
             return str(row_dict[id_column])
         return composed
+
+    def _settings(self) -> Dict[str, Any]:
+        """The mapping's source block: ``source_settings`` (the generalised
+        schema an editor writes — EMStudio's mapper) or ``table_settings``
+        (every mapping before it). MICRO-PT68: a mapping written from scratch
+        in the mapper on a SQLite table was refused («Table name not
+        specified») because only ``table_settings`` was read."""
+        return _settings_of(getattr(self, 'mapping', None))
 
     def process_row(self, row_dict: Dict[str, Any]) -> Optional[Node]:
         """Process a row from pyArchInit database"""
@@ -547,16 +561,28 @@ class PyArchInitImporter(BaseImporter):
         if not self._link_allowed(strat_node, "property", "has_property"):
             return
         
+        # MICRO-PT68 · the PropertyNode carries its QUALE as property_type
+        # (the id of em_qualia_types.json: «Construction Technique» →
+        # construction_technique), so the CIDOC class resolves exactly — the
+        # resolver lowercases but does not turn spaces into underscores, and
+        # «Conservation State» found no class. The node's id and name stay
+        # the mapping's property_name (ids already in rooms do not move).
+        from ..mappings.contract import known_property_names
+        quale_of = known_property_names()
         for col_name, col_config in self.mapping.get('column_mappings', {}).items():
             # Skip ID and description columns
             if col_config.get('is_id', False) or col_config.get('is_description', False):
                 continue
-                
+            if col_config.get('node_type') not in (None, '', 'PropertyNode'):
+                continue
+
             if col_config.get('property_name'):
                 value = row_dict.get(col_name, '')
                 
                 # ✅ IMPORTANTE: Crea proprietà SOLO se valore esiste e non è vuoto
-                if value and str(value).strip():
+                # (MICRO-PT68: a 0 is a value — quota_relativa 0.0 is the
+                # datum of the site — and it was dropped as «falsy»)
+                if value is not None and str(value).strip():
                     property_id = f"{strat_node.node_id}_{col_config['property_name']}"
                     
                     # Check if property already exists
@@ -570,12 +596,13 @@ class PyArchInitImporter(BaseImporter):
                             # print(f"    ↻ Updated property: {col_config['property_name']} = '{value}'")
                     else:
                         # Create new property node
+                        pname = col_config['property_name']
                         property_node = PropertyNode(
                             node_id=property_id,
-                            name=col_config['property_name'],
+                            name=pname,
                             description=str(value),
                             value=str(value),
-                            property_type=col_config['property_name']
+                            property_type=quale_of.get(str(pname).lower(), pname)
                         )
                         self.graph.add_node(property_node)
                         # print(f"    + Created property: {col_config['property_name']} = '{value}'")
@@ -747,6 +774,68 @@ class PyArchInitImporter(BaseImporter):
         self._process_epoch_memberships(row_dict, strat_node)
         self._process_document_memberships(row_dict, strat_node)
         self._process_author_memberships(row_dict, strat_node)
+        self._process_sample_memberships(row_dict, strat_node)
+        self._count_excluded(row_dict)
+
+    def _count_excluded(self, row_dict: Dict[str, Any]) -> None:
+        """MICRO-PT68 · a column the mapping EXCLUDES (``excluded_columns``,
+        mapping schema 1.1) does not travel: it stays in the database. Count
+        the rows where it holds a value, for one warning at the end."""
+        excluded = self.mapping.get('excluded_columns') or {}
+        if not excluded:
+            return
+        counts = self.__dict__.setdefault('excluded_counts', {})
+        for col in excluded:
+            if str(col).startswith('_'):
+                continue
+            value = row_dict.get(col)
+            if value is not None and str(value).strip() not in ('', '[]'):
+                counts[col] = counts.get(col, 0) + 1
+
+    def _process_sample_memberships(self, row_dict: Dict[str, Any],
+                                    strat_node: Node) -> None:
+        """MICRO-PT68 · a column with ``node_type: SampleNode`` names the
+        SAMPLES taken from the unit (pyArchInit ``campioni``, ICCD 2021
+        CAMPIONATURE): one :class:`SampleNode` per code, split on the
+        column's ``separator``, found or made by site and code
+        (``sample::<site>::<code>``), and the canonical edge
+        ``sampled_from`` from the sample to the unit (MICRO-DM1/DM3) — the
+        shape of the ICCD sheet's ``campionature``. A row that is not a
+        unit (paradata) takes no sample."""
+        from ..nodes.sample_node import SampleNode
+        site = str(row_dict.get('sito') or '').strip()
+        for col_name, col_config in self.mapping.get(
+                'column_mappings', {}).items():
+            if col_config.get('node_type') != 'SampleNode':
+                continue
+            value = row_dict.get(col_name)
+            if value is None or not str(value).strip():
+                continue
+            sep = str(col_config.get('separator') or ',')
+            codes = [c.strip() for c in str(value).split(sep) if c.strip()]
+            if not codes:
+                continue
+            if not Graph.validate_connection('sample', getattr(
+                    strat_node, 'node_type', None), 'sampled_from'):
+                said = self.__dict__.setdefault('_not_linked', set())
+                key = (strat_node.node_id, 'sampled_from')
+                if key not in said:
+                    said.add(key)
+                    self.warnings.append(
+                        f"'{strat_node.name}' ({type(strat_node).__name__}): "
+                        f"its row's samples not linked — the datamodel has no "
+                        f"sampled_from into a {type(strat_node).__name__}")
+                continue
+            for code in codes:
+                sample_id = f"sample::{self._slug(site) or '_'}::{self._slug(code)}"
+                if self.graph.find_node_by_id(sample_id) is None:
+                    self.graph.add_node(SampleNode(node_id=sample_id, name=code))
+                edge_id = f"{sample_id}_sampled_from_{strat_node.node_id}"
+                if not self.graph.find_edge_by_id(edge_id):
+                    self.graph.add_edge(
+                        edge_id=edge_id, edge_source=sample_id,
+                        edge_target=strat_node.node_id,
+                        edge_type="sampled_from")
 
     def _get_periodization_index(
             self, join_cfg: Dict[str, Any]) -> Dict[Tuple[str, str, str],
@@ -922,11 +1011,22 @@ class PyArchInitImporter(BaseImporter):
             if col_config.get('node_type') != 'AuthorNode':
                 continue
             value = row_dict.get(col_name, '')
+            kind = col_config.get('act_kind')
+            # MICRO-PT68 · the DATE of the act (``act_date_column``: the
+            # recording's data_rilevazione, the revision's
+            # data_rielaborazione) is its ``act_start``, as the row has it
+            # (an ISO date). An act the row dates but names nobody for is
+            # still an act: it is made without an author.
+            date_col = col_config.get('act_date_column') if kind else None
+            act_date = row_dict.get(date_col) if date_col else None
+            act_date = (str(act_date).strip()
+                        if act_date is not None and str(act_date).strip() else None)
             if not (value and str(value).strip()):
+                if act_date and kind and kind != 'excavation':
+                    self._act_of(strat_node, kind, site, None, act_date, None)
                 continue
             person = str(value).strip()
             author_id = f"author::{self._slug(person)}"
-            kind = col_config.get('act_kind')
             if self.graph.find_node_by_id(author_id) is None:
                 # a mapping without acts keeps its old description (the role
                 # of the first column met); with acts the role is on the act
@@ -946,27 +1046,7 @@ class PyArchInitImporter(BaseImporter):
             year_col = col_config.get('act_year_column')
             if year_col:
                 year = self._coerce_time(row_dict.get(year_col))
-            if kind == 'excavation':
-                act_id = (f"act::excavation::{self._slug(site) or '_'}::"
-                          f"{'' if year is None else year}::"
-                          f"{self._slug(person)}")
-                act_name = " ".join(x for x in (
-                    "excavation", site, "" if year is None else str(year)) if x)
-            else:
-                act_id = f"act::{kind}::{strat_node.node_id}"
-                act_name = f"{kind} {strat_node.name}"
-            act = self.graph.find_node_by_id(act_id)
-            if act is None:
-                act = ActivityNodeGroup(node_id=act_id, name=act_name)
-                act.data['act_kind'] = kind
-                if year is not None:
-                    act.data['act_start'] = year
-                self.graph.add_node(act)
-            edge_id = f"{strat_node.node_id}_is_in_activity_{act_id}"
-            if not self.graph.find_edge_by_id(edge_id):
-                self.graph.add_edge(
-                    edge_id=edge_id, edge_source=strat_node.node_id,
-                    edge_target=act_id, edge_type="is_in_activity")
+            act_id = self._act_of(strat_node, kind, site, person, act_date, year)
             role = col_config.get('person_role')
             edge_id = (f"{act_id}_has_author_{author_id}"
                        + (f"_as_{role}" if role else ""))
@@ -976,6 +1056,38 @@ class PyArchInitImporter(BaseImporter):
                     edge_target=author_id, edge_type="has_author")
                 if role:
                     edge.attributes['role'] = role
+
+    def _act_of(self, strat_node: Node, kind: str, site: str,
+                person: Optional[str], act_date: Optional[str],
+                year: Optional[int]) -> str:
+        """The act of *kind* the unit is in — found or made, the unit
+        ``is_in_activity`` of it; its id (see
+        :meth:`_process_author_memberships`). ``act_start`` is the year of
+        an excavation, the date of a recording or a revision."""
+        from ..nodes.group_node import ActivityNodeGroup
+        if kind == 'excavation':
+            act_id = (f"act::excavation::{self._slug(site) or '_'}::"
+                      f"{'' if year is None else year}::"
+                      f"{self._slug(person or '')}")
+            act_name = " ".join(x for x in (
+                "excavation", site, "" if year is None else str(year)) if x)
+        else:
+            act_id = f"act::{kind}::{strat_node.node_id}"
+            act_name = f"{kind} {strat_node.name}"
+        act = self.graph.find_node_by_id(act_id)
+        if act is None:
+            act = ActivityNodeGroup(node_id=act_id, name=act_name)
+            act.data['act_kind'] = kind
+            self.graph.add_node(act)
+        start = year if kind == 'excavation' else (act_date or year)
+        if start is not None and act.data.get('act_start') in (None, ''):
+            act.data['act_start'] = start
+        edge_id = f"{strat_node.node_id}_is_in_activity_{act_id}"
+        if not self.graph.find_edge_by_id(edge_id):
+            self.graph.add_edge(
+                edge_id=edge_id, edge_source=strat_node.node_id,
+                edge_target=act_id, edge_type="is_in_activity")
+        return act_id
 
     def _link_author(self, strat_node: Node, author_id: str) -> None:
         """``has_author`` unit -> person, deduped (a mapping column with no
@@ -1122,7 +1234,7 @@ class PyArchInitImporter(BaseImporter):
 
     def _get_table_name(self) -> str:
         """Return the SQLite table name from the mapping's table_settings."""
-        table_settings = self.mapping.get('table_settings', {})
+        table_settings = self._settings()
         table_name = table_settings.get('table_name')
         if not table_name:
             raise ValueError("Table name not specified in mapping configuration")
@@ -1208,7 +1320,7 @@ class PyArchInitImporter(BaseImporter):
             # print(f"Column mappings: {self.mapping.get('column_mappings', {})}")
             
             # Get table name from mapping
-            table_settings = self.mapping.get('table_settings', {})
+            table_settings = self._settings()
             table_name = table_settings.get('table_name')
             
             if not table_name:
@@ -1284,6 +1396,13 @@ class PyArchInitImporter(BaseImporter):
                 f"Unit numbers: {nr['numbered']} numbered, "
                 f"{len(nr['not_unit'])} rows that are not units, "
                 f"{len(nr['ambiguous'])} ambiguous")
+
+            counts = self.__dict__.get('excluded_counts') or {}
+            if counts:
+                self.warnings.append(
+                    "Columns the mapping excludes stay in the database "
+                    "(excluded_columns; see their notes): " + ", ".join(
+                        f"{c} ({n} rows)" for c, n in sorted(counts.items())))
 
             self._read_footprints(conn)
             self._finish_relative_chronology("imported")
