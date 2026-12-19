@@ -86,6 +86,9 @@ class MoveResult:
     links_resolved: List[str] = field(default_factory=list)
     links_retargeted: List[str] = field(default_factory=list)
     dropped_frame: List[str] = field(default_factory=list)
+    #: «Riunisci» (MICRO-PT74): the StudyNode of each gathered sub-study,
+    #: kept in the receiving graph as a specific study
+    kept_studies: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
     #: (kind, member, payload) in the order done
     journal: List[Tuple[str, str, Any]] = field(default_factory=list)
@@ -101,6 +104,7 @@ class MoveResult:
                 "links_resolved": list(self.links_resolved),
                 "links_retargeted": list(self.links_retargeted),
                 "dropped_frame": list(self.dropped_frame),
+                "kept_studies": list(self.kept_studies),
                 "warnings": list(self.warnings)}
 
     # the CRDT vocabulary of the same change ---------------------------------
@@ -487,18 +491,97 @@ def extract_to_parallel_graph(container: Any, source: str,
     return result
 
 
+#: the HDT-O edges of a study towards what it studied (HP23, HP26): they go
+#: with a sub-study kept by «Riunisci»
+_STUDIED_EDGES = ("study_about_heritage", "studied_specifically")
+
+
+def _keep_substudy(container: Any, gid: str, into: str, units: List[str],
+                   result: MoveResult, j: _Journal) -> None:
+    """MICRO-PT74 (E.D., 19 Dec 2026, decision 1): the StudyNode of a
+    gathered graph survives in ``into`` as a SPECIFIC study — what the
+    datamodel already has for a study inside another, nothing new:
+
+    * the node, the same id, WITHOUT ``hdto_role`` (in ``into`` the study is
+      still ``into``'s own; the sub-study is held the way a graph holds the
+      main study, :func:`s3dgraphy.substudies.declare_substudy`);
+    * its tie ``main ─includes_study→ sub`` (crm:P9), the main held by
+      reference when ``into`` lacks it; a study tied to no main one (a file
+      before PT56) is tied to ``into``'s own study;
+    * its HDT-O edges towards what it studied: ``study_about_heritage``
+      (HP23, the HC1 comes too, without its role) and ``studied_specifically``
+      (HP26) — and HP26 towards every unit of the gathered graph, which
+      ``study_produced_proposition_set`` (HP25) said through the graph node
+      that leaves.
+
+    The graph node, the geo position and the rest of the chain (place, twin,
+    project) stay in ``dropped_frame``. The main study itself is never
+    "kept": it lives in the shelf."""
+    from .hdto import _role_node
+    from .substudies import SUBSTUDY_EDGE, main_study, reference_copy
+    src = container.graphs[gid]
+    tgt = container.graphs[into]
+    own = _role_node(src, "study")
+    if own is None:
+        return
+    main = main_study(container)
+    if main is not None and own.node_id == main.node_id:
+        return
+    if tgt.find_node_by_id(own.node_id) is None:
+        j.add_node(into, reference_copy(own, drop=("hdto_role",)))
+    sid = own.node_id
+    tied = False
+    for edge in list(src.edges):
+        if edge.edge_type == SUBSTUDY_EDGE and edge.edge_target == sid:
+            holder = src.find_node_by_id(edge.edge_source)
+            if tgt.find_node_by_id(edge.edge_source) is None and holder is not None:
+                j.add_node(into, reference_copy(holder, drop=("hdto_role",)))
+            j.add_edge(into, copy.deepcopy(edge))
+            tied = True
+        elif edge.edge_source == sid and edge.edge_type in _STUDIED_EDGES:
+            target = src.find_node_by_id(edge.edge_target)
+            if tgt.find_node_by_id(edge.edge_target) is None:
+                if target is None:
+                    continue
+                j.add_node(into, reference_copy(target, drop=("hdto_role",)))
+            j.add_edge(into, copy.deepcopy(edge))
+    if not tied:
+        host = _role_node(tgt, "study")
+        if host is not None and host.node_id != sid:
+            from .edges import Edge
+            j.add_edge(into, Edge(f"{host.node_id}__{SUBSTUDY_EDGE}__{sid}",
+                                  host.node_id, sid, SUBSTUDY_EDGE))
+    from .edges import Edge
+    for uid in units:
+        if tgt.find_node_by_id(uid) is not None:
+            j.add_edge(into, Edge(f"{sid}__studied_specifically__{uid}",
+                                  sid, uid, "studied_specifically"))
+    result.kept_studies.append(sid)
+
+
 def merge_graphs(container: Any, into: str, others: Iterable[str]) -> MoveResult:
     """«Gather»: every node of each graph of ``others`` passes to ``into``
     (the same ids; a node ``into`` already holds — a shared one — is not
     copied twice), links between them become edges again, and the gathered
-    graphs leave the container. Their own frame (graph node, geo position,
-    HDT-O chain: a sub-study) leaves with them and is named in
-    ``dropped_frame``; :func:`undo` brings everything back."""
+    graphs leave the container. The StudyNode of a gathered sub-study
+    SURVIVES in ``into`` as a specific study (MICRO-PT74,
+    :func:`_keep_substudy`, ``kept_studies``); the rest of their own frame
+    (graph node, geo position, the HDT-O chain's other nodes) leaves with
+    them and is named in ``dropped_frame`` — minus what ``into`` holds after
+    the gesture. :func:`undo` brings everything back."""
     others = [g for g in others if g != into]
     result = MoveResult("merge_graphs", source=",".join(others), target=into)
     j = _Journal(container, result)
     for gid in others:
+        frame_from = len(result.dropped_frame)
+        units = [n.node_id for n in container.graphs[gid].nodes
+                 if _is_unit(n)]
         _move(container, gid, (), into, result, j, whole=True)
+        _keep_substudy(container, gid, into, units, result, j)
+        held = container.graphs[into]
+        result.dropped_frame[frame_from:] = [
+            nid for nid in result.dropped_frame[frame_from:]
+            if held.find_node_by_id(nid) is None]
         leftover = [n.node_id for n in container.graphs[gid].nodes
                     if not _is_frame(n)]
         if leftover:

@@ -5,6 +5,16 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **«Riunisci» keeps the study of the graph that goes** (MICRO-PT74, 19 December 2026; E.D.
+  agreed to the proposals of the PT56/PT57 reports). `graph_moves.merge_graphs` (api
+  `merge_graphs_into`): the StudyNode of a gathered sub-study survives in the receiving graph as a
+  specific study, with what the datamodel already has — the same id without `hdto_role`, its tie
+  `main ─includes_study→ sub` (crm:P9; a study tied to no main one is tied to the receiving
+  graph's study), its HDT-O edges towards what it studied (`study_about_heritage` with its HC1,
+  `studied_specifically`) and `studied_specifically` (HP26) towards every unit of the gathered
+  graph. `MoveResult.kept_studies` names it; `dropped_frame` keeps the graph node and the geo
+  position (and no longer lists what the receiving graph holds). `undo` puts everything back. No
+  datamodel change. Tests `tests/test_pt74_sottostudio_riunito.py`.
 - **The promotion made robust; the AI out of E39; one person, one node** (MICRO-PT73, 19 December
   2026; E.D. agreed to the proposals of the PT71 report). **Phase 1**: in the CRDT an EM type wins
   over a CIDOC class whatever the clocks (`crdt._merge_type`, twin of EMStudio `mergeType`; the

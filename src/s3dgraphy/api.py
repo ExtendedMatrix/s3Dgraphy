@@ -1011,7 +1011,8 @@ def merge_graphs_into(container, into: str, others):
     """«Gather» (the gesture ``graph_moves.merge_graphs``; ``merge_graphs``
     of this module is the read-only merged view): every node of ``others``
     passes to ``into``, the links between them become edges, the gathered
-    graphs leave the container."""
+    graphs leave the container; the study of a gathered sub-study stays in
+    ``into`` as a specific study (MICRO-PT74, ``result.kept_studies``)."""
     from .graph_moves import merge_graphs as _merge
     return _merge(container, into, others)
 
