@@ -860,8 +860,12 @@ def cidoc_index() -> Dict[str, Any]:
 #: but are a NARROWER thing than it, so a field mapped to that class must not
 #: become one by default: they stay among the candidates, never first. A field
 #: mapped to «E39 Actor» names a person, an institution, a company — not an AI.
+#: MICRO-PT73 (E.D. 18–19 Dec 2026): AuthorAINode left the list with E39 — an
+#: AI author is a prov:SoftwareAgent and no longer claims E39 Actor, so a field
+#: mapped to «E39 Actor» is a CIDOC entity with no EM candidate, and a field
+#: mapped to «prov:SoftwareAgent» is an AI author (no CIDOC entity can carry a
+#: class outside the registry: kept narrow, it fell to E1 CRM Entity).
 NOT_A_DEFAULT: Dict[str, str] = {
-    "AuthorAINode": "an AI agent (prov:SoftwareAgent) is one narrow kind of E39 Actor",
     # MICRO-PT65 (E.D. 13 Dec 2026, on PT55): a field mapped to «E74 Group» names
     # a school, a bishopric, an institution — a heritage community is one kind
     "CommunityNode": "a heritage community (HDT-O HP12) is one narrow kind of E74 Group",

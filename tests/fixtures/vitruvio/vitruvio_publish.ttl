@@ -13,8 +13,7 @@
         em:EMGraph ;
     dcterms:language "it" .
 
-<https://w3id.org/em/id/graph/vitruvio/node/claude> a crm:E39_Actor,
-        prov:SoftwareAgent,
+<https://w3id.org/em/id/graph/vitruvio/node/claude> a prov:SoftwareAgent,
         em:AIAuthor,
         em:Author ;
     rdfs:label "Claude" ;

@@ -50,7 +50,7 @@ def _site() -> Graph:
 
 def test_the_sample_is_a_node_type_of_its_own_mapped_on_s13():
     dm = _load("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.79"  #   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4); 1.6.77 MICRO-DM4 (the sample's symbol)
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.80"  #   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4); 1.6.77 MICRO-DM4 (the sample's symbol)
     s = dm["sample_nodes"]["SampleNode"]
     assert s["parent"] == "Node"
     assert s["mapping"]["cidoc"] == "crmsci:S13_Sample"

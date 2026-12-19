@@ -37,7 +37,7 @@ def _dm():
 
 def test_the_scale_declares_the_class_and_the_work_is_an_e18():
     dm = _dm()
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.79"  #   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4); 1.6.77 MICRO-DM4 (the sample's symbol)
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.80"  #   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4); 1.6.77 MICRO-DM4 (the sample's symbol)
     fu = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]
     assert fu["mapping"]["cidoc"] == "E24 Physical Human-Made Thing"          # the default
     assert fu["em_extension"]["subclass_of"] == ["crm:E18_Physical_Thing"]
@@ -118,13 +118,18 @@ def test_a_record_mapped_to_e22_is_a_building(tmp_path):
 # ── 2 · E39 is not an AI ────────────────────────────────────────────────────
 
 def test_e39_is_cidoc_direct_and_the_ai_author_is_only_a_candidate(tmp_path):
-    e39 = {e["cidoc"]: e for e in api.mapping_target_catalog()}["E39 Actor"]
-    assert e39["cidoc_direct"] is True and e39["em_type"] is None
-    assert e39["em_candidates"] == ["AuthorAINode"] and e39["label"] == "E39 Actor"
+    # MICRO-PT73 (nodes 1.6.80): the AI author left E39 — no EM type claims the
+    # class any more, so it is not in the catalog of the datamodel's classes;
+    # a field mapped to it is still a CIDOC entity, never an AI
+    catalog = {e["cidoc"]: e for e in api.mapping_target_catalog()}
+    assert "E39 Actor" not in catalog
+    sw = catalog["prov:SoftwareAgent"]
+    assert sw["em_candidates"] == ["AuthorAINode"]
     m, g = _apply(tmp_path, "Actor", "E39 Actor")
     col = api.mapping_normalize(m)["column_mappings"]["Name"]
     assert col.get("cidoc_direct") is True and "node_type" not in col
-    assert any("narrower" in w for w in api.mapping_validate(m)["warnings"])
+    assert any("no EM node type implements 'E39 Actor'" in w
+               for w in api.mapping_validate(m)["warnings"])
     (n,) = [n for n in g.nodes if n.name == "The Cyprus Institute"]
     assert type(n).__name__ == "CidocEntityNode" and n.node_type == "crm:E39_Actor"  # never a US; PT65: its class carried
     # named explicitly, the AI author is still there

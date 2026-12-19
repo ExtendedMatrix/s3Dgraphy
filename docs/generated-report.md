@@ -10,8 +10,8 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev198 |
-| nodes datamodel | 1.6.79 |
+| s3dgraphy (library) | 1.6.0.dev199 |
+| nodes datamodel | 1.6.80 |
 | connections datamodel | 1.6.75 |
 | qualia datamodel | 1.6.29 |
 | CIDOC-CRM | 7.1.3 |
@@ -22,9 +22,7 @@ Every figure on this page is read off the datamodels and the installed package a
 | CRMinf | 1.2.1 |
 | HDT-O | 1.1 |
 | PROV-O | W3C Recommendation 2013-04-30 |
-| CRMem | 1.6.42 |
-
-> ⚠ The generated node registry declares node datamodel version `1.6.78` while the node datamodel itself is at `1.6.79`. The registry's `--check` mode compares class entries only, so a version drift like this one passes unnoticed. Regenerate with `python -m s3dgraphy.tools.sync_node_datamodel`.
+| CRMem | 1.6.43 |
 
 ## Node types
 
@@ -64,8 +62,8 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 
 | What | Count |
 | --- | --- |
-| public API callables | 318 |
-| test modules in tests/ | 338 |
+| public API callables | 321 |
+| test modules in tests/ | 340 |
 | test modules in tests/*/ | 85 |
 
 ## Alignment by ontology
@@ -76,13 +74,14 @@ Node types, by the ontology of the CIDOC class they are anchored to:
 
 | Ontology | Node types |
 | --- | --- |
-| crm | 35 |
+| crm | 34 |
 | crmarchaeo | 13 |
 | crmdig | 8 |
 | hdto | 6 |
 | crminf | 3 |
 | crmgeo | 2 |
 | crmsci | 2 |
+| prov | 1 |
 
 Edge types, by the ontology of the CIDOC predicate they emit. An edge with no CIDOC predicate is a *declared absence*: the family has no term for that relation and the edge is emitted on its extension predicate alone.
 

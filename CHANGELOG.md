@@ -5,6 +5,24 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The promotion made robust; the AI out of E39; one person, one node** (MICRO-PT73, 19 December
+  2026; E.D. agreed to the proposals of the PT71 report). **Phase 1**: in the CRDT an EM type wins
+  over a CIDOC class whatever the clocks (`crdt._merge_type`, twin of EMStudio `mergeType`; the
+  promotion goes one way, a «demotion» is a removal and a re-creation; parity fixture
+  `crdt-parity.json` extended); `Graph.add_edge` that keeps an EM edge towards (or from) a CIDOC
+  entity as `generic_connection` remembers the type asked in the edge attribute
+  `requested_edge_type`, and `cidoc_entities.promote` judges it again. PT71's five xfail cases
+  pass. **Phase 2**: **nodes 1.6.80** — `AuthorAINode.mapping.cidoc` is `prov:SoftwareAgent` (was
+  E39 Actor) and `em_extension.subclass_of` drops `crm:E39_Actor`; **em.ttl 1.6.43** — `em:Author`
+  ⊂ `prov:Agent` only. `cidoc_entities.classes_of_type` no longer climbs past a class that
+  declares a mapping outside the registry (the AI does not fall back on E21 Person). The registry
+  answers «CIDOC direct» for E39; the mapper offers the AI author for `prov:SoftwareAgent`
+  (`NOT_A_DEFAULT` no longer lists it). New `s3dgraphy.person_identity` (api `persons_identify`,
+  `persons_candidates`, `persons_confirm`): an E21/E39 entity with the same persistent iD (ORCID,
+  VIAF, ISNI, Wikidata, on an E42 reached by P48/P1, or an author's `data.orcid`) as one human
+  author becomes that author; the name only is a proposal; a confirmation merges with who and when
+  (the author's editorial stamp). Sample files: only the AI author's type line changes.
+  tests/test_pt73_promozione_robusta.py, tests/test_pt73_una_persona_un_nodo.py.
 - **The Derynia icon: the object, its strata, its measures** (MICRO-PT72, 19 December 2026; E.D.
   accepted the proposals of the PT67 report). **Mapping grammar 1.4** (additions only, the shipped
   mappings re-stamped): `is_key` (the record's stable identifier, written as the quale

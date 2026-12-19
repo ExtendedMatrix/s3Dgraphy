@@ -78,7 +78,7 @@ def test_is_comparable_to_in_the_connections():
 
 def test_em_ttl_and_visual_rules():
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.42"' in ttl
+    assert 'owl:versionInfo "1.6.43"' in ttl
     for term in ("em:isComparableTo\n    a owl:ObjectProperty , owl:SymmetricProperty",
                  "em:Assertion\n    a owl:Class", "em:comparisonRole\n    a owl:DatatypeProperty"):
         assert term in ttl

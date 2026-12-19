@@ -4343,6 +4343,29 @@ def cidoc_glyph_key(node_type: str) -> Optional[str]:
     return glyph_key(node_type)
 
 
+def persons_identify(graph: Graph, *, by: Any = None, at: Optional[str] = None) -> List[Dict[str, Any]]:
+    """One person, one node (MICRO-PT73): every person entity (E21/E39) with the
+    same persistent iD as ONE human author becomes that author. See
+    :func:`s3dgraphy.person_identity.identify_by_persistent_id`."""
+    from .person_identity import identify_by_persistent_id
+    return identify_by_persistent_id(graph, by=by, at=at)
+
+
+def persons_candidates(graph: Graph) -> List[Dict[str, Any]]:
+    """The pairs (person entity, human author) with the same name only: a
+    proposal, never an act (MICRO-PT73)."""
+    from .person_identity import same_person_candidates
+    return same_person_candidates(graph)
+
+
+def persons_confirm(graph: Graph, entity_id: str, author_id: str, *, by: Any,
+                    at: Optional[str] = None) -> Dict[str, Any]:
+    """A person confirms that the entity is the author: one node, the act with
+    who and when (MICRO-PT73)."""
+    from .person_identity import confirm_same_person
+    return confirm_same_person(graph, entity_id, author_id, by=by, at=at)
+
+
 def mapping_normalize(mapping: Dict[str, Any]) -> Dict[str, Any]:
     """A copy of the mapping with its CIDOC choices resolved to EM node types
     (and the ones nothing implements marked `cidoc_direct`)."""

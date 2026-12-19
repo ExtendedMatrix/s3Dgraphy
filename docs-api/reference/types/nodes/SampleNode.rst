@@ -5,7 +5,7 @@ SampleNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.79, connections 1.6.75) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.80, connections 1.6.75) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *A sample (crmsci:S13 Sample): an amount of matter taken from a stratigraphic unit, a cut or a find to be analysed — 10 kg of sediment for flotation (S041), charcoal from the basal lens for radiocarbon (S042), an oriented block for micromorphology (S043), 50 ml for pollen (S044).*
 

@@ -92,13 +92,25 @@ def _em_class_table() -> Dict[str, Tuple[str, ...]]:
                 c = canonical_class(w)
                 if c and c not in found:
                     found.append(c)
+            if any(w.strip() for w in written):
+                _DECLARED.add(name)
     return {k: tuple(v) for k, v in out.items()}
+
+
+#: MICRO-PT73 · the EM classes whose datamodel entry DECLARES a mapping
+#: (``mapping.cidoc`` or ``em_extension.subclass_of``), even when none of it is
+#: a class of the CIDOC registry: such a class is answered for by its own
+#: entry and never borrows the classes of an ancestor (filled by
+#: :func:`_em_class_table`).
+_DECLARED: set = set()
 
 
 def classes_of_type(node_type: Optional[str]) -> Tuple[str, ...]:
     """The CIDOC-family classes a node of this type is: its own class for a CIDOC
     entity; for an EM type, those the datamodel declares for its class or, when
-    it declares none, for the nearest ancestor class that does."""
+    it declares none, for the nearest ancestor class that does. A class that
+    declares a mapping outside the registry (``prov:SoftwareAgent``) has none,
+    and does not climb (MICRO-PT73)."""
     if is_cidoc_class_type(node_type):
         return (node_type,)
     from .nodes.base_node import Node
@@ -113,6 +125,10 @@ def classes_of_type(node_type: Optional[str]) -> Tuple[str, ...]:
         found = table.get(base.__name__)
         if found:
             return found
+        if base.__name__ in _DECLARED:
+            # it declares its mapping, outside CIDOC (an AI author is a
+            # prov:SoftwareAgent): no class, and NOT the parent's E21 Person
+            return ()
     return ()
 
 
