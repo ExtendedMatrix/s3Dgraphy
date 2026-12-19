@@ -45,7 +45,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
 # ── what is NOT content ──────────────────────────────────────────────────────
 #
@@ -836,6 +836,57 @@ def op_clock(op: Dict[str, Any]) -> Clock:
                  by=(str(op["author"]) if op.get("author") else None))
 
 
+#: MICRO-PT78 · the OP-LEVEL marker of a promotion: an ``add_node`` that turns
+#: a CIDOC entity into an EM type says the class it came from here (never in
+#: the node's data). The relay copies an op as it is, so every copy sees it.
+PROMOTED_FROM = "promoted_from"
+
+
+def type_conflicts(ops: Iterable[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+    """The nodes two hands promoted to two DIFFERENT EM types (MICRO-PT78, E.D.
+    19 Dec 2026, question 2 of the PT73 report): a conflict to resolve BY HAND.
+
+    Between two EM types the merge keeps the rule of before (the node stamp
+    decides), so two copies may keep two types; this does not choose, it says.
+    Read from the operations a copy has seen (the room's register): every
+    ``add_node`` carrying :data:`PROMOTED_FROM` and an EM type is a promotion.
+    A conflict is resolved when a later ``add_node`` WITHOUT the marker (a
+    deliberate choice of the type) is newer than every promotion of the node.
+    Idempotent and independent of the order of the ops.
+
+    Returns ``{node_id: {types: [sorted EM types], by: [authors], from: class}}``."""
+    proms: Dict[str, List[Tuple[Clock, str, Optional[str], str]]] = {}
+    retypes: Dict[str, List[Clock]] = {}
+    for op in ops:
+        if not isinstance(op, dict) or op.get("op") != "add_node":
+            continue
+        node = op.get("node") or op.get("data") or {}
+        nid = str(op.get("id") or node.get("id") or "")
+        ntype = node.get("node_type")
+        if not nid or not ntype or _is_ontology_class(ntype):
+            continue
+        clock = op_clock(op)
+        if op.get(PROMOTED_FROM):
+            proms.setdefault(nid, []).append((clock, str(ntype), clock.by, str(op[PROMOTED_FROM])))
+        else:
+            retypes.setdefault(nid, []).append(clock)
+    out: Dict[str, Dict[str, Any]] = {}
+    for nid, items in sorted(proms.items()):
+        types = sorted({t for _, t, _, _ in items})
+        if len(types) < 2:
+            continue
+        latest = items[0][0]
+        for c, _, _, _ in items[1:]:
+            if clock_order(c, latest) > 0:
+                latest = c
+        if any(clock_order(c, latest) > 0 for c in retypes.get(nid, [])):
+            continue
+        out[nid] = {"types": types,
+                    "by": sorted({b for _, _, b, _ in items if b}),
+                    "from": sorted({f for _, _, _, f in items})[0]}
+    return out
+
+
 def make_op(kind: str, *, ts: Optional[str] = None, author: Optional[str] = None,
             **fields: Any) -> Dict[str, Any]:
     """Build an operation. `kind` must be one of :data:`OPS`."""
@@ -1012,6 +1063,9 @@ def ops_for_local_change(local: Dict[str, Any], *, study_language: Optional[str]
         stamp = ts or _node_stamp_of(node)
         if stamp:
             op["ts"] = stamp
+        # MICRO-PT78 · a promotion says it is one, on the op (type_conflicts)
+        if local.get(PROMOTED_FROM):
+            op[PROMOTED_FROM] = str(local[PROMOTED_FROM])
         out.append(op)
     elif kind == "delete_node":
         out.append({"op": "remove_node", "id": str(local.get("node_id") or local.get("id") or "")})

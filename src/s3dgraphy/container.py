@@ -788,6 +788,10 @@ class MergeReport:
     resurrected_nodes: int = 0
     removed_edges: int = 0
     warnings: List[str] = field(default_factory=list)
+    #: MICRO-PT78 · the persons of the incoming project merged into an author
+    #: by ORCID (person_identity.merge_on_import): [{graph, entity,
+    #: entity_name, author, author_name, orcid}]
+    persons_merged: List[Dict[str, Any]] = field(default_factory=list)
 
     def as_dict(self) -> Dict[str, Any]:
         return {
@@ -803,6 +807,7 @@ class MergeReport:
             "resurrected_nodes": self.resurrected_nodes,
             "removed_edges": self.removed_edges,
             "warnings": list(self.warnings),
+            "persons_merged": [dict(m) for m in self.persons_merged],
         }
 
 
@@ -1076,10 +1081,22 @@ def merge_into_container(container: Container, other: Container) -> MergeReport:
     fusion needs a common ancestor and is P4.
     """
     report = MergeReport()
+    from .person_identity import merge_on_import
     for graph_id, incoming in other.graphs.items():
         if graph_id in container.graphs:
-            _merge_graph_into(container.graphs[graph_id], incoming, report)
+            host = container.graphs[graph_id]
+            before = {n.node_id for n in host.nodes}
+            _merge_graph_into(host, incoming, report)
             report.merged_graphs.append(graph_id)
+            # MICRO-PT78 · a person that arrived with the other project and
+            # carries the ORCID of an author of this graph becomes that author
+            fused = merge_on_import(host, [n.node_id for n in host.nodes
+                                           if n.node_id not in before])
+            report.persons_merged.extend(
+                {"graph": graph_id, **{k: m[k] for k in ("entity", "entity_name", "author",
+                                                         "author_name", "orcid")}}
+                for m in fused["merged"])
+            report.warnings.extend(fused["ambiguous_lines"])
         else:
             container.graphs[graph_id] = incoming
             # …with its own arrangement: a graph that arrives whole arrives laid out
@@ -1089,6 +1106,14 @@ def merge_into_container(container: Container, other: Container) -> MergeReport:
             report.added_graphs.append(graph_id)
             report.added_nodes += len(list(incoming.nodes))
             report.added_edges += len(list(incoming.edges))
+            # MICRO-PT78 · a graph that arrives whole: its persons with the
+            # ORCID of one of its authors (the rule, at the import of an em.json)
+            fused = merge_on_import(incoming, [n.node_id for n in incoming.nodes])
+            report.persons_merged.extend(
+                {"graph": graph_id, **{k: m[k] for k in ("entity", "entity_name", "author",
+                                                         "author_name", "orcid")}}
+                for m in fused["merged"])
+            report.warnings.extend(fused["ambiguous_lines"])
 
     if other.shelf is not None:
         if container.shelf is None:

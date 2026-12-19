@@ -5,6 +5,33 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The closures: author and actor at import, the name of a new graph, the device's qualia**
+  (MICRO-PT78, 19 December 2026; E.D.: «concordo con tutte le proposte» of PT72, PT73, PT76).
+  **One person, one node at import**: `person_identity.merge_on_import(graph, new_node_ids)` —
+  rule (a) with an identical ORCID only, for the nodes the import made only: an author born in
+  the import (the mapper makes an E21 column an AuthorNode; its iD an E42 by P48, or
+  `data.orcid`) with the ORCID of an author already in the graph becomes that author (two born
+  together become the first); a person entity (E21/E39) born in the import with the ORCID of an
+  author becomes that author. An ORCID naming two authors already there is said, not merged.
+  Hooked into `mappings.authoring.apply_mapping` (answer gains `persons_merged`,
+  `persons_merged_text`: «'X' merged with the author 'Y' by ORCID …»),
+  `PyArchInitImporter.parse` (`persons_merged`, one line in its warnings) and
+  `container.merge_into_container` (`MergeReport.persons_merged`, per graph).
+  `identify_by_persistent_id` takes `entity_ids` and `schemes`. Opening an em.json does NOT
+  merge (a document opened is not rewritten). The confirmation «same person» stays the
+  editorial stamp plus the room's register (documented, no new term).
+  **The name of a new graph**: `apply_mapping` without a graph names the graph it makes after its
+  source (`source_graph_name`): pyArchInit the site (several: the first three, then «+N»), a
+  record source (a package, an XML) the name of the first record made, otherwise the table, the
+  sheet, the file name; answer `graph_name`. The id stays `mapping_preview`.
+  **Connections 1.6.78**: `generic_connection.attributes.requested_edge_type` declared (written
+  since PT73); `has_property` admits `DTCDeviceNode` as its source (the instrument's
+  `alternative_label`, the key of its record). Mappings re-stamped (connections 1.6.78, dev203).
+  **Two promotions, two EM types**: `crdt.PROMOTED_FROM` (an op-level marker of a promotion,
+  never in the node's data) and `crdt.type_conflicts(ops)` — the nodes two hands promoted to
+  two different EM types, a conflict to resolve by hand (resolved by a later unmarked
+  `add_node`); the PT73 xfail `test_3e` is now the test of the signal. The merge is unchanged.
+  Tests: `tests/test_pt78_chiusure.py`, `tests/test_pt73_promozione_robusta.py::test_3e_*`.
 - **The rapporti from the mapper; HDT-O at its repository HEAD; DLN in the registry; an HC3
   produced is an E22; P43 only for measures; the HDT-O family glyphs approved** (MICRO-PT77,
   19 December 2026; E.D.: «concordo con tutte le proposte e con i glifi»).

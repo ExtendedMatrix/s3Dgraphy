@@ -268,10 +268,10 @@
     }
   },
   "_validated_against": {
-    "s3dgraphy": "1.6.0.dev202",
+    "s3dgraphy": "1.6.0.dev203",
     "schema_version": "1.6",
     "node_datamodel": "1.6.82",
-    "connections_datamodel": "1.6.77",
+    "connections_datamodel": "1.6.78",
     "on": "2026-12-19"
   }
 }

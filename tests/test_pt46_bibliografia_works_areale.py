@@ -96,7 +96,7 @@ def _dacia():
 
 def test_the_literature_is_an_edge_of_its_own_with_p67i():
     c = _json("s3Dgraphy_connections_datamodel.json")
-    assert c["s3Dgraphy_connections_model_version"] == "1.6.77"
+    assert c["s3Dgraphy_connections_model_version"] == "1.6.78"
     e = c["edge_types"]["is_referred_to_by"]
     assert e["mapping"]["cidoc"] == "P67i_is_referred_to_by"
     assert e["reverse"]["name"] == "refers_to"

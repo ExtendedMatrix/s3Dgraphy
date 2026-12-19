@@ -287,15 +287,50 @@ def test_3d_an_edge_attached_in_another_copy_keeps_the_request_in_the_room():
     assert e["attributes"][REQUESTED_EDGE_TYPE] == "has_author"
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "MICRO-PT73, residual measured and NOT the promotion's: two clients that "
-    "promote the same entity to two DIFFERENT EM types (author vs community) "
-    "plus a later edit — between two EM types the rule of before holds (the "
-    "node stamp decides, as the MICRO asks), and a later edit raises the stamp "
-    "of whichever type arrived first: two documents. The same happens today to "
-    "a US retyped USV by one hand and renamed by another."))
-def test_3e_two_different_promotions_and_a_later_edit_converge():
-    ops = (_promotion(TA, ANNA, to="author")
-           + _promotion("2026-12-19T11:00:00.200Z", BRUNO, to="community")
+def _marked(ops):
+    """A promotion says it is one on the op (MICRO-PT78, crdt.PROMOTED_FROM),
+    as EMStudio's promoteCidocEntity writes it."""
+    for op in ops:
+        if op.get("op") == "add_node":
+            op[crdt.PROMOTED_FROM] = "crm:E21_Person"
+    return ops
+
+
+def test_3e_two_different_promotions_are_signalled_as_a_conflict():
+    """MICRO-PT78 (E.D., 19 Dec 2026): the residual of PT73 — two clients
+    promote the same entity to two DIFFERENT EM types, a third edits later.
+    The merge between two EM types keeps the rule of before (two documents
+    may remain); EMStudio SIGNALS the conflict, to be resolved by hand. The
+    signal is the same in every order of arrival."""
+    ops = (_marked(_promotion(TA, ANNA, to="author"))
+           + _marked(_promotion("2026-12-19T11:00:00.200Z", BRUNO, to="community"))
            + [_edit("description", LATER, CARLA)])
-    assert len(_documents(ops)) == 1
+    seen = set()
+    for perm in itertools.permutations(range(len(ops))):
+        got = crdt.type_conflicts([ops[i] for i in perm] * 2)
+        seen.add(json.dumps(got, sort_keys=True))
+    assert len(seen) == 1
+    got = json.loads(next(iter(seen)))
+    assert got == {"p1": {"types": ["author", "community"], "by": sorted([ANNA, BRUNO]),
+                          "from": "crm:E21_Person"}}
+
+
+def test_3e_one_type_or_a_later_choice_is_no_conflict():
+    same = (_marked(_promotion(TA, ANNA, to="author"))
+            + _marked(_promotion("2026-12-19T11:00:00.200Z", BRUNO, to="author")))
+    assert crdt.type_conflicts(same) == {}
+    two = (_marked(_promotion(TA, ANNA, to="author"))
+           + _marked(_promotion("2026-12-19T11:00:00.200Z", BRUNO, to="community")))
+    # a deliberate choice afterwards (no marker), newer than both: resolved
+    choice = copy.deepcopy(two[0])
+    choice.pop(crdt.PROMOTED_FROM)
+    choice["ts"], choice["author"] = LATER, CARLA
+    assert crdt.type_conflicts(two + [choice]) == {}
+    # …an older one does not resolve it
+    old = dict(choice, ts=EARLIER)
+    assert list(crdt.type_conflicts(two + [old])) == ["p1"]
+    # unmarked ops (a retype, a replay) never make a conflict
+    plain = copy.deepcopy(two)
+    for op in plain:
+        op.pop(crdt.PROMOTED_FROM, None)
+    assert crdt.type_conflicts(plain) == {}

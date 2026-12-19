@@ -26,8 +26,15 @@ form; a bare sixteen-character ``0000-0000-0000-000X`` is an ORCID.
 Who and when of the confirmation: the editorial stamp of the author node
 (``data.modified_by`` / ``modified_at``, em:modifiedBy — the mechanism the
 datamodel already has for the hand of a change). It is the last hand, so a
-later edit overwrites it: the report of MICRO-PT73 asks E.D. whether the act
-needs a durable form of its own.
+later edit overwrites it; in a room the operation stays in the room's register
+(who, when). E.D., 19 Dec 2026 (MICRO-PT78, question 1 of PT73): the stamp and
+the register are the form of the act — no durable term of its own.
+
+At import (MICRO-PT78): :func:`merge_on_import` is rule (a) where the
+importers end — ``mappings.authoring.apply_mapping`` (the mapper, every
+format), ``PyArchInitImporter.parse`` and ``container.merge_into_container``
+(an em.json brought into a project) — with an identical ORCID only, for the
+nodes the import made only, one line of the report per merge.
 """
 
 from __future__ import annotations
@@ -125,20 +132,34 @@ def _names_of_author(node) -> Set[str]:
 # ── (a) the same iD: automatic ───────────────────────────────────────────────
 
 def identify_by_persistent_id(graph, *, by: Any = None,
-                              at: Optional[str] = None) -> List[Dict[str, Any]]:
+                              at: Optional[str] = None,
+                              entity_ids: Optional[Iterable[str]] = None,
+                              schemes: Optional[Iterable[str]] = None) -> List[Dict[str, Any]]:
     """Make every person entity that carries the same iD as ONE human author
     that author (one node). An iD shared with two authors is ambiguous and is
     left alone (``merged: False``, said). Deterministic: entities in id order.
-    Returns what happened, one dict per entity met."""
+    Returns what happened, one dict per entity met.
+
+    ``entity_ids`` limits the entities looked at (an importer passes the nodes
+    IT made: MICRO-PT78); ``schemes`` limits the iDs compared (``("orcid",)``
+    at import)."""
+    allowed = None if schemes is None else {str(s) for s in schemes}
+
+    def _ids(node) -> Set[str]:
+        found = persistent_ids(graph, node)
+        return found if allowed is None else {i for i in found if i.split(":", 1)[0] in allowed}
+
     authors: Dict[str, List[str]] = {}
     for n in graph.nodes:
         if _is_author(n):
-            for pid in persistent_ids(graph, n):
+            for pid in _ids(n):
                 authors.setdefault(pid, []).append(n.node_id)
     out: List[Dict[str, Any]] = []
-    entities = sorted((n for n in graph.nodes if _is_person_entity(n)), key=lambda n: n.node_id)
+    only = None if entity_ids is None else set(entity_ids)
+    entities = sorted((n for n in graph.nodes if _is_person_entity(n)
+                       and (only is None or n.node_id in only)), key=lambda n: n.node_id)
     for ent in entities:
-        ids = sorted(persistent_ids(graph, ent))
+        ids = sorted(_ids(ent))
         hits = sorted({a for pid in ids for a in authors.get(pid, ())})
         if not hits:
             continue
@@ -153,6 +174,96 @@ def identify_by_persistent_id(graph, *, by: Any = None,
                     "merged": True, "reason": f"same persistent iD {shared[0]}",
                     "warnings": warnings})
     return out
+
+
+# ── (a) at import: the importers' hook (MICRO-PT78) ──────────────────────────
+
+def merge_on_import(graph, new_node_ids: Iterable[str], *, by: Any = None,
+                    at: Optional[str] = None) -> Dict[str, Any]:
+    """Rule (a) where an importer ends (MICRO-PT78, E.D. 19 Dec 2026: «fusione
+    automatica per ORCID all'importazione … solo con iD identico»).
+
+    Two cases, both decided by an IDENTICAL ORCID iD and nothing else:
+
+    1. a human author THIS import made (the mapper makes an E21 column an
+       AuthorNode, the EM type of the class; its iD comes as an E42 reached by
+       P48, or in ``data.orcid``) with the ORCID of an author that was already
+       in the graph becomes that author; two authors born in the same import
+       with one ORCID become the first of them (graph order). An ORCID that
+       names two authors already there is ambiguous: nothing is merged, it is
+       said;
+    2. a person entity (E21/E39) this import made with the ORCID of one author
+       becomes that author (:func:`identify_by_persistent_id`).
+
+    Only the nodes born in the import (``new_node_ids``) ever leave: a node
+    already in the graph is left to the person (the inspector's «Make one
+    node»), so an import never removes a node it did not make — which keeps
+    the delta an editor receives an addition. The author that stays keeps its
+    own data; the edges of the one that leaves are reattached to it.
+
+    Returns ``{merged: [{entity, entity_name, author, author_name, orcid}],
+    ambiguous: [...], lines: [one sentence per merge, EN], ambiguous_lines:
+    [one per iD naming two authors]}``; the line is the report's «merged with
+    the author X by ORCID»."""
+    new = set(new_node_ids)
+    names = {n.node_id: n.name for n in graph.nodes}
+    merged: List[Dict[str, Any]] = []
+    ambiguous: List[Dict[str, Any]] = []
+    lines: List[str] = []
+    ambiguous_lines: List[str] = []
+
+    def _orcids(node) -> List[str]:
+        return sorted(i.split(":", 1)[1] for i in persistent_ids(graph, node)
+                      if i.startswith("orcid:"))
+
+    def _said(entity_id: str, author_id: str, orcid: str, warnings: List[str]) -> None:
+        author = graph.find_node_by_id(author_id)
+        row = {"entity": entity_id, "entity_name": names.get(entity_id),
+               "author": author_id, "author_name": author.name, "orcid": orcid,
+               "warnings": warnings}
+        merged.append(row)
+        lines.append(f"'{row['entity_name']}' merged with the author '{author.name}' "
+                     f"by ORCID {orcid}")
+
+    # 1 · an author born here with the ORCID of an author
+    holders: Dict[str, List[str]] = {}
+    for n in graph.nodes:
+        if _is_author(n):
+            for orcid in _orcids(n):
+                holders.setdefault(orcid, []).append(n.node_id)
+    for orcid in sorted(holders):
+        ids = holders[orcid]
+        old = [i for i in ids if i not in new]
+        fresh = [i for i in ids if i in new and graph.find_node_by_id(i) is not None]
+        if not fresh or (not old and len(fresh) < 2):
+            continue
+        if len(old) > 1:
+            for f in fresh:
+                ambiguous.append({"entity": f, "authors": old, "ids": [f"orcid:{orcid}"],
+                                  "merged": False, "reason": "the same iD names two authors"})
+                ambiguous_lines.append(f"'{names.get(f, f)}': the ORCID {orcid} names "
+                                       f"{len(old)} authors; not merged")
+            continue
+        keep = old[0] if old else fresh[0]
+        for f in fresh:
+            if f == keep or graph.find_node_by_id(f) is None or graph.find_node_by_id(keep) is None:
+                continue
+            _said(f, keep, orcid, merge_into_author(graph, f, keep, by=by, at=at))
+
+    # 2 · a person entity born here with the ORCID of an author
+    found = identify_by_persistent_id(graph, by=by, at=at,
+                                      entity_ids=[i for i in new if graph.find_node_by_id(i) is not None],
+                                      schemes=("orcid",))
+    for f in found:
+        orcid = f["ids"][0].split(":", 1)[1] if f.get("ids") else ""
+        if not f.get("merged"):
+            ambiguous.append(f)
+            ambiguous_lines.append(f"'{names.get(f['entity'], f['entity'])}': the ORCID "
+                                   f"{orcid} names {len(f['authors'])} authors; not merged")
+            continue
+        _said(f["entity"], f["authors"][0], orcid, f.get("warnings") or [])
+    return {"merged": merged, "ambiguous": ambiguous, "lines": lines,
+            "ambiguous_lines": ambiguous_lines}
 
 
 # ── (b) the name only: a proposal ────────────────────────────────────────────

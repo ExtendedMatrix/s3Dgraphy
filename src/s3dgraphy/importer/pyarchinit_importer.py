@@ -154,6 +154,10 @@ class PyArchInitImporter(BaseImporter):
         # dict}``. Neutral data exposed to any caller; the EMtools
         # Hybrid-C adapter maps it to graph.attributes['aux_orphans'].
         self.orphans = []
+        #: MICRO-PT78 · the persons this import merged into an author by ORCID
+        #: (person_identity.merge_on_import): [{entity, entity_name, author,
+        #: author_name, orcid}]
+        self.persons_merged: List[Dict[str, Any]] = []
 
         # (sito, area, us) → node id of every row imported or enriched: the
         # key a pyArchInit layer (pyunitastratigrafiche) names a unit by
@@ -1308,6 +1312,9 @@ class PyArchInitImporter(BaseImporter):
         ``ImportError`` chained to its cause.
         """
         conn = None
+        # MICRO-PT78 · the nodes this import makes: a person among them with the
+        # ORCID of an author of the graph becomes that author
+        before_import = {n.node_id for n in self.graph.nodes}
         try:
             # print("\n=== Starting PyArchInit Import ===")
             conn = self._connect()
@@ -1406,6 +1413,12 @@ class PyArchInitImporter(BaseImporter):
 
             self._read_footprints(conn)
             self._finish_relative_chronology("imported")
+            from ..person_identity import merge_on_import
+            fused = merge_on_import(
+                self.graph, [n.node_id for n in self.graph.nodes
+                             if n.node_id not in before_import])
+            self.persons_merged = fused["merged"]
+            self.warnings.extend(fused["lines"] + fused["ambiguous_lines"])
             return self.graph
             
         except Exception as e:

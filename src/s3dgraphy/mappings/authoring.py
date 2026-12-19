@@ -2278,6 +2278,23 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                 "errors": [f"{type(exc).__name__}: {exc}"]}
     unmatched = [str(k) for k in (getattr(importer, "unmatched", []) or [])]
 
+    # MICRO-PT78 · rule (a) of «one person, one node» at import: a person this
+    # import made with the ORCID of an author of the graph becomes that author
+    # (the pyArchInit importer already did it for its own rows)
+    from ..person_identity import merge_on_import
+    fused = merge_on_import(target, [n.node_id for n in target.nodes
+                                     if n.node_id not in before_nodes])
+    persons_merged = list(getattr(importer, "persons_merged", []) or []) + fused["merged"]
+    warnings.extend(w for w in fused["ambiguous_lines"] if w not in warnings)
+    # MICRO-PT78 · a NEW graph is named after its source (the site, the title
+    # of the record, the table), never «mapping_preview»: the id stays, the
+    # name is what a person reads, and can change
+    graph_name = None
+    if graph is None:
+        graph_name = source_graph_name(normalized, fmt, source, importer)
+        if graph_name:
+            target.name = graph_name
+
     added_nodes = [n for n in target.nodes if n.node_id not in before_nodes]
     lang_of_source = normalized["source_settings"].get("source_lang")
     # dev27, rule A1: the nodes this import made are born in the source's
@@ -2326,6 +2343,17 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
         "header": getattr(importer, "header_choice", None),
         "source_lang_written": lang_written,
         "graph": target,
+        # MICRO-PT78 · the name a new graph took from its source (None when
+        # the import went into a graph that was given)
+        "graph_name": graph_name,
+        # MICRO-PT78 · the persons merged into an author by ORCID, one line
+        # each in the report: [{entity, entity_name, author, author_name, orcid}]
+        "persons_merged": [{k: m.get(k) for k in ("entity", "entity_name", "author",
+                                                  "author_name", "orcid")}
+                           for m in persons_merged],
+        "persons_merged_text": [f"'{m.get('entity_name')}' merged with the author "
+                                f"'{m.get('author_name')}' by ORCID {m.get('orcid')}"
+                                for m in persons_merged],
         "warnings": warnings,
         "errors": [],
         # MICRO-PT55 · a package: the records each kind gave, the links made
@@ -2339,6 +2367,60 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
             "links_added": importer.links_added}
            if isinstance(importer, _PackageRun) else {}),
     }
+
+
+def _first_record_name(importer: Any) -> Optional[str]:
+    for node in getattr(importer, "record_nodes", None) or []:
+        if node is not None:
+            name = node.name
+            if isinstance(name, dict):
+                name = name.get("default") or next(iter(name.values()), None)
+            if name and str(name).strip():
+                return str(name).strip()
+    return None
+
+
+def source_graph_name(normalized: Dict[str, Any], fmt: str, source: str,
+                      importer: Any = None) -> Optional[str]:
+    """The name of a graph born from a source (MICRO-PT78, E.D. 19 Dec 2026),
+    in this order:
+
+    1. **pyArchInit** — the site: the ``sito`` filter, else the sites of the
+       rows read (several: the first three, comma separated, then «+N»);
+    2. **a record source** (a package such as STARC or Derynia, or one XML
+       record) — the name of the first record made, the record of the first
+       kind of the package that made one (the collection of CS03, the icon of
+       Derynia);
+    3. otherwise the **table**: ``table_name``, else the sheet named in the
+       mapping, else the file name without its extension.
+
+    None when nothing readable is there. Never the graph's id."""
+    sites_of = getattr(importer, "_footprint_sites", None)
+    if callable(sites_of):
+        sites = sorted(s for s in sites_of() if s)
+        if sites:
+            head = ", ".join(sites[:3])
+            return head if len(sites) <= 3 else f"{head} +{len(sites) - 3}"
+    records = getattr(importer, "records", None)
+    if isinstance(records, dict):
+        for imp in records.values():
+            name = _first_record_name(imp)
+            if name:
+                return name
+    elif fmt == "xml":
+        name = _first_record_name(importer)
+        if name:
+            return name
+    settings = normalized.get("source_settings") or {}
+    for key in ("table_name", "sheet_name"):
+        value = settings.get(key)
+        if isinstance(value, str) and value.strip() and not value.strip().isdigit():
+            return value.strip()
+    if source and os.path.isfile(str(source)):
+        stem = os.path.splitext(os.path.basename(str(source)))[0].strip()
+        if stem:
+            return stem
+    return None
 
 
 def _apply_spot(mapping: Dict[str, Any], source: str, *, graph: Any, mode: str,
@@ -2364,6 +2446,13 @@ def _apply_spot(mapping: Dict[str, Any], source: str, *, graph: Any, mode: str,
         return {"ok": False, "mode": mode, "rows": 0, "nodes_added": 0, "edges_added": 0,
                 "unmatched": [], "unmatched_count": 0, "warnings": warnings,
                 "errors": [f"{type(exc).__name__}: {exc}"]}
+    graph_name = None
+    if graph is None:
+        # MICRO-PT78 · a new graph takes its name from its source
+        graph_name = source_graph_name({"source_settings": m.get("source_settings") or {}},
+                                       "spot", source)
+        if graph_name:
+            target.name = graph_name
     added_nodes = [n for n in target.nodes if n.node_id not in before_nodes]
     added_edges = [e for e in target.edges if e.edge_id not in before_edges]
     stamp = injector or f"mapping:{mapping_name or mapping.get('name') or 'inline'}"
@@ -2379,7 +2468,8 @@ def _apply_spot(mapping: Dict[str, Any], source: str, *, graph: Any, mode: str,
             "rows": rep["rows"], "nodes_added": len(added_nodes), "edges_added": len(added_edges),
             "unmatched": [], "unmatched_count": 0, "volatile": mode == "volatile",
             "injector": stamp if mode == "volatile" else None, "header": None,
-            "source_lang_written": 0, "graph": target,
+            "source_lang_written": 0, "graph": target, "graph_name": graph_name,
+            "persons_merged": [], "persons_merged_text": [],
             "warnings": warnings + [w for w in rep["warnings"] if w not in warnings],
             "errors": [], "report": {k: v for k, v in rep.items() if k != "ids"},
             "report_text": {"it": _spot.report_text(rep, "it"), "en": _spot.report_text(rep, "en")}}
