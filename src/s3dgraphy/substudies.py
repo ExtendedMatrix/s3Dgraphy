@@ -244,14 +244,57 @@ def declare_substudy(container: Any, graph_id: str, *,
             "edge": edge_id}
 
 
+#: the edges by which a study says what it studied (HDT-O HP23, HP26)
+_STUDY_OBJECT_EDGES = ("studied_specifically", "study_about_heritage")
+
+
+def specific_studies(graph: Any, *, own_id: Optional[str] = None,
+                     main_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    """The SPECIFIC studies a graph holds (MICRO-PT76, after PT74's
+    «Riunisci»): StudyNodes of the graph that are neither its own study
+    (``hdto_role: study``) nor the main study held by reference, and that
+    are either a part of another study (target of ``includes_study``) or
+    say what they studied (``studied_specifically``, HP26;
+    ``study_about_heritage``, HP23). Read from the edges, never from a
+    role: the datamodel has no ``hdto_role`` for them.
+
+    ``[{id, name, part_of: <study id> | None, objects: [node ids of HP26]}]``
+    in the order of the graph's nodes."""
+    if own_id is None:
+        from .hdto import _role_node
+        own = _role_node(graph, "study")
+        own_id = own.node_id if own is not None else None
+    out: List[Dict[str, Any]] = []
+    for node in _studies(graph):
+        sid = node.node_id
+        if sid in (own_id, main_id) or _data(node).get("hdto_role") == "study":
+            continue
+        parents = sorted(e.edge_source for e in graph.edges
+                         if e.edge_target == sid and e.edge_type == SUBSTUDY_EDGE)
+        objects = sorted(e.edge_target for e in graph.edges
+                         if e.edge_source == sid
+                         and e.edge_type == "studied_specifically")
+        about = any(e.edge_source == sid and e.edge_type in _STUDY_OBJECT_EDGES
+                    for e in graph.edges)
+        if not parents and not about:
+            continue
+        out.append({"id": sid, "name": _text(node.name),
+                    "part_of": parents[0] if parents else None,
+                    "objects": objects})
+    return out
+
+
 def study_tree(container: Any) -> Dict[str, Any]:
     """The main study and, per member graph, its study and its role.
 
     ``{"main": {id, name} | None, "graphs": [{graph_id, kind, study:
-    {id, name} | None, role}]}`` — ``role`` is ``main`` (the graph's study
-    IS the main one), ``sub`` (tied to it by includes_study), ``own`` (a
-    study of its own, not tied: every file written before PT56) or None
-    (the graph declares no study)."""
+    {id, name} | None, role, specific: [...]}]}`` — ``role`` is ``main``
+    (the graph's study IS the main one), ``sub`` (tied to it by
+    includes_study), ``own`` (a study of its own, not tied: every file
+    written before PT56) or None (the graph declares no study);
+    ``specific`` lists the specific studies the graph holds
+    (:func:`specific_studies`, MICRO-PT76: e.g. the study of a block kept
+    by «Riunisci»)."""
     from .hdto import _role_node
     main = main_study(container)
     out: Dict[str, Any] = {
@@ -274,7 +317,10 @@ def study_tree(container: Any) -> Dict[str, Any]:
             "graph_id": gid, "kind": graph_kind(graph),
             "study": ({"id": own.node_id, "name": _text(own.name)}
                       if own is not None else None),
-            "role": role})
+            "role": role,
+            "specific": specific_studies(
+                graph, own_id=own.node_id if own is not None else None,
+                main_id=main.node_id if main is not None else None)})
     return out
 
 

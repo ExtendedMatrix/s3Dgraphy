@@ -5,6 +5,14 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The specific studies of a graph in `study_tree`** (MICRO-PT76, 19 December 2026; E.D. on
+  question 2 of the PT74 report). `substudies.specific_studies(graph)` lists the StudyNodes a
+  graph holds that are neither its own study (`hdto_role: study`) nor the main study held by
+  reference, and that are a part of another study (target of `includes_study`) or say what they
+  studied (`studied_specifically`, HP26; `study_about_heritage`, HP23) — e.g. the study of a block
+  kept by «Riunisci» (PT74). Read from the edges, never from a role. `study_tree(container)` (and
+  `api.study_tree`) gains `specific: [{id, name, part_of, objects}]` on every graph row. No
+  datamodel change; tests/test_pt76_studi_specifici.py.
 - **All of HDT-O, as all of CIDOC, with its glyphs; Derynia as ECHOES D7.1 Fig. 11** (MICRO-PT75,
   19 December 2026; E.D.: «tutte le classi e proprietà HDT-O devono stare dentro s3Dgraphy, come
   avviene per tutto il CIDOC, con i suoi glifi»). **Registry**: HDT-O **1.1** (official RDFS

@@ -926,7 +926,8 @@ def declare_substudy(container, graph_id: str, *, name: Optional[str] = None,
 
 
 def study_tree(container) -> Dict[str, Any]:
-    """The main study and, per graph, its study and role (main / sub / own)."""
+    """The main study and, per graph, its study, its role (main / sub / own)
+    and the specific studies it holds (``specific``, MICRO-PT76)."""
     from .substudies import study_tree as _tree
     return _tree(container)
 
