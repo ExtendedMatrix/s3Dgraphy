@@ -144,7 +144,7 @@ def _props(g, owner):
 # ── grammar 1.4 ──────────────────────────────────────────────────────────────
 
 def test_the_grammar_is_1_4_and_the_minimal_mappings_hold_it():
-    assert A.SCHEMA_VERSION == "1.7"  # 1.7: voices (PT83); 1.5: constant, link_from (PT75); 1.6: PT77
+    assert A.SCHEMA_VERSION == "1.8"  # 1.8: also (PT85); 1.7: voices (PT83); 1.5: constant, link_from (PT75); 1.6: PT77
     for m in (_object_mapping(), _org_mapping()):
         v = A.validate_mapping(m)
         assert v["ok"], v["errors"]
@@ -231,7 +231,7 @@ def test_the_quale_type_carries_e55_and_no_new_field():
     import s3dgraphy
     base = os.path.join(os.path.dirname(s3dgraphy.__file__), "JSON_config")
     q = json.load(open(os.path.join(base, "em_qualia_types.json"), encoding="utf-8"))
-    assert q["metadata"]["version"] == "1.6.33"
+    assert q["metadata"]["version"] == "1.6.34"
     assert "type" in known_property_names()
     found = []
 

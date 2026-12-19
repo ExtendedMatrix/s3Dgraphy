@@ -167,6 +167,9 @@ def _epoch_companions(columns: Dict[str, Any]) -> Set[str]:
 def check_columns(columns: Dict[str, Any], where: str = "") -> List[str]:
     """The target errors of one ``column_mappings`` block."""
     errors: List[str] = []
+    # MICRO-PT85 · grammar 1.8: every arrival of `also` is checked as an entry
+    from .authoring import expand_also
+    columns = expand_also(columns or {})
     companions = _epoch_companions(columns or {})
     for name, column in (columns or {}).items():
         if str(name).startswith("_") or not isinstance(column, dict):

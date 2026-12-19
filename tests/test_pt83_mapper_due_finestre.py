@@ -26,8 +26,8 @@ def pya():
 
 
 def test_grammar_is_1_7_and_the_shipped_mappings_carry_it(pya):
-    assert SCHEMA_VERSION == "1.7"
-    assert pya["_validated_against"]["schema_version"] == "1.7"
+    assert SCHEMA_VERSION == "1.8"  # PT85: also
+    assert pya["_validated_against"]["schema_version"] == "1.8"
     assert not [w for w in check_stamp(pya) if "grammar" in w]
 
 

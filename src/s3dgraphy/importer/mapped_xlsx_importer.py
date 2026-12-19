@@ -119,7 +119,9 @@ class MappedXLSXImporter(BaseImporter):
                                   "reason": "declared by the mapping"}
             return row
         rows = read_top_rows(working_path, sheet_name)
-        expected = list((self.mapping or {}).get("column_mappings", {}) or {})
+        # MICRO-PT85 · an arrival in `also` (source_column) is not a header
+        expected = [n for n, c in ((self.mapping or {}).get("column_mappings", {}) or {}).items()
+                    if not (isinstance(c, dict) and c.get("source_column"))]
         self.header_choice = choose_header_row(rows, expected)
         return self.header_choice["header_row"]
 
@@ -330,6 +332,10 @@ class MappedXLSXImporter(BaseImporter):
             # print(f"JSON mapping columns: {list(column_maps.keys())}")
             
             for json_col in column_maps.keys():
+                # MICRO-PT85 · an arrival in `also` reads its column: filled
+                # in process_row, never matched against a header
+                if isinstance(column_maps[json_col], dict) and column_maps[json_col].get("source_column"):
+                    continue
                 # Converti in stringa e normalizza nome JSON allo stesso modo
                 json_col_str = str(json_col).strip()
                 json_normalized = json_col_str.upper()

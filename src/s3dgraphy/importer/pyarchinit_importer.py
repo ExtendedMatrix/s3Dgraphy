@@ -287,6 +287,7 @@ class PyArchInitImporter(BaseImporter):
 
     def process_row(self, row_dict: Dict[str, Any]) -> Optional[Node]:
         """Process a row from pyArchInit database"""
+        self._fill_also(row_dict)          # MICRO-PT85 · grammar 1.8 (also)
         try:
             # 1️⃣ Get ID column and convert if numeric
             id_column = self._get_id_column()

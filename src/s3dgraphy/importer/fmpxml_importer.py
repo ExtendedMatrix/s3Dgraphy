@@ -145,6 +145,8 @@ class FMPXMLImporter(XMLImporter):
         for name, column in (self.mapping.get("column_mappings") or {}).items():
             if (column or {}).get("is_relation"):
                 continue      # an edge, not a fact about this record
-            key = str((column or {}).get("source_path") or name)
+            # MICRO-PT85 · an arrival in `also` reads its column (source_column)
+            key = str((column or {}).get("source_path")
+                      or (column or {}).get("source_column") or name)
             row[name] = record.get(key, record.get(name, ""))
         return row

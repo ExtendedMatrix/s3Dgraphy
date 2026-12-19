@@ -85,7 +85,7 @@ def test_the_datamodel_declares_the_three_properties_and_the_world_point():
 
 def test_the_quale_palaeosurface_and_the_dtc_kind_interpolation():
     q = load_json_mapping("em_qualia_types.json")
-    assert q["metadata"]["version"] == "1.6.33"  # 1.6.26 MICRO-PT21 (scope); 1.6.25 MICRO-PT18;
+    assert q["metadata"]["version"] == "1.6.34"  # 1.6.26 MICRO-PT21 (scope); 1.6.25 MICRO-PT18;
     spatial = q["qualia_categories"][1]["subcategories"]["spatial"]["qualia"]
     pal = next(x for x in spatial if x["id"] == "palaeosurface")
     assert pal["applies_to"][0]["node_type"] == "StructuralVirtualStratigraphicUnit"

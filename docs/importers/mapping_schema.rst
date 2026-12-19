@@ -215,6 +215,52 @@ field arrives (grouped by family: EM units, EM time, EM, CIDOC, HDT-O, DLN,
 qualia, graph), the connectors with their status and transformations
 (``value_terms``, ``unit``, an act's date, ``separator``) and the band of the
 relations (voices, ``relations``, ``value_relations``, ``record_links``).
+Since MICRO-PT85 every row of the band also carries ``matrix``, the arc of the
+Matrix its edge gives, read from the connections datamodel's ``implies``
+(``{"edge": "is_after", "reading": "after"}`` for «Copre» / overlies,
+``"before"`` for «Coperto da», ``has_same_time`` for «Uguale a», ``null`` when
+the edge orders nothing).
+
+More than one arrival for a column (schema 1.8)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MICRO-PT85 (E.D., 19 December 2026). Additions only; a 1.7 reader imports the
+first arrival only. A column of a TABLE is keyed by its name, so it had one
+arrival; ``also`` gives it more, each item an arrival of the SAME value, with
+the keys an arrival has (``node_type``, ``cidoc``, ``property_name``,
+``is_linked_entity`` and its link, ``is_description``, ``value_terms``,
+``unit``, ``separator``, ``notes``…):
+
+.. code-block:: json
+
+   "colore": {
+     "property_name": "color",
+     "also": [
+       {"property_name": "texture",
+        "notes": [{"text": "...", "status": "to_validate"}]}
+     ]
+   }
+
+An item never carries the column's identity (``is_id``, ``is_key``,
+``is_relation``, ``is_filter``, ``is_passthrough``, ``constant``) nor a source
+of its own (``source_column``, ``source_path``, a nested ``also``): the
+contract refuses them, and an item that names no arrival. The importers read
+each item as an entry of its own, ``colore#2``, ``colore#3`` (the first number
+no other entry has), with ``source_column: colore``
+(``authoring.expand_also``); a property arriving there is named by its quale.
+An XML field could already have two arrivals (a second entry ``name#2`` on the
+same ``source_path``): that form stays valid.
+
+Transformations
+~~~~~~~~~~~~~~~
+
+MICRO-PT85 (E.D., 19 December 2026, decision 3). The transformations an editor
+shows on a line are the keys that already exist: a vocabulary
+(``value_terms``), a unit (``unit`` / ``unit_column`` / ``measures``), a date
+read beside (``act_date_column`` / ``act_year_column``), the division of a text
+(``separator``). No ``transform`` key is added until a concrete case needs one
+(a conversion of units with a factor, a date format): then it is a decision on
+the grammar.
 
 Minimal skeleton:
 

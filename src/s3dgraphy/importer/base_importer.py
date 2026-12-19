@@ -328,7 +328,10 @@ class BaseImporter(ABC):
                 logger.debug(f"Mapping loaded successfully from {mapping_type}")
                 logger.debug(f"Keys in mapping: {list(mapping.keys())}")
                 logger.debug(f"Column mappings: {list(mapping.get('column_mappings', {}).keys())}")
-                return mapping
+                # MICRO-PT85 · grammar 1.8: the other arrivals of a column
+                # (`also`) as entries of their own, read from that column
+                from ..mappings.authoring import expand_mapping_also
+                return expand_mapping_also(mapping)
         
         raise FileNotFoundError(f"Mapping file {mapping_name} not found in any registered directories")
 
@@ -506,6 +509,7 @@ class BaseImporter(ABC):
 
     def process_row(self, row_data: Dict[str, Any]) -> Optional[Node]:
         """Process a row using either mapping or automatic mode."""
+        self._fill_also(row_data)
         try:
             # ✅ AGGIUNTA: Filtra valori NaN PRIMA del processing
             id_column = self._get_id_column()
@@ -527,6 +531,16 @@ class BaseImporter(ABC):
             logger.error(f"Error processing row: {e}")
             logger.error(f"Row data: {row_data}")
             raise
+
+    def _fill_also(self, row_data: Dict[str, Any]) -> Dict[str, Any]:
+        """MICRO-PT85 (grammar 1.8) · the value of a column under the name of
+        every other arrival that reads it (``name#2`` with ``source_column``,
+        :func:`s3dgraphy.mappings.authoring.expand_also`), in place."""
+        columns = (self.mapping or {}).get('column_mappings') if isinstance(self.mapping, dict) else None
+        if columns and isinstance(row_data, dict):
+            from ..mappings.authoring import fill_also
+            fill_also(row_data, columns)
+        return row_data
 
     def _process_row_mapped(self, row_data: Dict[str, Any]) -> Optional[Node]:
         """Process a row with explicit mapping configuration."""

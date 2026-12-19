@@ -180,6 +180,25 @@ def iri_segment(text: str) -> str:
                    for c in str(text))
 
 
+def _in_domain(ctx, subject, predicate: Optional[str]) -> bool:
+    """MICRO-PT85 · ``subject`` (already typed in ``ctx``) falls within the
+    domain the CIDOC registry gives ``predicate``: one of its rdf:type is the
+    domain class or a subclass of it. A predicate the registry does not know,
+    or one without a declared domain, is not checked (True)."""
+    from .. import cidoc_registry as _reg
+    pred = _reg.resolve(predicate) if predicate else None
+    if not pred:
+        return True
+    domains = _reg.domain_of(pred)
+    if not domains:
+        return True
+    for t in ctx.objects(subject, RDF.type):
+        cls = _reg.resolve(str(t))
+        if cls and any(_reg.is_a(cls, d) for d in domains):
+            return True
+    return False
+
+
 def _term_iri_of(node) -> Optional[URIRef]:
     """The IRI of the term a PropertyNode carries (``data.concept``, a dict
     ``{concept}`` or a bare IRI), or None — a word is not a concept."""
@@ -1468,8 +1487,15 @@ class RDFExporter:
 
             <property> crm:P2_has_type <term> .     # every controlled quale
             <term> a crm:E55_Type .                 # (E57_Material: the material)
-            <unit> crm:P45_consists_of <term> .     # material_type only
+            <unit> crm:P45_consists_of <term> .     # material_type
+            <unit> crm:P103_was_intended_for <term> # the function (1.6.34)
+            <unit> crm:P62_depicts <term> .         # the subject (1.6.34)
                                                     # (mappings.term_unit_predicate)
+
+        MICRO-PT85 (qualia 1.6.34): the predicate to the unit only where the
+        class of the unit allows it — its rdf:type within the domain the
+        CIDOC registry gives the predicate (:func:`_in_domain`): P103 and P62
+        on a functional unit (E24), never on a US (an E18, not an E71).
 
         The term is ``data.concept`` (an IRI; a word is not a concept and
         gets nothing, counted in ``stats["qualia_terms_label_only"]``). A
@@ -1516,7 +1542,15 @@ class RDFExporter:
             unit_pred = _resolve_prefixed(rule.get("unit_predicate"))
             if unit_pred is not None:
                 for owner in owners.get(pn.node_id, []):
-                    ctx.add((self._node_iri(g.graph_id, owner), unit_pred, term))
+                    o_iri = self._node_iri(g.graph_id, owner)
+                    # MICRO-PT85 (qualia 1.6.34) · only where the class of
+                    # the unit allows it: its rdf:type within the domain of
+                    # the predicate (P103 an E71, P62 an E24, P45 an E18)
+                    if not _in_domain(ctx, o_iri, rule.get("unit_predicate")):
+                        self.stats["qualia_terms_unit_out_of_domain"] = (
+                            self.stats.get("qualia_terms_unit_out_of_domain", 0) + 1)
+                        continue
+                    ctx.add((o_iri, unit_pred, term))
             self.stats["qualia_terms"] = self.stats.get("qualia_terms", 0) + 1
 
     def _emit_condition_states(self, g: S3DGraph, ctx) -> None:

@@ -249,6 +249,21 @@ def arrivals_and_connectors(mapping: Dict[str, Any], lang: str = "en") -> Dict[s
                     "arrival": arr["key"], "status": status,
                     "transforms": transforms_of(column),
                     "path": [*base, name]})
+            # MICRO-PT85 · grammar 1.8: the other arrivals of the column (also)
+            items = column.get("also") if isinstance(column.get("also"), list) else []
+            for i, item in enumerate(items):
+                if not isinstance(item, dict):
+                    continue
+                for arr in _arrivals_of_column(name, item, lang):
+                    a = arrivals.setdefault(arr["key"], {**arr, "used": 0})
+                    a["used"] += 1
+                    connectors.append({
+                        "id": f"{record + '.' if record else ''}{name}+{i + 1}→{arr['key']}",
+                        "column": name, "record": record,
+                        "source_path": column.get("source_path") or name,
+                        "arrival": arr["key"], "status": status_of(item),
+                        "transforms": transforms_of(item),
+                        "path": [*base, name, "also", i], "also": i})
             # the epochs a column's period/phase lead to are in epoch_mappings
     for i, item in enumerate(mapping.get("epoch_mappings") or []):
         if not isinstance(item, dict):
@@ -327,6 +342,33 @@ def _voice_entry(voices: Dict[str, Any], voice: str) -> Tuple[Optional[str], Dic
     return None, {}
 
 
+def matrix_arc(edge: Optional[str]) -> Optional[Dict[str, Any]]:
+    """MICRO-PT85 (E.D., 19 Dec 2026, decision 5) · the arc of the MATRIX an
+    edge gives, as the connections datamodel says it (``implies``):
+
+    * ``{"edge": "is_after", "reading": "after"}`` — the unit that says the
+      relation is AFTER the other («Copre»: overlies → is_after, «è dopo»);
+    * ``{"edge": "is_after", "reading": "before"}`` — the other is after it
+      («Coperto da»: the arc runs from the other unit);
+    * ``{"edge": "has_same_time", "reading": "same"}`` — contemporary
+      («Uguale a», «Si lega a»);
+    * ``None`` — the edge orders nothing in the Matrix.
+
+    ``is_after`` / ``is_before`` are the Matrix's own arcs."""
+    if not edge:
+        return None
+    from ..edges.connections_loader import get_connections_datamodel
+    dm = get_connections_datamodel()
+    if edge in ("is_after", "is_before"):
+        return {"edge": "is_after", "reading": "after" if edge == "is_after" else "before"}
+    direction = dm.temporal_direction(edge)
+    if direction is not None:
+        return {"edge": "is_after", "reading": "after" if direction else "before"}
+    if edge in dm.same_time_edges():
+        return {"edge": "has_same_time", "reading": "same"}
+    return None
+
+
 def relation_band(mapping: Dict[str, Any]) -> List[Dict[str, Any]]:
     """One row per kind of bond the source says, and what it becomes:
 
@@ -339,6 +381,10 @@ def relation_band(mapping: Dict[str, Any]) -> List[Dict[str, Any]]:
     * ``value_relation`` — ``value_relations[i]``: «A» → edge → «B»;
     * ``record_link`` — ``record_links[i]``: a record nested in (``by: tree``)
       or referring to (``by: key``) another → its CIDOC property or edge.
+
+    MICRO-PT85 · every row also says the arc of the Matrix that its edge gives
+    (``matrix``, :func:`matrix_arc`; None when it gives none): the band shows
+    on one line the relation read in the sheet and the arc that is born of it.
     """
     rows: List[Dict[str, Any]] = []
     for record, base, block in _blocks(mapping):
@@ -394,6 +440,13 @@ def relation_band(mapping: Dict[str, Any]) -> List[Dict[str, Any]]:
                          "target_kind": "cidoc" if item.get("cidoc") else "edge",
                          "status": status_of(item), "notes": notes_of(item),
                          "path": ["record_links", i]})
+    for row in rows:
+        edge = row.get("target") if row.get("target_kind") == "edge" else None
+        if edge is None and row.get("target_kind") == "cidoc":
+            from .authoring import cidoc_index
+            props = cidoc_index()["properties"].get(str(row.get("target"))) or []
+            edge = props[0]["edge_type"] if props else None
+        row["matrix"] = matrix_arc(edge)
     return rows
 
 

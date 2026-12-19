@@ -321,7 +321,7 @@ def test_a_value_relation_reaches_what_the_package_states(tmp_path):
     from s3dgraphy import api
     from s3dgraphy.graph import Graph
     from s3dgraphy.mappings.authoring import SCHEMA_VERSION, validate_package
-    assert SCHEMA_VERSION == "1.7"  # 1.7: voices (PT83)
+    assert SCHEMA_VERSION == "1.8"  # 1.8: also (PT85); 1.7: voices (PT83)
     pkg = _icon_package()
     v = validate_package(pkg)
     assert v["ok"], v["errors"]

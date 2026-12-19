@@ -49,7 +49,7 @@ def _edges(g):
 def test_the_vocabulary_declares_the_scope():
     from s3dgraphy.nodes.base_node import load_json_mapping
     q = load_json_mapping("em_qualia_types.json")
-    assert q["metadata"]["version"] == "1.6.33"
+    assert q["metadata"]["version"] == "1.6.34"
     assert "scope_rule" in q["metadata"]
     for qid in ("evidence_type_max", "evidence_type_min", "depth_top", "depth_bottom", "refers_to_time",
                 "computation_parameter", "computation_descriptor"):

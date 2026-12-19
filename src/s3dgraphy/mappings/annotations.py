@@ -94,6 +94,7 @@ def entries(mapping: Dict[str, Any]) -> Iterator[Tuple[str, Optional[str], Dict[
                 if isinstance(col, dict) and not str(name).startswith("_"):
                     yield f"{base}.column_mappings.{name}", name, col
                     yield from _voice_entries(f"{base}.column_mappings.{name}", name, col)
+                    yield from _also_entries(f"{base}.column_mappings.{name}", name, col)
             for list_key in ("relations", "value_relations"):      # MICRO-PT72
                 for i, item in enumerate(record.get(list_key) or []):
                     if isinstance(item, dict):
@@ -106,6 +107,7 @@ def entries(mapping: Dict[str, Any]) -> Iterator[Tuple[str, Optional[str], Dict[
             if isinstance(col, dict) and not str(name).startswith("_"):
                 yield f"column_mappings.{name}", name, col
                 yield from _voice_entries(f"column_mappings.{name}", name, col)
+                yield from _also_entries(f"column_mappings.{name}", name, col)
         for key in _ITEM_LISTS:
             for i, item in enumerate(mapping.get(key) or []):
                 if isinstance(item, dict):
@@ -113,6 +115,17 @@ def entries(mapping: Dict[str, Any]) -> Iterator[Tuple[str, Optional[str], Dict[
     for name, col in (mapping.get("excluded_columns") or {}).items():
         if isinstance(col, dict) and not str(name).startswith("_"):
             yield f"excluded_columns.{name}", name, col
+
+
+def _also_entries(where: str, name: str, column: Dict[str, Any]
+                  ) -> Iterator[Tuple[str, Optional[str], Dict[str, Any]]]:
+    """MICRO-PT85 (grammar 1.8) · the arrivals in ``also`` of a column: each
+    may carry its notes, read from the same source column."""
+    items = column.get("also")
+    if isinstance(items, list):
+        for i, item in enumerate(items):
+            if isinstance(item, dict):
+                yield f"{where}.also[{i}]", name, item
 
 
 def _voice_entries(where: str, name: str, column: Dict[str, Any]

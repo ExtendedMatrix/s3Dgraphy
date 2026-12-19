@@ -42,17 +42,19 @@ def _quale(qid):
 
 def test_1_the_rule_is_declared():
     q = _qualia()
-    assert q["metadata"]["version"] == "1.6.33"
+    assert q["metadata"]["version"] == "1.6.34"
     rule = q["metadata"]["term_rule"]
     assert rule["rdf"] == {"from_property": "crm:P2_has_type", "term_class": "crm:E55_Type"}
     assert set(rule["not_for"]) == {"type", "layer_nature", "conservation_state"}
     m = _quale("material_type")["mappings"]
     assert m["term_unit_predicate"] == "crm:P45_consists_of"
     assert m["term_class"] == "crm:E57_Material"
-    # only the material says its term of the unit (the others wait for E.D.)
+    # the material says its term of the unit; since 1.6.34 (MICRO-PT85) also
+    # the function (P103) and the depicted subject (P62), on a functional unit
     others = [x["id"] for c in q["qualia_categories"] for s in c["subcategories"].values()
               for x in s["qualia"] if (x.get("mappings") or {}).get("term_unit_predicate")]
-    assert others == ["material_type"]
+    assert sorted(others) == ["iconographic_subject", "material_type", "primary_function",
+                              "secondary_functions"]
 
 
 def test_1_p45_is_a_live_crm_property_with_the_right_domain():

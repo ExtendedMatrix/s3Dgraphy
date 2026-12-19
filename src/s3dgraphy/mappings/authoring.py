@@ -139,6 +139,32 @@ Schema 1.4, additions only:
   of the package;
 * ``start`` / ``end`` on a constant ``EpochNode``, and ``link: false`` on a
   constant (made, not linked to the record) — schema 1.6.
+
+## More than one arrival for a column (MICRO-PT85, E.D. 19 Dec 2026) — schema 1.8
+
+A column of a TABLE is keyed by its name, so it had one arrival only; a field
+of an XML could already have two (a second entry ``name#2`` on the same
+``source_path``). ``also: [{...}, ...]`` on a column gives a table the same:
+each item is one more arrival of the SAME value, written with the keys an
+arrival has (``node_type``, ``cidoc``, ``property_name``, ``is_linked_entity``
+with its link, ``is_description``, ``value_terms``, ``unit``, ``separator``,
+``notes``…). It never carries the column's identity (``is_id``, ``is_key``,
+``is_relation``, ``is_filter``, ``is_passthrough``, ``constant``) nor a
+source of its own (``source_column``, ``source_path``, a nested ``also``):
+the source is the column. :func:`expand_also` reads it as entries of their own,
+``name#2``, ``name#3`` (the first number no other entry has), each with
+``source_column: name`` — what the importers read; the column keeps its first
+arrival. A property arriving there is named by its quale (``display_name``),
+the column's name being the first arrival's. A 1.7 reader ignores ``also`` and imports the first arrival only.
+
+## The transformations (MICRO-PT85, E.D. 19 Dec 2026, decision 3)
+
+The transformations an editor shows on a line are the keys that already
+exist: a vocabulary (``value_terms``), a unit (``unit`` / ``unit_column`` /
+``measures``), a date read beside (``act_date_column`` / ``act_year_column``),
+the division of a text (``separator``). No ``transform`` key is added until a
+concrete case needs one (a conversion of units with a factor, a date format):
+then it is a decision on the grammar, not an editor's.
 """
 
 from __future__ import annotations
@@ -190,7 +216,11 @@ from typing import Any, Dict, List, Optional, Tuple
 #: (the band «Relazioni» of the editor). The edge stays the subsystem's: a
 #: voice given another edge is refused by the contract. A 1.6 reader ignores
 #: them (importers ignore notes).
-SCHEMA_VERSION = "1.7"
+#: "1.8" (MICRO-PT85, E.D. 19 Dec 2026, decision 2 on the PT83 report): ``also``
+#: on a column — more than one arrival for a column of a TABLE, each item an
+#: arrival of the same value (:func:`expand_also`: ``name#2``… with
+#: ``source_column``). A 1.7 reader imports the first arrival only.
+SCHEMA_VERSION = "1.8"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -246,6 +276,138 @@ def format_of(mapping: Dict[str, Any]) -> str:
     return str(source_settings(mapping).get("format_type") or "xlsx").lower()
 
 
+# ── MICRO-PT85 · grammar 1.8 · more than one arrival for a column ────────────
+
+#: What an arrival in ``also`` may not carry: the column's identity and its
+#: source stay the column's.
+ALSO_REFUSED = ("is_id", "is_key", "is_relation", "is_filter", "is_passthrough",
+                "filter_required", "handled_by", "voices", "constant",
+                "also", "source_column", "source_path")
+
+#: The keys that say WHERE an arrival goes — an item of ``also`` names one.
+_ARRIVAL_KEYS = ("node_type", "cidoc", "property_name", "is_linked_entity",
+                 "is_description", "measures")
+
+
+def also_entry_names(columns: Dict[str, Any], name: str) -> List[str]:
+    """The names :func:`expand_also` gives the ``also`` items of ``name``, in
+    order: ``name#2``, ``name#3``… skipping a name another entry already has
+    (an XML's ``name#2``)."""
+    column = (columns or {}).get(name)
+    items = column.get("also") if isinstance(column, dict) else None
+    if not isinstance(items, list):
+        return []
+    taken = set(columns)
+    out: List[str] = []
+    n = 2
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        while f"{name}#{n}" in taken:
+            n += 1
+        out.append(f"{name}#{n}")
+        taken.add(out[-1])
+    return out
+
+
+def expand_also(columns: Dict[str, Any]) -> Dict[str, Any]:
+    """``column_mappings`` with every ``also`` arrival as an entry of its own
+    (grammar 1.8) — a new dict, the input untouched. The column keeps its
+    first arrival (``also`` taken off); each item becomes ``name#N`` right
+    after it, with ``source_column: name`` (and the column's ``source_path``,
+    for an XML), the keys of :data:`ALSO_REFUSED` dropped. A block without
+    ``also`` comes back equal."""
+    if not isinstance(columns, dict) or not any(
+            isinstance(c, dict) and "also" in c for c in columns.values()):
+        return columns
+    out: Dict[str, Any] = {}
+    for name, column in columns.items():
+        if not isinstance(column, dict) or "also" not in column:
+            out[name] = column
+            continue
+        out[name] = {k: v for k, v in column.items() if k != "also"}
+        items = [i for i in (column.get("also") or []) if isinstance(i, dict)] \
+            if isinstance(column.get("also"), list) else []
+        for key, item in zip(also_entry_names(columns, name), items):
+            entry = {k: v for k, v in item.items() if k not in ALSO_REFUSED}
+            entry["source_column"] = name
+            if entry.get("property_name") and not entry.get("display_name"):
+                # the property of a second arrival is named by its quale: the
+                # column's name is already the first arrival's (one id each)
+                entry["display_name"] = str(entry["property_name"])
+            if column.get("source_path"):
+                entry["source_path"] = column["source_path"]
+            out[key] = entry
+    return out
+
+
+def expand_mapping_also(mapping: Dict[str, Any]) -> Dict[str, Any]:
+    """A mapping (flat or a package) with :func:`expand_also` applied to every
+    ``column_mappings`` — a shallow copy where something changed, the same
+    object otherwise."""
+    if not isinstance(mapping, dict):
+        return mapping
+    out = mapping
+    if isinstance(mapping.get("column_mappings"), dict):
+        cols = expand_also(mapping["column_mappings"])
+        if cols is not mapping["column_mappings"]:
+            out = dict(mapping)
+            out["column_mappings"] = cols
+    if isinstance(mapping.get("records"), list):
+        records = []
+        changed = False
+        for r in mapping["records"]:
+            if isinstance(r, dict) and isinstance(r.get("column_mappings"), dict):
+                cols = expand_also(r["column_mappings"])
+                if cols is not r["column_mappings"]:
+                    r = {**r, "column_mappings": cols}
+                    changed = True
+            records.append(r)
+        if changed:
+            out = dict(out) if out is mapping else out
+            out["records"] = records
+    return out
+
+
+def check_also(columns: Dict[str, Any], errors: List[str]) -> None:
+    """The shape of ``also`` (grammar 1.8): a list of objects, each naming
+    where it arrives and carrying none of :data:`ALSO_REFUSED`."""
+    for name, column in (columns or {}).items():
+        if not isinstance(column, dict) or "also" not in column:
+            continue
+        items = column["also"]
+        if not isinstance(items, list):
+            errors.append(f"column {name!r}: also is a list of arrivals [{{...}}, ...]")
+            continue
+        for i, item in enumerate(items):
+            where = f"column {name!r}: also[{i}]"
+            if not isinstance(item, dict):
+                errors.append(f"{where} is not an object")
+                continue
+            refused = [k for k in ALSO_REFUSED if k in item]
+            if refused:
+                errors.append(f"{where} carries {', '.join(refused)}: an arrival in also "
+                              f"takes the value of the column, never its identity nor "
+                              f"a source of its own")
+            if not any(item.get(k) for k in _ARRIVAL_KEYS):
+                errors.append(f"{where} arrives nowhere: name node_type, cidoc, "
+                              f"property_name, is_linked_entity or is_description")
+
+
+def fill_also(row: Dict[str, Any], columns: Dict[str, Any]) -> Dict[str, Any]:
+    """A row read from a source, with the value of its column under the name
+    of every arrival that reads it (``source_column``, grammar 1.8) — in
+    place, and returned. A value already there (an XML read by
+    ``source_path``) is left as it is."""
+    for name, column in (columns or {}).items():
+        if not isinstance(column, dict):
+            continue
+        src = column.get("source_column")
+        if src and src in row and row.get(name) in (None, ""):
+            row[name] = row[src]
+    return row
+
+
 def normalize_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
     """A mapping with its CIDOC choices RESOLVED — a copy, never in place.
 
@@ -277,6 +439,8 @@ def normalize_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
         out["records"] = records
         return out
     index = cidoc_index()
+    if isinstance(out.get("column_mappings"), dict):
+        out["column_mappings"] = expand_also(out["column_mappings"])   # grammar 1.8
     for name, column in (out.get("column_mappings") or {}).items():
         if not isinstance(column, dict):
             continue
@@ -377,6 +541,10 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
         errors.append("column_mappings is missing or empty: a mapping with no "
                       "columns maps nothing")
         columns = {}
+    # MICRO-PT85 · grammar 1.8: the shape of `also`, then every arrival is
+    # checked as an entry of its own
+    check_also(columns, errors)
+    columns = expand_also(columns)
     settings = source_settings(mapping)
     fmt = str(settings.get("format_type") or "").lower()
     if fmt not in FORMATS:
@@ -2731,7 +2899,7 @@ def check_stamp(mapping: Dict[str, Any]) -> List[str]:
         out.append(
             f"mapping grammar {was!r} vs {is_!r}: additions only (notes, "
             f"excluded columns since 1.1, value_terms since 1.2, voices since "
-                f"1.7), the descriptor "
+                f"1.7, also since 1.8), the descriptor "
             f"reads as before — "
             f"re-validate it to record the grammar it was checked against")
     for field, label in (("node_datamodel", "node"),

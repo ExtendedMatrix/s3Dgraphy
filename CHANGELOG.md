@@ -5,6 +5,24 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The closures of PT83 and PT84** (MICRO-PT85, 19 December 2026; E.D. «mi torna, procedi»
+  on the questions of the two reports). **Mapping grammar 1.8, more than one arrival for a
+  column of a table**: `also: [{...}]` on a column, each item an arrival of the same value
+  (never the column's identity nor a source of its own); `authoring.expand_also` reads it as
+  `name#2`, `name#3`… with `source_column`, the contract and the validation check every
+  arrival, the importers (csv, xlsx, sqlite/pyArchInit, fmpxml, xml) apply all of them
+  (`BaseImporter._fill_also`), the desk draws one connector per arrival (path
+  `…/also/<i>`), the notes of an arrival are entries. The nine shipped mappings re-stamped 1.8.
+  **Transformations**: the existing keys only, said in `docs/importers/mapping_schema.rst`.
+  **The band «Relazioni»**: every row carries `matrix`, the arc of the Matrix its edge gives
+  (`desk.matrix_arc`, read from the connections datamodel's `implies`: overlies → is_after
+  «after», is_overlain_by «before», equals → has_same_time, none). **P103 and P62 on the
+  functional units** (qualia 1.6.34): `primary_function` / `secondary_functions` declare
+  `term_unit_predicate` `crm:P103_was_intended_for`, `iconographic_subject` `crm:P62_depicts`;
+  the exporter writes a term's predicate to the unit only where the unit's RDF class falls
+  within the predicate's domain (CIDOC registry): on a FunctionalUnitNodeGroup (E24), not on
+  a US (an E18 that is not an E71). No production node for the technique. Tests
+  `tests/test_pt85_chiusure_pt83_pt84.py`.
 - **The terms of the other qualia in RDF, and the proposal that carries a sign** (MICRO-PT84,
   19 December 2026; E.D. «procedi» on the questions of the PT82 report). **The term of a
   controlled field** (qualia 1.6.33, `metadata.term_rule`): a PropertyNode of a
