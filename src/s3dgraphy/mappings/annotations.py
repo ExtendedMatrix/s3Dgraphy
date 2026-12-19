@@ -72,7 +72,7 @@ _ORCID = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 #: The lists of a one-record mapping whose items may carry notes.
-_ITEM_LISTS = ("relations", "epoch_mappings")
+_ITEM_LISTS = ("relations", "epoch_mappings", "value_relations")
 
 
 # ── where the notes are ──────────────────────────────────────────────────────
@@ -93,9 +93,10 @@ def entries(mapping: Dict[str, Any]) -> Iterator[Tuple[str, Optional[str], Dict[
             for name, col in (record.get("column_mappings") or {}).items():
                 if isinstance(col, dict) and not str(name).startswith("_"):
                     yield f"{base}.column_mappings.{name}", name, col
-            for i, item in enumerate(record.get("relations") or []):
-                if isinstance(item, dict):
-                    yield f"{base}.relations[{i}]", None, item
+            for list_key in ("relations", "value_relations"):      # MICRO-PT72
+                for i, item in enumerate(record.get(list_key) or []):
+                    if isinstance(item, dict):
+                        yield f"{base}.{list_key}[{i}]", None, item
         for i, item in enumerate(mapping.get("record_links") or []):
             if isinstance(item, dict):
                 yield f"record_links[{i}]", None, item
@@ -215,6 +216,15 @@ def mapped_columns(mapping: Dict[str, Any]) -> List[str]:
                 for key in ("act_year_column", "act_date_column"):
                     if col.get(key):
                         out.append(str(col[key]))
+                # MICRO-PT72 · what a column reads beside its own path: the key
+                # of the record it cites, the parts of a measure
+                if isinstance(col.get("key"), dict) and col["key"].get("path"):
+                    out.append(str(col["key"]["path"]))
+                if isinstance(col.get("measures"), dict):
+                    base = str(col.get("source_path") or name)
+                    for part in ("name", "value", "unit"):
+                        if col["measures"].get(part):
+                            out.append(f"{base}/{col['measures'][part]}")
     for item in mapping.get("epoch_mappings") or []:
         if isinstance(item, dict):
             for key in ("period_column", "phase_column", "site_column"):
@@ -350,6 +360,17 @@ def _quale(property_name: str) -> Optional[Dict[str, Any]]:
     return found or {"id": qid}
 
 
+def _is_property_term(term: str) -> bool:
+    """A CIDOC PROPERTY (P48_has_preferred_identifier, crm:P2_has_type), by the
+    registry or, outside it, by its number."""
+    from .. import cidoc_registry as cr
+    entry = cr.lookup(term)
+    if entry:
+        return entry.get("kind") == "property"
+    local = term.split(":")[-1]
+    return bool(re.match(r"^(P|AP|O|L|K|HP)\d", local))
+
+
 def class_capability(term: str, via: str = "") -> Dict[str, Any]:
     """One CIDOC class, as s3Dgraphy can use it: ``{term, via, in_registry,
     compact, family, em_types, glyph}`` — ``glyph``: ``own`` (an EM type with a
@@ -360,6 +381,16 @@ def class_capability(term: str, via: str = "") -> Dict[str, Any]:
     out: Dict[str, Any] = {"term": term, "via": via, "kind": "class",
                            "in_registry": bool(entry and entry["kind"] == "class")}
     if not out["in_registry"]:
+        # MICRO-PT72 · a class the CIDOC registry does not hold but an EM type
+        # implements (hdto:HC1_Heritage_Entity → HeritageEntityNode, drawn with
+        # its own glyph): known through the node datamodel, not «none»
+        from .authoring import _candidates_of, cidoc_index
+        implementers = [c["em_type"] for c in _candidates_of(cidoc_index(), term)]
+        if implementers:
+            out.update(in_registry=True, source="datamodel", compact=term, family=None,
+                       em_types=implementers,
+                       glyph="own" if any(has_own_glyph(t) for t in implementers) else "family")
+            return out
         out.update(compact=None, family=None, em_types=[], glyph="none")
         return out
     compact = entry.get("compact") or cr.resolve(term)
@@ -430,12 +461,20 @@ def column_capabilities(name: str, column: Dict[str, Any]) -> List[Dict[str, Any
             out.append({"term": str(column["property_name"]), "via": "property_name",
                         "kind": "quale", "in_registry": False, "quale": None})
         else:
-            cls = (quale.get("mappings") or {}).get("cidoc_crm") or quale.get("cidoc")
+            maps = quale.get("mappings") or {}
+            cls = maps.get("cidoc_crm") or quale.get("cidoc")
             cap = {"term": str(column["property_name"]), "via": "property_name",
                    "kind": "quale", "in_registry": True, "quale": quale.get("id")}
             out.append(cap)
-            if cls:
+            if cls and _is_property_term(str(cls)):
+                # MICRO-PT72 · a PROPERTY written where the class goes is read
+                # as what it is, never as a class
+                out.append(property_capability(str(cls), f"quale {quale.get('id')}"))
+            elif cls:
                 out.append(class_capability(str(cls), f"quale {quale.get('id')}"))
+            if maps.get("unit_predicate"):
+                out.append(property_capability(str(maps["unit_predicate"]),
+                                               f"quale {quale.get('id')} (unit_predicate)"))
     for key in ("link_edge_type", "edge_type"):
         if column.get(key):
             out.append(property_capability(str(column[key]), key))

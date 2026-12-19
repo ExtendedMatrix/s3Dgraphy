@@ -1030,13 +1030,31 @@ def label_in(concept: Mapping[str, Any], lang: Optional[str]) -> Optional[Tuple[
     return None
 
 
+def _package_of(summary: Dict[str, Any]) -> Optional[str]:
+    """The id of the installed PACKAGE that carries a vocabulary (its carrier
+    ``extension:<id>``), or None: a vocabulary installed by itself."""
+    for c in summary.get("carriers") or ([summary["carrier"]] if summary.get("carrier") else []):
+        c = str(c or "")
+        if c.startswith("extension:") and len(c) > len("extension:"):
+            return c[len("extension:"):]
+    return None
+
+
 def search(text: str, *, lang: Optional[str] = None, serves: Optional[str] = None,
            vocabularies: Optional[Iterable[str]] = None, limit: int = 30) -> List[Dict[str, Any]]:
     """Candidates for a text in the installed vocabularies — EXACT (the text is
     a label, accents and case aside) before CLOSE (one contains the other,
     whole words). Never an identity: a person confirms. ``serves`` keeps the
     vocabularies that serve that quale; ``lang`` decides which label each
-    candidate shows (the text's language, else English, else any)."""
+    candidate shows (the text's language, else English, else any).
+
+    MICRO-PT72 (E.D., 19 Dec 2026, decision 7) · the vocabularies an installed
+    PACKAGE carries are searched too: one that declares no ``serves`` is kept
+    under any ``serves`` (a package's list says nothing of the qualia it may
+    serve: starc.types holds kinds of objects and techniques), and every
+    candidate says where it comes from — ``origin`` ``package`` (with
+    ``package``, the package's id) or ``authority`` (a vocabulary installed by
+    itself: an authority, a central package)."""
     key = norm_label(text)
     if not key:
         return []
@@ -1045,7 +1063,9 @@ def search(text: str, *, lang: Optional[str] = None, serves: Optional[str] = Non
     for s, idx in ready_vocabularies():
         if allowed is not None and s["id"] not in allowed:
             continue
-        if serves and serves not in (s.get("serves") or []):
+        package = _package_of(s)
+        if serves and serves not in (s.get("serves") or []) \
+                and not (package and not s.get("serves")):
             continue
         seen = set()
         exact = idx["labels"].get(key, [])
@@ -1070,7 +1090,9 @@ def search(text: str, *, lang: Optional[str] = None, serves: Optional[str] = Non
                 out.append({"uri": uri, "label": shown[0], "lang": shown[1], "match": match,
                             "vocabulary": s["id"], "version": s.get("version"),
                             "attribution": s.get("attribution"), "tier": s.get("tier"),
-                            "broader": c.get("broader") or []})
+                            "broader": c.get("broader") or [],
+                            "origin": "package" if package else "authority",
+                            "package": package})
     out.sort(key=lambda c: (c["match"] != "exact", len(c["label"]), c["vocabulary"], c["uri"]))
     return out[:limit]
 

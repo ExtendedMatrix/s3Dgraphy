@@ -4959,6 +4959,27 @@
     "de": "Werkzeugspuren"
    }
   },
+  "type": {
+   "label": {
+    "en": "Type",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Tipo",
+    "el": "Τύπος",
+    "he": "סוג",
+    "es": "Tipo",
+    "pl": "Typ",
+    "ro": "Tip",
+    "fr": "Type",
+    "de": "Typ"
+   }
+  },
   "uncertainty_factors": {
    "label": {
     "en": "Uncertainty Factors",

@@ -5,6 +5,26 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The Derynia icon: the object, its strata, its measures** (MICRO-PT72, 19 December 2026; E.D.
+  accepted the proposals of the PT67 report). **Mapping grammar 1.4** (additions only, the shipped
+  mappings re-stamped): `is_key` (the record's stable identifier, written as the quale
+  `alternative_label`; records are looked up by key before name) and `key: {path, scope}` on a
+  linked entity (`authoring.key_matches`: equal, or one ends the other at "/"); `link_reverse`
+  (the edge from the entity to the record); `class_by_value` on the id column; `value_relations`
+  (edges between records of one kind named by their values); `measures` (XML: name, value, unit →
+  the dimension qualia, the unit in the PropertyNode's `data.unit`) and `unit` / `unit_column` on
+  a property column. Records of a package are matched by class as well as by name. **Connections
+  1.6.75**: `identified_with` admits a SpecialFindUnit / ReusedSpecialFind as target (the HC1
+  identifies the movable object that carries the physical relations); **em.ttl 1.6.42**
+  (em:identifiedWith ranges over crm:E18_Physical_Thing). **Qualia 1.6.29**: the quale `type`
+  (crm:E55_Type by crm:P2_has_type, the concept in `data.concept`, no new field); inventory_number,
+  legal_status, access_conditions, conservation_status name their CLASS in `cidoc_crm` and their
+  property in `unit_predicate` (P48 was read as a class). **Nodes 1.6.79** (the PropertyNode
+  `unit` note). `annotations.class_capability` knows a class an EM type implements outside the
+  CIDOC registry (HC1: glyph `own`); a property term is read as a property.
+  `authorities.packages.search` keeps a package vocabulary with no `serves` under any quale and
+  says where each candidate comes from (`origin` package | authority, `package`), passed on by
+  `mapping_term_candidates`. tests/test_pt72_oggetto_strati_misure.py.
 - **Sub-studies, parallel graphs, movable things** (MICRO-PT56, 18 December 2026; design table
   of E.D., 13 December 2026: the Basilica Iulia and its blocks, the faces of Bursich's statues, a
   detached trench). **Connections 1.6.74**: `includes_study` admits a `StudyNode` as source —

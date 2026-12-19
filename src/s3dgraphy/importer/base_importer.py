@@ -201,6 +201,11 @@ def _required_kwargs(node_class, given_names) -> Dict[str, Any]:
     return out
 
 
+#: MICRO-PT72 · the quale a record's KEY is written as: another label of the
+#: element in a source (P1_is_identified_by), no field in data.
+KEY_QUALE = "alternative_label"
+
+
 def _declared_quale(cfg: Dict[str, Any]) -> Optional[str]:
     """The quale id a column's ``property_name`` names, or None (MICRO-PT65)."""
     name = (cfg or {}).get('property_name')
@@ -543,10 +548,31 @@ class BaseImporter(ABC):
         # ✅ Check if we're working with existing graph (MappedXLSXImporter with existing_graph)
         is_enriching_existing = getattr(self, '_use_existing_graph', False)
         
-        # ✅ Try to find existing node by name 
-        existing_node = self._find_node_by_name(target_name)
-        
+        # MICRO-PT72 · the record's KEY (is_key) recognises it across files
+        # BEFORE its name; a keyed record not found by key is matched by name
+        # among the nodes of its own class only (in Derynia the heritage
+        # entity and the object it is identified with share one name)
+        record_key = self._record_key(row_data)
+        existing_node = self._find_by_key(record_key) if record_key else None
+        if existing_node is not None:
+            if existing_node.name != target_name:
+                self.warnings.append(
+                    f"record {target_name!r} recognised by its key {record_key!r} in the node "
+                    f"named {existing_node.name!r} (a reference): the record's name is kept")
+                existing_node.name = target_name
+                self._names = None
+        elif record_key or getattr(self, 'match_by_class', False):
+            # MICRO-PT72 · a keyed record, or a record of a PACKAGE (each record
+            # kind has its class): a node of another class with the same name
+            # is not this record
+            existing_node = self._find_record_by_name(target_name)
+        else:
+            # ✅ Try to find existing node by name
+            existing_node = self._find_node_by_name(target_name)
+
         if existing_node:
+            if record_key:
+                self._write_key(existing_node, record_key)
             #print(f"Found existing node: {existing_node.name} (ID: {existing_node.node_id})")
             # Process properties for existing node
             self._process_properties(row_data, existing_node.node_id, existing_node)
@@ -584,6 +610,7 @@ class BaseImporter(ABC):
                     strat_type = excel_type
 
             node_class = get_stratigraphic_node_class(strat_type)
+            _by_value = self._class_by_value(target_name)     # MICRO-PT72
             # BUGFIX-XLSXIMPORTER (2026-08-06): honour the node_type DECLARED on the
             # ID column (e.g. a source_list maps ID → DocumentNode). Resolved by
             # class name from Node.node_type_map. A stratigraphic ID column keeps
@@ -611,6 +638,14 @@ class BaseImporter(ABC):
             # entity that CARRIES its class (no more a mute generic Node)
             _id_cfg = (self.mapping or {}).get('column_mappings', {}).get(self._get_id_column() or '', {}) or {}
             _direct = bool(_id_cfg.get('cidoc_direct')) and not _id_cfg.get('node_type')
+            if _by_value is not None:
+                # MICRO-PT72 · class_by_value: the class the value names wins
+                node_class, strat_type, _cidoc_by_value = _by_value
+                _direct = _cidoc_by_value is not None
+                # the id column's own declared value (cidoc_via) belongs to ITS class
+                _id_cfg = {k: v for k, v in _id_cfg.items() if k != 'cidoc_via'}
+                if _direct:
+                    _id_cfg = dict(_id_cfg, cidoc=_cidoc_by_value, cidoc_resolved_from=None)
 
             import uuid
             if _direct:
@@ -642,6 +677,8 @@ class BaseImporter(ABC):
                     new_node.data.setdefault(str(_k), _v)
 
             self.graph.add_node(new_node)
+            if record_key:
+                self._write_key(new_node, record_key)
             self._process_properties(row_data, new_node.node_id, new_node)
             self._process_linked_entities(row_data, new_node)
             return new_node
@@ -736,6 +773,10 @@ class BaseImporter(ABC):
                 # found) by `_process_linked_entities` — never also a property
                 if col_config.get('is_linked_entity'):
                     skip_columns.add(col_name)
+                # MICRO-PT72 · the record's KEY is written as alternative_label
+                # (_write_key); a column of MEASURES makes its own properties
+                if col_config.get('is_key') or col_config.get('measures'):
+                    skip_columns.add(col_name)
 
             # 2. Epoch columns and their START/END companions (handled in _process_epochs)
             epoch_base_columns = set()
@@ -783,7 +824,8 @@ class BaseImporter(ABC):
                         # projection reads its CIDOC property from — and the
                         # name stays the one shown
                         self._create_property(node_id, prop_name, prop_value,
-                                              property_type=_declared_quale(col_config))
+                                              property_type=_declared_quale(col_config),
+                                              unit=self._unit_of(col_config, row_data))
                         # MICRO-PT66 · the value mapped onto a vocabulary term
                         self._write_value_term(f"{node_id}_{prop_name}", col_config,
                                                self._clean_value_for_ui(prop_value))
@@ -796,6 +838,168 @@ class BaseImporter(ABC):
                     prop_value = row_data[col_name]
                     if not self._is_invalid_id(prop_value):
                         self._create_property(node_id, prop_name, prop_value)
+
+        # MICRO-PT72 · the measures (value and unit into dimension qualia)
+        if 'column_mappings' in self.mapping:
+            self._process_measures(row_data, node_id)
+
+    # ── MICRO-PT72 · keys, class by value, measures ──────────────────────────
+
+    def _record_key(self, row_data: Dict[str, Any]) -> str:
+        """The record's key: the value of its ``is_key`` column, or ''."""
+        for col_name, cfg in ((self.mapping or {}).get('column_mappings') or {}).items():
+            if isinstance(cfg, dict) and cfg.get('is_key'):
+                value = row_data.get(col_name)
+                return '' if self._is_invalid_id(value) else str(self._clean_value_for_ui(value) or '')
+        return ''
+
+    def _key_index(self) -> list:
+        """``[(key, node)]`` — the keys written on the nodes (alternative_label
+        PropertyNodes reached by has_property), rebuilt when the graph grew."""
+        sig = (len(self.graph.nodes), len(self.graph.edges))
+        cache = getattr(self, '_keys_cache', None)
+        if cache is not None and cache[0] == sig:
+            return cache[1]
+        props = {n.node_id: n for n in self.graph.nodes
+                 if getattr(n, 'node_type', None) == 'property'
+                 and getattr(n, 'property_type', None) == KEY_QUALE}
+        out = []
+        for e in self.graph.edges:
+            if e.edge_type == 'has_property' and e.edge_target in props:
+                owner = self.graph.find_node_by_id(e.edge_source)
+                if owner is not None:
+                    out.append((str(getattr(props[e.edge_target], 'value', '') or ''), owner))
+        self._keys_cache = (sig, out)
+        return out
+
+    def _find_by_key(self, key: str):
+        """The node whose written key names the same record (key_matches)."""
+        from ..mappings.authoring import key_matches
+        for written, node in self._key_index():
+            if key_matches(written, key):
+                return node
+        return None
+
+    def _write_key(self, node, key: str) -> None:
+        """The key on the node, as its quale alternative_label: written once; a
+        longer key that ends the one written (the record's own identifier
+        after a reference's ``Organization/2``) replaces it."""
+        from ..mappings.authoring import key_matches
+        prop_id = f"{node.node_id}_{KEY_QUALE}"
+        prop = self.graph.find_node_by_id(prop_id)
+        if prop is not None:
+            old = str(getattr(prop, 'value', '') or '')
+            if key_matches(old, key) and len(key) > len(old):
+                prop.value = key
+                prop.description = key
+            return
+        # a node that may not carry a property (has_property not allowed from
+        # its type: a DTC device) keeps no key — said, never a generic edge
+        if not self.graph.validate_connection(node.node_type, 'property', 'has_property'):
+            self.warnings.append(f"key {key!r} of {node.name!r} not written: has_property is not "
+                                 f"allowed from {type(node).__name__} — found by name only")
+            return
+        self._create_property(node.node_id, KEY_QUALE, key, property_type=KEY_QUALE)
+        self.keys_written = getattr(self, 'keys_written', 0) + 1
+
+    def _find_record_by_name(self, name: str):
+        """The first node named ``name`` that is of the class this record is
+        born with (an instance of it; a CIDOC entity of the same CIDOC class)."""
+        node_class, _strat, cidoc = self._record_class(name)
+        for node in self.graph.nodes:
+            if not (node.name == name or self._original_name(node) == name):
+                continue
+            if cidoc is not None:
+                if getattr(node, 'node_type', None) == cidoc:
+                    return node
+            elif isinstance(node, node_class):
+                return node
+        return None
+
+    def _class_by_value(self, value: str):
+        """``(node_class, strat_type, cidoc_class)`` the id column's
+        ``class_by_value`` names for this value, or None."""
+        id_cfg = ((self.mapping or {}).get('column_mappings') or {}).get(self._get_id_column() or '', {}) or {}
+        cbv = id_cfg.get('class_by_value') or {}
+        if value not in cbv:
+            return None
+        from ..mappings.authoring import resolve_class_term
+        got = resolve_class_term(cbv[value])
+        if got is None:
+            return None
+        if got['em_type'] is None:
+            from ..nodes.cidoc_entity_node import CidocEntityNode
+            return CidocEntityNode, None, got['cidoc']
+        if got['strat']:
+            return get_stratigraphic_node_class(got['em_type']), got['em_type'], None
+        from ..nodes.base_node import Node as _Node
+        cls = next(c for c in _Node.node_type_map.values() if getattr(c, '__name__', None) == got['em_type'])
+        return cls, None, None
+
+    def _record_class(self, value: str):
+        """``(node_class, strat_type, cidoc_class)`` a record with this id value
+        is born with (class_by_value, else the id column's class)."""
+        got = self._class_by_value(value)
+        if got is not None:
+            return got
+        id_cfg = ((self.mapping or {}).get('column_mappings') or {}).get(self._get_id_column() or '', {}) or {}
+        if id_cfg.get('cidoc_direct') and not id_cfg.get('node_type'):
+            from ..nodes.cidoc_entity_node import CidocEntityNode
+            return CidocEntityNode, None, _cidoc_class_of(id_cfg)
+        nt = self._get_node_type_from_id_column()
+        from ..nodes.base_node import Node as _Node
+        cls = next((c for c in _Node.node_type_map.values() if getattr(c, '__name__', None) == nt), None)
+        return (cls or get_stratigraphic_node_class(nt)), None, None
+
+    def _unit_of(self, cfg: Dict[str, Any], row_data: Dict[str, Any]) -> Optional[str]:
+        """The unit of a property's value: ``unit`` (fixed) or the value of
+        ``unit_column`` in this row."""
+        if cfg.get('unit'):
+            return str(cfg['unit'])
+        col = cfg.get('unit_column')
+        if col and not self._is_invalid_id(row_data.get(col)):
+            return str(self._clean_value_for_ui(row_data.get(col)) or '') or None
+        return None
+
+    def _process_measures(self, row_data: Dict[str, Any], node_id: str) -> None:
+        """Every column with ``measures``: one PropertyNode per measure, of the
+        dimension quale its name maps to, the number as value, ``data.unit``.
+        The reader hands the measures of a record as a JSON list of
+        ``{name, value, unit}`` (XMLImporter)."""
+        import json as _json
+        from ..mappings.contract import known_property_names
+        known = known_property_names()
+        for col_name, cfg in ((self.mapping or {}).get('column_mappings') or {}).items():
+            if not isinstance(cfg, dict) or not isinstance(cfg.get('measures'), dict):
+                continue
+            raw = row_data.get(col_name)
+            if self._is_invalid_id(raw):
+                continue
+            try:
+                items = _json.loads(raw) if isinstance(raw, str) else raw
+            except ValueError:
+                continue
+            qualia = {str(k).strip().lower(): v for k, v in (cfg['measures'].get('qualia') or {}).items()}
+            for item in items or []:
+                name = str((item or {}).get('name') or '').strip()
+                value = str((item or {}).get('value') or '').strip()
+                if not name or not value:
+                    continue
+                quale = qualia.get(name.lower())
+                qid = known.get(str(quale or '').lower())
+                if not qid:
+                    self.warnings.append(f"measure {name!r} of column {col_name!r}: no quale "
+                                         f"in measures.qualia — not imported")
+                    continue
+                prop_name = qid
+                k = 2
+                while self.graph.find_node_by_id(f"{node_id}_{prop_name}") is not None and \
+                        str(getattr(self.graph.find_node_by_id(f"{node_id}_{prop_name}"), 'value', '')) != value:
+                    prop_name = f"{qid}_{k}"
+                    k += 1
+                self._create_property(node_id, prop_name, value, property_type=qid,
+                                      unit=str(item.get('unit') or '').strip() or None)
+                self.measures_written = getattr(self, 'measures_written', 0) + 1
 
     # ── MICRO-PT55 · the fifth role: a linked entity ─────────────────────────
 
@@ -848,8 +1052,14 @@ class BaseImporter(ABC):
             node_class, type_name = self._linked_entity_class(cfg)
             edge_type = self._linked_entity_edge(col_name, cfg, record_node, type_name)
             cidoc_class = type_name if getattr(node_class, '__name__', '') == 'CidocEntityNode' else None
+            keys = self._linked_keys(row_data, col_name, cfg, chunks, sep, seen)
+            reverse = bool(cfg.get('link_reverse'))
             for value in seen:
-                entity = self._find_linked_entity(value, node_class, cidoc_class)
+                # MICRO-PT72 · the KEY of the record it cites, before the name
+                key = keys.get(value, '')
+                entity = self._find_by_key(key) if key else None
+                if entity is None:
+                    entity = self._find_linked_entity(value, node_class, cidoc_class)
                 if entity is record_node:
                     # never the record itself: in Derynia a decoration named
                     # «Gilding» has the type «Gilding», and two generic nodes
@@ -861,10 +1071,40 @@ class BaseImporter(ABC):
                 if entity is None:
                     entity = self._new_linked_entity(value, node_class, cfg, cidoc_class)
                     self.linked_entities_created = getattr(self, 'linked_entities_created', 0) + 1
-                edge_id = f"{record_node.node_id}__{edge_type}__{entity.node_id}"
+                if key:
+                    self._write_key(entity, key)
+                src, tgt = (entity, record_node) if reverse else (record_node, entity)
+                edge_id = f"{src.node_id}__{edge_type}__{tgt.node_id}"
                 if not self.graph.find_edge_by_id(edge_id):
-                    self.graph.add_edge(edge_id, record_node.node_id, entity.node_id, edge_type)
+                    self.graph.add_edge(edge_id, src.node_id, tgt.node_id, edge_type)
                 self._linked_entity_term(entity, cfg, value)
+
+    def _linked_keys(self, row_data: Dict[str, Any], col_name: str, cfg: Dict[str, Any],
+                     chunks: list, sep, seen: list) -> Dict[str, str]:
+        """``{value: key}`` for a linked entity that declares ``key`` (MICRO-PT72):
+        the reader hands the key values in ``<column>#key``, aligned with the
+        repeated siblings (REPEAT_JOIN); a chunk split by a separator into
+        several values names no single record, so its items get no key."""
+        spec = cfg.get('key')
+        if not isinstance(spec, dict) or not spec.get('path'):
+            return {}
+        raw = row_data.get(f"{col_name}#key")
+        if raw is None:
+            raw = row_data.get(str(spec['path']))
+        if self._is_invalid_id(raw):
+            return {}
+        from ..mappings.authoring import REPEAT_JOIN, reference_key
+        key_chunks = str(raw).split(REPEAT_JOIN)
+        out: Dict[str, str] = {}
+        for i, chunk in enumerate(chunks):
+            if i >= len(key_chunks):
+                break
+            values = [v.strip() for v in (chunk.split(sep) if sep else [chunk]) if v.strip()]
+            if len(values) == 1 and values[0] in seen:
+                k = reference_key(key_chunks[i], spec.get('scope'))
+                if k:
+                    out.setdefault(values[0], k)
+        return out
 
     # ── MICRO-PT66 · a source value onto a term of a vocabulary ──────────────
 
@@ -929,6 +1169,11 @@ class BaseImporter(ABC):
         # edges only); its class answers for the CIDOC relation below
         from ..nodes.cidoc_entity_node import is_cidoc_class_type
         em_entity_type = "CidocEntityNode" if is_cidoc_class_type(entity_type) else entity_type
+        record_cidoc = record_node.node_type
+        if cfg.get('link_reverse'):
+            # MICRO-PT72 · the edge goes from the entity to the record
+            record_type, em_entity_type = em_entity_type, record_type
+            record_cidoc, entity_type = entity_type, record_node.node_type
         try:
             from ..mappings.authoring import allowed_edges, cidoc_index
             if not wanted and cfg.get('link_cidoc'):
@@ -947,7 +1192,7 @@ class BaseImporter(ABC):
             # relation, when the registry's domain and range allow it
             from ..cidoc_entities import canonical_property, relation_verdict
             prop = canonical_property(cfg.get('link_cidoc'))
-            ok, why = (relation_verdict(record_node.node_type, entity_type, prop)
+            ok, why = (relation_verdict(record_cidoc, entity_type, prop)
                        if prop else (False, "no CIDOC property named"))
             if ok:
                 chosen = prop
@@ -1021,7 +1266,7 @@ class BaseImporter(ABC):
         return node
 
     def _create_property(self, node_id: str, prop_name: str, prop_value: Any,
-                         property_type: Optional[str] = None):
+                         property_type: Optional[str] = None, unit: Optional[str] = None):
         """Create a property node and connect it to the parent node."""
         
         # ✅ Skip se valore non valido
@@ -1055,7 +1300,7 @@ class BaseImporter(ABC):
                 description=str(prop_value),
                 value=str(prop_value),
                 property_type=property_type or prop_name,
-                data={},
+                data={"unit": unit} if unit else {},
                 url="",
             )
             

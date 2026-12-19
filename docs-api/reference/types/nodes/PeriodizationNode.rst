@@ -5,7 +5,7 @@ PeriodizationNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.78, connections 1.6.74) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.79, connections 1.6.75) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *A set of horizons: one way of cutting time into named, ordered spans, shared by every graph of the project.*
 

@@ -66,7 +66,7 @@ def xml(tmp_path):
 
 def test_repeated_is_part_of_the_grammar_and_checked():
     from s3dgraphy.mappings.authoring import SCHEMA_VERSION, validate_mapping
-    assert SCHEMA_VERSION == "1.3"
+    assert SCHEMA_VERSION >= "1.3"  # 1.4: PT72
     m = _mapping()
     assert validate_mapping(m)["ok"], validate_mapping(m)["errors"]
     m["records"][0]["column_mappings"]["Name"]["repeated"] = True     # not a linked entity

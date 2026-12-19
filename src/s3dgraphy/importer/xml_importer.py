@@ -94,7 +94,9 @@ class XMLImporter(BaseImporter):
         from ..mappings.authoring import (_xml_leaves, _xml_records, _local,
                                           source_settings)
 
-        from ..mappings.authoring import _xml_records_at, _xml_all_values, REPEAT_JOIN
+        from ..mappings.authoring import (_xml_records_at, _xml_all_values, _xml_all_pairs,
+                                          _xml_measures, REPEAT_JOIN)
+        import json
         settings = source_settings(self.mapping or {})
         tree = ET.parse(self.filepath)
         root = tree.getroot()
@@ -106,15 +108,31 @@ class XMLImporter(BaseImporter):
         # MICRO-PT67 · a column that declares `repeated` reads EVERY sibling at
         # its path, not the first: one cell, the values joined by REPEAT_JOIN,
         # split again into one linked entity each (BaseImporter)
+        columns = {n: c for n, c in (self.mapping.get("column_mappings") or {}).items()
+                   if isinstance(c, dict)}
         repeated = sorted({str(c.get("source_path") or name)
-                           for name, c in (self.mapping.get("column_mappings") or {}).items()
-                           if isinstance(c, dict) and c.get("repeated")})
+                           for name, c in columns.items() if c.get("repeated")})
+        # MICRO-PT72 · a repeated linked entity's KEY (an attribute of each
+        # sibling), aligned with its values; the MEASURES of a record
+        keyed = {str(c.get("source_path") or n): str(c["key"]["path"])
+                 for n, c in columns.items()
+                 if c.get("repeated") and isinstance(c.get("key"), dict) and c["key"].get("path")}
+        measured = {str(c.get("source_path") or n): c["measures"]
+                    for n, c in columns.items() if isinstance(c.get("measures"), dict)}
         for element, position in _xml_records_at(root, record_path):
             row = _xml_leaves(element)
             for path in repeated:
                 values = _xml_all_values(element, path)
                 if values:
                     row[path] = REPEAT_JOIN.join(values)
+                if path in keyed:
+                    attr = keyed[path][len(path) + 2:]
+                    pairs = _xml_all_pairs(element, path, attr)
+                    if pairs:
+                        row[keyed[path]] = REPEAT_JOIN.join(k for _v, k in pairs)
+            for path, spec in measured.items():
+                found = _xml_measures(element, path, spec)
+                row[path] = json.dumps(found, ensure_ascii=False) if found else ""
             rows.append(row)
             self.record_positions.append(position)
         return rows
@@ -137,6 +155,10 @@ class XMLImporter(BaseImporter):
                 continue
             path = str((column or {}).get("source_path") or name)
             row[name] = record.get(path, "")
+            key = (column or {}).get("key")
+            if isinstance(key, dict) and key.get("path"):
+                # MICRO-PT72 · the key of the record a linked entity cites
+                row[f"{name}#key"] = record.get(str(key["path"]), "")
         return row
 
     def parse(self) -> Graph:
@@ -163,8 +185,47 @@ class XMLImporter(BaseImporter):
                     f"record skipped ({exc}): "
                     f"{ {k: v for k, v in list(row.items())[:3]} }")
         self._apply_relations(records)
+        self._apply_value_relations(records)
         self._finish_relative_chronology("imported")
         return self.graph
+
+    def _apply_value_relations(self, records: List[Dict[str, Any]]) -> None:
+        """MICRO-PT72 · ``value_relations``: an edge between two nodes of THIS
+        record kind named by their id values (the sequence of an icon's strata,
+        read from the names of its positions). A value no record carries is
+        said, never invented."""
+        items = self.mapping.get("value_relations") or []
+        if not items:
+            return
+        from ..mappings.authoring import link_edge, _link_type
+        id_col = self._get_id_column()
+        by_value: Dict[str, Any] = {}
+        for record, node in zip(records, self.record_nodes):
+            if node is None:
+                continue
+            value = self._clean_value_for_ui(self._row_for_mapping(record).get(id_col))
+            if value:
+                by_value.setdefault(str(value), node)
+        for rel in items:
+            if not isinstance(rel, dict):
+                continue
+            src, tgt = by_value.get(str(rel.get("source"))), by_value.get(str(rel.get("target")))
+            if src is None or tgt is None:
+                self.warnings.append(
+                    f"value relation {rel.get('source')!r}→{rel.get('target')!r}: "
+                    f"{'source' if src is None else 'target'} not among the records read")
+                continue
+            edge_type, as_asked = link_edge(rel.get("cidoc"), rel.get("edge_type"),
+                                            _link_type(src), _link_type(tgt))
+            if not as_asked:
+                self.warnings.append(
+                    f"value relation {rel.get('source')!r}→{rel.get('target')!r}: "
+                    f"{rel.get('edge_type') or rel.get('cidoc')} is not allowed from "
+                    f"{_link_type(src)} to {_link_type(tgt)} — linked by generic_connection")
+            edge_id = f"{src.node_id}__{edge_type}__{tgt.node_id}"
+            if not self.graph.find_edge_by_id(edge_id):
+                self.graph.add_edge(edge_id, src.node_id, tgt.node_id, edge_type)
+                self.value_relations_added = getattr(self, "value_relations_added", 0) + 1
 
     def _passes_filters(self, row: Dict[str, Any]) -> bool:
         for column, wanted in (self.filters or {}).items():

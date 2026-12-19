@@ -10,10 +10,10 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev197 |
-| nodes datamodel | 1.6.78 |
-| connections datamodel | 1.6.74 |
-| qualia datamodel | 1.6.28 |
+| s3dgraphy (library) | 1.6.0.dev198 |
+| nodes datamodel | 1.6.79 |
+| connections datamodel | 1.6.75 |
+| qualia datamodel | 1.6.29 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
 | CRMsci | 3.2 |
@@ -22,7 +22,9 @@ Every figure on this page is read off the datamodels and the installed package a
 | CRMinf | 1.2.1 |
 | HDT-O | 1.1 |
 | PROV-O | W3C Recommendation 2013-04-30 |
-| CRMem | 1.6.41 |
+| CRMem | 1.6.42 |
+
+> ⚠ The generated node registry declares node datamodel version `1.6.78` while the node datamodel itself is at `1.6.79`. The registry's `--check` mode compares class entries only, so a version drift like this one passes unnoticed. Regenerate with `python -m s3dgraphy.tools.sync_node_datamodel`.
 
 ## Node types
 
@@ -63,7 +65,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 318 |
-| test modules in tests/ | 336 |
+| test modules in tests/ | 338 |
 | test modules in tests/*/ | 85 |
 
 ## Alignment by ontology

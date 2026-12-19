@@ -197,7 +197,13 @@ def candidates(value: str, *, vocabulary: Optional[str] = None, serves: Optional
     for h in hits:
         if not h.get("uri"):
             continue
-        out.append({"concept": h["uri"], "label": h.get("label") or "",
-                    "lang": h.get("lang") or "", "vocabulary": h.get("vocabulary"),
-                    "version": h.get("version"), "match": h.get("match")})
+        c = {"concept": h["uri"], "label": h.get("label") or "",
+             "lang": h.get("lang") or "", "vocabulary": h.get("vocabulary"),
+             "version": h.get("version"), "match": h.get("match")}
+        # MICRO-PT72 · where the term comes from: an installed package (its
+        # id) or an authority — when the search says it
+        if h.get("origin"):
+            c["origin"] = h["origin"]
+            c["package"] = h.get("package")
+        out.append(c)
     return out

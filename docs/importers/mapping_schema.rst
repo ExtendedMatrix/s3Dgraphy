@@ -76,6 +76,42 @@ before — in Derynia six ``PaintingSurface/Materials`` of one decoration were o
 material. Only a linked entity may declare it (an error otherwise); in a table
 it is said as a warning, a cell has no siblings. A 1.2 reader reads the first.
 
+Keys, measures, class by value, relations by value (schema 1.4)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MICRO-PT72 (E.D., 19 December 2026, on the Derynia icon). Additions only: a
+1.3 mapping reads as before.
+
+- ``"is_key": true`` on a column: the record's **stable identifier** (one per
+  record). It is written on the node as the quale ``alternative_label`` and the
+  importer looks the record up **by key first**, by name after; a record found
+  by key takes the record's name (a warning says so).
+- ``"key": {"path": "<source path of the identifier>", "scope": "<kind>"}`` on a
+  linked entity: the identifier the reference carries (an XML attribute such as
+  ``…/@sps_id``); the reference key is ``scope/value``. Two keys match when they
+  are equal or one ends the other at a ``/`` (``Organization/2`` matches
+  ``http://…/Organization/2``); the longer one is kept. With ``repeated`` the
+  path is an attribute of the same element, read for every sibling.
+- ``"link_reverse": true`` on a linked entity: the edge goes from the entity to
+  the record (``identified_with`` from the HC1 to the object it identifies).
+- ``"class_by_value": {"<value>": "<EM type or CIDOC class>"}`` on the id
+  column: the class of the record chosen by its value (the strata of an icon US,
+  its gilding UL); a value not listed keeps the column's class.
+- ``"value_relations": [{"source", "target", "edge_type" | "cidoc"}]`` on a
+  record: edges between records of this kind named by their id values (the
+  upper preparation *overlies* the lower), checked against the datamodel as any
+  edge.
+- ``"measures": {"name", "value", "unit"?, "qualia": {"<source name>": "<quale>"}}``
+  on a column of an XML: each element at its path is one measure; its name
+  chooses the dimension quale (``length``, ``width``…), its value becomes the
+  PropertyNode's value and its unit the PropertyNode's ``data.unit``. In a
+  table, ``"unit"`` (fixed) or ``"unit_column"`` on a column with
+  ``property_name`` say the same.
+
+A package of records (``records``) is matched by class as well as by name: a
+record of one class is never merged into a node of another class with the same
+name (the object and the heritage entity of the same icon).
+
 Notes and excluded columns (schema 1.1)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

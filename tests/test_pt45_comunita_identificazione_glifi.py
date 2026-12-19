@@ -107,7 +107,7 @@ def test_the_ttl_parse_and_the_terms_have_v11_local_names():
 
 def test_the_datamodel_declares_the_community_beside_the_author():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.78"  #   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4);   1.6.77 MICRO-DM4 (the sample's symbol); 1.6.76 MICRO-DM2 (sample from a find); 1.6.75 MICRO-DM1 (SampleNode);1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once); 1.6.73 MICRO-PT50
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.79"  #   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4);   1.6.77 MICRO-DM4 (the sample's symbol); 1.6.76 MICRO-DM2 (sample from a find); 1.6.75 MICRO-DM1 (SampleNode);1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once); 1.6.73 MICRO-PT50
     c = dm["rights_nodes"]["CommunityNode"]
     assert c["mapping"]["cidoc"] == "E74 Group"
     assert set(c["properties"]) == {"name", "description"}      # no field of its own
@@ -117,7 +117,7 @@ def test_the_datamodel_declares_the_community_beside_the_author():
 
 def test_hp12_and_hp13_reach_the_group_not_the_author():
     c = _json("s3Dgraphy_connections_datamodel.json")
-    assert c["s3Dgraphy_connections_model_version"] == "1.6.74"
+    assert c["s3Dgraphy_connections_model_version"] == "1.6.75"
     et = c["edge_types"]
     for k, iri, rev in (("regards_as_origin", "hdto:HP12_regards_as_origin", "is_regarded_as_origin_by"),
                         ("had_target", "hdto:HP13_had_target", "was_community_for")):
@@ -146,7 +146,8 @@ def test_the_identification_is_an_attribution_with_author_and_date():
     c = _json("s3Dgraphy_connections_datamodel.json")
     iw = c["edge_types"]["identified_with"]
     assert iw["allowed_connections"] == {"source": ["HeritageEntityNode"],
-                                         "target": ["FunctionalUnitNodeGroup"]}
+                                         "target": ["FunctionalUnitNodeGroup", "SpecialFindUnit",
+                                                    "ReusedSpecialFind"]}  # PT72: the movable object
     assert iw["mapping"]["cidoc"] == "em:identifiedWith"
     assert "sameAs" not in iw["mapping"]["cidoc"]
     assert set(iw["attributes"]) == {"author", "date", "source"}

@@ -102,6 +102,39 @@ Two more additions, both optional, so `SCHEMA_VERSION` still stays "1":
   nearest common container); ``by: "key"`` links it to the records whose
   ``target_field`` holds the value of its ``source_field``. A package reads an
   XML; a mapping without ``records`` reads exactly as before.
+
+## The same record across files, the movable object (MICRO-PT72, E.D. 19 Dec 2026)
+
+Schema 1.4, additions only:
+
+* ``is_key: true`` — the column that is the record's KEY, its stable identifier
+  in the source (``IdentificationNumber`` of a CyI record,
+  ``http://echoes/Organization/2``). An import finds the node of a record BY
+  ITS KEY before it looks at its name, and writes the key on the node as the
+  quale ``alternative_label`` (no field in data). Where a source has no key the
+  name stays the way, as before;
+* ``key: {path, scope?}`` on a linked entity — the key of the record it cites
+  (``<OriginatorOfReference sps_id="2" sps_type="Organization">``: path
+  ``OriginatorOfReference/@sps_id``, scope ``Organization``, key
+  ``Organization/2``). A key matches a node's key when they are equal or one
+  ends the other at a ``/`` (``Organization/2`` ends
+  ``http://echoes/Organization/2``). With ``repeated`` the path is an attribute
+  of the same element (``<source_path>/@sps_id``), read for every sibling;
+* ``link_reverse: true`` on a linked entity — the edge goes FROM the entity TO
+  the record (an HC1 heritage entity ``identified_with`` the object a record
+  describes);
+* ``class_by_value: {value: class}`` on the id column — the class of the node
+  chosen by its value (an EM type code, an EM type, or a CIDOC class): the
+  strata of an icon are US, its gilding an UL;
+* ``measures: {name, value, unit?, qualia: {source name: quale}}`` on a
+  column whose ``source_path`` is the repeated element of ONE measure (an XML):
+  each element becomes a PropertyNode of the dimension quale named by its
+  name, the number as value and the unit in ``data.unit`` (node datamodel
+  1.6.79); ``unit`` (fixed) or ``unit_column`` on a property column does the
+  same for a table;
+* ``value_relations: [{source, target, edge_type | cidoc}]`` on a record — an
+  edge between two nodes of THIS record kind named by their id values: the
+  sequence of the strata of an icon, read from the names of its positions.
 """
 
 from __future__ import annotations
@@ -125,7 +158,16 @@ from typing import Any, Dict, List, Optional, Tuple
 #: "1.3" (MICRO-PT67, 18 Dec 2026): ``repeated`` on a linked-entity column of
 #: an XML — every sibling at its path is an entity of its own (Derynia's six
 #: materials of one decoration); a 1.2 reader reads the first, as before.
-SCHEMA_VERSION = "1.3"
+#: "1.4" (MICRO-PT72, E.D. 19 Dec 2026): the same record across files and what
+#: a record of a movable object needs — ``is_key`` (a column that is the
+#: record's stable identifier, recognised across files BEFORE the name) and
+#: ``key`` on a linked entity (the identifier of the record it cites);
+#: ``link_reverse`` (the edge goes from the entity to the record);
+#: ``class_by_value`` on the id column (the record's class chosen by its value);
+#: ``measures`` (value and unit into the dimension qualia) and ``unit`` /
+#: ``unit_column`` on a property; ``value_relations`` (edges between records
+#: named by their values). A 1.3 reader ignores all of them, as before.
+SCHEMA_VERSION = "1.4"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -380,6 +422,8 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
             elif column["repeated"] and fmt != "xml":
                 warnings.append(f"column {name!r}: repeated is read in an XML only — "
                                 f"a table cell has no siblings (use separator)")
+        # MICRO-PT72 · keys, reverse links, class by value, measures, units
+        _check_pt72_column(name, column, columns, fmt, errors, warnings)
         # MICRO-PT66 · a source value mapped onto a term of a vocabulary
         from .value_terms import check as _check_terms
         _terr, _twarn = _check_terms(name, column)
@@ -389,6 +433,11 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
         if target and target not in columns:
             errors.append(f"column {name!r}: target_id_column {target!r} is not "
                           f"a mapped column")
+    keys = [name for name, c in columns.items() if isinstance(c, dict) and c.get("is_key")]
+    if len(keys) > 1:
+        errors.append(f"more than one is_key column ({', '.join(sorted(keys))}): a record "
+                      f"has one key")
+    _check_value_relations(mapping, columns, index, errors, warnings)
     for i, relation in enumerate(mapping.get("relations") or []):
         if not isinstance(relation, dict):
             errors.append(f"relations[{i}] is not an object")
@@ -444,6 +493,193 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
                     f"{edge_type!r} from {src_type} to {tgt_type} "
                     f"(allowed: {', '.join(sorted(legal)) or 'none'})")
     return {"ok": not errors, "errors": errors, "warnings": warnings}
+
+
+# ── MICRO-PT72 · grammar 1.4 ─────────────────────────────────────────────────
+
+def key_matches(a: Any, b: Any) -> bool:
+    """Two keys name the same record: equal, or one ENDS the other at a ``/``
+    (``Organization/2`` and ``http://echoes/Organization/2``). Case and the
+    spaces around are not part of a key; an empty key matches nothing."""
+    x, y = str(a or "").strip(), str(b or "").strip()
+    if not x or not y:
+        return False
+    if x == y:
+        return True
+    return x.endswith("/" + y) or y.endswith("/" + x)
+
+
+def reference_key(value: Any, scope: Optional[str]) -> str:
+    """The key a reference names: ``<scope>/<value>``, or the value alone."""
+    v = str(value or "").strip()
+    if not v:
+        return ""
+    s = str(scope or "").strip().strip("/")
+    return f"{s}/{v}" if s else v
+
+
+def resolve_class_term(term: Any) -> Optional[Dict[str, Any]]:
+    """What a class written in a mapping makes: ``{em_type, strat, cidoc,
+    via?}`` — a stratigraphic code (US, UL…), an EM class name, or a CIDOC class
+    resolved to the EM type that implements it (else a CIDOC entity of that
+    class, ``em_type`` None). None when it is none of these."""
+    t = str(term or "").strip()
+    if not t:
+        return None
+    from ..utils.utils import STRATIGRAPHIC_CLASS_MAP
+    if t in STRATIGRAPHIC_CLASS_MAP:
+        return {"em_type": t, "strat": True, "cidoc": None}
+    from ..nodes.base_node import Node as _Node
+    if any(getattr(c, "__name__", None) == t for c in _Node.node_type_map.values()):
+        return {"em_type": t, "strat": False, "cidoc": None}
+    chosen = default_candidate(_candidates_of(cidoc_index(), t))
+    if chosen:
+        out = {"em_type": chosen["em_type"], "strat": chosen["em_type"] in STRATIGRAPHIC_CLASS_MAP,
+               "cidoc": t}
+        if chosen.get("via"):
+            out["via"] = dict(chosen["via"])
+        return out
+    if _is_cidoc_class(t):
+        from ..nodes.cidoc_entity_node import canonical_class
+        return {"em_type": None, "strat": False, "cidoc": canonical_class(t)}
+    return None
+
+
+def _check_pt72_column(name: str, column: Dict[str, Any], columns: Dict[str, Any],
+                       fmt: str, errors: List[str], warnings: List[str]) -> None:
+    """The keys of schema 1.4 on one column, checked."""
+    if "is_key" in column:
+        if not isinstance(column["is_key"], bool):
+            errors.append(f"column {name!r}: is_key is true or false")
+        elif column["is_key"] and any(column.get(k) for k in (
+                "is_id", "is_linked_entity", "is_description", "is_relation", "property_name")):
+            errors.append(f"column {name!r}: the key of a record is its stable identifier — "
+                          f"it cannot also be the id, a linked entity, the description, a "
+                          f"relation or a property (it is written as alternative_label)")
+    if "key" in column:
+        key = column["key"]
+        if not column.get("is_linked_entity"):
+            errors.append(f"column {name!r}: key names the record a LINKED ENTITY cites — "
+                          f"only a linked entity may declare it (a record's own is is_key)")
+        elif not isinstance(key, dict) or not isinstance(key.get("path"), str) \
+                or not key.get("path"):
+            errors.append(f"column {name!r}: key is {{path, scope?}} — path the source path "
+                          f"of the identifier the reference carries")
+        else:
+            if key.get("scope") is not None and not isinstance(key.get("scope"), str):
+                errors.append(f"column {name!r}: key.scope is a string (the kind of record)")
+            src = str(column.get("source_path") or name)
+            if column.get("repeated") and not str(key["path"]).startswith(src + "/@"):
+                errors.append(f"column {name!r}: with repeated, key.path is an attribute of "
+                              f"the same element ({src}/@…), read for every sibling")
+    if "link_reverse" in column:
+        if not isinstance(column["link_reverse"], bool):
+            errors.append(f"column {name!r}: link_reverse is true or false")
+        elif column["link_reverse"] and not column.get("is_linked_entity"):
+            errors.append(f"column {name!r}: link_reverse turns the edge of a linked entity — "
+                          f"only a linked entity may declare it")
+    if "class_by_value" in column:
+        cbv = column["class_by_value"]
+        if not column.get("is_id"):
+            errors.append(f"column {name!r}: class_by_value chooses the class of the RECORD — "
+                          f"only the id column may declare it")
+        elif not isinstance(cbv, dict) or not cbv:
+            errors.append(f"column {name!r}: class_by_value is {{source value: class}}")
+        else:
+            for value, term in cbv.items():
+                if resolve_class_term(term) is None:
+                    errors.append(f"column {name!r}: class_by_value[{value!r}] {term!r} is "
+                                  f"neither an EM type nor a class of the CIDOC registry")
+    if "measures" in column:
+        m = column["measures"]
+        from .contract import known_property_names
+        known = known_property_names()
+        if not isinstance(m, dict) or not all(isinstance(m.get(k), str) and m.get(k)
+                                              for k in ("name", "value")):
+            errors.append(f"column {name!r}: measures is {{name, value, unit?, qualia}} — "
+                          f"name and value the paths, in the element of one measure")
+        else:
+            if fmt and fmt != "xml":
+                warnings.append(f"column {name!r}: measures is read in an XML (an element "
+                                f"per measure) — in a table use property_name with unit or "
+                                f"unit_column")
+            qualia = m.get("qualia")
+            if not isinstance(qualia, dict) or not qualia:
+                errors.append(f"column {name!r}: measures.qualia is {{source name: quale}} — "
+                              f"which dimension quale each measure is")
+            else:
+                for src_name, quale in qualia.items():
+                    if str(quale).strip().lower() not in known:
+                        errors.append(f"column {name!r}: measures.qualia[{src_name!r}] "
+                                      f"{quale!r} is not a quale of em_qualia_types")
+            if any(column.get(k) for k in ("is_id", "is_linked_entity", "property_name")):
+                errors.append(f"column {name!r}: a column of measures makes properties of "
+                              f"its own — it cannot also be the id, a linked entity or one "
+                              f"property")
+    for key in ("unit", "unit_column"):
+        if key in column:
+            if not column.get("property_name"):
+                errors.append(f"column {name!r}: {key} is the unit of a PROPERTY's value — "
+                              f"only a column with property_name may declare it")
+            elif not isinstance(column[key], str) or not column[key]:
+                errors.append(f"column {name!r}: {key} is a non-empty string")
+            elif key == "unit_column" and column[key] not in columns:
+                errors.append(f"column {name!r}: unit_column {column[key]!r} is not a mapped "
+                              f"column")
+
+
+def _check_value_relations(mapping: Dict[str, Any], columns: Dict[str, Any],
+                           index: Dict[str, Any], errors: List[str],
+                           warnings: List[str]) -> None:
+    """``value_relations``: edges between records of this kind named by their
+    id values."""
+    items = mapping.get("value_relations")
+    if items is None:
+        return
+    if not isinstance(items, list):
+        errors.append("value_relations is a list of {source, target, edge_type | cidoc}")
+        return
+    id_col = _id_column(columns)
+    cbv = (id_col or {}).get("class_by_value") or {}
+
+    def type_of(value: str) -> Optional[str]:
+        got = resolve_class_term(cbv.get(value)) if value in cbv else None
+        if got:
+            return got["em_type"] or got["cidoc"]
+        return _entity_type(id_col, index) if id_col else None
+
+    for i, rel in enumerate(items):
+        if not isinstance(rel, dict):
+            errors.append(f"value_relations[{i}] is not an object")
+            continue
+        if not rel.get("source") or not rel.get("target"):
+            errors.append(f"value_relations[{i}]: source and target are the id VALUES of two "
+                          f"records of this kind")
+            continue
+        if not rel.get("edge_type") and not rel.get("cidoc"):
+            errors.append(f"value_relations[{i}]: neither edge_type nor cidoc given")
+            continue
+        s, g = type_of(str(rel["source"])), type_of(str(rel["target"]))
+        if s and g:
+            from ..utils.utils import STRATIGRAPHIC_CLASS_MAP
+            s_cls = _class_of_code(s)  # noqa: F841 — STRATIGRAPHIC_CLASS_MAP read inside
+            g_cls = _class_of_code(g)
+            _edge, as_asked = link_edge(rel.get("cidoc"), rel.get("edge_type"), s_cls, g_cls)
+            if not as_asked:
+                warnings.append(f"value_relations[{i}] {rel['source']!r}→{rel['target']!r}: "
+                                f"{rel.get('edge_type') or rel.get('cidoc')} has no EM edge the "
+                                f"datamodel allows from {s_cls} to {g_cls} — it will be "
+                                f"linked by generic_connection")
+
+
+def _class_of_code(em_type: str) -> str:
+    """The class name ``allowed_connections`` is written in, for a type code
+    (US → StratigraphicUnit); anything else as it is."""
+    from ..utils.utils import STRATIGRAPHIC_CLASS_MAP
+    if em_type in STRATIGRAPHIC_CLASS_MAP:
+        from ..utils.utils import get_stratigraphic_node_class
+        return get_stratigraphic_node_class(em_type).__name__
+    return em_type
 
 
 def _importer_skips_property() -> frozenset:
@@ -1269,6 +1505,45 @@ def _xml_leaves(record, prefix: str = "") -> Dict[str, str]:
     return out
 
 
+def _xml_elements(record, path: str) -> List[Any]:
+    """Every element at a relative element ``path`` under one record."""
+    level = [record]
+    for step in [s for s in str(path).split("/") if s]:
+        level = [child for element in level for child in element if _local(child.tag) == step]
+    return level
+
+
+def _xml_all_pairs(record, path: str, attr: str) -> List[Tuple[str, str]]:
+    """MICRO-PT72 · ``[(text, attribute)]`` of every element at ``path`` with a
+    text, in document order — the values of a repeated linked entity and the key
+    each sibling carries (``sps_id``), aligned as :func:`_xml_all_values`
+    returns the values."""
+    out: List[Tuple[str, str]] = []
+    for element in _xml_elements(record, path):
+        text = str(element.text or "").strip()
+        if not text:
+            continue
+        value = next((v for k, v in (element.attrib or {}).items() if _local(k) == attr), "")
+        out.append((text, str(value or "").strip()))
+    return out
+
+
+def _xml_measures(record, path: str, spec: Dict[str, Any]) -> List[Dict[str, str]]:
+    """MICRO-PT72 · ``[{name, value, unit}]`` — one per element at ``path``
+    (the element of ONE measure), its name, value and unit read at the
+    relative paths ``spec`` names. A measure without a name or a value is not
+    one."""
+    out: List[Dict[str, str]] = []
+    for element in _xml_elements(record, path):
+        leaves = _xml_leaves(element)
+        name = str(leaves.get(str(spec.get("name") or ""), "") or "").strip()
+        value = str(leaves.get(str(spec.get("value") or ""), "") or "").strip()
+        unit = str(leaves.get(str(spec.get("unit") or ""), "") or "").strip() if spec.get("unit") else ""
+        if name and value:
+            out.append({"name": name, "value": value, "unit": unit})
+    return out
+
+
 #: MICRO-PT67 · how the XML reader hands a linked entity the values of its
 #: REPEATED siblings (``repeated: true``) in one cell: a character no partner
 #: writes (U+241E, SYMBOL FOR RECORD SEPARATOR), split again by the importer.
@@ -1337,6 +1612,8 @@ def record_mapping(package: Dict[str, Any], record: Dict[str, Any]) -> Dict[str,
     }
     if record.get("relations"):
         out["relations"] = record["relations"]
+    if record.get("value_relations"):
+        out["value_relations"] = record["value_relations"]       # MICRO-PT72
     return out
 
 
@@ -1451,6 +1728,8 @@ def _check_linked_entity(name: str, column: Dict[str, Any], columns: Dict[str, A
     record_type = _entity_type(id_col, index)
     entity_type = _entity_type(column, index)
     said = column.get("link_edge_type") or column.get("link_cidoc")
+    if column.get("link_reverse"):                 # MICRO-PT72 · entity → record
+        record_type, entity_type = entity_type, record_type
     edge, as_asked = link_edge(column.get("link_cidoc"), column.get("link_edge_type"),
                                record_type, entity_type)
     if not said:
@@ -1590,6 +1869,9 @@ def _run_package(package: Dict[str, Any], source: str, target: Any,
         one = record_mapping(package, record)
         importer = XMLImporter(source, mapping=one, existing_graph=target,
                                enrich_only=enrich_only)
+        # MICRO-PT72 · each record kind of a package has its class: a node of
+        # another class with the same name is not one of its records
+        importer.match_by_class = True
         importer.parse()
         run.records[key] = importer
         run.rows_read += importer.rows_read

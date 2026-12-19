@@ -188,8 +188,12 @@ def test_pyarchinit_rdf_projection(pyarchinit_graph, tmp_path):
     for s in groups:
         assert (s, rdflib.RDF.type, EM.CidocEntity) in store
     assert len(set(store.subject_objects(crm.P49_has_former_or_current_keeper))) == 3
-    # the quale's own CIDOC reading, from the quale (inventory_number: P48)
-    assert len(set(store.subjects(rdflib.RDF.type, crm.P48_has_preferred_identifier))) == 3
+    # the quale's own CIDOC reading, from the quale: inventory_number is an
+    # E42 Identifier reached by P48 (qualia 1.6.29, MICRO-PT72: P48 was written
+    # in the class slot, and the identifier came out typed with a property)
+    assert len(set(store.subjects(rdflib.RDF.type, crm.E42_Identifier))) == 3
+    assert len(set(store.subject_objects(crm.P48_has_preferred_identifier))) == 3
+    assert not set(store.subjects(rdflib.RDF.type, crm.P48_has_preferred_identifier))
 
 
 def test_pyarchinit_full_round_trip(pyarchinit_graph, tmp_path):
