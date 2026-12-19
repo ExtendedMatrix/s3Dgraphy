@@ -563,7 +563,8 @@ def merge_payloads(mine: Dict[str, Any], theirs: Dict[str, Any]) -> MergeOutcome
     merged: Dict[str, Any] = {
         "id": node_id,
         # identity is not a register: a type is decided when the node is made.
-        # If the two disagree, the newer node stamp decides — and nothing else in
+        # An EM type beats a CIDOC class (promotion is one-way, MICRO-PT73).
+        # Otherwise, if the two disagree, the newer node stamp decides — and nothing else in
         # this module lets identity race. Under the same stamp the greater type
         # name decides, so that the answer does not depend on which side is mine.
         "node_type": _merge_type(mine, theirs),
@@ -712,10 +713,23 @@ def merge_payloads(mine: Dict[str, Any], theirs: Dict[str, Any]) -> MergeOutcome
     return outcome
 
 
+def _is_ontology_class(node_type: Any) -> bool:
+    """A type spelt ``<prefix>:<local>`` (``crm:E21_Person``) is the class of a
+    CIDOC entity; an EM type never carries a colon. Pure on purpose: the room
+    decides without the registry, and the TS twin does the same."""
+    return isinstance(node_type, str) and ":" in node_type
+
+
 def _merge_type(mine: Dict[str, Any], theirs: Dict[str, Any]) -> Any:
     a, b = mine.get("node_type"), theirs.get("node_type")
     if not a or not b:
         return a or b
+    # MICRO-PT73 (E.D., 19 Dec 2026): promotion goes ONE way, CIDOC entity → EM
+    # type, never back — so an EM type wins over a CIDOC class whatever the
+    # clocks say (commutative by construction, no new field). A «demotion» is
+    # made by removing and re-creating the node, never by a type edit.
+    if _is_ontology_class(a) != _is_ontology_class(b):
+        return b if _is_ontology_class(a) else a
     order = clock_order(node_stamp(theirs), node_stamp(mine))
     if order == 0:
         return max(str(a), str(b))

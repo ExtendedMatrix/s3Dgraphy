@@ -234,15 +234,24 @@ def promote(graph, node_id: str, node_type: str, **required: Any):
     graph.remove_node(node_id)                 # and its edges, re-added below
     graph.add_node(new)
     warnings: List[str] = []
+    from .graph import REQUESTED_EDGE_TYPE
     for e in touching:
         before = len(graph.warnings)
-        added = graph.add_edge(e.edge_id, e.edge_source, e.edge_target, e.edge_type)
-        if added.edge_type != e.edge_type:
-            warnings.append(f"{e.edge_id}: {e.edge_type} does not hold for a "
+        attrs = dict(getattr(e, "attributes", None) or {})
+        # MICRO-PT73 · an EM edge added BEFORE the promotion was kept as
+        # generic_connection and remembers the type asked: judge THAT again, so
+        # the order of «attach has_author» and «promote» does not matter.
+        asked = attrs.pop(REQUESTED_EDGE_TYPE, None) or e.edge_type
+        added = graph.add_edge(e.edge_id, e.edge_source, e.edge_target, asked)
+        if added.edge_type != asked:
+            warnings.append(f"{e.edge_id}: {asked} does not hold for a "
                             f"{type(new).__name__}; kept as generic_connection")
         del graph.warnings[before:]
-        if getattr(e, "attributes", None):
-            added.attributes.update(e.attributes)
+        if attrs:
+            # the attributes the edge carried stay with it; a still-refused
+            # request was set again by add_edge (an endpoint may still be CIDOC)
+            for k, v in attrs.items():
+                added.attributes.setdefault(k, v)
     return new, warnings
 
 

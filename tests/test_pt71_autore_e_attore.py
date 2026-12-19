@@ -11,11 +11,11 @@ identità conservata) sia deterministica e robusta:
   (d) due client che promuovono insieme in una stanza (s3dgraphy.crdt)
       convergono allo stesso documento in ogni ordine di arrivo.
 
-Misurato il 18 Dec 2026: (a) e (b) tengono; (c) e (d) NON tengono, ciascuna su
-un caso preciso. I due casi sono qui come ``xfail(strict=True)``: il giorno in
-cui la causa è riparata il test passa e pytest lo dice (XPASS → rosso), e il
-marcatore va tolto. Fino ad allora la fase 2 (em.ttl, datamodel, la regola di
-identificazione) non si scrive: il MICRO lo chiede.
+Misurato il 18 Dec 2026: (a) e (b) tengono; (c) e (d) NON tenevano, ciascuna
+su un caso preciso, ed erano qui come ``xfail(strict=True)``. Riparati dal
+MICRO-PT73 (19 Dec 2026): un tipo EM vince su una classe CIDOC nel CRDT, e
+l'arco declassato ricorda il tipo chiesto; i marcatori sono tolti. La fase 1
+rifatta per intero è in ``test_pt73_promozione_robusta.py``.
 """
 
 import copy
@@ -104,12 +104,6 @@ def test_c_promote_relate_describe_in_any_order_is_one_graph():
     assert len(_results((_PROMOTE, _RELATE, _DESCRIBE))) == 1
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "MICRO-PT71 fase 1 (c): an EM edge added to the CIDOC entity BEFORE its "
-    "promotion (has_author towards an E21) is refused and kept as "
-    "generic_connection; promote() re-judges the edge with the type it now "
-    "carries (generic_connection), not with the one asked, so 3 orders of 6 "
-    "end with generic_connection and 3 with has_author"))
 def test_c_promote_relate_has_author_in_any_order_is_one_graph():
     assert len(_results((_PROMOTE, _RELATE, _HAS_AUTHOR))) == 1
 
@@ -162,14 +156,6 @@ def test_d_a_rename_dated_before_the_promotion_converges():
     assert len(_documents(_promotion_ops(TA, ANNA) + ops)) == 1
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "MICRO-PT71 fase 1 (d): a promotion travels as add_node with a new "
-    "node_type, and the CRDT settles a type by the NODE stamp (crdt._merge_type, "
-    "EMStudio crdt.ts mergeType), written at the second: a concurrent edit of "
-    "any field in the same second as the promotion or after it, arriving "
-    "first, keeps (or ties) the node stamp and the type stays crm:E21_Person "
-    "— the other order gives author. Two copies of one room, two documents "
-    "(and the E21 copy carries data.orcid)"))
 @pytest.mark.parametrize("field,ts,author", [
     ("name", "2026-12-18T11:00:00.500Z", BRUNO),          # same second, another hand
     ("name", "2026-12-18T11:00:00.500Z", ANNA),           # same second, the same hand

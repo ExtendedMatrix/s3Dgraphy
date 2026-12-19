@@ -1,5 +1,5 @@
 {
- "note": "P4.1 · fixture condivisa Py<->JS: stessa sezione, stesse op, stesso digest.",
+ "note": "P4.1 · fixture condivisa Py<->JS: stessa sezione, stesse op, stesso digest. MICRO-PT73: P1, un'entità crm:E21_Person promossa ad author (add_node, 11:00) mentre un altro la rinomina dopo (11:30): in ogni ordine il tipo è author — un tipo EM vince su una classe CIDOC, senza orologi.",
  "section": {
   "graph_id": "scavo",
   "name": "Scavo",
@@ -23,6 +23,15 @@
     "data": {
      "created_at": "2026-08-13T10:00:00Z",
      "created_by": "0000-0001-5109-3700"
+    }
+   },
+   {
+    "id": "P1",
+    "node_type": "crm:E21_Person",
+    "name": "Mario Rossi",
+    "data": {
+     "created_at": "2026-08-13T10:00:00Z",
+     "created_by": "0000-0002-1825-0097"
     }
    }
   ],
@@ -98,7 +107,28 @@
    "id": "e1",
    "ts": "2026-08-13T12:00:00Z",
    "author": "0000-0001-5109-3700"
+  },
+  {
+   "op": "update_field",
+   "node_id": "P1",
+   "field": "name",
+   "value": "Mario Rossi (capomastro)",
+   "ts": "2026-08-13T11:30:00Z",
+   "author": "0000-0001-5109-3700"
+  },
+  {
+   "op": "add_node",
+   "node": {
+    "id": "P1",
+    "node_type": "author",
+    "name": "Mario Rossi",
+    "data": {
+     "orcid": "0000-0002-1825-0097"
+    }
+   },
+   "ts": "2026-08-13T11:00:00Z",
+   "author": "0000-0002-1825-0097"
   }
  ],
- "expected_digest": "sha256:cf8611a08823"
+ "expected_digest": "sha256:102258676e69"
 }

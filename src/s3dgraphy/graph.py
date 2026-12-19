@@ -24,6 +24,16 @@ _connections_datamodel = get_connections_datamodel()
 #: no lookup can ever reach it
 _NO_ID = object()
 
+#: MICRO-PT73 · the edge attribute that keeps the type an EM edge was ASKED
+#: with, when the connection rules kept it as generic_connection because one end
+#: is a CIDOC entity. promote() reads it to judge the edge again.
+REQUESTED_EDGE_TYPE = "requested_edge_type"
+
+
+def _is_cidoc_entity(node) -> bool:
+    from .nodes.cidoc_entity_node import CidocEntityNode
+    return isinstance(node, CidocEntityNode)
+
 class Graph:
     """
     Class representing a graph containing nodes and edges.
@@ -326,14 +336,23 @@ class Graph:
             raise ValueError(f"Both nodes with IDs '{edge_source}' and '{edge_target}' must exist.")
 
         # Validate connection using connection rules
+        requested = None
         if validate and not self.validate_connection(source_node.node_type, target_node.node_type, edge_type):
             self.add_warning(f"Connection '{edge_type}' not allowed between '{source_node.node_type}' (name:{source_node.name}) and '{target_node.node_type}' (name:'{target_node.name}'). Using 'generic_connection' instead.")
+            # MICRO-PT73: an EM edge towards (or from) a CIDOC entity is kept as
+            # generic_connection, but the type ASKED is remembered on the edge,
+            # so that promoting the entity can judge it again (promote()).
+            if edge_type != "generic_connection" and (
+                    _is_cidoc_entity(source_node) or _is_cidoc_entity(target_node)):
+                requested = edge_type
             edge_type = "generic_connection"
 
         if self.find_edge_by_id(edge_id):
             raise ValueError(f"An edge with ID '{edge_id}' already exists.")
 
         edge = Edge(edge_id, edge_source, edge_target, edge_type)
+        if requested:
+            edge.attributes[REQUESTED_EDGE_TYPE] = requested
         self.edges.append(edge)
         if not self._ids_stale:
             self._edge_by_id[edge_id] = edge
