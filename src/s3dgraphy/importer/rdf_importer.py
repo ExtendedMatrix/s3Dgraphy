@@ -1526,7 +1526,12 @@ class RDFImporter:
             # as the term (data.concept), so a second export says it again
             # MICRO-PT82 · a unit-type quale (type, layer_nature, qualia
             # 1.6.32) typed by its term: the term comes back as data.concept
-            if ptype and ptype in self._unit_type_qualia():
+            # MICRO-PT84 · a controlled field typed by its term (qualia
+            # 1.6.33, term_rule: the material, the right, the state…)
+            from ..terms import quale_of
+            term_qualia = getattr(self.inverse.dm, "term_rdf", {}) or {}
+            if ptype and (ptype in self._unit_type_qualia() or ptype in term_qualia
+                          or quale_of(ptype) in term_qualia):
                 terms = sorted(str(o) for o in store.objects(ref, CRM.P2_has_type)
                                if isinstance(o, URIRef)
                                and (o, DCTERMS.identifier, None) not in store)
@@ -2056,6 +2061,21 @@ class RDFImporter:
                         and (getattr(tnode, "property_type", None) in ut
                              or getattr(tnode, "name", None) in ut)):
                     covered_cores.add(p2)
+
+            # 1e) MICRO-PT84 · the predicate a quale declares to its unit
+            #     (mappings.unit_predicate: conservation_status P44, legal_status
+            #     P104…) towards its own PropertyNode is the projection of the
+            #     has_property on the same pair, not a second edge (P44 of
+            #     conservation_status was «matches no edge type» since 1.6.29)
+            tnode = g.find_node_by_id(tgt_id)
+            if getattr(tnode, "node_type", None) == "property":
+                from ..terms import quale_of
+                upreds = getattr(self.inverse.dm, "_qualia_unit_predicates", {}) or {}
+                q = getattr(tnode, "property_type", None)
+                q = q if q in upreds else quale_of(getattr(tnode, "name", None))
+                up = _resolve_prefixed_name((upreds.get(q or "") or (None,))[0])
+                if up is not None and str(up) in preds:
+                    covered_cores.add(str(up))
 
             # 2) leftover core predicates — a triple the specific pass did not
             #    already account for

@@ -72,9 +72,13 @@ def test_the_mapper_and_the_sync_give_the_same_relations(mini_copy):
     kinds = set(rapporti_edge_types())
 
     def sig(g):
+        # MICRO-PT84 · the sign of a nature proposed by the genre of the sheet
+        # (its has_data_provenance) is the mapper's only: the sync proposes nothing
+        from s3dgraphy.layer_nature import proposal_of
+        signs = {x["extractor"] for x in (proposal_of(g, n.node_id) for n in g.nodes) if x}
         nm = {n.node_id: getattr(n, "name", "") for n in g.nodes}
         return {(nm[e.edge_source], e.edge_type, nm[e.edge_target])
-                for e in g.edges if e.edge_type in kinds}
+                for e in g.edges if e.edge_type in kinds and e.edge_target not in signs}
 
     import sqlite3
     sites = [s for (s,) in sqlite3.connect(mini_copy).execute("SELECT DISTINCT sito FROM us_table")]

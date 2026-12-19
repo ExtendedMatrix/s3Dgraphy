@@ -34,7 +34,7 @@ def _quale(qid):
 
 def test_1_support_is_the_seventh_term():
     q, ln = _quale("layer_nature")
-    assert q["metadata"]["version"] == "1.6.32"
+    assert q["metadata"]["version"] == "1.6.33"
     assert ln["values"][-1] == "support" and len(ln["values"]) == 7
     assert ln["terms"]["support"]["concept"] == NATURE + "support"
     assert "canvas" in ln["terms"]["support"]["description"]
@@ -217,7 +217,9 @@ def test_4_the_mapper_reports_the_proposals(tmp_path):
     g.add_node(set_kind(StratigraphicUnit(node_id="m1", name="USM1"), "masonry"))
     out = propose_from_kind(g, ["m1"])
     assert out == [{"unit": "m1", "kind": "masonry", "nature": "construction",
-                    "property": "m1_layer_nature"}]
+                    "property": "m1_layer_nature",
+                    # MICRO-PT84 · the sign of the proposal
+                    "extractor": "m1_layer_nature_proposal"}]
     import inspect
     from s3dgraphy.mappings import authoring
     assert "layer_nature_proposed" in inspect.getsource(authoring.apply_mapping)

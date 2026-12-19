@@ -5,6 +5,24 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The terms of the other qualia in RDF, and the proposal that carries a sign** (MICRO-PT84,
+  19 December 2026; E.D. «procedi» on the questions of the PT82 report). **The term of a
+  controlled field** (qualia 1.6.33, `metadata.term_rule`): a PropertyNode of a
+  controlled_vocabulary quale whose `data.concept` names a term leaves as `<property>
+  crm:P2_has_type <term>` (`<term> a crm:E55_Type`), read back as `data.concept`; the qualia
+  tied to their unit by another predicate (`legal_status` and `access_conditions` P104,
+  `conservation_status` P44) keep that triple and carry the term on the property, never on
+  the unit; `material_type` declares `term_unit_predicate` `crm:P45_consists_of` and
+  `term_class` `crm:E57_Material`: `<unit> P45 <term>`. The other controlled fields (function,
+  technique, colour, style, subject…) have no unit predicate yet (left to E.D.). The RDF reader
+  absorbs a quale's `unit_predicate` towards its own property (P44 of conservation_status was
+  «matches no edge type» since 1.6.29). **The proposed nature carries a sign**: the
+  `layer_nature` that the genre of the sheet proposes has `has_data_provenance` an extractor
+  «proposed from the genre of the sheet», `extracted_from` the unit itself, no author;
+  `layer_nature.proposal_of` reads it from that shape, `settle_proposal` takes it away when a
+  person changes or confirms the nature (EMStudio's Inspector). No field in `data`. The
+  pyArchInit sync proposes nothing (said in `GraphProjector` and `PyArchInitImporter.parse`;
+  the AI03 baseline unchanged). Tests `tests/test_pt84_termini_p2_proposta_segnata.py`.
 - **The nature of the layer, its closures** (MICRO-PT82, 19 December 2026; E.D. «concordo»
   on the questions of the PT81 report). **A seventh term, `support`** (qualia 1.6.32): the
   body that carries a painting or a coating and is not a layer of it — the panel, the canvas,

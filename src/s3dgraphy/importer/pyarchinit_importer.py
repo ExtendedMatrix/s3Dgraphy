@@ -1310,6 +1310,11 @@ class PyArchInitImporter(BaseImporter):
         leaked). A failure is logged — with the traceback, on this module's
         logger, no longer printed to stderr — and raised to the caller as an
         ``ImportError`` chained to its cause.
+
+        No nature of the layer is proposed here (MICRO-PT84, decision 3):
+        this is also the road of the pyArchInit SYNC, which mirrors
+        pyArchInit (``sync.graph_projector.GraphProjector``); the mapper's
+        ``apply_mapping`` proposes it on its own.
         """
         conn = None
         # MICRO-PT78 · the nodes this import makes: a person among them with the

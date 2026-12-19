@@ -324,6 +324,12 @@ class _Datamodel:
         #: unit (``condition_state.rdf``, qualia 1.6.30: conservation_state →
         #: E3 by P44, typed by its term)
         self.condition_state_rdf: Dict[str, Dict[str, Any]] = {}
+        #: MICRO-PT84 · the TERM of a controlled field (qualia 1.6.33,
+        #: metadata.term_rule): quale id → {from_property, term_class,
+        #: unit_predicate?, unit_class?} for every controlled quale the rule
+        #: does not leave to a rule of its own (type, layer_nature,
+        #: conservation_state)
+        self.term_rdf: Dict[str, Dict[str, Any]] = {}
         self._build_qualia_index(self.qualia_types)
         #: MICRO-LG4 · a PROPERTY NAME (not a quale) that declares its own
         #: projection (em_qualia_types property_names.<name>.rdf): obliteration
@@ -394,6 +400,20 @@ class _Datamodel:
                     cs = q.get("condition_state")
                     if qid and isinstance(cs, dict) and isinstance(cs.get("rdf"), dict):
                         self.condition_state_rdf[qid] = cs["rdf"]
+                    # MICRO-PT84 · the term of a controlled field (term_rule)
+                    rule = (qualia_doc.get("metadata") or {}).get("term_rule") or {}
+                    rrdf = rule.get("rdf") or {}
+                    if (qid and rrdf
+                            and str(q.get("data_type") or "").startswith(
+                                str(rule.get("applies_to") or "controlled_vocabulary"))
+                            and qid not in (rule.get("not_for") or [])):
+                        entry = {"from_property": rrdf.get("from_property"),
+                                 "term_class": rrdf.get("term_class")}
+                        if mappings.get("term_unit_predicate"):
+                            entry["unit_predicate"] = mappings["term_unit_predicate"]
+                            entry["term_class"] = (mappings.get("term_class")
+                                                   or entry["term_class"])
+                        self.term_rdf[qid] = entry
 
     # ─── public lookups ─────────────────────────────────────────────────────
 
@@ -1424,6 +1444,10 @@ class RDFExporter:
             if pred[1] and value:
                 ctx.add((unit_iri, _resolve_prefixed(pred[1]), Literal(value)))
 
+        # MICRO-PT84 · the term of a controlled field: on the property, and
+        # on the unit where the quale says so (the material, P45)
+        self._emit_qualia_terms(g, ctx)
+
         # MICRO-LG4 · a dated property that is a CONDITION STATE of its unit
         # (obliteration, MICRO-LG6): declared in em_qualia_types, read here
         self._emit_condition_states(g, ctx)
@@ -1437,6 +1461,63 @@ class RDFExporter:
         # CRMinf belief propositions (J4 → I17) — needs the full edge
         # topology, so it runs as a post-pass after nodes and edges.
         self._emit_belief_propositions(g, ctx)
+
+    def _emit_qualia_terms(self, g: S3DGraph, ctx) -> None:
+        """MICRO-PT84 (E.D., 19 Dec 2026, decision 1; qualia 1.6.33,
+        ``metadata.term_rule``) · the TERM of a controlled field::
+
+            <property> crm:P2_has_type <term> .     # every controlled quale
+            <term> a crm:E55_Type .                 # (E57_Material: the material)
+            <unit> crm:P45_consists_of <term> .     # material_type only
+                                                    # (mappings.term_unit_predicate)
+
+        The term is ``data.concept`` (an IRI; a word is not a concept and
+        gets nothing, counted in ``stats["qualia_terms_label_only"]``). A
+        quale tied to its unit by another predicate (legal_status and
+        access_conditions P104, conservation_status P44) keeps that triple
+        (``<unit> P104 <property>``, written above): the term goes on the
+        property, never on the unit. The qualia with a rule of their own
+        (type, layer_nature, conservation_state) are left to it. A property
+        reached by no ``has_property`` (an act's, the evidence type of a
+        spot height) still takes the P2 on itself."""
+        rules = self.datamodel.term_rdf
+        if not rules:
+            return
+        owners: Dict[str, List[str]] = {}
+        for edge in g.edges:
+            if edge.edge_type == "has_property":
+                owners.setdefault(edge.edge_target, []).append(edge.edge_source)
+        for pn in g.nodes:
+            if getattr(pn, "node_type", None) != "property":
+                continue
+            from ..terms import quale_of
+            quale = getattr(pn, "property_type", None)
+            if quale not in rules:
+                # the name, or the quale a property name stands for
+                # (Material → material_type, property_names)
+                quale = quale_of(getattr(pn, "name", None)) or quale_of(quale)
+            rule = rules.get(quale or "")
+            if not rule:
+                continue
+            term = _term_iri_of(pn)
+            if term is None:
+                data = getattr(pn, "data", None)
+                if isinstance(data, dict) and data.get("concept"):
+                    self.stats["qualia_terms_label_only"] = (
+                        self.stats.get("qualia_terms_label_only", 0) + 1)
+                continue
+            p_iri = self._node_iri(g.graph_id, pn.node_id)
+            from_property = _resolve_prefixed(rule.get("from_property"))
+            if from_property is not None:
+                ctx.add((p_iri, from_property, term))
+            term_class = _resolve_prefixed(rule.get("term_class"))
+            if term_class is not None:
+                ctx.add((term, RDF.type, term_class))
+            unit_pred = _resolve_prefixed(rule.get("unit_predicate"))
+            if unit_pred is not None:
+                for owner in owners.get(pn.node_id, []):
+                    ctx.add((self._node_iri(g.graph_id, owner), unit_pred, term))
+            self.stats["qualia_terms"] = self.stats.get("qualia_terms", 0) + 1
 
     def _emit_condition_states(self, g: S3DGraph, ctx) -> None:
         """MICRO-LG4 (E.D., 22 Nov 2026) · the PropertyNode of a property name

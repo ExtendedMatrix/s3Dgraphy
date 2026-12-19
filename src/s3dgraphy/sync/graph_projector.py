@@ -253,6 +253,15 @@ class GraphProjector:
     rows. Edges follow the rapporti column conventions decoded by
     `parse_rapporti` in `s3dgraphy.sync.rapporti` (the public home for
     the pyArchInit ↔ canonical-edge vocabulary).
+
+    THE SYNC PROPOSES NOTHING (MICRO-PT84, E.D. 19 Dec 2026, decision 3): it
+    mirrors pyArchInit at every projection. The nature of the layer that the
+    genre of a sheet proposes at import (a USR coating, a USM construction,
+    ``s3dgraphy.layer_nature.propose_from_kind``, with its sign) is written by
+    the mapper (``apply_mapping``, also the pyArchInit road of EMStudio) and
+    by the xlsx importer, never here nor in ``PyArchInitImporter.parse``: a
+    graph projected from pyArchInit says only what pyArchInit says, and the
+    AI03 baseline does not change.
     """
 
     def __init__(self, vocab_provider=None) -> None:
