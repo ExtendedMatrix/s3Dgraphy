@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.72",
+  "version": "1.6.73",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -9,6 +9,7 @@
     "In breve: qui si decide di che colore DISEGNARE una US; li si registra di che colore ERA."
   ],
   "_changelog": {
+    "1.6.73": "THE SIGN INSIDE A UNIT'S FRAME, AND THE PICTORIAL UNIT, AS DRAFTS (MICRO-PT79, E.D. 19 Dec 2026). (1) New block 2d_render_glyph_types.corner_marks: a unit drawn as a frame may carry a SIGN, a small pictogram in a CORNER (placement top_right, size 0.42 and inset 0.1 of the frame's height), one grammar for all (128 grid, ground #6E6E6E, ink #333333); `by_type` UL → mark:hammer (the hammer that src/2D/UL.svg drew large and centred goes to the corner; the redrawn UL is the draft src/2D/bozze/UL.svg), `by_variant` US:pictorial → mark:brush. (2) variant_glyphs gains US:pictorial: the frame of the US with a brush in the corner (draft src/2D/bozze/US_pictorial.svg), COMPUTED by s3dgraphy.pictorial.is_pictorial — a property type, definition or construction_technique of the unit whose term is listed in `when_property.concepts`; no field in data. The list is a DRAFT pointer to the closest vocabulary that has the terms (STARC types of the CyI records, em-profiles) until the language has its own term. (3) The two marks (mark:hammer, mark:brush) and US:pictorial have their 2d_glyphs entries and aspects (glyphs_from_svg reads corner_marks.marks). Every new entry is a DRAFT.",
     "1.6.59": "THE EXTRACTORS IN THE SPACE (MICRO-PT14, E.D. 8 Dec 2026: «estraggo da un carotaggio una serie di punti che sono interpretati … dovrei poterli accendere come oggetti tridimensionali per poterci modellare sopra»). render_modes.extractors_in_space: an extractor whose region is placed in the world (an AnnotationRegion point in a CRS, or a region on a georeferenced model) is drawn, when a person lights it, as a glyph of constant screen size coloured by its kind, a vertical stroke between its top and its bottom when it has both, its label on hover; a drawing tool snaps to its ends. Off by default (a function for very complex contexts). Declarations only: the drawing is the tool's.",
     "1.6.58": "THE CARTA DEGLI INTERRI AND THE CORING CAMPAIGN (MICRO-PT13, E.D. 8 Dec 2026). (1) dtc_kinds.process gains `map_algebra`: a raster computed cell by cell from other rasters — the thickness top − bottom of a carta degli interri (s3dgraphy.paleosurface.write_burial_map); its classes as polygons are `classification`, a kind that exists. (2) dtc_kinds.acquisition gains `coring` (family capture): a CORING CAMPAIGN, the set of cores of one campaign as a photogrammetric campaign is the set of its photographs; the cores are drilled and logged by hand, so crm:E65 Creation as for a recording sheet (no D7 machine event). (3) render_modes.fill_map: `ramp_ref` names the scale in em_color_ramps (sequential.burial, the same five colours), `classes` the default step of the partition (5 m) and its start (0), `negative` stays the colour of a thickness below zero (the top under the bottom: to verify). (4) render_modes.evidence_gradient.proxies: the gradient on the proxies has a switch of its own among the overlays of the proxies, independent of the palaeosurface section.",
     "1.6.57": "THE INTERPOLATION AS A DTC STEP (MICRO-PT12, E.D. 8 Dec 2026: «e se lo producessi qui in EMStudio? Si tratta di un DEM da cui estraevo curve con cui creavo la mesh»). dtc_kinds.process gains `interpolation`: a surface computed from points (spot heights) — the raster DEM a palaeosurface's combiner produces (s3dgraphy.paleosurface.export_dem), method and parameters in `parameters`. glyph null (none drawn yet, like the four retrieval kinds). The contours of that DEM are `vectorization`, its mesh `format_conversion`: kinds that exist.",
@@ -526,7 +527,72 @@
           "it": "La provetta con il sedimento a due strati, in una lastra dal contorno TRATTEGGIATO: un campione di controllo (la qualia control_sample vera), prelevato fuori dall'evidenza per confronto."
         }
       },
+      "US:pictorial": {
+        "of": "US",
+        "glyph": "src/2D/US_pictorial.svg",
+        "label": "Stratigraphic unit · pictorial",
+        "computed": "s3dgraphy.pictorial.is_pictorial",
+        "corner_mark": "mark:brush",
+        "draft": true,
+        "when_property": {
+          "qualia": [
+            "type",
+            "definition",
+            "construction_technique"
+          ],
+          "concepts": [
+            "https://w3id.org/extendedmatrix/profile/starc/vocab/types/decorationtype/painting",
+            "https://w3id.org/extendedmatrix/profile/starc/vocab/types/decorationtype/gilding",
+            "https://w3id.org/extendedmatrix/profile/starc/vocab/types/decorationposition/preparation-lower-layer",
+            "https://w3id.org/extendedmatrix/profile/starc/vocab/types/decorationposition/preparation-upper-layer",
+            "https://w3id.org/extendedmatrix/profile/starc/vocab/types/decorationposition/pictorial-original-layer",
+            "https://w3id.org/extendedmatrix/profile/starc/vocab/types/decorationposition/pictorial-inpaint-layer",
+            "https://w3id.org/extendedmatrix/profile/starc/vocab/types/decorationposition/gilding",
+            "https://w3id.org/extendedmatrix/profile/starc/vocab/types/decorationtechnique/water-gilding"
+          ],
+          "_concepts_note": "DRAFT (MICRO-PT79): the language has no term of its own for «pictorial» yet, so the rule lists the CLOSEST vocabulary that has one, the STARC types of the CyI records (em-profiles, starc.types 0.1.0): the decoration types, the positions of the layers of an icon, the water gilding (the bole is its preparation). A pointer to the terms, not the vocabulary. To be replaced by an EM term (proposed in the report of PT79) and the profile's own list."
+        },
+        "description": {
+          "en": "The frame of the US with a BRUSH in its top-right corner: a pictorial unit — a preparation, a bole, a gilding, a paint layer, a retouch. Computed from the graph (s3dgraphy.pictorial.is_pictorial): a property type, definition or construction_technique of the unit whose term is one the rule lists; no field in data.",
+          "it": "La cornice della US con un PENNELLO nell'angolo in alto a destra: un'unità pittorica — una preparazione, un bolo, una doratura, una pellicola pittorica, un ritocco. Calcolata dal grafo (s3dgraphy.pictorial.is_pictorial): una proprietà type, definition o construction_technique dell'unità il cui termine è fra quelli della regola; nessun campo in data."
+        }
+      },
       "_comment_dm4": "1.6.69 (MICRO-DM4) · `sample:control` is COMPUTED from the graph, not read from data: the mark «control sample» is a PropertyNode of the sample (control_sample), so `computed` names the function that decides, s3dgraphy.sampling.is_control(graph, sample_id). A consumer without the library reads the same thing: a has_property edge to a PropertyNode control_sample whose value is true."
+    },
+    "corner_marks": {
+      "_comment": "1.6.73 (MICRO-PT79, E.D. 19 Dec 2026) · THE SIGN INSIDE A UNIT'S FRAME. A unit drawn as a frame (a shape of node_styles, not a centred glyph) may carry a SIGN: a small pictogram in a CORNER of the frame, never large and centred — the frame, its colour and its label stay the unit's. One grammar for every sign: the pictogram on the 128 grid in ground #6E6E6E and ink #333333 (no colour of its own, so it reads on every border and in the dark theme), drawn at `placement`. A sign belongs to a TYPE (`by_type`: the working unit UL, the hammer that src/2D/UL.svg drew large in the middle) or to a VARIANT (`by_variant`: the pictorial US, variant_glyphs US:pictorial, computed). `marks` holds the pictograms (their 2d_glyphs entries, from the SVG by glyphs_from_svg). A consumer draws the frame as before, then the sign. Every entry is a DRAFT in 1.6.73 (src/2D/bozze/): approving is E.D.'s.",
+      "placement": {
+        "corner": "top_right",
+        "size": 0.42,
+        "inset": 0.1,
+        "_note": "size and inset are fractions of the HEIGHT of the drawn frame: the sign is a square of side size × h, its edges inset × h from the top and the right edge."
+      },
+      "marks": {
+        "mark:hammer": {
+          "glyph": "src/2D/marks/hammer.svg",
+          "draft": true,
+          "label": "Sign · hammer (working unit)",
+          "description": {
+            "en": "A hammer: the working unit (UL), the trace of the working of the stone.",
+            "it": "Un martello: l'unità di lavorazione (UL), la traccia della lavorazione della pietra."
+          }
+        },
+        "mark:brush": {
+          "glyph": "src/2D/marks/brush.svg",
+          "draft": true,
+          "label": "Sign · brush (pictorial unit)",
+          "description": {
+            "en": "A brush: a pictorial unit (variant US:pictorial).",
+            "it": "Un pennello: un'unità pittorica (variante US:pictorial)."
+          }
+        }
+      },
+      "by_type": {
+        "UL": "mark:hammer"
+      },
+      "by_variant": {
+        "US:pictorial": "mark:brush"
+      }
     },
     "cidoc_glyphs": {
       "_comment": "1.6.70 (MICRO-PT66, E.D. 13 and 18 Dec 2026) · the glyphs of the CIDOC ENTITIES: a node whose node_type is a compact class of the CIDOC-family registry (crm:E55_Type, crmarchaeo:A1_…; s3dgraphy.nodes.CidocEntityNode, nodes 1.6.78) has no EM type and no node_styles entry. It is drawn in a HEXAGONAL plate (white paper, #333333 ink stroke 7, #6E6E6E ground pictogram on the 128 grid: the ornaments' and HDT-O's grammar, with a frame of its own — the ring is an ornament, the square a node of the cultural context, the thin circle a DTC step, the HEXAGON «a CIDOC entity the EM language has no type for»). A consumer resolves such a node in this order: its class in `classes` (an OWN glyph) → the class's FAMILY in `families` (cidoc_registry/families.json; the generated registry writes `family` on every class, s3dgraphy.cidoc_registry.family_of) → `families.entity`. The 2d_glyphs key is `cidoc:<family>` or `cidoc:<class>`; `glyph` is the file once approved (src/2D/cidoc/…), the draft lives in src/2D/bozze/ under the same basename until E.D. approves it (move it up, drop the word BOZZA, rerun glyphs_from_svg --write). The label is written UNDER the glyph, as for every centred glyph; the box is height × aspect 1.0. Every entry is a DRAFT in 1.6.70.",
@@ -804,7 +870,8 @@
       "crown": 2.0,
       "crown:pending": 2.0,
       "sample": 1.0,
-      "sample:control": 1.0
+      "sample:control": 1.0,
+      "US:pictorial": 1.957
     },
     "_aspect_correction_1_6_18": "author 0.875 → 0.984 (2026-09-30). 0.875 was measured from src/2D/author.svg (448×512), a Font Awesome silhouette that is NOT the palette pictogram; the pictogram (author.png, 126×128, redrawn as src/2D/bozze/author.svg) is 0.984, the same as author_ai. The drawing wins (2d_glyphs rule), and the layout reads this number. Until EMStudio draws 2d_glyphs, sync-datamodels.sh will WARN on author, because icons.ts still resolves the FA author.svg.",
     "_aspect_correction_1_6_21": "document declared for the first time: 0.636, from src/2D/document.svg (16.11 x 25.34) — the drawing wins (2d_glyphs rule). It agrees with the yEd palette's document node (35 x 55 = 0.636) and with document.png (128 x 199 = 0.643, within the 2% sync-datamodels.sh tolerates). EMStudio's 0.78 (em-core geometry.rs SHEET_TYPES_PENDING, shape-geom.ts DOC_SHEET_ASPECT) measured the sheet its renderer drew by hand, 23.4 x 30, which is not the manual's: both read this key when it exists, so the sheet narrows from 24.96 to 20.35 units at the 32-unit node height."
@@ -6599,6 +6666,44 @@
       ],
       "source": "src/2D/hdto/sample_control.svg"
     },
+    "US:pictorial": {
+      "viewBox": [
+        0,
+        0,
+        22.98,
+        11.74
+      ],
+      "aspect": 1.957,
+      "layers": [
+        {
+          "d": "M0.5 0.5L22.48 0.5L22.48 11.24L0.5 11.24Z",
+          "role": "paper",
+          "fill": "#FFFFFF"
+        },
+        {
+          "d": "M21.98 1L21.98 10.74L1 10.74L1 1L21.98 1M22.98 0L0 0L0 11.74L22.98 11.74L22.98 0L22.98 0Z",
+          "role": "accent",
+          "fill": "#9B3333"
+        },
+        {
+          "d": "M19.04 3.92L19.09 3.97C19.19 4.05 19.2 4.2 19.12 4.29L18.19 5.41C18.11 5.51 17.96 5.52 17.86 5.44L17.8 5.39C17.71 5.31 17.69 5.16 17.78 5.06L18.71 3.95C18.79 3.85 18.94 3.84 19.04 3.92Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        },
+        {
+          "d": "M19.31 3.05L19.9 3.55C19.95 3.59 19.95 3.66 19.91 3.71L19.57 4.12C19.53 4.17 19.46 4.17 19.41 4.13L18.82 3.64C18.77 3.6 18.77 3.53 18.81 3.48L19.15 3.07C19.19 3.02 19.26 3.01 19.31 3.05Z",
+          "role": "ink",
+          "fill": "#333333"
+        },
+        {
+          "d": "M19.32 2.86C19.77 2.33 20.29 2.07 20.79 1.89C20.7 2.42 20.53 2.97 20.09 3.5Z",
+          "role": "ink",
+          "fill": "#333333"
+        }
+      ],
+      "source": "src/2D/bozze/US_pictorial.svg",
+      "draft": true
+    },
     "cidoc:actor": {
       "viewBox": [
         0,
@@ -7690,6 +7795,57 @@
         }
       ],
       "source": "src/2D/hdto/hdto_entity.svg"
+    },
+    "mark:hammer": {
+      "viewBox": [
+        0,
+        0,
+        128.0,
+        128.0
+      ],
+      "aspect": 1.0,
+      "layers": [
+        {
+          "d": "M47.81 46.26L49.34 44.97C51.88 42.84 55.66 43.17 57.79 45.71L101.5 97.8C103.63 100.34 103.3 104.13 100.76 106.26L99.23 107.54C96.69 109.67 92.91 109.34 90.78 106.8L47.07 54.71C44.94 52.17 45.27 48.39 47.81 46.26Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        },
+        {
+          "d": "M4.53 46.02L56.62 2.31C59.16 0.18 62.94 0.51 65.07 3.05L76.64 16.84C78.77 19.38 78.44 23.16 75.9 25.29L23.81 69C21.27 71.13 17.49 70.8 15.36 68.26L3.79 54.47C1.66 51.94 1.99 48.15 4.53 46.02Z",
+          "role": "ink",
+          "fill": "#333333"
+        }
+      ],
+      "source": "src/2D/bozze/hammer.svg",
+      "draft": true
+    },
+    "mark:brush": {
+      "viewBox": [
+        0,
+        0,
+        128.0,
+        128.0
+      ],
+      "aspect": 1.0,
+      "layers": [
+        {
+          "d": "M56.81 71.02L58.34 72.3C60.88 74.43 61.21 78.22 59.08 80.76L34.65 109.87C32.52 112.4 28.74 112.74 26.2 110.61L24.67 109.32C22.13 107.19 21.8 103.41 23.93 100.87L48.35 71.76C50.48 69.22 54.27 68.89 56.81 71.02Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        },
+        {
+          "d": "M64.05 48.38L79.37 61.24C80.64 62.3 80.81 64.19 79.74 65.46L70.74 76.19C69.68 77.46 67.79 77.62 66.52 76.56L51.2 63.7C49.93 62.64 49.76 60.74 50.83 59.47L59.83 48.75C60.89 47.48 62.78 47.31 64.05 48.38Z",
+          "role": "ink",
+          "fill": "#333333"
+        },
+        {
+          "d": "M64.33 43.39C75.9 29.6 89.49 22.73 102.57 18.04C100.22 31.73 95.81 46.31 84.24 60.1Z",
+          "role": "ink",
+          "fill": "#333333"
+        }
+      ],
+      "source": "src/2D/bozze/brush.svg",
+      "draft": true
     }
   },
   "node_styles": {

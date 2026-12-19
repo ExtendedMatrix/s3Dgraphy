@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><!-- BOZZA · dln:Narrative · DLN Narrative Ontology 2.0 (dlnarratives.eu, ISTI-CNR) — a narrative: an open book. CIDOC family plate (MICRO-PT66): white paper, #333333 ink stroke 7, #6E6E6E ground, HEXAGONAL plate («an entity of the CIDOC family with no EM type»); today dln:Narrative falls back on its family plate. Drawn by Claude for E.D. on 19 Dec 2026 (MICRO-PT79); a study draft, not in em_visual_rules: to be approved by E.D. -->
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M30 42C42 38 54 39 62 45V90C54 85 42 84 30 88Z" fill="#6E6E6E"/><path d="M98 42C86 38 74 39 66 45V90C74 85 86 84 98 88Z" fill="#6E6E6E"/>
+</svg>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><!-- BOZZA · dln:Fabula · DLN Narrative Ontology 2.0 (dlnarratives.eu, ISTI-CNR) — the fabula, the story as a chain of events in time: three linked beads on a line. CIDOC family plate (MICRO-PT66): white paper, #333333 ink stroke 7, #6E6E6E ground, HEXAGONAL plate («an entity of the CIDOC family with no EM type»); today dln:Fabula falls back on its family plate. Drawn by Claude for E.D. on 19 Dec 2026 (MICRO-PT79); a study draft, not in em_visual_rules: to be approved by E.D. -->
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<rect x="26" y="61" width="76" height="6" fill="#6E6E6E"/><circle cx="34" cy="64" r="9" fill="#6E6E6E"/><circle cx="64" cy="64" r="11" fill="#6E6E6E"/><circle cx="94" cy="64" r="9" fill="#6E6E6E"/>
+</svg>

@@ -49,7 +49,7 @@ def _edges(g):
 def test_the_vocabulary_declares_the_scope():
     from s3dgraphy.nodes.base_node import load_json_mapping
     q = load_json_mapping("em_qualia_types.json")
-    assert q["metadata"]["version"] == "1.6.29"
+    assert q["metadata"]["version"] == "1.6.30"
     assert "scope_rule" in q["metadata"]
     for qid in ("evidence_type_max", "evidence_type_min", "depth_top", "depth_bottom", "refers_to_time",
                 "computation_parameter", "computation_descriptor"):
@@ -303,7 +303,7 @@ def test_refers_to_written_by_hand_is_not_tied(tmp_path):
 def test_the_visual_rules_have_no_extruded_extractor():
     from s3dgraphy.nodes.base_node import load_json_mapping
     vr = load_json_mapping("em_visual_rules.json")
-    assert vr["version"] in ("1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72") and "1.6.63" in vr["_changelog"]  # 1.6.64 MICRO-PT22
+    assert vr["version"] in ("1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73") and "1.6.63" in vr["_changelog"]  # 1.6.64 MICRO-PT22
     ex = vr["render_modes"]["extractors_in_space"]
     assert ex["draw_as"]["options"] == ["glyph"] and ex["draw_as"]["aliases"]["extruded"] == "glyph"
     assert "extruded" not in ex["draw_as"] and ex["colour_on"] == ["stroke"]

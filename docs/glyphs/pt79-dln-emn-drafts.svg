@@ -1,0 +1,429 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="2260" viewBox="0 0 1400 2260">
+<rect width="1400" height="2260" fill="#FBF7EE"/>
+<text x="40" y="56" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="26" fill="#2B2118">DLN and EMN — drafts (MICRO-PT79)</text>
+<text x="40" y="84" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="13" fill="#6B5E50" letter-spacing="1">BOZZE · 96 / 32 / 16 PX · LIGHT AND DARK · src/2D/bozze/ · to be approved by E.D.</text>
+<text x="40" y="160" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">dln:Narrative</text>
+<text x="40" y="182" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">a narrative</text>
+<svg x="290.0" y="130.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M30 42C42 38 54 39 62 45V90C54 85 42 84 30 88Z" fill="#6E6E6E"/><path d="M98 42C86 38 74 39 66 45V90C74 85 86 84 98 88Z" fill="#6E6E6E"/>
+</svg>
+<svg x="404.0" y="162.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M30 42C42 38 54 39 62 45V90C54 85 42 84 30 88Z" fill="#6E6E6E"/><path d="M98 42C86 38 74 39 66 45V90C74 85 86 84 98 88Z" fill="#6E6E6E"/>
+</svg>
+<svg x="454.0" y="170.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M30 42C42 38 54 39 62 45V90C54 85 42 84 30 88Z" fill="#6E6E6E"/><path d="M98 42C86 38 74 39 66 45V90C74 85 86 84 98 88Z" fill="#6E6E6E"/>
+</svg>
+<rect x="836" y="120" width="222.0" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="130.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<path d="M30 42C42 38 54 39 62 45V90C54 85 42 84 30 88Z" fill="#A8A8A8"/><path d="M98 42C86 38 74 39 66 45V90C74 85 86 84 98 88Z" fill="#A8A8A8"/>
+</svg>
+<svg x="964.0" y="162.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<path d="M30 42C42 38 54 39 62 45V90C54 85 42 84 30 88Z" fill="#A8A8A8"/><path d="M98 42C86 38 74 39 66 45V90C74 85 86 84 98 88Z" fill="#A8A8A8"/>
+</svg>
+<svg x="1014.0" y="170.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<path d="M30 42C42 38 54 39 62 45V90C54 85 42 84 30 88Z" fill="#A8A8A8"/><path d="M98 42C86 38 74 39 66 45V90C74 85 86 84 98 88Z" fill="#A8A8A8"/>
+</svg>
+<line x1="40" y1="246" x2="1360" y2="246" stroke="#D9CFBF"/>
+<text x="40" y="290" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">dln:Narration</text>
+<text x="40" y="312" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">the text that narrates it</text>
+<svg x="290.0" y="260.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M38 30H80L92 42V98H38Z" fill="#6E6E6E"/><path d="M80 30V42H92" fill="#FFFFFF"/><path d="M50 54h8v8l-4 10h-5l3-10h-2Z M64 54h8v8l-4 10h-5l3-10h-2Z" fill="#FFFFFF"/><rect x="48" y="80" width="34" height="5" fill="#FFFFFF"/>
+</svg>
+<svg x="404.0" y="292.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M38 30H80L92 42V98H38Z" fill="#6E6E6E"/><path d="M80 30V42H92" fill="#FFFFFF"/><path d="M50 54h8v8l-4 10h-5l3-10h-2Z M64 54h8v8l-4 10h-5l3-10h-2Z" fill="#FFFFFF"/><rect x="48" y="80" width="34" height="5" fill="#FFFFFF"/>
+</svg>
+<svg x="454.0" y="300.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M38 30H80L92 42V98H38Z" fill="#6E6E6E"/><path d="M80 30V42H92" fill="#FFFFFF"/><path d="M50 54h8v8l-4 10h-5l3-10h-2Z M64 54h8v8l-4 10h-5l3-10h-2Z" fill="#FFFFFF"/><rect x="48" y="80" width="34" height="5" fill="#FFFFFF"/>
+</svg>
+<rect x="836" y="250" width="222.0" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="260.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<path d="M38 30H80L92 42V98H38Z" fill="#A8A8A8"/><path d="M80 30V42H92" fill="#2B2B2B"/><path d="M50 54h8v8l-4 10h-5l3-10h-2Z M64 54h8v8l-4 10h-5l3-10h-2Z" fill="#2B2B2B"/><rect x="48" y="80" width="34" height="5" fill="#2B2B2B"/>
+</svg>
+<svg x="964.0" y="292.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<path d="M38 30H80L92 42V98H38Z" fill="#A8A8A8"/><path d="M80 30V42H92" fill="#2B2B2B"/><path d="M50 54h8v8l-4 10h-5l3-10h-2Z M64 54h8v8l-4 10h-5l3-10h-2Z" fill="#2B2B2B"/><rect x="48" y="80" width="34" height="5" fill="#2B2B2B"/>
+</svg>
+<svg x="1014.0" y="300.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<path d="M38 30H80L92 42V98H38Z" fill="#A8A8A8"/><path d="M80 30V42H92" fill="#2B2B2B"/><path d="M50 54h8v8l-4 10h-5l3-10h-2Z M64 54h8v8l-4 10h-5l3-10h-2Z" fill="#2B2B2B"/><rect x="48" y="80" width="34" height="5" fill="#2B2B2B"/>
+</svg>
+<line x1="40" y1="376" x2="1360" y2="376" stroke="#D9CFBF"/>
+<text x="40" y="420" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">dln:Fabula</text>
+<text x="40" y="442" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">the story as a chain of events</text>
+<svg x="290.0" y="390.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<rect x="26" y="61" width="76" height="6" fill="#6E6E6E"/><circle cx="34" cy="64" r="9" fill="#6E6E6E"/><circle cx="64" cy="64" r="11" fill="#6E6E6E"/><circle cx="94" cy="64" r="9" fill="#6E6E6E"/>
+</svg>
+<svg x="404.0" y="422.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<rect x="26" y="61" width="76" height="6" fill="#6E6E6E"/><circle cx="34" cy="64" r="9" fill="#6E6E6E"/><circle cx="64" cy="64" r="11" fill="#6E6E6E"/><circle cx="94" cy="64" r="9" fill="#6E6E6E"/>
+</svg>
+<svg x="454.0" y="430.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<rect x="26" y="61" width="76" height="6" fill="#6E6E6E"/><circle cx="34" cy="64" r="9" fill="#6E6E6E"/><circle cx="64" cy="64" r="11" fill="#6E6E6E"/><circle cx="94" cy="64" r="9" fill="#6E6E6E"/>
+</svg>
+<rect x="836" y="380" width="222.0" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="390.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<rect x="26" y="61" width="76" height="6" fill="#A8A8A8"/><circle cx="34" cy="64" r="9" fill="#A8A8A8"/><circle cx="64" cy="64" r="11" fill="#A8A8A8"/><circle cx="94" cy="64" r="9" fill="#A8A8A8"/>
+</svg>
+<svg x="964.0" y="422.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<rect x="26" y="61" width="76" height="6" fill="#A8A8A8"/><circle cx="34" cy="64" r="9" fill="#A8A8A8"/><circle cx="64" cy="64" r="11" fill="#A8A8A8"/><circle cx="94" cy="64" r="9" fill="#A8A8A8"/>
+</svg>
+<svg x="1014.0" y="430.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<rect x="26" y="61" width="76" height="6" fill="#A8A8A8"/><circle cx="34" cy="64" r="9" fill="#A8A8A8"/><circle cx="64" cy="64" r="11" fill="#A8A8A8"/><circle cx="94" cy="64" r="9" fill="#A8A8A8"/>
+</svg>
+<line x1="40" y1="506" x2="1360" y2="506" stroke="#D9CFBF"/>
+<text x="40" y="550" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">dln:Event</text>
+<text x="40" y="572" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">an event of the narrative</text>
+<svg x="290.0" y="520.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<rect x="24" y="84" width="80" height="6" fill="#6E6E6E"/><path d="M64 30L70 50L90 56L70 62L64 82L58 62L38 56L58 50Z" fill="#6E6E6E"/>
+</svg>
+<svg x="404.0" y="552.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<rect x="24" y="84" width="80" height="6" fill="#6E6E6E"/><path d="M64 30L70 50L90 56L70 62L64 82L58 62L38 56L58 50Z" fill="#6E6E6E"/>
+</svg>
+<svg x="454.0" y="560.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<rect x="24" y="84" width="80" height="6" fill="#6E6E6E"/><path d="M64 30L70 50L90 56L70 62L64 82L58 62L38 56L58 50Z" fill="#6E6E6E"/>
+</svg>
+<rect x="836" y="510" width="222.0" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="520.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<rect x="24" y="84" width="80" height="6" fill="#A8A8A8"/><path d="M64 30L70 50L90 56L70 62L64 82L58 62L38 56L58 50Z" fill="#A8A8A8"/>
+</svg>
+<svg x="964.0" y="552.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<rect x="24" y="84" width="80" height="6" fill="#A8A8A8"/><path d="M64 30L70 50L90 56L70 62L64 82L58 62L38 56L58 50Z" fill="#A8A8A8"/>
+</svg>
+<svg x="1014.0" y="560.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<rect x="24" y="84" width="80" height="6" fill="#A8A8A8"/><path d="M64 30L70 50L90 56L70 62L64 82L58 62L38 56L58 50Z" fill="#A8A8A8"/>
+</svg>
+<line x1="40" y1="636" x2="1360" y2="636" stroke="#D9CFBF"/>
+<text x="40" y="680" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">dln:ActorWithRole</text>
+<text x="40" y="702" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">an actor in a role</text>
+<svg x="290.0" y="650.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="54" cy="44" r="12" fill="#6E6E6E"/><path d="M32 94C32 74 42 62 54 62C66 62 76 74 76 94Z" fill="#6E6E6E"/><path d="M74 60H98V74C98 84 92 90 86 90C80 90 74 84 74 74Z" fill="#FFFFFF" stroke="#6E6E6E" stroke-width="5"/>
+</svg>
+<svg x="404.0" y="682.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="54" cy="44" r="12" fill="#6E6E6E"/><path d="M32 94C32 74 42 62 54 62C66 62 76 74 76 94Z" fill="#6E6E6E"/><path d="M74 60H98V74C98 84 92 90 86 90C80 90 74 84 74 74Z" fill="#FFFFFF" stroke="#6E6E6E" stroke-width="5"/>
+</svg>
+<svg x="454.0" y="690.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="54" cy="44" r="12" fill="#6E6E6E"/><path d="M32 94C32 74 42 62 54 62C66 62 76 74 76 94Z" fill="#6E6E6E"/><path d="M74 60H98V74C98 84 92 90 86 90C80 90 74 84 74 74Z" fill="#FFFFFF" stroke="#6E6E6E" stroke-width="5"/>
+</svg>
+<rect x="836" y="640" width="222.0" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="650.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="54" cy="44" r="12" fill="#A8A8A8"/><path d="M32 94C32 74 42 62 54 62C66 62 76 74 76 94Z" fill="#A8A8A8"/><path d="M74 60H98V74C98 84 92 90 86 90C80 90 74 84 74 74Z" fill="#2B2B2B" stroke="#A8A8A8" stroke-width="5"/>
+</svg>
+<svg x="964.0" y="682.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="54" cy="44" r="12" fill="#A8A8A8"/><path d="M32 94C32 74 42 62 54 62C66 62 76 74 76 94Z" fill="#A8A8A8"/><path d="M74 60H98V74C98 84 92 90 86 90C80 90 74 84 74 74Z" fill="#2B2B2B" stroke="#A8A8A8" stroke-width="5"/>
+</svg>
+<svg x="1014.0" y="690.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="54" cy="44" r="12" fill="#A8A8A8"/><path d="M32 94C32 74 42 62 54 62C66 62 76 74 76 94Z" fill="#A8A8A8"/><path d="M74 60H98V74C98 84 92 90 86 90C80 90 74 84 74 74Z" fill="#2B2B2B" stroke="#A8A8A8" stroke-width="5"/>
+</svg>
+<line x1="40" y1="766" x2="1360" y2="766" stroke="#D9CFBF"/>
+<text x="40" y="810" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">dln:Role</text>
+<text x="40" y="832" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">a role</text>
+<svg x="290.0" y="780.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M38 36H90V62C90 82 78 96 64 96C50 96 38 82 38 62Z" fill="#6E6E6E"/><path d="M48 54h12v6h-12Z M68 54h12v6h-12Z" fill="#FFFFFF"/><path d="M52 76C58 82 70 82 76 76" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+</svg>
+<svg x="404.0" y="812.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M38 36H90V62C90 82 78 96 64 96C50 96 38 82 38 62Z" fill="#6E6E6E"/><path d="M48 54h12v6h-12Z M68 54h12v6h-12Z" fill="#FFFFFF"/><path d="M52 76C58 82 70 82 76 76" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+</svg>
+<svg x="454.0" y="820.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M38 36H90V62C90 82 78 96 64 96C50 96 38 82 38 62Z" fill="#6E6E6E"/><path d="M48 54h12v6h-12Z M68 54h12v6h-12Z" fill="#FFFFFF"/><path d="M52 76C58 82 70 82 76 76" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+</svg>
+<rect x="836" y="770" width="222.0" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="780.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<path d="M38 36H90V62C90 82 78 96 64 96C50 96 38 82 38 62Z" fill="#A8A8A8"/><path d="M48 54h12v6h-12Z M68 54h12v6h-12Z" fill="#2B2B2B"/><path d="M52 76C58 82 70 82 76 76" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round"/>
+</svg>
+<svg x="964.0" y="812.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<path d="M38 36H90V62C90 82 78 96 64 96C50 96 38 82 38 62Z" fill="#A8A8A8"/><path d="M48 54h12v6h-12Z M68 54h12v6h-12Z" fill="#2B2B2B"/><path d="M52 76C58 82 70 82 76 76" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round"/>
+</svg>
+<svg x="1014.0" y="820.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<path d="M38 36H90V62C90 82 78 96 64 96C50 96 38 82 38 62Z" fill="#A8A8A8"/><path d="M48 54h12v6h-12Z M68 54h12v6h-12Z" fill="#2B2B2B"/><path d="M52 76C58 82 70 82 76 76" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round"/>
+</svg>
+<line x1="40" y1="896" x2="1360" y2="896" stroke="#D9CFBF"/>
+<text x="40" y="940" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">dln:Proposition</text>
+<text x="40" y="962" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">subject · predicate · object</text>
+<svg x="290.0" y="910.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="34" cy="64" r="11" fill="#6E6E6E"/><circle cx="94" cy="64" r="11" fill="none" stroke="#6E6E6E" stroke-width="7"/><path d="M46 61H74V53L86 64L74 75V67H46Z" fill="#6E6E6E"/>
+</svg>
+<svg x="404.0" y="942.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="34" cy="64" r="11" fill="#6E6E6E"/><circle cx="94" cy="64" r="11" fill="none" stroke="#6E6E6E" stroke-width="7"/><path d="M46 61H74V53L86 64L74 75V67H46Z" fill="#6E6E6E"/>
+</svg>
+<svg x="454.0" y="950.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="34" cy="64" r="11" fill="#6E6E6E"/><circle cx="94" cy="64" r="11" fill="none" stroke="#6E6E6E" stroke-width="7"/><path d="M46 61H74V53L86 64L74 75V67H46Z" fill="#6E6E6E"/>
+</svg>
+<rect x="836" y="900" width="222.0" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="910.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="34" cy="64" r="11" fill="#A8A8A8"/><circle cx="94" cy="64" r="11" fill="none" stroke="#A8A8A8" stroke-width="7"/><path d="M46 61H74V53L86 64L74 75V67H46Z" fill="#A8A8A8"/>
+</svg>
+<svg x="964.0" y="942.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="34" cy="64" r="11" fill="#A8A8A8"/><circle cx="94" cy="64" r="11" fill="none" stroke="#A8A8A8" stroke-width="7"/><path d="M46 61H74V53L86 64L74 75V67H46Z" fill="#A8A8A8"/>
+</svg>
+<svg x="1014.0" y="950.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<circle cx="34" cy="64" r="11" fill="#A8A8A8"/><circle cx="94" cy="64" r="11" fill="none" stroke="#A8A8A8" stroke-width="7"/><path d="M46 61H74V53L86 64L74 75V67H46Z" fill="#A8A8A8"/>
+</svg>
+<line x1="40" y1="1026" x2="1360" y2="1026" stroke="#D9CFBF"/>
+<text x="40" y="1070" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">dln:Biography</text>
+<text x="40" y="1092" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">the narrative of a life</text>
+<svg x="290.0" y="1040.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M34 30H94V98H34Z" fill="#6E6E6E"/><circle cx="64" cy="54" r="10" fill="#FFFFFF"/><path d="M46 88C46 74 54 68 64 68C74 68 82 74 82 88Z" fill="#FFFFFF"/>
+</svg>
+<svg x="404.0" y="1072.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M34 30H94V98H34Z" fill="#6E6E6E"/><circle cx="64" cy="54" r="10" fill="#FFFFFF"/><path d="M46 88C46 74 54 68 64 68C74 68 82 74 82 88Z" fill="#FFFFFF"/>
+</svg>
+<svg x="454.0" y="1080.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#FFFFFF" stroke="#333333" stroke-width="7" stroke-linejoin="round"/>
+<path d="M34 30H94V98H34Z" fill="#6E6E6E"/><circle cx="64" cy="54" r="10" fill="#FFFFFF"/><path d="M46 88C46 74 54 68 64 68C74 68 82 74 82 88Z" fill="#FFFFFF"/>
+</svg>
+<rect x="836" y="1030" width="222.0" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="1040.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<path d="M34 30H94V98H34Z" fill="#A8A8A8"/><circle cx="64" cy="54" r="10" fill="#2B2B2B"/><path d="M46 88C46 74 54 68 64 68C74 68 82 74 82 88Z" fill="#2B2B2B"/>
+</svg>
+<svg x="964.0" y="1072.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<path d="M34 30H94V98H34Z" fill="#A8A8A8"/><circle cx="64" cy="54" r="10" fill="#2B2B2B"/><path d="M46 88C46 74 54 68 64 68C74 68 82 74 82 88Z" fill="#2B2B2B"/>
+</svg>
+<svg x="1014.0" y="1080.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M5 64L34 13H94L123 64L94 115H34Z" fill="#2B2B2B" stroke="#E6E6E6" stroke-width="7" stroke-linejoin="round"/>
+<path d="M34 30H94V98H34Z" fill="#A8A8A8"/><circle cx="64" cy="54" r="10" fill="#2B2B2B"/><path d="M46 88C46 74 54 68 64 68C74 68 82 74 82 88Z" fill="#2B2B2B"/>
+</svg>
+<line x1="40" y1="1156" x2="1360" y2="1156" stroke="#D9CFBF"/>
+<text x="40" y="1200" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">EMN · UN general</text>
+<text x="40" y="1222" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">narrator, ambient sound</text>
+<svg x="290.0" y="1170.0" width="219.2" height="96" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><path d="M20 50H40L64 28V100L40 78H20Z" fill="#FFFFFF"/><path d="M80 44C88 52 88 76 80 84M94 32C108 46 108 82 94 96" fill="none" stroke="#BDBDBD" stroke-width="9" stroke-linecap="round"/></g>
+</svg>
+<svg x="527.2" y="1202.0" width="73.1" height="32" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><path d="M20 50H40L64 28V100L40 78H20Z" fill="#FFFFFF"/><path d="M80 44C88 52 88 76 80 84M94 32C108 46 108 82 94 96" fill="none" stroke="#BDBDBD" stroke-width="9" stroke-linecap="round"/></g>
+</svg>
+<svg x="618.2" y="1210.0" width="36.5" height="16" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><path d="M20 50H40L64 28V100L40 78H20Z" fill="#FFFFFF"/><path d="M80 44C88 52 88 76 80 84M94 32C108 46 108 82 94 96" fill="none" stroke="#BDBDBD" stroke-width="9" stroke-linecap="round"/></g>
+</svg>
+<rect x="836" y="1160" width="406.7286673058485" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="1170.0" width="219.2" height="96" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><path d="M20 50H40L64 28V100L40 78H20Z" fill="#FFFFFF"/><path d="M80 44C88 52 88 76 80 84M94 32C108 46 108 82 94 96" fill="none" stroke="#BDBDBD" stroke-width="9" stroke-linecap="round"/></g>
+</svg>
+<svg x="1087.2" y="1202.0" width="73.1" height="32" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><path d="M20 50H40L64 28V100L40 78H20Z" fill="#FFFFFF"/><path d="M80 44C88 52 88 76 80 84M94 32C108 46 108 82 94 96" fill="none" stroke="#BDBDBD" stroke-width="9" stroke-linecap="round"/></g>
+</svg>
+<svg x="1178.2" y="1210.0" width="36.5" height="16" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><path d="M20 50H40L64 28V100L40 78H20Z" fill="#FFFFFF"/><path d="M80 44C88 52 88 76 80 84M94 32C108 46 108 82 94 96" fill="none" stroke="#BDBDBD" stroke-width="9" stroke-linecap="round"/></g>
+</svg>
+<line x1="40" y1="1286" x2="1360" y2="1286" stroke="#D9CFBF"/>
+<text x="40" y="1330" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">EMN · UN specific</text>
+<text x="40" y="1352" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">one line, a gesture</text>
+<svg x="290.0" y="1300.0" width="219.2" height="96" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><path d="M16 20H112V84H60L34 108V84H16Z" fill="#FFFFFF"/><rect x="34" y="40" width="60" height="8" fill="#BDBDBD"/><rect x="34" y="58" width="40" height="8" fill="#BDBDBD"/></g>
+</svg>
+<svg x="527.2" y="1332.0" width="73.1" height="32" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><path d="M16 20H112V84H60L34 108V84H16Z" fill="#FFFFFF"/><rect x="34" y="40" width="60" height="8" fill="#BDBDBD"/><rect x="34" y="58" width="40" height="8" fill="#BDBDBD"/></g>
+</svg>
+<svg x="618.2" y="1340.0" width="36.5" height="16" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><path d="M16 20H112V84H60L34 108V84H16Z" fill="#FFFFFF"/><rect x="34" y="40" width="60" height="8" fill="#BDBDBD"/><rect x="34" y="58" width="40" height="8" fill="#BDBDBD"/></g>
+</svg>
+<rect x="836" y="1290" width="406.7286673058485" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="1300.0" width="219.2" height="96" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><path d="M16 20H112V84H60L34 108V84H16Z" fill="#FFFFFF"/><rect x="34" y="40" width="60" height="8" fill="#BDBDBD"/><rect x="34" y="58" width="40" height="8" fill="#BDBDBD"/></g>
+</svg>
+<svg x="1087.2" y="1332.0" width="73.1" height="32" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><path d="M16 20H112V84H60L34 108V84H16Z" fill="#FFFFFF"/><rect x="34" y="40" width="60" height="8" fill="#BDBDBD"/><rect x="34" y="58" width="40" height="8" fill="#BDBDBD"/></g>
+</svg>
+<svg x="1178.2" y="1340.0" width="36.5" height="16" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><path d="M16 20H112V84H60L34 108V84H16Z" fill="#FFFFFF"/><rect x="34" y="40" width="60" height="8" fill="#BDBDBD"/><rect x="34" y="58" width="40" height="8" fill="#BDBDBD"/></g>
+</svg>
+<line x1="40" y1="1416" x2="1360" y2="1416" stroke="#D9CFBF"/>
+<text x="40" y="1460" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">EMN · character</text>
+<text x="40" y="1482" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">a character, a USV</text>
+<svg x="290.0" y="1430.0" width="219.2" height="96" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><circle cx="64" cy="38" r="22" fill="#FFFFFF"/><path d="M22 116C22 82 40 66 64 66C88 66 106 82 106 116Z" fill="#BDBDBD"/></g>
+</svg>
+<svg x="527.2" y="1462.0" width="73.1" height="32" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><circle cx="64" cy="38" r="22" fill="#FFFFFF"/><path d="M22 116C22 82 40 66 64 66C88 66 106 82 106 116Z" fill="#BDBDBD"/></g>
+</svg>
+<svg x="618.2" y="1470.0" width="36.5" height="16" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><circle cx="64" cy="38" r="22" fill="#FFFFFF"/><path d="M22 116C22 82 40 66 64 66C88 66 106 82 106 116Z" fill="#BDBDBD"/></g>
+</svg>
+<rect x="836" y="1420" width="406.7286673058485" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="1430.0" width="219.2" height="96" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><circle cx="64" cy="38" r="22" fill="#FFFFFF"/><path d="M22 116C22 82 40 66 64 66C88 66 106 82 106 116Z" fill="#BDBDBD"/></g>
+</svg>
+<svg x="1087.2" y="1462.0" width="73.1" height="32" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><circle cx="64" cy="38" r="22" fill="#FFFFFF"/><path d="M22 116C22 82 40 66 64 66C88 66 106 82 106 116Z" fill="#BDBDBD"/></g>
+</svg>
+<svg x="1178.2" y="1470.0" width="36.5" height="16" viewBox="0 0 23.81 10.43">
+<polygon points=".66 9.93 3.26 .5 23.15 .5 20.55 9.93 .66 9.93" fill="#0F0F0F"/><path d="M22.5,1l-2.32,8.43H1.31L3.64,1h18.86M23.81,0H2.88L0,10.43h20.94L23.81,0h0Z" fill="#248FE7"/>
+<g transform="translate(15.9,1.25) scale(0.034)"><circle cx="64" cy="38" r="22" fill="#FFFFFF"/><path d="M22 116C22 82 40 66 64 66C88 66 106 82 106 116Z" fill="#BDBDBD"/></g>
+</svg>
+<line x1="40" y1="1546" x2="1360" y2="1546" stroke="#D9CFBF"/>
+<text x="40" y="1590" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">EMN · scene</text>
+<text x="40" y="1612" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">units hosting one narration</text>
+<svg x="290.0" y="1560.0" width="164.6" height="96" viewBox="0 0 24.0 14.0">
+<rect x="0.5" y="0.5" width="23" height="13" rx="0.6" fill="#FFFFFF" stroke="#333333" stroke-width="0.7" stroke-dasharray="1.4 0.9"/><rect x="0.5" y="0.5" width="23" height="3.4" rx="0.6" fill="#E6E6E6" stroke="#333333" stroke-width="0.7"/><polygon points="3 7 5.2 5.5 9 5.5 6.8 9.5 3 9.5" fill="#0F0F0F"/><polygon points="9.5 7.5 11.3 5.5 15 5.5 13.2 9.5 9.5 9.5" fill="#0F0F0F"/><polygon points="15.5 8 17.5 6.5 21 6.5 19.5 11.5 15.5 11.5" fill="#0F0F0F" stroke="#248FE7" stroke-width="0.4"/>
+<g transform="translate(19.7,0.75) scale(0.023)"><rect x="16" y="50" width="96" height="62" rx="4" fill="#333333"/><path d="M16 30L106 16L110 38L20 52Z" fill="#6E6E6E"/></g>
+</svg>
+<svg x="472.6" y="1592.0" width="54.9" height="32" viewBox="0 0 24.0 14.0">
+<rect x="0.5" y="0.5" width="23" height="13" rx="0.6" fill="#FFFFFF" stroke="#333333" stroke-width="0.7" stroke-dasharray="1.4 0.9"/><rect x="0.5" y="0.5" width="23" height="3.4" rx="0.6" fill="#E6E6E6" stroke="#333333" stroke-width="0.7"/><polygon points="3 7 5.2 5.5 9 5.5 6.8 9.5 3 9.5" fill="#0F0F0F"/><polygon points="9.5 7.5 11.3 5.5 15 5.5 13.2 9.5 9.5 9.5" fill="#0F0F0F"/><polygon points="15.5 8 17.5 6.5 21 6.5 19.5 11.5 15.5 11.5" fill="#0F0F0F" stroke="#248FE7" stroke-width="0.4"/>
+<g transform="translate(19.7,0.75) scale(0.023)"><rect x="16" y="50" width="96" height="62" rx="4" fill="#333333"/><path d="M16 30L106 16L110 38L20 52Z" fill="#6E6E6E"/></g>
+</svg>
+<svg x="545.4" y="1600.0" width="27.4" height="16" viewBox="0 0 24.0 14.0">
+<rect x="0.5" y="0.5" width="23" height="13" rx="0.6" fill="#FFFFFF" stroke="#333333" stroke-width="0.7" stroke-dasharray="1.4 0.9"/><rect x="0.5" y="0.5" width="23" height="3.4" rx="0.6" fill="#E6E6E6" stroke="#333333" stroke-width="0.7"/><polygon points="3 7 5.2 5.5 9 5.5 6.8 9.5 3 9.5" fill="#0F0F0F"/><polygon points="9.5 7.5 11.3 5.5 15 5.5 13.2 9.5 9.5 9.5" fill="#0F0F0F"/><polygon points="15.5 8 17.5 6.5 21 6.5 19.5 11.5 15.5 11.5" fill="#0F0F0F" stroke="#248FE7" stroke-width="0.4"/>
+<g transform="translate(19.7,0.75) scale(0.023)"><rect x="16" y="50" width="96" height="62" rx="4" fill="#333333"/><path d="M16 30L106 16L110 38L20 52Z" fill="#6E6E6E"/></g>
+</svg>
+<rect x="836" y="1550" width="324.8571428571429" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="1560.0" width="164.6" height="96" viewBox="0 0 24.0 14.0">
+<rect x="0.5" y="0.5" width="23" height="13" rx="0.6" fill="#FFFFFF" stroke="#333333" stroke-width="0.7" stroke-dasharray="1.4 0.9"/><rect x="0.5" y="0.5" width="23" height="3.4" rx="0.6" fill="#E6E6E6" stroke="#333333" stroke-width="0.7"/><polygon points="3 7 5.2 5.5 9 5.5 6.8 9.5 3 9.5" fill="#0F0F0F"/><polygon points="9.5 7.5 11.3 5.5 15 5.5 13.2 9.5 9.5 9.5" fill="#0F0F0F"/><polygon points="15.5 8 17.5 6.5 21 6.5 19.5 11.5 15.5 11.5" fill="#0F0F0F" stroke="#248FE7" stroke-width="0.4"/>
+<g transform="translate(19.7,0.75) scale(0.023)"><rect x="16" y="50" width="96" height="62" rx="4" fill="#333333"/><path d="M16 30L106 16L110 38L20 52Z" fill="#6E6E6E"/></g>
+</svg>
+<svg x="1032.6" y="1592.0" width="54.9" height="32" viewBox="0 0 24.0 14.0">
+<rect x="0.5" y="0.5" width="23" height="13" rx="0.6" fill="#FFFFFF" stroke="#333333" stroke-width="0.7" stroke-dasharray="1.4 0.9"/><rect x="0.5" y="0.5" width="23" height="3.4" rx="0.6" fill="#E6E6E6" stroke="#333333" stroke-width="0.7"/><polygon points="3 7 5.2 5.5 9 5.5 6.8 9.5 3 9.5" fill="#0F0F0F"/><polygon points="9.5 7.5 11.3 5.5 15 5.5 13.2 9.5 9.5 9.5" fill="#0F0F0F"/><polygon points="15.5 8 17.5 6.5 21 6.5 19.5 11.5 15.5 11.5" fill="#0F0F0F" stroke="#248FE7" stroke-width="0.4"/>
+<g transform="translate(19.7,0.75) scale(0.023)"><rect x="16" y="50" width="96" height="62" rx="4" fill="#333333"/><path d="M16 30L106 16L110 38L20 52Z" fill="#6E6E6E"/></g>
+</svg>
+<svg x="1105.4" y="1600.0" width="27.4" height="16" viewBox="0 0 24.0 14.0">
+<rect x="0.5" y="0.5" width="23" height="13" rx="0.6" fill="#FFFFFF" stroke="#333333" stroke-width="0.7" stroke-dasharray="1.4 0.9"/><rect x="0.5" y="0.5" width="23" height="3.4" rx="0.6" fill="#E6E6E6" stroke="#333333" stroke-width="0.7"/><polygon points="3 7 5.2 5.5 9 5.5 6.8 9.5 3 9.5" fill="#0F0F0F"/><polygon points="9.5 7.5 11.3 5.5 15 5.5 13.2 9.5 9.5 9.5" fill="#0F0F0F"/><polygon points="15.5 8 17.5 6.5 21 6.5 19.5 11.5 15.5 11.5" fill="#0F0F0F" stroke="#248FE7" stroke-width="0.4"/>
+<g transform="translate(19.7,0.75) scale(0.023)"><rect x="16" y="50" width="96" height="62" rx="4" fill="#333333"/><path d="M16 30L106 16L110 38L20 52Z" fill="#6E6E6E"/></g>
+</svg>
+<line x1="40" y1="1676" x2="1360" y2="1676" stroke="#D9CFBF"/>
+<text x="40" y="1720" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">mark:voice</text>
+<text x="40" y="1742" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">sign of the general UN</text>
+<svg x="290.0" y="1690.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M20 50H40L64 28V100L40 78H20Z" fill="#333333"/><path d="M80 44C88 52 88 76 80 84M94 32C108 46 108 82 94 96" fill="none" stroke="#6E6E6E" stroke-width="9" stroke-linecap="round"/>
+</svg>
+<svg x="404.0" y="1722.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M20 50H40L64 28V100L40 78H20Z" fill="#333333"/><path d="M80 44C88 52 88 76 80 84M94 32C108 46 108 82 94 96" fill="none" stroke="#6E6E6E" stroke-width="9" stroke-linecap="round"/>
+</svg>
+<svg x="454.0" y="1730.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M20 50H40L64 28V100L40 78H20Z" fill="#333333"/><path d="M80 44C88 52 88 76 80 84M94 32C108 46 108 82 94 96" fill="none" stroke="#6E6E6E" stroke-width="9" stroke-linecap="round"/>
+</svg>
+<rect x="836" y="1680" width="222.0" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="1690.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M20 50H40L64 28V100L40 78H20Z" fill="#E6E6E6"/><path d="M80 44C88 52 88 76 80 84M94 32C108 46 108 82 94 96" fill="none" stroke="#A8A8A8" stroke-width="9" stroke-linecap="round"/>
+</svg>
+<svg x="964.0" y="1722.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M20 50H40L64 28V100L40 78H20Z" fill="#E6E6E6"/><path d="M80 44C88 52 88 76 80 84M94 32C108 46 108 82 94 96" fill="none" stroke="#A8A8A8" stroke-width="9" stroke-linecap="round"/>
+</svg>
+<svg x="1014.0" y="1730.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M20 50H40L64 28V100L40 78H20Z" fill="#E6E6E6"/><path d="M80 44C88 52 88 76 80 84M94 32C108 46 108 82 94 96" fill="none" stroke="#A8A8A8" stroke-width="9" stroke-linecap="round"/>
+</svg>
+<line x1="40" y1="1806" x2="1360" y2="1806" stroke="#D9CFBF"/>
+<text x="40" y="1850" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">mark:speech</text>
+<text x="40" y="1872" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">sign of the specific UN</text>
+<svg x="290.0" y="1820.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M16 20H112V84H60L34 108V84H16Z" fill="#333333"/><rect x="34" y="40" width="60" height="8" fill="#6E6E6E"/><rect x="34" y="58" width="40" height="8" fill="#6E6E6E"/>
+</svg>
+<svg x="404.0" y="1852.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M16 20H112V84H60L34 108V84H16Z" fill="#333333"/><rect x="34" y="40" width="60" height="8" fill="#6E6E6E"/><rect x="34" y="58" width="40" height="8" fill="#6E6E6E"/>
+</svg>
+<svg x="454.0" y="1860.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M16 20H112V84H60L34 108V84H16Z" fill="#333333"/><rect x="34" y="40" width="60" height="8" fill="#6E6E6E"/><rect x="34" y="58" width="40" height="8" fill="#6E6E6E"/>
+</svg>
+<rect x="836" y="1810" width="222.0" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="1820.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<path d="M16 20H112V84H60L34 108V84H16Z" fill="#E6E6E6"/><rect x="34" y="40" width="60" height="8" fill="#A8A8A8"/><rect x="34" y="58" width="40" height="8" fill="#A8A8A8"/>
+</svg>
+<svg x="964.0" y="1852.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<path d="M16 20H112V84H60L34 108V84H16Z" fill="#E6E6E6"/><rect x="34" y="40" width="60" height="8" fill="#A8A8A8"/><rect x="34" y="58" width="40" height="8" fill="#A8A8A8"/>
+</svg>
+<svg x="1014.0" y="1860.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<path d="M16 20H112V84H60L34 108V84H16Z" fill="#E6E6E6"/><rect x="34" y="40" width="60" height="8" fill="#A8A8A8"/><rect x="34" y="58" width="40" height="8" fill="#A8A8A8"/>
+</svg>
+<line x1="40" y1="1936" x2="1360" y2="1936" stroke="#D9CFBF"/>
+<text x="40" y="1980" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">mark:character</text>
+<text x="40" y="2002" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">sign of the character</text>
+<svg x="290.0" y="1950.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<circle cx="64" cy="38" r="22" fill="#333333"/><path d="M22 116C22 82 40 66 64 66C88 66 106 82 106 116Z" fill="#6E6E6E"/>
+</svg>
+<svg x="404.0" y="1982.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<circle cx="64" cy="38" r="22" fill="#333333"/><path d="M22 116C22 82 40 66 64 66C88 66 106 82 106 116Z" fill="#6E6E6E"/>
+</svg>
+<svg x="454.0" y="1990.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<circle cx="64" cy="38" r="22" fill="#333333"/><path d="M22 116C22 82 40 66 64 66C88 66 106 82 106 116Z" fill="#6E6E6E"/>
+</svg>
+<rect x="836" y="1940" width="222.0" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="1950.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<circle cx="64" cy="38" r="22" fill="#E6E6E6"/><path d="M22 116C22 82 40 66 64 66C88 66 106 82 106 116Z" fill="#A8A8A8"/>
+</svg>
+<svg x="964.0" y="1982.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<circle cx="64" cy="38" r="22" fill="#E6E6E6"/><path d="M22 116C22 82 40 66 64 66C88 66 106 82 106 116Z" fill="#A8A8A8"/>
+</svg>
+<svg x="1014.0" y="1990.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<circle cx="64" cy="38" r="22" fill="#E6E6E6"/><path d="M22 116C22 82 40 66 64 66C88 66 106 82 106 116Z" fill="#A8A8A8"/>
+</svg>
+<line x1="40" y1="2066" x2="1360" y2="2066" stroke="#D9CFBF"/>
+<text x="40" y="2110" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="16" font-style="italic" fill="#2B2118">mark:scene</text>
+<text x="40" y="2132" font-family="Baskerville, 'Libre Baskerville', Georgia, serif" font-size="12" fill="#6B5E50">sign of the scene</text>
+<svg x="290.0" y="2080.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<rect x="16" y="50" width="96" height="62" rx="4" fill="#333333"/><path d="M16 30L106 16L110 38L20 52Z" fill="#6E6E6E"/>
+</svg>
+<svg x="404.0" y="2112.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<rect x="16" y="50" width="96" height="62" rx="4" fill="#333333"/><path d="M16 30L106 16L110 38L20 52Z" fill="#6E6E6E"/>
+</svg>
+<svg x="454.0" y="2120.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<rect x="16" y="50" width="96" height="62" rx="4" fill="#333333"/><path d="M16 30L106 16L110 38L20 52Z" fill="#6E6E6E"/>
+</svg>
+<rect x="836" y="2070" width="222.0" height="116" rx="6" fill="#1F1F1F"/>
+<svg x="850.0" y="2080.0" width="96.0" height="96" viewBox="0 0 128.0 128.0">
+<rect x="16" y="50" width="96" height="62" rx="4" fill="#E6E6E6"/><path d="M16 30L106 16L110 38L20 52Z" fill="#A8A8A8"/>
+</svg>
+<svg x="964.0" y="2112.0" width="32.0" height="32" viewBox="0 0 128.0 128.0">
+<rect x="16" y="50" width="96" height="62" rx="4" fill="#E6E6E6"/><path d="M16 30L106 16L110 38L20 52Z" fill="#A8A8A8"/>
+</svg>
+<svg x="1014.0" y="2120.0" width="16.0" height="16" viewBox="0 0 128.0 128.0">
+<rect x="16" y="50" width="96" height="62" rx="4" fill="#E6E6E6"/><path d="M16 30L106 16L110 38L20 52Z" fill="#A8A8A8"/>
+</svg>
+<line x1="40" y1="2196" x2="1360" y2="2196" stroke="#D9CFBF"/>
+</svg>

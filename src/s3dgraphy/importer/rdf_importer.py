@@ -824,6 +824,14 @@ class RDFImporter:
             body = response.read()
         return self.parse(body, fmt="turtle", multigraph=multigraph)
 
+    def _condition_state_qualia(self) -> Set[str]:
+        """MICRO-PT79 · the qualia that declare ``condition_state.rdf``."""
+        cached = getattr(self, "_cs_qualia", None)
+        if cached is None:
+            cached = set(getattr(self.inverse.dm, "condition_state_rdf", {}) or {})
+            self._cs_qualia = cached
+        return cached
+
     # ── graph identity ──────────────────────────────────────────────────────
 
     def _graph_id_from_iri(self, graph_iri: str) -> str:
@@ -835,7 +843,10 @@ class RDFImporter:
         """
         marker = "graph/"
         if marker in graph_iri:
-            return graph_iri.rsplit(marker, 1)[-1].strip("/")
+            # MICRO-PT79 · the exporter percent-encodes what an IRI may not
+            # hold (a site «Scavo archeologico» is a graph id)
+            from urllib.parse import unquote
+            return unquote(graph_iri.rsplit(marker, 1)[-1].strip("/"))
         return graph_iri.rstrip("/").rsplit("/", 1)[-1] or "imported_graph"
 
     # ── graph rebuild ───────────────────────────────────────────────────────
@@ -1485,6 +1496,14 @@ class RDFImporter:
                                            "data.value")
             if value is not None:
                 data["value"] = value
+            # MICRO-PT79 · a quale that is a CONDITION STATE (conservation_state,
+            # qualia 1.6.30) left its term as crm:P2_has_type: it comes back
+            # as the term (data.concept), so a second export says it again
+            if ptype and ptype in self._condition_state_qualia():
+                terms = sorted(str(o) for o in store.objects(ref, CRM.P2_has_type)
+                               if isinstance(o, URIRef))
+                if terms:
+                    data["concept"] = {"concept": terms[0]}
             if (ptype or "").lower() == "absolute_position":
                 # MICRO-PT23: the CRS comes back from the position's WKT
                 # (the exporter's geo:hasGeometry → geo:asWKT "<CRS> POINT")
@@ -1980,6 +1999,18 @@ class RDFImporter:
                     and _is_dtc_class(tgt_class):
                 resolved.append(("dtc_had_input", False))
                 covered_cores.add(informed)
+
+            # 1c) MICRO-PT79 · P44 from a unit to its condition-state PropertyNode
+            #     is the E3 projection of the has_property on the same pair
+            #     (qualia condition_state.rdf), not a second edge
+            p44 = str(CRM.P44_has_condition)
+            if p44 in preds:
+                tnode = g.find_node_by_id(tgt_id)
+                cs = self._condition_state_qualia()
+                if (getattr(tnode, "node_type", None) == "property"
+                        and (getattr(tnode, "property_type", None) in cs
+                             or getattr(tnode, "name", None) in cs)):
+                    covered_cores.add(p44)
 
             # 2) leftover core predicates — a triple the specific pass did not
             #    already account for

@@ -5,6 +5,37 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **One graph per site, the condition state as an E3, the sign in the corner of the unit**
+  (MICRO-PT79, 19 December 2026). **pyArchInit from the mapper, one graph per site**:
+  `apply_mapping` on a SQLite source without a host graph reads the distinct `sito` values
+  (`_pyarchinit_sites`); with more than one it applies the mapping once per site
+  (`_site`: importer filtered by `sito`, graph id = the site, relations looked for among that
+  site's rows only, as `GraphProjector.populate_graph` and the sync do) and answers a
+  `container` (one graph per site, the first active), `graph` (the first), `graph_name`, and
+  `sites` (rows, nodes, edges, relations by type per site); counts and warnings summed and
+  prefixed with the site. No merge by name across sites. On the pyArchInit demo: 10 graphs,
+  940 relations, the (unit, relation, unit) triples and edges per type of every site equal to
+  the sync's. Rows read fall back on `relations.rows_read`. **Graph ids in IRIs**:
+  `rdf_exporter.iri_segment` percent-encodes the characters an IRI forbids (a site called
+  «Scavo archeologico» was refused by rdflib); the reader decodes them (`unquote`).
+  **The condition state in RDF** (qualia 1.6.30): the quale `conservation_state` declares
+  `condition_state.rdf` (P44 from the unit, P2 to the term, E55); `_emit_qualia_condition_states`
+  writes unit `P44_has_condition` → the PropertyNode (already an `E3_Condition_State`) and the
+  E3 `P2_has_type` → the vocabulary term (a concept IRI; a plain word gets no P2); when the
+  carrier is itself a CIDOC E3 entity (Derynia D7.1 Fig. 11) the type goes on the entity and no
+  P44 from it. The EM graph does not change; the reader brings the term back into
+  `data.concept`. **The sign in the corner** (visual rules 1.6.73, all DRAFTS): new block
+  `2d_render_glyph_types.corner_marks` (top-right corner, size 0.42 of the height, inset 0.1;
+  `mark:hammer` for the UL, `mark:brush` for the pictorial US), the variant `US:pictorial`
+  (`computed: s3dgraphy.pictorial.is_pictorial`): a US is pictorial when a property of quale
+  `type`, `definition` or `construction_technique` carries a concept the rule lists (eight
+  STARC terms, a provisional pointer pending E.D.'s choice of an EM term); no field in `data`.
+  New module `s3dgraphy.pictorial` (`is_pictorial`, `pictorial_units`, `pictorial_terms`,
+  `corner_mark_of`); `glyphs_from_svg` writes the `mark:*` entries. Drafts in `src/2D/bozze/`
+  (UL redrawn with the hammer in the corner, US_pictorial, hammer, brush; study drafts of the DLN
+  family and of an EMN series, not in the rules) and proof sheets
+  `docs/glyphs/pt79-signs-drafts.*`, `docs/glyphs/pt79-dln-emn-drafts.*`
+  (`docs/_tools/draft_glyph_sheet.py`). Tests `tests/test_pt79_siti_e3.py`.
 - **The closures: author and actor at import, the name of a new graph, the device's qualia**
   (MICRO-PT78, 19 December 2026; E.D.: «concordo con tutte le proposte» of PT72, PT73, PT76).
   **One person, one node at import**: `person_identity.merge_on_import(graph, new_node_ids)` —

@@ -164,6 +164,22 @@ def _iri_local(text: str) -> str:
     return slug or "unknown"
 
 
+#: the characters an IRI may not hold (RFC 3987: space, < > " { } | \\ ^ `)
+_IRI_FORBIDDEN = set(' <>"{}|\\^`')
+
+
+def iri_segment(text: str) -> str:
+    """A graph id as a segment of an IRI (MICRO-PT79): the characters an IRI
+    may not hold are percent-encoded, every other one is kept (letters with
+    accents, Greek, Arabic are IRI characters). A pyArchInit site is the id of
+    its graph («Scavo archeologico»), and rdflib refused to serialize it. An
+    id that was already valid is unchanged; the importer decodes it
+    (``RDFImporter._graph_id_from_iri``)."""
+    from urllib.parse import quote
+    return "".join(quote(c, safe="") if c in _IRI_FORBIDDEN or c == "%" else c
+                   for c in str(text))
+
+
 def _resolve_prefixed(name: Optional[str]) -> Optional[URIRef]:
     """
     Resolve 'prefix:LocalName' or a bare CRM code (e.g. 'A2_Stratigraphic_Volume_Unit',
@@ -293,6 +309,10 @@ class _Datamodel:
         #: quale id → the projection of the condition it was READ in
         #: (``reading_condition.rdf``, qualia 1.6.22: color moist / dry)
         self.reading_condition_rdf: Dict[str, Dict[str, Any]] = {}
+        #: MICRO-PT79 · quale id → its projection as a CONDITION STATE of the
+        #: unit (``condition_state.rdf``, qualia 1.6.30: conservation_state →
+        #: E3 by P44, typed by its term)
+        self.condition_state_rdf: Dict[str, Dict[str, Any]] = {}
         self._build_qualia_index(self.qualia_types)
         #: MICRO-LG4 · a PROPERTY NAME (not a quale) that declares its own
         #: projection (em_qualia_types property_names.<name>.rdf): obliteration
@@ -359,6 +379,10 @@ class _Datamodel:
                     rc = q.get("reading_condition")
                     if qid and isinstance(rc, dict) and isinstance(rc.get("rdf"), dict):
                         self.reading_condition_rdf[qid] = rc["rdf"]
+                    # MICRO-PT79 · a quale that IS a condition state of its unit
+                    cs = q.get("condition_state")
+                    if qid and isinstance(cs, dict) and isinstance(cs.get("rdf"), dict):
+                        self.condition_state_rdf[qid] = cs["rdf"]
 
     # ─── public lookups ─────────────────────────────────────────────────────
 
@@ -1200,23 +1224,23 @@ class RDFExporter:
         override = getattr(self, "_slice_iri", None)
         if override is not None:
             return override
-        return URIRef(f"{self.base_uri}graph/{g.graph_id}")
+        return URIRef(f"{self.base_uri}graph/{iri_segment(g.graph_id)}")
 
     def hdt_iri(self, graph_id: str, work_id: str) -> URIRef:
         """The IRI of the HC2 whose anchor is the work ``work_id`` (MICRO-PT42,
         «one identity – one HDT»): minted from the work, like a node's."""
         safe = str(work_id).replace(" ", "_")
-        return URIRef(f"{self.base_uri}graph/{graph_id}/hdt/{safe}")
+        return URIRef(f"{self.base_uri}graph/{iri_segment(graph_id)}/hdt/{safe}")
 
     def hdt_slice_iri(self, graph_id: str, work_id: str) -> URIRef:
         """The IRI of the proposition set (HC16) of that HDT: the slice."""
         safe = str(work_id).replace(" ", "_")
-        return URIRef(f"{self.base_uri}graph/{graph_id}/hdt/{safe}/propositions")
+        return URIRef(f"{self.base_uri}graph/{iri_segment(graph_id)}/hdt/{safe}/propositions")
 
     def _node_iri(self, graph_id: str, node_id: str) -> URIRef:
         # rdflib URIRef does not URL-encode by default — keep node_id safe.
         safe = str(node_id).replace(" ", "_")
-        return URIRef(f"{self.base_uri}graph/{graph_id}/node/{safe}")
+        return URIRef(f"{self.base_uri}graph/{iri_segment(graph_id)}/node/{safe}")
 
     # ── value extraction (graph.name / .description can be dict or str) ─────
 
@@ -1378,6 +1402,9 @@ class RDFExporter:
         # MICRO-LG4 · a dated property that is a CONDITION STATE of its unit
         # (obliteration, MICRO-LG6): declared in em_qualia_types, read here
         self._emit_condition_states(g, ctx)
+        # MICRO-PT79 · a QUALE that is a condition state (conservation_state):
+        # E3 reached by P44, typed by its term
+        self._emit_qualia_condition_states(g, ctx)
 
         # 1.6.22 · the condition a quality was READ in (the colour moist or dry)
         self._emit_reading_conditions(g, ctx)
@@ -1498,6 +1525,69 @@ class RDFExporter:
                     e_ts = epoch_span(ep)
                     if e_ts is not None:
                         ctx.add((e_ts, CRM.P86_falls_within, ts))
+
+    def _emit_qualia_condition_states(self, g: S3DGraph, ctx) -> None:
+        """MICRO-PT79 (E.D., 19 Dec 2026) · the state of conservation is an
+        ``crm:E3_Condition_State`` of its unit, as Derynia in ECHOES D7.1
+        Fig. 11 — declared on the quale (``condition_state.rdf``, qualia
+        1.6.30)::
+
+            <unit> crm:P44_has_condition <property> .
+            <property> a crm:E3_Condition_State ;      # cidoc_crm of the quale
+                crm:P2_has_type <term> .
+            <term> a crm:E55_Type .
+
+        The E3 is the property's own IRI (as obliteration, MICRO-LG4): nothing
+        is minted, and the importer reads the node back as the PropertyNode it
+        is. The term is the vocabulary's (``data.concept``); a value with no
+        concept gets no P2 (a word is not a concept: counted in
+        ``stats["condition_states_label_only"]``). When the source of
+        ``has_property`` is itself an E3 (a CIDOC entity of the mapper,
+        Derynia's GeneralCondition), THAT entity is the condition: it takes
+        the P2, and no P44 is drawn from an E3."""
+        rules = self.datamodel.condition_state_rdf
+        if not rules:
+            return
+        for edge in g.edges:
+            if edge.edge_type != "has_property":
+                continue
+            pn = g.find_node_by_id(edge.edge_target)
+            if pn is None:
+                continue
+            quale = getattr(pn, "property_type", None)
+            if quale not in rules:
+                quale = getattr(pn, "name", None)
+            rule = rules.get(quale or "")
+            if not rule:
+                continue
+            src = g.find_node_by_id(edge.edge_source)
+            if src is None:
+                continue
+            p_iri = self._node_iri(g.graph_id, pn.node_id)
+            s_iri = self._node_iri(g.graph_id, src.node_id)
+            src_class = str(getattr(src, "cidoc_class", "") or "")
+            holder = s_iri if src_class.endswith("E3_Condition_State") else p_iri
+            if holder == p_iri:
+                pred = _resolve_prefixed(rule.get("from_unit"))
+                if pred is not None:
+                    ctx.add((s_iri, pred, p_iri))
+            self.stats["condition_states"] = self.stats.get("condition_states", 0) + 1
+            data = getattr(pn, "data", None) or {}
+            concept = data.get("concept") if isinstance(data, dict) else None
+            if isinstance(concept, dict):
+                concept = concept.get("concept") or concept.get("uri")
+            concept = str(concept or "").strip()
+            if not concept.startswith(("http://", "https://")):
+                self.stats["condition_states_label_only"] = (
+                    self.stats.get("condition_states_label_only", 0) + 1)
+                continue
+            type_pred = _resolve_prefixed(rule.get("type"))
+            if type_pred is None:
+                continue
+            ctx.add((holder, type_pred, URIRef(concept)))
+            concept_class = _resolve_prefixed(rule.get("concept_class"))
+            if concept_class is not None:
+                ctx.add((URIRef(concept), RDF.type, concept_class))
 
     def _emit_reading_conditions(self, g: S3DGraph, ctx) -> None:
         """E.D., 4 Dec 2026 (node datamodel 1.6.58, qualia 1.6.22) · a

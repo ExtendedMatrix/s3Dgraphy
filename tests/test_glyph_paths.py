@@ -94,6 +94,7 @@ def test_every_glyph_type_and_every_DTC_kind_has_an_entry():
     wanted += [key for key, _g in tool.data_glyphs(rules)]   # 1.6.32
     wanted += [key for key, _g in tool.variant_glyphs(rules)]   # 1.6.65 (MICRO-PT45)
     wanted += [key for key, _g in tool.cidoc_glyphs(rules)]     # 1.6.70 (MICRO-PT66)
+    wanted += [key for key, _g in tool.corner_marks(rules)]     # 1.6.73 (MICRO-PT79)
     missing = [k for k in wanted if k not in entries]
     assert not missing, (
         "these glyphs have no paths, so a consumer reading 2d_glyphs falls back to "

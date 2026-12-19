@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22.98 11.74"><!-- BOZZA · US:pictorial · the PICTORIAL stratigraphic unit (MICRO-PT79, E.D. 19 Dec 2026): the frame of the US (src/2D/US.svg, white paper, border #9B3333) with the brush (mark:brush) in its top-right corner. A US is pictorial when a property type / definition / construction_technique of it carries a term the rule lists (variant_glyphs US:pictorial, computed by s3dgraphy.pictorial.is_pictorial): no field in data. -->
+<rect x="0.5" y="0.5" width="21.98" height="10.74" fill="#FFFFFF"/>
+<path d="M21.98,1v9.74H1V1h20.98M22.98,0H0v11.74h22.98V0h0Z" fill="#9B3333"/>
+<g transform="translate(16.86,1.2) scale(0.0383)"><g transform="rotate(40 64 64)"><rect x="57" y="74" width="14" height="50" rx="6" fill="#6E6E6E"/><rect x="51" y="52" width="26" height="20" rx="3" fill="#333333"/><path d="M51 48C51 30 57 16 64 4C71 16 77 30 77 48Z" fill="#333333"/></g></g>
+</svg>

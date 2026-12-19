@@ -31,7 +31,7 @@ def _layers_by_role(entry):
 
 def test_the_rules_are_1_6_69_and_say_why():
     vr = _vr()
-    assert vr["version"] in ("1.6.69", "1.6.70", "1.6.71", "1.6.72")   # 1.6.70: PT66
+    assert vr["version"] in ("1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73")   # 1.6.70: PT66
     assert "MICRO-DM4" in vr["_changelog"]["1.6.69"]
 
 

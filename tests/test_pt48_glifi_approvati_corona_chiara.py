@@ -33,7 +33,7 @@ def _rules():
 def test_the_approved_glyphs_left_the_drafts_folder():
     rules = _rules()
     gl = rules["2d_glyphs"]
-    assert rules["version"] in ("1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72") and "1.6.66" in rules["_changelog"]
+    assert rules["version"] in ("1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73") and "1.6.66" in rules["_changelog"]
     for key, src in (("heritage_valuation", "src/2D/hdto/heritage_valuation.svg"),
                      ("heritage_valuation:pending", "src/2D/hdto/heritage_valuation_proposal.svg"),
                      ("heritage_declaration", "src/2D/hdto/heritage_declaration.svg"),

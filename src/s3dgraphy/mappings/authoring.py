@@ -2119,7 +2119,8 @@ _RELATION_HANDLERS = {"s3dgraphy.rapporti": ("sqlite",)}
 
 
 def _handled_relations(normalized: Dict[str, Any], fmt: str, source: str,
-                       importer: Any, target: Any) -> Optional[Dict[str, Any]]:
+                       importer: Any, target: Any,
+                       sito: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """Run the subsystem a relation column is `handled_by`, after the rows.
 
     MICRO-PT77 (E.D., 19 Dec 2026): pyArchInit's `rapporti` is named in the
@@ -2141,7 +2142,7 @@ def _handled_relations(normalized: Dict[str, Any], fmt: str, source: str,
         from ..sync.graph_projector import rapporti_into
         # the importer's own URL (sqlite:///<abspath> or postgresql://…)
         db = getattr(importer, "_connection_url", None) or source
-        out = rapporti_into(target, db, row_index)
+        out = rapporti_into(target, db, row_index, sito=sito)
         out["handled_by"] = handler
         out["column"] = col
         return out
@@ -2155,8 +2156,18 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                   enrich_only: bool = False,
                   header_row: Optional[int] = None,
                   source_lang: Optional[str] = None,
-                  options: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+                  options: Optional[Dict[str, Any]] = None,
+                  _site: Optional[str] = None) -> Dict[str, Any]:
     """Run a mapping over a source. `mode` is ``"volatile"`` or ``"bake"``.
+
+    MICRO-PT79 · **one graph per site** (E.D., 19 Dec 2026): a pyArchInit
+    database with more than one ``sito``, applied as a NEW graph, is imported
+    one site at a time, as the sync does (:meth:`GraphProjector.populate_graph`:
+    importer filtered on ``sito``, graph id = the site), and the graphs are
+    gathered in one container: the answer's ``container`` (a
+    :class:`~s3dgraphy.container.Container`), ``graph`` its first graph,
+    ``sites`` one line per site. Units of two sites with the same name are two
+    units, never one. ``_site`` is that per-site pass (private).
 
     MICRO-PT16 · a mapping of SPOT HEIGHTS (``kind: "spot_heights"``) is run
     by :func:`s3dgraphy.importer.spot_heights.run`; ``options`` carries what
@@ -2224,7 +2235,18 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
 
     from ..graph import Graph
 
-    target = graph if graph is not None else Graph(graph_id="mapping_preview")
+    if (fmt == "sqlite" and graph is None and _site is None and not enrich_only
+            and not is_package(normalized)):
+        sites = _pyarchinit_sites(normalized, source, mapping_name)
+        if len(sites) > 1:
+            return _apply_per_site(sites, mapping, source, mode=mode,
+                                   mapping_name=mapping_name, injector=injector,
+                                   header_row=header_row, source_lang=source_lang,
+                                   options=options, warnings=list(verdict["warnings"]))
+
+    target = (graph if graph is not None
+              else Graph(graph_id=_site) if _site is not None
+              else Graph(graph_id="mapping_preview"))
     before_nodes = {n.node_id for n in target.nodes}
     before_edges = {e.edge_id for e in target.edges}
 
@@ -2254,7 +2276,9 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                                    f"table importers load their mapping from the "
                                    f"registry) — save the mapping first, then apply"]}
             importer = importer_class(source, mapping_name,
-                                      existing_graph=target)
+                                      existing_graph=target,
+                                      **({"filters": {"sito": _site}}
+                                         if _site is not None else {}))
             importer.mapping = normalized
             # WHERE to write vs whether to CREATE — the same two things the XML
             # and csv importers keep apart, and the table importers do not:
@@ -2265,7 +2289,8 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
             importer._use_existing_graph = bool(enrich_only)
         if not isinstance(importer, _PackageRun):
             importer.parse()
-        relations = _handled_relations(normalized, fmt, source, importer, target)
+        relations = _handled_relations(normalized, fmt, source, importer, target,
+                                       sito=_site)
         warnings.extend(w for w in (getattr(importer, "warnings", []) or [])
                         if not _said_by_validation(w, warnings))
         if relations:
@@ -2327,7 +2352,10 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
         # first made an xlsx apply report "0 records" over a graph it had just
         # built out of three — a number that is worse than no number.
         "rows": int(getattr(importer, "rows_read", 0)
-                    or len(getattr(importer, "_stored_rows", []) or [])),
+                    or len(getattr(importer, "_stored_rows", []) or [])
+                    # MICRO-PT79 · the pyArchInit importer counts no rows: the
+                    # rapporti pass read the same rows of us_table
+                    or (relations or {}).get("rows_read") or 0),
         "nodes_added": len(added_nodes),
         "edges_added": len(added_edges),
         # The rows that matched nothing — empty unless `enrich_only`, where a row
@@ -2366,6 +2394,97 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                         for k, imp in importer.records.items()},
             "links_added": importer.links_added}
            if isinstance(importer, _PackageRun) else {}),
+    }
+
+
+def _pyarchinit_sites(normalized: Dict[str, Any], source: str,
+                      mapping_name: Optional[str]) -> List[str]:
+    """The distinct ``sito`` of a pyArchInit source, in the database's order
+    (MICRO-PT79). ``[]`` when the mapping has no ``sito`` column or the source
+    cannot be read: the import then stays one graph, as before."""
+    if "sito" not in (normalized.get("column_mappings") or {}):
+        return []
+    try:
+        from ..importer.pyarchinit_importer import PyArchInitImporter
+        probe = PyArchInitImporter(source, mapping_name or "pyarchinit_us_mapping")
+        probe.mapping = normalized
+        values = probe.get_distinct_values("sito")
+    except Exception:                              # noqa: BLE001 — one graph, as before
+        return []
+    out: List[str] = []
+    for v in values:
+        v = str(v).strip() if v is not None else ""
+        if v and v not in out:
+            out.append(v)
+    return out
+
+
+def _apply_per_site(sites: List[str], mapping: Dict[str, Any], source: str, *,
+                    mode: str, mapping_name: Optional[str], injector: Optional[str],
+                    header_row: Optional[int], source_lang: Optional[str],
+                    options: Optional[Dict[str, Any]],
+                    warnings: List[str]) -> Dict[str, Any]:
+    """MICRO-PT79 · one graph per site in one container (see
+    :func:`apply_mapping`). Each site is a full apply of its own (the
+    rapporti of its rows, the persons merged by ORCID, the volatile stamp, the
+    language): the counts of the answer are the sums, ``sites`` the parts."""
+    from ..container import Container
+    graphs: Dict[str, Any] = {}
+    parts: List[Dict[str, Any]] = []
+    total = {"rows": 0, "nodes_added": 0, "edges_added": 0, "source_lang_written": 0}
+    rel_by_type: Dict[str, int] = {}
+    rel = {"handled_by": None, "edges_added": 0, "rows_read": 0}
+    merged: List[Dict[str, Any]] = []
+    merged_text: List[str] = []
+    unmatched: List[str] = []
+    stamp = None
+    for site in sites:
+        one = apply_mapping(mapping, source, mode=mode, mapping_name=mapping_name,
+                            injector=injector, header_row=header_row,
+                            source_lang=source_lang, options=options, _site=site)
+        if not one.get("ok"):
+            return {**one, "errors": [f"site {site!r}: {e}" for e in one.get("errors") or []]}
+        g = one["graph"]
+        g.name = site
+        graphs[g.graph_id] = g
+        for k in total:
+            total[k] += int(one.get(k) or 0)
+        r = one.get("relations") or {}
+        if r:
+            rel["handled_by"] = r.get("handled_by")
+            rel["edges_added"] += int(r.get("edges_added") or 0)
+            rel["rows_read"] += int(r.get("rows_read") or 0)
+            for t, n in (r.get("by_type") or {}).items():
+                rel_by_type[t] = rel_by_type.get(t, 0) + int(n)
+        merged += one.get("persons_merged") or []
+        merged_text += one.get("persons_merged_text") or []
+        unmatched += one.get("unmatched") or []
+        stamp = one.get("injector")
+        for w in one.get("warnings") or []:
+            line = f"{site}: {w}" if w not in warnings else w
+            if line not in warnings:
+                warnings.append(line)
+        parts.append({"site": site, "graph_id": g.graph_id, "rows": one.get("rows", 0),
+                      "nodes": len(g.nodes), "edges": len(g.edges),
+                      "relations_by_type": dict(r.get("by_type") or {})})
+    first = next(iter(graphs))
+    container = Container(graphs=graphs, active_graph_id=first)
+    return {
+        "ok": True, "mode": mode, "format": "sqlite",
+        **total,
+        "unmatched": unmatched, "unmatched_count": len(unmatched),
+        "volatile": mode == "volatile",
+        "injector": stamp if mode == "volatile" else None,
+        "header": None,
+        "graph": graphs[first],
+        "container": container,
+        "graph_name": graphs[first].name,
+        "sites": parts,
+        "persons_merged": merged,
+        "persons_merged_text": merged_text,
+        "warnings": warnings,
+        "errors": [],
+        **({"relations": {**rel, "by_type": rel_by_type}} if rel["handled_by"] else {}),
     }
 
 

@@ -62,7 +62,10 @@ In this order, and the first that exists wins:
 8. for a CIDOC glyph (`2d_render_glyph_types.cidoc_glyphs`, 1.6.70, MICRO-PT66:
    the hexagonal plate of a CIDOC entity with no EM type), the key
    `cidoc:<family>` or `cidoc:<class>` and the `glyph` file of its entry,
-   likewise — a draft in src/2D/bozze/ under the same basename first.
+   likewise — a draft in src/2D/bozze/ under the same basename first;
+9. for a sign in a unit's frame (`2d_render_glyph_types.corner_marks.marks`,
+   1.6.73, MICRO-PT79: the hammer of the UL, the brush of the pictorial US),
+   the key `mark:<name>` and its `glyph`, likewise.
 
 ## The frame (1.6.32)
 
@@ -727,6 +730,9 @@ def wanted(rules: Dict[str, object]) -> List[Tuple[str, Optional[Path]]]:
     for key, glyph in cidoc_glyphs(rules):
         cands = [CONFIG / DRAFTS_DIR / Path(glyph).name, CONFIG / glyph]
         out.append((key, next((c for c in cands if c.is_file()), None)))
+    for key, glyph in corner_marks(rules):
+        cands = [CONFIG / DRAFTS_DIR / Path(glyph).name, CONFIG / glyph]
+        out.append((key, next((c for c in cands if c.is_file()), None)))
     return out
 
 
@@ -745,6 +751,17 @@ def cidoc_glyphs(rules: Dict[str, object]) -> Iterator[Tuple[str, str]]:
     for key, spec in (table.get("hdto_families") or {}).items():   # type: ignore[union-attr]
         if not key.startswith("_") and isinstance(spec, dict) and isinstance(spec.get("glyph"), str):
             yield f"hdto:{key}", spec["glyph"]
+
+
+def corner_marks(rules: Dict[str, object]) -> Iterator[Tuple[str, str]]:
+    """(key, glyph file) for every sign of `2d_render_glyph_types.corner_marks.marks`
+    (1.6.73, MICRO-PT79): the small pictograms a unit's frame carries in a
+    corner — the hammer of the UL, the brush of the pictorial US. Same lookup
+    of the source: a draft in src/2D/bozze/ first."""
+    table = ((rules.get("2d_render_glyph_types") or {}).get("corner_marks") or {}).get("marks") or {}   # type: ignore[union-attr]
+    for key, spec in table.items():
+        if not key.startswith("_") and isinstance(spec, dict) and isinstance(spec.get("glyph"), str):
+            yield key, spec["glyph"]
 
 
 def variant_glyphs(rules: Dict[str, object]) -> Iterator[Tuple[str, str]]:
