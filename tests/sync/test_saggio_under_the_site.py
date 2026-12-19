@@ -165,7 +165,7 @@ def test_the_projection_is_idempotent_ids_included(tmp_path):
 def test_two_saggi_make_one_graph_each_in_a_container(tmp_path):
     db = _db(tmp_path, {"1": "S1", "2": "S1", "3": "S1", "4": "S2", "5": "S2"})
     container = GraphProjector().populate_container(db, sito="TestSite")
-    assert container.graph_ids() == ["TestSite|S1", "TestSite|S2"]
+    assert container.graph_ids() == ["testsite|s1", "testsite|s2"]
     names = {}
     for gid in container.graph_ids():
         g = container.graphs[gid]
@@ -178,13 +178,13 @@ def test_two_saggi_make_one_graph_each_in_a_container(tmp_path):
         assert {n.name for n in g.nodes if type(n).__name__ == "LocationNodeGroup"
                 and (n.attributes.get("group_kind") == "saggio"
                      or n.node_id.startswith("loc::saggio::"))} == {chain["study"]["name"]}
-    assert names == {"TestSite|S1": ("S1", "S1", "TestSite", ["1", "2", "3"]),
-                     "TestSite|S2": ("S2", "S2", "TestSite", ["4", "5"])}
+    assert names == {"testsite|s1": ("S1", "S1", "TestSite", ["1", "2", "3"]),
+                     "testsite|s2": ("S2", "S2", "TestSite", ["4", "5"])}
     # the site finds both, going up from each saggio
     assert graphs_at(container, site_place_id("TestSite")) == [
-        "TestSite|S1", "TestSite|S2"]
-    s1_place = read_hdto(container.graphs["TestSite|S1"])["place"]["id"]
-    assert graphs_at(container, s1_place) == ["TestSite|S1"]
+        "testsite|s1", "testsite|s2"]
+    s1_place = read_hdto(container.graphs["testsite|s1"])["place"]["id"]
+    assert graphs_at(container, s1_place) == ["testsite|s1"]
     # a rapporto inside a saggio stays; nothing points outside the graph
     for g in container.graphs.values():
         ids = {n.node_id for n in g.nodes}
@@ -194,11 +194,11 @@ def test_two_saggi_make_one_graph_each_in_a_container(tmp_path):
 def test_units_in_no_saggio_make_the_site_s_own_graph(tmp_path):
     db = _db(tmp_path, {"1": "S1", "2": "S1", "4": "S2"})
     container = GraphProjector().populate_container(db, sito="TestSite")
-    assert container.graph_ids() == ["TestSite|S1", "TestSite|S2", "TestSite"]
-    rest = read_hdto(container.graphs["TestSite"])
+    assert container.graph_ids() == ["testsite|s1", "testsite|s2", "testsite"]
+    rest = read_hdto(container.graphs["testsite"])
     assert rest["study"]["name"] == "TestSite"
     assert rest["place"]["id"] == site_place_id("TestSite")
-    assert sorted(_short(u.name) for u in _units(container.graphs["TestSite"])) == ["3", "5"]
+    assert sorted(_short(u.name) for u in _units(container.graphs["testsite"])) == ["3", "5"]
     assert len(graphs_at(container, site_place_id("TestSite"))) == 3
 
 
@@ -206,7 +206,7 @@ def test_one_saggio_the_container_is_the_graph(tmp_path):
     db = _db(tmp_path, {u: "S1" for u in ("1", "2", "3", "4", "5")})
     container = GraphProjector().populate_container(db, sito="TestSite",
                                                     groups=["saggio"])
-    assert container.graph_ids() == ["TestSite"]
+    assert container.graph_ids() == ["testsite"]
     assert read_hdto(container.active())["study"]["name"] == "S1"
 
 

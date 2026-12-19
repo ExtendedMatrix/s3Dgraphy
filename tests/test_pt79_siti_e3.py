@@ -64,10 +64,12 @@ def test_1_one_graph_per_site_in_one_container(tmp_path):
     assert "container" not in one and one["graph"].graph_id == "mapping_preview"
     c = two["container"]
     assert len(c.graphs) == 2
-    assert [p["site"] for p in two["sites"]] == list(c.graphs)
+    # MICRO-PT81: the id is the slug of the site, the site the graph's name
+    from s3dgraphy.hdto import site_graph_id
+    assert [site_graph_id(p["site"]) for p in two["sites"]] == list(c.graphs)
     assert two["graph"] is c.graphs[c.active_graph_id]
     for gid, g in c.graphs.items():
-        assert g.name == gid                       # the graph is named after its site
+        assert site_graph_id(g.name) == gid        # the graph is named after its site
         # the same units and the same rapporti as the single site: nothing fused
         assert _units(g) == _units(one["graph"])
         assert _triples(g) == _triples(one["graph"])
@@ -99,9 +101,12 @@ def test_1_the_container_is_an_em_json_of_n_graphs(tmp_path):
     out = api.mapping_apply(_mapping(), str(db), mode="volatile",
                             mapping_name="pyarchinit_us_mapping")
     doc = api.container_to_emjson(out["container"])
-    assert len(doc["graphs"]) == 2 and "Altro sito" in doc["graphs"]
+    # MICRO-PT81: the id is the slug, the site the name — both round-trip
+    assert len(doc["graphs"]) == 2 and "altro_sito" in doc["graphs"]
     back, _ = api.load_container(doc)
     assert len(back.graphs) == 2
+    name = back.graphs["altro_sito"].name
+    assert (name.get("default") if isinstance(name, dict) else name) == "Altro sito"
     # volatile: every unit of every graph carries the stamp
     from s3dgraphy.contract.connector import VOLATILE_KEY
     from s3dgraphy.nodes.stratigraphic_node import StratigraphicNode
@@ -196,7 +201,7 @@ def test_2_an_e3_entity_takes_the_type_and_no_p44_from_itself():
 
 def test_2_the_declaration_is_in_the_qualia_datamodel():
     q = json.loads((ROOT / "src/s3dgraphy/JSON_config/em_qualia_types.json").read_text("utf-8"))
-    assert q["metadata"]["version"] == "1.6.30"
+    assert q["metadata"]["version"] == "1.6.31"
     found = [x for c in q["qualia_categories"] for s in (c.get("subcategories") or {}).values()
              for x in s.get("qualia") or [] if x.get("id") == "conservation_state"]
     rdf = found[0]["condition_state"]["rdf"]
@@ -221,19 +226,21 @@ def test_2_a_graph_named_after_a_site_is_exported_and_read_back():
 
 
 # ── 4 · the sign inside the frame: the hammer of the UL, the brush of the
-#        pictorial US (visual rules 1.6.73, drafts) ──────────────────────────
+#        pictorial US (visual rules 1.6.73, drafts; 1.6.74, MICRO-PT81:
+#        approved, and the pictorial US reads the EM quale layer_nature) ──────
 
 RULES = ROOT / "src/s3dgraphy/JSON_config/em_visual_rules.json"
 STARC = "https://w3id.org/extendedmatrix/profile/starc/vocab/types/"
+NATURE = "https://w3id.org/extendedmatrix/vocab/layer-nature/"
 
 
 def _rules():
     return json.loads(RULES.read_text("utf-8"))
 
 
-def test_4_the_corner_marks_and_the_variant_are_declared_as_drafts():
+def test_4_the_corner_marks_and_the_variant_are_declared_and_approved():
     r = _rules()
-    assert r["version"] == "1.6.73"
+    assert r["version"] == "1.6.74"
     t = r["2d_render_glyph_types"]
     cm = t["corner_marks"]
     assert cm["by_type"] == {"UL": "mark:hammer"}
@@ -241,13 +248,16 @@ def test_4_the_corner_marks_and_the_variant_are_declared_as_drafts():
     assert cm["placement"]["corner"] == "top_right" and 0 < cm["placement"]["size"] < 0.5
     v = t["variant_glyphs"]["US:pictorial"]
     assert v["of"] == "US" and v["computed"] == "s3dgraphy.pictorial.is_pictorial"
-    assert v["corner_mark"] == "mark:brush" and v["draft"] is True
-    assert set(v["when_property"]["qualia"]) == {"type", "definition", "construction_technique"}
+    assert v["corner_mark"] == "mark:brush" and not v.get("draft")
+    # MICRO-PT81: the EM quale, no STARC term in the core
+    assert v["when_property"]["qualia"] == ["layer_nature"]
+    assert not any(STARC in c for c in v["when_property"]["concepts"])
     for key in ("mark:hammer", "mark:brush", "US:pictorial"):
         g = r["2d_glyphs"][key]
-        assert g["draft"] is True and g["source"].startswith("src/2D/bozze/")
-    # the redrawn UL is a draft beside the official one, which is untouched
-    assert (ROOT / "src/s3dgraphy/JSON_config/src/2D/bozze/UL.svg").read_text().count("BOZZA")
+        assert not g.get("draft") and not g["source"].startswith("src/2D/bozze/")
+    # the redrawn UL took the place of the official one
+    assert not (ROOT / "src/s3dgraphy/JSON_config/src/2D/bozze/UL.svg").exists()
+    assert "BOZZA" not in (ROOT / "src/s3dgraphy/JSON_config/src/2D/UL.svg").read_text()
 
 
 def test_4_the_glyphs_are_in_step_with_their_svgs():
@@ -271,13 +281,14 @@ def _layered():
             p.data = {"concept": {"concept": concept}}
         g.add_node(p)
         g.add_edge(f"e_{owner}_{quale}", owner, p.node_id, "has_property")
-    prop("paint", "type", STARC + "decorationtype/painting", "Painting")
-    prop("prep", "definition", STARC + "decorationposition/preparation-lower-layer")
-    prop("support", "type", None, "Painting")            # a word, no term: not pictorial
+    # MICRO-PT81: the nature of the layer, the EM term (a concept, or the key)
+    prop("paint", "layer_nature", NATURE + "pictorial", "Painting")
+    prop("prep", "layer_nature", None, "pictorial")
+    prop("support", "type", STARC + "decorationtype/painting", "Painting")  # a STARC term: no longer
     return g
 
 
-def test_4_a_us_is_pictorial_by_a_listed_term_never_by_a_word():
+def test_4_a_us_is_pictorial_by_its_layer_nature():
     from s3dgraphy.pictorial import is_pictorial, pictorial_units, corner_mark_of
     g = _layered()
     assert pictorial_units(g) == ["paint", "prep"]

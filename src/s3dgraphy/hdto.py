@@ -190,6 +190,33 @@ def site_place_id(site: str, entity_uuid: Optional[str] = None) -> str:
     return hashlib.sha1(f"{_text(site)}|site".encode()).hexdigest()[:32]
 
 
+def site_graph_id(site: str) -> str:
+    """The id of the GRAPH of a site (MICRO-PT81, E.D. 19 Dec 2026: «un id
+    ricavato dal nome del sito, senza spazi, lo stesso nella sync; il nome del
+    sito resta come nome del grafo»).
+
+    A stable slug of the name: accents and other combining marks dropped,
+    lowercase, every run of what is not a letter or a digit one ``_``
+    (``Scavo archeologico`` → ``scavo_archeologico``, ``Città di Castello`` →
+    ``citta_di_castello``, ``Αρχαιολογική Ανασκαφή`` → ``αρχαιολογικη_ανασκαφη``:
+    letters of any script stay, an IRI holds them) — the slug the sync already
+    gives a site's stores (``group_store._sito_slug``) for an ASCII name. The
+    site is the graph's ``name``. Both the mapper
+    (:func:`s3dgraphy.mappings.authoring.apply_mapping`, one graph per site)
+    and the sync (``GraphProjector.populate_graph``) call it, so one site is
+    one id in both. A name with no letter or digit gets ``site_`` and a digest.
+    """
+    import re
+    import unicodedata
+    text = unicodedata.normalize("NFKD", _text(site))
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    text = unicodedata.normalize("NFC", text).casefold()
+    slug = re.sub(r"[\W_]+", "_", text).strip("_")
+    if slug:
+        return slug
+    return "site_" + hashlib.sha1(_text(site).encode()).hexdigest()[:8]
+
+
 def make_site_place(site: str, entity_uuid: Optional[str] = None):
     """A new LocationNodeGroup for a site: kind ``toponym``, level ``sito``."""
     from .nodes.group_node import LocationNodeGroup

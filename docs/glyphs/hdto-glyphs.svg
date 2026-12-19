@@ -94,5 +94,5 @@
 <text x="292" y="1012" font-size="13" font-style="italic">Any other HDT-O class</text>
 <text x="292" y="1027.0" font-size="10" fill="#6B5E50">The fallback plate of a class with no family glyph declared.</text>
 <line x1="96" y1="1064" x2="698" y2="1064" stroke="#D9CFBF" stroke-width="0.8"/>
-<text x="96" y="1084" font-size="9" fill="#6B5E50" font-variant="small-caps">Each glyph at two sizes · HDT-O v1.1 classes (E74: CIDOC CRM) · drawn from s3Dgraphy, em_visual_rules 1.6.73, 2d_glyphs</text>
+<text x="96" y="1084" font-size="9" fill="#6B5E50" font-variant="small-caps">Each glyph at two sizes · HDT-O v1.1 classes (E74: CIDOC CRM) · drawn from s3Dgraphy, em_visual_rules 1.6.74, 2d_glyphs</text>
 </g></svg>

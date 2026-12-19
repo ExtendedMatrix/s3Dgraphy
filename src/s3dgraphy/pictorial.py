@@ -1,20 +1,22 @@
-"""The PICTORIAL stratigraphic unit (MICRO-PT79, E.D. 19 Dec 2026).
+"""The PICTORIAL stratigraphic unit (MICRO-PT79; MICRO-PT81, E.D. 19 Dec 2026).
 
 «La US pittorica è una US con un pennello nello stesso angolino»: a variant of
 the US glyph (``2d_render_glyph_types.variant_glyphs["US:pictorial"]``, visual
-rules 1.6.73, a DRAFT), drawn as the frame of the US with a brush in its corner
+rules 1.6.74, approved), drawn as the frame of the US with a brush in its corner
 (``corner_marks``). Nothing is written to say it: the variant is COMPUTED from
 what the graph already holds, as ``sample:control`` (s3dgraphy.sampling.is_control).
 
-A US is pictorial when one of its properties (``has_property``) of a quale the
-rule names (``when_property.qualia``: ``type``, ``definition``,
-``construction_technique``) carries a term (``data.concept``) the rule lists
-(``when_property.concepts``). No field in ``data``; the rule is declared in the
-visual rules, read here.
+A US is pictorial when one of its properties (``has_property``) of the quale the
+rule names (``when_property.qualia``: ``layer_nature``, the nature of the layer,
+em_qualia_types 1.6.31) carries the EM term pictorial: its ``data.concept`` is
+one the rule lists (``when_property.concepts``, the term's IRI — a mapping's
+value_terms, the source's word kept as value) or its value is one of
+``when_property.values`` (the key ``pictorial`` — a client's menu). No field in
+``data``; the rule is declared in the visual rules, read here.
 
-The list is a draft pointer to the closest vocabulary that has the terms (the
-STARC types of the CyI records): the language has no term «pictorial» of its
-own yet (report of PT79).
+MICRO-PT81 (E.D., 19 Dec 2026): the eight STARC terms the draft of PT79 listed
+here are gone — a community's terms are aligned to the EM term in its mapping
+(em-profiles starc: layer_nature on the pictorial layers of Derynia).
 """
 from __future__ import annotations
 
@@ -54,14 +56,26 @@ def _quale_of(node: Any) -> Optional[str]:
     return getattr(node, "property_type", None) or getattr(node, "name", None)
 
 
+def _value_of(node: Any) -> Optional[str]:
+    value = getattr(node, "value", None)
+    if value is None:
+        data = getattr(node, "data", None)
+        value = data.get("value") if isinstance(data, dict) else None
+    value = str(value or "").strip()
+    return value or None
+
+
 def pictorial_terms(graph: Any, unit_id: str,
                     spec: Optional[Dict[str, Any]] = None) -> List[str]:
-    """The listed terms the unit's properties carry (empty: not pictorial)."""
+    """The listed terms the unit's properties carry (empty: not pictorial):
+    a concept of ``when_property.concepts``, or a value of
+    ``when_property.values`` (returned as it is)."""
     spec = spec if spec is not None else rule()
     when = spec.get("when_property") or {}
     qualia: Set[str] = set(when.get("qualia") or [])
     concepts: Set[str] = set(when.get("concepts") or [])
-    if not qualia or not concepts:
+    values: Set[str] = set(when.get("values") or [])
+    if not qualia or not (concepts or values):
         return []
     out: List[str] = []
     for edge in graph.edges:
@@ -71,8 +85,12 @@ def pictorial_terms(graph: Any, unit_id: str,
         if prop is None or _quale_of(prop) not in qualia:
             continue
         concept = _concept_of(prop)
-        if concept in concepts and concept not in out:
-            out.append(concept)
+        hit = concept if concept in concepts else None
+        if hit is None:
+            value = _value_of(prop)
+            hit = value if value in values else None
+        if hit is not None and hit not in out:
+            out.append(hit)
     return out
 
 
@@ -98,7 +116,7 @@ def pictorial_units(graph: Any, spec: Optional[Dict[str, Any]] = None) -> List[s
 def corner_mark_of(graph: Any, node_id: str,
                    visual_rules: Optional[Dict[str, Any]] = None) -> Optional[str]:
     """The sign a unit's frame carries in its corner (``corner_marks``, visual
-    rules 1.6.73): the variant's (US:pictorial → mark:brush) when computed, else
+    rules 1.6.73–1.6.74): the variant's (US:pictorial → mark:brush) when computed, else
     the type's (UL → mark:hammer); None when the frame carries none."""
     if visual_rules is None:
         visual_rules = _rules()

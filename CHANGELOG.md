@@ -5,6 +5,34 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The closures of PT79 and PT80: the nature of the layer, the signs approved, the slug of
+  the site** (MICRO-PT81, 19 December 2026; E.D. confirms the proposals of the two reports).
+  **The nature of the layer, a general EM quale** (qualia 1.6.31): `layer_nature`
+  (physical_material › material), a closed list of EM terms — `natural_deposit`,
+  `anthropic_deposit`, `construction`, `coating`, `pictorial`, `protective` — each with its
+  name, its concept in `https://w3id.org/extendedmatrix/vocab/layer-nature/` and a
+  description, from the literature (Harris, Carandini, Brogiolo/Parenti, Cennini, Stoner and
+  Rushfield); RDF as the quale `type` (E55, `P2_has_type` from the unit). No field in `data`.
+  Translations 1.36: the label and, new, the TERMS of a quale's list (`qualia.<id>.value_<key>`,
+  seeded from `terms.<key>.name`; `datamodel_i18n.qualia_value_label`), eight languages, IT and
+  EN first. **The rule reads it** (visual rules 1.6.74): `US:pictorial.when_property` names
+  `layer_nature` and the term `pictorial` (a value equal to the key, or a `data.concept` equal
+  to the term's IRI); the eight STARC terms of 1.6.73 are gone from the core (they stay in the
+  starc mapping of em-profiles, which writes `layer_nature` on the pictorial layers of
+  Derynia). `s3dgraphy.pictorial` matches concept or value. **Approved**: the redrawn UL
+  (`src/2D/bozze/UL.svg` → `src/2D/UL.svg`, the hammer in the corner), `US:pictorial`
+  (`src/2D/US_pictorial.svg`), the signs `src/2D/marks/hammer.svg`, `brush.svg`; no entry of
+  `corner_marks` is a draft; `corner_marks.placement.min_height_px` 16: below a frame 16 px
+  high the sign is not drawn. Proof sheet reprinted, `docs/glyphs/pt81-signs.{svg,pdf}` (a
+  12 px column without the sign). **The ids of the pyArchInit graphs**:
+  `hdto.site_graph_id(site)`, a stable slug of the site (combining marks dropped, casefolded,
+  runs of non-letters/digits as `_`; letters of any script kept), the graph's id in the mapper
+  (one graph per site) AND in the sync (`GraphProjector.populate_graph`; a saggio's graph
+  `<site slug>|<saggio slug>`); the site stays the graph's `name`. `graphml_writer` reads the
+  site of a graph from its site place or its name (`_site_name_of`), never from the id. Two
+  sites with one slug: the second gets `_2`, said in a warning. On the pyArchInit demo: 10
+  graphs, the same ids in mapper, sync and RDF, the triples unchanged through em.json and RDF.
+  Tests `tests/test_pt81_chiusure.py`; PT79's tests follow.
 - **One graph per site, the condition state as an E3, the sign in the corner of the unit**
   (MICRO-PT79, 19 December 2026). **pyArchInit from the mapper, one graph per site**:
   `apply_mapping` on a SQLite source without a host graph reads the distinct `sito` values

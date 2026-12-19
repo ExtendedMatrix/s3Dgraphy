@@ -1,3 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><!-- BOZZA · mark:hammer · the SIGN of the working unit (UL): a hammer, drawn in a CORNER of the unit's frame and no longer large and centred (src/2D/UL.svg). The grammar of every sign inside a unit's frame (MICRO-PT79, E.D. 19 Dec 2026): a small pictogram on the 128 grid, ground #6E6E6E for the wood, ink #333333 for the working part, no colour of its own, placed by 2d_render_glyph_types.corner_marks.placement. -->
-<g transform="rotate(-40 64 64)"><rect x="57" y="40" width="14" height="80" rx="6" fill="#6E6E6E"/><rect x="24" y="12" width="80" height="30" rx="6" fill="#333333"/></g>
-</svg>

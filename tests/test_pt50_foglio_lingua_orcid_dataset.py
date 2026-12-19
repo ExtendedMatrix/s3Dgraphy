@@ -43,7 +43,7 @@ def _json(name):
 
 def test_the_crown_in_attesa_is_approved():
     vr = _json("em_visual_rules.json")
-    assert vr["version"] in ("1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73") and "MICRO-PT50" in vr["_changelog"]["1.6.67"]  # 1.6.68 MICRO-PT51
+    assert vr["version"] in ("1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74") and "MICRO-PT50" in vr["_changelog"]["1.6.67"]  # 1.6.68 MICRO-PT51
     e = vr["2d_glyphs"]["crown:pending"]
     assert e["source"] == "src/2D/hdto/crown_pending.svg" and not e.get("draft")
     text = (CONFIG / e["source"]).read_text(encoding="utf-8")
@@ -59,9 +59,9 @@ def test_the_crown_in_attesa_is_approved():
     drafts = [k for k, x in vr["2d_glyphs"].items() if isinstance(x, dict) and x.get("draft")
               and not k.startswith("cidoc:")]
     # (1.6.73, MICRO-PT79: the sign in the corner — US:pictorial, mark:hammer,
-    # mark:brush — drafts of the unit glyphs, not of the HDT-O layer)
-    assert [k for k in drafts if not k.startswith("hdto:")
-            and k not in ("US:pictorial", "mark:hammer", "mark:brush")] == ["site"]
+    # mark:brush — drafts of the unit glyphs, not of the HDT-O layer; 1.6.74,
+    # MICRO-PT81: approved, no longer drafts)
+    assert [k for k in drafts if not k.startswith("hdto:")] == ["site"]
     # (1.6.72, MICRO-PT77: the five family plates are approved by E.D. — no
     # draft of the HDT-O layer is left)
     assert sorted(k for k in drafts if k.startswith("hdto:")) == []

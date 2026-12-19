@@ -231,7 +231,7 @@ def test_a_rapporto_between_two_saggi_is_kept_as_a_link(tmp_path):
     db = _db(tmp_path, {"1": "S1", "2": "S1", "3": "S1", "4": "S2", "5": "S2"})
     _relate(db, "3", "4")
     container = GraphProjector().populate_container(db, sito="TestSite")
-    assert container.graph_ids() == ["TestSite|S1", "TestSite|S2"]
+    assert container.graph_ids() == ["testsite|s1", "testsite|s2"]
     cross = _cross(container)
     assert cross, "the rapporto 3 → 4 is not cut"
     s1, s2 = (container.graphs[g] for g in container.graph_ids())
@@ -256,10 +256,10 @@ def test_a_rapporto_between_two_saggi_is_kept_as_a_link(tmp_path):
     # graphs_at still answers per saggio, the links change nothing there
     from s3dgraphy.hdto import site_place_id
     assert api.graphs_at(container, site_place_id("TestSite")) == [
-        "TestSite|S1", "TestSite|S2"]
+        "testsite|s1", "testsite|s2"]
     s1_place = next(n for n in s1.nodes if type(n).__name__ == "LocationNodeGroup"
                     and n.name == "S1")
-    assert api.graphs_at(container, s1_place.node_id) == ["TestSite|S1"]
+    assert api.graphs_at(container, s1_place.node_id) == ["testsite|s1"]
 
 
 def test_the_link_survives_the_em_json_and_a_broken_one_is_said(tmp_path):

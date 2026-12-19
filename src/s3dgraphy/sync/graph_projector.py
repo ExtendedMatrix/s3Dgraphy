@@ -407,7 +407,10 @@ class GraphProjector:
         #: what the projection could not settle (#40), said here
         self.warnings: list = []
 
-        graph = Graph(graph_id=sito)
+        # MICRO-PT81 (E.D., 19 Dec 2026) · the graph's id is the slug of the
+        # site (hdto.site_graph_id, the mapper's too), the site its name
+        from s3dgraphy.hdto import site_graph_id
+        graph = Graph(graph_id=site_graph_id(sito), name=sito)
         # Transplant imported nodes/edges into the sito-keyed graph.
         # Skip the auto-created GeoPositionNode of `imported` (graph
         # already has its own from Graph.__init__).
@@ -555,7 +558,7 @@ class GraphProjector:
                              active_graph_id=graph.graph_id)
         full = self.populate_graph(db_path, sito, groups=groups,
                                    declare_study=False, **kwargs)
-        from s3dgraphy.hdto import site_place_id
+        from s3dgraphy.hdto import site_graph_id, site_place_id
         site_place = next(
             (n for n in full.nodes if type(n).__name__ == "LocationNodeGroup"
              and (getattr(n, "attributes", None) or {}).get("level") == "sito"
@@ -575,7 +578,8 @@ class GraphProjector:
                        if e.edge_type == "is_in_location"
                        and e.edge_target in own}
             in_a_saggio |= members
-            gid = f"{sito}|{saggio}"
+            # MICRO-PT81 · the slugs of the site and of the saggio
+            gid = f"{site_graph_id(sito)}|{site_graph_id(saggio)}"
             part = _part_graph(full, members, place_ids - own, gid)
             part.name = saggio
             self._declare_study(part, db_path, sito, site_place, saggio=saggio)
@@ -586,7 +590,8 @@ class GraphProjector:
             part = _part_graph(full, rest, place_ids, sito)
             self._declare_study(part, db_path, sito, site_place, saggio=None)
             # the site's own study, even though us_table has saggi
-            graphs[sito] = part
+            part.name = sito
+            graphs[site_graph_id(sito)] = part
         _link_across(full, graphs)
         first = next(iter(graphs), None)
         return Container(graphs=graphs, active_graph_id=first)

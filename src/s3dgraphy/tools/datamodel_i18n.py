@@ -54,6 +54,11 @@ is «Date of birth» → «Data di nascita», ``absolute_time_end`` «Date of de
 «Data di scomparsa» (E.D.: a decent word for a person, never «terminato»);
 ``qualia_label(id, lang, owner=…)`` reads it and falls back to the plain label.
 
+`qualia.<id>.value_<key>` (1.36, em_qualia_types 1.6.31, MICRO-PT81) is the
+label of a TERM of a quale's closed EM list, seeded from its ``terms.<key>.name``:
+``layer_nature`` pictorial «Pictorial» → «Pittorico». ``qualia_value_label(id,
+key, lang)`` reads it.
+
 `property_names.<name>.label` (1.9, em_qualia_types 1.6.8) is the readable label
 of a PROPERTY NAME in use that is not a quale — `definition`, `material` — seeded
 from the `property_names` block of the qualia file: «Material» → «Materiale». A
@@ -266,6 +271,13 @@ def _collect_qualia_en(qualia: Dict[str, Any]) -> Dict[str, Dict[str, Dict[str, 
                 for owner, name in (q.get("owner_names") or {}).items():
                     if not owner.startswith("_") and isinstance(name, str) and name.strip():
                         out["qualia"][qid][f"label_{owner}"] = name
+                # 1.36 (em_qualia_types 1.6.31, MICRO-PT81): the TERMS of a
+                # quale's closed EM list (``terms.<key>.name``) — layer_nature
+                # pictorial «Pictorial» → «Pittorico»: ``value_<key>``
+                for key, term in (q.get("terms") or {}).items():
+                    if (not key.startswith("_") and isinstance(term, dict)
+                            and isinstance(term.get("name"), str) and term["name"].strip()):
+                        out["qualia"][qid][f"value_{key}"] = term["name"]
     return out
 
 
@@ -581,6 +593,13 @@ def qualia_label(qualia_id: str, lang: str = "en",
         if text:
             return text
     return translate("qualia", qualia_id, "label", lang)
+
+
+def qualia_value_label(qualia_id: str, value: str, lang: str = "en") -> Optional[str]:
+    """Label of a TERM of a quale's closed EM list (1.36, em_qualia_types
+    1.6.31, MICRO-PT81: ``layer_nature`` pictorial → «Pittorico»), English
+    fallback; ``None`` when the quale has no such term."""
+    return translate("qualia", qualia_id, f"value_{value}", lang)
 
 
 def property_value_label(name: str, value: str, lang: str = "en") -> Optional[str]:

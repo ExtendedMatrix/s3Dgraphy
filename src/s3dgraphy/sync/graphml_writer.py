@@ -79,6 +79,23 @@ def _has_site_place(graph) -> bool:
                for n in graph.nodes)
 
 
+def _site_name_of(graph):
+    """The SITE a projected graph is of (MICRO-PT81): its ``level: sito``
+    place's name, else the graph's name, else its id. Since PT81 the id is the
+    slug of the site (hdto.site_graph_id), never the site itself."""
+    for n in graph.nodes:
+        if (type(n).__name__ == "LocationNodeGroup"
+                and (getattr(n, "attributes", None) or {}).get("level") == "sito"
+                and isinstance(n.name, str) and n.name.strip()):
+            return n.name.strip()
+    name = getattr(graph, "name", None)
+    if isinstance(name, dict):                 # an em.json reloaded: {default: …}
+        name = name.get("default") or next(iter(name.values()), None)
+    if isinstance(name, str) and name.strip():
+        return name.strip()
+    return getattr(graph, "graph_id", None)
+
+
 def _graphs_of_site(graphs: dict, sito: str) -> list:
     """The ids of the graphs in ``graphs`` that belong to the site ``sito``.
 
@@ -1094,7 +1111,7 @@ def _embed_pyarchinit_data_keys(graph, xml_path: Path) -> None:
     from ..unit_row import RowReader, is_row_born
     from ..nodes.stratigraphic_node import StratigraphicNode
     _reader = RowReader(graph)
-    _site = getattr(graph, "graph_id", None)
+    _site = _site_name_of(graph)            # MICRO-PT81: the id is a slug
     for node_el in root.iter(f"{{{NS_GRAPHML}}}node"):
         emid = None
         for d_el in node_el.findall(f"{{{NS_GRAPHML}}}data"):

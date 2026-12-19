@@ -60,11 +60,11 @@ def test_enzo_the_distinct_relations_are_the_site_graph_s(tmp_path):
                                                    groups=["saggio"])
     site = _WithParadata().populate_graph(db, sito="TestSite", groups=["saggio"],
                                           declare_study=False)
-    assert container.graph_ids() == [f"TestSite|S{i}" for i in range(1, 5)]
+    assert container.graph_ids() == [f"testsite|s{i}" for i in range(1, 5)]
     # the copies: one id in every graph that cites it (not S3: E.D.,
     # 12 Oct 2026, test_part_graph_paradata.py)
     for gid, g in container.graphs.items():
-        cites = gid != "TestSite|S3"
+        cites = gid != "testsite|s3"
         assert (g.find_node_by_id("doc-D01") is not None) == cites, gid
         assert (g.find_node_by_id("auth-ED") is not None) == cites, gid
     before = {gid: (len(g.nodes), len(g.edges), copy.deepcopy(g.links))

@@ -69,7 +69,7 @@ def test_a_saggio_s_graph_has_only_the_paradata_its_units_reach(tmp_path):
     db = _db(tmp_path, SAGGI)
     c = _WithParadata().populate_container(db, sito="TestSite",
                                            groups=["saggio"])
-    s1, s2, s3, s4 = (c.graphs[f"TestSite|S{i}"] for i in range(1, 5))
+    s1, s2, s3, s4 = (c.graphs[f"testsite|s{i}"] for i in range(1, 5))
     chain = {"doc-D01", "auth-ED"}
     # shared by S1 and S2: copied into both, and only there
     assert chain | {"p-1", "x-1"} <= _ids(s1)

@@ -2163,7 +2163,8 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
     MICRO-PT79 · **one graph per site** (E.D., 19 Dec 2026): a pyArchInit
     database with more than one ``sito``, applied as a NEW graph, is imported
     one site at a time, as the sync does (:meth:`GraphProjector.populate_graph`:
-    importer filtered on ``sito``, graph id = the site), and the graphs are
+    importer filtered on ``sito``; MICRO-PT81: graph id = the slug of the site,
+    :func:`s3dgraphy.hdto.site_graph_id`, the site the graph's name), and the graphs are
     gathered in one container: the answer's ``container`` (a
     :class:`~s3dgraphy.container.Container`), ``graph`` its first graph,
     ``sites`` one line per site. Units of two sites with the same name are two
@@ -2245,7 +2246,7 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                                    options=options, warnings=list(verdict["warnings"]))
 
     target = (graph if graph is not None
-              else Graph(graph_id=_site) if _site is not None
+              else _site_graph(_site) if _site is not None
               else Graph(graph_id="mapping_preview"))
     before_nodes = {n.node_id for n in target.nodes}
     before_edges = {e.edge_id for e in target.edges}
@@ -2397,6 +2398,15 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
     }
 
 
+def _site_graph(site: str):
+    """MICRO-PT81 (E.D., 19 Dec 2026) · the graph of one site: its id the slug
+    of the site (:func:`s3dgraphy.hdto.site_graph_id`, the sync's too), the
+    site its name."""
+    from ..graph import Graph
+    from ..hdto import site_graph_id
+    return Graph(graph_id=site_graph_id(site), name=site)
+
+
 def _pyarchinit_sites(normalized: Dict[str, Any], source: str,
                       mapping_name: Optional[str]) -> List[str]:
     """The distinct ``sito`` of a pyArchInit source, in the database's order
@@ -2446,6 +2456,15 @@ def _apply_per_site(sites: List[str], mapping: Dict[str, Any], source: str, *,
             return {**one, "errors": [f"site {site!r}: {e}" for e in one.get("errors") or []]}
         g = one["graph"]
         g.name = site
+        if g.graph_id in graphs:
+            # two names, one slug («Scavo A», «scavo-a»): the second is told
+            # apart by its rank, and said
+            base, n = g.graph_id, 2
+            while f"{base}_{n}" in graphs:
+                n += 1
+            g.graph_id = f"{base}_{n}"
+            warnings.append(f"{site}: the slug {base!r} is another site's — "
+                            f"graph id {g.graph_id!r}")
         graphs[g.graph_id] = g
         for k in total:
             total[k] += int(one.get(k) or 0)
