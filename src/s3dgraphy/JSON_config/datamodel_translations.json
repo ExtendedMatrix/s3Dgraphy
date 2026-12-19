@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.36",
+ "version": "1.37",
  "languages": [
   "en",
   "it",
@@ -4332,6 +4332,25 @@
     "ro": "Strat de protecție",
     "fr": "Couche de protection",
     "de": "Schutzschicht"
+   },
+   "value_support": {
+    "en": "Support",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Supporto",
+    "el": "Φορέας",
+    "he": "מצע",
+    "es": "Soporte",
+    "pl": "Podłoże",
+    "ro": "Suport",
+    "fr": "Support",
+    "de": "Bildträger"
    }
   },
   "legal_status": {

@@ -5,6 +5,26 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The nature of the layer, its closures** (MICRO-PT82, 19 December 2026; E.D. «concordo»
+  on the questions of the PT81 report). **A seventh term, `support`** (qualia 1.6.32): the
+  body that carries a painting or a coating and is not a layer of it — the panel, the canvas,
+  the bearing wall of a painting; scope note and term description EN (IT in the SKOS module),
+  translations 1.37 (`qualia.layer_nature.value_support`, eight languages, IT and EN first).
+  **The SKOS module** `em-layer-nature` 0.1.0 of the vocabularies repository, the same seven
+  IRIs (`vocabulary.module`, `vocabulary.version` 0.1.0). **The term as the object of P2**: for
+  the qualia whose `unit_predicate` is `crm:P2_has_type` (`type`, `layer_nature`) and whose
+  PropertyNode carries `data.concept`, the RDF exporter writes `<unit> crm:P2_has_type <term>`
+  (an E55) and `<property> crm:P2_has_type <term>`, as the mapping note of 1.6.29 promised; the
+  PropertyNode is the object of P2 only without a term. The RDF reader gives `data.concept`
+  back from the property's P2, never takes such a term for a definition's concept, and absorbs
+  the term-less `<unit> P2 <property>` (no more «matches no edge type»). **The genre of the
+  sheet proposes the nature**: `layer_nature.proposed_from` (stratigraphic_kind coating →
+  coating, masonry → construction), read by the new `s3dgraphy.layer_nature`
+  (`propose_from_kind`): at import (the mapper's `apply_mapping`, reported as
+  `layer_nature_proposed`, pyArchInit included; `UnifiedXLSXImporter.parse` — not the sync, which mirrors pyArchInit at every projection) a USR / USS
+  gets a `layer_nature` property «coating», a USM «construction» — value the key,
+  `data.concept` the term — only where the source says no nature; editable, never imposed.
+  No field in `data`. Tests `tests/test_pt82_natura_chiusure.py`.
 - **The closures of PT79 and PT80: the nature of the layer, the signs approved, the slug of
   the site** (MICRO-PT81, 19 December 2026; E.D. confirms the proposals of the two reports).
   **The nature of the layer, a general EM quale** (qualia 1.6.31): `layer_nature`

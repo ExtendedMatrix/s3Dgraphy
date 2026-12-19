@@ -832,6 +832,30 @@ class RDFImporter:
             self._cs_qualia = cached
         return cached
 
+    def _unit_type_qualia(self) -> Set[str]:
+        """MICRO-PT82 · the qualia whose unit predicate is crm:P2_has_type
+        (type, layer_nature): their term left as the object of P2 of the unit
+        and of the property itself."""
+        cached = getattr(self, "_ut_qualia", None)
+        if cached is None:
+            preds = getattr(self.inverse.dm, "_qualia_unit_predicates", {}) or {}
+            cached = {q for q, (p, _skos) in preds.items()
+                      if _resolve_prefixed_name(p) == CRM.P2_has_type}
+            self._ut_qualia = cached
+        return cached
+
+    def _quale_terms(self, store: ConjunctiveGraph) -> Set[str]:
+        """MICRO-PT82 · the terms a PropertyNode of a unit-type quale is typed
+        by: they are that property's, never a definition's concept."""
+        cached = getattr(self, "_qt_terms", None)
+        if cached is None:
+            cached = set()
+            for subj, obj in store.subject_objects(CRM.P2_has_type):
+                if isinstance(obj, URIRef) and (subj, RDF.type, EM.Qualia) in store:
+                    cached.add(str(obj))
+            self._qt_terms = cached
+        return cached
+
     # ── graph identity ──────────────────────────────────────────────────────
 
     def _graph_id_from_iri(self, graph_iri: str) -> str:
@@ -1266,6 +1290,7 @@ class RDFImporter:
             concepts = sorted(str(o) for o in store.objects(ref, predicate)
                               if isinstance(o, URIRef)
                               and str(o) not in typed
+                              and str(o) not in self._quale_terms(store)
                               and (o, DCTERMS.identifier, None) not in store)
             if len(concepts) > 1:
                 self.warnings.append(
@@ -1499,6 +1524,14 @@ class RDFImporter:
             # MICRO-PT79 · a quale that is a CONDITION STATE (conservation_state,
             # qualia 1.6.30) left its term as crm:P2_has_type: it comes back
             # as the term (data.concept), so a second export says it again
+            # MICRO-PT82 · a unit-type quale (type, layer_nature, qualia
+            # 1.6.32) typed by its term: the term comes back as data.concept
+            if ptype and ptype in self._unit_type_qualia():
+                terms = sorted(str(o) for o in store.objects(ref, CRM.P2_has_type)
+                               if isinstance(o, URIRef)
+                               and (o, DCTERMS.identifier, None) not in store)
+                if terms:
+                    data["concept"] = {"concept": terms[0]}
             if ptype and ptype in self._condition_state_qualia():
                 terms = sorted(str(o) for o in store.objects(ref, CRM.P2_has_type)
                                if isinstance(o, URIRef))
@@ -2011,6 +2044,18 @@ class RDFImporter:
                         and (getattr(tnode, "property_type", None) in cs
                              or getattr(tnode, "name", None) in cs)):
                     covered_cores.add(p44)
+
+            # 1d) MICRO-PT82 · P2 from a unit to the PropertyNode of a unit-type
+            #     quale with no term (type, layer_nature: qualia 1.6.32) is the
+            #     projection of the has_property on the same pair
+            p2 = str(CRM.P2_has_type)
+            if p2 in preds:
+                tnode = g.find_node_by_id(tgt_id)
+                ut = self._unit_type_qualia()
+                if (getattr(tnode, "node_type", None) == "property"
+                        and (getattr(tnode, "property_type", None) in ut
+                             or getattr(tnode, "name", None) in ut)):
+                    covered_cores.add(p2)
 
             # 2) leftover core predicates — a triple the specific pass did not
             #    already account for

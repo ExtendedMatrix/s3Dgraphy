@@ -110,7 +110,7 @@ def test_em_ttl_declares_the_shortcut():
 
 def test_the_qualia_of_the_sample_and_of_the_finds_are_registered():
     q = _load("em_qualia_types.json")
-    assert q["metadata"]["version"] == "1.6.31"
+    assert q["metadata"]["version"] == "1.6.32"
     by_id = {t["id"]: t for c in q["qualia_categories"]
              for s in c["subcategories"].values() for t in s["qualia"]}
     for quale in ("planned_analysis", "sampling_group", "control_sample",

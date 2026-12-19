@@ -328,6 +328,11 @@ class UnifiedXLSXImporter:
         mark_origin(self.graph, "user")
         derive_relative_chronology(self.graph, write=True, warnings=self.warnings)
 
+        # MICRO-PT82 · the genre of a unit (USR, USM) proposes the nature of
+        # the layer where the sheet says none (qualia 1.6.32, proposed_from)
+        from ..layer_nature import propose_from_kind
+        self.stats["layer_nature_proposed"] = len(propose_from_kind(self.graph))
+
         self.stats["nodes_total"] = len(self.graph.nodes)
         self.stats["edges_total"] = len(self.graph.edges)
 

@@ -231,7 +231,7 @@ def test_the_quale_type_carries_e55_and_no_new_field():
     import s3dgraphy
     base = os.path.join(os.path.dirname(s3dgraphy.__file__), "JSON_config")
     q = json.load(open(os.path.join(base, "em_qualia_types.json"), encoding="utf-8"))
-    assert q["metadata"]["version"] == "1.6.31"
+    assert q["metadata"]["version"] == "1.6.32"
     assert "type" in known_property_names()
     found = []
 

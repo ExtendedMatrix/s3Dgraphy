@@ -34,10 +34,10 @@ def _quale(qid):
 
 def test_1_the_quale_layer_nature_is_declared_with_its_terms():
     q, ln = _quale("layer_nature")
-    assert q["metadata"]["version"] == "1.6.31"
+    assert q["metadata"]["version"] == "1.6.32"  # 1.6.32 MICRO-PT82: support
     assert ln["data_type"] == "controlled_vocabulary"
     assert ln["values"] == ["natural_deposit", "anthropic_deposit", "construction",
-                            "coating", "pictorial", "protective"]
+                            "coating", "pictorial", "protective", "support"]  # support: MICRO-PT82
     assert list(ln["terms"]) == ln["values"]
     assert ln["terms"]["pictorial"]["concept"] == NATURE + "pictorial"
     assert all(t["concept"].startswith(NATURE) for t in ln["terms"].values())
@@ -57,13 +57,12 @@ def test_1_the_quale_and_its_terms_are_translated():
     assert i18n.qualia_value_label("layer_nature", "natural_deposit", "it") == "Deposito naturale"
     assert i18n.qualia_value_label("layer_nature", "nope", "it") is None
     tr = json.loads((CONFIG / "datamodel_translations.json").read_text("utf-8"))
-    assert tr["version"] == "1.36"
+    assert tr["version"] == "1.37"  # 1.37 MICRO-PT82: value_support
 
 
 def test_1_the_unit_has_its_nature_as_a_type_in_rdf():
-    """As the quale type: <unit> crm:P2_has_type <the PropertyNode>, an E55.
-    (The term's IRI is not yet the object of P2 — for type neither: the
-    report of PT81 says it.)"""
+    """As the quale type: <unit> crm:P2_has_type <the term> when the property
+    carries one (MICRO-PT82, qualia 1.6.32), else <the PropertyNode>, an E55."""
     rdflib = pytest.importorskip("rdflib")
     from s3dgraphy import api
     g = _icon()
@@ -71,8 +70,9 @@ def test_1_the_unit_has_its_nature_as_a_type_in_rdf():
     U = rdflib.URIRef
     CRM = "http://www.cidoc-crm.org/cidoc-crm/"
     node = "https://w3id.org/em/id/graph/icon/node/"
-    assert (U(node + "bole"), U(CRM + "P2_has_type"), U(node + "bole_ln")) in rdf
+    assert (U(node + "bole"), U(CRM + "P2_has_type"), U(NATURE + "pictorial")) in rdf
     assert (U(node + "bole_ln"), rdflib.RDF.type, U(CRM + "E55_Type")) in rdf
+    assert (U(node + "paint"), U(CRM + "P2_has_type"), U(node + "paint_ln")) in rdf
 
 
 # ── 1 · the rule reads the quale ──────────────────────────────────────────────

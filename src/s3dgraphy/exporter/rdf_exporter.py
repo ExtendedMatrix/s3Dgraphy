@@ -180,6 +180,17 @@ def iri_segment(text: str) -> str:
                    for c in str(text))
 
 
+def _term_iri_of(node) -> Optional[URIRef]:
+    """The IRI of the term a PropertyNode carries (``data.concept``, a dict
+    ``{concept}`` or a bare IRI), or None — a word is not a concept."""
+    data = getattr(node, "data", None)
+    concept = data.get("concept") if isinstance(data, dict) else None
+    if isinstance(concept, dict):
+        concept = concept.get("concept") or concept.get("uri")
+    concept = str(concept or "").strip()
+    return URIRef(concept) if concept.startswith(("http://", "https://")) else None
+
+
 def _resolve_prefixed(name: Optional[str]) -> Optional[URIRef]:
     """
     Resolve 'prefix:LocalName' or a bare CRM code (e.g. 'A2_Stratigraphic_Volume_Unit',
@@ -1392,9 +1403,23 @@ class RDFExporter:
             if pn is None or pred is None:
                 continue
             unit_iri = self._node_iri(g.graph_id, edge.edge_source)
-            if pred[0]:
-                ctx.add((unit_iri, _resolve_prefixed(pred[0]),
-                         self._node_iri(g.graph_id, pn.node_id)))
+            p_iri = self._node_iri(g.graph_id, pn.node_id)
+            term = (_term_iri_of(pn)
+                    if _resolve_prefixed(pred[0]) == CRM.P2_has_type else None)
+            if term is not None:
+                # MICRO-PT82 (E.D., 19 Dec 2026, decision 3; qualia 1.6.32) ·
+                # a quale whose unit predicate is P2 (type, layer_nature) and
+                # whose property carries a TERM: the type of the unit IS the
+                # term, as the mapping note of 1.6.29 promised. The property
+                # is typed by the same term, so the reader gives data.concept
+                # back; without a term the property stays the object of P2.
+                ctx.add((unit_iri, CRM.P2_has_type, term))
+                ctx.add((term, RDF.type, CRM.E55_Type))
+                ctx.add((p_iri, CRM.P2_has_type, term))
+                self.stats["qualia_terms_as_types"] = (
+                    self.stats.get("qualia_terms_as_types", 0) + 1)
+            elif pred[0]:
+                ctx.add((unit_iri, _resolve_prefixed(pred[0]), p_iri))
             value = str(getattr(pn, "value", "") or "").strip()
             if pred[1] and value:
                 ctx.add((unit_iri, _resolve_prefixed(pred[1]), Literal(value)))

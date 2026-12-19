@@ -2311,6 +2311,13 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
     fused = merge_on_import(target, [n.node_id for n in target.nodes
                                      if n.node_id not in before_nodes])
     persons_merged = list(getattr(importer, "persons_merged", []) or []) + fused["merged"]
+    # MICRO-PT82 · the genre of the sheet (stratigraphic_kind coating / masonry)
+    # proposes the nature of the layer where the source says none — editable,
+    # never over a nature the source says (qualia 1.6.32, proposed_from)
+    from ..layer_nature import propose_from_kind
+    nature_proposed = list(getattr(importer, "layer_nature_proposed", []) or []) + \
+        propose_from_kind(target, [n.node_id for n in target.nodes
+                                   if n.node_id not in before_nodes])
     warnings.extend(w for w in fused["ambiguous_lines"] if w not in warnings)
     # MICRO-PT78 · a NEW graph is named after its source (the site, the title
     # of the record, the table), never «mapping_preview»: the id stays, the
@@ -2395,6 +2402,9 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                         for k, imp in importer.records.items()},
             "links_added": importer.links_added}
            if isinstance(importer, _PackageRun) else {}),
+        # MICRO-PT82 · the natures of the layer the genre of a sheet proposed
+        # (a USR coating, a USM construction): [{unit, kind, nature, property}]
+        **({"layer_nature_proposed": nature_proposed} if nature_proposed else {}),
     }
 
 
@@ -2447,6 +2457,7 @@ def _apply_per_site(sites: List[str], mapping: Dict[str, Any], source: str, *,
     merged: List[Dict[str, Any]] = []
     merged_text: List[str] = []
     unmatched: List[str] = []
+    natures: List[Dict[str, Any]] = []
     stamp = None
     for site in sites:
         one = apply_mapping(mapping, source, mode=mode, mapping_name=mapping_name,
@@ -2478,6 +2489,7 @@ def _apply_per_site(sites: List[str], mapping: Dict[str, Any], source: str, *,
         merged += one.get("persons_merged") or []
         merged_text += one.get("persons_merged_text") or []
         unmatched += one.get("unmatched") or []
+        natures += one.get("layer_nature_proposed") or []
         stamp = one.get("injector")
         for w in one.get("warnings") or []:
             line = f"{site}: {w}" if w not in warnings else w
@@ -2504,6 +2516,7 @@ def _apply_per_site(sites: List[str], mapping: Dict[str, Any], source: str, *,
         "warnings": warnings,
         "errors": [],
         **({"relations": {**rel, "by_type": rel_by_type}} if rel["handled_by"] else {}),
+        **({"layer_nature_proposed": natures} if natures else {}),
     }
 
 
