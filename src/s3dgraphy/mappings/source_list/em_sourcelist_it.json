@@ -38,10 +38,10 @@
   },
   "relations": [],
   "_validated_against": {
-    "s3dgraphy": "1.6.0.dev200",
-    "schema_version": "1.5",
-    "node_datamodel": "1.6.81",
-    "connections_datamodel": "1.6.76",
+    "s3dgraphy": "1.6.0.dev202",
+    "schema_version": "1.6",
+    "node_datamodel": "1.6.82",
+    "connections_datamodel": "1.6.77",
     "on": "2026-12-19"
   }
 }

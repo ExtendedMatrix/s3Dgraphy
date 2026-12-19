@@ -580,6 +580,38 @@ def class_by_value_specs(entry) -> dict:
     return out
 
 
+def class_by_relation_specs(entry) -> list:
+    """``[{edge, end, cidoc, subclass_of}]`` — the classes a node of this
+    datamodel entry takes from a RELATION it has (``mapping.cidoc_by_relation``,
+    node datamodel 1.6.82, MICRO-PT77): an HC3 the graph says was produced
+    (``crm:P108i_was_produced_by`` out of it, ``crm:P108_has_produced`` into it)
+    is also a ``crm:E22_Human-Made_Object``. ``end`` is the side of the edge the
+    node is on (``source`` | ``target``). The class ADDS to the type's, never
+    replaces it."""
+    if not isinstance(entry, dict):
+        return []
+    rules = ((entry.get("mapping") or {}).get("cidoc_by_relation")) or []
+    return [r for r in rules if isinstance(r, dict) and r.get("edge") and r.get("cidoc")
+            and r.get("end", "source") in ("source", "target")]
+
+
+def relation_classes(entry, graph, node) -> list:
+    """The classes (compact names, with each rule's ``subclass_of``) *node*
+    takes from the relations it HAS in *graph* (:func:`class_by_relation_specs`)."""
+    rules = class_by_relation_specs(entry)
+    if not rules or graph is None or node is None:
+        return []
+    nid = getattr(node, "node_id", None)
+    out = []
+    for rule in rules:
+        side = "edge_source" if rule.get("end", "source") == "source" else "edge_target"
+        if any(e.edge_type == rule["edge"] and getattr(e, side) == nid for e in graph.edges):
+            for name in [rule["cidoc"]] + list(rule.get("subclass_of") or ()):
+                if name not in out:
+                    out.append(name)
+    return out
+
+
 def get_value_class_mapping(entry, data):
     """The class a node takes from the value of a declared field, REPLACING the
     class of its type (``mapping.cidoc``) — or ``None`` when no field of its

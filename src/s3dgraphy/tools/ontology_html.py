@@ -45,7 +45,7 @@ EXTERNAL = {
     "http://www.cidoc-crm.org/extensions/crmdig/": ("crmdig", "https://cidoc-crm.org/crmdig/"),
     "http://www.cidoc-crm.org/extensions/crmgeo/": ("crmgeo", "https://cidoc-crm.org/crmgeo/"),
     "http://www.cidoc-crm.org/extensions/crmsci/": ("crmsci", "https://cidoc-crm.org/crmsci/"),
-    "http://isl.ics.forth.gr/ontology/echoes/": ("hdto", "https://echoes-eccch.github.io/HDTO-Heritage-Digital-Twin-Ontology/html/HDT_v1.1.html"),
+    "http://ontology.culturalheritagecloud.eu/hdto/": ("hdto", "https://echoes-eccch.github.io/HDTO-Heritage-Digital-Twin-Ontology/html/HDT_v1.1.html"),
     "http://www.w3.org/ns/prov#": ("prov", "https://www.w3.org/TR/prov-o/"),
     "http://www.w3.org/ns/oa#": ("oa", "https://www.w3.org/TR/annotation-vocab/"),
     "http://www.opengis.net/ont/geosparql#": ("geo", "https://docs.ogc.org/is/22-047r1/22-047r1.html"),

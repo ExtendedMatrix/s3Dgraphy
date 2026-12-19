@@ -78,6 +78,7 @@ from ..exporter.rdf_exporter import (
     DEFAULT_BASE_URI,
     EM,
     HDTO,
+    HDTO_LEGACY,
     MEASURE_UNIT_IRI,
     OA,
     S3D,
@@ -110,6 +111,38 @@ EXT_FORMATS: Dict[str, str] = {
 #: The formats that carry named graphs. For the others the graph identity is
 #: recovered from the EMGraph IRI (see the module docstring).
 QUAD_FORMATS = {"trig", "nquads", "json-ld"}
+
+
+#: old namespace → the namespace written today. Read as aliases: a term in the
+#: old one is rewritten to the new one as the file is read, so an old file opens
+#: and is written back with the new namespace (MICRO-PT77: HDT-O's FORTH
+#: namespace, written until s3dgraphy 1.6.0.dev202 → the HDT-O repository HEAD).
+NAMESPACE_ALIASES: Dict[str, str] = {str(old): str(HDTO) for old in HDTO_LEGACY}
+
+
+def _unalias(store: "ConjunctiveGraph") -> int:
+    """Rewrite, in place, every IRI of *store* in an aliased namespace
+    (:data:`NAMESPACE_ALIASES`) to the namespace written today. Returns the
+    number of triples rewritten."""
+    def fix(term):
+        if isinstance(term, URIRef):
+            text = str(term)
+            for old, new in NAMESPACE_ALIASES.items():
+                if text.startswith(old):
+                    return URIRef(new + text[len(old):]), True
+        return term, False
+
+    moved = []
+    for s_, p_, o_, ctx in store.quads((None, None, None, None)):
+        s2, a = fix(s_)
+        p2, b = fix(p_)
+        o2, c = fix(o_)
+        if a or b or c:
+            moved.append(((s_, p_, o_, ctx), (s2, p2, o2, ctx)))
+    for old_q, new_q in moved:
+        store.remove(old_q)
+        store.add(new_q)
+    return len(moved)
 
 
 def _format_for(source: Any, fmt: Optional[str]) -> str:
@@ -713,6 +746,9 @@ class RDFImporter:
             store.parse(str(source), format=parse_format)
         else:
             store.parse(data=str(source), format=parse_format)
+        aliased = _unalias(store)
+        if aliased:
+            self.stats["aliased_triples"] = aliased
 
         typed = {str(s) for s in store.subjects(RDF.type, EM.EMGraph)}
         # The graph-SELF node (`<graph>/node/<id>_graphroot`, a GraphNode) is

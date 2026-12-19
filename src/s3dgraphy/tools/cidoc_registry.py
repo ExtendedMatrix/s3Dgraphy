@@ -112,35 +112,83 @@ SOURCES: Dict[str, Dict[str, Any]] = {
     # MICRO-PT75 (E.D., 19 Dec 2026: «tutte le classi e proprietà HDT-O devono
     # stare dentro s3Dgraphy, come avviene per tutto il CIDOC»). The official
     # RDFS of HDT-O 1.1, FORTH-ICS, from the ECHOES-ECCCH repository of the
-    # ontology, PINNED to the commit whose namespace is the one this library
-    # writes (http://isl.ics.forth.gr/ontology/echoes/, hdto_extension.ttl
-    # 0.7). The repository's later commit 9f30508 (18 Dec 2026) moves the same
-    # terms — triple for triple — to http://ontology.culturalheritagecloud.eu/hdto/:
-    # adopting it is a namespace decision of E.D., recorded in `pending`.
+    # ontology. MICRO-PT77 (E.D., 19 Dec 2026, «concordo con tutte le
+    # proposte»): pinned to the repository's HEAD 9f30508 (18 Dec 2026), which
+    # moves the same terms — triple for triple — from FORTH's
+    # http://isl.ics.forth.gr/ontology/echoes/ (commit e59aeaa, written by the
+    # library until 1.6.0.dev202) to http://ontology.culturalheritagecloud.eu/hdto/.
+    # The old namespace is an ALIAS read only (`aliases`): a file written with
+    # it opens, and is written back with the new one.
     "hdto": {
         "name": "HDT-O",
-        "namespace": "http://isl.ics.forth.gr/ontology/echoes/",
+        "namespace": "http://ontology.culturalheritagecloud.eu/hdto/",
+        "aliases": ["http://isl.ics.forth.gr/ontology/echoes/"],
         "retrieved": "2026-12-19",
         "files": [("HDT_v1.1.rdf",
                    "https://raw.githubusercontent.com/ECHOES-ECCCH/"
                    "HDTO-Heritage-Digital-Twin-Ontology/"
-                   "e59aeaa74bcb2d6f976f5b3dfeb660d3ea018f86/rdfs/HDT_v1.1.rdf",
+                   "9f30508a3e5d32cc4423123213dde98936c66353/rdfs/HDT_v1.1.rdf",
                    "main")],
-        "pending": {
-            "commit": "9f30508a3e5d32cc4423123213dde98936c66353",
-            "date": "2026-12-18",
-            "namespace": "http://ontology.culturalheritagecloud.eu/hdto/",
-            "sha256": "c0fd3970991af18d37fa716480001c5b8cb72dbb6468f1a7924a3205b14ee639",
+        "commit": "9f30508a3e5d32cc4423123213dde98936c66353",
+        "commit_date": "2026-12-18",
+        "previous": {
+            "commit": "e59aeaa74bcb2d6f976f5b3dfeb660d3ea018f86",
+            "namespace": "http://isl.ics.forth.gr/ontology/echoes/",
+            "sha256": "f7be00fa491502fda92b2ba86d828463b52b40c58fe3cc9865f19e0e85adfce7",
             "note": ("Same classes, properties and axioms (529 triples each, compared "
                      "with the namespace masked); only the namespace and the "
-                     "owl:versionInfo sentence differ. Not adopted: the namespace "
-                     "the library writes is E.D.'s decision."),
+                     "owl:versionInfo sentence differ. Written by s3Dgraphy until "
+                     "1.6.0.dev202; read as an alias since MICRO-PT77."),
+        },
+    },
+    # MICRO-PT77 (E.D., 19 Dec 2026, «concordo»: DLN as another family). The
+    # Narrative Ontology of dlnarratives.eu (ISTI-CNR: C. Meghini, V. Bartalesi,
+    # D. Metilli, E. Lenzi, N. Pratelli), the ontology HDT-O 1.1 points at for
+    # the range of HP2 has story (dln:Narrative) and the ends of HP4 narrates
+    # (dln:Narration → dln:Narrative). Its OWL has no owl:versionInfo: the
+    # version (2.0) and the date (09/10/2024) are read off the ontology's
+    # official page and declared here. It writes its CIDOC superclasses in the
+    # Erlangen CRM namespace: `equivalent_namespaces` compacts them as crm:.
+    "dln": {
+        "name": "Narrative Ontology (DLN)",
+        "namespace": "https://dlnarratives.eu/ontology#",
+        "retrieved": "2026-12-19",
+        "files": [("narrative-ontology_v2.0.owl",
+                   "https://dlnarratives.eu/ontology/narrative-ontology.owl",
+                   "main")],
+        "version": "2.0",
+        "version_source": ("https://dlnarratives.eu/ontology/ (the ontology's page: "
+                           "«Current version: 2.0», «Date: 09/10/2024»; the OWL "
+                           "file, Last-Modified 9 Oct 2024, declares no "
+                           "owl:versionInfo)"),
+        "equivalent_namespaces": {
+            "http://erlangen-crm.org/current/": "http://www.cidoc-crm.org/cidoc-crm/",
         },
     },
 }
 
 #: namespace → prefix, for writing other ontologies' terms compactly
 PREFIXES = {spec["namespace"]: key for key, spec in SOURCES.items()}
+
+#: an old namespace still READ (never written) → the namespace that replaced it
+#: (MICRO-PT77: HDT-O's FORTH namespace → ontology.culturalheritagecloud.eu)
+NAMESPACE_ALIASES = {old: spec["namespace"] for spec in SOURCES.values()
+                     for old in spec.get("aliases") or ()}
+
+
+#: a namespace an ontology of the registry writes another one's terms in (DLN
+#: writes CIDOC in the Erlangen CRM namespace) → the namespace of the registry
+EQUIVALENT_NAMESPACES = {old: new for spec in SOURCES.values()
+                         for old, new in (spec.get("equivalent_namespaces") or {}).items()}
+
+
+def canonical_iri(iri: str) -> str:
+    """*iri* with an aliased (or equivalent) namespace replaced by the one the
+    registry writes."""
+    for old, new in list(NAMESPACE_ALIASES.items()) + list(EQUIVALENT_NAMESPACES.items()):
+        if iri.startswith(old):
+            return new + iri[len(old):]
+    return iri
 
 _GENERATED_NOTE = (
     "by `python -m s3dgraphy.tools.cidoc_registry` from the official RDFS in "
@@ -154,7 +202,9 @@ def sha256(path: Path) -> str:
 
 
 def compact(iri: str) -> str:
-    """``crm:E22_Human-Made_Object`` for a family IRI, the IRI otherwise."""
+    """``crm:E22_Human-Made_Object`` for a family IRI, the IRI otherwise. An
+    IRI in an aliased namespace compacts as its replacement (MICRO-PT77)."""
+    iri = canonical_iri(iri)
     for ns, prefix in PREFIXES.items():
         if iri.startswith(ns):
             return f"{prefix}:{iri[len(ns):]}"
@@ -234,6 +284,7 @@ def build_ontology(key: str) -> Dict[str, Any]:
         path = ONTOLOGY_DIR / filename
         graph = rdflib.Graph()
         graph.parse(str(path), format="xml")
+        # an OWL whose xml:base is OWL's own (DLN) declares nothing about itself
         infos = sorted(str(o).strip() for o in graph.objects(None, OWL.versionInfo))
         if role == "main":
             version_info = infos[0] if infos else None
@@ -301,10 +352,17 @@ def build_ontology(key: str) -> Dict[str, Any]:
         "prefix": key,
         "namespace": namespace,
         # the release number, READ OFF owl:versionInfo (never off the URL)
-        "version": version_number(version_info),
+        "version": spec.get("version") or version_number(version_info),
+        **({"version_source": spec["version_source"]} if spec.get("version_source") else {}),
         "owl_versionInfo": version_info,
         "sources": sources,
         **({"pending": spec["pending"]} if spec.get("pending") else {}),
+        # MICRO-PT77: the commit a repository-pinned source is taken from, the
+        # namespaces read as aliases of this one, and the source it replaced
+        **({"commit": spec["commit"], "commit_date": spec.get("commit_date")}
+           if spec.get("commit") else {}),
+        **({"aliases": list(spec["aliases"])} if spec.get("aliases") else {}),
+        **({"previous": spec["previous"]} if spec.get("previous") else {}),
         "counts": {"classes": len(classes), "properties": len(properties)},
         "classes": ordered(classes),
         "properties": ordered(properties),

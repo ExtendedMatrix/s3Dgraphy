@@ -5,7 +5,7 @@ survive_in_epoch
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.81, connections 1.6.76) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.82, connections 1.6.77) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Indicates that a node continues to exist in a given epoch.*
 

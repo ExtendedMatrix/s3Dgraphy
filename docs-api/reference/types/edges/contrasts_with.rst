@@ -5,7 +5,7 @@ contrasts_with
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.81, connections 1.6.76) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.82, connections 1.6.77) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Represents contrasting or mutually exclusive properties.*
 

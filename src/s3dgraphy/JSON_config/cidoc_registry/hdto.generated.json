@@ -2,25 +2,29 @@
  "_generated": "by `python -m s3dgraphy.tools.cidoc_registry` from the official RDFS in JSON_config/ontologies/ — DO NOT hand-edit. To adopt a new release, replace the RDFS file, update SOURCES in the tool and regenerate.",
  "ontology": "HDT-O",
  "prefix": "hdto",
- "namespace": "http://isl.ics.forth.gr/ontology/echoes/",
+ "namespace": "http://ontology.culturalheritagecloud.eu/hdto/",
  "version": "1.1",
- "owl_versionInfo": "HDT v1.1 (May, 2026) including references to CIDOC-CRM v7.1.3, CRMdig v5.0, LRMoo v1.0 and Narrative  Ontology v2.0",
+ "owl_versionInfo": "HDT v1.1 (May, 2026) including references to CIDOC-CRM v7.1.3, CRMdig v5.0, CRMsci v3.2, CRMinf v1.2.1 and Narrative  Ontology v2.0",
  "sources": [
   {
    "file": "ontologies/HDT_v1.1.rdf",
-   "url": "https://raw.githubusercontent.com/ECHOES-ECCCH/HDTO-Heritage-Digital-Twin-Ontology/e59aeaa74bcb2d6f976f5b3dfeb660d3ea018f86/rdfs/HDT_v1.1.rdf",
+   "url": "https://raw.githubusercontent.com/ECHOES-ECCCH/HDTO-Heritage-Digital-Twin-Ontology/9f30508a3e5d32cc4423123213dde98936c66353/rdfs/HDT_v1.1.rdf",
    "role": "main",
-   "owl_versionInfo": "HDT v1.1 (May, 2026) including references to CIDOC-CRM v7.1.3, CRMdig v5.0, LRMoo v1.0 and Narrative  Ontology v2.0",
+   "owl_versionInfo": "HDT v1.1 (May, 2026) including references to CIDOC-CRM v7.1.3, CRMdig v5.0, CRMsci v3.2, CRMinf v1.2.1 and Narrative  Ontology v2.0",
    "retrieved": "2026-12-19",
-   "sha256": "f7be00fa491502fda92b2ba86d828463b52b40c58fe3cc9865f19e0e85adfce7"
+   "sha256": "c0fd3970991af18d37fa716480001c5b8cb72dbb6468f1a7924a3205b14ee639"
   }
  ],
- "pending": {
-  "commit": "9f30508a3e5d32cc4423123213dde98936c66353",
-  "date": "2026-12-18",
-  "namespace": "http://ontology.culturalheritagecloud.eu/hdto/",
-  "sha256": "c0fd3970991af18d37fa716480001c5b8cb72dbb6468f1a7924a3205b14ee639",
-  "note": "Same classes, properties and axioms (529 triples each, compared with the namespace masked); only the namespace and the owl:versionInfo sentence differ. Not adopted: the namespace the library writes is E.D.'s decision."
+ "commit": "9f30508a3e5d32cc4423123213dde98936c66353",
+ "commit_date": "2026-12-18",
+ "aliases": [
+  "http://isl.ics.forth.gr/ontology/echoes/"
+ ],
+ "previous": {
+  "commit": "e59aeaa74bcb2d6f976f5b3dfeb660d3ea018f86",
+  "namespace": "http://isl.ics.forth.gr/ontology/echoes/",
+  "sha256": "f7be00fa491502fda92b2ba86d828463b52b40c58fe3cc9865f19e0e85adfce7",
+  "note": "Same classes, properties and axioms (529 triples each, compared with the namespace masked); only the namespace and the owl:versionInfo sentence differ. Written by s3Dgraphy until 1.6.0.dev202; read as an alias since MICRO-PT77."
  },
  "counts": {
   "classes": 20,
@@ -28,7 +32,7 @@
  },
  "classes": {
   "HC1_Heritage_Entity": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC1_Heritage_Entity",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC1_Heritage_Entity",
    "code": "HC1",
    "label": "Heritage Entity",
    "superclasses": [
@@ -39,7 +43,7 @@
    "family": "entity"
   },
   "HC2_Heritage_Digital_Twin": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC2_Heritage_Digital_Twin",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC2_Heritage_Digital_Twin",
    "code": "HC2",
    "label": "Heritage Digital Twin",
    "superclasses": [
@@ -50,7 +54,7 @@
    "family": "information"
   },
   "HC3_Tangible_Heritage_Entity": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC3_Tangible_Heritage_Entity",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC3_Tangible_Heritage_Entity",
    "code": "HC3",
    "label": "Tangible Heritage Entity",
    "superclasses": [
@@ -62,7 +66,7 @@
    "family": "physical"
   },
   "HC4_Intangible_Heritage_Entity": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC4_Intangible_Heritage_Entity",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC4_Intangible_Heritage_Entity",
    "code": "HC4",
    "label": "Intangible Heritage Entity",
    "superclasses": [
@@ -74,7 +78,7 @@
    "family": "conceptual"
   },
   "HC5_Digital_Representation": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC5_Digital_Representation",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC5_Digital_Representation",
    "code": "HC5",
    "label": "Digital Representation",
    "superclasses": [
@@ -85,7 +89,7 @@
    "family": "information"
   },
   "HC6_Sensor_Data": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC6_Sensor_Data",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC6_Sensor_Data",
    "code": "HC6",
    "label": "Sensor Data",
    "superclasses": [
@@ -96,7 +100,7 @@
    "family": "information"
   },
   "HC7_Digital_Audiovisual_Object": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC7_Digital_Audiovisual_Object",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC7_Digital_Audiovisual_Object",
    "code": "HC7",
    "label": "Digital Audiovisual Object",
    "superclasses": [
@@ -107,7 +111,7 @@
    "family": "information"
   },
   "HC8_3D_Model": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC8_3D_Model",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC8_3D_Model",
    "code": "HC8",
    "label": "3D Model",
    "superclasses": [
@@ -118,7 +122,7 @@
    "family": "information"
   },
   "HC9_Study": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC9_Study",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC9_Study",
    "code": "HC9",
    "label": "Study",
    "superclasses": [
@@ -129,7 +133,7 @@
    "family": "event"
   },
   "HC10_Heritage_Valuation": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC10_Heritage_Valuation",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC10_Heritage_Valuation",
    "code": "HC10",
    "label": "Heritage Valuation",
    "superclasses": [
@@ -140,7 +144,7 @@
    "family": "entity"
   },
   "HC11_Digital_Twin_Maintenance": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC11_Digital_Twin_Maintenance",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC11_Digital_Twin_Maintenance",
    "code": "HC11",
    "label": "Digital Twin Maintenance",
    "superclasses": [
@@ -151,7 +155,7 @@
    "family": "event"
   },
   "HC12_Heritage_Declaration_Event": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC12_Heritage_Declaration_Event",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC12_Heritage_Declaration_Event",
    "code": "HC12",
    "label": "Heritage Declaration Event",
    "superclasses": [
@@ -162,7 +166,7 @@
    "family": "event"
   },
   "HC13_Project": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC13_Project",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC13_Project",
    "code": "HC13",
    "label": "Project",
    "superclasses": [
@@ -173,7 +177,7 @@
    "family": "event"
   },
   "HC14_Volatile_Digital_Object": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC14_Volatile_Digital_Object",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC14_Volatile_Digital_Object",
    "code": "HC14",
    "label": "Volatile Digital Object",
    "superclasses": [
@@ -184,7 +188,7 @@
    "family": "information"
   },
   "HC15_Persistent_Digital_Object": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC15_Persistent_Digital_Object",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC15_Persistent_Digital_Object",
    "code": "HC15",
    "label": "Persistent Digital Object",
    "superclasses": [
@@ -195,7 +199,7 @@
    "family": "information"
   },
   "HC16_Heritage_Proposition_Set": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC16_Heritage_Proposition_Set",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC16_Heritage_Proposition_Set",
    "code": "HC16",
    "label": "Heritage Proposition Set",
    "superclasses": [
@@ -207,7 +211,7 @@
    "family": "information"
   },
   "HC17_Observation_with_Inference": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC17_Observation_with_Inference",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC17_Observation_with_Inference",
    "code": "HC17",
    "label": "Observation with Inference",
    "superclasses": [
@@ -219,7 +223,7 @@
    "family": "event"
   },
   "HC18_Provenance_Statement": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC18_Provenance_Statement",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC18_Provenance_Statement",
    "code": "HC18",
    "label": "Provenance Statement",
    "superclasses": [
@@ -230,7 +234,7 @@
    "family": "information"
   },
   "HC19_Provenance_Assessment": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC19_Provenance_Assessment",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC19_Provenance_Assessment",
    "code": "HC19",
    "label": "Provenance Assessment",
    "superclasses": [
@@ -241,7 +245,7 @@
    "family": "event"
   },
   "HC20_Illicit_Removal": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC20_Illicit_Removal",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HC20_Illicit_Removal",
    "code": "HC20",
    "label": "Illicit Removal",
    "superclasses": [
@@ -254,7 +258,7 @@
  },
  "properties": {
   "HP1_has_digital_twin": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP1_has_digital_twin",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP1_has_digital_twin",
    "code": "HP1",
    "label": "has digital twin",
    "domain": [
@@ -269,7 +273,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP1i_is_digital_twin_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP1i_is_digital_twin_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP1i_is_digital_twin_of",
    "code": "HP1i",
    "label": "is digital twin of",
    "domain": [
@@ -284,14 +288,14 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP2_has_story": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP2_has_story",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP2_has_story",
    "code": "HP2",
    "label": "has story",
    "domain": [
     "hdto:HC1_Heritage_Entity"
    ],
    "range": [
-    "https://dlnarratives.eu/ontology#Narrative"
+    "dln:Narrative"
    ],
    "inverse": "hdto:HP2i_is_story_about",
    "superproperties": [],
@@ -299,11 +303,11 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP2i_is_story_about": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP2i_is_story_about",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP2i_is_story_about",
    "code": "HP2i",
    "label": "is story about",
    "domain": [
-    "https://dlnarratives.eu/ontology#Narrative"
+    "dln:Narrative"
    ],
    "range": [
     "hdto:HC1_Heritage_Entity"
@@ -314,7 +318,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP3_is_digital_twin_component_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP3_is_digital_twin_component_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP3_is_digital_twin_component_of",
    "code": "HP3",
    "label": "is digital twin component of",
    "domain": [
@@ -329,7 +333,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP3i_has_digital_twin_component": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP3i_has_digital_twin_component",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP3i_has_digital_twin_component",
    "code": "HP3i",
    "label": "has digital twin component",
    "domain": [
@@ -344,14 +348,14 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP4_narrates": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP4_narrates",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP4_narrates",
    "code": "HP4",
    "label": "narrates",
    "domain": [
-    "https://dlnarratives.eu/ontology#Narration"
+    "dln:Narration"
    ],
    "range": [
-    "https://dlnarratives.eu/ontology#Narrative"
+    "dln:Narrative"
    ],
    "inverse": "hdto:HP4i_is_narrated_through",
    "superproperties": [
@@ -361,14 +365,14 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP4i_is_narrated_through": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP4i_is_narrated_through",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP4i_is_narrated_through",
    "code": "HP4i",
    "label": "is narrated through",
    "domain": [
-    "https://dlnarratives.eu/ontology#Narrative"
+    "dln:Narrative"
    ],
    "range": [
-    "https://dlnarratives.eu/ontology#Narration"
+    "dln:Narration"
    ],
    "inverse": "hdto:HP4_narrates",
    "superproperties": [
@@ -378,7 +382,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP5_has_intangible_heritage_entity": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP5_has_intangible_heritage_entity",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP5_has_intangible_heritage_entity",
    "code": "HP5",
    "label": "has intangible heritage entity",
    "domain": [
@@ -393,7 +397,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP5i_is_intangible_heritage_entity_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP5i_is_intangible_heritage_entity_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP5i_is_intangible_heritage_entity_of",
    "code": "HP5i",
    "label": "is intangible heritage entity of",
    "domain": [
@@ -408,7 +412,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP6_has_manifestation_event": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP6_has_manifestation_event",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP6_has_manifestation_event",
    "code": "HP6",
    "label": "has manifestation event",
    "domain": [
@@ -425,7 +429,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP6i_event_is_manifestation_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP6i_event_is_manifestation_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP6i_event_is_manifestation_of",
    "code": "HP6i",
    "label": "event is manifestation of",
    "domain": [
@@ -442,7 +446,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP7_is_manifestation_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP7_is_manifestation_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP7_is_manifestation_of",
    "code": "HP7",
    "label": "is manifestation of",
    "domain": [
@@ -457,7 +461,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP7i_is_manifested_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP7i_is_manifested_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP7i_is_manifested_by",
    "code": "HP7i",
    "label": "is manifested by",
    "domain": [
@@ -472,11 +476,11 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP8_is_narrated_in_document": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP8_is_narrated_in_document",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP8_is_narrated_in_document",
    "code": "HP8",
    "label": "is narrated in document",
    "domain": [
-    "https://dlnarratives.eu/ontology#Narrative"
+    "dln:Narrative"
    ],
    "range": [
     "crm:E90_Symbolic_Object"
@@ -487,14 +491,14 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP8i_document_used_for_narration": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP8i_document_used_for_narration",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP8i_document_used_for_narration",
    "code": "HP8i",
    "label": "document used for narration",
    "domain": [
     "crm:E90_Symbolic_Object"
    ],
    "range": [
-    "https://dlnarratives.eu/ontology#Narrative"
+    "dln:Narrative"
    ],
    "inverse": "hdto:HP8_is_narrated_in_document",
    "superproperties": [],
@@ -502,7 +506,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP9_is_visual_representation_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP9_is_visual_representation_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP9_is_visual_representation_of",
    "code": "HP9",
    "label": "is visual representation of",
    "domain": [
@@ -519,7 +523,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP9i_has_visual_representation": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP9i_has_visual_representation",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP9i_has_visual_representation",
    "code": "HP9i",
    "label": "has visual representation",
    "domain": [
@@ -536,11 +540,11 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP10_tells_about": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP10_tells_about",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP10_tells_about",
    "code": "HP10",
    "label": "tells about",
    "domain": [
-    "https://dlnarratives.eu/ontology#Narrative"
+    "dln:Narrative"
    ],
    "range": [
     "crm:E5_Event"
@@ -553,14 +557,14 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP10i_is_told_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP10i_is_told_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP10i_is_told_by",
    "code": "HP10i",
    "label": "is told by",
    "domain": [
     "crm:E5_Event"
    ],
    "range": [
-    "https://dlnarratives.eu/ontology#Narrative"
+    "dln:Narrative"
    ],
    "inverse": "hdto:HP10_tells_about",
    "superproperties": [
@@ -570,7 +574,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP12_regards_as_origin": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP12_regards_as_origin",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP12_regards_as_origin",
    "code": "HP12",
    "label": "regards as origin",
    "domain": [
@@ -585,7 +589,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP12i_is_regarded_as_origin_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP12i_is_regarded_as_origin_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP12i_is_regarded_as_origin_by",
    "code": "HP12i",
    "label": "is regarded as origin by",
    "domain": [
@@ -600,7 +604,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP13_had_target": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP13_had_target",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP13_had_target",
    "code": "HP13",
    "label": "had target",
    "domain": [
@@ -615,7 +619,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP13i_was_community_for": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP13i_was_community_for",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP13i_was_community_for",
    "code": "HP13i",
    "label": "was community for",
    "domain": [
@@ -630,7 +634,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP14_values": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP14_values",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP14_values",
    "code": "HP14",
    "label": "values",
    "domain": [
@@ -645,7 +649,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP14i_is_valued_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP14i_is_valued_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP14i_is_valued_by",
    "code": "HP14i",
    "label": "is valued by",
    "domain": [
@@ -660,7 +664,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP15_is_heritage_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP15_is_heritage_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP15_is_heritage_of",
    "code": "HP15",
    "label": "is heritage of",
    "domain": [
@@ -675,7 +679,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP15i_has_original_heritage": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP15i_has_original_heritage",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP15i_has_original_heritage",
    "code": "HP15i",
    "label": "has original heritage",
    "domain": [
@@ -690,7 +694,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP16_initiated": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP16_initiated",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP16_initiated",
    "code": "HP16",
    "label": "initiated",
    "domain": [
@@ -705,7 +709,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP16i_was_initiated_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP16i_was_initiated_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP16i_was_initiated_by",
    "code": "HP16i",
    "label": "was initiated by",
    "domain": [
@@ -720,7 +724,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP17_terminated": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP17_terminated",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP17_terminated",
    "code": "HP17",
    "label": "terminated",
    "domain": [
@@ -735,7 +739,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP17i_was_terminated_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP17i_was_terminated_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP17i_was_terminated_by",
    "code": "HP17i",
    "label": "was terminated by",
    "domain": [
@@ -750,7 +754,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP18_has_documented": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP18_has_documented",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP18_has_documented",
    "code": "HP18",
    "label": "has documented",
    "domain": [
@@ -767,7 +771,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP18i_was_documented_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP18i_was_documented_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP18i_was_documented_by",
    "code": "HP18i",
    "label": "was documented by",
    "domain": [
@@ -784,7 +788,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP19_has_composed": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP19_has_composed",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP19_has_composed",
    "code": "HP19",
    "label": "has composed",
    "domain": [
@@ -801,7 +805,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP19i_was_composed_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP19i_was_composed_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP19i_was_composed_by",
    "code": "HP19i",
    "label": "was composed by",
    "domain": [
@@ -818,7 +822,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP20_was_carried_out_under": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP20_was_carried_out_under",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP20_was_carried_out_under",
    "code": "HP20",
    "label": "was carried out under",
    "domain": [
@@ -835,7 +839,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP20i_had_contribution": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP20i_had_contribution",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP20i_had_contribution",
    "code": "HP20i",
    "label": "had contribution",
    "domain": [
@@ -852,7 +856,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP21_is_3D_representation_output_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP21_is_3D_representation_output_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP21_is_3D_representation_output_of",
    "code": "HP21",
    "label": "is 3D representation output of",
    "domain": [
@@ -869,7 +873,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP21i_has_3D_representation": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP21i_has_3D_representation",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP21i_has_3D_representation",
    "code": "HP21i",
    "label": "has 3D representation",
    "domain": [
@@ -886,7 +890,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP22_represents": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP22_represents",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP22_represents",
    "code": "HP22",
    "label": "represents",
    "domain": [
@@ -903,7 +907,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP22i_has_digital_representation": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP22i_has_digital_representation",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP22i_has_digital_representation",
    "code": "HP22i",
    "label": "has digital representation",
    "domain": [
@@ -920,7 +924,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP23_was_about": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP23_was_about",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP23_was_about",
    "code": "HP23",
    "label": "was about",
    "domain": [
@@ -937,7 +941,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP23i_was_subject_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP23i_was_subject_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP23i_was_subject_of",
    "code": "HP23i",
    "label": "was subject of",
    "domain": [
@@ -954,7 +958,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP24_has_disciplinary_focus": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP24_has_disciplinary_focus",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP24_has_disciplinary_focus",
    "code": "HP24",
    "label": "has disciplinary focus",
    "domain": [
@@ -971,7 +975,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP24i_is_aspect_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP24i_is_aspect_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP24i_is_aspect_of",
    "code": "HP24i",
    "label": "is aspect of",
    "domain": [
@@ -988,7 +992,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP25_has_created": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP25_has_created",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP25_has_created",
    "code": "HP25",
    "label": "has created",
    "domain": [
@@ -1005,7 +1009,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP25i_was_created_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP25i_was_created_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP25i_was_created_by",
    "code": "HP25i",
    "label": "was created by",
    "domain": [
@@ -1022,7 +1026,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP26_studied_specifically": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP26_studied_specifically",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP26_studied_specifically",
    "code": "HP26",
    "label": "studied specifically",
    "domain": [
@@ -1037,7 +1041,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP26i_was_studied_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP26i_was_studied_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP26i_was_studied_by",
    "code": "HP26i",
    "label": "was studied by",
    "domain": [
@@ -1052,7 +1056,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP27_used_content_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP27_used_content_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP27_used_content_of",
    "code": "HP27",
    "label": "used content of",
    "domain": [
@@ -1069,7 +1073,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP27i_content_was_used_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP27i_content_was_used_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP27i_content_was_used_by",
    "code": "HP27i",
    "label": "content was used by",
    "domain": [
@@ -1086,7 +1090,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP28_has_snapshot": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP28_has_snapshot",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP28_has_snapshot",
    "code": "HP28",
    "label": "has snapshot",
    "domain": [
@@ -1103,7 +1107,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP28i_is_snapshot_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP28i_is_snapshot_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP28i_is_snapshot_of",
    "code": "HP28i",
    "label": "is snapshot of",
    "domain": [
@@ -1120,7 +1124,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP29_has_digital_object_part": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP29_has_digital_object_part",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP29_has_digital_object_part",
    "code": "HP29",
    "label": "has digital object part",
    "domain": [
@@ -1137,7 +1141,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP30_added_content": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP30_added_content",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP30_added_content",
    "code": "HP30",
    "label": "added content",
    "domain": [
@@ -1154,7 +1158,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP30i_content_was_added_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP30i_content_was_added_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP30i_content_was_added_by",
    "code": "HP30i",
    "label": "content was added by",
    "domain": [
@@ -1171,7 +1175,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP31_deleted_content": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP31_deleted_content",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP31_deleted_content",
    "code": "HP31",
    "label": "deleted content",
    "domain": [
@@ -1188,7 +1192,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP31i_content_was_deleted_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP31i_content_was_deleted_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP31i_content_was_deleted_by",
    "code": "HP31i",
    "label": "content was deleted by",
    "domain": [
@@ -1205,7 +1209,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP32_replaced": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP32_replaced",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP32_replaced",
    "code": "HP32",
    "label": "replaced",
    "domain": [
@@ -1220,7 +1224,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP32i_was_replaced_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP32i_was_replaced_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP32i_was_replaced_by",
    "code": "HP32i",
    "label": "was replaced by",
    "domain": [
@@ -1235,7 +1239,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP33_contains": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP33_contains",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP33_contains",
    "code": "HP33",
    "label": "contains",
    "domain": [
@@ -1250,7 +1254,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP33i_is_proposition_set_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP33i_is_proposition_set_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP33i_is_proposition_set_of",
    "code": "HP33i",
    "label": "is proposition set of",
    "domain": [
@@ -1265,7 +1269,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP34_contained": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP34_contained",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP34_contained",
    "code": "HP34",
    "label": "contained",
    "domain": [
@@ -1280,7 +1284,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP34i_is_former_proposition_set_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP34i_is_former_proposition_set_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP34i_is_former_proposition_set_of",
    "code": "HP34i",
    "label": "is former proposition set of",
    "domain": [
@@ -1295,7 +1299,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP35_made_primary_observation": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP35_made_primary_observation",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP35_made_primary_observation",
    "code": "HP35",
    "label": "made primary observation",
    "domain": [
@@ -1312,7 +1316,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP35i_was_observation_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP35i_was_observation_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP35i_was_observation_of",
    "code": "HP35i",
    "label": "was observation of",
    "domain": [
@@ -1329,7 +1333,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP36_is_about_the_provenance_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP36_is_about_the_provenance_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP36_is_about_the_provenance_of",
    "code": "HP36",
    "label": "is about the provenance of",
    "domain": [
@@ -1344,7 +1348,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP36i_has_provenance_claim": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP36i_has_provenance_claim",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP36i_has_provenance_claim",
    "code": "HP36i",
    "label": "has provenance claim",
    "domain": [
@@ -1359,7 +1363,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP37_concluded_provenance": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP37_concluded_provenance",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP37_concluded_provenance",
    "code": "HP37",
    "label": "concluded provenance",
    "domain": [
@@ -1374,7 +1378,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP37i_was_assessed_by": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP37i_was_assessed_by",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP37i_was_assessed_by",
    "code": "HP37i",
    "label": "was assessed by",
    "domain": [
@@ -1389,7 +1393,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP38_is_sensor_representation_of": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP38_is_sensor_representation_of",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP38_is_sensor_representation_of",
    "code": "HP38",
    "label": "is sensor representation of",
    "domain": [
@@ -1404,7 +1408,7 @@
    "file": "HDT_v1.1.rdf"
   },
   "HP38i_has_sensor_representation": {
-   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP38i_has_sensor_representation",
+   "iri": "http://ontology.culturalheritagecloud.eu/hdto/HP38i_has_sensor_representation",
    "code": "HP38i",
    "label": "has sensor representation",
    "domain": [

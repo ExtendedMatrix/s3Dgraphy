@@ -17,8 +17,9 @@ keep the language's own ink and grey, only their `paper` role takes the sheet's.
 
 MICRO-PT75 (E.D. 19 Dec 2026, «tutta HDT-O con i suoi glifi»): every HDT-O class
 without a glyph of its own takes the glyph of its family, a square plate in the
-HDT-O grammar. Those are drafts (`src/2D/bozze`), and the sheet of PT50 shows
-approved glyphs only: the drafts go on a sheet of their own, marked as drafts.
+HDT-O grammar. MICRO-PT77 (E.D. 19 Dec 2026, «concordo … con i glifi»): the five
+plates are approved (src/2D/hdto/) and are on this sheet; the drafts sheet is
+withdrawn. `--drafts` still prints any HDT-O draft row a later MICRO adds.
     # the PDF: print the SVG with a headless Chromium (see the MICRO-PT48 report)
 """
 from __future__ import annotations
@@ -65,8 +66,8 @@ ROWS = [
      "Over a work’s bubble while only researcher’s proposals, or valuations of no stated kind, are in force. Computed."),
 ]
 
-#: MICRO-PT75: the family glyphs, drafts awaiting E.D.'s approval
-DRAFT_ROWS = [
+#: MICRO-PT75 → PT77: the family glyphs, approved by E.D. on 19 Dec 2026
+FAMILY_ROWS = [
     ("hdto:physical", "HC3", "Tangible Heritage Entity — physical family",
      "A material heritage entity (an object, a building, a site): the Derynia icon of D7.1 Fig. 11."),
     ("hdto:conceptual", "HC4", "Intangible Heritage Entity — conceptual family",
@@ -80,12 +81,18 @@ DRAFT_ROWS = [
     ("hdto:entity", "HDT-O", "Any other HDT-O class",
      "The fallback plate of a class with no family glyph declared."),
 ]
+ROWS = ROWS + FAMILY_ROWS
+
+#: HDT-O glyphs still awaiting approval (none since MICRO-PT77)
+DRAFT_ROWS: list = []
 
 
 def main() -> None:
     drafts_sheet = "--drafts" in sys.argv[1:]
     rows = DRAFT_ROWS if drafts_sheet else ROWS
     out = OUT_DRAFTS if drafts_sheet else OUT
+    if drafts_sheet and not rows:
+        raise SystemExit("no HDT-O draft glyph: the drafts sheet is not printed (MICRO-PT77)")
     rules = json.loads((ROOT / "src/s3dgraphy/JSON_config/em_visual_rules.json").read_text(encoding="utf-8"))
     gl = rules["2d_glyphs"]
     # MICRO-PT50: the sheet shows approved glyphs only
@@ -96,6 +103,8 @@ def main() -> None:
     mx, top = 96, 150                        # margins: 25 mm at the sides
     big, small = 44, 16
     row_h = 72
+    if len(rows) > 12:                       # MICRO-PT77: 16 rows on one A4
+        big, row_h = 38, 56
     col_big, col_small, col_code, col_name = mx, mx + 76, mx + 118, mx + 196
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 {W} {H}">',
          f'<rect width="{W}" height="{H}" fill="{CREAM}"/>',
@@ -113,11 +122,12 @@ def main() -> None:
             inner = inner.replace('<svg xmlns="http://www.w3.org/2000/svg" ',
                                   f'<svg x="{x0 + (box - w) / 2:.2f}" y="{y + (big - h) / 2:.2f}" width="{w:.2f}" height="{h:.2f}" ', 1)
             p.append(inner)
-        p.append(f'<text x="{col_code}" y="{y + 19}" font-size="11.5" letter-spacing="0.4">{escape(code)}</text>')
-        p.append(f'<text x="{col_name}" y="{y + 17}" font-size="13" font-style="italic">{escape(name)}</text>')
+        tight = row_h < 72
+        p.append(f'<text x="{col_code}" y="{y + (16 if tight else 19)}" font-size="11.5" letter-spacing="0.4">{escape(code)}</text>')
+        p.append(f'<text x="{col_name}" y="{y + (14 if tight else 17)}" font-size="13" font-style="italic">{escape(name)}</text>')
         # MICRO-PT50: a long line of use wraps inside the right margin (two lines fit a row)
-        for j, line in enumerate(textwrap.wrap(use, 76)):
-            p.append(f'<text x="{col_name}" y="{y + 35 + j * 14}" font-size="10.5" fill="{MUTED}">{escape(line)}</text>')
+        for j, line in enumerate(textwrap.wrap(use, 80 if tight else 76)):
+            p.append(f'<text x="{col_name}" y="{y + (29 + j * 12.5 if tight else 35 + j * 14)}" font-size="{10 if tight else 10.5}" fill="{MUTED}">{escape(line)}</text>')
     yb = top + 8 + len(rows) * row_h + 10
     p.append(f'<line x1="{mx}" y1="{yb}" x2="{W - mx}" y2="{yb}" stroke="{RULE}" stroke-width="0.8"/>')
     p.append(f'<text x="{mx}" y="{yb + 20}" font-size="9" fill="{MUTED}" font-variant="small-caps">'

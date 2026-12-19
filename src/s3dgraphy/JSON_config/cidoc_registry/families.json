@@ -1,6 +1,6 @@
 {
  "_note": "Hand-authored (MICRO-PT65, 18 Dec 2026). The FAMILY of every class of the CIDOC-family registry: what a class without an EM type is drawn with (the family glyph, MICRO-PT66) and how a picker groups it. A class takes the family of its NEAREST ancestor (itself included) that is an anchor below; two anchors at the same distance are decided by the order of this list. The generator (python -m s3dgraphy.tools.cidoc_registry) writes the result on every class as `family`; this file is the declaration, the registry the answer.",
- "version": "1.0",
+ "version": "1.1",
  "families": [
   {"id": "actor", "anchors": ["crm:E39_Actor"], "label": {"en": "Actor", "it": "Attore"}, "note": {"en": "People, groups, legal bodies.", "it": "Persone, gruppi, enti."}},
   {"id": "feature", "anchors": ["crm:E26_Physical_Feature"], "label": {"en": "Physical feature", "it": "Caratteristica fisica"}, "note": {"en": "Features, sites, landforms: what nature or people leave on a thing.", "it": "Caratteristiche, siti, forme del terreno: ciò che la natura o le persone lasciano su una cosa."}},
@@ -24,6 +24,8 @@
  ],
  "renamed_superclasses": {
   "_note": "A superclass an extension still writes with the name of an older release of another extension: used only to find the family, never as an IRI (CRMarchaeo 2.1.1 says A9 ⊑ crmsci:S4_Observation; CRMsci 3.2 calls it S4_Single_Observation).",
-  "crmsci:S4_Observation": "crmsci:S4_Single_Observation"
+  "crmsci:S4_Observation": "crmsci:S4_Single_Observation",
+  "_note_1.1": "1.1 (MICRO-PT77, 19 Dec 2026): DLN writes dln:Narration ⊑ efrbroo:F14_Individual_Work (FRBRoo, outside the registry); F14 ⊑ F1 Work ⊑ crm:E89_Propositional_Object, so a Narration is drawn and grouped as a conceptual object. Family only, never an IRI.",
+  "http://erlangen-crm.org/efrbroo/F14_Individual_Work": "crm:E89_Propositional_Object"
  }
 }

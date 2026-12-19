@@ -317,7 +317,7 @@
       "is_relation": true,
       "handled_by": "s3dgraphy.rapporti",
       "display_name": "Stratigraphic relations",
-      "_comment": "1.6.9 (MICRO-PT68): named here so the contract is complete — a column the file does not name does not travel. The relations ([['Copre','2'], …]) are read and written by the rapporti subsystem of the sync (s3dgraphy.rapporti: one edge per relation, the reverse voice on the target row), not by the column importer."
+      "_comment": "1.6.9 (MICRO-PT68): named here so the contract is complete — a column the file does not name does not travel. The relations ([['Copre','2'], …]) are read and written by the rapporti subsystem of the sync (s3dgraphy.rapporti: one edge per relation, the reverse voice on the target row), not by the column importer. MICRO-PT77 (E.D., 19 Dec 2026): the mapper's apply calls the same handler after the rows (mappings.authoring: the column is handled_by s3dgraphy.rapporti → sync.graph_projector.rapporti_into), so a graph born from the mapper has its Matrix: one canonical edge per relation, the same edges the sync writes."
     }
   },
   "relations": [],
@@ -376,10 +376,10 @@
     "1.6.9 (MICRO-PT68)": "consistenza → texture; affidabilita → certainty_level; formazione → origin_type; data_rilevazione / data_rielaborazione → act_start of the recording / revision act; campioni → SampleNode sampled_from; rapporti named (is_relation, handled by s3dgraphy.rapporti). inclusi / attivita / struttura (not qualia) excluded with a note. Every PropertyNode column goes back to us_table (unit_row.property_columns)."
   },
   "_validated_against": {
-    "s3dgraphy": "1.6.0.dev200",
-    "schema_version": "1.5",
-    "node_datamodel": "1.6.81",
-    "connections_datamodel": "1.6.76",
+    "s3dgraphy": "1.6.0.dev202",
+    "schema_version": "1.6",
+    "node_datamodel": "1.6.82",
+    "connections_datamodel": "1.6.77",
     "on": "2026-12-19"
   },
   "excluded_columns": {

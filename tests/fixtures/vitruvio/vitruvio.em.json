@@ -221,23 +221,24 @@
   },
   "header": {
     "datamodel_versions": {
-      "connections": "1.6.69",
-      "nodes": "1.6.71",
-      "qualia": "1.6.26"
+      "connections": "1.6.77",
+      "nodes": "1.6.82",
+      "qualia": "1.6.29"
     },
     "format": "em.json",
     "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev191"
+      "version": "1.6.0.dev202"
     },
     "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
       "CRMarchaeo": "2.1.1",
       "CRMdig": "5.0",
-      "CRMem": "1.6.38",
-      "CRMgeo": "1.2",
+      "CRMem": "1.6.44",
+      "CRMgeo": "2.0.1",
       "CRMinf": "1.2.1",
       "CRMsci": "3.2",
+      "DLN": "2.0",
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30"
     },

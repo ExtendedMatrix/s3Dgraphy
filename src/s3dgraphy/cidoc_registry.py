@@ -2,7 +2,8 @@
 
 Every class and property of CIDOC-CRM 7.1.3 and of the extensions this library
 speaks (CRMarchaeo, CRMsci, CRMdig, CRMinf, CRMgeo — and, since MICRO-PT75,
-HDT-O 1.1, the Heritage Digital Twin Ontology), generated from the
+HDT-O 1.1, the Heritage Digital Twin Ontology; since MICRO-PT77, DLN, the
+Narrative Ontology HDT-O points at), generated from the
 official RDFS by :mod:`s3dgraphy.tools.cidoc_registry` into
 ``JSON_config/cidoc_registry/<ontology>.generated.json``. Plain JSON: reading
 it needs no rdflib.
@@ -34,7 +35,10 @@ from importlib.resources import files
 from typing import Any, Dict, Iterable, List, Optional, Set
 
 #: the ontologies of the registry, in the order a list shows them
-PREFIXES = ("crm", "crmarchaeo", "crmsci", "crmdig", "crminf", "crmgeo", "hdto")
+PREFIXES = ("crm", "crmarchaeo", "crmsci", "crmdig", "crminf", "crmgeo", "hdto",
+            # MICRO-PT77: the Narrative Ontology of dlnarratives.eu, the range
+            # of HDT-O's HP2 has story and the ends of HP4 narrates
+            "dln")
 
 #: other spellings of a prefix of the registry (HDT-O is sometimes written HDT-O:)
 PREFIX_ALIASES = {"hdt-o": "hdto"}
@@ -96,6 +100,25 @@ def _index() -> Dict[str, Any]:
             "subproperties": subproperties}
 
 
+@lru_cache(maxsize=1)
+def _aliases() -> Dict[str, str]:
+    """old namespace → the one written today (``aliases`` in an ontology's
+    header: HDT-O's FORTH namespace since MICRO-PT77)."""
+    out = {}
+    for prefix in PREFIXES:
+        doc = _load(prefix)
+        for old in doc.get("aliases") or ():
+            out[str(old)] = doc["namespace"]
+    return out
+
+
+def _unaliased(text: str) -> str:
+    for old, new in _aliases().items():
+        if text.startswith(old):
+            return new + text[len(old):]
+    return text
+
+
 def _is_compound(compact: str) -> bool:
     local = compact.split(":", 1)[1]
     parts = local.split("_")
@@ -110,6 +133,7 @@ def resolve(term: Optional[str]) -> Optional[str]:
         return None
     text = str(term).strip()
     index = _index()
+    text = _unaliased(text)
     if text in index["by_iri"]:
         return index["by_iri"][text]
     prefix = None

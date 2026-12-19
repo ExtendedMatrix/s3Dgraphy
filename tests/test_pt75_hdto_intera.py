@@ -36,7 +36,7 @@ from s3dgraphy.tools import cidoc_registry as gen
 
 HC3 = "hdto:HC3_Tangible_Heritage_Entity"
 HC4 = "hdto:HC4_Intangible_Heritage_Entity"
-HDTO = "http://isl.ics.forth.gr/ontology/echoes/"
+HDTO = "http://ontology.culturalheritagecloud.eu/hdto/"  # MICRO-PT77 (FORTH's is now a read alias)
 CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 
 
@@ -157,10 +157,16 @@ def test_an_hc3_has_properties_and_reaches_an_hc4_by_hp5():
 
 def test_p108_is_admitted_on_hc3_by_the_datamodel_not_by_the_registry():
     """HDT-O 1.1 / CIDOC give P108i the domain E24 Physical Human-Made Thing; an
-    HC3 is E18. The datamodel admits it on HC3 (D7.1 Fig. 11 draws it)."""
+    HC3 is E18. PT75 admitted it on HC3 (D7.1 Fig. 11 draws it); MICRO-PT77
+    (E.D., 19 Dec 2026) replaces the admission: an HC3 that WAS produced is
+    also an E22 Human-Made Object (`cidoc_by_relation`), and E22 ⊂ E24."""
     adm = admitted_properties("TangibleHeritageEntityNode")
-    assert "crm:P108i_was_produced_by" in adm["as_domain"]
-    assert "crm:P108_has_produced" in adm["as_range"]
+    assert "crm:P108i_was_produced_by" not in adm["as_domain"]
+    assert "crm:P108_has_produced" not in adm["as_range"]
+    import json as _json
+    from pathlib import Path as _P
+    dm = _json.loads((_P(__file__).resolve().parents[1] / "src/s3dgraphy/JSON_config/s3Dgraphy_node_datamodel.json").read_text(encoding="utf-8"))
+    assert '"crm:E22_Human-Made_Object"' in _json.dumps(dm) and "cidoc_by_relation" in _json.dumps(dm)
     assert "crm:E24_Physical_Human-Made_Thing" in cr.lookup("crm:P108i_was_produced_by")["domain"]
 
 

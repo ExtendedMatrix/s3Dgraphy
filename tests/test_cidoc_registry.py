@@ -49,8 +49,14 @@ def test_the_version_is_read_off_owl_versionInfo():
     assert {p: v for p, (v, _i) in seen.items()} == {
         "crm": "7.1.3", "crmarchaeo": "2.1.1", "crmsci": "3.2",
         "crmdig": "5.0", "crminf": "1.2.1", "crmgeo": "2.0.1",
-        "hdto": "1.1"}  # MICRO-PT75: the whole HDT-O 1.1
-    for version, info in seen.values():
+        "hdto": "1.1",  # MICRO-PT75: the whole HDT-O 1.1
+        "dln": "2.0"}   # MICRO-PT77: the Narrative Ontology, version from its page (no versionInfo)
+    for prefix, (version, info) in seen.items():
+        if info is None:
+            # the DLN OWL carries no versionInfo: the version is its page's,
+            # and the registry says where it read it (MICRO-PT77)
+            assert cr.ontologies()[prefix].get("version_source"), prefix
+            continue
         assert version in info
 
 

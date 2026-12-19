@@ -1,0 +1,419 @@
+{
+ "_generated": "by `python -m s3dgraphy.tools.cidoc_registry` from the official RDFS in JSON_config/ontologies/ — DO NOT hand-edit. To adopt a new release, replace the RDFS file, update SOURCES in the tool and regenerate.",
+ "ontology": "Narrative Ontology (DLN)",
+ "prefix": "dln",
+ "namespace": "https://dlnarratives.eu/ontology#",
+ "version": "2.0",
+ "version_source": "https://dlnarratives.eu/ontology/ (the ontology's page: «Current version: 2.0», «Date: 09/10/2024»; the OWL file, Last-Modified 9 Oct 2024, declares no owl:versionInfo)",
+ "owl_versionInfo": null,
+ "sources": [
+  {
+   "file": "ontologies/narrative-ontology_v2.0.owl",
+   "url": "https://dlnarratives.eu/ontology/narrative-ontology.owl",
+   "role": "main",
+   "owl_versionInfo": null,
+   "retrieved": "2026-12-19",
+   "sha256": "e2ad96af45b94ebe3bec519c16925d9632d0bbb4eaff78167acb2369cd27a6c8"
+  }
+ ],
+ "counts": {
+  "classes": 8,
+  "properties": 20
+ },
+ "classes": {
+  "ActorWithRole": {
+   "iri": "https://dlnarratives.eu/ontology#ActorWithRole",
+   "code": "ActorWithRole",
+   "label": "ActorWithRole",
+   "superclasses": [
+    "crm:E1_CRM_Entity"
+   ],
+   "scope_note": "In order to assign a role to an actor, this reification class was introduced.Through the property hadParticipant an event is related with this class.ActorWithRole is related with the class Actor through the property hasSubjectand to a literal that represents the role through the property hasRole.",
+   "file": "narrative-ontology_v2.0.owl",
+   "family": "entity"
+  },
+  "Biography": {
+   "iri": "https://dlnarratives.eu/ontology#Biography",
+   "code": "Biography",
+   "label": "Biography",
+   "superclasses": [
+    "dln:Narrative"
+   ],
+   "scope_note": "This class represents a biographical narrative.",
+   "file": "narrative-ontology_v2.0.owl",
+   "family": "information"
+  },
+  "Event": {
+   "iri": "https://dlnarratives.eu/ontology#Event",
+   "code": "Event",
+   "label": "Event",
+   "superclasses": [
+    "crm:E1_CRM_Entity"
+   ],
+   "scope_note": "This class represents an event. Equivalent to the CRM class E5 Event.",
+   "file": "narrative-ontology_v2.0.owl",
+   "family": "entity"
+  },
+  "Fabula": {
+   "iri": "https://dlnarratives.eu/ontology#Fabula",
+   "code": "Fabula",
+   "label": "Fabula",
+   "superclasses": [
+    "crm:E4_Period"
+   ],
+   "scope_note": "This class represents the fabula of a narrative, i.e. the sequence of events in chronological order.",
+   "file": "narrative-ontology_v2.0.owl",
+   "family": "period"
+  },
+  "Narration": {
+   "iri": "https://dlnarratives.eu/ontology#Narration",
+   "code": "Narration",
+   "label": "Narration",
+   "superclasses": [
+    "http://erlangen-crm.org/efrbroo/F14_Individual_Work"
+   ],
+   "scope_note": "This class represents the narration of a narrative, i.e. an individual work that tells the events of the narrative through some form of media (text, video, audio, etc.).",
+   "file": "narrative-ontology_v2.0.owl",
+   "family": "conceptual"
+  },
+  "Narrative": {
+   "iri": "https://dlnarratives.eu/ontology#Narrative",
+   "code": "Narrative",
+   "label": "Narrative",
+   "superclasses": [
+    "crm:E73_Information_Object"
+   ],
+   "scope_note": "This class represents a narrative.",
+   "file": "narrative-ontology_v2.0.owl",
+   "family": "information"
+  },
+  "Proposition": {
+   "iri": "https://dlnarratives.eu/ontology#Proposition",
+   "code": "Proposition",
+   "label": "Proposition",
+   "superclasses": [
+    "crm:E1_CRM_Entity"
+   ],
+   "scope_note": "This class represents a proposition endowed with a subject, predicate, and object.",
+   "file": "narrative-ontology_v2.0.owl",
+   "family": "entity"
+  },
+  "Role": {
+   "iri": "https://dlnarratives.eu/ontology#Role",
+   "code": "Role",
+   "label": "Role",
+   "superclasses": [
+    "crm:E1_CRM_Entity"
+   ],
+   "scope_note": "This class represents a role in the event.",
+   "file": "narrative-ontology_v2.0.owl",
+   "family": "entity"
+  }
+ },
+ "properties": {
+  "causallyDependsOn": {
+   "iri": "https://dlnarratives.eu/ontology#causallyDependsOn",
+   "code": "causallyDependsOn",
+   "label": "causallyDependsOn",
+   "domain": [
+    "crm:E5_Event"
+   ],
+   "range": [
+    "crm:E5_Event"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates an event with another event that caused it.This property connects events that in normal discourse are predicatedto have a cause-effect relation, e.g. the eruption of the Vesuviuscaused the destruction of Pompeii.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "hadParticipant": {
+   "iri": "https://dlnarratives.eu/ontology#hadParticipant",
+   "code": "hadParticipant",
+   "label": "hadParticipant",
+   "domain": [
+    "crm:E5_Event"
+   ],
+   "range": [
+    "dln:ActorWithRole"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates an event with an instance of the class ActorWithRole.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "hasDescription": {
+   "iri": "https://dlnarratives.eu/ontology#hasDescription",
+   "code": "hasDescription",
+   "label": "hasDescription",
+   "domain": [
+    "crm:E5_Event"
+   ],
+   "range": [
+    "http://www.w3.org/2001/XMLSchema#string"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "hasEntity": {
+   "iri": "https://dlnarratives.eu/ontology#hasEntity",
+   "code": "hasEntity",
+   "label": "hasEntity",
+   "domain": [
+    "crm:E5_Event"
+   ],
+   "range": [
+    "crm:E1_CRM_Entity"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates an entity to his event.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "hasReference": {
+   "iri": "https://dlnarratives.eu/ontology#hasReference",
+   "code": "hasReference",
+   "label": "hasReference",
+   "domain": [
+    "crm:E73_Information_Object"
+   ],
+   "range": [
+    "http://erlangen-crm.org/efrbroo/F23_Expression_Fragment"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates a proposition with a reference fragment.For instance, the reference fragment \"Inferno II, 121\" +refers to a specific part of the work \"Divine Comedy\".",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "hasRole": {
+   "iri": "https://dlnarratives.eu/ontology#hasRole",
+   "code": "hasRole",
+   "label": "hasRole",
+   "domain": [
+    "dln:ActorWithRole"
+   ],
+   "range": [
+    "dln:Role"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates the class ActorWithRole with a literal that represents.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "hasSource": {
+   "iri": "https://dlnarratives.eu/ontology#hasSource",
+   "code": "hasSource",
+   "label": "hasSource",
+   "domain": [
+    "crm:E73_Information_Object"
+   ],
+   "range": [
+    "https://dlnarratives.eu/crminf/S15_Observable_Entity"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property directly relates a proposition with an observable entity.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "hasSubject": {
+   "iri": "https://dlnarratives.eu/ontology#hasSubject",
+   "code": "hasSubject",
+   "label": "hasSubject",
+   "domain": [
+    "dln:ActorWithRole"
+   ],
+   "range": [
+    "crm:E39_Actor"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates the class ActorWithRole with the class E39 Actor.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "hasText": {
+   "iri": "https://dlnarratives.eu/ontology#hasText",
+   "code": "hasText",
+   "label": "hasText",
+   "domain": [
+    "dln:Narrative"
+   ],
+   "range": [
+    "crm:E90_Symbolic_Object"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates a narrative to the text that expresses it.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "hasTextFragment": {
+   "iri": "https://dlnarratives.eu/ontology#hasTextFragment",
+   "code": "hasTextFragment",
+   "label": "hasTextFragment",
+   "domain": [
+    "crm:E73_Information_Object"
+   ],
+   "range": [
+    "http://erlangen-crm.org/efrbroo/F23_Expression_Fragment"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates a proposition with a text fragment.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "holdsBelief": {
+   "iri": "https://dlnarratives.eu/ontology#holdsBelief",
+   "code": "holdsBelief",
+   "label": "holdsBelief",
+   "domain": [
+    "crm:E39_Actor"
+   ],
+   "range": [
+    "https://dlnarratives.eu/crminf/I2_Belief"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates an actor to the belief held by him/her.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "instantEquals": {
+   "iri": "https://dlnarratives.eu/ontology#instantEquals",
+   "code": "instantEquals",
+   "label": "instantEquals",
+   "domain": [
+    "http://www.w3.org/2006/time#Instant"
+   ],
+   "range": [
+    "http://www.w3.org/2006/time#Instant"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates an instant with another instant that is equal to it.This is needed to match uncertain instants that are inferred to be the same by the reasoner.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "isAboutCountry": {
+   "iri": "https://dlnarratives.eu/ontology#isAboutCountry",
+   "code": "isAboutCountry",
+   "label": "isAboutCountry",
+   "domain": [
+    "crm:E89_Propositional_Object"
+   ],
+   "range": [
+    "crm:E1_CRM_Entity"
+   ],
+   "inverse": null,
+   "superproperties": [
+    "crm:P129_is_about"
+   ],
+   "scope_note": "This property relates a narratives with a country.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "isAboutLAU": {
+   "iri": "https://dlnarratives.eu/ontology#isAboutLAU",
+   "code": "isAboutLAU",
+   "label": "isAboutLAU",
+   "domain": [
+    "crm:E89_Propositional_Object"
+   ],
+   "range": [
+    "crm:E1_CRM_Entity"
+   ],
+   "inverse": null,
+   "superproperties": [
+    "crm:P129_is_about"
+   ],
+   "scope_note": "This property relates a narratives with a LAU.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "isEntityOf": {
+   "iri": "https://dlnarratives.eu/ontology#isEntityOf",
+   "code": "isEntityOf",
+   "label": "isEntityOf",
+   "domain": [
+    "crm:E1_CRM_Entity"
+   ],
+   "range": [
+    "crm:E5_Event"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates an event to his entity.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "isPresentedBefore": {
+   "iri": "https://dlnarratives.eu/ontology#isPresentedBefore",
+   "code": "isPresentedBefore",
+   "label": "isPresentedBefore",
+   "domain": [
+    "crm:E5_Event"
+   ],
+   "range": [
+    "crm:E5_Event"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates an event to another event presented before",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "partOfNarrative": {
+   "iri": "https://dlnarratives.eu/ontology#partOfNarrative",
+   "code": "partOfNarrative",
+   "label": "partOfNarrative",
+   "domain": [
+    "crm:E5_Event"
+   ],
+   "range": [
+    "dln:Narrative"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates an event to the narrative that contains it.",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "propObject": {
+   "iri": "https://dlnarratives.eu/ontology#propObject",
+   "code": "propObject",
+   "label": "propObject",
+   "domain": [
+    "dln:Proposition"
+   ],
+   "range": [
+    "crm:E1_CRM_Entity"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates a proposition to its object (a CRM entity).",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "propPredicate": {
+   "iri": "https://dlnarratives.eu/ontology#propPredicate",
+   "code": "propPredicate",
+   "label": "propPredicate",
+   "domain": [
+    "dln:Proposition"
+   ],
+   "range": [
+    "http://www.w3.org/2002/07/owl#ObjectProperty"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates a proposition to its predicate (a property).",
+   "file": "narrative-ontology_v2.0.owl"
+  },
+  "propSubject": {
+   "iri": "https://dlnarratives.eu/ontology#propSubject",
+   "code": "propSubject",
+   "label": "propSubject",
+   "domain": [
+    "dln:Proposition"
+   ],
+   "range": [
+    "crm:E5_Event"
+   ],
+   "inverse": null,
+   "superproperties": [],
+   "scope_note": "This property relates a proposition to its subject (an event).",
+   "file": "narrative-ontology_v2.0.owl"
+  }
+ }
+}

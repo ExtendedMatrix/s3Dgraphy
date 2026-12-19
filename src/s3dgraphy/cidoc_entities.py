@@ -75,7 +75,7 @@ def _em_class_table() -> Dict[str, Tuple[str, ...]]:
     ``mapping.cidoc``, its ``em_extension.subclass_of`` and the classes a
     declared value gives it (the scale of a work), resolved in the registry."""
     from .mappings.authoring import _NODE_SECTIONS, _load, _node_entries
-    from .utils.utils import class_by_value_specs
+    from .utils.utils import class_by_relation_specs, class_by_value_specs
     dm = _load("s3Dgraphy_node_datamodel.json")
     out: Dict[str, List[str]] = {}
     for section in _NODE_SECTIONS:
@@ -88,6 +88,12 @@ def _em_class_table() -> Dict[str, Tuple[str, ...]]:
                 for m in values.values():
                     written.append(str(m.get("cidoc") or ""))
                     written += [str(c) for c in m.get("subclass_of") or ()]
+            # MICRO-PT77 · the classes a node of the type MAY take from a
+            # relation it has (an HC3 that was produced is an E22): a type may
+            # be them, as it may be the class of each value of a field
+            for rule in class_by_relation_specs(entry):
+                written.append(str(rule.get("cidoc") or ""))
+                written += [str(c) for c in rule.get("subclass_of") or ()]
             for w in written:
                 c = canonical_class(w)
                 if c and c not in found:
@@ -111,9 +117,14 @@ def classes_of_type(node_type: Optional[str]) -> Tuple[str, ...]:
     it declares none, for the nearest ancestor class that does. A class that
     declares a mapping outside the registry (``prov:SoftwareAgent``) has none,
     and does not climb (MICRO-PT73)."""
-    if is_cidoc_class_type(node_type):
-        return (node_type,)
     from .nodes.base_node import Node
+    if is_cidoc_class_type(node_type):
+        # MICRO-PT77 · a class that is ALSO an EM type (HC3, HC4: their
+        # node_type is the compact class) adds what its datamodel entry may
+        # give it — an HC3 that was produced is an E22 (cidoc_by_relation)
+        em_cls = Node.node_type_map.get(node_type)
+        extra = _em_class_table().get(em_cls.__name__, ()) if em_cls is not None else ()
+        return (node_type,) + tuple(c for c in extra if c != node_type)
     cls = node_class_for_type(node_type) or next(
         (c for c in Node.node_type_map.values() if c.__name__ == node_type), None)
     if cls is None and node_type == "Node":

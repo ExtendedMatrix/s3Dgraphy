@@ -131,6 +131,28 @@ draws it). Additions only: a 1.4 mapping reads as before.
   column cannot name itself, and the chain cannot close on itself. The importer
   makes parents before children; a missing parent value means no child edge.
 
+Stated strata, dated epochs, unlinked constants (schema 1.6)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MICRO-PT77 (E.D., 19 December 2026: the stratigraphy of the Derynia icon,
+proposed to The Cyprus Institute). Additions only; a 1.5 reader warns that a
+value relation's end is missing, makes the epoch without dates and links it to
+the record by a generic edge.
+
+- ``value_relations`` may name an entity the mapping **states** (a
+  ``constant`` of this record or of any record of the package): the wooden
+  support, the canvas and the bole the object record states are related to the
+  strata the decoration records carry. The importer finds the stated node by
+  its name and the class its column gives it.
+- ``"start": <year>, "end": <year>`` on a constant whose ``node_type`` is
+  ``EpochNode``: the dates of a period the author states (the painting of the
+  icon, 1500–1699; its recent restoration). Such an epoch is an EpochNode, not
+  a catalogue period (which stays a CIDOC E4 until a person dates it).
+- ``"link": false`` on a constant: the entity is made but not linked to the
+  record; its value relations link it (an epoch belongs to the strata, not to
+  the object). It contradicts ``link_from``, ``link_cidoc`` and
+  ``link_edge_type``.
+
 A record found by its key in a node that a reference made **by name** (the
 valuation names the icon before the object record is read) absorbs a node of
 the same class and the same name that has no key: its edges move to the keyed

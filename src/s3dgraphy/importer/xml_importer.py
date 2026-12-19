@@ -192,8 +192,9 @@ class XMLImporter(BaseImporter):
     def _apply_value_relations(self, records: List[Dict[str, Any]]) -> None:
         """MICRO-PT72 · ``value_relations``: an edge between two nodes of THIS
         record kind named by their id values (the sequence of an icon's strata,
-        read from the names of its positions). A value no record carries is
-        said, never invented."""
+        read from the names of its positions) — or (MICRO-PT77, schema 1.6) an
+        entity the mapping states. A value nothing carries is said, never
+        invented."""
         items = self.mapping.get("value_relations") or []
         if not items:
             return
@@ -206,10 +207,12 @@ class XMLImporter(BaseImporter):
             value = self._clean_value_for_ui(self._row_for_mapping(record).get(id_col))
             if value:
                 by_value.setdefault(str(value), node)
+        stated = self._stated_nodes()
         for rel in items:
             if not isinstance(rel, dict):
                 continue
-            src, tgt = by_value.get(str(rel.get("source"))), by_value.get(str(rel.get("target")))
+            src, tgt = (by_value.get(str(rel.get(side))) or stated(str(rel.get(side)))
+                        for side in ("source", "target"))
             if src is None or tgt is None:
                 self.warnings.append(
                     f"value relation {rel.get('source')!r}→{rel.get('target')!r}: "
@@ -226,6 +229,29 @@ class XMLImporter(BaseImporter):
             if not self.graph.find_edge_by_id(edge_id):
                 self.graph.add_edge(edge_id, src.node_id, tgt.node_id, edge_type)
                 self.value_relations_added = getattr(self, "value_relations_added", 0) + 1
+
+    def _stated_nodes(self):
+        """MICRO-PT77 · ``value -> node`` for an entity the mapping STATES (a
+        constant of this record or of another of the package, already made in
+        this graph): found by its name AND the class its column gives it — the
+        support of an icon, a period of its history. None when not made."""
+        from ..mappings.authoring import normalize_mapping, stated_entities
+        stated = dict(self.mapping.get("stated_entities") or {})
+        for value, column in stated_entities(self.mapping).items():
+            stated.setdefault(value, column)
+
+        def find(value: str):
+            column = stated.get(value)
+            if not isinstance(column, dict):
+                return None
+            if not column.get("node_type") and not column.get("cidoc_direct"):
+                column = normalize_mapping({"column_mappings": {"c": column}}
+                                           )["column_mappings"]["c"]
+            node_class, type_name = self._linked_entity_class(column)
+            cidoc_class = type_name if getattr(node_class, "__name__", "") == "CidocEntityNode" \
+                else None
+            return self._find_linked_entity(value, node_class, cidoc_class)
+        return find
 
     def _passes_filters(self, row: Dict[str, Any]) -> bool:
         for column, wanted in (self.filters or {}).items():

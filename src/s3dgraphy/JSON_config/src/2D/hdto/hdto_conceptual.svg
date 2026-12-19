@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><!-- hdto:conceptual · the HDT-O classes of the CIDOC family «Conceptual object» with no glyph of their own (HC4 Intangible Heritage Entity). HDT-O family plate (MICRO-PT75, E.D. 19 Dec 2026: «tutte le classi HDT-O … con i suoi glifi»): the pictogram of the CIDOC family (src/2D/bozze/cidoc_conceptual.svg, MICRO-PT66) inside the SQUARE plate of the HDT-O layer (heritage_entity.svg: white paper, #333333 ink stroke 7, rx 14), which says «a node of the cultural context». Drawn by Claude for E.D. on 19 Dec 2026; approved by E.D. on 19 Dec 2026 (MICRO-PT77: «concordo con tutte le proposte e con i glifi»), moved from src/2D/bozze/. -->
+<rect x="4" y="4" width="120" height="120" rx="14" fill="#FFFFFF" stroke="#333333" stroke-width="7"/>
+<path d="M64 34A20 20 0 0 1 76 70V78H52V70A20 20 0 0 1 64 34Z" fill="#6E6E6E"/><path d="M54 82H74V88H54Z" fill="#6E6E6E"/><path d="M58 91H70V95H58Z" fill="#6E6E6E"/>
+</svg>

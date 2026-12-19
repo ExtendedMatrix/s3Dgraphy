@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.71",
+  "version": "1.6.72",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -82,6 +82,7 @@
     "1.6.68": "THE DASHED VALUATION RENAMED «PENDING» (MICRO-PT51, E.D. 12 Dec 2026: «Procedi pure» on the report of MICRO-PT50). As for the crown in 1.6.67: the variant key `heritage_valuation:researcher` (the dashed HC10 plate, src/2D/hdto/heritage_valuation_proposal.svg, unchanged) becomes `heritage_valuation:pending` in variant_glyphs, aspect and 2d_glyphs — it is taken by a researcher's proposal AND by a valuation of no stated kind, so «researcher» no longer said all the truth. PASSAGE (declared): `2d_render_glyph_types.glyph_key_aliases` maps `heritage_valuation:researcher` → `heritage_valuation:pending`; read until visual rules 1.7.0, then removed. The drawing, the `when` and the value `researcher` of data.valuation_kind are unchanged (that is a datum, not a glyph key). The HDT-O sheet does not show the key: not redrawn (it stays the 1.6.67 drawing, identical).",
     "1.6.69": "THE GLYPH OF THE SAMPLE (MICRO-DM4, E.D. 15 Dec 2026, 17:14: decision 1 left open by MICRO-DM1). The SampleNode (node_type `sample`, crmsci:S13 Sample, nodes 1.6.75) is drawn in the GRAMMAR OF THE HDT-O LAYER: the square plate of heritage_entity.svg and study.svg (white paper, #333333 ink, stroke 7, rx 14) with a #6E6E6E pictogram — a TEST TUBE WITH THE SEDIMENT IN TWO LAYERS (src/2D/hdto/sample.svg). `sample` joins 2d_render_glyph_types.types (aspect 1.0) and hdto_glyphs (its class and what it shows, en/it; `hdto` names the CRMsci class, HDT-O having none of its own, as for `community`); glyphs_from_svg --write gives its 2d_glyphs entry. THE CONTROL SAMPLE (the quale control_sample true) is the same plate with a DASHED outline: the variant `sample:control` (src/2D/hdto/sample_control.svg) in variant_glyphs. It is `computed`, not `when`: the mark is a PropertyNode of the sample (has_property → control_sample), not a field of its data, so the rule that decides is s3dgraphy.sampling.is_control — the same way the crown is computed. The dashes are drawn as segments (the glyph format has no stroke-dasharray): the dashed frame of heritage_valuation_proposal.svg, the same plate. node_styles.SMP (the datamodel's abbreviation): 2d_file_vect = the plate glyph, border #333333, fill #FFFFFF, label under it; NO file_3d and NO material yet — the 3D of the sample (a small cylinder at the point of the taking) is open work: the repo has no generator of the proxies' .glb. ADDITIVE: no key renamed, no aspect changed.",
     "1.6.70": "THE GLYPHS OF THE CIDOC ENTITIES, AS DRAFTS (MICRO-PT66, E.D. 13 and 18 Dec 2026: «EMStudio with glyphs for every CIDOC class — a moral duty towards the community»; generic family glyphs now, own glyphs after). New table 2d_render_glyph_types.cidoc_glyphs: a node of a CIDOC class with no EM type (CidocEntityNode, node_type = the compact class, nodes 1.6.78) is drawn with the glyph of its class (`classes`) or of its FAMILY (`families`, the 19 families of cidoc_registry/families.json, PT65), in a HEXAGONAL plate — white paper, #333333 ink stroke 7, a #6E6E6E pictogram — distinct from the ring of the ornaments, the square of the HDT-O layer and the thin circle of the DTC. 19 family glyphs (actor … entity) and 3 OWN glyphs for classes a record uses and whose family says too little: crm:E57_Material (family type), crm:E30_Right (family conceptual), crm:E74_Group (family actor; three figures, the community's grammar). 2d_glyphs gains the keys cidoc:<family> and cidoc:<class> (glyphs_from_svg reads the table like data_glyphs and variant_glyphs). Every one is a DRAFT (src/2D/bozze/cidoc_*.svg, the word BOZZA, `draft: true`): approving is E.D.'s — move the file to src/2D/cidoc/, drop the word, rerun glyphs_from_svg --write. The community glyph (CommunityNode, src/2D/community.svg, approved 12 Dec 2026) is unchanged. ADDITIVE: no key renamed, no style changed.",
+    "1.6.72": "THE GLYPHS OF HDT-O, APPROVED (MICRO-PT77, E.D. 19 Dec 2026: «concordo con tutte le proposte e con i glifi»). The five square plates of the HDT-O families (hdto:physical, hdto:conceptual, hdto:information, hdto:event, hdto:entity) leave src/2D/bozze/ for src/2D/hdto/, without the word BOZZA: 2d_glyphs drops `draft` on them and their `source` is the definitive file; the HDT-O sheet (docs/glyphs/hdto-glyphs.{svg,pdf}) shows them and the drafts sheet is withdrawn. The CIDOC family glyphs of PT66 stay drafts. No key renamed, no drawing changed.",
     "1.6.71": "THE GLYPHS OF HDT-O, AS DRAFTS (MICRO-PT75, E.D. 19 Dec 2026: «tutte le classi e proprietà HDT-O devono stare dentro s3Dgraphy, come avviene per tutto il CIDOC, con i suoi glifi»). HDT-O 1.1 enters the CIDOC registry whole (nodes 1.6.81): an HDT-O class is drawn in the SQUARE plate of the HDT-O layer. cidoc_glyphs gains `hdto_classes` (the seven HDT-O classes that already have their glyph keep it: HC1, HC2, HC9, HC10, HC12, HC13, HC16) and `hdto_families` (five DRAFT plates, src/2D/bozze/hdto_<family>.svg: the CIDOC family pictogram of PT66 inside the square — physical for HC3, conceptual for HC4, information for HC5–HC8, HC14, HC15, HC18, event for HC11, HC17, HC19, HC20, entity as fallback). 2d_glyphs gains hdto:physical, hdto:conceptual, hdto:information, hdto:event, hdto:entity (glyphs_from_svg reads the table). The node types TangibleHeritageEntityNode (node_type hdto:HC3_Tangible_Heritage_Entity) and IntangibleHeritageEntityNode (hdto:HC4_…) are drawn this way: their node_type is the class. ADDITIVE: no key renamed, no style changed."
   },
   "2d_render_glyph_types": {
@@ -702,7 +703,7 @@
           }
         }
       },
-      "_comment_hdto": "1.6.71 (MICRO-PT75, E.D. 19 Dec 2026: «tutte le classi e proprietà HDT-O devono stare dentro s3Dgraphy … con i suoi glifi»): HDT-O 1.1 is a family of the CIDOC registry (prefix hdto). A node whose node_type is an HDT-O class is drawn in the GRAMMAR OF THE HDT-O LAYER, the SQUARE plate, never the hexagon: (1) `hdto_classes` — a class that already HAS its glyph keeps it (the glyph key of hdto_glyphs: HC1 heritage_entity, HC2 hdt, HC9 study, HC10 heritage_valuation, HC12 heritage_declaration, HC13 project, HC16 graph); (2) `hdto_families` — every other HDT-O class takes the pictogram of its CIDOC family (the registry's `family`) inside the square plate: 2d_glyphs key `hdto:<family>` (HC3 Tangible Heritage Entity → hdto:physical, HC4 → hdto:conceptual, HC5–HC8 → hdto:information …); (3) a family with no HDT-O plate falls back on `hdto:entity`. Every hdto_families entry is a DRAFT (src/2D/bozze/hdto_<family>.svg, the word BOZZA, `draft: true`): approving is E.D.'s (move to src/2D/hdto/, drop the word, rerun glyphs_from_svg --write).",
+      "_comment_hdto": "1.6.71 (MICRO-PT75, E.D. 19 Dec 2026: «tutte le classi e proprietà HDT-O devono stare dentro s3Dgraphy … con i suoi glifi»): HDT-O 1.1 is a family of the CIDOC registry (prefix hdto). A node whose node_type is an HDT-O class is drawn in the GRAMMAR OF THE HDT-O LAYER, the SQUARE plate, never the hexagon: (1) `hdto_classes` — a class that already HAS its glyph keeps it (the glyph key of hdto_glyphs: HC1 heritage_entity, HC2 hdt, HC9 study, HC10 heritage_valuation, HC12 heritage_declaration, HC13 project, HC16 graph); (2) `hdto_families` — every other HDT-O class takes the pictogram of its CIDOC family (the registry's `family`) inside the square plate: 2d_glyphs key `hdto:<family>` (HC3 Tangible Heritage Entity → hdto:physical, HC4 → hdto:conceptual, HC5–HC8 → hdto:information …); (3) a family with no HDT-O plate falls back on `hdto:entity`. 1.6.72 (MICRO-PT77, E.D. 19 Dec 2026): the hdto_families plates are APPROVED and live in src/2D/hdto/hdto_<family>.svg (they were drafts in src/2D/bozze/ in 1.6.71).",
       "hdto_classes": {
         "hdto:HC1_Heritage_Entity": {
           "glyph_key": "heritage_entity"
@@ -7559,8 +7560,7 @@
           "line_join": "round"
         }
       ],
-      "source": "src/2D/bozze/hdto_physical.svg",
-      "draft": true
+      "source": "src/2D/hdto/hdto_physical.svg"
     },
     "hdto:conceptual": {
       "viewBox": [
@@ -7598,8 +7598,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/hdto_conceptual.svg",
-      "draft": true
+      "source": "src/2D/hdto/hdto_conceptual.svg"
     },
     "hdto:information": {
       "viewBox": [
@@ -7634,8 +7633,7 @@
           "line_join": "round"
         }
       ],
-      "source": "src/2D/bozze/hdto_information.svg",
-      "draft": true
+      "source": "src/2D/hdto/hdto_information.svg"
     },
     "hdto:event": {
       "viewBox": [
@@ -7663,8 +7661,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/hdto_event.svg",
-      "draft": true
+      "source": "src/2D/hdto/hdto_event.svg"
     },
     "hdto:entity": {
       "viewBox": [
@@ -7692,8 +7689,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/hdto_entity.svg",
-      "draft": true
+      "source": "src/2D/hdto/hdto_entity.svg"
     }
   },
   "node_styles": {

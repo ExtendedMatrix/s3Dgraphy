@@ -19,7 +19,7 @@ from s3dgraphy.nodes import (
 )
 from s3dgraphy.exporter.rdf_exporter import RDFExporter
 
-HDTO = "http://isl.ics.forth.gr/ontology/echoes/"
+HDTO = "http://ontology.culturalheritagecloud.eu/hdto/"  # MICRO-PT77 (FORTH's is now a read alias)
 CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 
 

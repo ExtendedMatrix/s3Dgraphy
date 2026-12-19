@@ -5,7 +5,7 @@ DistrictNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.81, connections 1.6.76) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.82, connections 1.6.77) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *District: the declared portion of territory that holds what stands on it — sites, virtual sites, topographic units, other districts — as a TRAY holds its objects («il rapporto fra terreno e resti è quello fra un vassoio e gli oggetti che ci sono sopra», 2017).*
 

@@ -1119,7 +1119,11 @@ class BaseImporter(ABC):
         if not seen:
             return out
         node_class, type_name = self._linked_entity_class(cfg)
-        edge_type = self._linked_entity_edge(col_name, cfg, record_node, type_name)
+        # MICRO-PT77 · `link: false`: a stated entity made, not linked (the
+        # value relations link it — an epoch belongs to strata, not to the record)
+        unlinked = cfg.get('link') is False
+        edge_type = None if unlinked else \
+            self._linked_entity_edge(col_name, cfg, record_node, type_name)
         cidoc_class = type_name if getattr(node_class, '__name__', '') == 'CidocEntityNode' else None
         keys = self._linked_keys(row_data, col_name, cfg, chunks, sep, seen)
         reverse = bool(cfg.get('link_reverse'))
@@ -1144,7 +1148,7 @@ class BaseImporter(ABC):
                 self._write_key(entity, key)
             src, tgt = (entity, record_node) if reverse else (record_node, entity)
             edge_id = f"{src.node_id}__{edge_type}__{tgt.node_id}"
-            if not self.graph.find_edge_by_id(edge_id):
+            if not unlinked and not self.graph.find_edge_by_id(edge_id):
                 self.graph.add_edge(edge_id, src.node_id, tgt.node_id, edge_type)
             self._linked_entity_term(entity, cfg, value)
             out.append(entity)
@@ -1322,6 +1326,11 @@ class BaseImporter(ABC):
                 continue
             if param.default is param.empty:
                 kwargs[pname] = given.get(pname)
+        # MICRO-PT77 · the dates of a period the mapping states (schema 1.6)
+        if getattr(node_class, '__name__', '') == 'EpochNode' and isinstance(cfg.get('constant'), str):
+            for key, pname in (('start', 'start_time'), ('end', 'end_time')):
+                if isinstance(cfg.get(key), (int, float)) and pname in params:
+                    kwargs[pname] = cfg[key]
         node = node_class(**kwargs)
         via = cfg.get('cidoc_via')
         if isinstance(via, dict) and via:

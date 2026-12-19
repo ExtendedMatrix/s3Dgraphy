@@ -78,7 +78,14 @@ CRMGEO     = Namespace("http://www.cidoc-crm.org/extensions/crmgeo/")
 # CRMsci: the observation with a negative outcome, the −UT of the Landscape
 # Graph (node datamodel 1.6.41, NegativeTopographicUnitNode → S4 Observation).
 CRMSCI     = Namespace("http://www.cidoc-crm.org/extensions/crmsci/")
-HDTO       = Namespace("http://isl.ics.forth.gr/ontology/echoes/")
+HDTO       = Namespace("http://ontology.culturalheritagecloud.eu/hdto/")
+# MICRO-PT77 (E.D., 19 Dec 2026): HDT-O 1.1 at its repository HEAD 9f30508. The
+# FORTH namespace written until 1.6.0.dev202 is READ as an alias (rdf_importer):
+# an old file opens, and is written back with the new one.
+HDTO_LEGACY = (Namespace("http://isl.ics.forth.gr/ontology/echoes/"),)
+# The Narrative Ontology of dlnarratives.eu (MICRO-PT77): the range of HDT-O's
+# HP2 has story (dln:Narrative) and the ends of HP4 narrates.
+DLN        = Namespace("https://dlnarratives.eu/ontology#")
 # W3C Web Annotation: only the quote of a passage uses it (oa:TextQuoteSelector
 # + oa:exact) — the one piece of a reading's place with no fragment-string form.
 OA         = Namespace("http://www.w3.org/ns/oa#")
@@ -114,6 +121,7 @@ PREFIX_MAP: Dict[str, Namespace] = {
     "crmgeo":     CRMGEO,
     "crmsci":     CRMSCI,
     "hdto":       HDTO,
+    "dln":        DLN,
     "oa":         OA,
     "geo":        GEO,
     "prov":       PROV,
@@ -402,6 +410,25 @@ class _Datamodel:
                 result.append(iri)
         return result
 
+    def get_relation_classes(self, class_name: str, graph: Any, node: Any) -> List[URIRef]:
+        """The classes a node takes from a RELATION it has (node datamodel
+        1.6.82, ``mapping.cidoc_by_relation``, MICRO-PT77): an HC3 that was
+        produced is also a crm:E22 Human-Made Object. Added to the type's
+        classes, never in place of them. Empty for every other class."""
+        from ..utils.utils import relation_classes
+        entry = None
+        for base in getattr(type(node), "__mro__", ()):
+            entry = self._node_class_index.get(base.__name__)
+            if entry and (entry.get("mapping") or {}).get("cidoc_by_relation"):
+                break
+            entry = None
+        out: List[URIRef] = []
+        for name in relation_classes(entry, graph, node):
+            iri = _resolve_prefixed(name)
+            if iri is not None and iri not in out:
+                out.append(iri)
+        return out
+
     def get_value_class_iris(self, class_name: str) -> List[URIRef]:
         """Every IRI :meth:`get_value_class` may write for ``class_name`` (the
         default and each value's class with its superclasses): for a reader,
@@ -557,6 +584,26 @@ class _Datamodel:
         """
         classes = (self.get_extension_condition(edge_type) or {}).get("target_node_class")
         return list(classes) if classes else None
+
+    def get_core_condition(self, edge_type: str) -> Optional[Dict[str, List[str]]]:
+        """``mapping.cidoc_when`` of an edge (connections 1.6.77, MICRO-PT77):
+        when the CORE predicate (``mapping.cidoc``) is written. Today
+        ``target_qualia_class``: has_property gives crm:P43_has_dimension only
+        towards a quale whose class (em_qualia_types ``mappings.cidoc_crm``) is
+        one of these. None when the core predicate is unconditional."""
+        edges = self.connections_datamodel.get("edge_types", {})
+        canonical, _inv = self.resolve_edge_direction(edge_type)
+        entry = edges.get(canonical) or {}
+        when = (entry.get("mapping") or {}).get("cidoc_when") or {}
+        out = {key: list(when[key]) for key in ("target_qualia_class",)
+               if when.get(key)}
+        return out or None
+
+    def qualia_class(self, property_type: Optional[str]) -> Optional[str]:
+        """The CIDOC class a quale declares (em_qualia_types mappings.cidoc_crm)."""
+        if not property_type:
+            return None
+        return self._qualia_class_index.get(str(property_type))
 
     def get_extension_condition(self, edge_type: str) -> Optional[Dict[str, List[str]]]:
         """The whole ``mapping.extension_when`` of an edge: the classes the
@@ -1656,6 +1703,10 @@ class RDFExporter:
             superclasses = superclasses + [
                 c for c in self.datamodel.get_value_class(cls_name, node)
                 if c not in superclasses]
+        # MICRO-PT77 · a class by a relation the node has (an HC3 produced → E22)
+        superclasses = superclasses + [
+            c for c in self.datamodel.get_relation_classes(cls_name, g, node)
+            if c not in superclasses and c != primary_iri]
         if primary_iri is not None:
             ctx.add((node_iri, RDF.type, primary_iri))
         else:
@@ -2883,6 +2934,28 @@ class RDFExporter:
         node = g.find_node_by_id(edge.edge_target if inverted else edge.edge_source)
         return type(node).__name__ if node is not None else ""
 
+    def _core_condition_holds(self, g: S3DGraph, edge: Any, inverted: bool,
+                              condition: Optional[Dict[str, List[str]]]) -> bool:
+        """``{target_qualia_class}`` against the LOGICAL target of the edge (a
+        PropertyNode): its quale's declared class must be one of them. No
+        condition holds always (MICRO-PT77)."""
+        if not condition:
+            return True
+        wanted = condition.get("target_qualia_class")
+        if wanted:
+            target = g.find_node_by_id(edge.edge_source if inverted else edge.edge_target)
+            # the declared quale; a legacy property_type («string») says no
+            # quale, and then the name is the quale (as the importers read it)
+            cls = next((c for c in (self.datamodel.qualia_class(t) for t in
+                                    (getattr(target, "property_type", None),
+                                     getattr(target, "name", None)) if t) if c), None)
+            if not cls:
+                return False
+            norm = lambda c: str(c).split(":", 1)[-1]
+            if norm(cls) not in {norm(w) for w in wanted}:
+                return False
+        return True
+
     def _condition_holds(self, g: S3DGraph, edge: Any, inverted: bool,
                          condition: Optional[Dict[str, List[str]]]) -> bool:
         """``{source_node_class, target_node_class}`` against the logical ends
@@ -3226,7 +3299,14 @@ class RDFExporter:
             self._serialize_sample_taking(g, edge, inverted, ctx)
 
         if predicate is not None:
-            ctx.add((source_iri, predicate, target_iri))
+            if self._core_condition_holds(g, edge, inverted,
+                                          self.datamodel.get_core_condition(edge_type)):
+                ctx.add((source_iri, predicate, target_iri))
+            else:
+                # MICRO-PT77 · has_property: P43 only towards a measure; the
+                # other qualia keep em:hasQualia (below) and their own predicate
+                self.stats["edges_core_skipped_guard"] = (
+                    self.stats.get("edges_core_skipped_guard", 0) + 1)
             # Dual emission (generalised AP11 pattern): also assert the
             # specific em:/extension subproperty when one is declared and
             # resolvable, so expressive SPARQL works without inference

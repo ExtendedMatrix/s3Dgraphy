@@ -134,7 +134,11 @@ Schema 1.4, additions only:
   same for a table;
 * ``value_relations: [{source, target, edge_type | cidoc}]`` on a record — an
   edge between two nodes of THIS record kind named by their id values: the
-  sequence of the strata of an icon, read from the names of its positions.
+  sequence of the strata of an icon, read from the names of its positions —
+  and (schema 1.6) an entity the mapping states (``constant``) in any record
+  of the package;
+* ``start`` / ``end`` on a constant ``EpochNode``, and ``link: false`` on a
+  constant (made, not linked to the record) — schema 1.6.
 """
 
 from __future__ import annotations
@@ -172,7 +176,14 @@ from typing import Any, Dict, List, Optional, Tuple
 #: having none) and ``link_from`` (the entity hangs from another linked entity
 #: of the record: the production of an icon has its time-span, place and
 #: actor). A 1.4 reader ignores both.
-SCHEMA_VERSION = "1.5"
+#: "1.6" (MICRO-PT77, E.D. 19 Dec 2026, the stratigraphy of the Derynia icon):
+#: ``value_relations`` may name an entity the mapping STATES (a constant of
+#: any record of the package: the wooden support, the bole); ``start`` /
+#: ``end`` on a constant ``EpochNode`` (the dates of the painting, of the
+#: restoration); ``link: false`` on a constant (made, linked only by the value
+#: relations). A 1.5 reader says the value relation's end is missing, makes
+#: the epoch without dates and links it to the record by a generic edge.
+SCHEMA_VERSION = "1.6"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -307,7 +318,11 @@ def normalize_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
 
 def _is_catalogue_period(column: Dict[str, Any], index: Dict[str, Any]) -> bool:
     """A linked entity that would be an EPOCH: named EpochNode, or of a class
-    whose default EM type is one (E4 Period)."""
+    whose default EM type is one (E4 Period) — unless the mapping STATES it
+    with its dates (MICRO-PT77, schema 1.6: a constant with ``start`` and
+    ``end``), which is the author's period, not one read from a catalogue."""
+    if isinstance(column.get("constant"), str) and "start" in column and "end" in column:
+        return False
     if column.get("node_type"):
         return str(column["node_type"]) == "EpochNode"
     cidoc = str(column.get("cidoc") or "").strip()
@@ -682,6 +697,41 @@ def _check_pt75_column(name: str, column: Dict[str, Any], columns: Dict[str, Any
                     break
                 seen.add(cur)
                 cur = (columns.get(cur) or {}).get("link_from")
+    _check_pt77_column(name, column, errors)
+
+
+def _check_pt77_column(name: str, column: Dict[str, Any], errors: List[str]) -> None:
+    """The keys of schema 1.6 on one column (MICRO-PT77, E.D. 19 Dec 2026, the
+    stratigraphy of the Derynia icon).
+
+    * ``start`` / ``end``: the dates (years) of a PERIOD the mapping states —
+      only on a constant linked entity whose class is ``EpochNode``: the
+      painting of an icon, its restoration;
+    * ``link: false``: the stated entity is made but not linked to the record
+      (``value_relations`` link it: an epoch belongs to the strata, not to
+      the object) — only on a constant.
+    """
+    has_dates = "start" in column or "end" in column
+    if has_dates:
+        start, end = column.get("start"), column.get("end")
+        if not (column.get("is_linked_entity") and isinstance(column.get("constant"), str)
+                and column.get("node_type") == "EpochNode"):
+            errors.append(f"column {name!r}: start/end date a period the mapping states — "
+                          f"only a constant linked entity of node_type EpochNode")
+        elif not all(isinstance(v, (int, float)) and not isinstance(v, bool)
+                     for v in (start, end)):
+            errors.append(f"column {name!r}: start and end are both years (numbers)")
+        elif start > end:
+            errors.append(f"column {name!r}: start {start} is after end {end}")
+    if "link" in column:
+        if column["link"] is not False:
+            errors.append(f"column {name!r}: link is only ever false (made, not linked)")
+        elif not isinstance(column.get("constant"), str):
+            errors.append(f"column {name!r}: link: false is for an entity the mapping "
+                          f"states (constant) — a value of the source is always linked")
+        elif column.get("link_from") or column.get("link_cidoc") or column.get("link_edge_type"):
+            errors.append(f"column {name!r}: link: false and a link (link_from, link_cidoc, "
+                          f"link_edge_type) contradict each other")
 
 
 def _check_value_relations(mapping: Dict[str, Any], columns: Dict[str, Any],
@@ -697,11 +747,18 @@ def _check_value_relations(mapping: Dict[str, Any], columns: Dict[str, Any],
         return
     id_col = _id_column(columns)
     cbv = (id_col or {}).get("class_by_value") or {}
+    # MICRO-PT77 · a value no record of this kind carries may be an entity the
+    # mapping states (a constant of this record or of another of the package)
+    stated = dict(mapping.get("stated_entities") or {})
+    for value, column in stated_entities(mapping).items():
+        stated.setdefault(value, column)
 
     def type_of(value: str) -> Optional[str]:
         got = resolve_class_term(cbv.get(value)) if value in cbv else None
         if got:
             return got["em_type"] or got["cidoc"]
+        if value in stated and value not in cbv:
+            return _entity_type(stated[value], index)
         return _entity_type(id_col, index) if id_col else None
 
     for i, rel in enumerate(items):
@@ -710,7 +767,7 @@ def _check_value_relations(mapping: Dict[str, Any], columns: Dict[str, Any],
             continue
         if not rel.get("source") or not rel.get("target"):
             errors.append(f"value_relations[{i}]: source and target are the id VALUES of two "
-                          f"records of this kind")
+                          f"records of this kind (or entities the mapping states)")
             continue
         if not rel.get("edge_type") and not rel.get("cidoc"):
             errors.append(f"value_relations[{i}]: neither edge_type nor cidoc given")
@@ -1674,6 +1731,28 @@ def record_mapping(package: Dict[str, Any], record: Dict[str, Any]) -> Dict[str,
         out["relations"] = record["relations"]
     if record.get("value_relations"):
         out["value_relations"] = record["value_relations"]       # MICRO-PT72
+    stated = stated_entities(package)
+    if stated:
+        # MICRO-PT77 · the entities the package STATES (constants), in any of
+        # its records: a value relation may reach them (the support of an icon
+        # is stated by the object record, related to the strata of decoration)
+        out["stated_entities"] = stated
+    return out
+
+
+def stated_entities(mapping: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
+    """``{value: column}`` — every linked entity a mapping (or every record of a
+    package) STATES with ``constant`` (MICRO-PT77): what ``value_relations``
+    may name besides the records of its own kind."""
+    columns_sets = [r.get("column_mappings") or {} for r in (mapping.get("records") or [])
+                    if isinstance(r, dict)] if is_package(mapping) \
+        else [mapping.get("column_mappings") or {}]
+    out: Dict[str, Dict[str, Any]] = {}
+    for columns in columns_sets:
+        for column in columns.values():
+            if isinstance(column, dict) and column.get("is_linked_entity") \
+                    and isinstance(column.get("constant"), str) and column["constant"].strip():
+                out.setdefault(column["constant"].strip(), column)
     return out
 
 
@@ -1797,6 +1876,8 @@ def _check_linked_entity(name: str, column: Dict[str, Any], columns: Dict[str, A
         record_type, entity_type = entity_type, record_type
     edge, as_asked = link_edge(column.get("link_cidoc"), column.get("link_edge_type"),
                                record_type, entity_type)
+    if column.get("link") is False:                # MICRO-PT77 · made, not linked
+        return
     if not said:
         warnings.append(f"column {name!r}: a linked entity with no property — it will be "
                         f"linked by generic_connection")
@@ -2032,6 +2113,41 @@ _IMPORTERS = {
 _INLINE_IMPORTERS = ("xml", "csv", "fmpxml")
 
 
+#: the subsystems a column may be `handled_by` (an `is_relation` column the
+#: column importer does not read): name → the formats it serves
+_RELATION_HANDLERS = {"s3dgraphy.rapporti": ("sqlite",)}
+
+
+def _handled_relations(normalized: Dict[str, Any], fmt: str, source: str,
+                       importer: Any, target: Any) -> Optional[Dict[str, Any]]:
+    """Run the subsystem a relation column is `handled_by`, after the rows.
+
+    MICRO-PT77 (E.D., 19 Dec 2026): pyArchInit's `rapporti` is named in the
+    mapping as ``handled_by: s3dgraphy.rapporti`` — read and written by the
+    rapporti subsystem of the sync, not by the column importer. «Applica» now
+    calls it as the sync does (:func:`s3dgraphy.sync.graph_projector.
+    rapporti_into`), so a graph born from the mapper has its Matrix: canonical
+    edges, one per relation. ``None`` when no column of the mapping is handled
+    by a subsystem this format has."""
+    for col, cfg in (normalized.get("column_mappings") or {}).items():
+        if not isinstance(cfg, dict) or not cfg.get("is_relation"):
+            continue
+        handler = cfg.get("handled_by")
+        if fmt not in _RELATION_HANDLERS.get(handler, ()):
+            continue
+        row_index = getattr(importer, "row_index", None)
+        if row_index is None:
+            continue
+        from ..sync.graph_projector import rapporti_into
+        # the importer's own URL (sqlite:///<abspath> or postgresql://…)
+        db = getattr(importer, "_connection_url", None) or source
+        out = rapporti_into(target, db, row_index)
+        out["handled_by"] = handler
+        out["column"] = col
+        return out
+    return None
+
+
 def apply_mapping(mapping: Dict[str, Any], source: str, *,
                   graph: Any = None, mode: str = "volatile",
                   mapping_name: Optional[str] = None,
@@ -2149,8 +2265,12 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
             importer._use_existing_graph = bool(enrich_only)
         if not isinstance(importer, _PackageRun):
             importer.parse()
+        relations = _handled_relations(normalized, fmt, source, importer, target)
         warnings.extend(w for w in (getattr(importer, "warnings", []) or [])
                         if not _said_by_validation(w, warnings))
+        if relations:
+            warnings.extend(w for w in relations.get("warnings") or []
+                            if w not in warnings)
     except Exception as exc:                       # noqa: BLE001 — surfaced, not raised
         return {"ok": False, "mode": mode, "rows": 0, "nodes_added": 0,
                 "edges_added": 0, "unmatched": [], "unmatched_count": 0,
@@ -2209,6 +2329,11 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
         "warnings": warnings,
         "errors": [],
         # MICRO-PT55 · a package: the records each kind gave, the links made
+        # MICRO-PT77 · the relations a column `handled_by` a subsystem wrote
+        # (pyArchInit `rapporti` → canonical edges): {edges_added, by_type}
+        **({"relations": {k: relations[k] for k in
+                          ("handled_by", "edges_added", "by_type", "rows_read")}}
+           if relations else {}),
         **({"records": {k: len([n for n in imp.record_nodes if n is not None])
                         for k, imp in importer.records.items()},
             "links_added": importer.links_added}

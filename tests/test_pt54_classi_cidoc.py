@@ -37,7 +37,7 @@ def _dm():
 
 def test_the_scale_declares_the_class_and_the_work_is_an_e18():
     dm = _dm()
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.81"  #   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4); 1.6.77 MICRO-DM4 (the sample's symbol)
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.82"  #   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4); 1.6.77 MICRO-DM4 (the sample's symbol)
     fu = dm["group_nodes"]["GroupNode"]["subtypes"]["FunctionalUnitNodeGroup"]
     assert fu["mapping"]["cidoc"] == "E24 Physical Human-Made Thing"          # the default
     assert fu["em_extension"]["subclass_of"] == ["crm:E18_Physical_Thing"]

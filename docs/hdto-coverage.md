@@ -7,7 +7,10 @@ property is in the registry, callable, operable and drawable.
 
 - **Source of truth**: the official HDT-O **1.1** RDFS (ECHOES-ECCCH /
   HDTO-Heritage-Digital-Twin-Ontology, `rdfs/HDT_v1.1.rdf`), packaged at
-  `JSON_config/ontologies/HDT_v1.1.rdf` with its digest, and compiled by
+  `JSON_config/ontologies/HDT_v1.1.rdf` with its digest (since MICRO-PT77 the
+  repository HEAD 9f30508, namespace `http://ontology.culturalheritagecloud.eu/hdto/`;
+  FORTH's `http://isl.ics.forth.gr/ontology/echoes/`, written until 1.6.0.dev202,
+  is read as an alias and written back with the new one), and compiled by
   `python -m s3dgraphy.tools.cidoc_registry` into
   `JSON_config/cidoc_registry/hdto.generated.json` (20 classes, 73 properties
   with their inverses, superclasses, domains, ranges and scope notes;
@@ -27,14 +30,21 @@ property is in the registry, callable, operable and drawable.
 - **Node types**: HC1, HC2, HC3, HC4, HC9, HC10, HC12, HC13 have an EM node type;
   HC5, HC16, HC17 are carried by EM nodes as a second type. A material
   `HeritageEntityNode` is a `TangibleHeritageEntityNode` (HC3, ⊂ E18: it admits
-  the E18 properties — P43, P44, P45, P46, P50, P53, P108 by a declared
-  admission, P138 — and `has_property`); an immaterial one an
+  the E18 properties — P43, P44, P45, P46, P50, P53, P138 — and `has_property`;
+  since MICRO-PT77 an HC3 that was produced, P108i → E12, is also a
+  `crm:E22_Human-Made_Object`, `mapping.cidoc_by_relation`, so P108 is valid by
+  its class and the admission of PT75 is gone); an immaterial one an
   `IntangibleHeritageEntityNode` (HC4). A generic `HeritageEntityNode` keeps the
   HC1 rule. No new `data` field: the class is carried like the other CIDOC classes.
 - **Glyphs**: a class with an EM glyph keeps it; every other class takes the
   glyph of its family, a square plate in the HDT-O grammar
-  (`em_visual_rules.json` → `cidoc_glyphs.hdto_families`; drafts in
-  `src/2D/bozze/hdto_*.svg`, sheet `docs/glyphs/hdto-glyphs-drafts.pdf`).
+  (`em_visual_rules.json` → `cidoc_glyphs.hdto_families`, approved by E.D. on
+  19 Dec 2026, MICRO-PT77: `src/2D/hdto/hdto_*.svg`, on the sheet
+  `docs/glyphs/hdto-glyphs.pdf`).
+- **DLN** (MICRO-PT77): the Narrative Ontology of dlnarratives.eu (2.0) is a
+  family of the registry (`cidoc_registry/dln.generated.json`), so the range of
+  HP2 has story (`dln:Narrative`) and the ends of HP4 narrates
+  (`dln:Narration → dln:Narrative`) are callable CIDOC entities.
 
 ## Classes (HC1–HC20, HDT-O 1.1)
 

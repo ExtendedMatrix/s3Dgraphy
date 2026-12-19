@@ -1083,70 +1083,82 @@ class GraphProjector:
                                 first_epochs.add((us_node.node_id,
                                                   epoch.node_id))
 
-                # 2b. rapporti → topological edges
-                # The pyArchInit `rapporti` column is a Python-literal
-                # list-of-lists; the public parser in
-                # `s3dgraphy.sync.rapporti` knows the vocabulary
-                # (Italian / English named relations + shorthand
-                # tokens `>`/`<`/`>>`/`<<`) and yields canonical
-                # 5-tuples `(edge_type, target_us, area, sito, swap)`.
-                # Returns [] for empty / malformed inputs, so no
-                # try/except needed at this layer.
-                src_row = rows_of.get(us_node.node_id) or {}
-                src_area = str(src_row.get("area") or area_str).strip()
-                src_folder = src_row.get("attivita")
-                unread: list = []
-                parsed_rapporti = parse_rapporti(rapporti_raw, skipped=unread)
-                if unread:
-                    # MICRO-LG7: a voice no table knows (``<->``, «Connesso
-                    # a», a raw edge name…) is said, not lost in silence.
-                    logging.getLogger(__name__).warning(
-                        "rapporti of %s: %d voice(s) not read: %s",
-                        getattr(us_node, "name", "?"), len(unread),
-                        sorted(set(map(str, unread))))
-                for (edge_type, target_us, _area, _sito, swap) in \
-                        parsed_rapporti:
-                    # 27 Nov 2026 (E.D.): ONE edge per relation. «US2 Coperto
-                    # da 1» is the same fact as «US1 Copre 2»: the reverse
-                    # reading goes in as its canonical edge, swapped, and the
-                    # stable id below makes the two rows one edge (until
-                    # dev143 the demo site had 81 physical relations twice,
-                    # overlies + is_overlain_by). The way back writes the
-                    # reverse voice on the target row (serialize_rapporti_
-                    # from_edges, inverse=True).
-                    edge_type, swap = _canonical_reading(edge_type, swap)
-                    target_node = self._rapporto_target(
-                        graph, us_node, edge_type, str(target_us).strip(),
-                        str(_area or "").strip() or src_area,
-                        nodes_by_name, rows_of, src_folder)
-                    if target_node is None:
-                        continue
-
-                    src_node, dst_node = (
-                        (target_node, us_node) if swap
-                        else (us_node, target_node)
-                    )
-                    # Stable ID keyed on (src, dst, edge_type): when both
-                    # endpoints declare the same relation in their rapporti
-                    # (e.g. 102 says "> 6" and 6 says "< 102", both
-                    # encoding "102 is_after 6"), only one edge is added.
-                    edge_id = (
-                        f"rap_{src_node.node_id}_{dst_node.node_id}_"
-                        f"{edge_type}")
-                    if edge_type in _SYMMETRIC_RAPPORTI and \
-                            graph.find_edge_by_id(
-                                f"rap_{dst_node.node_id}_{src_node.node_id}_"
-                                f"{edge_type}") is not None:
-                        continue  # «4 uguale a 5» and «5 uguale a 4»: one
-                    if graph.find_edge_by_id(edge_id) is None:
-                        graph.add_edge(
-                            edge_id=edge_id,
-                            edge_source=src_node.node_id,
-                            edge_target=dst_node.node_id,
-                            edge_type=edge_type,
-                        )
+                # 2b. rapporti → topological edges (one edge per relation;
+                # MICRO-PT77: the same pass serves the mapper's «Applica»,
+                # see :func:`rapporti_into`)
+                self._rapporti_of_row(graph, us_node, rapporti_raw, area_str,
+                                      rows_of, nodes_by_name)
         finally:
             conn.close()
+
+    def _rapporti_of_row(self, graph, us_node, rapporti_raw, area_str,
+                         rows_of, nodes_by_name) -> int:
+        """The ``rapporti`` of ONE us_table row as canonical edges.
+
+        The pyArchInit ``rapporti`` column is a Python-literal list-of-lists;
+        :func:`s3dgraphy.rapporti.parse_rapporti` knows the vocabulary
+        (Italian / English named relations + shorthand tokens
+        ``>``/``<``/``>>``/``<<``) and yields canonical 5-tuples
+        ``(edge_type, target_us, area, sito, swap)``. Returns the number of
+        edges added. Shared by the sync (:meth:`_enrich_into`) and the
+        mapper (:func:`rapporti_into`, MICRO-PT77)."""
+        from .rapporti import parse_rapporti
+        added = 0
+        src_row = rows_of.get(us_node.node_id) or {}
+        src_area = str(src_row.get("area") or area_str).strip()
+        src_folder = src_row.get("attivita")
+        unread: list = []
+        parsed_rapporti = parse_rapporti(rapporti_raw, skipped=unread)
+        if unread:
+            # MICRO-LG7: a voice no table knows (``<->``, «Connesso
+            # a», a raw edge name…) is said, not lost in silence.
+            logging.getLogger(__name__).warning(
+                "rapporti of %s: %d voice(s) not read: %s",
+                getattr(us_node, "name", "?"), len(unread),
+                sorted(set(map(str, unread))))
+        for (edge_type, target_us, _area, _sito, swap) in \
+                parsed_rapporti:
+            # 27 Nov 2026 (E.D.): ONE edge per relation. «US2 Coperto
+            # da 1» is the same fact as «US1 Copre 2»: the reverse
+            # reading goes in as its canonical edge, swapped, and the
+            # stable id below makes the two rows one edge (until
+            # dev143 the demo site had 81 physical relations twice,
+            # overlies + is_overlain_by). The way back writes the
+            # reverse voice on the target row (serialize_rapporti_
+            # from_edges, inverse=True).
+            edge_type, swap = _canonical_reading(edge_type, swap)
+            target_node = self._rapporto_target(
+                graph, us_node, edge_type, str(target_us).strip(),
+                str(_area or "").strip() or src_area,
+                nodes_by_name, rows_of, src_folder)
+            if target_node is None:
+                continue
+
+            src_node, dst_node = (
+                (target_node, us_node) if swap
+                else (us_node, target_node)
+            )
+            # Stable ID keyed on (src, dst, edge_type): when both
+            # endpoints declare the same relation in their rapporti
+            # (e.g. 102 says "> 6" and 6 says "< 102", both
+            # encoding "102 is_after 6"), only one edge is added.
+            edge_id = (
+                f"rap_{src_node.node_id}_{dst_node.node_id}_"
+                f"{edge_type}")
+            if edge_type in _SYMMETRIC_RAPPORTI and \
+                    graph.find_edge_by_id(
+                        f"rap_{dst_node.node_id}_{src_node.node_id}_"
+                        f"{edge_type}") is not None:
+                continue  # «4 uguale a 5» and «5 uguale a 4»: one
+            if graph.find_edge_by_id(edge_id) is None:
+                graph.add_edge(
+                    edge_id=edge_id,
+                    edge_source=src_node.node_id,
+                    edge_target=dst_node.node_id,
+                    edge_type=edge_type,
+                )
+                added += 1
+        return added
 
     #: unita_tipo of the paradata rows (their nodes are paradata classes)
     _PARADATA_ROW_CODES = frozenset({"DOC", "Combinar", "Extractor", "property"})
@@ -1696,3 +1708,73 @@ def _is_epoch_node(node) -> bool:
     """Return True if node is an EpochNode. Defensive — avoids importing
     EpochNode at module top because it forces s3dgraphy load too early."""
     return type(node).__name__ == "EpochNode"
+
+
+def rapporti_into(graph, db_path, row_index, *, sito=None) -> dict:
+    """The ``rapporti`` of the us_table rows an import made, as canonical
+    edges of *graph* — the pass the sync runs after the importer
+    (:meth:`GraphProjector._enrich_into`, 2b), callable on its own.
+
+    MICRO-PT77 (E.D., 19 Dec 2026): the mapper's «Applica» on a pyArchInit
+    source wrote units, epochs, places, documents — and no relation, so the
+    Matrix of a graph born from the mapper was one column. The mapping names
+    the column ``rapporti`` as ``handled_by: s3dgraphy.rapporti``: this is
+    that handler. Same parser, same canonical reading (one edge per
+    relation, the reverse voice folded), same stable ids
+    (``rap_<src>_<dst>_<type>``) and the same target choice as the sync, so
+    a graph synced after a mapper import finds its edges already there.
+
+    *row_index* is the importer's ``(sito, area, us, unita_tipo) → node id``
+    (:attr:`PyArchInitImporter.row_index`): a row is found by its unique key,
+    never by its number. A rapporto's target is looked for among the rows of
+    the SAME site (the sync projects one site at a time; a multi-site
+    database through the mapper is one graph, and «Copre 2» on site A is
+    never US 2 of site B).
+
+    Returns ``{"edges_added", "by_type", "rows_read", "warnings"}``.
+    """
+    by_id = {getattr(n, "node_id", None): n for n in graph.nodes}
+    proj = GraphProjector()
+    proj.warnings = []
+    out = {"edges_added": 0, "by_type": {}, "rows_read": 0, "warnings": []}
+    if not row_index:
+        return out
+    handle = _resolve_db_handle(db_path)
+    cols = _columns_of(handle.engine, "us_table")
+    if "rapporti" not in cols:
+        return out
+    sel = ("SELECT us, sito, area, unita_tipo, "
+           + ("attivita, " if "attivita" in cols else "NULL, ")
+           + "rapporti FROM us_table"
+           + (" WHERE sito = :sito" if sito is not None else ""))
+    with handle.engine.connect() as conn:
+        rows = conn.execute(text(sel),
+                            {"sito": sito} if sito is not None else {}
+                            ).fetchall()
+    # site → (rows_of, nodes_by_name, [(node, rapporti_raw, area)])
+    sites: dict = {}
+    for (us_val, sito_v, area, unita_tipo, attivita, rapporti_raw) in rows:
+        if us_val is None or not str(us_val).strip():
+            continue
+        key = tuple(str(v if v is not None else "").strip()
+                    for v in (sito_v, area, us_val, unita_tipo))
+        node = by_id.get(row_index.get(key))
+        if node is None:
+            continue
+        rows_of, by_name, todo = sites.setdefault(key[0], ({}, {}, []))
+        rows_of[node.node_id] = {
+            "us": key[2], "area": key[1], "unita_tipo": key[3],
+            "attivita": str(attivita) if attivita is not None else None}
+        by_name.setdefault(key[2], []).append(node)
+        todo.append((node, rapporti_raw, key[1]))
+    before = {e.edge_id for e in graph.edges}
+    for rows_of, by_name, todo in sites.values():
+        for node, raw, area in todo:
+            out["rows_read"] += 1
+            out["edges_added"] += proj._rapporti_of_row(
+                graph, node, raw, area, rows_of, by_name)
+    for e in graph.edges:
+        if e.edge_id not in before:
+            out["by_type"][e.edge_type] = out["by_type"].get(e.edge_type, 0) + 1
+    out["warnings"] = list(proj.warnings)
+    return out

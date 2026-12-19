@@ -5,6 +5,51 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The rapporti from the mapper; HDT-O at its repository HEAD; DLN in the registry; an HC3
+  produced is an E22; P43 only for measures; the HDT-O family glyphs approved** (MICRO-PT77,
+  19 December 2026; E.D.: «concordo con tutte le proposte e con i glifi»).
+  **Rapporti**: `mappings.authoring.apply_mapping` runs the subsystem an `is_relation` column is
+  `handled_by` after the rows — for pyArchInit's `rapporti` (`handled_by: s3dgraphy.rapporti`),
+  `sync.graph_projector.rapporti_into(graph, db, row_index)`, the sync's own pass (2b of
+  `_enrich_into`, now `GraphProjector._rapporti_of_row`): same parser, same canonical reading (one
+  edge per relation), same stable ids `rap_<src>_<dst>_<type>`, same target choice, the targets
+  looked for among the rows of the same site. The answer gains `relations: {handled_by,
+  edges_added, by_type, rows_read}`. mini_volterra: 5 edges (overlies 3, equals 1, fills 1); the
+  pyArchInit demo: 451 (overlies 233, cuts 85, abuts 52, fills 45, is_after 24,
+  generic_connection 12), the same (name, type, name) as the sync of its ten sites.
+  **HDT-O namespace**: the registry reads `HDT_v1.1.rdf` at the repository HEAD 9f30508
+  (18 Dec 2026, sha256 c0fd3970…), namespace `http://ontology.culturalheritagecloud.eu/hdto/`;
+  `rdf_exporter.HDTO`, `em.ttl` 1.6.44 and `hdto_extension.ttl` v0.9 write it. FORTH's
+  `http://isl.ics.forth.gr/ontology/echoes/` is a READ alias (`aliases` in the registry header,
+  `rdf_exporter.HDTO_LEGACY`, `rdf_importer.NAMESPACE_ALIASES`): an old file opens and is written
+  back with the new namespace; `cidoc_registry.resolve` accepts an old IRI.
+  **DLN**: the Narrative Ontology of dlnarratives.eu 2.0 (ISTI-CNR; `narrative-ontology.owl`,
+  sha256 e2ad96af…, version and date read off the ontology's page because the OWL has no
+  `owl:versionInfo`) is a family of the registry, prefix `dln` (8 classes, 20 properties;
+  `equivalent_namespaces` compacts its Erlangen-CRM superclasses as `crm:`; families.json 1.1
+  draws a Narration, ⊑ FRBRoo F14, as a conceptual object). Only what a graph uses lands in its
+  container. **Nodes 1.6.82**: `TangibleHeritageEntityNode.mapping.cidoc_by_relation` — an HC3
+  that is the source of `crm:P108i_was_produced_by` (or the target of `crm:P108_has_produced`)
+  is also a `crm:E22_Human-Made_Object`, written by the exporter and known to `relation_verdict`
+  (`classes_of_type` of a class that is also an EM type adds its entry's classes);
+  `mapping.admitted_properties` on HC3 is gone (the mechanism stays). DLN in
+  `referenced_ontology_versions`, CRMem 1.6.44. **Connections 1.6.77**: `has_property.mapping.
+  cidoc_when.target_qualia_class: [E54_Dimension]` — `crm:P43_has_dimension` only towards a
+  quale whose class is E54 Dimension; the others leave with `em:hasQualia` and their own
+  `unit_predicate` (P2 for `type`, P1 for `alternative_label`). On Fig. 11 the P43 triples go from
+  10 to 3. **Visual rules 1.6.72**: the five HDT-O family plates leave `src/2D/bozze/` for
+  `src/2D/hdto/` without the word BOZZA (no `draft`); the HDT-O sheet shows them (16 rows, reprinted),
+  the drafts sheet is withdrawn. The CIDOC family glyphs of PT66 stay drafts.
+  The guard reads the quale from `property_type`, then from the name when the type is a legacy
+  one («string»), so a re-imported graph projects the same P43.
+  **Mapping grammar 1.6** (for the stratigraphy of the Derynia icon, proposed to CyI in
+  em-profiles' starc 0.4.0): `value_relations` may name an entity the mapping STATES (a
+  `constant` of any record of the package: `record_mapping` carries them as `stated_entities`,
+  `XMLImporter._stated_nodes` finds the node by name and class); `start` / `end` on a constant
+  `EpochNode` (an epoch the author states with its dates is an EpochNode, not a catalogue period);
+  `link: false` on a constant (made, linked only by the value relations). All shipped mappings
+  re-stamped at schema 1.6.
+  tests/test_pt77_rapporti_hdto_dln_p43.py.
 - **The specific studies of a graph in `study_tree`** (MICRO-PT76, 19 December 2026; E.D. on
   question 2 of the PT74 report). `substudies.specific_studies(graph)` lists the StudyNodes a
   graph holds that are neither its own study (`hdto_role: study`) nor the main study held by
