@@ -188,6 +188,34 @@ certain, excluded columns, source columns nobody mapped) and
 mapping uses, whether it is in s3Dgraphy's registry and whether it is drawn
 with a glyph of its own or its family's.
 
+Voices of a relation (schema 1.7)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MICRO-PT83 (E.D., 19 December 2026: the mapper in two windows). Additions
+only; a 1.6 reader ignores them. A relation column ``handled_by`` a subsystem
+(pyArchInit's ``rapporti``, read by ``s3dgraphy.rapporti``) may carry
+``voices`` — ``{voice: {edge_type?, notes?}}`` — the voices of the source's
+relation vocabulary discussed one by one, with the status and notes of any
+entry:
+
+.. code-block:: json
+
+   "rapporti": {
+     "is_relation": true,
+     "handled_by": "s3dgraphy.rapporti",
+     "voices": {
+       "Uguale a": {"notes": [{"text": "...", "status": "to_validate"}]}
+     }
+   }
+
+The edge stays the subsystem's: ``edge_type`` may repeat it, and a voice given
+another edge is refused by the contract. ``api.mapping_desk`` answers what the
+editor of a mapping file draws: the notes not closed by status, where each
+field arrives (grouped by family: EM units, EM time, EM, CIDOC, HDT-O, DLN,
+qualia, graph), the connectors with their status and transformations
+(``value_terms``, ``unit``, an act's date, ``separator``) and the band of the
+relations (voices, ``relations``, ``value_relations``, ``record_links``).
+
 Minimal skeleton:
 
 .. code-block:: json

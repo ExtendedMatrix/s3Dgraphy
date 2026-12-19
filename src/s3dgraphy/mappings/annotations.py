@@ -93,6 +93,7 @@ def entries(mapping: Dict[str, Any]) -> Iterator[Tuple[str, Optional[str], Dict[
             for name, col in (record.get("column_mappings") or {}).items():
                 if isinstance(col, dict) and not str(name).startswith("_"):
                     yield f"{base}.column_mappings.{name}", name, col
+                    yield from _voice_entries(f"{base}.column_mappings.{name}", name, col)
             for list_key in ("relations", "value_relations"):      # MICRO-PT72
                 for i, item in enumerate(record.get(list_key) or []):
                     if isinstance(item, dict):
@@ -104,6 +105,7 @@ def entries(mapping: Dict[str, Any]) -> Iterator[Tuple[str, Optional[str], Dict[
         for name, col in (mapping.get("column_mappings") or {}).items():
             if isinstance(col, dict) and not str(name).startswith("_"):
                 yield f"column_mappings.{name}", name, col
+                yield from _voice_entries(f"column_mappings.{name}", name, col)
         for key in _ITEM_LISTS:
             for i, item in enumerate(mapping.get(key) or []):
                 if isinstance(item, dict):
@@ -111,6 +113,18 @@ def entries(mapping: Dict[str, Any]) -> Iterator[Tuple[str, Optional[str], Dict[
     for name, col in (mapping.get("excluded_columns") or {}).items():
         if isinstance(col, dict) and not str(name).startswith("_"):
             yield f"excluded_columns.{name}", name, col
+
+
+def _voice_entries(where: str, name: str, column: Dict[str, Any]
+                   ) -> Iterator[Tuple[str, Optional[str], Dict[str, Any]]]:
+    """MICRO-PT83 (grammar 1.7) · the VOICES of a relation column handled by a
+    subsystem (pyArchInit's ``rapporti``: «Copre», «Uguale a»…), each an entry
+    with its own notes."""
+    voices = column.get("voices")
+    if isinstance(voices, dict):
+        for voice, entry in voices.items():
+            if isinstance(entry, dict) and not str(voice).startswith("_"):
+                yield f"{where}.voices[{voice!r}]", name, entry
 
 
 def notes_of(entry: Dict[str, Any]) -> List[Dict[str, Any]]:

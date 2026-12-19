@@ -4317,6 +4317,50 @@ def mapping_open(path: str, source_columns: Optional[List[str]] = None) -> Dict[
             "vocabularies": mapping_vocabularies(mapping)}
 
 
+def mapping_desk(mapping: Dict[str, Any], lang: str = "en") -> Dict[str, Any]:
+    """What the EDITOR OF A MAPPING FILE draws (MICRO-PT83): ``{counts,
+    arrivals, connectors, excluded, families, band}`` — the notes not closed by
+    status, where each field arrives grouped by family, the lines between them
+    with the status of their entry and their transformations, and the band
+    «Relazioni» (see :mod:`s3dgraphy.mappings.desk`)."""
+    from .mappings import desk
+    return {"counts": desk.note_counts(mapping),
+            **desk.arrivals_and_connectors(mapping, lang),
+            "band": desk.relation_band(mapping)}
+
+
+def mapping_propose(fields: List[Dict[str, Any]], *, fmt: str, source: str = "",
+                    table: Optional[str] = None, record_path: Optional[str] = None,
+                    author: str = "") -> Dict[str, Any]:
+    """«Nuovo da file d'esempio» (MICRO-PT83): a mapping skeleton whose obvious
+    connectors are proposed by equal name, each ``to_validate``."""
+    from .mappings.desk import propose_from_fields
+    return propose_from_fields(fields, fmt=fmt, source=source, table=table,
+                               record_path=record_path, author=author)
+
+
+def mapping_rank(source: str, candidates: List[Any]) -> List[Dict[str, Any]]:
+    """The mappings that could read *source*, best first by the share of its
+    fields they cover (MICRO-PT83). *candidates*: ``(label, mapping)`` pairs."""
+    from .mappings.desk import rank_mappings
+    return rank_mappings(source, [(str(a), b) for a, b in candidates])
+
+
+def mapping_import_plan(mapping: Dict[str, Any], source: str) -> Dict[str, Any]:
+    """Before an import with a mapping (MICRO-PT83): rows, the graphs it makes
+    (one per site of a pyArchInit database) and their names, the coverage."""
+    from .mappings.desk import import_plan
+    return import_plan(mapping, source)
+
+
+def mapping_preview(mapping: Dict[str, Any], source: str, *, rows: int = 3,
+                    triples: bool = False) -> Dict[str, Any]:
+    """A small graph from the first rows of an example (MICRO-PT83), and its
+    triples when asked."""
+    from .mappings.desk import preview
+    return preview(mapping, source, rows=rows, triples=triples)
+
+
 def mapping_term_candidates(value: str, vocabulary: Optional[str] = None,
                             serves: Optional[str] = None, lang: Optional[str] = None,
                             limit: int = 12) -> List[Dict[str, Any]]:

@@ -144,7 +144,7 @@ def _props(g, owner):
 # ── grammar 1.4 ──────────────────────────────────────────────────────────────
 
 def test_the_grammar_is_1_4_and_the_minimal_mappings_hold_it():
-    assert A.SCHEMA_VERSION == "1.6"  # 1.5: constant, link_from (PT75); 1.6: PT77
+    assert A.SCHEMA_VERSION == "1.7"  # 1.7: voices (PT83); 1.5: constant, link_from (PT75); 1.6: PT77
     for m in (_object_mapping(), _org_mapping()):
         v = A.validate_mapping(m)
         assert v["ok"], v["errors"]

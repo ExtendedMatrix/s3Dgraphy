@@ -225,6 +225,10 @@ def check_targets(mapping: Dict[str, Any]) -> List[str]:
     from .annotations import check_notes, entries
     from .value_terms import check as check_terms
     errors: List[str] = list(check_notes(mapping))
+    # mapping schema 1.7 (MICRO-PT83) · the voices of a relation handled by a
+    # subsystem: their shape, and never an edge other than the subsystem's
+    from .desk import check_voices
+    errors += check_voices(mapping)
     # mapping schema 1.2 (MICRO-PT66) · the shape of every column's value_terms
     for where, name, col in entries(mapping):
         if name is not None and not where.startswith("excluded_columns."):

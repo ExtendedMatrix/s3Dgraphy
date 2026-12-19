@@ -183,7 +183,14 @@ from typing import Any, Dict, List, Optional, Tuple
 #: restoration); ``link: false`` on a constant (made, linked only by the value
 #: relations). A 1.5 reader says the value relation's end is missing, makes
 #: the epoch without dates and links it to the record by a generic edge.
-SCHEMA_VERSION = "1.6"
+#: "1.7" (MICRO-PT83, E.D. 19 Dec 2026, the mapper in two windows): ``voices``
+#: on a relation column ``handled_by`` a subsystem — ``{voice: {edge_type?,
+#: notes?}}``, the voices of the source's relation vocabulary («Copre»,
+#: «Uguale a») discussed one by one, with the status and notes of any entry
+#: (the band «Relazioni» of the editor). The edge stays the subsystem's: a
+#: voice given another edge is refused by the contract. A 1.6 reader ignores
+#: them (importers ignore notes).
+SCHEMA_VERSION = "1.7"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -2118,6 +2125,20 @@ _INLINE_IMPORTERS = ("xml", "csv", "fmpxml")
 _RELATION_HANDLERS = {"s3dgraphy.rapporti": ("sqlite",)}
 
 
+def _seed_mapping_name(fmt: str) -> Optional[str]:
+    """MICRO-PT83 · a registered mapping of *fmt* to build a table importer on
+    when the mapping comes as a dict (its own mapping is then set on the
+    instance, `importer.mapping`): the importer only needs a name to start."""
+    try:
+        from ..api import registered_mappings
+        for row in registered_mappings():
+            if row.get("format") == fmt and row.get("name"):
+                return str(row["name"])
+    except Exception:                              # noqa: BLE001 — no registry, no seed
+        return None
+    return None
+
+
 def _handled_relations(normalized: Dict[str, Any], fmt: str, source: str,
                        importer: Any, target: Any,
                        sito: Optional[str] = None) -> Optional[Dict[str, Any]]:
@@ -2269,6 +2290,13 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
             # the table importers load their mapping BY NAME from the registry;
             # an inline mapping is set on the instance after construction, which
             # is the seam they already have (`self.mapping`)
+            # MICRO-PT83 · a mapping FILE (the import window, the editor's
+            # preview): the importer is built on a registered mapping of the same
+            # format and the file's mapping set on it, as for a named one
+            # (sqlite only: the pyArchInit importer, the one the import window
+            # and the automatic sync share; a sheet still asks for its name)
+            if fmt == "sqlite":
+                mapping_name = mapping_name or _seed_mapping_name(fmt)
             if not mapping_name:
                 return {"ok": False, "mode": mode, "rows": 0, "nodes_added": 0,
                         "edges_added": 0, "unmatched": [], "unmatched_count": 0,
@@ -2702,7 +2730,8 @@ def check_stamp(mapping: Dict[str, Any]) -> List[str]:
     elif was != is_:
         out.append(
             f"mapping grammar {was!r} vs {is_!r}: additions only (notes, "
-            f"excluded columns since 1.1, value_terms since 1.2), the descriptor "
+            f"excluded columns since 1.1, value_terms since 1.2, voices since "
+                f"1.7), the descriptor "
             f"reads as before — "
             f"re-validate it to record the grammar it was checked against")
     for field, label in (("node_datamodel", "node"),

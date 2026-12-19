@@ -1,7 +1,7 @@
 {
   "name": "pyArchInit US Table",
-  "description": "Mapping for pyArchInit us_table -> Extended Matrix graph. Tier 1: identity via node_uuid passthrough (#14; canonical UUID v7 column added by the pyArchInit node_uuid backfill migration), spatial via LocationNodeGroup (#24), and intrinsic qualia typed -> CIDOC (E54 Dimension / E55 Type / E57 Material) through em_qualia_types.json. Tier 2 (this version): periodo/fase -> EpochNode via has_first_epoch / survive_in_epoch (resolved against periodizzazione_table by epoch_mappings), documentazione/doc_usv -> DocumentNode via has_documentation, schedatore/direttore_us/responsabile_us -> AuthorNode, the author of an act (ActivityNodeGroup: recording / excavation / revision) via has_author, the unit is_in_activity of the act (1.6.7). 1.6.8: a place says its level with the key of em-place-level (place_level: quad_par → quadrato, ambient → ambiente), not the name of the column. 1.6.9 (MICRO-PT68): every column with a certain destination operates both ways (consistenza → texture, affidabilita → certainty_level, formazione → origin_type, the dates of the acts, campioni → SampleNode, rapporti named); every other column of us_table is in excluded_columns with a note that says why and what is needed to decide (mapping schema 1.1: notes, excluded_columns).",
-  "version": "1.6.9",
+  "description": "Mapping for pyArchInit us_table -> Extended Matrix graph. Tier 1: identity via node_uuid passthrough (#14; canonical UUID v7 column added by the pyArchInit node_uuid backfill migration), spatial via LocationNodeGroup (#24), and intrinsic qualia typed -> CIDOC (E54 Dimension / E55 Type / E57 Material) through em_qualia_types.json. Tier 2 (this version): periodo/fase -> EpochNode via has_first_epoch / survive_in_epoch (resolved against periodizzazione_table by epoch_mappings), documentazione/doc_usv -> DocumentNode via has_documentation, schedatore/direttore_us/responsabile_us -> AuthorNode, the author of an act (ActivityNodeGroup: recording / excavation / revision) via has_author, the unit is_in_activity of the act (1.6.7). 1.6.8: a place says its level with the key of em-place-level (place_level: quad_par → quadrato, ambient → ambiente), not the name of the column. 1.6.9 (MICRO-PT68): every column with a certain destination operates both ways (consistenza → texture, affidabilita → certainty_level, formazione → origin_type, the dates of the acts, campioni → SampleNode, rapporti named); every other column of us_table is in excluded_columns with a note that says why and what is needed to decide (mapping schema 1.1: notes, excluded_columns). 1.6.10 (MICRO-PT83): the voices of rapporti may carry their notes (mapping grammar 1.7, voices): «Uguale a» is to validate.",
+  "version": "1.6.10",
   "table_settings": {
     "format_type": "sqlite",
     "table_name": "us_table",
@@ -317,7 +317,20 @@
       "is_relation": true,
       "handled_by": "s3dgraphy.rapporti",
       "display_name": "Stratigraphic relations",
-      "_comment": "1.6.9 (MICRO-PT68): named here so the contract is complete — a column the file does not name does not travel. The relations ([['Copre','2'], …]) are read and written by the rapporti subsystem of the sync (s3dgraphy.rapporti: one edge per relation, the reverse voice on the target row), not by the column importer. MICRO-PT77 (E.D., 19 Dec 2026): the mapper's apply calls the same handler after the rows (mappings.authoring: the column is handled_by s3dgraphy.rapporti → sync.graph_projector.rapporti_into), so a graph born from the mapper has its Matrix: one canonical edge per relation, the same edges the sync writes."
+      "_comment": "1.6.9 (MICRO-PT68): named here so the contract is complete — a column the file does not name does not travel. The relations ([['Copre','2'], …]) are read and written by the rapporti subsystem of the sync (s3dgraphy.rapporti: one edge per relation, the reverse voice on the target row), not by the column importer. MICRO-PT77 (E.D., 19 Dec 2026): the mapper's apply calls the same handler after the rows (mappings.authoring: the column is handled_by s3dgraphy.rapporti → sync.graph_projector.rapporti_into), so a graph born from the mapper has its Matrix: one canonical edge per relation, the same edges the sync writes.",
+      "voices": {
+        "Uguale a": {
+          "notes": [
+            {
+              "text": "«Uguale a» (equals): one unit recorded twice, or two parts of one deposit the excavation kept apart? The rapporti subsystem reads it as equals, as before; the voice stays to validate with Enzo Cocca at the table (E.D., 19 Dec 2026, MICRO-PT83: «Uguale a resta da validare»).",
+              "status": "to_validate",
+              "author": "MICRO-PT83 (Claude Code, for E.D.)",
+              "date": "2026-12-19",
+              "transient": true
+            }
+          ]
+        }
+      }
     }
   },
   "relations": [],
@@ -377,7 +390,7 @@
   },
   "_validated_against": {
     "s3dgraphy": "1.6.0.dev203",
-    "schema_version": "1.6",
+    "schema_version": "1.7",
     "node_datamodel": "1.6.82",
     "connections_datamodel": "1.6.78",
     "on": "2026-12-19"
