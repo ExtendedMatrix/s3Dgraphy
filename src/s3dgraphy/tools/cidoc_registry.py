@@ -24,6 +24,11 @@ Run after replacing an RDFS file in ``JSON_config/ontologies/``::
 Needs ``rdflib`` (the ``rdf`` extra) to generate or check. Reading the registry
 (:mod:`s3dgraphy.cidoc_registry`) needs nothing: it is plain JSON.
 
+HDT-O 1.1 (the Heritage Digital Twin Ontology of ECHOES) is a family of the
+registry like the CRM extensions since MICRO-PT75 (19 Dec 2026): its classes
+reach the CIDOC families through their CIDOC superclasses (HC3 ⊂ crm:E18 is a
+physical thing, HC4 ⊂ crm:E89 a conceptual object).
+
 Not here, on purpose (MICRO 18 Dec 2026):
 
 * **CRMba**: no machine-readable release of 1.4.1 is published. The CIDOC site
@@ -103,6 +108,34 @@ SOURCES: Dict[str, Dict[str, Any]] = {
         # served at the namespace itself (content negotiation, RDF/XML)
         "files": [("CRMgeo_v2.0.1.rdf",
                    "https://cidoc-crm.org/extensions/crmgeo/", "main")],
+    },
+    # MICRO-PT75 (E.D., 19 Dec 2026: «tutte le classi e proprietà HDT-O devono
+    # stare dentro s3Dgraphy, come avviene per tutto il CIDOC»). The official
+    # RDFS of HDT-O 1.1, FORTH-ICS, from the ECHOES-ECCCH repository of the
+    # ontology, PINNED to the commit whose namespace is the one this library
+    # writes (http://isl.ics.forth.gr/ontology/echoes/, hdto_extension.ttl
+    # 0.7). The repository's later commit 9f30508 (18 Dec 2026) moves the same
+    # terms — triple for triple — to http://ontology.culturalheritagecloud.eu/hdto/:
+    # adopting it is a namespace decision of E.D., recorded in `pending`.
+    "hdto": {
+        "name": "HDT-O",
+        "namespace": "http://isl.ics.forth.gr/ontology/echoes/",
+        "retrieved": "2026-12-19",
+        "files": [("HDT_v1.1.rdf",
+                   "https://raw.githubusercontent.com/ECHOES-ECCCH/"
+                   "HDTO-Heritage-Digital-Twin-Ontology/"
+                   "e59aeaa74bcb2d6f976f5b3dfeb660d3ea018f86/rdfs/HDT_v1.1.rdf",
+                   "main")],
+        "pending": {
+            "commit": "9f30508a3e5d32cc4423123213dde98936c66353",
+            "date": "2026-12-18",
+            "namespace": "http://ontology.culturalheritagecloud.eu/hdto/",
+            "sha256": "c0fd3970991af18d37fa716480001c5b8cb72dbb6468f1a7924a3205b14ee639",
+            "note": ("Same classes, properties and axioms (529 triples each, compared "
+                     "with the namespace masked); only the namespace and the "
+                     "owl:versionInfo sentence differ. Not adopted: the namespace "
+                     "the library writes is E.D.'s decision."),
+        },
     },
 }
 
@@ -209,7 +242,7 @@ def build_ontology(key: str) -> Dict[str, Any]:
             "url": url,
             "role": role,
             "owl_versionInfo": infos[0] if infos else None,
-            "retrieved": RETRIEVED,
+            "retrieved": spec.get("retrieved", RETRIEVED),
             "sha256": sha256(path),
         })
         if role == "supplement":
@@ -252,6 +285,7 @@ def build_ontology(key: str) -> Dict[str, Any]:
                 "range": _sorted_compact(graph.objects(iri, RDFS.range)),
                 "inverse": inverse[0] if len(inverse) == 1 else (inverse or None),
                 "superproperties": _sorted_compact(graph.objects(iri, RDFS.subPropertyOf)),
+                "scope_note": _english(graph, iri, RDFS.comment) or "",
                 "file": filename,
             }
     for local, supers in supplement_super.items():
@@ -270,6 +304,7 @@ def build_ontology(key: str) -> Dict[str, Any]:
         "version": version_number(version_info),
         "owl_versionInfo": version_info,
         "sources": sources,
+        **({"pending": spec["pending"]} if spec.get("pending") else {}),
         "counts": {"classes": len(classes), "properties": len(properties)},
         "classes": ordered(classes),
         "properties": ordered(properties),

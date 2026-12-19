@@ -5,7 +5,7 @@ HeritageEntityNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.80, connections 1.6.75) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.81, connections 1.6.76) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *HC1 Heritage Entity (HDT-O, ECHOES D7.1): the real-world entity socially recognized as having cultural/historical/scientific value that an HC2 Heritage Digital Twin (HDTNode) is a digital twin of.*
 
@@ -28,9 +28,9 @@ HeritageEntityNode
 Description
 -----------
 
-HC1 Heritage Entity (HDT-O, ECHOES D7.1): the real-world entity socially recognized as having cultural/historical/scientific value that an HC2 Heritage Digital Twin (HDTNode) is a digital twin of. Completes the canonical HDT-O chain HC1 -has\_digital\_twin(HP1)-> HC2 -contains\_proposition\_set(HP33)-> HC16 (em:EMGraph/GraphNode). HDT-O-view node: not shown in the stratigrapher palette (like HDTNode/GraphNode). HC3 Tangible / HC4 Intangible specializations are deferred.
+HC1 Heritage Entity (HDT-O, ECHOES D7.1): the real-world entity socially recognized as having cultural/historical/scientific value that an HC2 Heritage Digital Twin (HDTNode) is a digital twin of. Completes the canonical HDT-O chain HC1 -has\_digital\_twin(HP1)-> HC2 -contains\_proposition\_set(HP33)-> HC16 (em:EMGraph/GraphNode). HDT-O-view node: not shown in the stratigrapher palette (like HDTNode/GraphNode). The HC3 Tangible / HC4 Intangible specializations are TangibleHeritageEntityNode and IntangibleHeritageEntityNode (1.6.81, MICRO-PT75); this general HC1 stays for a heritage entity whose source does not say which, with the rules it had.
 
-*Italiano*: HC1 Heritage Entity (HDT-O, ECHOES D7.1): l'entità del mondo reale socialmente riconosciuta come dotata di valore culturale/storico/scientifico, di cui un HC2 Heritage Digital Twin (HDTNode) è il gemello digitale. Completa la catena canonica HDT-O HC1 -has\_digital\_twin(HP1)-> HC2 -contains\_proposition\_set(HP33)-> HC16 (em:EMGraph/GraphNode). Nodo della vista HDT-O: non mostrato nella palette dello stratigrafo (come HDTNode/GraphNode). Le specializzazioni HC3 Tangible / HC4 Intangible sono rinviate.
+*Italiano*: HC1 Heritage Entity (HDT-O, ECHOES D7.1): l'entità del mondo reale socialmente riconosciuta come dotata di valore culturale/storico/scientifico, di cui un HC2 Heritage Digital Twin (HDTNode) è il gemello digitale. Completa la catena canonica HDT-O HC1 -has\_digital\_twin(HP1)-> HC2 -contains\_proposition\_set(HP33)-> HC16 (em:EMGraph/GraphNode). Nodo della vista HDT-O: non mostrato nella palette dello stratigrafo (come HDTNode/GraphNode). Le specializzazioni HC3 Tangible / HC4 Intangible sono TangibleHeritageEntityNode e IntangibleHeritageEntityNode (1.6.81, MICRO-PT75); questo HC1 generale resta per un'entità patrimoniale di cui la fonte non dice quale, con le regole che aveva.
 
 Fields
 ------

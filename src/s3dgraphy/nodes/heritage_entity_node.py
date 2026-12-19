@@ -31,9 +31,10 @@ class HeritageEntityNode(Node):
 
     Attributes:
         entity_kind (str, optional): free label for the kind of heritage
-            entity (e.g. "monument", "site", "landscape"). HC3 Tangible /
-            HC4 Intangible specializations are deferred; this general HC1
-            node covers the common case.
+            entity (e.g. "monument", "site", "landscape"). The HC3 Tangible /
+            HC4 Intangible specializations are the two subclasses below
+            (MICRO-PT75); this general HC1 node covers the case where the
+            source does not say.
         authority_refs (list, optional): external authority identifiers for
             the entity (Getty TGN, Wikidata, …) — populated by the P1-D
             authority resolver when available.
@@ -56,3 +57,28 @@ class HeritageEntityNode(Node):
             "description": self.description,
             "data": self.data,
         }
+
+
+class TangibleHeritageEntityNode(HeritageEntityNode):
+    """HC3 Tangible Heritage Entity (HDT-O 1.1, ⊂ HC1, ⊂ crm:E18 Physical Thing).
+
+    MICRO-PT75 (E.D., 19 Dec 2026): a MATERIAL heritage entity — the icon of
+    the Nativity of Derynia (ECHOES D7.1, Fig. 11). Its class is carried the way
+    a CIDOC entity carries it: the ``node_type`` IS the compact class of the
+    registry (``hdto:HC3_Tangible_Heritage_Entity``), no field in ``data``. As
+    an E18 it takes the CIDOC relations of a physical thing (P43, P44, P45, P46,
+    P50, P53, P138i …, judged by the registry) and ``has_property`` for its
+    qualia; P108i was produced by is admitted by the datamodel
+    (``mapping.admitted_properties``), as D7.1 draws it.
+    """
+    node_type = "hdto:HC3_Tangible_Heritage_Entity"
+
+
+class IntangibleHeritageEntityNode(HeritageEntityNode):
+    """HC4 Intangible Heritage Entity (HDT-O 1.1, ⊂ HC1, ⊂ crm:E89 Propositional Object).
+
+    MICRO-PT75: expressions, traditions, practices, beliefs — «Orthodox beliefs
+    and faith symbolic representations» of D7.1 Fig. 11, reached from an HC3 by
+    hdto:HP5_has_intangible_heritage_entity. ``node_type`` is the compact class.
+    """
+    node_type = "hdto:HC4_Intangible_Heritage_Entity"

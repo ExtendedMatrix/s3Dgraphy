@@ -167,7 +167,12 @@ from typing import Any, Dict, List, Optional, Tuple
 #: ``measures`` (value and unit into the dimension qualia) and ``unit`` /
 #: ``unit_column`` on a property; ``value_relations`` (edges between records
 #: named by their values). A 1.3 reader ignores all of them, as before.
-SCHEMA_VERSION = "1.4"
+#: "1.5" (MICRO-PT75, E.D. 19 Dec 2026, Derynia as ECHOES D7.1 Fig. 11):
+#: ``constant`` on a linked entity (a value the mapping states, the source
+#: having none) and ``link_from`` (the entity hangs from another linked entity
+#: of the record: the production of an icon has its time-span, place and
+#: actor). A 1.4 reader ignores both.
+SCHEMA_VERSION = "1.5"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -408,7 +413,7 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
             warnings.append(f"column {name!r}: a period read from a catalogue is the "
                             f"record's interpretation — a CIDOC entity E4 Period, out of "
                             f"the lanes until a person validates it and dates it")
-        if fmt == "xml" and not column.get("source_path"):
+        if fmt == "xml" and not column.get("source_path") and "constant" not in column:
             warnings.append(f"column {name!r}: an XML field needs source_path")
         if column.get("is_linked_entity"):
             _check_linked_entity(name, column, columns, index, errors, warnings)
@@ -424,6 +429,8 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
                                 f"a table cell has no siblings (use separator)")
         # MICRO-PT72 · keys, reverse links, class by value, measures, units
         _check_pt72_column(name, column, columns, fmt, errors, warnings)
+        # MICRO-PT75 · a value the mapping states, an entity linked to an entity
+        _check_pt75_column(name, column, columns, errors, warnings)
         # MICRO-PT66 · a source value mapped onto a term of a vocabulary
         from .value_terms import check as _check_terms
         _terr, _twarn = _check_terms(name, column)
@@ -626,6 +633,55 @@ def _check_pt72_column(name: str, column: Dict[str, Any], columns: Dict[str, Any
             elif key == "unit_column" and column[key] not in columns:
                 errors.append(f"column {name!r}: unit_column {column[key]!r} is not a mapped "
                               f"column")
+
+
+def _check_pt75_column(name: str, column: Dict[str, Any], columns: Dict[str, Any],
+                       errors: List[str], warnings: List[str]) -> None:
+    """The keys of schema 1.5 on one column (MICRO-PT75, E.D. 19 Dec 2026,
+    Derynia as ECHOES D7.1 Fig. 11).
+
+    * ``constant``: the VALUE is the mapping's, not the source's — a fact the
+      source does not carry and the author states (the E12 «Painting of the
+      Icon of Nativity» the figure names). Only on a linked entity; a note
+      must say who states it (the desk shows it as any note).
+    * ``link_from``: the entity is linked FROM (or, with ``link_reverse``, TO)
+      the entity another linked-entity column of the same record made, not the
+      record — the E12 has its time-span, place and actor (P4, P7, P14).
+    """
+    if "constant" in column:
+        value = column["constant"]
+        if not isinstance(value, str) or not value.strip():
+            errors.append(f"column {name!r}: constant is a non-empty string (the value "
+                          f"the mapping states)")
+        elif not column.get("is_linked_entity"):
+            errors.append(f"column {name!r}: constant states a LINKED ENTITY the source "
+                          f"does not carry — only a linked entity may declare it")
+        elif column.get("repeated") or column.get("key"):
+            errors.append(f"column {name!r}: a constant is one value — it cannot be "
+                          f"repeated nor carry a key")
+        if not column.get("notes"):
+            warnings.append(f"column {name!r}: a constant is a statement of the mapping — "
+                            f"a note should say who states it and why")
+    if "link_from" in column:
+        parent = column["link_from"]
+        if not column.get("is_linked_entity"):
+            errors.append(f"column {name!r}: link_from links a LINKED ENTITY to another — "
+                          f"only a linked entity may declare it")
+        elif not isinstance(parent, str) or parent not in columns:
+            errors.append(f"column {name!r}: link_from {parent!r} is not a mapped column")
+        elif parent == name:
+            errors.append(f"column {name!r}: link_from names the column itself")
+        elif not (columns.get(parent) or {}).get("is_linked_entity"):
+            errors.append(f"column {name!r}: link_from {parent!r} is not a linked entity "
+                          f"(the entity this one hangs from)")
+        else:
+            seen, cur = {name}, parent
+            while isinstance(cur, str) and cur in columns:
+                if cur in seen:
+                    errors.append(f"column {name!r}: link_from makes a cycle through {cur!r}")
+                    break
+                seen.add(cur)
+                cur = (columns.get(cur) or {}).get("link_from")
 
 
 def _check_value_relations(mapping: Dict[str, Any], columns: Dict[str, Any],
@@ -1730,6 +1786,11 @@ def _check_linked_entity(name: str, column: Dict[str, Any], columns: Dict[str, A
     if id_col is None:
         return
     record_type = _entity_type(id_col, index)
+    # MICRO-PT75 · with link_from the entity hangs from the parent entity, not
+    # from the record: judge the edge from the parent's class
+    parent = columns.get(column.get("link_from")) if isinstance(column.get("link_from"), str) else None
+    if isinstance(parent, dict) and parent.get("is_linked_entity"):
+        record_type = _entity_type(parent, index)
     entity_type = _entity_type(column, index)
     said = column.get("link_edge_type") or column.get("link_cidoc")
     if column.get("link_reverse"):                 # MICRO-PT72 · entity → record

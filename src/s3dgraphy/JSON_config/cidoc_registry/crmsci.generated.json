@@ -349,6 +349,7 @@
    ],
    "inverse": "crmsci:O1i_was_diminished_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S1 Matter Removal with the instance of S10 Material Substantial that this activity diminished.\nAlthough an instance of S1 Matter Removal activity normally concerns only one item of S10 Material Substantial, it is possible to imagine circumstances under which more than one item might be diminished by a single Matter Removal activity.\nAn instance S1 Matter Removal activity requires to diminish at least one item of S10 Material Substantial. This may be documented by any of the subproperties of O1 diminished (was diminished by). Therefore, the instantiation of a particular subproperty of O1 diminished (was diminished by) is not necessary.\n\nExamples:\n- The removal of the fill from the interior of the ‘tomb of Lagadas’ at Derveni Thessaloniki by the excavators in 1995 (S1) diminished the width of the cross-section of the burial chamber and the fill of the façade (S10). (Papasotiriou et al., 2010)\n\nIn First Order Logic:\n- O1(x,y) ⇒ S1(x)\n- O1(x,y) ⇒ S10(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O1i_was_diminished_by": {
@@ -363,6 +364,7 @@
    ],
    "inverse": "crmsci:O1_diminished",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S1 Matter Removal with the instance of S10 Material Substantial that this activity diminished.\nAlthough an instance of S1 Matter Removal activity normally concerns only one item of S10 Material Substantial, it is possible to imagine circumstances under which more than one item might be diminished by a single Matter Removal activity.\nAn instance S1 Matter Removal activity requires to diminish at least one item of S10 Material Substantial. This may be documented by any of the subproperties of O1 diminished (was diminished by). Therefore, the instantiation of a particular subproperty of O1 diminished (was diminished by) is not necessary.\n\nExamples of the inverse property:\n- The removal of the fill from the interior of the ‘tomb of Lagadas’ at Derveni Thessaloniki by the excavators in 1995 (S1) diminished the width of the cross-section of the burial chamber and the fill of the façade (S10). (Papasotiriou et al., 2010)\n\nIn First Order Logic of the inverse property:\n- O1(x,y) ⇒ S1(x)\n- O1(x,y) ⇒ S10(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O2_removed": {
@@ -377,6 +379,7 @@
    ],
    "inverse": "crmsci:O2i_was_removed_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S1 Matter Removal with the instance of S11 Amount of Matter that it has removed.\n\nExamples:\n- The ‘La Gioconda of the Prado’ layer removal by the conservators of Prado Museum in Madrid (S1) removed the layer of black overpainting (S11) that covered the background of it (Museo del Prado, 2012)\n\nIn First Order Logic:\n- O2(x,y) ⇒ S1(x)\n- O2(x,y) ⇒ S10(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O2i_was_removed_by": {
@@ -391,6 +394,7 @@
    ],
    "inverse": "crmsci:O2_removed",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S1 Matter Removal with the instance of S11 Amount of Matter that it has removed.\n\nExamples of the inverse property:\n- The ‘La Gioconda of the Prado’ layer removal by the conservators of Prado Museum in Madrid (S1) removed the layer of black overpainting (S11) that covered the background of it (Museo del Prado, 2012)\n\nIn First Order Logic of the inverse property:\n- O2(x,y) ⇒ S1(x)\n- O2(x,y) ⇒ S10(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O3_sampled_from": {
@@ -405,6 +409,7 @@
    ],
    "inverse": "crmsci:O3i_was_sample_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S2 Sample Taking with the instance S10 Material Substantial from which a sample was taken. In particular, it may be a feature or a fluid body from which a sample was removed.\n\nExamples:\n- Water Sample Taking 74001 (S2) sampled from the aquifer (S10) that overlaps with borehole 10/G5. (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n- Collecting micro-sample 7 (S2) sampled from the painting ‘Cupid complaining to Venus’ (Cranach) (S10) by Joyce Plesters, in June 1963. (The National Gallery, London, 1963)\n\nIn First Order Logic:\n- O3(x,y) ⇒ S2(x)\n- O3(x,y) ⇒ S10(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O3i_was_sample_by": {
@@ -419,6 +424,7 @@
    ],
    "inverse": "crmsci:O3_sampled_from",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S2 Sample Taking with the instance S10 Material Substantial from which a sample was taken. In particular, it may be a feature or a fluid body from which a sample was removed.\n\nExamples of the inverse property:\n- Water Sample Taking 74001 (S2) sampled from the aquifer (S10) that overlaps with borehole 10/G5. (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n- Collecting micro-sample 7 (S2) sampled from the painting ‘Cupid complaining to Venus’ (Cranach) (S10) by Joyce Plesters, in June 1963. (The National Gallery, London, 1963)\n\nIn First Order Logic of the inverse property:\n- O3(x,y) ⇒ S2(x)\n- O3(x,y) ⇒ S10(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O4_sampled_at": {
@@ -433,6 +439,7 @@
    ],
    "inverse": "crmsci:O4i_was_sampling_location_of",
    "superproperties": [],
+   "scope_note": "Quantification: one to many, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of S2 Sample Taking with the instance of E53 Place (\"spot\") at which this activity sampled. It identifies the narrowest relevant area on the material substantial from which the sample was taken. This may be known or given in absolute terms or relative to an instance of the material substantial from which it was taken. If samples are taken from more than one spot, the sample taking activity must be documented by separate instances for each spot.\nThe property P7 took place at (witnessed), inherited from E4 Period, describes the position of the area in which the sampling activity occurred; this latter comprises the space within which operators and instruments were contained during the activity, and the sample taking spot.\n\nExamples:\n- Water Sample Taking 74001 (S2) sampled at borehole 10/G5 at depth 0, which falls within the water district 10/G5 in Central Macedonia (E53). (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n- Collecting micro-sample 7 (S2) sampled at the area of the apple (E53), shown on the painting ‘Cupid complaining to Venus’ (Cranach) (The National Gallery, London, 1963)\n\nIn First Order Logic:\n- O4(x,y) ⇒ S2(x)\n- O4(x,y) ⇒ E53(y)\n- O4(x,y) ∧ P7(x,z) ⇒ P89(y,z)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O4i_was_sampling_location_of": {
@@ -447,6 +454,7 @@
    ],
    "inverse": "crmsci:O4_sampled_at",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: one to many, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S2 Sample Taking with the instance of E53 Place (\"spot\") at which this activity sampled. It identifies the narrowest relevant area on the material substantial from which the sample was taken. This may be known or given in absolute terms or relative to an instance of the material substantial from which it was taken. If samples are taken from more than one spot, the sample taking activity must be documented by separate instances for each spot.\nThe property P7 took place at (witnessed), inherited from E4 Period, describes the position of the area in which the sampling activity occurred; this latter comprises the space within which operators and instruments were contained during the activity, and the sample taking spot.\n\nExamples of the inverse property:\n- Water Sample Taking 74001 (S2) sampled at borehole 10/G5 at depth 0, which falls within the water district 10/G5 in Central Macedonia (E53). (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n- Collecting micro-sample 7 (S2) sampled at the area of the apple (E53), shown on the painting ‘Cupid complaining to Venus’ (Cranach) (The National Gallery, London, 1963)\n\nIn First Order Logic of the inverse property:\n- O4(x,y) ⇒ S2(x)\n- O4(x,y) ⇒ E53(y)\n- O4(x,y) ∧ P7(x,z) ⇒ P89(y,z)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O5_removed": {
@@ -463,6 +471,7 @@
    "superproperties": [
     "crmsci:O2_removed"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S2 Sample Taking with the instance of S13 Sample that was taken during the activity.\n\nExamples:\n- Lithology Sample Taking 201 (S2) removed sample 2B (S113). (Lucchese et al, 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n- The sampling (S2) undertaken by Joyce Plesters in June 1963, while she was working on the painting ‘Cupid complaining to Venus’ (Cranach), removed micro-sample 7 (S13). (The National Gallery, London, 1963)\n\nIn First Order Logic:\n- O5(x,y) ⇒ S2(x)\n- O5(x,y) ⇒ S13(y)\n- O5(x,y) ⇒ O2(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O5i_was_removed_by": {
@@ -479,6 +488,7 @@
    "superproperties": [
     "crmsci:O2i_was_removed_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S2 Sample Taking with the instance of S13 Sample that was taken during the activity.\n\nExamples of the inverse property:\n- Lithology Sample Taking 201 (S2) removed sample 2B (S113). (Lucchese et al, 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n- The sampling (S2) undertaken by Joyce Plesters in June 1963, while she was working on the painting ‘Cupid complaining to Venus’ (Cranach), removed micro-sample 7 (S13). (The National Gallery, London, 1963)\n\nIn First Order Logic of the inverse property:\n- O5(x,y) ⇒ S2(x)\n- O5(x,y) ⇒ S13(y)\n- O5(x,y) ⇒ O2(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O6_is_former_or_current_part_of": {
@@ -495,6 +505,7 @@
    "superproperties": [
     "crmsci:O25_contains"
    ],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property associates an instance of S12 Amount of Fluid with an instance of S14 Fluid Body which formed or forms part of it. It allows instances of S14 Fluid Body to be analysed into elements of S12 Amount of Fluid.\n\nExamples:\n- J.K.’s blood sample 0019FCF5 (S12) is former or current part of J.K.’s blood (S14). (fictitious)\n\nIn First Order Logic:\n- O6(x,y) ⇒ S12(x)\n- O6(x,y) ⇒ S14(y)\n- O6(x,y) ⇒ O25(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O6i_has_former_or_current_part": {
@@ -511,6 +522,7 @@
    "superproperties": [
     "crmsci:O25i_is_contained_in"
    ],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S12 Amount of Fluid with an instance of S14 Fluid Body which formed or forms part of it. It allows instances of S14 Fluid Body to be analysed into elements of S12 Amount of Fluid.\n\nExamples of the inverse property:\n- J.K.’s blood sample 0019FCF5 (S12) is former or current part of J.K.’s blood (S14). (fictitious)\n\nIn First Order Logic of the inverse property:\n- O6(x,y) ⇒ S12(x)\n- O6(x,y) ⇒ S14(y)\n- O6(x,y) ⇒ O25(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O7_confines": {
@@ -525,6 +537,7 @@
    ],
    "inverse": "crmsci:O7i_is_confined_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property associates an instance of S20 Rigid Physical Feature with an instance of S10 Material Substantial that it partially or completely confines. It describes cases in which rigid features such as stratigraphic layers, walls, dams, riverbeds, etc. form the boundaries of some item such as another stratigraphic layer or the waters of a river.\n\nExamples:\n- The Stavros – Farsala artesian aquifer (S20) confines the overexploited groundwater of the area (S10). (Rozos et al., 2017)\n- The posthole (S20) confines the organic material (S10) identified in the 1997 analysis of the post holes of the structure 2 in the Tutu archaeological village site. (Righter, 2002)\n- Borehole No1234 confines intake No5 (S10). (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n\nIn First Order Logic:\n- O7(x,y) ⇒ S20(x)\n- O7(x,y) ⇒ S10(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O7i_is_confined_by": {
@@ -539,6 +552,7 @@
    ],
    "inverse": "crmsci:O7_confines",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S20 Rigid Physical Feature with an instance of S10 Material Substantial that it partially or completely confines. It describes cases in which rigid features such as stratigraphic layers, walls, dams, riverbeds, etc. form the boundaries of some item such as another stratigraphic layer or the waters of a river.\n\nExamples of the inverse property:\n- The Stavros – Farsala artesian aquifer (S20) confines the overexploited groundwater of the area (S10). (Rozos et al., 2017)\n- The posthole (S20) confines the organic material (S10) identified in the 1997 analysis of the post holes of the structure 2 in the Tutu archaeological village site. (Righter, 2002)\n- Borehole No1234 confines intake No5 (S10). (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n\nIn First Order Logic of the inverse property:\n- O7(x,y) ⇒ S20(x)\n- O7(x,y) ⇒ S10(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O8_observed": {
@@ -556,6 +570,7 @@
     "crm:P140_assigned_attribute_to",
     "crmsci:O35_observed_entity"
    ],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nFull path: S4 Single Observation. O37 expressed the observed as observable proposition (was observable proposition characterized by): S29 Observable Proposition. O38 has domain (is domain of): S15 Observable Entity\n\nScope note:\nThis property associates an instance of S4 Single Observation with one instance of S15 Observable Entity that was observed. Specifically, it describes that a thing, a feature, a phenomenon or some process is observed by an activity of Observation.\nThis property is a strong shortcut of the fully developed path from S4 Single Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, O38 has domain (is domain of), to S15 Observable Entity.\n\nExamples:\n- The engineers’ observation (S4) on the slope of Panagopoula coastal site, near Patras, on the 3rd May 1971 observed the rotational landslide at the same site (E4). (Tavoularis et al., 2017)\n- The survey (S4) of Sinai MS GREEK 418 observed a detached triple-braided clasp strap (S15). (Honey and Pickwoad, 2010)\n\nIn First Order Logic:\n- O8(x,y) ⇒ S4(x)\n- O8(x,y) ⇒ S15(y)\n- O8(x,y) ⇒ O35(x,y)\n- O8(x,y) ⇒ P140(x,y)\n- P39(x,y) ⇒ O8(x,y)\n- O8(x,y) ⇔ (∃z) [S29(z) ∧ O37(x,z) ∧ O38(z,y)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O8i_was_observed_by": {
@@ -573,6 +588,7 @@
     "crm:P140i_was_attributed_by",
     "crmsci:O35i_was_observed_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nFull path of the inverse property: S4 Single Observation. O37 expressed the observed as observable proposition (was observable proposition characterized by): S29 Observable Proposition. O38 has domain (is domain of): S15 Observable Entity\n\nScope note of the inverse property:\nThis property associates an instance of S4 Single Observation with one instance of S15 Observable Entity that was observed. Specifically, it describes that a thing, a feature, a phenomenon or some process is observed by an activity of Observation.\nThis property is a strong shortcut of the fully developed path from S4 Single Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, O38 has domain (is domain of), to S15 Observable Entity.\n\nExamples of the inverse property:\n- The engineers’ observation (S4) on the slope of Panagopoula coastal site, near Patras, on the 3rd May 1971 observed the rotational landslide at the same site (E4). (Tavoularis et al., 2017)\n- The survey (S4) of Sinai MS GREEK 418 observed a detached triple-braided clasp strap (S15). (Honey and Pickwoad, 2010)\n\nIn First Order Logic of the inverse property:\n- O8(x,y) ⇒ S4(x)\n- O8(x,y) ⇒ S15(y)\n- O8(x,y) ⇒ O35(x,y)\n- O8(x,y) ⇒ P140(x,y)\n- P39(x,y) ⇒ O8(x,y)\n- O8(x,y) ⇔ (∃z) [S29(z) ∧ O37(x,z) ∧ O38(z,y)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O9_observed_property_type": {
@@ -589,6 +605,7 @@
    "superproperties": [
     "crm:P177_assigned_property_of_type"
    ],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nFull path: S4 Single Observation. O37 expressed the observed as observable proposition (was observable proposition characterized by): S29 Observable Proposition. J32 has property type (is property type of): S9 Property Type\n\nScope note:\nThis property associates an instance of S1 Matter Removal with the instance of S10 Material Substantial that this activity diminished.\nAlthough an instance of S4 Single Observation with the instance of S9 Property Type for which the observation provides a value or evidence, such as ‘concentration of nitrate’ observed in the water from a particular borehole. Encoding the observed property by type, observed entity and value (namely, properties O9, O37, and O16, respectively), is a method to circumscribe the reification of the observed property by the respective instance of S4 Single Observation.\nIn an RDFS encoding, this circumscription can be transformed into an explicit representation of the observed property in terms of a formal ontology, either by the use of a reification construct or a Named Graph containing the observed property. The latter representation allows for more formal reasoning with the model, the former is more flexible about the kinds of observations.\nThis property is a strong shortcut of the fully developed path from S4 Single Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, J32 has property type (is property type of), to S9 Property Type.\n\nExamples:\n- The seismic hazard analysis and recording by EPPO in 1990 (S4), in the area of Attica observed property type share wave velocity (S9) and recorded it. (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n- The Gas Chromatography analysis (S4) of the sample ‘mid-blue paint from the sky’ observed property type retention time (S9). (Foister, 2015)\n\nIn First Order Logic:\n- O9(x,y) ⇒ S4(x)\n- O9(x,y) ⇒ S9(y)\n- O9(x,y) ⇒ P177(x,y)\n- O9(x,y) ⇔ (∃z) [S29(z) ∧ O37(x,z) ∧ J32(z,y)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O9i_property_type_was_observed_by": {
@@ -605,6 +622,7 @@
    "superproperties": [
     "crm:P177i_is_type_of_property_assigned"
    ],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nFull path of the inverse property: S4 Single Observation. O37 expressed the observed as observable proposition (was observable proposition characterized by): S29 Observable Proposition. J32 has property type (is property type of): S9 Property Type\n\nScope note of the inverse property:\nThis property associates an instance of S1 Matter Removal with the instance of S10 Material Substantial that this activity diminished.\nAlthough an instance of S4 Single Observation with the instance of S9 Property Type for which the observation provides a value or evidence, such as ‘concentration of nitrate’ observed in the water from a particular borehole. Encoding the observed property by type, observed entity and value (namely, properties O9, O37, and O16, respectively), is a method to circumscribe the reification of the observed property by the respective instance of S4 Single Observation.\nIn an RDFS encoding, this circumscription can be transformed into an explicit representation of the observed property in terms of a formal ontology, either by the use of a reification construct or a Named Graph containing the observed property. The latter representation allows for more formal reasoning with the model, the former is more flexible about the kinds of observations.\nThis property is a strong shortcut of the fully developed path from S4 Single Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, J32 has property type (is property type of), to S9 Property Type.\n\nExamples of the inverse property:\n- The seismic hazard analysis and recording by EPPO in 1990 (S4), in the area of Attica observed property type share wave velocity (S9) and recorded it. (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n- The Gas Chromatography analysis (S4) of the sample ‘mid-blue paint from the sky’ observed property type retention time (S9). (Foister, 2015)\n\nIn First Order Logic of the inverse property:\n- O9(x,y) ⇒ S4(x)\n- O9(x,y) ⇒ S9(y)\n- O9(x,y) ⇒ P177(x,y)\n- O9(x,y) ⇔ (∃z) [S29(z) ∧ O37(x,z) ∧ J32(z,y)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O10_assigned_dimension": {
@@ -619,6 +637,7 @@
    ],
    "inverse": "crmsci:O10i_dimension_was_assigned_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S6 Data Evaluation with an instance of E54 Dimension that a data evaluation activity has assigned. In that case, dimensions may be determined by making evaluations on observational data based on mathematical inference rules and calculations.\n\nExamples:\n- The shock wave recording (S6) carried out by EPPO in 1999 assigned dimension PSA_10 (E54). [The dimension had value 0.0008.] (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n\nIn First Order Logic:\n- O10(x,y) ⇒ S6(x)\n- O10(x,y) ⇒ E54(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O10i_dimension_was_assigned_by": {
@@ -633,6 +652,7 @@
    ],
    "inverse": "crmsci:O10_assigned_dimension",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S6 Data Evaluation with an instance of E54 Dimension that a data evaluation activity has assigned. In that case, dimensions may be determined by making evaluations on observational data based on mathematical inference rules and calculations.\n\nExamples of the inverse property:\n- The shock wave recording (S6) carried out by EPPO in 1999 assigned dimension PSA_10 (E54). [The dimension had value 0.0008.] (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n\nIn First Order Logic of the inverse property:\n- O10(x,y) ⇒ S6(x)\n- O10(x,y) ⇒ E54(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O11_described": {
@@ -647,6 +667,7 @@
    ],
    "inverse": "crmsci:O11i_was_described_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S6 Data Evaluation with an instance of S15 Observable Entity for which a data evaluation activity provides a description. This description of any Observable Entity is based on data evaluations.\n\nExamples:\n- The quantitative analysis of Munsell colour data (S6), carried out by C.T. Brown in 1999 in Yucatán, Mexico, described the slipped sherds of Mayapán period ceramics (S15). (Ruck and Brown, 2015)\n- The linear extrapolation of overall figure height from the size of the fingers (S6) described the statue of Hercules (S15). [The statue is located in Amman.] (‘Temple of Hercules (Amman)’, 2025)\n\nIn First Order Logic:\n- O11(x,y) ⇒ S6(x)\n- O11(x,y) ⇒ S15(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O11i_was_described_by": {
@@ -661,6 +682,7 @@
    ],
    "inverse": "crmsci:O11_described",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S6 Data Evaluation with an instance of S15 Observable Entity for which a data evaluation activity provides a description. This description of any Observable Entity is based on data evaluations.\n\nExamples of the inverse property:\n- The quantitative analysis of Munsell colour data (S6), carried out by C.T. Brown in 1999 in Yucatán, Mexico, described the slipped sherds of Mayapán period ceramics (S15). (Ruck and Brown, 2015)\n- The linear extrapolation of overall figure height from the size of the fingers (S6) described the statue of Hercules (S15). [The statue is located in Amman.] (‘Temple of Hercules (Amman)’, 2025)\n\nIn First Order Logic of the inverse property:\n- O11(x,y) ⇒ S6(x)\n- O11(x,y) ⇒ S15(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O12_has_dimension": {
@@ -675,6 +697,7 @@
    ],
    "inverse": "crmsci:O12i_is_dimension_of",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nFull path: S15 Observable Entity. O24i was measured by (measured): S21 Measurement: O39 observed dimension (was observed in): E54 Dimension\n\nScope note:\nThis property associates an instance of S15 Observable Entity with an instance of E54 Dimension that the observable entity has. It offers no information about how and when an E54 Dimension was established.\nMost instances of E54 Dimension pertain to one item only. An instance of E54 Dimension referred to by more than one item via this property or a specialization of it is more specifically an instance of S25 Relative Dimension, such as a distance between two physical objects.\nIn the case of S25 Relative Dimension the property is equivalent to O33i has relative dimension (is relative to).\nIn case the instance of S15 Observable Entity is more specifically an instance of S10 Material Substantial and the instance of E54 Dimension is not an instance of S25 Relative Dimension, using the property O12 has dimension (is dimension of) is equivalent to using the property P43 has dimension (is dimension of). In other words, using the one implies the other.\nThis property is a shortcut of the fully developed path from S15 Observable Entity through O24i was measured by (measured), S21 Measurement, O39 observed dimension (was observed in), to E54 Dimension.\nReferring to an instance of E54 Dimension by this property is mutually exclusive to using either property P191 had duration (was duration of) or P179 had sales price (was sales price) to refer to the same instance of E54 Dimension. This broadens the same rule forP43 has dimension (is dimension of).\n\nExamples:\n- The earthquake of Mexico City in 2017 (E7) has dimension Mexico City 2017 earthquake magnitude (E54) [which has type seismic magnitude (E55), has unit Richter (E58) and has value 6.2 (E60)]. (Mindock, 2017)\n- The landslide that was activated in Parnitha in 1999 after the earthquake (E26) has dimension Parnitha 1999 landslide crest length (E54) [which has type landslide crest length (E55), has unit meters (E58) and has value (70, ∞) (E60). For the interval interpretation of the value \">70\" in the source see notation: https://www.math.net/interval-notation]. (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n\nIn First Order Logic:\n- O12(x,y) ⇒ S15(x)\n- O12(x,y) ⇒ E54(y)\n- (∃xz)[O12(x,y) ∧ O12(z,y) ∧ (x≠z)] ⇒ S25(y) –this follows from the quantification (2,n:0,n) of its subproperty O33)\n- O12(x,y) ⇐ (∃z) [S21(z) ∧ O24i(x,z) ∧ O39(z,y)]\n- Both O12 and P43 can be used with S10(x). With the restriction that P43 can pertain to one item only and thus cannot be used with S25(y), they are in fact equivalent there:\n- [S10(x) ∧ ¬S25(y)] ⇒ [O12(x,y) ⇔ P43(x,y)]\n- Exclusion statements (broadening the statements of P43):\n- [O12(x,y) ∧ P179(z,w)] ⇒ w≠y\n- [O12(x,y) ∧ P191(z,w)] ⇒ w≠y",
    "file": "CRMsci_v3.2.rdf"
   },
   "O12i_is_dimension_of": {
@@ -689,6 +712,7 @@
    ],
    "inverse": "crmsci:O12_has_dimension",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nFull path of the inverse property: S15 Observable Entity. O24i was measured by (measured): S21 Measurement: O39 observed dimension (was observed in): E54 Dimension\n\nScope note of the inverse property:\nThis property associates an instance of S15 Observable Entity with an instance of E54 Dimension that the observable entity has. It offers no information about how and when an E54 Dimension was established.\nMost instances of E54 Dimension pertain to one item only. An instance of E54 Dimension referred to by more than one item via this property or a specialization of it is more specifically an instance of S25 Relative Dimension, such as a distance between two physical objects.\nIn the case of S25 Relative Dimension the property is equivalent to O33i has relative dimension (is relative to).\nIn case the instance of S15 Observable Entity is more specifically an instance of S10 Material Substantial and the instance of E54 Dimension is not an instance of S25 Relative Dimension, using the property O12 has dimension (is dimension of) is equivalent to using the property P43 has dimension (is dimension of). In other words, using the one implies the other.\nThis property is a shortcut of the fully developed path from S15 Observable Entity through O24i was measured by (measured), S21 Measurement, O39 observed dimension (was observed in), to E54 Dimension.\nReferring to an instance of E54 Dimension by this property is mutually exclusive to using either property P191 had duration (was duration of) or P179 had sales price (was sales price) to refer to the same instance of E54 Dimension. This broadens the same rule forP43 has dimension (is dimension of).\n\nExamples of the inverse property:\n- The earthquake of Mexico City in 2017 (E7) has dimension Mexico City 2017 earthquake magnitude (E54) [which has type seismic magnitude (E55), has unit Richter (E58) and has value 6.2 (E60)]. (Mindock, 2017)\n- The landslide that was activated in Parnitha in 1999 after the earthquake (E26) has dimension Parnitha 1999 landslide crest length (E54) [which has type landslide crest length (E55), has unit meters (E58) and has value (70, ∞) (E60). For the interval interpretation of the value \">70\" in the source see notation: https://www.math.net/interval-notation]. (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n\nIn First Order Logic of the inverse property:\n- O12(x,y) ⇒ S15(x)\n- O12(x,y) ⇒ E54(y)\n- (∃xz)[O12(x,y) ∧ O12(z,y) ∧ (x≠z)] ⇒ S25(y) –this follows from the quantification (2,n:0,n) of its subproperty O33)\n- O12(x,y) ⇐ (∃z) [S21(z) ∧ O24i(x,z) ∧ O39(z,y)]\n- Both O12 and P43 can be used with S10(x). With the restriction that P43 can pertain to one item only and thus cannot be used with S25(y), they are in fact equivalent there:\n- [S10(x) ∧ ¬S25(y)] ⇒ [O12(x,y) ⇔ P43(x,y)]\n- Exclusion statements (broadening the statements of P43):\n- [O12(x,y) ∧ P179(z,w)] ⇒ w≠y\n- [O12(x,y) ∧ P191(z,w)] ⇒ w≠y",
    "file": "CRMsci_v3.2.rdf"
   },
   "O13_triggered": {
@@ -703,6 +727,7 @@
    ],
    "inverse": "crmsci:O13i_was_triggered_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property associates an instance of E5 Event that triggered another instance of E5 Event with the latter. It identifies the interaction between events: an event can activate (trigger) other events in a target system that is in a situation of sustained tension, such as a trap or an unstable mountain slope giving way to a land slide after a rain or earthquake\nThe distinction of a triggering event A from the triggered event B lies in their difference of nature. The starting of B is the result of an interaction of material constituents of A with material constituents of B. However, B does not necessarily continue the kinds of processes of A. Therefore, the triggering event A must spatiotemporally overlap with the initial time and area of the triggered event B. Any subsequent phenomena must initiate from this area and time and not from multiple independent areas.\n\nExamples:\n- The earthquake of Parnitha in 1999 (E5) triggered the rotational landslide that was observed along the road on the same day (E5). (fictitious)\n- The explosion at the Montserrat massif in 2007 (E5) (near Barcelona, Spain) triggered the rock fall event (E5) which happened on 2007-02-14. (Vilajosana et al., 2008)\n- The 1966 flood in Florence (E5) triggered mould growth on books (E5) stored in flooded library rooms. (Rubinstein, 1966)\n\nIn First Order Logic:\n- O13(x,y) ⇒ E5(x)\n- O13(x,y) ⇒ E5(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O13i_was_triggered_by": {
@@ -717,6 +742,7 @@
    ],
    "inverse": "crmsci:O13_triggered",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of E5 Event that triggered another instance of E5 Event with the latter. It identifies the interaction between events: an event can activate (trigger) other events in a target system that is in a situation of sustained tension, such as a trap or an unstable mountain slope giving way to a land slide after a rain or earthquake\nThe distinction of a triggering event A from the triggered event B lies in their difference of nature. The starting of B is the result of an interaction of material constituents of A with material constituents of B. However, B does not necessarily continue the kinds of processes of A. Therefore, the triggering event A must spatiotemporally overlap with the initial time and area of the triggered event B. Any subsequent phenomena must initiate from this area and time and not from multiple independent areas.\n\nExamples of the inverse property:\n- The earthquake of Parnitha in 1999 (E5) triggered the rotational landslide that was observed along the road on the same day (E5). (fictitious)\n- The explosion at the Montserrat massif in 2007 (E5) (near Barcelona, Spain) triggered the rock fall event (E5) which happened on 2007-02-14. (Vilajosana et al., 2008)\n- The 1966 flood in Florence (E5) triggered mould growth on books (E5) stored in flooded library rooms. (Rubinstein, 1966)\n\nIn First Order Logic of the inverse property:\n- O13(x,y) ⇒ E5(x)\n- O13(x,y) ⇒ E5(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O15_occupied": {
@@ -731,6 +757,7 @@
    ],
    "inverse": "crmsci:O15i_was_occupied_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to one, necessary (0,1:0,n)\n\nScope note:\nThis property associates an instance of S10 Material Substantial with the instance of E53 Place that this substance occupied. It describes the space filled (occupied) by a physical matter. This property is the development of the shortcut expressed in the proposition of classification: “S20 Physical Feature” isA “E53 Place”. This property is equivalent to P156 occupies (is occupied by) with domain E18 Physical Thing and range E53 Place.\n\nExamples:\n- The layer of pink plaster that occupied the block 30 floor of the area X. on 2009-02-03. [The plaster covered the floor.] (fictitious)\n\nIn First Order Logic:\n- O15(x,y) ⇒ S10(x)\n- O15(x,y) ⇒ E53(y)\n- P156(x,y) ⇒ O15(x,y)\n- P156(x,y) ⇔ O15(x,y) ∧ E18(x)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O15i_was_occupied_by": {
@@ -745,6 +772,7 @@
    ],
    "inverse": "crmsci:O15_occupied",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (0,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S10 Material Substantial with the instance of E53 Place that this substance occupied. It describes the space filled (occupied) by a physical matter. This property is the development of the shortcut expressed in the proposition of classification: “S20 Physical Feature” isA “E53 Place”. This property is equivalent to P156 occupies (is occupied by) with domain E18 Physical Thing and range E53 Place.\n\nExamples of the inverse property:\n- The layer of pink plaster that occupied the block 30 floor of the area X. on 2009-02-03. [The plaster covered the floor.] (fictitious)\n\nIn First Order Logic of the inverse property:\n- O15(x,y) ⇒ S10(x)\n- O15(x,y) ⇒ E53(y)\n- P156(x,y) ⇒ O15(x,y)\n- P156(x,y) ⇔ O15(x,y) ∧ E18(x)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O16_observed_value": {
@@ -761,6 +789,7 @@
    "superproperties": [
     "crm:P141_assigned"
    ],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nFull path: S4 Single Observation. O37 expressed the observed as observable proposition (was observable proposition characterized by): S29 Observable Proposition. J31 has range (is range of): E1 CRM Entity\n\nScope note:\nThis property associates a value assigned to an entity observed by S4 Single Observation.\nThis property is a strong shortcut of the fully developed path from S4 Single Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, J31 has range (is range of), to E1 CRM Entity.\n\nExamples:\n- The surface survey at the bronze age site of Mitrou in East Lokris (S4), carried out by Cornell University in 1989, observed value 600 (of sherds) (E1). (Kramer-Hajos and O’Neill, 2008)\n\nIn First Order Logic:\n- O16(x,y) ⇒ S4(x)\n- O16(x,y) ⇒ E1(y)\n- O16(x,y) ⇒ P141(x,y)\n- P40(x,y) ⇒ O16(x,y)\n- O16(x,y) ⇔ (∃z) [S29(z) ∧ O37(x,z) ∧ J31(z,y)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O16i_value_was_observed_by": {
@@ -777,6 +806,7 @@
    "superproperties": [
     "crm:P141i_was_assigned_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nFull path of the inverse property: S4 Single Observation. O37 expressed the observed as observable proposition (was observable proposition characterized by): S29 Observable Proposition. J31 has range (is range of): E1 CRM Entity\n\nScope note of the inverse property:\nThis property associates a value assigned to an entity observed by S4 Single Observation.\nThis property is a strong shortcut of the fully developed path from S4 Single Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, J31 has range (is range of), to E1 CRM Entity.\n\nExamples of the inverse property:\n- The surface survey at the bronze age site of Mitrou in East Lokris (S4), carried out by Cornell University in 1989, observed value 600 (of sherds) (E1). (Kramer-Hajos and O’Neill, 2008)\n\nIn First Order Logic of the inverse property:\n- O16(x,y) ⇒ S4(x)\n- O16(x,y) ⇒ E1(y)\n- O16(x,y) ⇒ P141(x,y)\n- P40(x,y) ⇒ O16(x,y)\n- O16(x,y) ⇔ (∃z) [S29(z) ∧ O37(x,z) ∧ J31(z,y)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O17_generated": {
@@ -793,6 +823,7 @@
    "superproperties": [
     "crmsci:O18_altered"
    ],
+   "scope_note": "Quantification: one to many, necessary (1,n:0,1)\n\nScope note:\nThis property associates an instance of S17 Physical Genesis event with an instance of E18 Physical Thing that the event generated.\n\nExamples:\n- The landslide of Parnitha in 1999 (S17) generated the head of the landslide feature (E18). (fictitious)\n- The mud flow in the western region of Thessaly million years ago (S17) generated the deposits of solidified mud with irregular surface in the area (E18). (fictitious)\n- The introduction of my copper samples in the salt-spray apparatus (S17) generated new corrosion layers of cuprite and malachite (E18). (Velios, 1998)\n\nIn First Order Logic:\n- O17(x,y) ⇒ S17(x)\n- O17(x,y) ⇒ E18(y)\n- O17(x,y) ⇒ O18(x,y)\n- P108(x,y) ⇒ O17(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O17i_was_generated_by": {
@@ -809,6 +840,7 @@
    "superproperties": [
     "crmsci:O18i_was_altered_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many, necessary (1,n:0,1)\n\nScope note of the inverse property:\nThis property associates an instance of S17 Physical Genesis event with an instance of E18 Physical Thing that the event generated.\n\nExamples of the inverse property:\n- The landslide of Parnitha in 1999 (S17) generated the head of the landslide feature (E18). (fictitious)\n- The mud flow in the western region of Thessaly million years ago (S17) generated the deposits of solidified mud with irregular surface in the area (E18). (fictitious)\n- The introduction of my copper samples in the salt-spray apparatus (S17) generated new corrosion layers of cuprite and malachite (E18). (Velios, 1998)\n\nIn First Order Logic of the inverse property:\n- O17(x,y) ⇒ S17(x)\n- O17(x,y) ⇒ E18(y)\n- O17(x,y) ⇒ O18(x,y)\n- P108(x,y) ⇒ O17(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O18_altered": {
@@ -823,6 +855,7 @@
    ],
    "inverse": "crmsci:O18i_was_altered_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S18 Alteration process with an instance of E18 Physical Thing which was altered by this activity.\n\nExamples:\n- The death of the trees (S18), caused by beetle infestation in 1995, altered the Brazilian forest (E18). (Paine, 2008)\n- The application of tension (S18) altered the humidified parchment of the Lanhydrock Pedigree (E18) (Pickwoad, 2010)\n\nIn First Order Logic:\n- O18(x,y) ⇒ S18(x)\n- O18(x,y) ⇒ E18(y)\n- O18(x,y) ⇒ P12(x,y)\n- P31(x,y) ⇒ O18(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O18i_was_altered_by": {
@@ -837,6 +870,7 @@
    ],
    "inverse": "crmsci:O18_altered",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S18 Alteration process with an instance of E18 Physical Thing which was altered by this activity.\n\nExamples of the inverse property:\n- The death of the trees (S18), caused by beetle infestation in 1995, altered the Brazilian forest (E18). (Paine, 2008)\n- The application of tension (S18) altered the humidified parchment of the Lanhydrock Pedigree (E18) (Pickwoad, 2010)\n\nIn First Order Logic of the inverse property:\n- O18(x,y) ⇒ S18(x)\n- O18(x,y) ⇒ E18(y)\n- O18(x,y) ⇒ P12(x,y)\n- P31(x,y) ⇒ O18(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O19_encountered_object": {
@@ -853,6 +887,7 @@
    "superproperties": [
     "crm:P12_occurred_in_the_presence_of"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S19 Encounter Event with an instance of E18 Physical Thing that was encountered or observed as present during the event.\n\nExamples:\n- The encounter of a marble floor during the digging of a well in 1750 (S19) encountered object the Villa of the Papyri in Herculaneum (E18). (Sider, 1990, p. 536)\n- The encounter of oak planks from a ship during a dig in a mound at the farm Lille Oseberg in Norway, in 1904 (S19) encountered object the Oseberg Ship (E18). (Ferguson, 2009, p.10-11)\n\nIn First Order Logic:\n- O19(x,y) ⇒ S19(x)\n- O19(x,y) ⇒ E18(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O19i_was_object_encountered_through": {
@@ -869,6 +904,7 @@
    "superproperties": [
     "crm:P12i_was_present_at"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S19 Encounter Event with an instance of E18 Physical Thing that was encountered or observed as present during the event.\n\nExamples of the inverse property:\n- The encounter of a marble floor during the digging of a well in 1750 (S19) encountered object the Villa of the Papyri in Herculaneum (E18). (Sider, 1990, p. 536)\n- The encounter of oak planks from a ship during a dig in a mound at the farm Lille Oseberg in Norway, in 1904 (S19) encountered object the Oseberg Ship (E18). (Ferguson, 2009, p.10-11)\n\nIn First Order Logic of the inverse property:\n- O19(x,y) ⇒ S19(x)\n- O19(x,y) ⇒ E18(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O20_sampled_from_type_of_part": {
@@ -883,6 +919,7 @@
    ],
    "inverse": "crmsci:O20i_type_of_part_was_sampled_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nFull path: S2 Sample Taking. O4 sampled at (was sampling location of): E53 Place. P2 has type (is type of): E55 Type\n\nScope note:\nThis property associates the activity of a Sample Taking with the type of the location part from which a sample was taken. It is a shortcut of the property O4 sampled at (was sampling location of), and it is used as an alternative property, identifying features and material substantial as types of parts of sampling positions.\n\nExamples:\n- The sampling (S2) of tissue for DNA analysis of human remains in an archaeological site, sampled from type of part molar tooth (E55). (fictitious)\n- The sampling (S2) undertaken by Joyce Plesters in June 1963 while she was working on the painting ‘Cupid complaining to Venus’ (Cranach), sampled from type of part paint (E55). (The National Gallery, London, 1963)\n\nIn First Order Logic:\n- O20(x,y) ⇒ S2(x)\n- O20(x,y) ⇒ E55(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O20i_type_of_part_was_sampled_by": {
@@ -897,6 +934,7 @@
    ],
    "inverse": "crmsci:O20_sampled_from_type_of_part",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nFull path of the inverse property: S2 Sample Taking. O4 sampled at (was sampling location of): E53 Place. P2 has type (is type of): E55 Type\n\nScope note of the inverse property:\nThis property associates the activity of a Sample Taking with the type of the location part from which a sample was taken. It is a shortcut of the property O4 sampled at (was sampling location of), and it is used as an alternative property, identifying features and material substantial as types of parts of sampling positions.\n\nExamples of the inverse property:\n- The sampling (S2) of tissue for DNA analysis of human remains in an archaeological site, sampled from type of part molar tooth (E55). (fictitious)\n- The sampling (S2) undertaken by Joyce Plesters in June 1963 while she was working on the painting ‘Cupid complaining to Venus’ (Cranach), sampled from type of part paint (E55). (The National Gallery, London, 1963)\n\nIn First Order Logic of the inverse property:\n- O20(x,y) ⇒ S2(x)\n- O20(x,y) ⇒ E55(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O21_encountered_at": {
@@ -911,6 +949,7 @@
    ],
    "inverse": "crmsci:O21i_witnessed_encounter",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S19 Encounter Event with an instance of E53 Place at which the things, which were encountered, were observed to be present. This may be given in absolute terms or in terms relative to the observed thing. The associated place must be within the boundaries of the E53 Place at which the S19 Encounter Event took place, if that has been given.\nNote, that the encountered object may be larger and extend beyond the place of encounter, such as a corner of a building being excavated.\n\nExamples:\n- The encounter of the Oseberg Ship in 1904 (S19) encountered at the farm Lille Oseberg in Norway (E53). (Ferguson, 2009, p.10-11)\n\nIn First Order Logic:\n- O21(x,y) ⇒ S19(x)\n- O21(x,y) ⇒ E53(y)\n- O21(x,y) ⇒ ∃z[E53(z) ∧ P161(x,z) ∧ P89(y,z)]\n- O21(x,y) ⇒ (∃z,v,w) [E93(w) ∧ E18(z) ∧ E52(v) ∧ O19(x,z) ∧ P195(w,z) ∧ P4(x,v) ∧ P164(w,v) ∧ P197(w,y)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O21i_witnessed_encounter": {
@@ -925,6 +964,7 @@
    ],
    "inverse": "crmsci:O21_encountered_at",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S19 Encounter Event with an instance of E53 Place at which the things, which were encountered, were observed to be present. This may be given in absolute terms or in terms relative to the observed thing. The associated place must be within the boundaries of the E53 Place at which the S19 Encounter Event took place, if that has been given.\nNote, that the encountered object may be larger and extend beyond the place of encounter, such as a corner of a building being excavated.\n\nExamples of the inverse property:\n- The encounter of the Oseberg Ship in 1904 (S19) encountered at the farm Lille Oseberg in Norway (E53). (Ferguson, 2009, p.10-11)\n\nIn First Order Logic of the inverse property:\n- O21(x,y) ⇒ S19(x)\n- O21(x,y) ⇒ E53(y)\n- O21(x,y) ⇒ ∃z[E53(z) ∧ P161(x,z) ∧ P89(y,z)]\n- O21(x,y) ⇒ (∃z,v,w) [E93(w) ∧ E18(z) ∧ E52(v) ∧ O19(x,z) ∧ P195(w,z) ∧ P4(x,v) ∧ P164(w,v) ∧ P197(w,y)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O23_is_defined_by": {
@@ -939,6 +979,7 @@
    ],
    "inverse": "crmsci:O23i_defines",
    "superproperties": [],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property identifies the E92 Spacetime Volume that defines a S22 Segment of Matter. The spatial boundaries of the E92 Spacetime Volume are defined through S4 Single Observation or declaration while the temporal boundaries are confined by S18 Alteration events.\n\nExamples:\n- The accumulation zone (S22) of the landslide is defined by the evolution of the landslide of Santomerion village in 2008 (E92) (Litoseliti et al., 2014)\n\nIn First Order Logic:\n- O23(x,y) ⇒ S22(x)\n- O23(x,y) ⇒ E92(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O23i_defines": {
@@ -953,6 +994,7 @@
    ],
    "inverse": "crmsci:O23_is_defined_by",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property identifies the E92 Spacetime Volume that defines a S22 Segment of Matter. The spatial boundaries of the E92 Spacetime Volume are defined through S4 Single Observation or declaration while the temporal boundaries are confined by S18 Alteration events.\n\nExamples of the inverse property:\n- The accumulation zone (S22) of the landslide is defined by the evolution of the landslide of Santomerion village in 2008 (E92) (Litoseliti et al., 2014)\n\nIn First Order Logic of the inverse property:\n- O23(x,y) ⇒ S22(x)\n- O23(x,y) ⇒ E92(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O24_measured": {
@@ -969,6 +1011,7 @@
    "superproperties": [
     "crmsci:O35_observed_entity"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S21 Measurement with an instance of S15 Observable Entity to which it applied. An instance of S15 Observable Entity may be measured more than once. Material things and processes may be measured, e.g. the number of words in a copy of a text, or the duration of an event. An instance of S21 Measurement may measure a specific constellation of distinct instances of S15 Observable Entity at some time, to determine a dimension holding between the latter, i.e. an instance of S25 Relative Dimension.\nThis property is part of the fully developed path from S15 Observable Entity through O24i was measured by (measured), S21 Measurement, O39 observed dimension (was observed in), to E54 Dimension, which is shortcut by O12 has dimension (is dimension of).\n\nExamples:\n- The sensor measurement by IGME in 1999 (S21) measured the landslide displacement (S15) in the area of Parnitha. (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n- The measurement of the angle between the Sun and Moon with a half-moon at daylight as by Aristarchus of Samos on an unknown day around 280 B.C. measured the Moon (E19). (Berggren and Sidoli 2007)\n- The measurement of the angle between the Sun and Moon with a half-moon at daylight as by Aristarchus of Samos on an unknown day around 280 B.C. measured the Sun (E19). (Berggren and Sidoli 2007)\n- The measurement of the angle between the summit of the Pico del Teide, Tenerife and a horizontal level by Alexander von Humboldt in the harbour of Orotava in Tenerife on the 19th of June 1799 measured the Pico del Teide, Tenerife (E26). (Humboldt, 1859)\n\nIn First Order Logic:\n- O24(x,y) ⇒ S21(x)\n- O24(x,y) ⇒ S15(y)\n- O24(x,y) ⇒ O35(x,y)\n- P39(x,y) ⇒ O24(x,y)\n- P39(x,y) ⇔ O24(x,y) ∧ E18(x) ∧ ¬S25(y)\n- O24(x,y) ∧ E5(y) ⇒ P132(x,y)\n- O24(x,y) ∧ E18(y) ∧ E92(z) ∧ P196(y,z) ⇒ P132(x,z)\n- (reminder: E18(y) ⇒ (∃z) [E92(z) ∧ P196(y,z)] and z is unique)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O24i_was_measured_by": {
@@ -985,6 +1028,7 @@
    "superproperties": [
     "crmsci:O35i_was_observed_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S21 Measurement with an instance of S15 Observable Entity to which it applied. An instance of S15 Observable Entity may be measured more than once. Material things and processes may be measured, e.g. the number of words in a copy of a text, or the duration of an event. An instance of S21 Measurement may measure a specific constellation of distinct instances of S15 Observable Entity at some time, to determine a dimension holding between the latter, i.e. an instance of S25 Relative Dimension.\nThis property is part of the fully developed path from S15 Observable Entity through O24i was measured by (measured), S21 Measurement, O39 observed dimension (was observed in), to E54 Dimension, which is shortcut by O12 has dimension (is dimension of).\n\nExamples of the inverse property:\n- The sensor measurement by IGME in 1999 (S21) measured the landslide displacement (S15) in the area of Parnitha. (Lucchese et al., 2013; Kritikos et al., 2013; InGeoCloudS, 2012; InGeoCloudS, 2013)\n- The measurement of the angle between the Sun and Moon with a half-moon at daylight as by Aristarchus of Samos on an unknown day around 280 B.C. measured the Moon (E19). (Berggren and Sidoli 2007)\n- The measurement of the angle between the Sun and Moon with a half-moon at daylight as by Aristarchus of Samos on an unknown day around 280 B.C. measured the Sun (E19). (Berggren and Sidoli 2007)\n- The measurement of the angle between the summit of the Pico del Teide, Tenerife and a horizontal level by Alexander von Humboldt in the harbour of Orotava in Tenerife on the 19th of June 1799 measured the Pico del Teide, Tenerife (E26). (Humboldt, 1859)\n\nIn First Order Logic of the inverse property:\n- O24(x,y) ⇒ S21(x)\n- O24(x,y) ⇒ S15(y)\n- O24(x,y) ⇒ O35(x,y)\n- P39(x,y) ⇒ O24(x,y)\n- P39(x,y) ⇔ O24(x,y) ∧ E18(x) ∧ ¬S25(y)\n- O24(x,y) ∧ E5(y) ⇒ P132(x,y)\n- O24(x,y) ∧ E18(y) ∧ E92(z) ∧ P196(y,z) ⇒ P132(x,z)\n- (reminder: E18(y) ⇒ (∃z) [E92(z) ∧ P196(y,z)] and z is unique)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O25_contains": {
@@ -999,6 +1043,7 @@
    ],
    "inverse": "crmsci:O25i_is_contained_in",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property describes that an instance of S10 Material Substantial was or is contained in another instance of S10 Material Substantial regardless of whether the identity of the involved instances is based on the persistence of the form of material or on material substance that may change form.\n\nExamples:\n- The opal specimen from Jalisco in Mexico (E18) contains the fluid inclusion of the specimen (S14). (Rentro, 2019)\n\nIn First Order Logic:\n- O25(x,y) ⇒ S10(x)\n- O25(x,y) ⇒ S10(y)\n- P46(x,y) ⇒ O25(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O25i_is_contained_in": {
@@ -1013,6 +1058,7 @@
    ],
    "inverse": "crmsci:O25_contains",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property describes that an instance of S10 Material Substantial was or is contained in another instance of S10 Material Substantial regardless of whether the identity of the involved instances is based on the persistence of the form of material or on material substance that may change form.\n\nExamples of the inverse property:\n- The opal specimen from Jalisco in Mexico (E18) contains the fluid inclusion of the specimen (S14). (Rentro, 2019)\n\nIn First Order Logic of the inverse property:\n- O25(x,y) ⇒ S10(x)\n- O25(x,y) ⇒ S10(y)\n- P46(x,y) ⇒ O25(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O27_split": {
@@ -1029,6 +1075,7 @@
    "superproperties": [
     "crmsci:O3_sampled_from"
    ],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property associates an instance of S24 Sample Splitting with the instance of S13 Sample which is the original sample being split.\n\nExamples:\n- The subsampling activity by Godfrey et al. in 2000 (S24) split the homogenous Sample (S13). [Part of the finely ground sample from fragment GT993 was taken to be used in ICP-AES analysis.] (Godfrey et al., 2002)\n\nIn First Order Logic:\n- O27(x,y) ⇒ S24(x)\n- O27(x,y) ⇒ S13(y)\n- O27(x,y) ⇒ O3(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O27i_was_source_for": {
@@ -1045,6 +1092,7 @@
    "superproperties": [
     "crmsci:O3i_was_sample_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S24 Sample Splitting with the instance of S13 Sample which is the original sample being split.\n\nExamples of the inverse property:\n- The subsampling activity by Godfrey et al. in 2000 (S24) split the homogenous Sample (S13). [Part of the finely ground sample from fragment GT993 was taken to be used in ICP-AES analysis.] (Godfrey et al., 2002)\n\nIn First Order Logic of the inverse property:\n- O27(x,y) ⇒ S24(x)\n- O27(x,y) ⇒ S13(y)\n- O27(x,y) ⇒ O3(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O28_is_conceptually_greater_than": {
@@ -1059,6 +1107,7 @@
    ],
    "inverse": "crmsci:O28i_is_conceptually_less_than",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property associates an instance of E55 Type from a particular concept scheme or vocabulary to be declared as having an order relative to other instances of E55 Type in the same or other concept schemes, without necessarily having a specific value associated with either instance. This allows, for example, for an E55 Type instance representing the concept of \"good\" in a conservation report vocabulary to be greater than the E55 Type instance representing the concept of \"average\" in the same vocabulary. This property is transitive, and thus if \"average\" is greater than \"poor\", then \"good\" is also greater than \"poor\". In the domain of statistics, types that participate in this kind of relationship are called \"Ordinal Variables\"; as opposed to those without order which are called \"Nominal Variables\". This property allows for queries that select based on the relative position of participating E55 Types.\n\nExamples:\n- In the condition survey of the manuscripts of the library of the Saint Catherine Monastery, the option ‘supple’ (E55) is conceptually greater than the option ‘stiff’ (E55). [These options are used for assessing parchment on page 2, section 2 of the survey form and within the context of the dry conditions of the Sinai desert where the Monastery is, ‘supple’ is considered better because it is less brittle] (Pickwoad, 2004)\n\nIn First Order Logic:\n- O28(x,y) ⇒ E55(x)\n- O28(x,y) ⇒ E55(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O28i_is_conceptually_less_than": {
@@ -1073,6 +1122,7 @@
    ],
    "inverse": "crmsci:O28_is_conceptually_greater_than",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of E55 Type from a particular concept scheme or vocabulary to be declared as having an order relative to other instances of E55 Type in the same or other concept schemes, without necessarily having a specific value associated with either instance. This allows, for example, for an E55 Type instance representing the concept of \"good\" in a conservation report vocabulary to be greater than the E55 Type instance representing the concept of \"average\" in the same vocabulary. This property is transitive, and thus if \"average\" is greater than \"poor\", then \"good\" is also greater than \"poor\". In the domain of statistics, types that participate in this kind of relationship are called \"Ordinal Variables\"; as opposed to those without order which are called \"Nominal Variables\". This property allows for queries that select based on the relative position of participating E55 Types.\n\nExamples of the inverse property:\n- In the condition survey of the manuscripts of the library of the Saint Catherine Monastery, the option ‘supple’ (E55) is conceptually greater than the option ‘stiff’ (E55). [These options are used for assessing parchment on page 2, section 2 of the survey form and within the context of the dry conditions of the Sinai desert where the Monastery is, ‘supple’ is considered better because it is less brittle] (Pickwoad, 2004)\n\nIn First Order Logic of the inverse property:\n- O28(x,y) ⇒ E55(x)\n- O28(x,y) ⇒ E55(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O29_removed_sub-sample": {
@@ -1089,6 +1139,7 @@
    "superproperties": [
     "crmsci:O5_removed"
    ],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property associates an instance of S24 Sample Splitting with the resulting instance of S13 Sample that has been removed from the original sample. The new sample (i.e. the sub-sample) maintains the characteristic qualities of the original.\n\nExamples:\n- The subsampling activity by Godfrey et al. in 2000 (S24) removed sub-sample the ICP-AES subsample (S13). [This sub-sample was used for elemental analysis using inductively coupled plasma atomic emission spectrometry (ICP-AES) to reveal the composition of the original sample.] (Godfrey et al., 2002)\n\nIn First Order Logic:\n- O29(x,y) ⇒ S24(x)\n- O29(x,y) ⇒ S13(y)\n- O29(x,y) ⇒ O5(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O29i_was_sub-sample_removed_by": {
@@ -1105,6 +1156,7 @@
    "superproperties": [
     "crmsci:O5i_was_removed_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S24 Sample Splitting with the resulting instance of S13 Sample that has been removed from the original sample. The new sample (i.e. the sub-sample) maintains the characteristic qualities of the original.\n\nExamples of the inverse property:\n- The subsampling activity by Godfrey et al. in 2000 (S24) removed sub-sample the ICP-AES subsample (S13). [This sub-sample was used for elemental analysis using inductively coupled plasma atomic emission spectrometry (ICP-AES) to reveal the composition of the original sample.] (Godfrey et al., 2002)\n\nIn First Order Logic of the inverse property:\n- O29(x,y) ⇒ S24(x)\n- O29(x,y) ⇒ S13(y)\n- O29(x,y) ⇒ O5(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O30_determined_position": {
@@ -1119,6 +1171,7 @@
    ],
    "inverse": null,
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S23 Position Determination with an instance of E94 Space Primitive that is the result of calculating or concluding an actual position as an integral part of the activity of determining the position. In case the calculation is done later in another context, it should be regarded as the result of a distinct instance of S6 Data Evaluation. The instance of E94 Space Primitive approximates the place occupied by the entity whose position is being determined by the constituting observations.\n\nExamples:\n- The determination of the position of the Titanic for the initial distress call after hitting an iceberg (S23) determined position 41°44′N 50°24′W (E94). [This was quickly determined via ‘dead reckoning’, i.e. based on the distance travelled since the previous known location, extrapolating a previous dead reckoning for 14 April 1912 20:00] (Halpern, 2011; Boxhall, 1962)\n- The determination of the position of the Titanic by officer Joseph G. Boxhall after the initial distress signal was sent (S23) determined position 41°46′N 50°14′W (E94). [This was again determined via dead reckoning but extrapolating Boxhall's own determination shortly after 20:00, and revised the original position.] (Halpern, 2011; Boxhall, 1962)\n- The calculation of the position of the Titanic by Robert Ballard's team after the Titanic ship-wreck was found (S23) determined position 41°43′32′′N 49°56′49′′W (E94). [This was the position of the centre of the ‘boiler field’, part of the Titanic debris] (Ballard et al., 1987)\n- The determination of the position of the Titanic at the time of the collision (S23), by Samuel Halpern in 2007, determined position 41°45.5′N 49°55′W (E94). [This was based on the position of the boiler field and the ocean drift at the time.] (Halpern, 2007)\n\nIn First Order Logic:\n- O30(x,y) ⇒ S23(x)\n- O30(x,y) ⇒ E94(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O31_has_validity_time-span": {
@@ -1135,6 +1188,7 @@
    "superproperties": [
     "crm:P4_has_time-span"
    ],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nFull path: S23 Position Determination. O36 expressed the observed as (was observed by): S28 Observable Situation. J24 held at least for (is at least validity of): E52 Time-Span\n\nScope note:\nThis property associates an instance of S23 Position Determination with the instance of E52 Time-Span for which the determination is valid according to the observer at the time of the observation. No inferences can be made in relation to the validity of the determination outside this time-span, despite the fact that some entities are relatively stable, and their positions may remain the same after the determination within the relevant precision.\nThe time-span of validity should fall within the overall time-span of the process of determination. This property should be instantiated if the overall time-span of the process of determination is not sufficiently precise for the purpose and precision of the determination. An example would be the time that a ship reached an assumed position after running for a measured temporal duration with a measured speed and direction from a known position.\n\nExamples:\n- The determination of the position of the Titanic for the initial distress call after hitting an iceberg (S23) has validity time-span the time of the collision (E52). [This is a plausible guess based on Boxhall’s account; the collision was on 14 April 1912 23:40 ship’s time.] (Halpern, 2011; Boxhall, 1962)\n- The determination of the position of the Titanic by officer Joseph G. Boxhall after the initial distress signal was sent (S23) has validity time-span the time of the collision (E52). [Boxhall was convinced of the correctness of his position determination until his death.] (Halpern, 2011; Boxhall, 1962)\n- The determination of the position of the Titanic by Robert Ballard's team after the Titanic ship-wreck was found (S23) has validity time-span the time of the position determination (E52). [This period falls within the 1st of September 1985 00:48, i.e. the first encounter of a piece of Titanic debris and 1987] (Ballard et al., 1987)\n- The determination of the position of Messner and Habeler in May 8, 1978 (S23) has validity time-span 8.5.1978 noon (E52). (Messner 1978, Roberts 2003)\n\nIn First Order Logic:\n- O31(x,y) ⇒ S23(x)\n- O31(x,y) ⇒ E52(y)\n- O31(x,y) ∧ E52(z) ∧ P4(x,z) ⇒ P86(y,z))",
    "file": "CRMsci_v3.2.rdf"
   },
   "O31i_is_time-span_validity_for": {
@@ -1151,6 +1205,7 @@
    "superproperties": [
     "crm:P4i_is_time-span_of"
    ],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nFull path of the inverse property: S23 Position Determination. O36 expressed the observed as (was observed by): S28 Observable Situation. J24 held at least for (is at least validity of): E52 Time-Span\n\nScope note of the inverse property:\nThis property associates an instance of S23 Position Determination with the instance of E52 Time-Span for which the determination is valid according to the observer at the time of the observation. No inferences can be made in relation to the validity of the determination outside this time-span, despite the fact that some entities are relatively stable, and their positions may remain the same after the determination within the relevant precision.\nThe time-span of validity should fall within the overall time-span of the process of determination. This property should be instantiated if the overall time-span of the process of determination is not sufficiently precise for the purpose and precision of the determination. An example would be the time that a ship reached an assumed position after running for a measured temporal duration with a measured speed and direction from a known position.\n\nExamples of the inverse property:\n- The determination of the position of the Titanic for the initial distress call after hitting an iceberg (S23) has validity time-span the time of the collision (E52). [This is a plausible guess based on Boxhall’s account; the collision was on 14 April 1912 23:40 ship’s time.] (Halpern, 2011; Boxhall, 1962)\n- The determination of the position of the Titanic by officer Joseph G. Boxhall after the initial distress signal was sent (S23) has validity time-span the time of the collision (E52). [Boxhall was convinced of the correctness of his position determination until his death.] (Halpern, 2011; Boxhall, 1962)\n- The determination of the position of the Titanic by Robert Ballard's team after the Titanic ship-wreck was found (S23) has validity time-span the time of the position determination (E52). [This period falls within the 1st of September 1985 00:48, i.e. the first encounter of a piece of Titanic debris and 1987] (Ballard et al., 1987)\n- The determination of the position of Messner and Habeler in May 8, 1978 (S23) has validity time-span 8.5.1978 noon (E52). (Messner 1978, Roberts 2003)\n\nIn First Order Logic of the inverse property:\n- O31(x,y) ⇒ S23(x)\n- O31(x,y) ⇒ E52(y)\n- O31(x,y) ∧ E52(z) ∧ P4(x,z) ⇒ P86(y,z))",
    "file": "CRMsci_v3.2.rdf"
   },
   "O32_determined_position_of": {
@@ -1167,6 +1222,7 @@
    "superproperties": [
     "crmsci:O35_observed_entity"
    ],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of S23 Position Determination with the instance of S15 Observable Entity whose position is being determined.\n\nExamples:\n- The determination of the position of the Titanic for the initial distress call after hitting an iceberg (S23) determined position of the Titanic (E22). (Halpern, 2011)\n- The determination of the position of the Titanic by officer Joseph G. Boxhall after the initial distress signal was sent (S23) determined position of the Titanic (E22) (Halpern, 2011)\n- The determination of the position of the Titanic by Robert Ballard's team after the Titanic ship-wreck was found (S23) determined position of the Titanic. [More precisely it determined the position of the centre of the ‘boiler field’ of Titanic’s debris] (E22) (Ballard et al., 1987)\n- The determination of the position of the Titanic at the time of the collision (S23) by Samuel Halpern in 2007, determined position of the Titanic (E22)\n- The determination of the position of Messner and Habeler in May 8, 1978 (S23) determined position of Reinhold Messner and Peter Habeler (E20) (Messner 1978)\n\nIn First Order Logic:\n- O32(x,y) ⇒ S23(x)\n- O32(x,y) ⇒ S15(y)\n- O32(x,y) ⇒ (∃z,u,v,w) [E93(z) ∧ P195(z,y) ∧ E52(w) ∧ O31(x,w) ∧ P164(z,w) ∧ E94(v) ∧ O30(x,v) ∧ E53(u) ∧ P161(z,u) ∧ P121(v,u)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O32i_was_located_by": {
@@ -1183,6 +1239,7 @@
    "superproperties": [
     "crmsci:O35i_was_observed_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S23 Position Determination with the instance of S15 Observable Entity whose position is being determined.\n\nExamples of the inverse property:\n- The determination of the position of the Titanic for the initial distress call after hitting an iceberg (S23) determined position of the Titanic (E22). (Halpern, 2011)\n- The determination of the position of the Titanic by officer Joseph G. Boxhall after the initial distress signal was sent (S23) determined position of the Titanic (E22) (Halpern, 2011)\n- The determination of the position of the Titanic by Robert Ballard's team after the Titanic ship-wreck was found (S23) determined position of the Titanic. [More precisely it determined the position of the centre of the ‘boiler field’ of Titanic’s debris] (E22) (Ballard et al., 1987)\n- The determination of the position of the Titanic at the time of the collision (S23) by Samuel Halpern in 2007, determined position of the Titanic (E22)\n- The determination of the position of Messner and Habeler in May 8, 1978 (S23) determined position of Reinhold Messner and Peter Habeler (E20) (Messner 1978)\n\nIn First Order Logic of the inverse property:\n- O32(x,y) ⇒ S23(x)\n- O32(x,y) ⇒ S15(y)\n- O32(x,y) ⇒ (∃z,u,v,w) [E93(z) ∧ P195(z,y) ∧ E52(w) ∧ O31(x,w) ∧ P164(z,w) ∧ E94(v) ∧ O30(x,v) ∧ E53(u) ∧ P161(z,u) ∧ P121(v,u)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O33_is_relative_to": {
@@ -1199,6 +1256,7 @@
    "superproperties": [
     "crmsci:O12i_is_dimension_of"
    ],
+   "scope_note": "Quantification: many to many, necessary (2,n:0,n)\n\nScope note:\nThis property associates an instance of S25 Relative Dimension with one of the instances of S15 Observable Entity between which it was holding.\n\nExamples:\n- The distance between the Moon and the Earth is relative to the Moon. [The distance to the Moon can be measured with millimetre precision.] (‘Lunar Laser Ranging experiments’, 2024)\n- The distance between the Moon and the Earth is relative to The Earth (S10). (‘Lunar Laser Ranging experiments’, 2024)\n- The angle between the Sun and Moon with a half-moon at daylight as measured by Aristarchus of Samos on an unknown day around 280 B.C. is relative to the Moon (E18). (Berggren and Sidoli, 2007)\n- The angle between the Sun and Moon with a half-moon at daylight as measured by Aristarchus of Samos on an unknown day around 280 B.C. is relative to the Sun (E18). (Berggren and Sidoli, 2007)\n- The angle between the summit of the Pico del Teide, Tenerife and a horizontal level as measured by Alexander von Humboldt in the harbour of Orotava in Tenerife on the 19th of June 1799 is relative to the Pico del Teide (E26). (Humboldt, 1859)\n- The distance of Reinhold Messner and Peter Habeler from Mount Everest summit 8.5.1978 (S25) is relative to Reinhold Messner and Peter Habeler (E20). (Messner 1978, Roberts 2003)\n- The distance of Reinhold Messner and Peter Habeler from Mount Everest summit 8.5.1978 (S25) is relative to Mount Everest summit (E27). (Messner 1978, Roberts 2003)\n\nIn First Order Logic:\n- O33(x,y) ⇒ S25(x)\n- O33(x,y) ⇒ S15(y)\n- O33(x,y) ⇒ O12i(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O33i_has_relative_dimension": {
@@ -1215,6 +1273,7 @@
    "superproperties": [
     "crmsci:O12_has_dimension"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (2,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S25 Relative Dimension with one of the instances of S15 Observable Entity between which it was holding.\n\nExamples of the inverse property:\n- The distance between the Moon and the Earth is relative to the Moon. [The distance to the Moon can be measured with millimetre precision.] (‘Lunar Laser Ranging experiments’, 2024)\n- The distance between the Moon and the Earth is relative to The Earth (S10). (‘Lunar Laser Ranging experiments’, 2024)\n- The angle between the Sun and Moon with a half-moon at daylight as measured by Aristarchus of Samos on an unknown day around 280 B.C. is relative to the Moon (E18). (Berggren and Sidoli, 2007)\n- The angle between the Sun and Moon with a half-moon at daylight as measured by Aristarchus of Samos on an unknown day around 280 B.C. is relative to the Sun (E18). (Berggren and Sidoli, 2007)\n- The angle between the summit of the Pico del Teide, Tenerife and a horizontal level as measured by Alexander von Humboldt in the harbour of Orotava in Tenerife on the 19th of June 1799 is relative to the Pico del Teide (E26). (Humboldt, 1859)\n- The distance of Reinhold Messner and Peter Habeler from Mount Everest summit 8.5.1978 (S25) is relative to Reinhold Messner and Peter Habeler (E20). (Messner 1978, Roberts 2003)\n- The distance of Reinhold Messner and Peter Habeler from Mount Everest summit 8.5.1978 (S25) is relative to Mount Everest summit (E27). (Messner 1978, Roberts 2003)\n\nIn First Order Logic of the inverse property:\n- O33(x,y) ⇒ S25(x)\n- O33(x,y) ⇒ S15(y)\n- O33(x,y) ⇒ O12i(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O34_has_vertex": {
@@ -1231,6 +1290,7 @@
    "superproperties": [
     "crmsci:O33_is_relative_to"
    ],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of S26 Angle with the instance of S15 Observable Entity that includes in its extent the vertex of the former.\nTypical examples are respective marked spots on Earth or a ship where a theodolite (‘Theodolite’, 2025), a sextant (‘Sextant’, 2025), or a compass is positioned during a position measurement.\n\nExamples:\n- The angle between the Sun and Moon with a half-moon at daylight as measured by Aristarchus of Samos on an unknown day around 280 B.C. (S26) has vertex Aristarchus of Samos (E21) (Berggren and Sidoli, 2007)\n- The angle between the summit of the Pico del Teide, Tenerife and a horizontal level, measured by Alexander von Humboldt on the 19th of June 1799 (S26) has vertex the harbour of Orotava in Tenerife (E25). (Humboldt, 1859)\n\nIn First Order Logic:\n- O34(x,y) ⇒ S26(x)\n- O34(x,y) ⇒ S15(y)\n- O34(x,y) ⇒ O33(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O34i_is_vertex_of": {
@@ -1247,6 +1307,7 @@
    "superproperties": [
     "crmsci:O33i_has_relative_dimension"
    ],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S26 Angle with the instance of S15 Observable Entity that includes in its extent the vertex of the former.\nTypical examples are respective marked spots on Earth or a ship where a theodolite (‘Theodolite’, 2025), a sextant (‘Sextant’, 2025), or a compass is positioned during a position measurement.\n\nExamples of the inverse property:\n- The angle between the Sun and Moon with a half-moon at daylight as measured by Aristarchus of Samos on an unknown day around 280 B.C. (S26) has vertex Aristarchus of Samos (E21) (Berggren and Sidoli, 2007)\n- The angle between the summit of the Pico del Teide, Tenerife and a horizontal level, measured by Alexander von Humboldt on the 19th of June 1799 (S26) has vertex the harbour of Orotava in Tenerife (E25). (Humboldt, 1859)\n\nIn First Order Logic of the inverse property:\n- O34(x,y) ⇒ S26(x)\n- O34(x,y) ⇒ S15(y)\n- O34(x,y) ⇒ O33(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O35_observed_entity": {
@@ -1261,6 +1322,7 @@
    ],
    "inverse": "crmsci:O35i_was_observed_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nFull path: S27 Observation. O36 expressed the observed as (was the expression of): S28 Observable Situation. O40 refers to observable entity (is referred to in): S15 Observable Entity\n\nScope note:\nThis property associates an instance of S27 Observation with one of the instances of S15 Observable Entity that were observed. Specifically, it describes that a thing, a feature, a phenomenon, or some process, is observed by an activity of S27 Observation.\nThis property is a strong shortcut for the detailed path from S27 Observation through O36 expressed the observed as (was the expression of), S28 Observable Situation, O40 refers to observable entity (is referred to in), to S15 Observable Entity.\n\nExamples:\n- The engineers’ observation on the slope of Panagopoula coastal site, near Patras, on the 25th–26th April 1971 and the 3rd May 1971 (S4) observed entity the rotational landslide at the same site (E4). (Tavoularis et al., 2017)\n\nIn First Order Logic:\n- O35(x,y) ⇒ S27(x)\n- O35(x,y) ⇒ S15(y)\n- O35(x,y) ⇔ (∃z) [S28(z) ∧ O36(x,z) ∧ O40(z,y)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O35i_was_observed_by": {
@@ -1275,6 +1337,7 @@
    ],
    "inverse": "crmsci:O35_observed_entity",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nFull path of the inverse property: S27 Observation. O36 expressed the observed as (was the expression of): S28 Observable Situation. O40 refers to observable entity (is referred to in): S15 Observable Entity\n\nScope note of the inverse property:\nThis property associates an instance of S27 Observation with one of the instances of S15 Observable Entity that were observed. Specifically, it describes that a thing, a feature, a phenomenon, or some process, is observed by an activity of S27 Observation.\nThis property is a strong shortcut for the detailed path from S27 Observation through O36 expressed the observed as (was the expression of), S28 Observable Situation, O40 refers to observable entity (is referred to in), to S15 Observable Entity.\n\nExamples of the inverse property:\n- The engineers’ observation on the slope of Panagopoula coastal site, near Patras, on the 25th–26th April 1971 and the 3rd May 1971 (S4) observed entity the rotational landslide at the same site (E4). (Tavoularis et al., 2017)\n\nIn First Order Logic of the inverse property:\n- O35(x,y) ⇒ S27(x)\n- O35(x,y) ⇒ S15(y)\n- O35(x,y) ⇔ (∃z) [S28(z) ∧ O36(x,z) ∧ O40(z,y)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O36_expressed_the_observed_as": {
@@ -1289,6 +1352,7 @@
    ],
    "inverse": "crmsci:O36i_was_the_expression_of",
    "superproperties": [],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nFull path: S27 Observation. J2 concluded that (was concluded by): I2 Belief. J4 that (is subject of): S28 Observable Situation. J5 holds to be: I6 Belief Value (= “True”)\n\nScope note:\nThis property associates an instance of Observation with an instance of S28 Observable Situation that the actors carrying out the observation used to express the observed phenomena of their interests. The alleged time-span of the observed situation must be equal to or within the overall time-span of the domain instance used for this property. A narrower time-span of validity for the observed situation can be documented via the property S28 Observable Situation. J24 held at least for (is at least validity of): E52 Time-Span.\nThis property is a strong shortcut for the path from S27 Observation through J2 concluded that (was concluded by), I2 Belief, J4 that (is subject of), S28 Observable Situation, J5 holds to be, to I6 Belief Value (= “True”).\n\nExamples:\n- The observation between April, 25 and May, 3 1971 at the slope of the coastal region of Panagopoula (S27), expressed the observed as the rotational landslide on the same site (S15). (Tavoularis et al., 2017)\n- The survey of Sinai MS GREEK 418 (S4) expressed the observed as a detached triple-braided clasp strap (S15). (Honey and Pickwoad, 2010)\n\nIn First Order Logic:\n- O36(x,y) ⇒ S27(x)\n- O36(x,y) ⇒ S28(y)\n- O36(x,y) ⇔ S27(x) ∧ S28(y) ∧ (∃u) [I2(u) ∧ J2(x,u) ∧ J4(u,y) ∧ J5(u,‘TRUE’)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O36i_was_the_expression_of": {
@@ -1303,6 +1367,7 @@
    ],
    "inverse": "crmsci:O36_expressed_the_observed_as",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nFull path of the inverse property: S27 Observation. J2 concluded that (was concluded by): I2 Belief. J4 that (is subject of): S28 Observable Situation. J5 holds to be: I6 Belief Value (= “True”)\n\nScope note of the inverse property:\nThis property associates an instance of Observation with an instance of S28 Observable Situation that the actors carrying out the observation used to express the observed phenomena of their interests. The alleged time-span of the observed situation must be equal to or within the overall time-span of the domain instance used for this property. A narrower time-span of validity for the observed situation can be documented via the property S28 Observable Situation. J24 held at least for (is at least validity of): E52 Time-Span.\nThis property is a strong shortcut for the path from S27 Observation through J2 concluded that (was concluded by), I2 Belief, J4 that (is subject of), S28 Observable Situation, J5 holds to be, to I6 Belief Value (= “True”).\n\nExamples of the inverse property:\n- The observation between April, 25 and May, 3 1971 at the slope of the coastal region of Panagopoula (S27), expressed the observed as the rotational landslide on the same site (S15). (Tavoularis et al., 2017)\n- The survey of Sinai MS GREEK 418 (S4) expressed the observed as a detached triple-braided clasp strap (S15). (Honey and Pickwoad, 2010)\n\nIn First Order Logic of the inverse property:\n- O36(x,y) ⇒ S27(x)\n- O36(x,y) ⇒ S28(y)\n- O36(x,y) ⇔ S27(x) ∧ S28(y) ∧ (∃u) [I2(u) ∧ J2(x,u) ∧ J4(u,y) ∧ J5(u,‘TRUE’)]",
    "file": "CRMsci_v3.2.rdf"
   },
   "O37_expressed_the_observed_as_observable_proposition": {
@@ -1320,6 +1385,7 @@
     "crminf:J33_assigned_propositions",
     "crmsci:O36_expressed_the_observed_as"
    ],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of S4 Single Observation with the instance of S29 Observable Proposition that the actors carrying out the observation used to express the observed phenomenon of interest. This property forms a logical interface between observing single propositions or more generally observable situations. It is particularly relevant for implementing effective queries. For documentation, the use of the simpler shortcut properties, i.e., O8 observed (was observed by), O9 observed property type (property type was observed by), and O16 observed value (value was observed by) will typically be the preferred approach.\nThe property is part of the fully developed path from S4 Single Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, O38 has domain (is domain of), S15 Observable Entity, which is shortcut by O8 observed (was observed by).\nThe property is part of the fully developed path from S4 Single Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, J31 has range (is range of), E1 CRM Entity, which is shortcut by O16 observed value (value was observed by).\nThe property is part of the fully developed path from S4 Single Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, J32 has property type (is property type of), E55 Type, which is shortcut by O9 observed property type (property type was observed by).\n\nExamples:\n- The inspection of the burial arrangement in La Tomba dell'Aryballos sospeso on the left bench by Prof. Alessandro Mandolesi on the 21st of September 2013 (S4) expressed the observed as observable proposition the proposition set with content {The burial arrangement in La Tomba dell’Aryballos sospeso on the left bench (E22 Human-Made Object} (S29). (Mandolesi, 2013)\n\nIn First Order Logic:\n- O37(x,y) ⇒ S4(x)\n- O37(x,y) ⇒ S29(y)\n- O37(x,y) ⇒ O36(x,y)\n- O37(x,y) ⇒ J33(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O37i_was_observable_proposition_characterized_by": {
@@ -1337,6 +1403,7 @@
     "crminf:J33i_is_assigned_by",
     "crmsci:O36i_was_the_expression_of"
    ],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S4 Single Observation with the instance of S29 Observable Proposition that the actors carrying out the observation used to express the observed phenomenon of interest. This property forms a logical interface between observing single propositions or more generally observable situations. It is particularly relevant for implementing effective queries. For documentation, the use of the simpler shortcut properties, i.e., O8 observed (was observed by), O9 observed property type (property type was observed by), and O16 observed value (value was observed by) will typically be the preferred approach.\nThe property is part of the fully developed path from S4 Single Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, O38 has domain (is domain of), S15 Observable Entity, which is shortcut by O8 observed (was observed by).\nThe property is part of the fully developed path from S4 Single Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, J31 has range (is range of), E1 CRM Entity, which is shortcut by O16 observed value (value was observed by).\nThe property is part of the fully developed path from S4 Single Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, J32 has property type (is property type of), E55 Type, which is shortcut by O9 observed property type (property type was observed by).\n\nExamples of the inverse property:\n- The inspection of the burial arrangement in La Tomba dell'Aryballos sospeso on the left bench by Prof. Alessandro Mandolesi on the 21st of September 2013 (S4) expressed the observed as observable proposition the proposition set with content {The burial arrangement in La Tomba dell’Aryballos sospeso on the left bench (E22 Human-Made Object} (S29). (Mandolesi, 2013)\n\nIn First Order Logic of the inverse property:\n- O37(x,y) ⇒ S4(x)\n- O37(x,y) ⇒ S29(y)\n- O37(x,y) ⇒ O36(x,y)\n- O37(x,y) ⇒ J33(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O38_has_domain": {
@@ -1354,6 +1421,7 @@
     "crminf:J30_has_domain",
     "crmsci:O40_refers_to_observable_entity"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of S29 Observable Proposition with an instance of S15 Observable Entity that must appear as the only domain instance of the proposition in the content of the former.\nThis property is part of the fully developed path from S4 Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, O38 has domain (is domain of), SO15 Observable Entity, which is shortcut by O8 observed (was observed by).\n\nExamples:\n- The proposition set with content: {The burial arrangement on the left bench in La Tomba dell’Aryballos sospeso (E22 Human-Made Object)} (S29) has domain the burial arrangement in La Tomba dell’Aryballos sospeso on the left bench (E22 Human-Made Object). (Mandolesi, 2013)\n- The proposition set with content: {The skeleton on the left bench in La Tomba dell’Aryballos sospeso (E20 Biological Object) forms part of the burial arrangement on the left bench in La Tomba dell Aryballos sospeso} (S29) has domain the skeleton on the left bench in La Tomba dell’Aryballos sospeso (E20). (Mandolesi, 2013)\n\nIn First Order Logic:\n- O38(x,y) ⇒ S29(x)\n- O38(x,y) ⇒ S15(y)\n- O38(x,y) ⇒ O40(x,y)\n- O38(x,y) ⇒ J30(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O38i_is_domain_of": {
@@ -1371,6 +1439,7 @@
     "crminf:J30i_is_domain_of",
     "crmsci:O40i_is_referred_to_in"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S29 Observable Proposition with an instance of S15 Observable Entity that must appear as the only domain instance of the proposition in the content of the former.\nThis property is part of the fully developed path from S4 Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, O38 has domain (is domain of), SO15 Observable Entity, which is shortcut by O8 observed (was observed by).\n\nExamples of the inverse property:\n- The proposition set with content: {The burial arrangement on the left bench in La Tomba dell’Aryballos sospeso (E22 Human-Made Object)} (S29) has domain the burial arrangement in La Tomba dell’Aryballos sospeso on the left bench (E22 Human-Made Object). (Mandolesi, 2013)\n- The proposition set with content: {The skeleton on the left bench in La Tomba dell’Aryballos sospeso (E20 Biological Object) forms part of the burial arrangement on the left bench in La Tomba dell Aryballos sospeso} (S29) has domain the skeleton on the left bench in La Tomba dell’Aryballos sospeso (E20). (Mandolesi, 2013)\n\nIn First Order Logic of the inverse property:\n- O38(x,y) ⇒ S29(x)\n- O38(x,y) ⇒ S15(y)\n- O38(x,y) ⇒ O40(x,y)\n- O38(x,y) ⇒ J30(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O39_observed_dimension": {
@@ -1385,6 +1454,7 @@
    ],
    "inverse": "crmsci:O39i_was_observed_in",
    "superproperties": [],
+   "scope_note": "Quantification: one to one, necessary (1,1:0,1)\n\nScope note:\nThis property records the dimension of an instance of S15 Observable Entity or a specific constellation of such instances that was observed in an instance of S21 Measurement. The observed items should be documented using the property O24 measured (was measured by).\nOne measurement activity may determine only one dimension of an instance of S15 Observable Entity or a specific constellation of such instances. Such a dimension may be any observable and quantifiable aspect of the latter. Weight, length, spatial or temporal distances are characteristic kinds of dimensions in this sense.\nA dimension of one or more instances of S15 Observable Entity may be determined either by direct observation or using recorded evidence. However, determination by measuring requires the presence of the measured items. Other methods may constitute other kinds of instances of I1 Argumentation.\nEven though knowledge of the value of a dimension requires measurement, the dimension may be an object of discourse prior to, or even without, any measurement being made.\nThis property is a part of the fully developed path from S15 Observable Entity through O24i was measured by (measured), S21 Measurement, O39 observed dimension (was observed in) to E54 Dimension.\nIn case the instance of S21 Measurement is more specifically an instance of E16 Measurement, the instance of E54 Dimension cannot be an instance of S25 Relative Dimension and using the property O39 observed dimension (was observed in) is equivalent to using the property P40 observed dimension (was observed in). In other words, using the one implies the other.\nReferring to an instance of E54 Dimension by this property is mutually exclusive to using either property P191 had duration (was duration of) or P179 had sales price (was sales price) to refer to the same instance of E54 Dimension. This follows from the same rule as for O12 has dimension (is dimension of), in the same way as for P40 observed dimension (was observed in) and P43 has dimension (is dimension of).\n\nExamples:\n- The measurement of the angle between the Sun and Moon with a half-moon at daylight as by Aristarchus of Samos on an unknown day around 280 B.C. observed dimension the angle between the Sun and Moon with a half-moon at daylight (S26). [observed as 87 degrees instead of the current value of 89° 50'] (Berggren and Sidoli 2007)\n- The measurement of the angle between the summit of the Pico del Teide, Tenerife and a horizontal level by Alexander von Humboldt in the harbour of Orotava in Tenerife on the 19th of June 1799 observed dimension the angle between the summit of the Pico del Teide, Tenerife and a horizontal level by Alexander von Humboldt in the harbour of Orotava in Tenerife. [observed as 16 ½ degrees]  (Humboldt, 1859)\n\nIn First Order Logic:\n- O39(x,y) ⇒ S21(x)\n- O39(x,y) ⇒ E54(y)\n- P40(x,y) ⇒ O39(x,y)\n- When restricted to E16 Measurement, i.e. to dimensions that pertain to a single physical thing, O39 and P40 are equivalent:\n- P40(x,y) ⇔ O39(x,y) ∧ E16(x) ∧ ¬S25(y)\n- O39(x,y) ∧ E16(x) => ¬S25(y)\n- O39 implies a shortcut O12 with the same y:\n- O39(x,y) ⇒ (∃z) [S15(z) ∧ O24i(z,x) ∧ S21(x) ∧ O39(x,y)] ⇒ (∃z) O12(z,y)\n- Exclusion statements (by deduction from O12):\n- [O39(x,y) ∧ P179(z,w)] ⇒ w≠y\n- [O39(x,y) ∧ P191(z,w)] ⇒ w≠y",
    "file": "CRMsci_v3.2.rdf"
   },
   "O39i_was_observed_in": {
@@ -1399,6 +1469,7 @@
    ],
    "inverse": "crmsci:O39_observed_dimension",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: one to one, necessary (1,1:0,1)\n\nScope note of the inverse property:\nThis property records the dimension of an instance of S15 Observable Entity or a specific constellation of such instances that was observed in an instance of S21 Measurement. The observed items should be documented using the property O24 measured (was measured by).\nOne measurement activity may determine only one dimension of an instance of S15 Observable Entity or a specific constellation of such instances. Such a dimension may be any observable and quantifiable aspect of the latter. Weight, length, spatial or temporal distances are characteristic kinds of dimensions in this sense.\nA dimension of one or more instances of S15 Observable Entity may be determined either by direct observation or using recorded evidence. However, determination by measuring requires the presence of the measured items. Other methods may constitute other kinds of instances of I1 Argumentation.\nEven though knowledge of the value of a dimension requires measurement, the dimension may be an object of discourse prior to, or even without, any measurement being made.\nThis property is a part of the fully developed path from S15 Observable Entity through O24i was measured by (measured), S21 Measurement, O39 observed dimension (was observed in) to E54 Dimension.\nIn case the instance of S21 Measurement is more specifically an instance of E16 Measurement, the instance of E54 Dimension cannot be an instance of S25 Relative Dimension and using the property O39 observed dimension (was observed in) is equivalent to using the property P40 observed dimension (was observed in). In other words, using the one implies the other.\nReferring to an instance of E54 Dimension by this property is mutually exclusive to using either property P191 had duration (was duration of) or P179 had sales price (was sales price) to refer to the same instance of E54 Dimension. This follows from the same rule as for O12 has dimension (is dimension of), in the same way as for P40 observed dimension (was observed in) and P43 has dimension (is dimension of).\n\nExamples of the inverse property:\n- The measurement of the angle between the Sun and Moon with a half-moon at daylight as by Aristarchus of Samos on an unknown day around 280 B.C. observed dimension the angle between the Sun and Moon with a half-moon at daylight (S26). [observed as 87 degrees instead of the current value of 89° 50'] (Berggren and Sidoli 2007)\n- The measurement of the angle between the summit of the Pico del Teide, Tenerife and a horizontal level by Alexander von Humboldt in the harbour of Orotava in Tenerife on the 19th of June 1799 observed dimension the angle between the summit of the Pico del Teide, Tenerife and a horizontal level by Alexander von Humboldt in the harbour of Orotava in Tenerife. [observed as 16 ½ degrees]  (Humboldt, 1859)\n\nIn First Order Logic of the inverse property:\n- O39(x,y) ⇒ S21(x)\n- O39(x,y) ⇒ E54(y)\n- P40(x,y) ⇒ O39(x,y)\n- When restricted to E16 Measurement, i.e. to dimensions that pertain to a single physical thing, O39 and P40 are equivalent:\n- P40(x,y) ⇔ O39(x,y) ∧ E16(x) ∧ ¬S25(y)\n- O39(x,y) ∧ E16(x) => ¬S25(y)\n- O39 implies a shortcut O12 with the same y:\n- O39(x,y) ⇒ (∃z) [S15(z) ∧ O24i(z,x) ∧ S21(x) ∧ O39(x,y)] ⇒ (∃z) O12(z,y)\n- Exclusion statements (by deduction from O12):\n- [O39(x,y) ∧ P179(z,w)] ⇒ w≠y\n- [O39(x,y) ∧ P191(z,w)] ⇒ w≠y",
    "file": "CRMsci_v3.2.rdf"
   },
   "O40_refers_to_observable_entity": {
@@ -1415,6 +1486,7 @@
    "superproperties": [
     "crminf:J28_contains_entity_reference"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S28 Observable Situation with an instance of S15 Observable Entity that appears as an element of one or more propositions in the content of the former.\nThis property serves on one side to relate an instance of S28 Observable Situation to other contexts of interest, in particular when its content is or cannot be represented as a Named Graph in the same knowledge base. On the other hand, it plays a structural role in this model for expressing a minimal formal constraint for the observability of what is referred by an instance of S28 Observable Situation.\nThis property is part of the fully developed path from S4 Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, O38 has domain (is domain of), to S15 Observable Entity, which is strongly shortcut by O8 observed (was observed by).\n\nExamples:\n- The proposition set with content: \n- {Nero on July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Timespan)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within the settlement of Antium (E27 Site) in 64AD\n- }\n- refers to the observable entity Nero Claudius Caesar Drusus Germanicus (E21, S15).\n\nIn First Order Logic:\n- O40(x,y) ⇒ S28(x)\n- O40(x,y) ⇒ S15(y)\n- O40(x,y) ⇒ J28(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O40i_is_referred_to_in": {
@@ -1431,6 +1503,7 @@
    "superproperties": [
     "crminf:J28i_is_referred_to_in"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S28 Observable Situation with an instance of S15 Observable Entity that appears as an element of one or more propositions in the content of the former.\nThis property serves on one side to relate an instance of S28 Observable Situation to other contexts of interest, in particular when its content is or cannot be represented as a Named Graph in the same knowledge base. On the other hand, it plays a structural role in this model for expressing a minimal formal constraint for the observability of what is referred by an instance of S28 Observable Situation.\nThis property is part of the fully developed path from S4 Observation through O37 expressed the observed as observable proposition (was observable proposition characterized by), S29 Observable Proposition, O38 has domain (is domain of), to S15 Observable Entity, which is strongly shortcut by O8 observed (was observed by).\n\nExamples of the inverse property:\n- The proposition set with content: \n- {Nero on July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Timespan)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within the settlement of Antium (E27 Site) in 64AD\n- }\n- refers to the observable entity Nero Claudius Caesar Drusus Germanicus (E21, S15).\n\nIn First Order Logic of the inverse property:\n- O40(x,y) ⇒ S28(x)\n- O40(x,y) ⇒ S15(y)\n- O40(x,y) ⇒ J28(x,y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O41_measured_dimension": {
@@ -1445,6 +1518,7 @@
    ],
    "inverse": "crmsci:O41i_was_measured_in",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of S23 Position Determination with an instance of S25 Relative Dimension that was the result of a measurement carried out as part of the activity of determining the position in order to obtain or complete the necessary information for determining the position, such the distances of the item to be determined from two immobile items with known position, or the compass directions of two light-houses (angles with the Earth’s magnetic field) as seen from a boat for determining the boat’s position.\nOnly the time-critical measurements need to be carried out of as part of the actual domain instance of this property, such as the time elapsed at which an athlete meets a goal with a predetermined distance from the starting point.\nThis property needs not be instantiated in cases in which the actual relative dimensions are not known to the user, such as the distances to the satellites when using GPS devices.\n\nExamples:\n- The determination of the position of Messner and Habeler in May 8, 1978 (S23) measured dimension the distance of Reinhold Messner and Peter Habeler from Mount Everest summit 8.5.1978 (S25) (Messner 1978, Roberts 2003)\n- The determination of the position of the Titanic by officer Joseph G. Boxhall after the initial distress signal was sent (S23) measured dimension the elapsed time from the last fixed star observation 7:30 to the time of the initial distress signal (S25) (Halpern, 2005)\n- [Boxhall said that he used the star fix position for 7:30pm (Probably 7:38pm) that night as his base and used a speed of 22 knots from there to a time of 11:45pm.]\n\nIn First Order Logic:\n- O41(x,y) ⇒ S23(x)\n- O41(x,y) ⇒ S25(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O41i_was_measured_in": {
@@ -1459,6 +1533,7 @@
    ],
    "inverse": "crmsci:O41_measured_dimension",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S23 Position Determination with an instance of S25 Relative Dimension that was the result of a measurement carried out as part of the activity of determining the position in order to obtain or complete the necessary information for determining the position, such the distances of the item to be determined from two immobile items with known position, or the compass directions of two light-houses (angles with the Earth’s magnetic field) as seen from a boat for determining the boat’s position.\nOnly the time-critical measurements need to be carried out of as part of the actual domain instance of this property, such as the time elapsed at which an athlete meets a goal with a predetermined distance from the starting point.\nThis property needs not be instantiated in cases in which the actual relative dimensions are not known to the user, such as the distances to the satellites when using GPS devices.\n\nExamples of the inverse property:\n- The determination of the position of Messner and Habeler in May 8, 1978 (S23) measured dimension the distance of Reinhold Messner and Peter Habeler from Mount Everest summit 8.5.1978 (S25) (Messner 1978, Roberts 2003)\n- The determination of the position of the Titanic by officer Joseph G. Boxhall after the initial distress signal was sent (S23) measured dimension the elapsed time from the last fixed star observation 7:30 to the time of the initial distress signal (S25) (Halpern, 2005)\n- [Boxhall said that he used the star fix position for 7:30pm (Probably 7:38pm) that night as his base and used a speed of 22 knots from there to a time of 11:45pm.]\n\nIn First Order Logic of the inverse property:\n- O41(x,y) ⇒ S23(x)\n- O41(x,y) ⇒ S25(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O42_used_result_of": {
@@ -1473,6 +1548,7 @@
    ],
    "inverse": "crmsci:O42i_results_contributed_to",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property associates an instance of S23 Position Determination with an instance of S27 Observation the results of which were part of the necessary constituting observations of the position determination but carried out earlier, in another context.\nTherefore, the observations must not be a critical component of the validity time-span of the position determination, such the measurement of the distance between the start and the finish line in a 100m sprint race competition. In contrast, the measurement of the elapsed time an athlete reaches the finish line needs to fall within the time-span and be part of the domain instance of this property.\n\nExamples:\n- The determination of the position of the Titanic by officer Joseph G. Boxhall after the initial distress signal was sent (S23) used results of the last fixed star observation 7:30 pm (S27) (Halpern, 2005)\n- [Boxhall said that he used the star fix position for 7:30pm (Probably 7:38pm) that night as his base and used a speed of 22 knots from there to a time of 11:45pm.]\n\nIn First Order Logic:\n- O42(x,y) ⇒ S23(x)\n- O42(x,y) ⇒ S25(y)",
    "file": "CRMsci_v3.2.rdf"
   },
   "O42i_results_contributed_to": {
@@ -1487,6 +1563,7 @@
    ],
    "inverse": "crmsci:O42_used_result_of",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of S23 Position Determination with an instance of S27 Observation the results of which were part of the necessary constituting observations of the position determination but carried out earlier, in another context.\nTherefore, the observations must not be a critical component of the validity time-span of the position determination, such the measurement of the distance between the start and the finish line in a 100m sprint race competition. In contrast, the measurement of the elapsed time an athlete reaches the finish line needs to fall within the time-span and be part of the domain instance of this property.\n\nExamples of the inverse property:\n- The determination of the position of the Titanic by officer Joseph G. Boxhall after the initial distress signal was sent (S23) used results of the last fixed star observation 7:30 pm (S27) (Halpern, 2005)\n- [Boxhall said that he used the star fix position for 7:30pm (Probably 7:38pm) that night as his base and used a speed of 22 knots from there to a time of 11:45pm.]\n\nIn First Order Logic of the inverse property:\n- O42(x,y) ⇒ S23(x)\n- O42(x,y) ⇒ S25(y)",
    "file": "CRMsci_v3.2.rdf"
   }
  }

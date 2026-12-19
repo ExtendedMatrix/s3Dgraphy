@@ -137,6 +137,7 @@
    "superproperties": [
     "crm:P196_defines"
    ],
+   "scope_note": "Quantification: one to one, necessary (1,1:0,1)\n\nScope note:\nThis property describes the 4 dimensional point sets (volumes) in spacetime that the trajectory of an instance of E18 Physical Thing occupies in spacetime in the course of its existence. We include in the occupied space the space filled by the matter of the physical thing and all inner spaces not accessible in regular function.\n\nExamples:\n- H.M.S. Victory (E22) occupied a spatio-temporal trajectory (SP1) from its launching (E12) to its actual location (E9)\n\nIn First Order Logic:\n- Q2(x,y) ⇒ E18(x)\n- Q2(x,y) ⇒ SP1(y)\n- Q2(x,y) ⇔ P196(x,y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q2i_is_occupied_by": {
@@ -153,6 +154,7 @@
    "superproperties": [
     "crm:P196i_is_defined_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to one, necessary (1,1:0,1)\n\nScope note of the inverse property:\nThis property describes the 4 dimensional point sets (volumes) in spacetime that the trajectory of an instance of E18 Physical Thing occupies in spacetime in the course of its existence. We include in the occupied space the space filled by the matter of the physical thing and all inner spaces not accessible in regular function.\n\nExamples of the inverse property:\n- H.M.S. Victory (E22) occupied a spatio-temporal trajectory (SP1) from its launching (E12) to its actual location (E9)\n\nIn First Order Logic of the inverse property:\n- Q2(x,y) ⇒ E18(x)\n- Q2(x,y) ⇒ SP1(y)\n- Q2(x,y) ⇔ P196(x,y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q3_has_temporal_projection": {
@@ -169,6 +171,7 @@
    "superproperties": [
     "crm:P160_has_temporal_projection"
    ],
+   "scope_note": "Quantification: one to one , necessary, dependent (1,1:1,1)\n\nScope note:\nThis property describes the temporal projection of an instance of a SP1 Phenomenal Spacetime Volume. This property can be extended in a future model to a ternary (3-ary) relationship describing the temporal projection under a spatial constraint.\n\nExamples:\n- The spatio-temporal trajectory (SP1) of the H.M.S. Victory (E22) has temporal projection the phenomenal temporal extent from its from its launching to its actual location (SP13)\n\nIn First Order Logic:\n- Q3(x,y) ⇒ SP1(x)\n- Q3(x,y) ⇒ SP13(y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q3i_is_temporal_projection_of": {
@@ -185,6 +188,7 @@
    "superproperties": [
     "crm:P160i_is_temporal_projection_of"
    ],
+   "scope_note": "Quantification of the inverse property: one to one , necessary, dependent (1,1:1,1)\n\nScope note of the inverse property:\nThis property describes the temporal projection of an instance of a SP1 Phenomenal Spacetime Volume. This property can be extended in a future model to a ternary (3-ary) relationship describing the temporal projection under a spatial constraint.\n\nExamples of the inverse property:\n- The spatio-temporal trajectory (SP1) of the H.M.S. Victory (E22) has temporal projection the phenomenal temporal extent from its from its launching to its actual location (SP13)\n\nIn First Order Logic of the inverse property:\n- Q3(x,y) ⇒ SP1(x)\n- Q3(x,y) ⇒ SP13(y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q4_has_spatial_projection": {
@@ -201,6 +205,7 @@
    "superproperties": [
     "crm:P161_has_spatial_projection"
    ],
+   "scope_note": "Quantification: one to many, necessary, dependent (1,n:1,1)\n\nScope note:\nThis property describes the spatial projection of an instance of a SP1 Phenomenal Spacetime Volume on an instance of SP2 Phenomenal Place. Even though the projection of a spacetime volume to one instance of SP3 Reference Space is unique, each reference space gives rise to another projection. The projections overlap at the time of the spacetime volume, the respective instances of SP2 Phenomenal Place may later drift apart, or earlier be yet apart.\nThis property can be extended in a future model to a ternary (3-ary) relationship describing the spatial projection under a temporal constraint.\n\nExamples:\n- The spatio-temporal trajectory (SP1) of the H.M.S. Victory (E22) has spatial projection the phenomenal spatial extent from its from its launching to its actual location (SP2)\n\nIn First Order Logic:\n- Q4(x,y) ⇒ SP1(x)\n- Q4(x,y) ⇒ SP2 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q4i_is_spatial_projection_of": {
@@ -217,6 +222,7 @@
    "superproperties": [
     "crm:P161i_is_spatial_projection_of"
    ],
+   "scope_note": "Quantification of the inverse property: one to many, necessary, dependent (1,n:1,1)\n\nScope note of the inverse property:\nThis property describes the spatial projection of an instance of a SP1 Phenomenal Spacetime Volume on an instance of SP2 Phenomenal Place. Even though the projection of a spacetime volume to one instance of SP3 Reference Space is unique, each reference space gives rise to another projection. The projections overlap at the time of the spacetime volume, the respective instances of SP2 Phenomenal Place may later drift apart, or earlier be yet apart.\nThis property can be extended in a future model to a ternary (3-ary) relationship describing the spatial projection under a temporal constraint.\n\nExamples of the inverse property:\n- The spatio-temporal trajectory (SP1) of the H.M.S. Victory (E22) has spatial projection the phenomenal spatial extent from its from its launching to its actual location (SP2)\n\nIn First Order Logic of the inverse property:\n- Q4(x,y) ⇒ SP1(x)\n- Q4(x,y) ⇒ SP2 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q5_defined_in": {
@@ -231,6 +237,7 @@
    ],
    "inverse": "crmgeo:Q5i_is_reference_space_for",
    "superproperties": [],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of E53 Place with the instance of SP3 Reference Space it is defined in.\n\nExamples:\n- The location of Lord Nelson when he died (E53) defined in the Reference Space (SP3) inside and around the H.M.S. Victory (E22)\n\nIn First Order Logic:\n- Q5(x,y) ⇒ E53(x)\n- Q5(x,y) ⇒ SP3 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q5i_is_reference_space_for": {
@@ -245,6 +252,7 @@
    ],
    "inverse": "crmgeo:Q5_defined_in",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of E53 Place with the instance of SP3 Reference Space it is defined in.\n\nExamples of the inverse property:\n- The location of Lord Nelson when he died (E53) defined in the Reference Space (SP3) inside and around the H.M.S. Victory (E22)\n\nIn First Order Logic of the inverse property:\n- Q5(x,y) ⇒ E53(x)\n- Q5(x,y) ⇒ SP3 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q6_is_at_rest_in_relation_to": {
@@ -259,6 +267,7 @@
    ],
    "inverse": "crmgeo:Q6i_rests_in_relation_to",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary, dependent (1,n:1,n)\n\nScope note:\nThis property associates an instance of SP3 Reference Space with the instance of E18 Physical Thing that is at rest in it. For all instances of E18 Physical Thing exist at least one reference space it is at rest with due to their relative stability of form. Larger constellations of matter may comprise many physical features that are at rest with them.\n\nExamples:\n- The Reference Space (SP3) which is at rest in relation to the H.M.S. Victory (E22)\n\nIn First Order Logic:\n- Q6(x,y) ⇒ SP3 (x)\n- Q6(x,y) ⇒ E18 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q6i_rests_in_relation_to": {
@@ -273,6 +282,7 @@
    ],
    "inverse": "crmgeo:Q6_is_at_rest_in_relation_to",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary, dependent (1,n:1,n)\n\nScope note of the inverse property:\nThis property associates an instance of SP3 Reference Space with the instance of E18 Physical Thing that is at rest in it. For all instances of E18 Physical Thing exist at least one reference space it is at rest with due to their relative stability of form. Larger constellations of matter may comprise many physical features that are at rest with them.\n\nExamples of the inverse property:\n- The Reference Space (SP3) which is at rest in relation to the H.M.S. Victory (E22)\n\nIn First Order Logic of the inverse property:\n- Q6(x,y) ⇒ SP3 (x)\n- Q6(x,y) ⇒ E18 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q7_describes": {
@@ -287,6 +297,7 @@
    ],
    "inverse": "crmgeo:Q7i_is_described_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of SP4 Spatial Coordinate Reference System with the instance of SP3 Reference Space for which it can be used to describe locations.\n\nExamples:\n- The Spatial Coordinate Reference System (SP4) which describes the Reference Space (SP3) in and around the H.M.S. Victory (E22)\n\nIn First Order Logic:\n- Q7(x,y) ⇒ SP4 (x)\n- Q7(x,y) ⇒ SP3 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q7i_is_described_by": {
@@ -301,6 +312,7 @@
    ],
    "inverse": "crmgeo:Q7_describes",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of SP4 Spatial Coordinate Reference System with the instance of SP3 Reference Space for which it can be used to describe locations.\n\nExamples of the inverse property:\n- The Spatial Coordinate Reference System (SP4) which describes the Reference Space (SP3) in and around the H.M.S. Victory (E22)\n\nIn First Order Logic of the inverse property:\n- Q7(x,y) ⇒ SP4 (x)\n- Q7(x,y) ⇒ SP3 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q8_is_fixed_on": {
@@ -315,6 +327,7 @@
    ],
    "inverse": "crmgeo:Q8i_fixes",
    "superproperties": [],
+   "scope_note": "Quantification: one to many, necessary, dependent (1,n:1,1)\n\nScope note:\nThis property defines the physical reference features that ground a spatial coordinate reference system in the real world.\nIn surveying and geodesy this is part of the datum definition and is often a point identified by a physical feature on earth (sometimes monuments) where the earth approximation ellipsoid touches the earth and one axis of the ellipsoid runs through.\n\nExamples:\n- the Spatial Coordinate Reference System (SP4) of the H.M.S. Victory (E22) is fixed on the mast of the H.M.S. Victory (E26)\n\nIn First Order Logic:\n- Q8(x,y) ⇒ SP4 (x)\n- Q8(x,y) ⇒ E26 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q8i_fixes": {
@@ -329,6 +342,7 @@
    ],
    "inverse": "crmgeo:Q8_is_fixed_on",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: one to many, necessary, dependent (1,n:1,1)\n\nScope note of the inverse property:\nThis property defines the physical reference features that ground a spatial coordinate reference system in the real world.\nIn surveying and geodesy this is part of the datum definition and is often a point identified by a physical feature on earth (sometimes monuments) where the earth approximation ellipsoid touches the earth and one axis of the ellipsoid runs through.\n\nExamples of the inverse property:\n- the Spatial Coordinate Reference System (SP4) of the H.M.S. Victory (E22) is fixed on the mast of the H.M.S. Victory (E26)\n\nIn First Order Logic of the inverse property:\n- Q8(x,y) ⇒ SP4 (x)\n- Q8(x,y) ⇒ E26 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q9_place_is_expressed_in_terms_of": {
@@ -343,6 +357,7 @@
    ],
    "inverse": "crmgeo:Q9i_expresses_place",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property defines the coordinate reference system in terms of which a Space Primitive is formulated.\n\nExamples:\n- the Declarative Place the Spatial Coordinate Reference System (SP4) of the H.M.S. Victory (E22) is fixed on the mast of the H.M.S. Victory (E26)\n\nIn First Order Logic:\n- Q9(x,y) ⇒ SP6 (x)\n- Q9(x,y) ⇒ SP4 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q9i_expresses_place": {
@@ -357,6 +372,7 @@
    ],
    "inverse": "crmgeo:Q9_place_is_expressed_in_terms_of",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property defines the coordinate reference system in terms of which a Space Primitive is formulated.\n\nExamples of the inverse property:\n- the Declarative Place the Spatial Coordinate Reference System (SP4) of the H.M.S. Victory (E22) is fixed on the mast of the H.M.S. Victory (E26)\n\nIn First Order Logic of the inverse property:\n- Q9(x,y) ⇒ SP6 (x)\n- Q9(x,y) ⇒ SP4 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q10_place_is_defined_by": {
@@ -373,6 +389,7 @@
    "superproperties": [
     "crm:P168_place_is_defined_by"
    ],
+   "scope_note": "Quantification: one to many, dependent (0,n:1,1)\n\nScope note:\nThis property associates an instance of SP6 Declarative Place with the instance of E94 Space Primitive that defines it. Syntactic variants or use of different scripts may result in multiple instances of E94 Space Primitive defining exactly the same place. Transformations between different reference systems always result in new definitions of places approximating each other and not in alternative definitions.\n\nExamples:\n- The centroid from https://sws.geonames.org/735927 (SP6) place is defined by 40°31'17.9\"N 21°15'48.3\"E (E94). [A single point for approximating the centre of the city of Kastoria, Greece]\n- Martin’s coordinates for Kastoria (SP6) place is defined by 40°30'23\"N 21°14'53\"E, 40°31'40\"N 21°16'43\"E (E94). [A square covering the built settlement structure of Kastoria, Greece]\n\nIn First Order Logic:\n- Q10(x,y) ⇒ SP6 (x)\n- Q10(x,y) ⇒ E94 (y)\n- Q10(x,y) ⇔ P168(x,y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q11_approximates_place": {
@@ -389,6 +406,7 @@
    "superproperties": [
     "crm:P189_approximates"
    ],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property approximates a SP2 Phenomenal Place which is defined in the same reference space.\nThe property does not state the quality or accuracy of the approximation, but states the intention to approximate the place.\n\nExamples:\n- [40°31'17.9\"N 21°15'48.3\"E] (SP6) approximates place Kastoria, Greece, TGN ID: 7010880 (SP2). [The declarative place with point shape which is defined in terms of coordinates taken from https://sws.geonames.org/735927 approximates the phenomenal place of Kastoria]\n- [40°31'00.1\"N 21°16'00.1\"E] (SP6) approximates place Kastoria, Greece, TGN ID: 7010880 (E53). [The declarative place with point shape which is defined in terms of coordinates taken from http://vocab.getty.edu/page/tgn/7010880 approximates the phenomenal place of Kastoria]\n\nIn First Order Logic:\n- Q11(x,y) ⇒ SP6 (x)\n- Q11(x,y) ⇒ SP2 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q11i_place_is_approximated_by": {
@@ -405,6 +423,7 @@
    "superproperties": [
     "crm:P189i_is_approximated_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property approximates a SP2 Phenomenal Place which is defined in the same reference space.\nThe property does not state the quality or accuracy of the approximation, but states the intention to approximate the place.\n\nExamples of the inverse property:\n- [40°31'17.9\"N 21°15'48.3\"E] (SP6) approximates place Kastoria, Greece, TGN ID: 7010880 (SP2). [The declarative place with point shape which is defined in terms of coordinates taken from https://sws.geonames.org/735927 approximates the phenomenal place of Kastoria]\n- [40°31'00.1\"N 21°16'00.1\"E] (SP6) approximates place Kastoria, Greece, TGN ID: 7010880 (E53). [The declarative place with point shape which is defined in terms of coordinates taken from http://vocab.getty.edu/page/tgn/7010880 approximates the phenomenal place of Kastoria]\n\nIn First Order Logic of the inverse property:\n- Q11(x,y) ⇒ SP6 (x)\n- Q11(x,y) ⇒ SP2 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q12_approximates_spacetime": {
@@ -419,6 +438,7 @@
    ],
    "inverse": "crmgeo:Q12i_spacetime_is_approximated_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property approximates an E53 Place which is defined in the same reference space.\nThe property does not state the quality or accuracy of the approximation, but states the intention to approximate the place.\n\nExamples:\n- <Placemark>\n- <name> Byzantine Empire </name><styleUrl>#style_1</styleUrl>\n- <TimeSpan>\n- <begin>330</begin><end>1453</end>\n- </TimeSpan>\n- <Polygon>\n- <altitudeMode>clampToGround</altitudeMode>\n- <outerBoundaryIs>\n- <LinearRing>\n- <coordinates>18.452787460,40.85553626,017.2223187,40.589098,....0 17.2223,39.783\n- </coordinates>\n- </LinearRing>\n- </outerBoundaryIs>\n- </Polygon>\n- </Placemark> [spatial and temporal information in KML] (E95) defining the maximum extent of the Byzantine Empire (SP7) approximates spacetime the phenomenal maximum extent of the Byzantine Empire (SP1)\n\nIn First Order Logic:\n- Q12(x,y) ⇒ SP7 (x)\n- Q12(x,y) ⇒ SP1 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q12i_spacetime_is_approximated_by": {
@@ -433,6 +453,7 @@
    ],
    "inverse": "crmgeo:Q12_approximates_spacetime",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property approximates an E53 Place which is defined in the same reference space.\nThe property does not state the quality or accuracy of the approximation, but states the intention to approximate the place.\n\nExamples of the inverse property:\n- <Placemark>\n- <name> Byzantine Empire </name><styleUrl>#style_1</styleUrl>\n- <TimeSpan>\n- <begin>330</begin><end>1453</end>\n- </TimeSpan>\n- <Polygon>\n- <altitudeMode>clampToGround</altitudeMode>\n- <outerBoundaryIs>\n- <LinearRing>\n- <coordinates>18.452787460,40.85553626,017.2223187,40.589098,....0 17.2223,39.783\n- </coordinates>\n- </LinearRing>\n- </outerBoundaryIs>\n- </Polygon>\n- </Placemark> [spatial and temporal information in KML] (E95) defining the maximum extent of the Byzantine Empire (SP7) approximates spacetime the phenomenal maximum extent of the Byzantine Empire (SP1)\n\nIn First Order Logic of the inverse property:\n- Q12(x,y) ⇒ SP7 (x)\n- Q12(x,y) ⇒ SP1 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q13_approximates_time": {
@@ -447,6 +468,7 @@
    ],
    "inverse": "crmgeo:Q13i_time_is_approximated_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property approximates a E52 Time-Span. The property does not state the quality or accuracy of the approximation, but states the intention to approximate the time span .\n\nExamples:\n- September 1939- September 1945 (SP10) approximates time the phenomenal duration of the Second World War (SP13)\n\nIn First Order Logic:\n- Q13(x,y) ⇒ SP10 (x)\n- Q13(x,y) ⇒ SP13 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q13i_time_is_approximated_by": {
@@ -461,6 +483,7 @@
    ],
    "inverse": "crmgeo:Q13_approximates_time",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property approximates a E52 Time-Span. The property does not state the quality or accuracy of the approximation, but states the intention to approximate the time span .\n\nExamples of the inverse property:\n- September 1939- September 1945 (SP10) approximates time the phenomenal duration of the Second World War (SP13)\n\nIn First Order Logic of the inverse property:\n- Q13(x,y) ⇒ SP10 (x)\n- Q13(x,y) ⇒ SP13 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q14i_time_is_defined_by": {
@@ -477,6 +500,7 @@
    "superproperties": [
     "crm:P170i_time_is_defined_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to one (0,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of E61 Time Primitive with the instance of SP10 Declarative Time Span it defines. Syntactic variants or use of different scripts may result in multiple instances of E61 Time Primitive defining exactly the same time span. Transformations between different temporal reference systems in general result in new definitions of time spans approximating each other.\n\nExamples of the inverse property:\n- “1800/1/1 0:00:00 – 1899/31/12 23:59:59” (E61) defines time the 19(th) century (SP10).\n- “1968/1/1 – 2018/1/1” (E61) defines time 1968/1/1 – 2018/1/1 (SP10). [an arbitrary time-span during which the Saint Titus reliquary was present in the Saint Titus Church in Heraklion, Crete]\n\nIn First Order Logic of the inverse property:\n- Q14(x,y) ⇒ E61 (x)\n- Q14(x,y) ⇒ SP10 (y)\n- Q14(x,y) ⇔ P170(x,y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q15_time_is_expressed_in_terms_of": {
@@ -491,6 +515,7 @@
    ],
    "inverse": "crmgeo:Q15i_expresses_time",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property defines the temporal reference system in terms of which a SP10 Declarative Time-Span is formulated.\n\nExamples:\n- The declarative time span (SP10) defined by “1800/1/1 0:00:00 – 1899/31/12 23:59:59” (E61) time is expressed in terms of the Gregorian Calendar (SP11).\n\nIn First Order Logic:\n- Q15(x,y) ⇒ SP10 (x)\n- Q15(x,y) ⇒ SP11 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q15i_expresses_time": {
@@ -505,6 +530,7 @@
    ],
    "inverse": "crmgeo:Q15_time_is_expressed_in_terms_of",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property defines the temporal reference system in terms of which a SP10 Declarative Time-Span is formulated.\n\nExamples of the inverse property:\n- The declarative time span (SP10) defined by “1800/1/1 0:00:00 – 1899/31/12 23:59:59” (E61) time is expressed in terms of the Gregorian Calendar (SP11).\n\nIn First Order Logic of the inverse property:\n- Q15(x,y) ⇒ SP10 (x)\n- Q15(x,y) ⇒ SP11 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q16i_spacetime_volume_is_defined_by": {
@@ -521,6 +547,7 @@
    "superproperties": [
     "crm:P169i_spacetime_volume_is_defined_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of E95 Spacetime Primitive with the instance of SP7 Declarative Spacetime Volume it defines. Syntactic variants or use of different scripts may result in multiple instances of E95 Spacetime Primitive defining exactly the same SP7 Declarative Spacetime Volume. Transformations between different temporal or spatial reference systems in general result in new definitions of Spacetime Volumes approximating each other.\n\nExamples of the inverse property:\n- <?xml version=\"1.0\" encoding=\"UTF-8\"?>\n- <kml xmlns=\"http://www.opengis.net/kml/2.2\"\n- xmlns:gx=\"http://www.google.com/kml/ext/2.2\">\n- <Document>\n- <name>Byzantine Empire – Maximum Extent under Justinian I</name>\n- <description>\n- Approximation of the greatest territorial extent of the Eastern Roman\n- (Byzantine) Empire, reached at the end of Justinian I's reconquests\n- (Vandal War 533–534, Gothic War 535–554). Polygon is a coarse\n- illustrative approximation, not a surveyed boundary.\n- </description>\n- <Placemark>\n- <name>Byzantine Empire (maximum extent, c. 555 CE)</name>\n- <!-- Temporal extent: roughly the year of greatest reach -->\n- <TimeSpan>\n- <begin>0555-01-01</begin>\n- <end>0565-11-14</end>\n- </TimeSpan>\n- <!-- Spatial extent: simplified outer ring covering the empire at its peak -->\n- <Polygon>\n- <tessellate>1</tessellate>\n- <outerBoundaryIs>\n- <LinearRing>\n- <coordinates>\n- -9.30,35.90,0 <!-- SW Iberia (Spania province) -->\n- 0.20,38.50,0 <!-- E coast of Spania -->\n- 9.20,37.40,0 <!-- N Africa, Carthage region -->\n- 11.30,33.50,0 <!-- Tripolitania -->\n- 22.00,31.20,0 <!-- Cyrenaica -->\n- 31.20,30.00,0 <!-- Egypt, Nile delta -->\n- 34.50,29.50,0 <!-- Sinai / Palaestina Salutaris -->\n- 37.20,31.30,0 <!-- Arabia / desert limes -->\n- 41.30,36.40,0 <!-- Mesopotamian frontier -->\n- 43.50,38.50,0 <!-- Armenian frontier -->\n- 41.40,41.20,0 <!-- Lazica, E Black Sea -->\n- 35.00,42.50,0 <!-- N coast Anatolia -->\n- 28.00,42.20,0 <!-- Lower Danube frontier (Thrace) -->\n- 22.50,44.00,0 <!-- Danube limes -->\n- 18.00,42.80,0 <!-- Dalmatian coast -->\n- 13.50,45.80,0 <!-- N Italy / Istria -->\n- 7.50,44.00,0 <!-- NW Italy -->\n- 10.20,41.80,0 <!-- W coast Italy -->\n- 15.50,38.30,0 <!-- Sicily -->\n- 8.30,39.50,0 <!-- Sardinia -->\n- 9.20,40.50,0 <!-- back across the Tyrrhenian -->\n- -2.50,36.10,0 <!-- Balearic/Mauretania II -->\n- -9.30,35.90,0 <!-- close ring -->\n- </coordinates>\n- </LinearRing>\n- </outerBoundaryIs>\n- </Polygon>\n- </Placemark>\n- </Document>\n- </kml>\n- [spatial and temporal information in KML] (E95) defines spacetime volume the declared maximum extent of the Byzantine Empire between 555 and 565 (proleptic Gregorian calendar per ISO 8601 ) (SP7)\n\nIn First Order Logic of the inverse property:\n- Q16(x,y) ⇒ E95 (x)\n- Q16(x,y) ⇒ SP7 (y)\n- Q16(x,y) ⇔ P169(x,y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q17_time_is_expressed_in_terms_of": {
@@ -535,6 +562,7 @@
    ],
    "inverse": "crmgeo:Q17i_expresses_time",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property defines the temporal reference system in terms of which a SP7 Declarative Spacetime Volume is formulated.\n\nExamples:\n- The declared maximum extent of the Byzantine Empire (SP7) defined by <Placemark>\n- <name> Byzantine Empire </name><styleUrl>#style_1</styleUrl>\n- <TimeSpan>\n- <begin>330</begin><end>1453</end>\n- </TimeSpan>\n- <Polygon>\n- <altitudeMode>clampToGround</altitudeMode>\n- <outerBoundaryIs>\n- <LinearRing>\n- <coordinates>18.452787460,40.85553626,017.2223187,40.589098,....0 17.2223,39.783\n- </coordinates>\n- </LinearRing>\n- </outerBoundaryIs>\n- </Polygon>\n- </Placemark> (E95) time is expressed in terms of the proleptic Gregorian Calendar (SP11).\n\nIn First Order Logic:\n- Q17 (x,y) ⇒ SP7 (x)\n- Q17 (x,y) ⇒ SP11 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q17i_expresses_time": {
@@ -549,6 +577,7 @@
    ],
    "inverse": "crmgeo:Q17_time_is_expressed_in_terms_of",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property defines the temporal reference system in terms of which a SP7 Declarative Spacetime Volume is formulated.\n\nExamples of the inverse property:\n- The declared maximum extent of the Byzantine Empire (SP7) defined by <Placemark>\n- <name> Byzantine Empire </name><styleUrl>#style_1</styleUrl>\n- <TimeSpan>\n- <begin>330</begin><end>1453</end>\n- </TimeSpan>\n- <Polygon>\n- <altitudeMode>clampToGround</altitudeMode>\n- <outerBoundaryIs>\n- <LinearRing>\n- <coordinates>18.452787460,40.85553626,017.2223187,40.589098,....0 17.2223,39.783\n- </coordinates>\n- </LinearRing>\n- </outerBoundaryIs>\n- </Polygon>\n- </Placemark> (E95) time is expressed in terms of the proleptic Gregorian Calendar (SP11).\n\nIn First Order Logic of the inverse property:\n- Q17 (x,y) ⇒ SP7 (x)\n- Q17 (x,y) ⇒ SP11 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q18_place_is_expressed_in_terms_of": {
@@ -563,6 +592,7 @@
    ],
    "inverse": "crmgeo:Q18i_expresses_place",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property defines the spatial coordinate reference system in terms of which a SP12 Spacetime Volume Expression is formulated.\n\nExamples:\n- The declared maximum extent of the Byzantine Empire (SP7) defined by <Placemark>\n- <name> Byzantine Empire </name><styleUrl>#style_1</styleUrl>\n- <TimeSpan>\n- <begin>330</begin><end>1453</end>\n- </TimeSpan>\n- <Polygon>\n- <altitudeMode>clampToGround</altitudeMode>\n- <outerBoundaryIs>\n- <LinearRing>\n- <coordinates>18.452787460,40.85553626,017.2223187,40.589098,....0 17.2223,39.783\n- </coordinates>\n- </LinearRing>\n- </outerBoundaryIs>\n- </Polygon>\n- </Placemark> (E95) place is expressed in terms of Longitude-Latitude(ellipsoidal Coordinate System) in WGS84 (Datum) (SP4)\n\nIn First Order Logic:\n- Q18 (x,y) ⇒ SP7 (x)\n- Q18 (x,y) ⇒ SP4 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q18i_expresses_place": {
@@ -577,6 +607,7 @@
    ],
    "inverse": "crmgeo:Q18_place_is_expressed_in_terms_of",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property defines the spatial coordinate reference system in terms of which a SP12 Spacetime Volume Expression is formulated.\n\nExamples of the inverse property:\n- The declared maximum extent of the Byzantine Empire (SP7) defined by <Placemark>\n- <name> Byzantine Empire </name><styleUrl>#style_1</styleUrl>\n- <TimeSpan>\n- <begin>330</begin><end>1453</end>\n- </TimeSpan>\n- <Polygon>\n- <altitudeMode>clampToGround</altitudeMode>\n- <outerBoundaryIs>\n- <LinearRing>\n- <coordinates>18.452787460,40.85553626,017.2223187,40.589098,....0 17.2223,39.783\n- </coordinates>\n- </LinearRing>\n- </outerBoundaryIs>\n- </Polygon>\n- </Placemark> (E95) place is expressed in terms of Longitude-Latitude(ellipsoidal Coordinate System) in WGS84 (Datum) (SP4)\n\nIn First Order Logic of the inverse property:\n- Q18 (x,y) ⇒ SP7 (x)\n- Q18 (x,y) ⇒ SP4 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q19_has_reference_event": {
@@ -591,6 +622,7 @@
    ],
    "inverse": "crmgeo:Q19i_is_reference_event_of",
    "superproperties": [],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property defines the reference event for a SP11 Temporal Reference System.\n\nExamples:\n- the Gregorian Calendar (SP11) has reference event Birth of Christ (E67).\n\nIn First Order Logic:\n- Q18 (x,y) ⇒ SP11 (x)\n- Q18 (x,y) ⇒ E5 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   },
   "Q19i_is_reference_event_of": {
@@ -605,6 +637,7 @@
    ],
    "inverse": "crmgeo:Q19_has_reference_event",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property defines the reference event for a SP11 Temporal Reference System.\n\nExamples of the inverse property:\n- the Gregorian Calendar (SP11) has reference event Birth of Christ (E67).\n\nIn First Order Logic of the inverse property:\n- Q18 (x,y) ⇒ SP11 (x)\n- Q18 (x,y) ⇒ E5 (y)",
    "file": "CRMgeo_v2.0.1.rdf"
   }
  }

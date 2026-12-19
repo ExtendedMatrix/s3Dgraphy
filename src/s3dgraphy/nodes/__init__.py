@@ -62,7 +62,8 @@ from .embargo_node import EmbargoNode
 from .license_node import LicenseNode
 from .graph_node import GraphNode
 from .hdt_node import HDTNode
-from .heritage_entity_node import HeritageEntityNode
+from .heritage_entity_node import (HeritageEntityNode, IntangibleHeritageEntityNode,
+                                   TangibleHeritageEntityNode)
 # MICRO-PT42 (E.D. 11 Dec 2026): the valuation (HC10) and the declaration
 # (HC12) — the crown of a work is computed from them (s3dgraphy.heritage).
 from .heritage_valuation_node import (HeritageValuationNode,
@@ -175,6 +176,8 @@ __all__ = [
     "GraphNode",
     "HDTNode",
     "HeritageEntityNode",
+    "TangibleHeritageEntityNode",
+    "IntangibleHeritageEntityNode",
     "HeritageValuationNode",
     "HeritageDeclarationEventNode",
     "VALUATION_KINDS",

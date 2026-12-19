@@ -13,6 +13,12 @@ with names): warm cream paper, wide margins, no frame or ornament, Baskerville
 keep the language's own ink and grey, only their `paper` role takes the sheet's.
 
     python docs/_tools/hdto_glyph_sheet.py            # writes docs/glyphs/hdto-glyphs.svg
+    python docs/_tools/hdto_glyph_sheet.py --drafts   # writes docs/glyphs/hdto-glyphs-drafts.svg
+
+MICRO-PT75 (E.D. 19 Dec 2026, «tutta HDT-O con i suoi glifi»): every HDT-O class
+without a glyph of its own takes the glyph of its family, a square plate in the
+HDT-O grammar. Those are drafts (`src/2D/bozze`), and the sheet of PT50 shows
+approved glyphs only: the drafts go on a sheet of their own, marked as drafts.
     # the PDF: print the SVG with a headless Chromium (see the MICRO-PT48 report)
 """
 from __future__ import annotations
@@ -28,6 +34,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from s3dgraphy.tools.glyphs_from_svg import entry_to_svg  # noqa: E402
 
 OUT = ROOT / "docs" / "glyphs" / "hdto-glyphs.svg"
+OUT_DRAFTS = ROOT / "docs" / "glyphs" / "hdto-glyphs-drafts.svg"
 CREAM, INK, MUTED, RULE = "#FBF7EE", "#2B2118", "#6B5E50", "#D9CFBF"
 FONT = "Baskerville, 'Libre Baskerville', Georgia, serif"
 
@@ -58,13 +65,32 @@ ROWS = [
      "Over a work’s bubble while only researcher’s proposals, or valuations of no stated kind, are in force. Computed."),
 ]
 
+#: MICRO-PT75: the family glyphs, drafts awaiting E.D.'s approval
+DRAFT_ROWS = [
+    ("hdto:physical", "HC3", "Tangible Heritage Entity — physical family",
+     "A material heritage entity (an object, a building, a site): the Derynia icon of D7.1 Fig. 11."),
+    ("hdto:conceptual", "HC4", "Intangible Heritage Entity — conceptual family",
+     "An immaterial heritage entity: beliefs, practices, symbolic representations a work carries."),
+    ("hdto:information", "HC5…", "Information family",
+     "HC2, HC5–8, HC14–16, HC18 when shown by family: digital representations, sensor data, "
+     "3D models, propositions, provenance documents."),
+    ("hdto:event", "HC11…", "Event family",
+     "HC11, HC17, HC19, HC20 (and HC9, HC12, HC13 when shown by family): heritage events, "
+     "interventions, risk assessments, illicit removals."),
+    ("hdto:entity", "HDT-O", "Any other HDT-O class",
+     "The fallback plate of a class with no family glyph declared."),
+]
+
 
 def main() -> None:
+    drafts_sheet = "--drafts" in sys.argv[1:]
+    rows = DRAFT_ROWS if drafts_sheet else ROWS
+    out = OUT_DRAFTS if drafts_sheet else OUT
     rules = json.loads((ROOT / "src/s3dgraphy/JSON_config/em_visual_rules.json").read_text(encoding="utf-8"))
     gl = rules["2d_glyphs"]
     # MICRO-PT50: the sheet shows approved glyphs only
-    drafts = [k for k, _c, _n, _u in ROWS if gl[k].get("draft") or "/bozze/" in str(gl[k].get("source", ""))]
-    if drafts:
+    drafts = [k for k, _c, _n, _u in rows if gl[k].get("draft") or "/bozze/" in str(gl[k].get("source", ""))]
+    if drafts and not drafts_sheet:
         raise SystemExit(f"draft glyphs cannot go on the sheet: {drafts}")
     W, H = 794, 1123                         # A4 at 96 px/in
     mx, top = 96, 150                        # margins: 25 mm at the sides
@@ -74,10 +100,10 @@ def main() -> None:
     p = [f'<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 {W} {H}">',
          f'<rect width="{W}" height="{H}" fill="{CREAM}"/>',
          f'<g font-family="{escape(FONT)}" fill="{INK}">',
-         f'<text x="{mx}" y="{top - 48}" font-size="17" letter-spacing="0.6" font-variant="small-caps">The glyphs of the HDT-O view</text>',
-         f'<text x="{mx}" y="{top - 26}" font-size="11.5" fill="{MUTED}">EMStudio, the graph editor of StratiGraph, draws these glyphs for the nodes of the HDT-O view.</text>',
+         f'<text x="{mx}" y="{top - 48}" font-size="17" letter-spacing="0.6" font-variant="small-caps">{"The glyphs of the HDT-O view — drafts" if drafts_sheet else "The glyphs of the HDT-O view"}</text>',
+         f'<text x="{mx}" y="{top - 26}" font-size="11.5" fill="{MUTED}">{"Family glyphs for the HDT-O classes without a glyph of their own. Drafts, awaiting approval." if drafts_sheet else "EMStudio, the graph editor of StratiGraph, draws these glyphs for the nodes of the HDT-O view."}</text>',
          f'<line x1="{mx}" y1="{top - 12}" x2="{W - mx}" y2="{top - 12}" stroke="{RULE}" stroke-width="0.8"/>']
-    for i, (key, code, name, use) in enumerate(ROWS):
+    for i, (key, code, name, use) in enumerate(rows):
         e = gl[key]
         y = top + 8 + i * row_h
         a = e["aspect"]
@@ -92,15 +118,15 @@ def main() -> None:
         # MICRO-PT50: a long line of use wraps inside the right margin (two lines fit a row)
         for j, line in enumerate(textwrap.wrap(use, 76)):
             p.append(f'<text x="{col_name}" y="{y + 35 + j * 14}" font-size="10.5" fill="{MUTED}">{escape(line)}</text>')
-    yb = top + 8 + len(ROWS) * row_h + 10
+    yb = top + 8 + len(rows) * row_h + 10
     p.append(f'<line x1="{mx}" y1="{yb}" x2="{W - mx}" y2="{yb}" stroke="{RULE}" stroke-width="0.8"/>')
     p.append(f'<text x="{mx}" y="{yb + 20}" font-size="9" fill="{MUTED}" font-variant="small-caps">'
              f'Each glyph at two sizes · HDT-O v1.1 classes (E74: CIDOC CRM) · drawn from s3Dgraphy, '
              f'em_visual_rules {escape(rules["version"])}, 2d_glyphs</text>')
     p.append("</g></svg>")
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text("\n".join(p) + "\n", encoding="utf-8")
-    print(OUT)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(p) + "\n", encoding="utf-8")
+    print(out)
 
 
 if __name__ == "__main__":

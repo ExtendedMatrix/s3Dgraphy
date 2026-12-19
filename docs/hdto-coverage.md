@@ -1,108 +1,113 @@
-# HDT-O coverage in s3Dgraphy (P1-C)
+# HDT-O coverage in s3Dgraphy
 
-Audit of HDT-O (ECHOES **D7.1**, final version V1.0, `doi.org/10.5281/zenodo.20445938`) classes **HC1–HC20** and properties
-**HP1–HP26+** against existing EM node/edge types. Scope of P1-C: *additive* —
-add **only** the genuinely-missing, non-mappable classes as new node types (the
-way `HDTNode → HC2` was seeded), gated out of the stratigrapher palette.
+**Whole HDT-O since MICRO-PT75 (E.D., 19 Dec 2026): «tutte le classi e proprietà
+HDT-O devono stare dentro s3Dgraphy, come avviene per tutto il CIDOC, con i suoi
+glifi».** The «defer» rows of the P1-C audit are gone: every HDT-O class and
+property is in the registry, callable, operable and drawable.
 
-Namespaces already declared in `JSON_config/hdto_extension.ttl` (subset aligned
-with D7.1); the RDF exporter emits a node's HDT-O type from its
-`em_extension.uri` / `mapping.cidoc`.
+- **Source of truth**: the official HDT-O **1.1** RDFS (ECHOES-ECCCH /
+  HDTO-Heritage-Digital-Twin-Ontology, `rdfs/HDT_v1.1.rdf`), packaged at
+  `JSON_config/ontologies/HDT_v1.1.rdf` with its digest, and compiled by
+  `python -m s3dgraphy.tools.cidoc_registry` into
+  `JSON_config/cidoc_registry/hdto.generated.json` (20 classes, 73 properties
+  with their inverses, superclasses, domains, ranges and scope notes;
+  `--check` keeps it in step). Where D7.1 (`HDT_v2.0.1`, the deliverable text)
+  and 1.1 differ, **1.1 prevails**; the differences are listed in the MICRO-PT75
+  report.
+- **`hdto_extension.ttl`** is now generated from the same registry
+  (`python -m s3dgraphy.tools.hdto_extension`, with `--check`): the official
+  hierarchy (HC3 ⊂ HC1 and E18, HC4 ⊂ HC1 and E89, HC5 ⊂ D9, HC6 ⊂ HC5,
+  HC17 ⊂ I5 and S27 …) with the official comments, plus s3Dgraphy's editorial
+  notes.
+- **Callable**: any HDT-O class can be a `CidocEntityNode`
+  (`node_type = "hdto:HC…"`), any HDT-O property a CIDOC relation (an edge whose
+  `edge_type` is `hdto:HP…`), judged by `relation_verdict` against the registry's
+  domains and ranges like every CIDOC property. Only what a graph uses goes into
+  its container.
+- **Node types**: HC1, HC2, HC3, HC4, HC9, HC10, HC12, HC13 have an EM node type;
+  HC5, HC16, HC17 are carried by EM nodes as a second type. A material
+  `HeritageEntityNode` is a `TangibleHeritageEntityNode` (HC3, ⊂ E18: it admits
+  the E18 properties — P43, P44, P45, P46, P50, P53, P108 by a declared
+  admission, P138 — and `has_property`); an immaterial one an
+  `IntangibleHeritageEntityNode` (HC4). A generic `HeritageEntityNode` keeps the
+  HC1 rule. No new `data` field: the class is carried like the other CIDOC classes.
+- **Glyphs**: a class with an EM glyph keeps it; every other class takes the
+  glyph of its family, a square plate in the HDT-O grammar
+  (`em_visual_rules.json` → `cidoc_glyphs.hdto_families`; drafts in
+  `src/2D/bozze/hdto_*.svg`, sheet `docs/glyphs/hdto-glyphs-drafts.pdf`).
 
-Status legend: **mapped** = an existing EM node type already carries the class ·
-**mappable** = an existing EM node covers it (annotate later, no new node) ·
-**added** = new node type created in this session · **ontology-only** = RDF
-superclass/infrastructure, no authoring node · **defer** = out of the core
-authoring chain, add when a use-case needs it · **out-of-scope** = not an EM /
-archaeology authoring concern.
+## Classes (HC1–HC20, HDT-O 1.1)
 
-## Classes (HC1–HC20)
+| HC | Label | Superclasses (HDT-O 1.1) | EM node type | Glyph |
+|----|-------|------|------|------|
+| HC1 | Heritage Entity | `crm:E70_Thing` | `HeritageEntityNode` | `heritage_entity` |
+| HC2 | Heritage Digital Twin | `hdto:HC14_Volatile_Digital_Object` | `HDTNode` | `hdt` |
+| HC3 | Tangible Heritage Entity | `crm:E18_Physical_Thing`, `hdto:HC1_Heritage_Entity` | `TangibleHeritageEntityNode` (PT75) | `hdto:physical` |
+| HC4 | Intangible Heritage Entity | `crm:E89_Propositional_Object`, `hdto:HC1_Heritage_Entity` | `IntangibleHeritageEntityNode` (PT75) | `hdto:conceptual` |
+| HC5 | Digital Representation | `crmdig:D9_Data_Object` | `RepresentationModel*` (also typed HC5) | `hdto:information` |
+| HC6 | Sensor Data | `hdto:HC5_Digital_Representation` | CIDOC entity (`CidocEntityNode`) | `hdto:information` |
+| HC7 | Digital Audiovisual Object | `hdto:HC5_Digital_Representation` | CIDOC entity (`CidocEntityNode`) | `hdto:information` |
+| HC8 | 3D Model | `hdto:HC5_Digital_Representation` | CIDOC entity (`CidocEntityNode`) | `hdto:information` |
+| HC9 | Study | `crm:E65_Creation` | `StudyNode` | `study` |
+| HC10 | Heritage Valuation | `crm:E2_Temporal_Entity` | `HeritageValuationNode` | `heritage_valuation` |
+| HC11 | Digital Twin Maintenance | `crm:E65_Creation` | CIDOC entity (`CidocEntityNode`) | `hdto:event` |
+| HC12 | Heritage Declaration Event | `crm:E13_Attribute_Assignment` | `HeritageDeclarationEventNode` | `heritage_declaration` |
+| HC13 | Project | `crm:E7_Activity` | `ProjectNode` | `project` |
+| HC14 | Volatile Digital Object | `crmdig:D1_Digital_Object` | CIDOC entity (`CidocEntityNode`) | `hdto:information` |
+| HC15 | Persistent Digital Object | `crmdig:D1_Digital_Object` | CIDOC entity (`CidocEntityNode`) | `hdto:information` |
+| HC16 | Heritage Proposition Set | `crminf:I4_Proposition_Set`, `hdto:HC15_Persistent_Digital_Object` | `GraphNode` (`em:EMGraph` ⊂ HC16) | `graph` |
+| HC17 | Observation with Inference | `crminf:I5_Inference_Making`, `crmsci:S27_Observation` | `ParadataNode` (also typed HC17) | `hdto:event` |
+| HC18 | Provenance Statement | `hdto:HC16_Heritage_Proposition_Set` | CIDOC entity (`CidocEntityNode`) | `hdto:information` |
+| HC19 | Provenance Assessment | `crminf:I1_Argumentation` | CIDOC entity (`CidocEntityNode`) | `hdto:event` |
+| HC20 | Illicit Removal | `crm:E10_Transfer_of_Custody` | CIDOC entity (`CidocEntityNode`) | `hdto:event` |
 
-| HC | Label | EM coverage | Status |
-|----|-------|-------------|--------|
-| HC1 | Heritage Entity | **`HeritageEntityNode`** (`hdto_nodes`, → `hdto:HC1` ⊂ `crm:E1`) | **added** |
-| HC2 | Heritage Digital Twin | `HDTNode` (→ `hdto:HC2`) | mapped |
-| HC3 | Tangible Heritage Entity | specialization of HC1 | defer |
-| HC4 | Intangible Heritage Entity | specialization of HC1 | defer |
-| HC5 | Digital Representation (⊂ `crmdig:D9 Data Object`; superclass of HC7 and HC8) | `RepresentationModelNode` family — **Type-A annotated** `hdto:HC5` (keeps `crmdig:D1`) | **annotated** |
-| HC6 | Sensor-based Digital Representation (⊂ `crmdig:D9 Data Object`; superclass of HC21, HC30) | — | defer (no sensor evidence from partners yet) |
-| HC8 | 3D Model | `RepresentationModelNode` family, 3D side — declared in D7.1 with `HP21 is 3D representation output of` and `crmdig:D2/L20` | **to map** |
-| HC7 | Digital Audiovisual Object | `RepresentationModel*` covers 3D; AV n/a | defer |
-| HC9 | Study (⊂ `crm:E65 Creation`) | **`StudyNode`** (`hdto_nodes`, → `hdto:HC9`) | **added** · ✔ `hdto_extension.ttl` v0.3 (30 Sep 2026) declares it ⊂ `crm:E65 Creation` |
-| HC10 | Heritage Valuation | — | defer |
-| HC11 | Digital Twin Maintenance | — | defer (HDT lifecycle) |
-| HC12 | Heritage Declaration Event | — | defer |
-| HC13 | Project | **`ProjectNode`** (`hdto_nodes`, → `hdto:HC13` ⊂ `crm:E7`) | **added** |
-| HC14 | Volatile Digital Object | superclass of HC2 (declared in `hdto_extension.ttl`; `HDTNode` `subclass_of` HC14) | ontology-only |
-| HC15 | Persistent Digital Object | snapshot infrastructure (ttl) | defer / ontology-only |
-| HC16 | Heritage Proposition Set (⊂ `crminf:I4 Proposition Set`, `HC15`) | `GraphNode` = `em:EMGraph` (em.ttl declares `EMGraph ⊂ HC16`) | mapped · ✔ `hdto_extension.ttl` v0.3 (30 Sep 2026) declares it ⊂ `crminf:I4` and `HC15`, keeping `crm:E73` |
-| HC17 | Observation with Inference | `ParadataNode` — **Type-A annotated** `hdto:HC17` (keeps `crminf:I1`); Extractor/Combiner (I7/I5) remain the interpretation side | **annotated** |
-| HC18 | Provenance Statement (⊂ HC16; ≡ `crminf:I10`) — **provenance in the sense of pedigree**: chain of custody, ownership, display. NOT the DTC/genesis chain, and NOT a reasoning artefact. | — | defer |
-| HC19 | Provenance Assessment | GENESIS-side, paired with HC18 (CRMdig + PROV-O) | defer → DTC profile |
-| HC20 | Criminal Activity | — | out-of-scope |
+> HC21–HC30 and HP39–HP46 (the SensorThings module of D7.1) are not in HDT-O 1.1
+> and are not in the registry; D7.1's HC6 «Sensor-based Digital Representation»
+> is, in 1.1, HC6 «Sensor Data» ⊂ HC5.
 
-> HC21–HC29 (SensorThings API module) are a separate D7.1 section, out of P1-C scope.
+## Properties (HP1–HP38, HDT-O 1.1; inverses `HP…i` in the registry)
 
-> ⚠ **Rewritten 29 September 2026, measured on `D7.1_final.docx`** (Version V1.0, status
-> final; published as Hermon et al. 2026, ECHOES D7.1, `doi.org/10.5281/zenodo.20445938`).
-> This supersedes the correction dated 28 September, which was measured on
-> `D7.1 - Draft-7-revVQ.docx` and is wrong wherever the two differ.
->
-> **HC6 is labelled after all.** The final text gives it a full section — *HC6 Sensor-based
-> Digital Representation*, subclass of `crmdig:D9 Data Object`, superclass of HC21 and HC30 —
-> so the 28 September statement that HC6 carries no label, and the instruction not to cite it,
-> both fall. The original row of this table, which read «Sensor», was closer to right than the
-> correction that replaced it.
->
-> **HC9 Study is a subclass of `crm:E65 Creation`,** not of `crm:E7 Activity` as this table
-> and `hdto_extension.ttl` both said. It is the scholarly activity of analysing a heritage
-> entity; its documentary output is a separate thing, joined to it by `HP25 has created`. A
-> report, a field note or a metadata record is therefore never an HC9.
->
-> **HC16 Heritage Proposition Set is a subclass of `crminf:I4 Proposition Set`** and of HC15,
-> with its identity depending on the total of the propositions it contains. That is the class
-> of an Extended Matrix graph and of a Harris matrix, and `em.ttl` already declares
-> `em:EMGraph ⊂ HC16`. `hdto_extension.ttl` declares HC16 under `crm:E73` alone and should
-> carry the `crminf:I4` parent too.
->
-> **HC18 Provenance Statement** is `≡ crminf:I10` and concerns pedigree — chain of custody,
-> ownership and display. It is not the genesis/DTC chain, which this table previously implied.
->
-> **HC8 3D Model and HC3 Tangible Heritage Entity** stand as corrected on 28 September: HC8
-> has its own section with `HP21` and the `crmdig:D2/L20` alignment, and HC3 is «Tangible
-> Heritage Entity».
->
-> **Three divergences remain open in `hdto_extension.ttl`** and are deliberately not patched
-> here, because that file ships inside the library at the coherence horizon declared in
-> StratiGraph D3.2 Table 1 (library `1.6.0.dev21`) and changing it moves that horizon:
-> `HC9 ⊂ crm:E7_Activity` should be `crm:E65_Creation`; `HC16 ⊂ crm:E73_Information_Object`
-> should also carry `crminf:I4_Proposition_Set`; `HC5 ⊂ crmdig:D1_Digital_Object` should be
-> `crmdig:D9_Data_Object`. To be closed at the next version bump, with the table in D3.2
-> updated in the same move.
+| HP | Label | Domain → Range | EM edge |
+|----|-------|------|------|
+| HP1 | has digital twin | hdto:HC1_Heritage_Entity → hdto:HC2_Heritage_Digital_Twin | `has_digital_twin` |
+| HP2 | has story | hdto:HC1_Heritage_Entity → https://dlnarratives.eu/ontology#Narrative | CIDOC relation (edge typed `hdto:HP…`) |
+| HP3 | is digital twin component of | hdto:HC2_Heritage_Digital_Twin → hdto:HC2_Heritage_Digital_Twin | `has_digital_twin_component` |
+| HP4 | narrates | https://dlnarratives.eu/ontology#Narration → https://dlnarratives.eu/ontology#Narrative | CIDOC relation (edge typed `hdto:HP…`) |
+| HP5 | has intangible heritage entity | hdto:HC3_Tangible_Heritage_Entity → hdto:HC4_Intangible_Heritage_Entity | CIDOC relation (edge typed `hdto:HP…`) |
+| HP6 | has manifestation event | hdto:HC4_Intangible_Heritage_Entity → crm:E5_Event | CIDOC relation (edge typed `hdto:HP…`) |
+| HP7 | is manifestation of | hdto:HC3_Tangible_Heritage_Entity → hdto:HC4_Intangible_Heritage_Entity | CIDOC relation (edge typed `hdto:HP…`) |
+| HP8 | is narrated in document | https://dlnarratives.eu/ontology#Narrative → crm:E90_Symbolic_Object | CIDOC relation (edge typed `hdto:HP…`) |
+| HP9 | is visual representation of | hdto:HC7_Digital_Audiovisual_Object → crmsci:S15_Observable_Entity | CIDOC relation (edge typed `hdto:HP…`) |
+| HP10 | tells about | https://dlnarratives.eu/ontology#Narrative → crm:E5_Event | CIDOC relation (edge typed `hdto:HP…`) |
+| HP12 | regards as origin | hdto:HC10_Heritage_Valuation → crm:E74_Group | `regards_as_origin` |
+| HP13 | had target | hdto:HC10_Heritage_Valuation → crm:E74_Group | `had_target` |
+| HP14 | values | hdto:HC10_Heritage_Valuation → hdto:HC1_Heritage_Entity | `values` |
+| HP15 | is heritage of | hdto:HC1_Heritage_Entity → crm:E74_Group | CIDOC relation (edge typed `hdto:HP…`) |
+| HP16 | initiated | hdto:HC12_Heritage_Declaration_Event → hdto:HC10_Heritage_Valuation | `initiated` |
+| HP17 | terminated | hdto:HC12_Heritage_Declaration_Event → hdto:HC10_Heritage_Valuation | `terminated` |
+| HP18 | has documented | hdto:HC11_Digital_Twin_Maintenance → hdto:HC1_Heritage_Entity | CIDOC relation (edge typed `hdto:HP…`) |
+| HP19 | has composed | hdto:HC11_Digital_Twin_Maintenance → hdto:HC2_Heritage_Digital_Twin | CIDOC relation (edge typed `hdto:HP…`) |
+| HP20 | was carried out under | hdto:HC11_Digital_Twin_Maintenance → hdto:HC13_Project | CIDOC relation (edge typed `hdto:HP…`) |
+| HP21 | is 3D representation output of | hdto:HC8_3D_Model → hdto:HC1_Heritage_Entity | CIDOC relation (edge typed `hdto:HP…`) |
+| HP22 | represents | hdto:HC5_Digital_Representation → crmsci:S15_Observable_Entity | CIDOC relation (edge typed `hdto:HP…`) |
+| HP23 | was about | hdto:HC9_Study → hdto:HC1_Heritage_Entity | `study_about_heritage` |
+| HP24 | has disciplinary focus | hdto:HC9_Study → crm:E55_Type | CIDOC relation (edge typed `hdto:HP…`) |
+| HP25 | has created | hdto:HC9_Study → crm:E31_Document | `study_produced_proposition_set` |
+| HP26 | studied specifically | hdto:HC9_Study → crm:E1_CRM_Entity | `studied_specifically` |
+| HP27 | used content of | hdto:HC11_Digital_Twin_Maintenance → crm:E31_Document | CIDOC relation (edge typed `hdto:HP…`) |
+| HP28 | has snapshot | hdto:HC14_Volatile_Digital_Object → hdto:HC15_Persistent_Digital_Object | CIDOC relation (edge typed `hdto:HP…`) |
+| HP29 | has digital object part | hdto:HC14_Volatile_Digital_Object → crmdig:D1_Digital_Object | `has_digital_object_part` |
+| HP30 | added content | hdto:HC11_Digital_Twin_Maintenance → hdto:HC16_Heritage_Proposition_Set | CIDOC relation (edge typed `hdto:HP…`) |
+| HP31 | deleted content | hdto:HC11_Digital_Twin_Maintenance → hdto:HC16_Heritage_Proposition_Set | CIDOC relation (edge typed `hdto:HP…`) |
+| HP32 | replaced | hdto:HC16_Heritage_Proposition_Set → hdto:HC16_Heritage_Proposition_Set | CIDOC relation (edge typed `hdto:HP…`) |
+| HP33 | contains | hdto:HC2_Heritage_Digital_Twin → hdto:HC16_Heritage_Proposition_Set | `contains_proposition_set` |
+| HP34 | contained | hdto:HC2_Heritage_Digital_Twin → hdto:HC16_Heritage_Proposition_Set | CIDOC relation (edge typed `hdto:HP…`) |
+| HP35 | made primary observation | hdto:HC17_Observation_with_Inference → crmsci:S28_Observable_Situation | CIDOC relation (edge typed `hdto:HP…`) |
+| HP36 | is about the provenance of | hdto:HC18_Provenance_Statement → crm:E70_Thing | CIDOC relation (edge typed `hdto:HP…`) |
+| HP37 | concluded provenance | hdto:HC19_Provenance_Assessment → hdto:HC18_Provenance_Statement | CIDOC relation (edge typed `hdto:HP…`) |
+| HP38 | is sensor representation of | hdto:HC6_Sensor_Data → crmsci:S15_Observable_Entity | CIDOC relation (edge typed `hdto:HP…`) |
 
-
-
-## Properties (HP1–HP26+) — mostly EDGES, not node types
-
-The HDT granularity connectors already exist in
-`s3Dgraphy_connections_datamodel.json` (no edge added this session — the HC1
-chain works with them):
-
-| HP | Label | EM edge | Status |
-|----|-------|---------|--------|
-| HP1 / HP1i | has digital twin / is digital twin of | `has_digital_twin` (Node → HDTNode) | present |
-| HP3 / HP3i | (is/has) digital twin component of | `has_digital_twin_component` (HDTNode → HDTNode) | present |
-| HP29 | has digital object part | `has_digital_object_part` (HDTNode → Representation*/Link) | present |
-| HP33 / HP33i | contains / is proposition set of | `contains_proposition_set` (HDTNode → GraphNode) | present |
-| HP23 | was about | `study_about_heritage` (StudyNode → HeritageEntityNode) | **added** |
-| HP25 | has created | `study_produced_proposition_set` (StudyNode → GraphNode; range widened E31→HC16/E73) | **added** |
-| (crm:P9) | consists of | `includes_study` (ProjectNode → StudyNode) — CRM fallback; D7.1 has no HC13→HC9 property | **added** |
-| (crm:P46i) | forms part of | `heritage_part_of` (HeritageEntityNode → HeritageEntityNode) — CRM fallback; D7.1 has no HC1→HC1 property; E18 → tangible heritage | **added** |
-| HP9 / HP21 / HP22 | is visual repr. / is 3D repr. output of / represents | EM representation edges | mappable |
-| HP2, HP4–HP8, HP10, HP12–HP20, HP24, HP26 | story / narration / manifestation / valuation / disciplinary focus | — | defer (domains/ranges are deferred classes) |
-| HP28, HP30–HP32, HP34 | snapshot / added-deleted-replaced content | — | defer (HC11 maintenance / versioning; ttl-only) |
-
-## What was added (and why so little)
+## History of the node types
 
 - **P1-C**: **HC1 `HeritageEntityNode`** — completes the core chain
   **HC1 → (HP1) → HC2 → (HP33) → HC16**.
@@ -134,12 +139,13 @@ chain works with them):
     `crminf:I1`) — added to each node's `em_extension.subclass_of`, so the
     exporter multi-types the instance.
 
-Everything else HC1–HC20 stays mapped (HC2, HC16, HC14) or outside the
-archaeology authoring scope — added the same
-additive way when a concrete use-case needs it. In particular **HC18/HC19
-(provenance)** are the GENESIS-side summary that links into the **DTC chain**
-(CRMdig + PROV-O), distinct from the CRMinf interpretation side (HC17 /
-Extractor / Combiner); their fine granularity is deferred to the **DTC profile**.
+- **PT75 (whole HDT-O)**: HC3 `TangibleHeritageEntityNode` and HC4
+  `IntangibleHeritageEntityNode`; every other class and property callable from
+  the registry as a CIDOC entity or relation, with its family glyph. **HC18/HC19
+  (provenance)** remain the GENESIS-side summary that links into the **DTC
+  chain** (CRMdig + PROV-O), distinct from the CRMinf interpretation side (HC17 /
+  Extractor / Combiner); they are now callable, and their authoring in EMStudio
+  waits for the DTC profile.
 
 **Gating (HDT-O view):** HDT-O node types live in the datamodel and project to
 RDF, but are **not** in the EMStudio palette allowlist (`palette-ui.ts`

@@ -151,6 +151,7 @@
    "superproperties": [
     "crmsci:O2_removed"
    ],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property identifies the S11 Amount of Matter, e.g. a basket, that is preserved (part or total of) from an instance of A1 Excavation Processing Unit for further examination or evidence keeping.\n\nExamples:\n- The excavation of the posthole (A1) produced an amount of black turf with wood inclusions (S11).\n\nIn First Order Logic:\n- AP1(x,y) ⇒ A1(x)\n- AP1(x,y) ⇒ S11 (y)\n- AP1(x,y) ⇒ O2(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP1i_was_produced_by": {
@@ -167,6 +168,7 @@
    "superproperties": [
     "crmsci:O2i_was_removed_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property identifies the S11 Amount of Matter, e.g. a basket, that is preserved (part or total of) from an instance of A1 Excavation Processing Unit for further examination or evidence keeping.\n\nExamples of the inverse property:\n- The excavation of the posthole (A1) produced an amount of black turf with wood inclusions (S11).\n\nIn First Order Logic of the inverse property:\n- AP1(x,y) ⇒ A1(x)\n- AP1(x,y) ⇒ S11 (y)\n- AP1(x,y) ⇒ O2(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP2_discarded": {
@@ -183,6 +185,7 @@
    "superproperties": [
     "crmsci:O2_removed"
    ],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property identifies an instance of S11 Amount of Matter discarded (e.g. onto a heap) by an instance of A1 Excavation Processing Unit.\n\nExamples:\n- The stratum of ash, pumice and other volcanic material removed (S11) was discarded by the excavation of Villa of the Mysteries in Pompeii, Italy (A1). (Maiuri, 1931)\n\nIn First Order Logic:\n- AP2(x,y) ⇒ A1(x)\n- AP2(x,y) ⇒ S11(y)\n- AP2(x,y) ⇒ O2(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP2i_was_discarded_by": {
@@ -199,6 +202,7 @@
    "superproperties": [
     "crmsci:O2i_was_removed_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property identifies an instance of S11 Amount of Matter discarded (e.g. onto a heap) by an instance of A1 Excavation Processing Unit.\n\nExamples of the inverse property:\n- The stratum of ash, pumice and other volcanic material removed (S11) was discarded by the excavation of Villa of the Mysteries in Pompeii, Italy (A1). (Maiuri, 1931)\n\nIn First Order Logic of the inverse property:\n- AP2(x,y) ⇒ A1(x)\n- AP2(x,y) ⇒ S11(y)\n- AP2(x,y) ⇒ O2(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP3_investigated": {
@@ -215,6 +219,7 @@
    "superproperties": [
     "crmsci:O8_observed"
    ],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property identifies the 3D excavated volume instance of E27 Site, i.e., a three- dimensional volume, that was actually investigated during an A9 Archaeological Excavation.\n\nExamples:\n- The 1938 archaeological excavation, carried out by Pietro Romanelli (A9), investigated the archaeological site of the ancient Etruscan city of Tarquinia (E27). (Romanelli, 1940)\n\nIn First Order Logic:\n- AP3(x,y) ⇒ A9(x)\n- AP3(x,y) ⇒ E27(y)\n- AP3(x,y) ⇒ O8(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP3i_was_investigated_by": {
@@ -231,6 +236,7 @@
    "superproperties": [
     "crmsci:O8i_was_observed_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property identifies the 3D excavated volume instance of E27 Site, i.e., a three- dimensional volume, that was actually investigated during an A9 Archaeological Excavation.\n\nExamples of the inverse property:\n- The 1938 archaeological excavation, carried out by Pietro Romanelli (A9), investigated the archaeological site of the ancient Etruscan city of Tarquinia (E27). (Romanelli, 1940)\n\nIn First Order Logic of the inverse property:\n- AP3(x,y) ⇒ A9(x)\n- AP3(x,y) ⇒ E27(y)\n- AP3(x,y) ⇒ O8(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP4_produced_surface": {
@@ -247,6 +253,7 @@
    "superproperties": [
     "crm:P108_has_produced"
    ],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property identifies the instance of A10 Excavation Interface that constitutes the new surface produced during an instance of A1 Excavation Processing Unit in the excavated area. Frequently this surface or parts of it are documented through drawing and/or measured by technical means such as photography, tachymetry or laser scanning.\n\nExamples:\n- The excavation of the south trench in 1949 (A1) produced surface the confinement of the south part of the archaeological site of Sybaris, Italy (A10). (Guzzo, 2014)\n\nIn First Order Logic:\n- AP4(x,y) ⇒ A1(x)\n- AP4(x,y) ⇒ A10 (y)\n- AP4(x,y) ⇒ O2(x,y)\n- AP4(x,y) ⇒ P108(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP4i_was_surface_produced_by": {
@@ -263,6 +270,7 @@
    "superproperties": [
     "crm:P108i_was_produced_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property identifies the instance of A10 Excavation Interface that constitutes the new surface produced during an instance of A1 Excavation Processing Unit in the excavated area. Frequently this surface or parts of it are documented through drawing and/or measured by technical means such as photography, tachymetry or laser scanning.\n\nExamples of the inverse property:\n- The excavation of the south trench in 1949 (A1) produced surface the confinement of the south part of the archaeological site of Sybaris, Italy (A10). (Guzzo, 2014)\n\nIn First Order Logic of the inverse property:\n- AP4(x,y) ⇒ A1(x)\n- AP4(x,y) ⇒ A10 (y)\n- AP4(x,y) ⇒ O2(x,y)\n- AP4(x,y) ⇒ P108(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP5_removed_part_or_all_of": {
@@ -279,6 +287,7 @@
    "superproperties": [
     "crmsci:O1_diminished"
    ],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property identifies the instance of A8 Stratigraphic Unit that was cut during an A1 Excavation Processing Unit.\n\nExamples:\n- The spit excavation producing the surface “S2” (A1) removed part or all of the structures and infill marked “2”, “3”, “4”, “18”, and “19”, (A8) in Figure 4a.\n\nIn First Order Logic:\n- AP5(x,y) ⇒ A1(x)\n- AP5(x,y) ⇒ A8(y)\n- AP5(x,y) ⇒ O2(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP5i_was_partially_or_totally_removed_by": {
@@ -295,6 +304,7 @@
    "superproperties": [
     "crmsci:O1i_was_diminished_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property identifies the instance of A8 Stratigraphic Unit that was cut during an A1 Excavation Processing Unit.\n\nExamples of the inverse property:\n- The spit excavation producing the surface “S2” (A1) removed part or all of the structures and infill marked “2”, “3”, “4”, “18”, and “19”, (A8) in Figure 4a.\n\nIn First Order Logic of the inverse property:\n- AP5(x,y) ⇒ A1(x)\n- AP5(x,y) ⇒ A8(y)\n- AP5(x,y) ⇒ O2(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP6_intended_to_approximate": {
@@ -311,6 +321,7 @@
    "superproperties": [
     "crmsci:O8_observed"
    ],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property identifies the A3 Stratigraphic Interface that was intended to approximate during an A1 Excavation Processing Unit. This property should be assigned when a stratigraphic excavation methodology is used. It enables the linkage of the surface produced by an A1 Excavation Processing Unit and an A3 Stratigraphic Interface.\n\nExamples:\n- The excavation at ancient Akrotiri (A1) intended to approximate the various interfaces witnessing the sequences of the Minoan eruption of Thera (A3), see Figure 9.\n- The excavation (A1) of the neolithic ditch at Trenches 6 and 21 at Paliambela, Kolindros, intended to approximate the various interfaces witnessing the sequence of the ditch's fill episodes (A3), see Figure 9.\n\nIn First Order Logic:\n- AP6(x,y) ⇒ A1(x)\n- AP6(x,y) ⇒ A3 (y)\n- AP6(x,y) ⇒ O8(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP6i_was_approximated_by": {
@@ -327,6 +338,7 @@
    "superproperties": [
     "crmsci:O8i_was_observed_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property identifies the A3 Stratigraphic Interface that was intended to approximate during an A1 Excavation Processing Unit. This property should be assigned when a stratigraphic excavation methodology is used. It enables the linkage of the surface produced by an A1 Excavation Processing Unit and an A3 Stratigraphic Interface.\n\nExamples of the inverse property:\n- The excavation at ancient Akrotiri (A1) intended to approximate the various interfaces witnessing the sequences of the Minoan eruption of Thera (A3), see Figure 9.\n- The excavation (A1) of the neolithic ditch at Trenches 6 and 21 at Paliambela, Kolindros, intended to approximate the various interfaces witnessing the sequence of the ditch's fill episodes (A3), see Figure 9.\n\nIn First Order Logic of the inverse property:\n- AP6(x,y) ⇒ A1(x)\n- AP6(x,y) ⇒ A3 (y)\n- AP6(x,y) ⇒ O8(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP7_produced": {
@@ -343,6 +355,7 @@
    "superproperties": [
     "crmsci:O17_generated"
    ],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property identifies the instance of A8 Stratigraphic Unit that was produced during an instance of A4 Stratigraphic Genesis Event.\n\nExamples:\n- The one-meter-thick level of pumice covering the ruins at Akrotiri, Thera, (A8) was produced by the Minoan eruption of Thera –see Figure 9. (Doumas et al., 2015)\n- The 8-10-metre-thick level of successive layers volcanic ash deposed on top of the one-meter-thick level of pumice covering the ruins at Akrotiri, Thera, was produced by the Minoan eruption of Thera –see Figure 9. (Doumas et al., 2015)\n\nIn First Order Logic:\n- AP7(x,y) ⇒ A4(x)\n- AP7(x,y) ⇒ A8(y)\n- AP7(x,y) ⇒ O17(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP7i_was_produced_by": {
@@ -359,6 +372,7 @@
    "superproperties": [
     "crmsci:O17i_was_generated_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property identifies the instance of A8 Stratigraphic Unit that was produced during an instance of A4 Stratigraphic Genesis Event.\n\nExamples of the inverse property:\n- The one-meter-thick level of pumice covering the ruins at Akrotiri, Thera, (A8) was produced by the Minoan eruption of Thera –see Figure 9. (Doumas et al., 2015)\n- The 8-10-metre-thick level of successive layers volcanic ash deposed on top of the one-meter-thick level of pumice covering the ruins at Akrotiri, Thera, was produced by the Minoan eruption of Thera –see Figure 9. (Doumas et al., 2015)\n\nIn First Order Logic of the inverse property:\n- AP7(x,y) ⇒ A4(x)\n- AP7(x,y) ⇒ A8(y)\n- AP7(x,y) ⇒ O17(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP8_disturbed": {
@@ -375,6 +389,7 @@
    "superproperties": [
     "crmsci:O18_altered"
    ],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property identifies an A8 Stratigraphic Unit that was disturbed through an A5 Stratigraphic Modification. One A5 Stratigraphic Modification may disturb several A8 Stratigraphic Units.\n\nExamples:\n- Rodents, lizards, and insects burrowing into the ground led to the creation of burrows (A5) discovered during the excavation at Eagle Cave, Texas, which disturbed the otherwise intact stratigraphic layers of the archaeological site (A8). (Larsen, 2015)\n\nIn First Order Logic:\n- AP8(x,y) ⇒ A5(x)\n- AP8(x,y) ⇒ A8(y)\n- AP8(x,y) ⇒ O18(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP8i_was_disturbed_by": {
@@ -391,6 +406,7 @@
    "superproperties": [
     "crmsci:O18i_was_altered_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property identifies an A8 Stratigraphic Unit that was disturbed through an A5 Stratigraphic Modification. One A5 Stratigraphic Modification may disturb several A8 Stratigraphic Units.\n\nExamples of the inverse property:\n- Rodents, lizards, and insects burrowing into the ground led to the creation of burrows (A5) discovered during the excavation at Eagle Cave, Texas, which disturbed the otherwise intact stratigraphic layers of the archaeological site (A8). (Larsen, 2015)\n\nIn First Order Logic of the inverse property:\n- AP8(x,y) ⇒ A5(x)\n- AP8(x,y) ⇒ A8(y)\n- AP8(x,y) ⇒ O18(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP9_took_matter_from": {
@@ -407,6 +423,7 @@
    "superproperties": [
     "crmsci:O18_altered"
    ],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property associates an instance of A4 Stratigraphic Genesis with an instance of S10 Material Substantial, from which matter was incorporated in the instance of A8 Stratigraphic Unit produced by this genesis.\nThe instance of A8 Stratigraphic Unit produced by an instance of A4 Stratigraphic Genesis can be documented by using the property AP7 produced (was produced by) and should be distinct from the instance of S10 Material Substantial from which matter was taken. The latter instance will be modified or cease to exist due to this genesis process.\n\nExamples:\n- The formation of two slab deposit layers on the ground floor of Room 5 of the West House in ancient Akrotiri (A4) took matter from the slabs of the collapsed upper storey’s paved floor. (Michailidou, 2001)\n\nIn First Order Logic:\n- AP9(x,y) ⇒ A4(x)\n- AP9(x,y) ⇒ S10(y)\n- AP9(x,y) ⇒ O18(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP9i_provided_matter_to": {
@@ -423,6 +440,7 @@
    "superproperties": [
     "crmsci:O18i_was_altered_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property associates an instance of A4 Stratigraphic Genesis with an instance of S10 Material Substantial, from which matter was incorporated in the instance of A8 Stratigraphic Unit produced by this genesis.\nThe instance of A8 Stratigraphic Unit produced by an instance of A4 Stratigraphic Genesis can be documented by using the property AP7 produced (was produced by) and should be distinct from the instance of S10 Material Substantial from which matter was taken. The latter instance will be modified or cease to exist due to this genesis process.\n\nExamples of the inverse property:\n- The formation of two slab deposit layers on the ground floor of Room 5 of the West House in ancient Akrotiri (A4) took matter from the slabs of the collapsed upper storey’s paved floor. (Michailidou, 2001)\n\nIn First Order Logic of the inverse property:\n- AP9(x,y) ⇒ A4(x)\n- AP9(x,y) ⇒ S10(y)\n- AP9(x,y) ⇒ O18(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP10_destroyed": {
@@ -439,6 +457,7 @@
    "superproperties": [
     "crm:P93_took_out_of_existence"
    ],
+   "scope_note": "Quantification: one to many, necessary (1,n:0,1)\n\nScope note:\nThis property identifies the S22 Segment of Matter that was destroyed through an A1 Excavation Processing Unit. The spatial extent of the instance of S22 Segment of Matter is defined by the extent of the spatial 3-dimensional projection of the A1 Excavation Processing Unit. Depending on the granularity of the documented instance of A1 Excavation Processing Unit, different instances of S22 Segment of Matter may be identified by the A10 property.\n\nExamples:\n- The complete excavation of Villa of the Mysteries in Pompeii, Italy (A1) destroyed the stratum of ash, pumice, and other volcanic material (S22). (Maiuri, 1931)\n\nIn First Order Logic:\n- AP10(x,y) ⇒ A1(x)\n- AP10(x,y) ⇒ S22(y)\n- AP10 (x,y) ⇒ P13(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP10i_was_destroyed_by": {
@@ -455,6 +474,7 @@
    "superproperties": [
     "crm:P93i_was_taken_out_of_existence_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many, necessary (1,n:0,1)\n\nScope note of the inverse property:\nThis property identifies the S22 Segment of Matter that was destroyed through an A1 Excavation Processing Unit. The spatial extent of the instance of S22 Segment of Matter is defined by the extent of the spatial 3-dimensional projection of the A1 Excavation Processing Unit. Depending on the granularity of the documented instance of A1 Excavation Processing Unit, different instances of S22 Segment of Matter may be identified by the A10 property.\n\nExamples of the inverse property:\n- The complete excavation of Villa of the Mysteries in Pompeii, Italy (A1) destroyed the stratum of ash, pumice, and other volcanic material (S22). (Maiuri, 1931)\n\nIn First Order Logic of the inverse property:\n- AP10(x,y) ⇒ A1(x)\n- AP10(x,y) ⇒ S22(y)\n- AP10 (x,y) ⇒ P13(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP11_has_physical_relation_to": {
@@ -469,6 +489,7 @@
    ],
    "inverse": "crmarchaeo:AP11i_is_physical_relation_from",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property identifies the physical relationship between two A8 Stratigraphic Units. The described relationship may be between two adjacent instances of A2 Stratigraphic Volume Unit sharing a common interface (instance of A3 Stratigraphic Interface), between an instance of A2 Stratigraphic Volume Unit and one of its adjacent interfaces, such as human-made cuts or earthquake induced faults, or even between two intersecting interfaces.\nThe type of physical relationships found between stratigraphic units in archaeological or geological documentation is documented through the property AP11.1 has type. The type applies to the direction from the domain to the range of the property AP11 has physical relation to (is physically related from). The type of physical relationship typically constitutes strong evidence for the sequence of genesis of the related stratigraphic units, which can be documented by the property AP13 has stratigraphic relation to (is stratigraphically related by). The type may either pertain to a relative topology, such as the one being “under” the other, or to the fine-structure of the interface between them, such as a layer of concrete having filled out earlier micro-cavities in various directions in the interface before solidifying.\n\nExamples:\n- The layer of burned remains of the log building in Søndre gate, Trondheim, Norway, (A8) has physical relation to under the foundation of the church of St. Clements (A8). (Norwegian Institute for Cultural Heritage Research, 2018)\n- The floors at B of the building 1 in Çatalhöyük, Turkey (A8) has physical relation to wall C (A8) has type runs up to (E55) [as observed initially] (Hodder, 1999)\n- The wall C of the building 1 in Çatalhöyük, Turkey (A8) has physical relation to the floors at B (A8) has type inserted by cut (E55) [as observed finally] (Hodder, 1999)\n- The wall C of the building 1 in Çatalhöyük, Turkey (A8) has physical relation to wall D (A8) has type abuts on (E55). (Hodder, 1999)\n- The wall D of the building 1 in Çatalhöyük, Turkey (A8) has physical relation to the floors at B (A8) has type on top of (E55). (Hodder, 1999)\n\nProperties:\n- AP11.1 has type:\n\nIn First Order Logic:\n- AP11(x,y) ⇒ A8(x)\n- AP11(x,y) ⇒ A8 (y)\n- AP11.1 (x,y,z) ⇒ [AP11 (x,y) ∧ E55(z)]",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP11i_is_physical_relation_from": {
@@ -483,6 +504,7 @@
    ],
    "inverse": "crmarchaeo:AP11_has_physical_relation_to",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property identifies the physical relationship between two A8 Stratigraphic Units. The described relationship may be between two adjacent instances of A2 Stratigraphic Volume Unit sharing a common interface (instance of A3 Stratigraphic Interface), between an instance of A2 Stratigraphic Volume Unit and one of its adjacent interfaces, such as human-made cuts or earthquake induced faults, or even between two intersecting interfaces.\nThe type of physical relationships found between stratigraphic units in archaeological or geological documentation is documented through the property AP11.1 has type. The type applies to the direction from the domain to the range of the property AP11 has physical relation to (is physically related from). The type of physical relationship typically constitutes strong evidence for the sequence of genesis of the related stratigraphic units, which can be documented by the property AP13 has stratigraphic relation to (is stratigraphically related by). The type may either pertain to a relative topology, such as the one being “under” the other, or to the fine-structure of the interface between them, such as a layer of concrete having filled out earlier micro-cavities in various directions in the interface before solidifying.\n\nExamples of the inverse property:\n- The layer of burned remains of the log building in Søndre gate, Trondheim, Norway, (A8) has physical relation to under the foundation of the church of St. Clements (A8). (Norwegian Institute for Cultural Heritage Research, 2018)\n- The floors at B of the building 1 in Çatalhöyük, Turkey (A8) has physical relation to wall C (A8) has type runs up to (E55) [as observed initially] (Hodder, 1999)\n- The wall C of the building 1 in Çatalhöyük, Turkey (A8) has physical relation to the floors at B (A8) has type inserted by cut (E55) [as observed finally] (Hodder, 1999)\n- The wall C of the building 1 in Çatalhöyük, Turkey (A8) has physical relation to wall D (A8) has type abuts on (E55). (Hodder, 1999)\n- The wall D of the building 1 in Çatalhöyük, Turkey (A8) has physical relation to the floors at B (A8) has type on top of (E55). (Hodder, 1999)\n\nIn First Order Logic of the inverse property:\n- AP11(x,y) ⇒ A8(x)\n- AP11(x,y) ⇒ A8 (y)\n- AP11.1 (x,y,z) ⇒ [AP11 (x,y) ∧ E55(z)]",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP12_confines": {
@@ -497,6 +519,7 @@
    ],
    "inverse": "crmarchaeo:AP12i_is_confined_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property identifies partly or completely the surface (A3 Stratigraphic Interface) of an A2 Stratigraphic Volume Unit. One A3 Stratigraphic Interface may confine two or more A2 Stratigraphic Volume Units.\n\nExamples:\n- The Stratigraphic Interface “[19]” (A3) confines the Stratigraphic Volume Unit “(2)” (A2) –see Figure 4a, above.\n\nIn First Order Logic:\n- AP12(x,y) ⇒ A3(x)\n- AP12(x,y) ⇒ A2(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP12i_is_confined_by": {
@@ -511,6 +534,7 @@
    ],
    "inverse": "crmarchaeo:AP12_confines",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property identifies partly or completely the surface (A3 Stratigraphic Interface) of an A2 Stratigraphic Volume Unit. One A3 Stratigraphic Interface may confine two or more A2 Stratigraphic Volume Units.\n\nExamples of the inverse property:\n- The Stratigraphic Interface “[19]” (A3) confines the Stratigraphic Volume Unit “(2)” (A2) –see Figure 4a, above.\n\nIn First Order Logic of the inverse property:\n- AP12(x,y) ⇒ A3(x)\n- AP12(x,y) ⇒ A2(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP13_has_stratigraphic_relation_to": {
@@ -525,6 +549,7 @@
    ],
    "inverse": "crmarchaeo:AP13i_is_stratigraphic_relation_of",
    "superproperties": [],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property identifies the stratigraphic relation between two A5 Stratigraphic Modification events. This relation may be inferred from the kind of physical relation that exists between the two AP 8 Stratigraphic Units that have been created or modified during the corresponding A5 Stratigraphic Modification events. The type of stratigraphic relationships in archaeological documentation assigned to two A5 Stratigraphic Modification events is documented through the property AP 13.1 has type.\n\nExamples:\n- The burning of the log building in Søndre gate, Trondheim, Norway, (A5) has stratigraphic relation to the laying of the foundation for the church of St. Clements (A5) has type earlier (E55). (Norwegian Institute for Cultural Heritage Research, 2018)\n- The production of the floors at B of the building 1 in Çatalhöyük, Turkey (E12) has stratigraphic relation to the production of wall C (E12) has type after (E55). [as observed initially, see AP11] (Hodder, 1999)\n- The production of wall C of the building 1 in Çatalhöyük, Turkey (A5) has stratigraphic relation to the production of the floors at B (A5) has type after (E55). [as observed finally, see AP11] (Hodder,, 1999)\n- The production of the wall C of the building 1 in Çatalhöyük, Turkey (A5) has stratigraphic relation to the production of wall D (A5) has type after (E55). [See AP11] (Hodder, 1999)\n- The production of the wall D of the building 1 in Çatalhöyük, Turkey (A5) has stratigraphic relation to the production of the floors B’ (A5) has type after (E55). [See AP11] (Hodder, 1999)\n\nProperties:\n- AP13.1 has type:\n\n- AP13.2 justified by (is justification of): AP11 has physical relation to (is physical relation from)\n\nIn First Order Logic:\n- AP13(x,y) ⇒ A5(x)\n- AP13(x,y) ⇒ A5(y)\n- AP13.1(x,y,z) ⇒ [AP13 (x,y) ∧ E55(z)]",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP13i_is_stratigraphic_relation_of": {
@@ -539,6 +564,7 @@
    ],
    "inverse": "crmarchaeo:AP13_has_stratigraphic_relation_to",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property identifies the stratigraphic relation between two A5 Stratigraphic Modification events. This relation may be inferred from the kind of physical relation that exists between the two AP 8 Stratigraphic Units that have been created or modified during the corresponding A5 Stratigraphic Modification events. The type of stratigraphic relationships in archaeological documentation assigned to two A5 Stratigraphic Modification events is documented through the property AP 13.1 has type.\n\nExamples of the inverse property:\n- The burning of the log building in Søndre gate, Trondheim, Norway, (A5) has stratigraphic relation to the laying of the foundation for the church of St. Clements (A5) has type earlier (E55). (Norwegian Institute for Cultural Heritage Research, 2018)\n- The production of the floors at B of the building 1 in Çatalhöyük, Turkey (E12) has stratigraphic relation to the production of wall C (E12) has type after (E55). [as observed initially, see AP11] (Hodder, 1999)\n- The production of wall C of the building 1 in Çatalhöyük, Turkey (A5) has stratigraphic relation to the production of the floors at B (A5) has type after (E55). [as observed finally, see AP11] (Hodder,, 1999)\n- The production of the wall C of the building 1 in Çatalhöyük, Turkey (A5) has stratigraphic relation to the production of wall D (A5) has type after (E55). [See AP11] (Hodder, 1999)\n- The production of the wall D of the building 1 in Çatalhöyük, Turkey (A5) has stratigraphic relation to the production of the floors B’ (A5) has type after (E55). [See AP11] (Hodder, 1999)\n\nIn First Order Logic of the inverse property:\n- AP13(x,y) ⇒ A5(x)\n- AP13(x,y) ⇒ A5(y)\n- AP13.1(x,y,z) ⇒ [AP13 (x,y) ∧ E55(z)]",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP15_is_or_contains_remains_of": {
@@ -553,6 +579,7 @@
    ],
    "inverse": "crmarchaeo:AP15i_is_or_has_remains_contained_in",
    "superproperties": [],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property indicates that an instance of A2 Stratigraphic Volume Unit can be the remains of or contain the remains of an instance of S10 Material Substantial.\n\nExamples:\n- The posthole “Dilling 2AS34019” (A2) is or contains remains of the rotten bottom part of a pole (S10).\n\nIn First Order Logic:\n- AP15(x,y) ⇒ A2(x)\n- AP15(x,y) ⇒ S10(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP15i_is_or_has_remains_contained_in": {
@@ -567,6 +594,7 @@
    ],
    "inverse": "crmarchaeo:AP15_is_or_contains_remains_of",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property indicates that an instance of A2 Stratigraphic Volume Unit can be the remains of or contain the remains of an instance of S10 Material Substantial.\n\nExamples of the inverse property:\n- The posthole “Dilling 2AS34019” (A2) is or contains remains of the rotten bottom part of a pole (S10).\n\nIn First Order Logic of the inverse property:\n- AP15(x,y) ⇒ A2(x)\n- AP15(x,y) ⇒ S10(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP16_assigned_attribute_to": {
@@ -583,6 +611,7 @@
    "superproperties": [
     "crm:P140_assigned_attribute_to"
    ],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property indicates an instance of E18 Physical Thing that was assigned by an instance of A6 Group Declaration Event as remains of the target of this instance of A6 Group Declaration Event.\n\nExamples:\n- declaring post holes “[7]” and “[8]” in Figure 4 to be part of one building (A6) assigned attribute to the post holes [7] and [8] (E18) –see Figure 4a.\n\nIn First Order Logic:\n- AP16(x,y) ⇒ A6(x)\n- AP16(x,y) ⇒ E18(y)\n- AP16(x,y) ⇒ P140(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP16i_was_attributed_by": {
@@ -599,6 +628,7 @@
    "superproperties": [
     "crm:P140i_was_attributed_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property indicates an instance of E18 Physical Thing that was assigned by an instance of A6 Group Declaration Event as remains of the target of this instance of A6 Group Declaration Event.\n\nExamples of the inverse property:\n- declaring post holes “[7]” and “[8]” in Figure 4 to be part of one building (A6) assigned attribute to the post holes [7] and [8] (E18) –see Figure 4a.\n\nIn First Order Logic of the inverse property:\n- AP16(x,y) ⇒ A6(x)\n- AP16(x,y) ⇒ E18(y)\n- AP16(x,y) ⇒ P140(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP17_is_found_by": {
@@ -615,6 +645,7 @@
    "superproperties": [
     "crmsci:O8_observed"
    ],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property associates an instance of S19 Encounter Event with an instance of A7 Embedding that has been found during this event.\n\nExamples:\n- The small whetstone with an erratic runic inscription that was embedded in a medieval rubbish dump (A7) is found by the discovery of the whetstone in the early morning in November 2017 in Oslo, Norway (S19). (Norwegian Institute for Cultural Heritage Research, 2017)\n\nIn First Order Logic:\n- AP17(x,y) ⇒ A7(x)\n- AP17(x,y) ⇒ S19(y)\n- AP17(x,y) ⇒ O8(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP17i_found": {
@@ -631,6 +662,7 @@
    "superproperties": [
     "crmsci:O8i_was_observed_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property associates an instance of S19 Encounter Event with an instance of A7 Embedding that has been found during this event.\n\nExamples of the inverse property:\n- The small whetstone with an erratic runic inscription that was embedded in a medieval rubbish dump (A7) is found by the discovery of the whetstone in the early morning in November 2017 in Oslo, Norway (S19). (Norwegian Institute for Cultural Heritage Research, 2017)\n\nIn First Order Logic of the inverse property:\n- AP17(x,y) ⇒ A7(x)\n- AP17(x,y) ⇒ S19(y)\n- AP17(x,y) ⇒ O8(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP18_is_embedding_of": {
@@ -647,6 +679,7 @@
    "superproperties": [
     "crm:P46_is_composed_of"
    ],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property identifies the E18 Physical Thing that is contained in an A7 Embedding.\n\nExamples:\n- The embedding of the small whetstone with an erratic runic inscription in a medieval rubbish dump (A7) is embedding of this whetstone, discovered in the early morning in November 2017 in Oslo, Norway (E18). (Norwegian Institute for Cultural Heritage Research, 2017)\n\nIn First Order Logic:\n- AP18(x,y) ⇒ A7(x)\n- AP18(x,y) ⇒ E18(y)\n- AP18(x,y) ⇒ P44(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP18i_is_embedded": {
@@ -663,6 +696,7 @@
    "superproperties": [
     "crm:P46i_forms_part_of"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property identifies the E18 Physical Thing that is contained in an A7 Embedding.\n\nExamples of the inverse property:\n- The embedding of the small whetstone with an erratic runic inscription in a medieval rubbish dump (A7) is embedding of this whetstone, discovered in the early morning in November 2017 in Oslo, Norway (E18). (Norwegian Institute for Cultural Heritage Research, 2017)\n\nIn First Order Logic of the inverse property:\n- AP18(x,y) ⇒ A7(x)\n- AP18(x,y) ⇒ E18(y)\n- AP18(x,y) ⇒ P44(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP19_is_embedding_in": {
@@ -677,6 +711,7 @@
    ],
    "inverse": "crmarchaeo:AP19i_contains_embedding",
    "superproperties": [],
+   "scope_note": "Quantification: one to many (1,1:0,n)\n\nScope note:\nThis property identifies the instance of A2 Stratigraphic Volume Unit that contains the A7 Embedding. An Embedding may not extend over more than one instance of A2 Stratigraphic Volume Unit.\n\nExamples:\n- The embedding of the small whetstone with an erratic runic inscription, discovered in the early morning in November 2017 in Oslo, Norway, in a medieval rubbish dump (A7) is embedding in the medieval rubbish dump “Follo234532” (A2). (Norwegian Institute for Cultural Heritage Research, 2017)\n\nIn First Order Logic:\n- AP19(x,y) ⇒ A7(x)\n- AP19(x,y) ⇒ A2(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP19i_contains_embedding": {
@@ -691,6 +726,7 @@
    ],
    "inverse": "crmarchaeo:AP19_is_embedding_in",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: one to many (1,1:0,n)\n\nScope note of the inverse property:\nThis property identifies the instance of A2 Stratigraphic Volume Unit that contains the A7 Embedding. An Embedding may not extend over more than one instance of A2 Stratigraphic Volume Unit.\n\nExamples of the inverse property:\n- The embedding of the small whetstone with an erratic runic inscription, discovered in the early morning in November 2017 in Oslo, Norway, in a medieval rubbish dump (A7) is embedding in the medieval rubbish dump “Follo234532” (A2). (Norwegian Institute for Cultural Heritage Research, 2017)\n\nIn First Order Logic of the inverse property:\n- AP19(x,y) ⇒ A7(x)\n- AP19(x,y) ⇒ A2(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP21_contains": {
@@ -705,6 +741,7 @@
    ],
    "inverse": "crmarchaeo:AP21i_is_contained_in",
    "superproperties": [],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property associates an E18 Physical Thing that is found within an A2 Stratigraphic Volume Unit with the stratigraphic volume unit. AP21 contains (is contained in) is a shortcut for the more detailed path from E18 Physical Thing through AP18i is embedded, A7 Embedding, AP19 is embedding in, A2 Stratigraphic Volume Unit.\n\nExamples:\n- A mediaeval rubbish dump in Oslo, Norway, (A2) contains a whetstone, discovered in the early morning in November 2017 in Oslo, Norway (E18). (Norwegian Institute for Cultural Heritage Research, 2017)\n\nIn First Order Logic:\n- AP21(x,y) ⇒ A2(x)\n- AP21(x,y) ⇒ E18(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP21i_is_contained_in": {
@@ -719,6 +756,7 @@
    ],
    "inverse": "crmarchaeo:AP21_contains",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: one to many (0,n:0,1)\n\nScope note of the inverse property:\nThis property associates an E18 Physical Thing that is found within an A2 Stratigraphic Volume Unit with the stratigraphic volume unit. AP21 contains (is contained in) is a shortcut for the more detailed path from E18 Physical Thing through AP18i is embedded, A7 Embedding, AP19 is embedding in, A2 Stratigraphic Volume Unit.\n\nExamples of the inverse property:\n- A mediaeval rubbish dump in Oslo, Norway, (A2) contains a whetstone, discovered in the early morning in November 2017 in Oslo, Norway (E18). (Norwegian Institute for Cultural Heritage Research, 2017)\n\nIn First Order Logic of the inverse property:\n- AP21(x,y) ⇒ A2(x)\n- AP21(x,y) ⇒ E18(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP22_is_equal_in_time_to": {
@@ -738,6 +776,7 @@
     "crm:P184_ends_before_or_with_the_end_of",
     "crm:P184i_ends_with_or_after_the_end_of"
    ],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property symmetrically identifies a situation in which the starting point and the ending point for an instance of E2 Temporal Entity is equal to the starting point and the ending point of another instance of E2 Temporal Entity, respectively.\nThis property is only necessary if the time span is unknown (otherwise the equivalence can be calculated).\nThis property is the same as the \"equal\" relationship of Allen’s temporal logic (Allen, 1983, pp. 832-843).\nThis property is transitive.\n\nExamples:\n- The burning of the Temple of Artemis at Ephesus (E6) is equal in time to the birth of Alexander the Great E69 [on July 6, 356 BC as reported by Plutarch in Vitae Parallelae, III, 3]. (Plutarch, 1919)\n\nIn First Order Logic:\n- AP22(x,y) ⇒ E2(x)\n- AP22(x,y) ⇒ E2(y)\n- AP22(x,y) ⇒ P175(x,y)\n- AP22(x,y) ⇒ P175i(x,y)\n- AP22(x,y) ⇒ P184(x,y)\n- AP22(x,y) ⇒ P184i(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP23_finishes": {
@@ -756,6 +795,7 @@
     "crm:P184_ends_before_or_with_the_end_of",
     "crm:P184i_ends_with_or_after_the_end_of"
    ],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property identifies a situation in which the ending point of an instance of E2 Temporal Entity is equal to the ending point of another temporal entity of longer duration. There is no causal relationship implied by this property.\nThis property is only necessary if the time span is unknown (otherwise the relationship can be calculated). This property is the same as the \"finishes / finished-by\" relationships of Allen’s temporal logic (Allen, 1983, pp. 832-843).\nThis property is transitive.\n\nExamples:\n- Late Bronze Age (E4) finishes Bronze Age (E4).\n\nIn First Order Logic:\n- AP23(x,y) ⇒ E2(x)\n- AP23(x,y) ⇒ E2(y)\n- AP23(x,y) ⇒ P76i(x,y)\n- AP23(x,y) ⇒ P184(x,y)\n- AP23(x,y) ⇒ P184i(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP23i_is_finished_by": {
@@ -774,6 +814,7 @@
     "crm:P184_ends_before_or_with_the_end_of",
     "crm:P184i_ends_with_or_after_the_end_of"
    ],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property identifies a situation in which the ending point of an instance of E2 Temporal Entity is equal to the ending point of another temporal entity of longer duration. There is no causal relationship implied by this property.\nThis property is only necessary if the time span is unknown (otherwise the relationship can be calculated). This property is the same as the \"finishes / finished-by\" relationships of Allen’s temporal logic (Allen, 1983, pp. 832-843).\nThis property is transitive.\n\nExamples of the inverse property:\n- Late Bronze Age (E4) finishes Bronze Age (E4).\n\nIn First Order Logic of the inverse property:\n- AP23(x,y) ⇒ E2(x)\n- AP23(x,y) ⇒ E2(y)\n- AP23(x,y) ⇒ P76i(x,y)\n- AP23(x,y) ⇒ P184(x,y)\n- AP23(x,y) ⇒ P184i(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP24_starts": {
@@ -792,6 +833,7 @@
     "crm:P175i_starts_after_or_with_the_start_of",
     "crm:P185_ends_before_the_end_of"
    ],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property identifies a situation in which the starting point for an instance of E2 Temporal Entity is equal to the starting point of another instance of E2 Temporal Entity of longer duration.\nThis property is only necessary if the time span is unknown (otherwise the relationship can be calculated). This property is the same as the \"starts / started-by\" relationships of Allen’s temporal logic (Allen, 1983, pp. 832-843).\nThis property is transitive.\n\nExamples:\n- Early Bronze Age (E4) starts Bronze Age (E4).\n\nIn First Order Logic:\n- AP24(x,y) ⇒ E2(x)\n- AP24(x,y) ⇒ E2(y)\n- AP24(x,y) ⇒ P175(x,y)\n- AP24(x,y) ⇒ P175i(x,y)\n- AP24(x,y) ⇒ P185(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP24i_is_started_by": {
@@ -810,6 +852,7 @@
     "crm:P175i_starts_after_or_with_the_start_of",
     "crm:P185i_ends_after_the_end_of"
    ],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property identifies a situation in which the starting point for an instance of E2 Temporal Entity is equal to the starting point of another instance of E2 Temporal Entity of longer duration.\nThis property is only necessary if the time span is unknown (otherwise the relationship can be calculated). This property is the same as the \"starts / started-by\" relationships of Allen’s temporal logic (Allen, 1983, pp. 832-843).\nThis property is transitive.\n\nExamples of the inverse property:\n- Early Bronze Age (E4) starts Bronze Age (E4).\n\nIn First Order Logic of the inverse property:\n- AP24(x,y) ⇒ E2(x)\n- AP24(x,y) ⇒ E2(y)\n- AP24(x,y) ⇒ P175(x,y)\n- AP24(x,y) ⇒ P175i(x,y)\n- AP24(x,y) ⇒ P185(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP25_occurs_during": {
@@ -827,6 +870,7 @@
     "crm:P176i_starts_after_the_start_of",
     "crm:P185_ends_before_the_end_of"
    ],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property identifies the situation in which the entire temporal extent of an instance of E2 Temporal Entity is within the temporal extent of another instance of E2 Temporal Entity that starts before and ends after the included temporal entity.\nThis property is only necessary if the time span is unknown (otherwise the relationship can be calculated). This property is the same as the \"during / includes\" relationships of Allen’s temporal logic (Allen, 1983, pp. 832-843).\nThis property is transitive.\n\nExamples:\n- Middle Saxon period (E4) occurs during Saxon period (E4).\n\nIn First Order Logic:\n- AP25(x,y) ⇒ E2(x)\n- AP25(x,y) ⇒ E2(y)\n- AP25(x,y) ⇒ P176i(x,y)\n- AP25(x,y) ⇒ P185(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP25i_includes": {
@@ -844,6 +888,7 @@
     "crm:P176_starts_before_the_start_of",
     "crm:P185i_ends_after_the_end_of"
    ],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property identifies the situation in which the entire temporal extent of an instance of E2 Temporal Entity is within the temporal extent of another instance of E2 Temporal Entity that starts before and ends after the included temporal entity.\nThis property is only necessary if the time span is unknown (otherwise the relationship can be calculated). This property is the same as the \"during / includes\" relationships of Allen’s temporal logic (Allen, 1983, pp. 832-843).\nThis property is transitive.\n\nExamples of the inverse property:\n- Middle Saxon period (E4) occurs during Saxon period (E4).\n\nIn First Order Logic of the inverse property:\n- AP25(x,y) ⇒ E2(x)\n- AP25(x,y) ⇒ E2(y)\n- AP25(x,y) ⇒ P176i(x,y)\n- AP25(x,y) ⇒ P185(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP26_overlaps_in_time_with": {
@@ -862,6 +907,7 @@
     "crm:P176_starts_before_the_start_of",
     "crm:P185_ends_before_the_end_of"
    ],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property identifies a situation in which there is an overlap between the temporal extents of two instances of E2 Temporal Entity.\nIt implies a temporal order between the two entities: if A overlaps in time B, then A must start before B, and B must end after A. This property is only necessary if the relevant time spans are unknown (otherwise the relationship can be calculated).\nThis property is the same as the \"overlaps / overlapped-by\" relationships of Allen’s temporal logic (Allen, 1983, pp. 832-843).\n\nExamples:\n- The Iron Age (E4) overlaps in time with the Roman period (E4).\n\nIn First Order Logic:\n- AP26(x,y) ⇒ E2(x)\n- AP26(x,y) ⇒ E2(y)\n- AP26(x,y) ⇒ P174i(x,y)\n- AP26(x,y) ⇒ P176(x,y)\n- AP26(x,y) ⇒ P185(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP26i_is_overlapped_in_time_by": {
@@ -880,6 +926,7 @@
     "crm:P176i_starts_after_the_start_of",
     "crm:P185i_ends_after_the_end_of"
    ],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property identifies a situation in which there is an overlap between the temporal extents of two instances of E2 Temporal Entity.\nIt implies a temporal order between the two entities: if A overlaps in time B, then A must start before B, and B must end after A. This property is only necessary if the relevant time spans are unknown (otherwise the relationship can be calculated).\nThis property is the same as the \"overlaps / overlapped-by\" relationships of Allen’s temporal logic (Allen, 1983, pp. 832-843).\n\nExamples of the inverse property:\n- The Iron Age (E4) overlaps in time with the Roman period (E4).\n\nIn First Order Logic of the inverse property:\n- AP26(x,y) ⇒ E2(x)\n- AP26(x,y) ⇒ E2(y)\n- AP26(x,y) ⇒ P174i(x,y)\n- AP26(x,y) ⇒ P176(x,y)\n- AP26(x,y) ⇒ P185(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP27_meets_in_time_with": {
@@ -897,6 +944,7 @@
     "crm:P173i_ends_after_or_with_the_start_of",
     "crm:P182_ends_before_or_with_the_start_of"
    ],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property identifies a situation in which one instance of E2 Temporal Entity immediately follows another instance of E2 Temporal Entity.\nIt implies a particular order between the two entities: if A meets in time with B, then A must precede B. This property is only necessary if the relevant time spans are unknown (otherwise the relationship can be calculated).\nThis property is the same as the \"meets / met-by\" relationships of Allen’s temporal logic (Allen, 1983, pp. 832-843).\n\nExamples:\n- Early Saxon Period (E4) meets in time with Middle Saxon Period (E4).\n\nIn First Order Logic:\n- AP27(x,y) ⇒ E2(x)\n- AP27(x,y) ⇒ E2(y)\n- AP27(x,y) ⇒ P173i(x,y)\n- AP27(x,y) ⇒ P182(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP27i_is_met_in_time_by": {
@@ -914,6 +962,7 @@
     "crm:P173_starts_before_or_with_the_end_of",
     "crm:P182i_starts_after_or_with_the_end_of"
    ],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property identifies a situation in which one instance of E2 Temporal Entity immediately follows another instance of E2 Temporal Entity.\nIt implies a particular order between the two entities: if A meets in time with B, then A must precede B. This property is only necessary if the relevant time spans are unknown (otherwise the relationship can be calculated).\nThis property is the same as the \"meets / met-by\" relationships of Allen’s temporal logic (Allen, 1983, pp. 832-843).\n\nExamples of the inverse property:\n- Early Saxon Period (E4) meets in time with Middle Saxon Period (E4).\n\nIn First Order Logic of the inverse property:\n- AP27(x,y) ⇒ E2(x)\n- AP27(x,y) ⇒ E2(y)\n- AP27(x,y) ⇒ P173i(x,y)\n- AP27(x,y) ⇒ P182(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP28_occurs_before": {
@@ -930,6 +979,7 @@
    "superproperties": [
     "crm:P183_ends_before_the_start_of"
    ],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property identifies the relative chronological sequence of two temporal entities.\nIt implies that a temporal gap exists between the end of A and the start of B. This property is only necessary if the relevant time spans are unknown (otherwise the relationship can be calculated).\nThis property is the same as the \"before / after\" relationships of Allen’s temporal logic(Allen, 1983).\nThis property is transitive.\n\nExamples:\n- Early Bronze Age (E4) occurs before Late Bronze age (E4).\n\nIn First Order Logic:\n- AP28(x,y) ⇒ E2(x)\n- AP28(x,y) ⇒ E2(y)\n- AP28(x,y) ⇒ P183(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP28i_occurs_after": {
@@ -946,6 +996,7 @@
    "superproperties": [
     "crm:P183i_starts_after_the_end_of"
    ],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property identifies the relative chronological sequence of two temporal entities.\nIt implies that a temporal gap exists between the end of A and the start of B. This property is only necessary if the relevant time spans are unknown (otherwise the relationship can be calculated).\nThis property is the same as the \"before / after\" relationships of Allen’s temporal logic(Allen, 1983).\nThis property is transitive.\n\nExamples of the inverse property:\n- Early Bronze Age (E4) occurs before Late Bronze age (E4).\n\nIn First Order Logic of the inverse property:\n- AP28(x,y) ⇒ E2(x)\n- AP28(x,y) ⇒ E2(y)\n- AP28(x,y) ⇒ P183(x,y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP29_appears_in": {
@@ -960,6 +1011,7 @@
    ],
    "inverse": "crmarchaeo:AP29i_has_appearing_type",
    "superproperties": [],
+   "scope_note": "Quantification: many-to-many (0,n:0,n)\n\nScope note:\nThis property associates a kind of object (documented as an instance of E55 Type) with an instance of E4 Period indicating that objects of this kind have been brought into existence during this period. The genesis of such objects may be the result of human, biological, geological or other processes. This property makes a weak statement about the distribution of the associated object kind in the archaeological record: that is, if the genesis of an object of the type can plausibly be assumed to fall within the genesis of the context within which it was found, then this property supports reasoning, ceteris paribus, that the genesis period of the context forms part of, or overlaps with, one of the instances of E4 Period in which the respective object type has appeared. Such weak statements may also be useful in the context of geological or paleontological observations. Stronger claims can be made using the properties AP30 restricted to and AP31 typical for.\n\nExamples:\n- The “Cycladic” figurine type (E55) appears in the Early Cycladic period (E4). (Sotirakopoulou, 2005)\n\nIn First Order Logic:\n- AP29(x,y) ⇒ E55(x)\n- AP29(x,y) ⇒ E4(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP29i_has_appearing_type": {
@@ -974,6 +1026,7 @@
    ],
    "inverse": "crmarchaeo:AP29_appears_in",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many-to-many (0,n:0,n)\n\nScope note of the inverse property:\nThis property associates a kind of object (documented as an instance of E55 Type) with an instance of E4 Period indicating that objects of this kind have been brought into existence during this period. The genesis of such objects may be the result of human, biological, geological or other processes. This property makes a weak statement about the distribution of the associated object kind in the archaeological record: that is, if the genesis of an object of the type can plausibly be assumed to fall within the genesis of the context within which it was found, then this property supports reasoning, ceteris paribus, that the genesis period of the context forms part of, or overlaps with, one of the instances of E4 Period in which the respective object type has appeared. Such weak statements may also be useful in the context of geological or paleontological observations. Stronger claims can be made using the properties AP30 restricted to and AP31 typical for.\n\nExamples of the inverse property:\n- The “Cycladic” figurine type (E55) appears in the Early Cycladic period (E4). (Sotirakopoulou, 2005)\n\nIn First Order Logic of the inverse property:\n- AP29(x,y) ⇒ E55(x)\n- AP29(x,y) ⇒ E4(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP30_restricted_to": {
@@ -990,6 +1043,7 @@
    "superproperties": [
     "crmarchaeo:AP29_appears_in"
    ],
+   "scope_note": "Quantification: many-to-many (0,n:0,n)\n\nScope note:\nThis property associates a kind of object (documented as an instance of E55 Type) with an instance of E4 Period indicating that objects of this kind have been generated exclusively in this period. This property makes a strong statement concerning the distribution of the associated object kind in the observed record: If the genesis of an object of this type can plausibly be assumed to fall within the genesis of the context in which it was found, then the statement made with this property would support reasoning, ceteris paribus, that the genesis period of the find context actually forms part of the related instance of E4 Period, or at least overlaps with it. In contrast, objects from previous periods may appear in a context because they are still in use, and objects from later periods may have been displaced into an older context. Weaker claims can be made using the properties AP29 appears in (gas appearing type) and AP31 typical for (has typical type).\n\nExamples:\n- The “Phylakopi I” and “Ayia Irini” (E55) types of Cycladic figurines are restricted to the Early Cycladic III period (E4). (Sotirakopoulou, 2005)\n\nIn First Order Logic:\n- AP30(x,y) ∧ AP30(x,z) ⇒ P132(y,z)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP30i_restricts_appearance_of": {
@@ -1006,6 +1060,7 @@
    "superproperties": [
     "crmarchaeo:AP29i_has_appearing_type"
    ],
+   "scope_note": "Quantification of the inverse property: many-to-many (0,n:0,n)\n\nScope note of the inverse property:\nThis property associates a kind of object (documented as an instance of E55 Type) with an instance of E4 Period indicating that objects of this kind have been generated exclusively in this period. This property makes a strong statement concerning the distribution of the associated object kind in the observed record: If the genesis of an object of this type can plausibly be assumed to fall within the genesis of the context in which it was found, then the statement made with this property would support reasoning, ceteris paribus, that the genesis period of the find context actually forms part of the related instance of E4 Period, or at least overlaps with it. In contrast, objects from previous periods may appear in a context because they are still in use, and objects from later periods may have been displaced into an older context. Weaker claims can be made using the properties AP29 appears in (gas appearing type) and AP31 typical for (has typical type).\n\nExamples of the inverse property:\n- The “Phylakopi I” and “Ayia Irini” (E55) types of Cycladic figurines are restricted to the Early Cycladic III period (E4). (Sotirakopoulou, 2005)\n\nIn First Order Logic of the inverse property:\n- AP30(x,y) ∧ AP30(x,z) ⇒ P132(y,z)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP31_typical_for": {
@@ -1022,6 +1077,7 @@
    "superproperties": [
     "crmarchaeo:AP29_appears_in"
    ],
+   "scope_note": "Quantification: many-to-many (0,n:0,n)\n\nScope note:\nThis property associates a kind of object (documented as an instance of E55 Type) with an instance of E4 Period indicating that objects of this kind have been generated in this period in significantly greater numbers and in wider distributions, than in other periods. This property makes a moderate statement concerning the distribution of the associated object kind in the observed record: If a \"sufficient number\" of objects of this type are found in a context, and their genesis can plausibly be assumed to fall within the genesis of the find context, then the statement made with this property would support reasoning, ceteris paribus, that the genesis period of the find context is likely to form part of the related instance of E4 Period, or at least overlap with it. “Sufficient number” means that the density of objects of this kind in the find context is compatible with the general density that this kind of object had during the associated period in contexts of a comparable nature and deposition history. A stronger claim can be made using AP30 restricted to (restricts appearance of) while a weaker claim would use AP29 appears in (has appearing type).\n\nExamples:\n- The “violin-shaped” (E55) type of Cycladic figurines is typical for the Early Cycladic I period (E4). (Sotirakopoulou, 2005)\n\nIn First Order Logic:\n- AP31(x,y) ⇒ E55(x)\n- AP31(x,y) ⇒ E4(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP31i_has_typical_type": {
@@ -1038,6 +1094,7 @@
    "superproperties": [
     "crmarchaeo:AP29i_has_appearing_type"
    ],
+   "scope_note": "Quantification of the inverse property: many-to-many (0,n:0,n)\n\nScope note of the inverse property:\nThis property associates a kind of object (documented as an instance of E55 Type) with an instance of E4 Period indicating that objects of this kind have been generated in this period in significantly greater numbers and in wider distributions, than in other periods. This property makes a moderate statement concerning the distribution of the associated object kind in the observed record: If a \"sufficient number\" of objects of this type are found in a context, and their genesis can plausibly be assumed to fall within the genesis of the find context, then the statement made with this property would support reasoning, ceteris paribus, that the genesis period of the find context is likely to form part of the related instance of E4 Period, or at least overlap with it. “Sufficient number” means that the density of objects of this kind in the find context is compatible with the general density that this kind of object had during the associated period in contexts of a comparable nature and deposition history. A stronger claim can be made using AP30 restricted to (restricts appearance of) while a weaker claim would use AP29 appears in (has appearing type).\n\nExamples of the inverse property:\n- The “violin-shaped” (E55) type of Cycladic figurines is typical for the Early Cycladic I period (E4). (Sotirakopoulou, 2005)\n\nIn First Order Logic of the inverse property:\n- AP31(x,y) ⇒ E55(x)\n- AP31(x,y) ⇒ E4(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP32_discarded_into": {
@@ -1052,6 +1109,7 @@
    ],
    "inverse": "crmarchaeo:AP32i_was_discarded_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to many (0,n:0,n)\n\nScope note:\nThis property identifies the S11 Amount of Matter (e.g. a heap) into which material from an A1 Excavation Processing Unit is discarded.\nThe same instance of A1 Excavation Processing Unit may discard matter into multiple heaps, but also simply throw away the excavated matter without any order or exported to be deposited elsewhere, thereby breaking any close correspondence between the excavation and the deposit.\n\nExamples:\n- The Excavation Processing Unit that excavated the Stratigraphic Volume Unit “(2)” (A1) discarded into the waste heap of the excavation (S11) –see Figure 4a.\n\nIn First Order Logic:\n- AP32(x,y) ⇒ A1(x)\n- AP32(x,y) ⇒ S11(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   },
   "AP32i_was_discarded_by": {
@@ -1066,6 +1124,7 @@
    ],
    "inverse": "crmarchaeo:AP32_discarded_into",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many (0,n:0,n)\n\nScope note of the inverse property:\nThis property identifies the S11 Amount of Matter (e.g. a heap) into which material from an A1 Excavation Processing Unit is discarded.\nThe same instance of A1 Excavation Processing Unit may discard matter into multiple heaps, but also simply throw away the excavated matter without any order or exported to be deposited elsewhere, thereby breaking any close correspondence between the excavation and the deposit.\n\nExamples of the inverse property:\n- The Excavation Processing Unit that excavated the Stratigraphic Volume Unit “(2)” (A1) discarded into the waste heap of the excavation (S11) –see Figure 4a.\n\nIn First Order Logic of the inverse property:\n- AP32(x,y) ⇒ A1(x)\n- AP32(x,y) ⇒ S11(y)",
    "file": "CRMarchaeo_v2.1.1.rdf"
   }
  }

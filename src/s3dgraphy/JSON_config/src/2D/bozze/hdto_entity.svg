@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><!-- BOZZA · hdto:entity · the HDT-O classes of the CIDOC family «Entity» with no glyph of their own (an HDT-O class no other family reaches). HDT-O family plate (MICRO-PT75, E.D. 19 Dec 2026: «tutte le classi HDT-O … con i suoi glifi»): the pictogram of the CIDOC family (bozze/cidoc_entity.svg, MICRO-PT66) inside the SQUARE plate of the HDT-O layer (heritage_entity.svg: white paper, #333333 ink stroke 7, rx 14), which says «a node of the cultural context». Drawn by Claude for E.D. on 19 Dec 2026; to be approved by E.D. (move to src/2D/hdto/, drop the word, rerun glyphs_from_svg in write mode). -->
+<rect x="4" y="4" width="120" height="120" rx="14" fill="#FFFFFF" stroke="#333333" stroke-width="7"/>
+<circle cx="64" cy="64" r="20" fill="#6E6E6E"/>
+</svg>

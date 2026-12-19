@@ -10,9 +10,9 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev199 |
-| nodes datamodel | 1.6.80 |
-| connections datamodel | 1.6.75 |
+| s3dgraphy (library) | 1.6.0.dev200 |
+| nodes datamodel | 1.6.81 |
+| connections datamodel | 1.6.76 |
 | qualia datamodel | 1.6.29 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
@@ -30,10 +30,10 @@ The three populations, named apart — see this module's docstring for why there
 
 | What | Count |
 | --- | --- |
-| declared in the node datamodel | 69 |
-| — of which authorable types | 64 |
+| declared in the node datamodel | 71 |
+| — of which authorable types | 66 |
 | — of which abstract family bases | 5 |
-| field-level mapping blocks (not node types) | 11 |
+| field-level mapping blocks (not node types) | 12 |
 | entries with no mapping block | 0 |
 
 Abstract family bases: `CidocEntityNode`, `GroupNode`, `Node`, `ParadataNode`, `StratigraphicNode`.
@@ -50,7 +50,7 @@ Abstract family bases: `CidocEntityNode`, `GroupNode`, `Node`, `ParadataNode`, `
 
 | What | Count |
 | --- | --- |
-| Python node classes in the generated registry | 73 |
+| Python node classes in the generated registry | 75 |
 | — of which abstract (no own node_type) | 4 |
 | present in the registry, absent from the datamodel | 4 |
 
@@ -63,12 +63,12 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 321 |
-| test modules in tests/ | 340 |
+| test modules in tests/ | 342 |
 | test modules in tests/*/ | 85 |
 
 ## Alignment by ontology
 
-Of the 69 node types declared, **23 reuse a class from an existing ontology unchanged** and **46 declare a class in the Extended Matrix namespace**. Every one of the latter keeps a CIDOC anchor, so the table below covers all of them.
+Of the 71 node types declared, **25 reuse a class from an existing ontology unchanged** and **46 declare a class in the Extended Matrix namespace**. Every one of the latter keeps a CIDOC anchor, so the table below covers all of them.
 
 Node types, by the ontology of the CIDOC class they are anchored to:
 
@@ -77,7 +77,7 @@ Node types, by the ontology of the CIDOC class they are anchored to:
 | crm | 34 |
 | crmarchaeo | 13 |
 | crmdig | 8 |
-| hdto | 6 |
+| hdto | 8 |
 | crminf | 3 |
 | crmgeo | 2 |
 | crmsci | 2 |

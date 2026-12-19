@@ -40,14 +40,16 @@ def test_every_source_file_is_packaged_with_its_checksum(prefix):
         assert path.exists(), source["file"]
         assert hashlib.sha256(path.read_bytes()).hexdigest() == source["sha256"]
         assert source["url"].startswith("https://")
-        assert source["retrieved"] == gen.RETRIEVED
+        # MICRO-PT75: HDT-O 1.1 was retrieved a day after the CIDOC family
+        assert source["retrieved"] == gen.SOURCES[prefix].get("retrieved", gen.RETRIEVED)
 
 
 def test_the_version_is_read_off_owl_versionInfo():
     seen = {p: (h["version"], h["owl_versionInfo"]) for p, h in cr.ontologies().items()}
     assert {p: v for p, (v, _i) in seen.items()} == {
         "crm": "7.1.3", "crmarchaeo": "2.1.1", "crmsci": "3.2",
-        "crmdig": "5.0", "crminf": "1.2.1", "crmgeo": "2.0.1"}
+        "crmdig": "5.0", "crminf": "1.2.1", "crmgeo": "2.0.1",
+        "hdto": "1.1"}  # MICRO-PT75: the whole HDT-O 1.1
     for version, info in seen.values():
         assert version in info
 
@@ -93,7 +95,9 @@ def test_a_drifted_name_is_not_rescued_by_its_code():
 
 
 def test_other_ontologies_are_not_this_registry():
-    assert cr.resolve("hdto:HC9_Study") is None
+    # MICRO-PT75: HDT-O is now a family of the registry (it was «other» till PT74)
+    assert cr.resolve("hdto:HC9_Study") == "hdto:HC9_Study"
+    assert "hdto" not in cr.OTHER_ONTOLOGIES
     assert cr.resolve("prov:wasDerivedFrom") is None
 
 

@@ -89,7 +89,7 @@ def test_the_pyarchinit_mapping_keeps_the_contract_with_its_notes():
     assert report["ok"], report
     m = _mapping()
     assert m["version"] == "1.6.9"
-    assert m["_validated_against"]["schema_version"] == SCHEMA_VERSION == "1.4"  # 1.2: value_terms (PT66); 1.3: repeated (PT67); 1.4: keys, measures (PT72)
+    assert m["_validated_against"]["schema_version"] == SCHEMA_VERSION == "1.5"  # 1.2: value_terms (PT66); 1.3: repeated (PT67); 1.4: keys, measures (PT72); 1.5: constant, link_from (PT75)
     assert A.check_notes(m) == []
 
 
@@ -194,7 +194,7 @@ def test_the_editor_opens_a_mapping_file_with_everything_it_needs():
     out = api.mapping_open(str(MAPPING), ["us", "sito", "a_new_column"])
     assert out["mapping"]["version"] == "1.6.9"
     assert out["targets"] == [] and out["verdict"]["ok"]
-    assert out["schema_version"] == "1.4"  # PT66, PT67, PT72
+    assert out["schema_version"] == "1.5"  # PT66, PT67, PT72, PT75
     assert {"kind": "unmapped", "column": "a_new_column"} in out["open_items"]
     assert "columns" in out["capabilities"]
 

@@ -190,6 +190,7 @@
    "superproperties": [
     "crm:P17_was_motivated_by"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I2 Belief with the instance of I5 Inference Making that used it as a premise.\n\nExamples:\n- the gender classification of the skeleton on the left bench in La Tomba dell’Aryballos sospeso (E17, I5), provided to the press by Alessandro Mandolesi on the 21st September 2013, used as premise the spear observed by Mandolesi at the burial arrangement on the left bench in La Tomba dell’Aryballos sospeso (I2). (Squires, 2013) (Mandolesi, 2013)\n\nIn First Order Logic:\n- J1(x,y) ⇒ I5(x)\n- J1(x,y) ⇒ I2(y)\n- J1(x,y) ⇒ P17(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J1i_was_premise_for": {
@@ -206,6 +207,7 @@
    "superproperties": [
     "crm:P17i_motivated"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I2 Belief with the instance of I5 Inference Making that used it as a premise.\n\nExamples of the inverse property:\n- the gender classification of the skeleton on the left bench in La Tomba dell’Aryballos sospeso (E17, I5), provided to the press by Alessandro Mandolesi on the 21st September 2013, used as premise the spear observed by Mandolesi at the burial arrangement on the left bench in La Tomba dell’Aryballos sospeso (I2). (Squires, 2013) (Mandolesi, 2013)\n\nIn First Order Logic of the inverse property:\n- J1(x,y) ⇒ I5(x)\n- J1(x,y) ⇒ I2(y)\n- J1(x,y) ⇒ P17(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J2_concluded_that": {
@@ -224,6 +226,7 @@
     "crm:P175i_starts_after_or_with_the_start_of",
     "crm:P185_ends_before_the_end_of"
    ],
+   "scope_note": "Quantification: one to many, necessary, dependent (1,n:1,1)\n\nScope note:\nThis property associates an instance of I2 Belief with the instance of I1 Argumentation that concluded it.\n\nExamples:\n- Ian Hodder’s re-examination, in 1996, of the physical relation of wall C and floor B of building 1 in the north area of Catalhöyük (I1) concluded that Ian Hodder believed from 1996 on, that Floor B was earlier than wall C of building 1 in the north area of Catalhöyük. (Hodder, 1999)\n- The gender classification of the skeleton on the left bench in La Tomba dell’Aryballos sospeso (E17, I5), provided to the press by Alessandro Mandolesi on the 21st September 2013, concluded that the gender of the skeleton was ‘male’, according to Mandolesi (I2). (Squires, 2013)\n\nIn First Order Logic:\n- J2(x,y) ⇒ I1(x)\n- J2(x,y) ⇒ I2(y)\n- J2(x,y) ⇒ P175(x,y)\n- J2(x,y) ⇒ P175i(x,y)\n- J2(x,y) ⇒ P185(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J2i_was_concluded_by": {
@@ -242,6 +245,7 @@
     "crm:P175i_starts_after_or_with_the_start_of",
     "crm:P185i_ends_after_the_end_of"
    ],
+   "scope_note": "Quantification of the inverse property: one to many, necessary, dependent (1,n:1,1)\n\nScope note of the inverse property:\nThis property associates an instance of I2 Belief with the instance of I1 Argumentation that concluded it.\n\nExamples of the inverse property:\n- Ian Hodder’s re-examination, in 1996, of the physical relation of wall C and floor B of building 1 in the north area of Catalhöyük (I1) concluded that Ian Hodder believed from 1996 on, that Floor B was earlier than wall C of building 1 in the north area of Catalhöyük. (Hodder, 1999)\n- The gender classification of the skeleton on the left bench in La Tomba dell’Aryballos sospeso (E17, I5), provided to the press by Alessandro Mandolesi on the 21st September 2013, concluded that the gender of the skeleton was ‘male’, according to Mandolesi (I2). (Squires, 2013)\n\nIn First Order Logic of the inverse property:\n- J2(x,y) ⇒ I1(x)\n- J2(x,y) ⇒ I2(y)\n- J2(x,y) ⇒ P175(x,y)\n- J2(x,y) ⇒ P175i(x,y)\n- J2(x,y) ⇒ P185(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J3_applied": {
@@ -258,6 +262,7 @@
    "superproperties": [
     "crm:P16_used_specific_object"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I3 Inference Logic with the instance of I5 Inference Making that used it to draw its conclusion.\n\nExamples:\n- the gender classification of the skeleton on the left bench in La Tomba dell’Aryballos sospeso (E17, I5), provided to the press by Alessandro Mandolesi on the 21st September 2013, applied the statement “People buried with arms or weapons are mostly male” (I3). (Squires, 2013)\n\nIn First Order Logic:\n- J3(x,y) ⇒ I5(x)\n- J3(x,y) ⇒ I3(y)\n- J3(x,y) ⇒ P16(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J3i_was_applied_by": {
@@ -274,6 +279,7 @@
    "superproperties": [
     "crm:P16i_was_used_for"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I3 Inference Logic with the instance of I5 Inference Making that used it to draw its conclusion.\n\nExamples of the inverse property:\n- the gender classification of the skeleton on the left bench in La Tomba dell’Aryballos sospeso (E17, I5), provided to the press by Alessandro Mandolesi on the 21st September 2013, applied the statement “People buried with arms or weapons are mostly male” (I3). (Squires, 2013)\n\nIn First Order Logic of the inverse property:\n- J3(x,y) ⇒ I5(x)\n- J3(x,y) ⇒ I3(y)\n- J3(x,y) ⇒ P16(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J4_that": {
@@ -288,6 +294,7 @@
    ],
    "inverse": "crminf:J4i_is_subject_of",
    "superproperties": [],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of I4 Proposition Set with the instance of I2 Belief that holds an opinion about it.\nThis property is part of the fully developed path from E13 Attribute Assignment through J2 concluded that (was concluded by), I2 Belief, J4 that (is subject of), to I17 One-Proposition Set, which is shortcut by J33 assigned proposition (is assigned by).\nThis property is also part of the fully developed path from I2 Belief, J4 that (is subject of), I4 Proposition Set, J26 has unambiguous description (describes the formal meaning of), to E73 Information Object, which is strongly shortcut by J27 that the formal meaning of (has a meaning belief).\n\nExamples:\n- Dragendorff’s belief [of type 29 Bowls being from the 1st century AD] that type 29 Bowls are from the 1st century AD (I4).\n- Francesca Bologna’s belief that Publius Cornelius Tacitus meant that “Nero was at Antium when the Great Fire broke out and did not return to Rome until the fire approached his house” (I12) that {Nero in July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Timespan)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within Antium in 64AD, Italy (E53 Place)\n- P133 is spatiotemporally separated from: The Great Fire of Rome (E5 Event)\n- P1 is identified by: incendium magnum Romae (E41 Appellation)\n- P4 has timespan: July 19-27, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place)\n- }. (I4) (Bologna, 2021)\n- The belief of Alessandro Mandolesi in the gender of the skeleton on the left bench in La Tomba dell’Aryballos sospeso (I2), as provided to the press on 21(st) September 2013, that {The skeleton in La Tomba dell’Aryballos sospeso on the left bench (E20 Biological Object) P2 has type ‘male’ (E55 Type).} (I17). (Squires, 2013)\n- The belief of Alessandro Mandolesi in observing a spear in the burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (I2) that {The burial arrangement in La Tomba dell'Aryballos sospeso on the left Bench (E22 Human-Made Object) is composed of the spear found in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17). (Squires, 2013) (Mandolesi, 2013)\n\nIn First Order Logic:\n- J4(x,y) ⇒ I2(x)\n- J4(x,y) ⇒ I4(y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J4i_is_subject_of": {
@@ -302,6 +309,7 @@
    ],
    "inverse": "crminf:J4_that",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I4 Proposition Set with the instance of I2 Belief that holds an opinion about it.\nThis property is part of the fully developed path from E13 Attribute Assignment through J2 concluded that (was concluded by), I2 Belief, J4 that (is subject of), to I17 One-Proposition Set, which is shortcut by J33 assigned proposition (is assigned by).\nThis property is also part of the fully developed path from I2 Belief, J4 that (is subject of), I4 Proposition Set, J26 has unambiguous description (describes the formal meaning of), to E73 Information Object, which is strongly shortcut by J27 that the formal meaning of (has a meaning belief).\n\nExamples of the inverse property:\n- Dragendorff’s belief [of type 29 Bowls being from the 1st century AD] that type 29 Bowls are from the 1st century AD (I4).\n- Francesca Bologna’s belief that Publius Cornelius Tacitus meant that “Nero was at Antium when the Great Fire broke out and did not return to Rome until the fire approached his house” (I12) that {Nero in July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Timespan)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within Antium in 64AD, Italy (E53 Place)\n- P133 is spatiotemporally separated from: The Great Fire of Rome (E5 Event)\n- P1 is identified by: incendium magnum Romae (E41 Appellation)\n- P4 has timespan: July 19-27, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place)\n- }. (I4) (Bologna, 2021)\n- The belief of Alessandro Mandolesi in the gender of the skeleton on the left bench in La Tomba dell’Aryballos sospeso (I2), as provided to the press on 21(st) September 2013, that {The skeleton in La Tomba dell’Aryballos sospeso on the left bench (E20 Biological Object) P2 has type ‘male’ (E55 Type).} (I17). (Squires, 2013)\n- The belief of Alessandro Mandolesi in observing a spear in the burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (I2) that {The burial arrangement in La Tomba dell'Aryballos sospeso on the left Bench (E22 Human-Made Object) is composed of the spear found in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17). (Squires, 2013) (Mandolesi, 2013)\n\nIn First Order Logic of the inverse property:\n- J4(x,y) ⇒ I2(x)\n- J4(x,y) ⇒ I4(y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J5_holds_to_be": {
@@ -316,6 +324,7 @@
    ],
    "inverse": null,
    "superproperties": [],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of I2 Belief with the I6 Belief Value that reflects the opinion of a particular E39 Actor about the truth of the associated I4 Proposition Set.\n\nExamples:\n- Dragendorff’s belief that type 29 bowls are from the 1(st) century AD (I2) holds to be TRUE (I6). \n- One spear being in the burial arrangement on the left bench in La Tomba dell’Aryballos sospeso following Alessandro Mandolesi’s observation (I2) holds to be TRUE (I6). (Squires, 2013)\n- The belief of Alessandro Mandolesi that the skeleton on the left bench in La Tomba dell’Aryballos sospeso belonged to a male person (I2), as announced to the press on 21(st) September 2013, holds to be FALSE (I6) (Squires, 2013).\n- The belief of Alessandro Mandolesi that the skeleton on the left bench in La Tomba dell’Aryballos sospeso belonged to a female person (I2), as announced to the press on November 2013, holds to be TRUE (I6) (Squires, 2013).\n\nIn First Order Logic:\n- J5(x,y) ⇒ I2(x)\n- J5(x,y) ⇒ J6(y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J7_is_based_on_evidence_from": {
@@ -332,6 +341,7 @@
    "superproperties": [
     "crm:P16_used_specific_object"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I7 Belief Adoption with the instance of E73 Information Object that is a source of evidence for the I4 Proposition Set that was adopted.\n\nExamples:\n- The adoption on behalf of Francesca Bologna of the belief by Tacitus concerning Emperor Nero’s whereabouts at the beginning of the Great Fire of Rome (I7) is based on evidence from Tacitus, Publius Cornelius. The Annals. Book 15 [15.16]. (Bologna, 2021)\n\nIn First Order Logic:\n- J7(x,y) ⇒ I7(x)\n- J7(x,y) ⇒ E73(y)\n- J7(x,y) ⇒ P16(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J7i_is_evidence_for": {
@@ -348,6 +358,7 @@
    "superproperties": [
     "crm:P16i_was_used_for"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I7 Belief Adoption with the instance of E73 Information Object that is a source of evidence for the I4 Proposition Set that was adopted.\n\nExamples of the inverse property:\n- The adoption on behalf of Francesca Bologna of the belief by Tacitus concerning Emperor Nero’s whereabouts at the beginning of the Great Fire of Rome (I7) is based on evidence from Tacitus, Publius Cornelius. The Annals. Book 15 [15.16]. (Bologna, 2021)\n\nIn First Order Logic of the inverse property:\n- J7(x,y) ⇒ I7(x)\n- J7(x,y) ⇒ E73(y)\n- J7(x,y) ⇒ P16(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J13_adopted_interpretation": {
@@ -364,6 +375,7 @@
    "superproperties": [
     "crminf:J2_concluded_that"
    ],
+   "scope_note": "Quantification: one to many, necessary, dependent (1,n:1,1)\n\nScope note:\nThis property associates an instance of I7 Belief Adoption with the instance of I12 Adopted Belief that was established and possibly selected from the interpretation of the source or sources referred to by the property J14 adopted interpretation of (has adopted interpretation). This property implies a relation of trust in the reliability of the sources. The actual believed content, i.e., propositions about some past reality that have been adopted from the source, should be documented using the property J4 that (is subject of).\n\nExamples:\n- the gender classification of the skeleton on the left bench in La Tomba dell’Aryballos sospeso (E17, I5), provided to the press by Alessandro Mandolesi on the 21st September 2013, used as premise the lance observed by Mandolesi at the burial arrangement on the left bench in La Tomba dell’Aryballos sospeso (I2). (Squires, 2013) (Mandolesi, 2013)\n\nIn First Order Logic:\n- J13(x,y) ⇒ I7(x)\n- J13(x,y) ⇒ I12(y)\n- J13(x,y) ⇒ J2(x,y)\n- J13(x,y) ⇐ (∃uvw) [E73(u)˄ J7(x,z) ˄ I13(v) ˄ J15(x,y) ˄ I4(w) ˄ J4(y,w) ˄ J17(u,y) ˄ J16(v,w)]",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J13i_was_concluded_by": {
@@ -380,6 +392,7 @@
    "superproperties": [
     "crminf:J2i_was_concluded_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many, necessary, dependent (1,n:1,1)\n\nScope note of the inverse property:\nThis property associates an instance of I7 Belief Adoption with the instance of I12 Adopted Belief that was established and possibly selected from the interpretation of the source or sources referred to by the property J14 adopted interpretation of (has adopted interpretation). This property implies a relation of trust in the reliability of the sources. The actual believed content, i.e., propositions about some past reality that have been adopted from the source, should be documented using the property J4 that (is subject of).\n\nExamples of the inverse property:\n- the gender classification of the skeleton on the left bench in La Tomba dell’Aryballos sospeso (E17, I5), provided to the press by Alessandro Mandolesi on the 21st September 2013, used as premise the lance observed by Mandolesi at the burial arrangement on the left bench in La Tomba dell’Aryballos sospeso (I2). (Squires, 2013) (Mandolesi, 2013)\n\nIn First Order Logic of the inverse property:\n- J13(x,y) ⇒ I7(x)\n- J13(x,y) ⇒ I12(y)\n- J13(x,y) ⇒ J2(x,y)\n- J13(x,y) ⇐ (∃uvw) [E73(u)˄ J7(x,z) ˄ I13(v) ˄ J15(x,y) ˄ I4(w) ˄ J4(y,w) ˄ J17(u,y) ˄ J16(v,w)]",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J14_adopted_interpretation_of": {
@@ -394,6 +407,7 @@
    ],
    "inverse": "crminf:J14i_has_adopted_interpretation",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I12 Adopted Belief with a source or sources of interpretation from which the belief was established and possibly selected. In some cases of scholarly arguments, multiple sources referring to a common topic may have been interpreted to form a particular belief about the topic referred to.\n\nExamples:\n- Francesca Bologna’s belief that “Nero was at Antium when the Great Fire broke out and did not return to Rome until the fire approached his house” (I12) adopted interpretation of Tacitus, Publius Cornelius. The Annals. Book 15 [15.6] (E73). (Bologna, 2021)\n\nIn First Order Logic:\n- J14(x,y) ⇒ I12(x)\n- J14(x,y) ⇒ E73(y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J14i_has_adopted_interpretation": {
@@ -408,6 +422,7 @@
    ],
    "inverse": "crminf:J14_adopted_interpretation_of",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I12 Adopted Belief with a source or sources of interpretation from which the belief was established and possibly selected. In some cases of scholarly arguments, multiple sources referring to a common topic may have been interpreted to form a particular belief about the topic referred to.\n\nExamples of the inverse property:\n- Francesca Bologna’s belief that “Nero was at Antium when the Great Fire broke out and did not return to Rome until the fire approached his house” (I12) adopted interpretation of Tacitus, Publius Cornelius. The Annals. Book 15 [15.6] (E73). (Bologna, 2021)\n\nIn First Order Logic of the inverse property:\n- J14(x,y) ⇒ I12(x)\n- J14(x,y) ⇒ E73(y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J15_assumed_meaning": {
@@ -424,6 +439,7 @@
    "superproperties": [
     "crminf:J2_concluded_that"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I7 Belief Adoption with an instance of I13 Intended meaning Belief about a meaning believed to be expressed in the source or sources referred to by the property J14 adopted interpretation of (has adopted interpretation).\n\nExamples:\n- The adoption on behalf of Francesca Bologna of the belief by Tacitus, concerning Emperor Nero’s whereabouts when the Great Fire of Rome broke out assumed meaning the belief of Francesca Bologna that what Publius Cornelius Tacitus meant was “Nero was at Antium when the Great Fire of Rome broke out, and that he only returned to Rome when the fire approached his house.” (I13). (Bologna, 2021)\n\nIn First Order Logic:\n- J15(x,y) ⇒ I7(x)\n- J15(x,y) ⇒ I13(y)\n- J15(x,y) ⇒ J2(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J15i_was_assumed_by": {
@@ -440,6 +456,7 @@
    "superproperties": [
     "crminf:J2i_was_concluded_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I7 Belief Adoption with an instance of I13 Intended meaning Belief about a meaning believed to be expressed in the source or sources referred to by the property J14 adopted interpretation of (has adopted interpretation).\n\nExamples of the inverse property:\n- The adoption on behalf of Francesca Bologna of the belief by Tacitus, concerning Emperor Nero’s whereabouts when the Great Fire of Rome broke out assumed meaning the belief of Francesca Bologna that what Publius Cornelius Tacitus meant was “Nero was at Antium when the Great Fire of Rome broke out, and that he only returned to Rome when the fire approached his house.” (I13). (Bologna, 2021)\n\nIn First Order Logic of the inverse property:\n- J15(x,y) ⇒ I7(x)\n- J15(x,y) ⇒ I13(y)\n- J15(x,y) ⇒ J2(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J16_assumed_meaning": {
@@ -456,6 +473,7 @@
    "superproperties": [
     "crminf:J4_that"
    ],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of I13 Intended Meaning Belief with the instance of I4 Proposition Set that represents the meaning assumed by the holder of the belief to have been intended by the respective source. The latter source can be documented with the property J17 about (has interpretation).\n\nExamples:\n- Francesca Bologna’s belief that Publius Cornelius Tacitus meant that “Nero was at Antium when the Great Fire broke out and did not return to Rome until the fire approached his house” (I13) assumed meaning {Nero in July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Time-Span)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within Antium in 64 AD, Italy (E53 Place)\n- P133 is spatiotemporally separated from: The Great Fire of Rome (E5 Event)\n- P1 is identified by: incendium magnum Romae (E41 Appellation)\n- P4 has timespan: July 19-27, AD (E52 Time-Span)\n- P7 took place at: Rome, in 64AD, Italy (E53 Place)\n- } (I4). (Bologna, 2021)\n\nIn First Order Logic:\n- J16(x,y) ⇒ I13(x)\n- J16(x,y) ⇒ I4(y)\n- J16(x,y) ⇒ J4(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J16i_is_supposed_meaning_in": {
@@ -472,6 +490,7 @@
    "superproperties": [
     "crminf:J4i_is_subject_of"
    ],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I13 Intended Meaning Belief with the instance of I4 Proposition Set that represents the meaning assumed by the holder of the belief to have been intended by the respective source. The latter source can be documented with the property J17 about (has interpretation).\n\nExamples of the inverse property:\n- Francesca Bologna’s belief that Publius Cornelius Tacitus meant that “Nero was at Antium when the Great Fire broke out and did not return to Rome until the fire approached his house” (I13) assumed meaning {Nero in July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Time-Span)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within Antium in 64 AD, Italy (E53 Place)\n- P133 is spatiotemporally separated from: The Great Fire of Rome (E5 Event)\n- P1 is identified by: incendium magnum Romae (E41 Appellation)\n- P4 has timespan: July 19-27, AD (E52 Time-Span)\n- P7 took place at: Rome, in 64AD, Italy (E53 Place)\n- } (I4). (Bologna, 2021)\n\nIn First Order Logic of the inverse property:\n- J16(x,y) ⇒ I13(x)\n- J16(x,y) ⇒ I4(y)\n- J16(x,y) ⇒ J4(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J17_about": {
@@ -486,6 +505,7 @@
    ],
    "inverse": "crminf:J17i_has_interpretation",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I13 Intended Meaning Belief with the instance of E73 Information Object that was a source of or evidence for the interpretation of its intended meaning. If sources are fragmentary about or complementary to a specific topic, more than one source may have been used.\n\nExamples:\n- Francesca Bologna’s belief that Gaius Suetonius Tranquillus meant that Nero was singing in Rome while it was burning from July 19 64AD about the extant book De Vita Caesarum, attributed to Gaius Suetonius Tranquillus.\n\nIn First Order Logic:\n- J17(x,y) ⇒ I13(x)\n- J17(x,y) ⇒ E73(y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J17i_has_interpretation": {
@@ -500,6 +520,7 @@
    ],
    "inverse": "crminf:J17_about",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I13 Intended Meaning Belief with the instance of E73 Information Object that was a source of or evidence for the interpretation of its intended meaning. If sources are fragmentary about or complementary to a specific topic, more than one source may have been used.\n\nExamples of the inverse property:\n- Francesca Bologna’s belief that Gaius Suetonius Tranquillus meant that Nero was singing in Rome while it was burning from July 19 64AD about the extant book De Vita Caesarum, attributed to Gaius Suetonius Tranquillus.\n\nIn First Order Logic of the inverse property:\n- J17(x,y) ⇒ I13(x)\n- J17(x,y) ⇒ E73(y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J18_assumed_provenance": {
@@ -516,6 +537,7 @@
    "superproperties": [
     "crm:P17_was_motivated_by"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I7 Belief Adoption with an instance of I14 Provenance Belief about the source or sources referred to by the property J14 adopted interpretation of (has adopted interpretation), which justifies the conviction that the trusted and adopted content of the source, or its copy at hand, is actually identical, or sufficiently close to the assumed original and its context of creation.\n\nExamples:\n- The adoption on behalf of Francesca Bologna of the belief by Tacitus concerning the whereabouts of Emperor Nero at the time the Great Fire of Rome started (I7) assumed provenance her belief about the authenticity of Tacitus, Publius Cornelius. The Annals. Book 15 [15.16] (I14).\n\nIn First Order Logic:\n- J18(x,y) ⇒ I7(x)\n- J18(x,y) ⇒ I14(y)\n- J18(x,y) ⇒ P17(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J18i_was_assumed_by": {
@@ -532,6 +554,7 @@
    "superproperties": [
     "crm:P17i_motivated"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I7 Belief Adoption with an instance of I14 Provenance Belief about the source or sources referred to by the property J14 adopted interpretation of (has adopted interpretation), which justifies the conviction that the trusted and adopted content of the source, or its copy at hand, is actually identical, or sufficiently close to the assumed original and its context of creation.\n\nExamples of the inverse property:\n- The adoption on behalf of Francesca Bologna of the belief by Tacitus concerning the whereabouts of Emperor Nero at the time the Great Fire of Rome started (I7) assumed provenance her belief about the authenticity of Tacitus, Publius Cornelius. The Annals. Book 15 [15.16] (I14).\n\nIn First Order Logic of the inverse property:\n- J18(x,y) ⇒ I7(x)\n- J18(x,y) ⇒ I14(y)\n- J18(x,y) ⇒ P17(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J19_that": {
@@ -548,6 +571,7 @@
    "superproperties": [
     "crminf:J4_that"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I14 Provenance Belief with the instance of I10 Provenance Statement that holds an opinion about it.\n\nExamples:\n- Francesca Bologna’s belief about the authenticity of Tacitus, Publius Cornelius. The Annals. Book 15 (I14) that the copy of Tacitus, Publius Cornelius. The Annals. Book 15 [15.16] which she obtained from the British Museum in 2021 represents a text written by the ancient Roman historian, Publius Cornelius Tacitus (I10).\n\nIn First Order Logic:\n- J19(x,y) ⇒ I14(x)\n- J19(x,y) ⇒ I10(y)\n- J19(x,y) ⇒ J4(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J19i_is_subject_of": {
@@ -564,6 +588,7 @@
    "superproperties": [
     "crminf:J4i_is_subject_of"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I14 Provenance Belief with the instance of I10 Provenance Statement that holds an opinion about it.\n\nExamples of the inverse property:\n- Francesca Bologna’s belief about the authenticity of Tacitus, Publius Cornelius. The Annals. Book 15 (I14) that the copy of Tacitus, Publius Cornelius. The Annals. Book 15 [15.16] which she obtained from the British Museum in 2021 represents a text written by the ancient Roman historian, Publius Cornelius Tacitus (I10).\n\nIn First Order Logic of the inverse property:\n- J19(x,y) ⇒ I14(x)\n- J19(x,y) ⇒ I10(y)\n- J19(x,y) ⇒ J4(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J20_is_about_the_provenance_of": {
@@ -581,6 +606,7 @@
     "crm:P129_is_about",
     "crminf:J28_contains_entity_reference"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I10 Provenance Statement with an instance of E70 Thing, the provenance of which the statement describes.\n\nExamples:\n- The statement: “The exemplar of The Merchant of Venice, Quarto 1 (1600) owned by The British Library, shelf number BL C.34.k.22 was published in 1600 AD by Thomas Heyes” (I10) is about the provenance of the exemplar of The Merchant of Venice, Quarto 1 (1600), owned by the British Library, shelf number BL C.34.k.22 (E70)\n\nIn First Order Logic:\n- J20(x,y) ⇒ I10(x)\n- J20(x,y) ⇒ E70(y)\n- J20(x,y) ⇒ P129(x,y)\n- J20(x,y) ⇒ J28(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J20i_has_provenance_claim": {
@@ -598,6 +624,7 @@
     "crm:P129i_is_subject_of",
     "crminf:J28i_is_referred_to_in"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I10 Provenance Statement with an instance of E70 Thing, the provenance of which the statement describes.\n\nExamples of the inverse property:\n- The statement: “The exemplar of The Merchant of Venice, Quarto 1 (1600) owned by The British Library, shelf number BL C.34.k.22 was published in 1600 AD by Thomas Heyes” (I10) is about the provenance of the exemplar of The Merchant of Venice, Quarto 1 (1600), owned by the British Library, shelf number BL C.34.k.22 (E70)\n\nIn First Order Logic of the inverse property:\n- J20(x,y) ⇒ I10(x)\n- J20(x,y) ⇒ E70(y)\n- J20(x,y) ⇒ P129(x,y)\n- J20(x,y) ⇒ J28(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J21_concluded_provenance": {
@@ -614,6 +641,7 @@
    "superproperties": [
     "crminf:J2_concluded_that"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I15 Provenance Assessment with an instance of I14 Provenance Belief that constitutes the conclusion of the assessment. An instance of I15 Provenance Assessment may conclude more than one instances of I14 Provenance Belief, typically about different objects considered in the same assessment.\n\nExamples:\n- The assessment by Ernst Pernicka et al. concerning the provenance of the Nebra Sky Disk (I15) concluded provenance of their belief that the Nebra Sky Disk dates to the Early Bronze Age (I14). (Pernicka et al., 2020)\n\nIn First Order Logic:\n- J21(x,y) ⇒ I15(x)\n- J21(x,y) ⇒ I14(y)\n- J21 (x,y) ⇒ J2(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J21i_was_assessed_by": {
@@ -630,6 +658,7 @@
    "superproperties": [
     "crminf:J2i_was_concluded_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I15 Provenance Assessment with an instance of I14 Provenance Belief that constitutes the conclusion of the assessment. An instance of I15 Provenance Assessment may conclude more than one instances of I14 Provenance Belief, typically about different objects considered in the same assessment.\n\nExamples of the inverse property:\n- The assessment by Ernst Pernicka et al. concerning the provenance of the Nebra Sky Disk (I15) concluded provenance of their belief that the Nebra Sky Disk dates to the Early Bronze Age (I14). (Pernicka et al., 2020)\n\nIn First Order Logic of the inverse property:\n- J21(x,y) ⇒ I15(x)\n- J21(x,y) ⇒ I14(y)\n- J21 (x,y) ⇒ J2(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J22_interpreted_meaning_of": {
@@ -646,6 +675,7 @@
    "superproperties": [
     "crm:P16_used_specific_object"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I16 Meaning Comprehension with the instance of E73 Information Object that was the source of or evidence for the interpretation of its intended meaning. If sources are fragmentary about or complementary to a specific topic, more than one source may have been used.\n\nExamples:\n- My understanding of the statements about Emperor Nero’s whereabouts in Rome while it was burning from 19(th) July 64 AD (I16) interpreted meaning of the extant book De Vita Caesarum (E73) by Gaius Suetonius Tranquillus.\n\nIn First Order Logic:\n- J22(x,y) ⇒ I16(x)\n- J22(x,y) ⇒ E73 (y)\n- J22 (x,y) ⇒ P16(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J22i_was_interpreted_by": {
@@ -662,6 +692,7 @@
    "superproperties": [
     "crm:P16i_was_used_for"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I16 Meaning Comprehension with the instance of E73 Information Object that was the source of or evidence for the interpretation of its intended meaning. If sources are fragmentary about or complementary to a specific topic, more than one source may have been used.\n\nExamples of the inverse property:\n- My understanding of the statements about Emperor Nero’s whereabouts in Rome while it was burning from 19(th) July 64 AD (I16) interpreted meaning of the extant book De Vita Caesarum (E73) by Gaius Suetonius Tranquillus.\n\nIn First Order Logic of the inverse property:\n- J22(x,y) ⇒ I16(x)\n- J22(x,y) ⇒ E73 (y)\n- J22 (x,y) ⇒ P16(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J23_interpreted_meaning_as": {
@@ -678,6 +709,7 @@
    "superproperties": [
     "crminf:J2_concluded_that"
    ],
+   "scope_note": "Quantification: one to many, necessary, dependent (1,n:1,1)\n\nScope note:\nThis property associates an instance of I16 Meaning Comprehension with the instance of I13 Intended Meaning Belief that was the result of the interpretation of the intended meaning of the analysed source(s).\n\nExamples:\n- My understanding of the statements about Emperor Nero’s whereabouts in Rome while it was burning from 19(th) July 64 AD (I16) interpreted meaning as believing that it meant Nero was singing in Rome while it was burning from 19(th) July in 64 AD (I13).\n\nIn First Order Logic:\n- J23(x,y) ⇒ I16(x)\n- J23(x,y) ⇒ I13 (y)\n- J23(x,y) ⇒ J2(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J23i_was_interpretation_by": {
@@ -694,6 +726,7 @@
    "superproperties": [
     "crminf:J2i_was_concluded_by"
    ],
+   "scope_note": "Quantification of the inverse property: one to many, necessary, dependent (1,n:1,1)\n\nScope note of the inverse property:\nThis property associates an instance of I16 Meaning Comprehension with the instance of I13 Intended Meaning Belief that was the result of the interpretation of the intended meaning of the analysed source(s).\n\nExamples of the inverse property:\n- My understanding of the statements about Emperor Nero’s whereabouts in Rome while it was burning from 19(th) July 64 AD (I16) interpreted meaning as believing that it meant Nero was singing in Rome while it was burning from 19(th) July in 64 AD (I13).\n\nIn First Order Logic of the inverse property:\n- J23(x,y) ⇒ I16(x)\n- J23(x,y) ⇒ I13 (y)\n- J23(x,y) ⇒ J2(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J24_held_at_least_for": {
@@ -708,6 +741,7 @@
    ],
    "inverse": "crminf:J24i_is_at_least_validity_of",
    "superproperties": [],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I11 Situation with the instance of E52 Time-Span that defines the minimal time of asserted validity of the property instances constituting this situation. The associated time-span constitutes a necessary part of the identity of this situation. Any different association of a time-span even to the same constituting propositions of this situation will identify another instance of I11 Situation.\nNote that the respective situation may have had shorter duration than the one given by the property P82 at some time within to the associated time-span, but the same propositions may quite well have prevailed for longer and other times. In order to make a statement about how long at least the propositions of that situation uninterruptedly prevailed, the property P81 ongoing throughout should be used for the associated time-span.\nThere is no means to declare that the propositions of that situation did not occur outside the given time-span.\nThere are two typical cases for the determination of the related instance of E52 Time-Span. In the first, it is the temporal extent of some instance of E2 Temporal Entity, such as an observation activity, and documented with P4 has timespan (is timespan of): this then documents the validity of the asserted instance of I11 Situation for the complete instance of E2 Temporal Entity, even if the actual time-span is not known, and can be regarded as a phenomenal timespan. In the second, the instance of E52 Time-Span is a date range declared in or derived from historical sources or provided by dating methods: then it is a declarative timespan.\n\nExamples:\n- The situation reported by Shaykh Abu Abdallah (Ibn Battuta) about the Maristan in Cairo, Egypt (I11) held at least for the time-span of Ibn Battuta’s visit in 1326AD (E52) (Gibb 1926, pp. 50-51)\n- The situation reported by Shaykh Abu Abdallah (Ibn Battuta) about the Muslim quarters in Chinese cities (I11) held at least for the time-span of Ibn Battuta’s visit in 1354AD (E52) (Gibb 1926, pp. 283)\n- The situation reported by Antonio Pigafetta from Magellan’s voyage at 21st of October 1520 about the existence of a strait to the Pacific held at least for 21st and 22nd of October 1520 (E52) (Pigafetta and Stanley, 1874: 58)\n\nIn First Order Logic:\n- J24(x,y) ⇒ I11(x)\n- J24(x,y) ⇒ E52(y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J24i_is_at_least_validity_of": {
@@ -722,6 +756,7 @@
    ],
    "inverse": "crminf:J24_held_at_least_for",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I11 Situation with the instance of E52 Time-Span that defines the minimal time of asserted validity of the property instances constituting this situation. The associated time-span constitutes a necessary part of the identity of this situation. Any different association of a time-span even to the same constituting propositions of this situation will identify another instance of I11 Situation.\nNote that the respective situation may have had shorter duration than the one given by the property P82 at some time within to the associated time-span, but the same propositions may quite well have prevailed for longer and other times. In order to make a statement about how long at least the propositions of that situation uninterruptedly prevailed, the property P81 ongoing throughout should be used for the associated time-span.\nThere is no means to declare that the propositions of that situation did not occur outside the given time-span.\nThere are two typical cases for the determination of the related instance of E52 Time-Span. In the first, it is the temporal extent of some instance of E2 Temporal Entity, such as an observation activity, and documented with P4 has timespan (is timespan of): this then documents the validity of the asserted instance of I11 Situation for the complete instance of E2 Temporal Entity, even if the actual time-span is not known, and can be regarded as a phenomenal timespan. In the second, the instance of E52 Time-Span is a date range declared in or derived from historical sources or provided by dating methods: then it is a declarative timespan.\n\nExamples of the inverse property:\n- The situation reported by Shaykh Abu Abdallah (Ibn Battuta) about the Maristan in Cairo, Egypt (I11) held at least for the time-span of Ibn Battuta’s visit in 1326AD (E52) (Gibb 1926, pp. 50-51)\n- The situation reported by Shaykh Abu Abdallah (Ibn Battuta) about the Muslim quarters in Chinese cities (I11) held at least for the time-span of Ibn Battuta’s visit in 1354AD (E52) (Gibb 1926, pp. 283)\n- The situation reported by Antonio Pigafetta from Magellan’s voyage at 21st of October 1520 about the existence of a strait to the Pacific held at least for 21st and 22nd of October 1520 (E52) (Pigafetta and Stanley, 1874: 58)\n\nIn First Order Logic of the inverse property:\n- J24(x,y) ⇒ I11(x)\n- J24(x,y) ⇒ E52(y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J25_is_encoded_by": {
@@ -736,6 +771,7 @@
    ],
    "inverse": null,
    "superproperties": [],
+   "scope_note": "Quantification: one to many (0,n:0,1)\n\nScope note:\nThis property associates an instance of I4 Proposition Set with a “serialization” of its content in the format of a knowledge representation language. There may be more than one ontologically equivalent formal encodings of the same propositions.\nIn a Knowledge Base implementation, the content of an instance of I4 Proposition Set may be represented by the content of a Named Graph, but only if the propositions are encoded in the data model of the Knowledge Base and held to be true by the maintainers of a Knowledge Base because they become part of the stated knowledge. In this case, the platform-internal relation between the URI of the Named Graph and its content are regarded as equivalent to J25 is encoded by, and the property should formally not be instantiated.\n\nExamples:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘male’ (E55 Type)} (I17) \n- is encoded by\n- “<crm:E20_Biological_Object rdf:about=\" https://cidoc-crm.org/crminf/examples/ Aryballos_Skeleton\">\n- <rdfs:label xml:lang=\"en\"> The skeleton on the left bench in La Tomba dell'Aryballos sospeso </rdfs:label>\n- <crm:P2_has_type>\n- <crm:E55_Type rdf:about=\"http://vocab.getty.edu/aat/300025928\">\n- <rdfs:label xml:lang=\"en\">men (male humans)</rdfs:label>\n- </crm:E55_Type>\n- </crm:P2_has_type>\n- </crm: E20_Biological_Object>” (E62). (Squires, 2013)\n\nIn First Order Logic:\n- J25(x,y) ⇒ I4(x)\n- J25(x,y) ⇒ E62(y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J26_has_unambiguous_description": {
@@ -752,6 +788,7 @@
    "superproperties": [
     "crm:P129i_is_subject_of"
    ],
+   "scope_note": "Quantification: one to many (1,n:0,1)\n\nScope note:\nThis property associates an instance of I4 Proposition Set with an instance of E73 Information Object that expresses in a natural language the content of the former as propositions that are or could, in principle be, encoded in a knowledge representation language.\nThe formulation of these propositions should be unambiguous at least within the context of provenance of the information object and the context of documenting them as the content of the instance of I4 Proposition Set. For a textual representation, rules of a normal scholarly consensus that it is unambiguous should be applied.\nThis property is part of the fully developed path from I2 Belief, J4 that (is subject of), I4 Proposition Set, J26 has unambiguous description (describes the formal meaning of), to E73 Information Object, which is strongly shortcut by the property J27 that the formal meaning of (has a meaning belief).\n\nExamples:\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘male’ (E55 Type)} (I17)\n- has unambiguous description\n- “The skeleton found on the left bench of La Tomba dell'Aryballos sospeso, Doganaccia di Tarquinia, Tuscany, Italy, by Prof. Alessandro Mandolesi on the 21(th) of September 2013 belongs to the remains of a male person” (E73). (Squires, 2013)\n- The proposition set with content: {Nero July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Timespan)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within Rome in 64AD, Italy (E53 Place)\n- P10 falls within (contains): Nero Singing (E7 Activity)\n- P2 has type: Singing (E55 Type)\n- P14 carried out by: Nero Claudius Caesar Drusus Germanicus (E21)\n- P4 has timespan: July 19, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place)\n- P132 spatiotemporally overlaps with: The Great Fire of Rome (E5 Event)\n- P1 is identified by: incendium magnum Romae (E41 Appellation)\n- P4 has timespan: July 19-27, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place)\n- }\n- has unambiguous description “Nero Claudius Caesar Drusus Germanicus was singing in Rome while it was burning from July 19 in 64 AD” (E73). (Bologna, 2021)\n\nIn First Order Logic:\n- J26(x,y) ⇒ I4(x)\n- J26(x,y) ⇒ E73(y)\n- J26(x,y) ⇒ P129(y,x)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J26i_describes_the_formal_meaning_of": {
@@ -768,6 +805,7 @@
    "superproperties": [
     "crm:P129_is_about"
    ],
+   "scope_note": "Quantification of the inverse property: one to many (1,n:0,1)\n\nScope note of the inverse property:\nThis property associates an instance of I4 Proposition Set with an instance of E73 Information Object that expresses in a natural language the content of the former as propositions that are or could, in principle be, encoded in a knowledge representation language.\nThe formulation of these propositions should be unambiguous at least within the context of provenance of the information object and the context of documenting them as the content of the instance of I4 Proposition Set. For a textual representation, rules of a normal scholarly consensus that it is unambiguous should be applied.\nThis property is part of the fully developed path from I2 Belief, J4 that (is subject of), I4 Proposition Set, J26 has unambiguous description (describes the formal meaning of), to E73 Information Object, which is strongly shortcut by the property J27 that the formal meaning of (has a meaning belief).\n\nExamples of the inverse property:\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘male’ (E55 Type)} (I17)\n- has unambiguous description\n- “The skeleton found on the left bench of La Tomba dell'Aryballos sospeso, Doganaccia di Tarquinia, Tuscany, Italy, by Prof. Alessandro Mandolesi on the 21(th) of September 2013 belongs to the remains of a male person” (E73). (Squires, 2013)\n- The proposition set with content: {Nero July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Timespan)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within Rome in 64AD, Italy (E53 Place)\n- P10 falls within (contains): Nero Singing (E7 Activity)\n- P2 has type: Singing (E55 Type)\n- P14 carried out by: Nero Claudius Caesar Drusus Germanicus (E21)\n- P4 has timespan: July 19, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place)\n- P132 spatiotemporally overlaps with: The Great Fire of Rome (E5 Event)\n- P1 is identified by: incendium magnum Romae (E41 Appellation)\n- P4 has timespan: July 19-27, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place)\n- }\n- has unambiguous description “Nero Claudius Caesar Drusus Germanicus was singing in Rome while it was burning from July 19 in 64 AD” (E73). (Bologna, 2021)\n\nIn First Order Logic of the inverse property:\n- J26(x,y) ⇒ I4(x)\n- J26(x,y) ⇒ E73(y)\n- J26(x,y) ⇒ P129(y,x)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J27_that_the_formal_meaning_of": {
@@ -782,6 +820,7 @@
    ],
    "inverse": "crminf:J27i_has_a_meaning_belief",
    "superproperties": [],
+   "scope_note": "Quantification: many to one (0,1:0,n)\n\nFull path: I2 Belief. J4 that (is subject of): I4 Proposition Set. J26 has unambiguous description (describes the formal meaning of): E73 Information Object\n\nScope note:\nThis property associates an instance of I2 Belief with an instance of E73 Information Object that expresses the believed propositions in a sufficiently unambiguous way and in a form that they are or could, in principle be, encoded in a knowledge representation language.\nThis property is a strong shortcut of the fully developed path from I2 Belief, J4 that (is subject of), I4 Proposition Set, J26 has unambiguous description (describes the formal meaning of), to E73 Information Object. It is introduced into this model for the convenience of the user, when the implied instance of I4 Proposition Set appears not to be a separate object of discourse within this documentation context.\n\nExamples:\n- The belief of Prof. Alessandro Mandolesi in the gender of the skeleton on the left bench in La Tomba dell'Aryballos sospeso as provided to the press on the 21(th) of September 2013 (I2) that the formal meaning of \n- “The skeleton found on the left bench of La Tomba dell'Aryballos sospeso, Doganaccia di Tarquinia, Tuscany, Italy, by Prof. Alessandro Mandolesi on the 21(th) of September 2013 belongs to the remains of a male person” (E73) [“holds to be TRUE (I6)”, see examples for J5]. (Squires, 2013)\n\nIn First Order Logic:\n- J27(x,y) ⇒ I2(x)\n- J27(x,y) ⇒ E73(y)\n- J27(x,y) ⇔ (∃u) [I4(u) ˄ J4(x,u) ˄ J26(u,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J27i_has_a_meaning_belief": {
@@ -796,6 +835,7 @@
    ],
    "inverse": "crminf:J27_that_the_formal_meaning_of",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to one (0,1:0,n)\n\nFull path of the inverse property: I2 Belief. J4 that (is subject of): I4 Proposition Set. J26 has unambiguous description (describes the formal meaning of): E73 Information Object\n\nScope note of the inverse property:\nThis property associates an instance of I2 Belief with an instance of E73 Information Object that expresses the believed propositions in a sufficiently unambiguous way and in a form that they are or could, in principle be, encoded in a knowledge representation language.\nThis property is a strong shortcut of the fully developed path from I2 Belief, J4 that (is subject of), I4 Proposition Set, J26 has unambiguous description (describes the formal meaning of), to E73 Information Object. It is introduced into this model for the convenience of the user, when the implied instance of I4 Proposition Set appears not to be a separate object of discourse within this documentation context.\n\nExamples of the inverse property:\n- The belief of Prof. Alessandro Mandolesi in the gender of the skeleton on the left bench in La Tomba dell'Aryballos sospeso as provided to the press on the 21(th) of September 2013 (I2) that the formal meaning of \n- “The skeleton found on the left bench of La Tomba dell'Aryballos sospeso, Doganaccia di Tarquinia, Tuscany, Italy, by Prof. Alessandro Mandolesi on the 21(th) of September 2013 belongs to the remains of a male person” (E73) [“holds to be TRUE (I6)”, see examples for J5]. (Squires, 2013)\n\nIn First Order Logic of the inverse property:\n- J27(x,y) ⇒ I2(x)\n- J27(x,y) ⇒ E73(y)\n- J27(x,y) ⇔ (∃u) [I4(u) ˄ J4(x,u) ˄ J26(u,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J28_contains_entity_reference": {
@@ -812,6 +852,7 @@
    "superproperties": [
     "crm:P67_refers_to"
    ],
+   "scope_note": "Quantification: many to many, necessary (2,n:0,n)\n\nScope note:\nThis property associates an instance of I4 Proposition Set with an instance of E1 CRM Entity that appears as an element of one or more propositions in the content of the former.\nThis property serves on one side to relate an instance of I4 Proposition Set to other contexts of interest, in particular when its content is or cannot be represented as a Named Graph in the same knowledge base. On the other hand, it plays an important structural role in this model for expressing constraints to the content of an instance of I4 Proposition Set or one of its subclasses.\n\nExamples:\n- The proposition set with content: {Nero in July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Timespan)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within Antium in 64AD, Italy (E53 Place)\n- P133 is spatiotemporally separated from: The Great Fire of Rome (E5 Event)\n- P1 is identified by: incendium magnum Romae (E41 Appellation)\n- P4 has timespan: July 19-27, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place) }\n- contains entity reference Antium in 64AD, Italy (E53 Place) (Bologna 2021)\n\nIn First Order Logic:\n- J28(x,y) ⇒ I4(x)\n- J28(x,y) ⇒ E1(y)\n- J28(x,y) ⇒ P67(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J28i_is_referred_to_in": {
@@ -828,6 +869,7 @@
    "superproperties": [
     "crm:P67i_is_referred_to_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (2,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I4 Proposition Set with an instance of E1 CRM Entity that appears as an element of one or more propositions in the content of the former.\nThis property serves on one side to relate an instance of I4 Proposition Set to other contexts of interest, in particular when its content is or cannot be represented as a Named Graph in the same knowledge base. On the other hand, it plays an important structural role in this model for expressing constraints to the content of an instance of I4 Proposition Set or one of its subclasses.\n\nExamples of the inverse property:\n- The proposition set with content: {Nero in July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Timespan)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within Antium in 64AD, Italy (E53 Place)\n- P133 is spatiotemporally separated from: The Great Fire of Rome (E5 Event)\n- P1 is identified by: incendium magnum Romae (E41 Appellation)\n- P4 has timespan: July 19-27, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place) }\n- contains entity reference Antium in 64AD, Italy (E53 Place) (Bologna 2021)\n\nIn First Order Logic of the inverse property:\n- J28(x,y) ⇒ I4(x)\n- J28(x,y) ⇒ E1(y)\n- J28(x,y) ⇒ P67(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J29_contains_property_type": {
@@ -844,6 +886,7 @@
    "superproperties": [
     "crm:P67_refers_to"
    ],
+   "scope_note": "Quantification: many to many, necessary (1,n:0,n)\n\nScope note:\nThis property associates an instance of I4 Proposition Set with an instance of E55 Type that appears as property type in one or more propositions in the content of the former.\nThis property plays an important structural role in this model for expressing constraints to the content of an instance of I4 Proposition Set or one of its subclasses.\n\nExamples:\n- The proposition set with content: {Nero in July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Timespan)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within Antium in 64AD, Italy (E53 Place)\n- P133 is spatiotemporally separated from: The Great Fire of Rome (E5 Event)\n- P1 is identified by: incendium magnum Romae (E41 Appellation)\n- P4 has timespan: July 19-27, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place) } contains property type P195 was a presence of (E55 Type) (Bologna, 2021)\n\nIn First Order Logic:\n- J29(x,y) ⇒ I4(x)\n- J29(x,y) ⇒ E55(y)\n- J29(x,y) ⇒ P67(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J29i_is_property_type_in": {
@@ -860,6 +903,7 @@
    "superproperties": [
     "crm:P67i_is_referred_to_by"
    ],
+   "scope_note": "Quantification of the inverse property: many to many, necessary (1,n:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I4 Proposition Set with an instance of E55 Type that appears as property type in one or more propositions in the content of the former.\nThis property plays an important structural role in this model for expressing constraints to the content of an instance of I4 Proposition Set or one of its subclasses.\n\nExamples of the inverse property:\n- The proposition set with content: {Nero in July 19, 64 AD (E93 Presence)\n- P164 is temporally specified by: July 19, 64 AD (E52 Timespan)\n- P195 was a presence of: Nero Claudius Caesar Drusus Germanicus (E21 Person)\n- P167 was within Antium in 64AD, Italy (E53 Place)\n- P133 is spatiotemporally separated from: The Great Fire of Rome (E5 Event)\n- P1 is identified by: incendium magnum Romae (E41 Appellation)\n- P4 has timespan: July 19-27, 64 AD (E52 Timespan)\n- P7 took place at: Rome in 64AD, Italy (E53 Place) } contains property type P195 was a presence of (E55 Type) (Bologna, 2021)\n\nIn First Order Logic of the inverse property:\n- J29(x,y) ⇒ I4(x)\n- J29(x,y) ⇒ E55(y)\n- J29(x,y) ⇒ P67(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J30_has_domain": {
@@ -876,6 +920,7 @@
    "superproperties": [
     "crminf:J28_contains_entity_reference"
    ],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of I17 One-Proposition Set with an instance of E1 CRM Entity that must appear as the only domain instance of the proposition in the content of the former.\nThis property is part of the fully developed path from E13 Attribute Assignment through J33 assigned proposition (is assigned by), I17 One-Proposition Set, J30 has domain (is domain of), to E1 CRM Entity, which is shortcut by P140 assigned attribute to (was attributed by).\n\nExamples:\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘male’ (E55 Type)} (I17) has domain the skeleton in La Tomba dell'Aryballos sospeso on the left bench (E20) (Squires 2013)\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘female’ (E55 Type)} (I17) has domain the skeleton in La Tomba dell'Aryballos sospeso on the left bench (E20) (Mandolesi 2013)\n- The proposition set with content:\n- {The burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22 Human-Made Object) is composed of the spear found in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) has domain the burial arrangement in La Tomba dell'Aryballos sospeso on the left bench (E22) (Mandolesi 2013)\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) forms part of the burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) has domain the skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20) (Mandolesi 2013)\n- The proposition set with content:\n- {The book MS Sinai Greek 418 (E22 Human-Made Object) has binding structure ‘unsupported’ (E55 Type)} (I17) has domain the book MS Sinai Greek 418 (E22) (Honey & Pickwoad, 2010)\n- [See comments for examples of I17 One-Proposition Set]\n\nIn First Order Logic:\n- J30(x,y) ⇒ I17(x)\n- J30(x,y) ⇒ E1(y)\n- J30(x,y) ⇒ J28(x,y)\n- J28(x,y) ˄ I17(x) ⇒ J30(x,y) OR J31(x,y) [the superproperty J28 contains reference entity (is referred to in) may not be instantiated directly for instances of I17 One-Proposition Set]",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J30i_is_domain_of": {
@@ -892,6 +937,7 @@
    "superproperties": [
     "crminf:J28i_is_referred_to_in"
    ],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I17 One-Proposition Set with an instance of E1 CRM Entity that must appear as the only domain instance of the proposition in the content of the former.\nThis property is part of the fully developed path from E13 Attribute Assignment through J33 assigned proposition (is assigned by), I17 One-Proposition Set, J30 has domain (is domain of), to E1 CRM Entity, which is shortcut by P140 assigned attribute to (was attributed by).\n\nExamples of the inverse property:\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘male’ (E55 Type)} (I17) has domain the skeleton in La Tomba dell'Aryballos sospeso on the left bench (E20) (Squires 2013)\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘female’ (E55 Type)} (I17) has domain the skeleton in La Tomba dell'Aryballos sospeso on the left bench (E20) (Mandolesi 2013)\n- The proposition set with content:\n- {The burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22 Human-Made Object) is composed of the spear found in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) has domain the burial arrangement in La Tomba dell'Aryballos sospeso on the left bench (E22) (Mandolesi 2013)\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) forms part of the burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) has domain the skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20) (Mandolesi 2013)\n- The proposition set with content:\n- {The book MS Sinai Greek 418 (E22 Human-Made Object) has binding structure ‘unsupported’ (E55 Type)} (I17) has domain the book MS Sinai Greek 418 (E22) (Honey & Pickwoad, 2010)\n- [See comments for examples of I17 One-Proposition Set]\n\nIn First Order Logic of the inverse property:\n- J30(x,y) ⇒ I17(x)\n- J30(x,y) ⇒ E1(y)\n- J30(x,y) ⇒ J28(x,y)\n- J28(x,y) ˄ I17(x) ⇒ J30(x,y) OR J31(x,y) [the superproperty J28 contains reference entity (is referred to in) may not be instantiated directly for instances of I17 One-Proposition Set]",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J31_has_range": {
@@ -908,6 +954,7 @@
    "superproperties": [
     "crminf:J28_contains_entity_reference"
    ],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of I17 One-Proposition Set with an instance of E1 CRM Entity that must appear as the range of the proposition in the content of the former.\nThis property is part of the fully developed path from E13 Attribute Assignment through J33 assigned proposition (is assigned by), I17 One-Proposition Set, J31 has range (is range of), to E1 CRM Entity, which is shortcut by P141 assigned (was assigned by).\n\nExamples:\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘male’ (E55 Type)} (I17) has range ‘male’ (E55) (Squires 2013)\n- The proposition set with content:\n- {The burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22 Human-Made Object) is composed of the spear found in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) has range the spear found in La Tomba dell'Aryballos sospeso (E22) (Mandolesi 2013)\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) forms part of the burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) has range the burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22) (Mandolesi 2013)\n- The proposition set with content:\n- {The book MS Sinai Greek 418 (E22 Human-Made Object) has binding structure ‘unsupported’ (E55 Type)} (I17) has range ‘unsupported’ (E55 Type) (Honey & Pickwoad, 2010)\n- [See comments for examples of I17]\n\nIn First Order Logic:\n- J31(x,y) ⇒ I17(x)\n- J31(x,y) ⇒ E1(y)\n- J31(x,y) ⇒ J28(x,y)\n- J28(x,y) ˄ I17(x) ⇒ J30(x,y) OR J31(x,y)\n- [the superproperty J28 contains reference entity (is referred to in) may not be instantiated directly for instances of I17 One-Proposition Set]",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J31i_is_range_of": {
@@ -924,6 +971,7 @@
    "superproperties": [
     "crminf:J28i_is_referred_to_in"
    ],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I17 One-Proposition Set with an instance of E1 CRM Entity that must appear as the range of the proposition in the content of the former.\nThis property is part of the fully developed path from E13 Attribute Assignment through J33 assigned proposition (is assigned by), I17 One-Proposition Set, J31 has range (is range of), to E1 CRM Entity, which is shortcut by P141 assigned (was assigned by).\n\nExamples of the inverse property:\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘male’ (E55 Type)} (I17) has range ‘male’ (E55) (Squires 2013)\n- The proposition set with content:\n- {The burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22 Human-Made Object) is composed of the spear found in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) has range the spear found in La Tomba dell'Aryballos sospeso (E22) (Mandolesi 2013)\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) forms part of the burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) has range the burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22) (Mandolesi 2013)\n- The proposition set with content:\n- {The book MS Sinai Greek 418 (E22 Human-Made Object) has binding structure ‘unsupported’ (E55 Type)} (I17) has range ‘unsupported’ (E55 Type) (Honey & Pickwoad, 2010)\n- [See comments for examples of I17]\n\nIn First Order Logic of the inverse property:\n- J31(x,y) ⇒ I17(x)\n- J31(x,y) ⇒ E1(y)\n- J31(x,y) ⇒ J28(x,y)\n- J28(x,y) ˄ I17(x) ⇒ J30(x,y) OR J31(x,y)\n- [the superproperty J28 contains reference entity (is referred to in) may not be instantiated directly for instances of I17 One-Proposition Set]",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J32_has_property_type": {
@@ -940,6 +988,7 @@
    "superproperties": [
     "crminf:J29_contains_property_type"
    ],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nScope note:\nThis property associates an instance of I17 One-Proposition Set with an instance of E55 Type that must appear as the only property type of the proposition in the content of the former.\nThis property is part of the fully developed path from E13 Attribute Assignment through J33 assigned proposition (is assigned by), I17 One-Proposition Set, J32 has property type (is property type of), to E1 CRM Entity, which is shortcut by P177 assigned property of type (is type of property assigned).\n\nExamples:\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘male’ (E55 Type)} (I17) has property type ‘P2 has type’ (E55). (Squires 2013)\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘female’ (E55 Type)} (I17) has property type ‘P2 has type’ (E55). (Mandolesi 2013)\n- The proposition set with content:\n- {The burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22 Human-Made Object) is composed of the spear found in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) has property type ‘P46 is composed of’ (E55). (Mandolesi 2013)\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) forms part of the burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) has property type ‘P46i forms part of’ (E55). (Mandolesi 2013)\n- The proposition set with content:\n- {The book MS Sinai Greek 418 (E22 Human-Made Object) has binding structure ‘unsupported’ (E55 Type)} (I17) has property type ‘has binding structure’ (E55). (Honey & Pickwoad, 2010)\n- [See comments for examples of I17]\n\nIn First Order Logic:\n- J32(x,y) ⇒ I17(x)\n- J32(x,y) ⇒ E55(y)\n- J32(x,y) ⇒ J29(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J32i_is_property_type_of": {
@@ -956,6 +1005,7 @@
    "superproperties": [
     "crminf:J29i_is_property_type_in"
    ],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nScope note of the inverse property:\nThis property associates an instance of I17 One-Proposition Set with an instance of E55 Type that must appear as the only property type of the proposition in the content of the former.\nThis property is part of the fully developed path from E13 Attribute Assignment through J33 assigned proposition (is assigned by), I17 One-Proposition Set, J32 has property type (is property type of), to E1 CRM Entity, which is shortcut by P177 assigned property of type (is type of property assigned).\n\nExamples of the inverse property:\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘male’ (E55 Type)} (I17) has property type ‘P2 has type’ (E55). (Squires 2013)\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘female’ (E55 Type)} (I17) has property type ‘P2 has type’ (E55). (Mandolesi 2013)\n- The proposition set with content:\n- {The burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22 Human-Made Object) is composed of the spear found in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) has property type ‘P46 is composed of’ (E55). (Mandolesi 2013)\n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) forms part of the burial arrangement on the left bench in La Tomba dell'Aryballos sospeso (E22 Human-Made Object)} (I17) has property type ‘P46i forms part of’ (E55). (Mandolesi 2013)\n- The proposition set with content:\n- {The book MS Sinai Greek 418 (E22 Human-Made Object) has binding structure ‘unsupported’ (E55 Type)} (I17) has property type ‘has binding structure’ (E55). (Honey & Pickwoad, 2010)\n- [See comments for examples of I17]\n\nIn First Order Logic of the inverse property:\n- J32(x,y) ⇒ I17(x)\n- J32(x,y) ⇒ E55(y)\n- J32(x,y) ⇒ J29(x,y)",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J33_assigned_propositions": {
@@ -970,6 +1020,7 @@
    ],
    "inverse": "crminf:J33i_is_assigned_by",
    "superproperties": [],
+   "scope_note": "Quantification: many to one, necessary (1,1:0,n)\n\nFull path: E13 Attribute Assignment. J2 concluded that (was concluded by): I2 Belief. J4 that (is subject of): I4 Proposition Set. J5 holds to be: I6 Belief Value (= “TRUE”)\n\nScope note:\nThis property associates an instance of E13 Attribute Assignment with an instance of I17 One-Proposition Set that describes the proposition made and believed to be true.\nThis property constitutes a formal logical alternative to specifying the proposition made by an instance of E13 Attribute Assignment via P140 assigned attribute to (was attributed by), P141 assigned (was assigned by) and P177 assigned property of type (is type of property assigned). As such, it is of importance for querying knowledge bases compatible with either model.\nThis property forms part of the following three (3) fully developed paths from E13 Attribute Assignment through:\n- J33 assigned proposition (is assigned by), I17 One-Proposition Set, J30 has domain (is domain of) to E1 CRM Entity, which is shortcut by P140 assigned attribute to (was attributed by).  \n- J33 assigned proposition (is assigned by), I17 One-Proposition Set, J31 has range (is range of) to E1 CRM Entity, which is shortcut by P141 assigned (was assigned by), \n- J33 assigned proposition (is assigned by), I17 One-Proposition Set, J32 has property type (is property type of) to E1 CRM Entity, which is shortcut by P177 assigned property of type (is type of property assigned).\nThis property is a shortcut for the path from E13 Attribute Assignment through J2 concluded that (was concluded by), I2 Belief, J4 that (is subject of), I4 Proposition Set, J5 holds to be to I6 Belief Value (= “TRUE”).\n\nExamples:\n- The gender classification of the skeleton on the left bench in La Tomba dell'Aryballos sospeso provided to the press by Prof. Alessandro Mandolesi on the 21(th) of September 2013 (E17, I5) assigned proposition \n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘male’ (E55 Type)} (I17) (Squires 2013)\n- The gender analysis of the skeleton on the left bench in La Tomba dell'Aryballos sospeso provided to the press by Prof. Alessandro Mandolesi on the 18(th) of October and academically published in 2013 (E17, S4) assigned proposition \n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘female’ (E55 Type)} (I17) (Mandolesi 2013)\n- The examination of MS Sinai Greek 418 by Nicholas Pickwoad in November 2003 (E13) assigned proposition \n- The proposition set with content:\n- {The book MS Sinai Greek 418 (E22 Human-Made Object) has binding structure ‘unsupported’ (E55 Type)} (I17) (Honey & Pickwoad, 2010)\n- [See comments for examples of I17]\n\nIn First Order Logic:\n- J33(x,y) ⇒ E13(x)\n- J33(x,y) ⇒ I17(y)\n- J33(x,y) ⇒ P140(x,u) ˄ J30(y,u) ˄ P141(x,v) ˄ J31(y,v) ˄ P177(w) ˄ J32(y,w)\n- J33(x,y) ⇒ (∃u) [I2(u) ˄ J2(x,u) ˄ J4(u,y) ˄ J5(u, “TRUE”)] believed to be true!\n- E13(x) ⇒ (∃uvw) [E1(u) ˄ P140(x,u) ˄ E1(v) ˄ P141(x,v) ˄ E55(w) ˄ P177(x,w)]\n- J2(x,y) ˄ E13(x) ⇒ J33(x,y)\n- P140(x,y) ⇒ (∃u) [I17(u) ˄ J33(x,u) ˄ J30(u,y)]\n- P141(x,y) ⇒ (∃u) [I17(u) ˄ J33(x,u) ˄ J31(u,y)]\n- P177(x,y) ⇒ (∃u) [I17(u) ˄ J33(x,u) ˄ J32(u,y)]",
    "file": "CRMinf_v1.2.1.rdf"
   },
   "J33i_is_assigned_by": {
@@ -984,6 +1035,7 @@
    ],
    "inverse": "crminf:J33_assigned_propositions",
    "superproperties": [],
+   "scope_note": "Quantification of the inverse property: many to one, necessary (1,1:0,n)\n\nFull path of the inverse property: E13 Attribute Assignment. J2 concluded that (was concluded by): I2 Belief. J4 that (is subject of): I4 Proposition Set. J5 holds to be: I6 Belief Value (= “TRUE”)\n\nScope note of the inverse property:\nThis property associates an instance of E13 Attribute Assignment with an instance of I17 One-Proposition Set that describes the proposition made and believed to be true.\nThis property constitutes a formal logical alternative to specifying the proposition made by an instance of E13 Attribute Assignment via P140 assigned attribute to (was attributed by), P141 assigned (was assigned by) and P177 assigned property of type (is type of property assigned). As such, it is of importance for querying knowledge bases compatible with either model.\nThis property forms part of the following three (3) fully developed paths from E13 Attribute Assignment through:\n- J33 assigned proposition (is assigned by), I17 One-Proposition Set, J30 has domain (is domain of) to E1 CRM Entity, which is shortcut by P140 assigned attribute to (was attributed by).  \n- J33 assigned proposition (is assigned by), I17 One-Proposition Set, J31 has range (is range of) to E1 CRM Entity, which is shortcut by P141 assigned (was assigned by), \n- J33 assigned proposition (is assigned by), I17 One-Proposition Set, J32 has property type (is property type of) to E1 CRM Entity, which is shortcut by P177 assigned property of type (is type of property assigned).\nThis property is a shortcut for the path from E13 Attribute Assignment through J2 concluded that (was concluded by), I2 Belief, J4 that (is subject of), I4 Proposition Set, J5 holds to be to I6 Belief Value (= “TRUE”).\n\nExamples of the inverse property:\n- The gender classification of the skeleton on the left bench in La Tomba dell'Aryballos sospeso provided to the press by Prof. Alessandro Mandolesi on the 21(th) of September 2013 (E17, I5) assigned proposition \n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘male’ (E55 Type)} (I17) (Squires 2013)\n- The gender analysis of the skeleton on the left bench in La Tomba dell'Aryballos sospeso provided to the press by Prof. Alessandro Mandolesi on the 18(th) of October and academically published in 2013 (E17, S4) assigned proposition \n- The proposition set with content:\n- {The skeleton on the left bench in La Tomba dell'Aryballos sospeso (E20 Biological Object) P2 has type ‘female’ (E55 Type)} (I17) (Mandolesi 2013)\n- The examination of MS Sinai Greek 418 by Nicholas Pickwoad in November 2003 (E13) assigned proposition \n- The proposition set with content:\n- {The book MS Sinai Greek 418 (E22 Human-Made Object) has binding structure ‘unsupported’ (E55 Type)} (I17) (Honey & Pickwoad, 2010)\n- [See comments for examples of I17]\n\nIn First Order Logic of the inverse property:\n- J33(x,y) ⇒ E13(x)\n- J33(x,y) ⇒ I17(y)\n- J33(x,y) ⇒ P140(x,u) ˄ J30(y,u) ˄ P141(x,v) ˄ J31(y,v) ˄ P177(w) ˄ J32(y,w)\n- J33(x,y) ⇒ (∃u) [I2(u) ˄ J2(x,u) ˄ J4(u,y) ˄ J5(u, “TRUE”)] believed to be true!\n- E13(x) ⇒ (∃uvw) [E1(u) ˄ P140(x,u) ˄ E1(v) ˄ P141(x,v) ˄ E55(w) ˄ P177(x,w)]\n- J2(x,y) ˄ E13(x) ⇒ J33(x,y)\n- P140(x,y) ⇒ (∃u) [I17(u) ˄ J33(x,u) ˄ J30(u,y)]\n- P141(x,y) ⇒ (∃u) [I17(u) ˄ J33(x,u) ˄ J31(u,y)]\n- P177(x,y) ⇒ (∃u) [I17(u) ˄ J33(x,u) ˄ J32(u,y)]",
    "file": "CRMinf_v1.2.1.rdf"
   }
  }

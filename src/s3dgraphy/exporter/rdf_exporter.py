@@ -2304,6 +2304,16 @@ class RDFExporter:
                         ctx.add((node_iri, GEO.hasGeometry, geom))
                         ctx.add((geom, RDF.type, GEO.Geometry))
                         ctx.add((geom, GEO.asWKT, Literal(wkt, datatype=GEO.wktLiteral)))
+            # MICRO-PT75 · a DIMENSION quale (its class is crm:E54_Dimension:
+            # length, width, thickness …) leaves whole, as CIDOC writes a
+            # measure (ECHOES D7.1 Fig. 11): <dim> P2 has type → an E55 named
+            # after the quale, P90 has value → the number, P91 has unit → the
+            # E58 of data.unit (a QUDT IRI when the table knows it). In the EM
+            # graph it stays a quale with its value and unit (PT72).
+            if raw_value is not None and ptype and \
+                    self.datamodel.get_qualia_crm_iri(ptype) == CRM.E54_Dimension:
+                self._emit_dimension_shape(node_iri, ptype, raw_value,
+                                           data.get("unit"), ctx)
 
         # BUGFIX (2026-08-11, found by the RDF round-trip): the branch tested for
         # "epoch", but EpochNode.node_type is "EpochNode" — so it NEVER fired and
@@ -2776,6 +2786,31 @@ class RDFExporter:
         crs = getattr(node, "crs", None)
         if crs:
             ctx.add((dim, EM.crs, Literal(str(crs))))
+
+    def _emit_dimension_shape(self, node_iri: URIRef, quale: str, value: Any,
+                              unit: Optional[str], ctx) -> None:
+        """MICRO-PT75 · the CIDOC shape of a measured dimension quale: the type
+        (an E55 at ``<dim>/type``, labelled with the quale), the number (P90 as
+        xsd:double beside the literal the quale already wrote) and the unit
+        (P91 → an E58: the QUDT IRI of :data:`MEASURE_UNIT_IRI`, else
+        ``s3d:unit_<u>``), labelled with the unit as the source wrote it."""
+        kind = str(quale).rsplit(".", 1)[-1].lower()
+        type_iri = URIRef(str(node_iri) + "/type")
+        ctx.add((node_iri, CRM.P2_has_type, type_iri))
+        ctx.add((type_iri, RDF.type, CRM.E55_Type))
+        ctx.add((type_iri, RDFS.label, Literal(kind)))
+        try:
+            number = float(str(value).strip().replace(",", "."))
+        except (TypeError, ValueError):
+            number = None
+        if number is not None:
+            ctx.add((node_iri, CRM.P90_has_value, Literal(number, datatype=XSD.double)))
+        unit = str(unit or "").strip()
+        if unit:
+            unit_iri = MEASURE_UNIT_IRI.get(unit) or S3D[f"unit_{_iri_local(unit)}"]
+            ctx.add((node_iri, CRM.P91_has_unit, unit_iri))
+            ctx.add((unit_iri, RDF.type, CRM.E58_Measurement_Unit))
+            ctx.add((unit_iri, RDFS.label, Literal(unit)))
 
     def _emit_orcid_verification(self, node_iri: URIRef, data: Dict[str, Any],
                                  ctx) -> None:

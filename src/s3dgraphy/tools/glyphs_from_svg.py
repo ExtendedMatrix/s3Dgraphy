@@ -740,6 +740,11 @@ def cidoc_glyphs(rules: Dict[str, object]) -> Iterator[Tuple[str, str]]:
         for key, spec in (table.get(part) or {}).items():   # type: ignore[union-attr]
             if not key.startswith("_") and isinstance(spec, dict) and isinstance(spec.get("glyph"), str):
                 yield f"cidoc:{key}", spec["glyph"]
+    # 1.6.71 (MICRO-PT75) · the square plates of the HDT-O classes with no
+    # glyph of their own: `hdto:<family>`
+    for key, spec in (table.get("hdto_families") or {}).items():   # type: ignore[union-attr]
+        if not key.startswith("_") and isinstance(spec, dict) and isinstance(spec.get("glyph"), str):
+            yield f"hdto:{key}", spec["glyph"]
 
 
 def variant_glyphs(rules: Dict[str, object]) -> Iterator[Tuple[str, str]]:

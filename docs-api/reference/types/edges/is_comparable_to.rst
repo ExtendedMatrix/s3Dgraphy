@@ -5,7 +5,7 @@ is_comparable_to
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.80, connections 1.6.75) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.81, connections 1.6.76) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *1.6.64 (MICRO-PT8, E.D.*
 

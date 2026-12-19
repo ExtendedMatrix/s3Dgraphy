@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.70",
+  "version": "1.6.71",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -81,7 +81,8 @@
     "1.6.67": "THE CROWN «IN ATTESA» APPROVED AND RENAMED; A VALUATION WITHOUT A KIND IS DASHED (MICRO-PT50, E.D. 12 Dec 2026, on the report of MICRO-PT48). (1) The crown «in attesa» (the full pediment as an OUTLINE, 1.6.66) is APPROVED: moved from src/2D/bozze/ to src/2D/hdto/crown_pending.svg, the word BOZZA removed, glyphs_from_svg --write rerun (no `draft: true`); render_modes.work_crown loses `draft_glyphs`. The HDT-O layer has no draft any more. (2) NAMES THAT SAY THE TRUTH: the glyph key `crown:researcher` becomes `crown:pending` (2d_glyphs, variant_glyphs, aspect) and the rule `render_modes.work_crown.glyph_dashed` becomes `glyph_pending` — the crown is neither dashed nor only the researcher's. PASSAGE (declared): `2d_render_glyph_types.glyph_key_aliases` maps the old key to the new one (a consumer resolving `crown:researcher` takes `crown:pending`), and `work_crown.glyph_dashed` is kept as an alias of `glyph_pending` with the same value. Both old names are read until visual rules 1.7.0, then removed. (3) A VALUATION WITHOUT A KIND = THE DASHED PLATE: the variant `heritage_valuation:researcher` (the dashed frame, dashed = hypothesis) is now taken also when `data.valuation_kind` is absent or empty — coherent with the crown, which a valuation of no kind already gives «in attesa». `when` gains the alternative {\"data.valuation_kind\": [\"\"]}: in a `when` of variant_glyphs, the EMPTY STRING matches a field that is absent, null or empty (declared in the table's comment). The variant keeps its key (consumers read it). Changed: crown:researcher → crown:pending (renamed, alias kept), heritage_valuation without kind (solid → dashed).",
     "1.6.68": "THE DASHED VALUATION RENAMED «PENDING» (MICRO-PT51, E.D. 12 Dec 2026: «Procedi pure» on the report of MICRO-PT50). As for the crown in 1.6.67: the variant key `heritage_valuation:researcher` (the dashed HC10 plate, src/2D/hdto/heritage_valuation_proposal.svg, unchanged) becomes `heritage_valuation:pending` in variant_glyphs, aspect and 2d_glyphs — it is taken by a researcher's proposal AND by a valuation of no stated kind, so «researcher» no longer said all the truth. PASSAGE (declared): `2d_render_glyph_types.glyph_key_aliases` maps `heritage_valuation:researcher` → `heritage_valuation:pending`; read until visual rules 1.7.0, then removed. The drawing, the `when` and the value `researcher` of data.valuation_kind are unchanged (that is a datum, not a glyph key). The HDT-O sheet does not show the key: not redrawn (it stays the 1.6.67 drawing, identical).",
     "1.6.69": "THE GLYPH OF THE SAMPLE (MICRO-DM4, E.D. 15 Dec 2026, 17:14: decision 1 left open by MICRO-DM1). The SampleNode (node_type `sample`, crmsci:S13 Sample, nodes 1.6.75) is drawn in the GRAMMAR OF THE HDT-O LAYER: the square plate of heritage_entity.svg and study.svg (white paper, #333333 ink, stroke 7, rx 14) with a #6E6E6E pictogram — a TEST TUBE WITH THE SEDIMENT IN TWO LAYERS (src/2D/hdto/sample.svg). `sample` joins 2d_render_glyph_types.types (aspect 1.0) and hdto_glyphs (its class and what it shows, en/it; `hdto` names the CRMsci class, HDT-O having none of its own, as for `community`); glyphs_from_svg --write gives its 2d_glyphs entry. THE CONTROL SAMPLE (the quale control_sample true) is the same plate with a DASHED outline: the variant `sample:control` (src/2D/hdto/sample_control.svg) in variant_glyphs. It is `computed`, not `when`: the mark is a PropertyNode of the sample (has_property → control_sample), not a field of its data, so the rule that decides is s3dgraphy.sampling.is_control — the same way the crown is computed. The dashes are drawn as segments (the glyph format has no stroke-dasharray): the dashed frame of heritage_valuation_proposal.svg, the same plate. node_styles.SMP (the datamodel's abbreviation): 2d_file_vect = the plate glyph, border #333333, fill #FFFFFF, label under it; NO file_3d and NO material yet — the 3D of the sample (a small cylinder at the point of the taking) is open work: the repo has no generator of the proxies' .glb. ADDITIVE: no key renamed, no aspect changed.",
-    "1.6.70": "THE GLYPHS OF THE CIDOC ENTITIES, AS DRAFTS (MICRO-PT66, E.D. 13 and 18 Dec 2026: «EMStudio with glyphs for every CIDOC class — a moral duty towards the community»; generic family glyphs now, own glyphs after). New table 2d_render_glyph_types.cidoc_glyphs: a node of a CIDOC class with no EM type (CidocEntityNode, node_type = the compact class, nodes 1.6.78) is drawn with the glyph of its class (`classes`) or of its FAMILY (`families`, the 19 families of cidoc_registry/families.json, PT65), in a HEXAGONAL plate — white paper, #333333 ink stroke 7, a #6E6E6E pictogram — distinct from the ring of the ornaments, the square of the HDT-O layer and the thin circle of the DTC. 19 family glyphs (actor … entity) and 3 OWN glyphs for classes a record uses and whose family says too little: crm:E57_Material (family type), crm:E30_Right (family conceptual), crm:E74_Group (family actor; three figures, the community's grammar). 2d_glyphs gains the keys cidoc:<family> and cidoc:<class> (glyphs_from_svg reads the table like data_glyphs and variant_glyphs). Every one is a DRAFT (src/2D/bozze/cidoc_*.svg, the word BOZZA, `draft: true`): approving is E.D.'s — move the file to src/2D/cidoc/, drop the word, rerun glyphs_from_svg --write. The community glyph (CommunityNode, src/2D/community.svg, approved 12 Dec 2026) is unchanged. ADDITIVE: no key renamed, no style changed."
+    "1.6.70": "THE GLYPHS OF THE CIDOC ENTITIES, AS DRAFTS (MICRO-PT66, E.D. 13 and 18 Dec 2026: «EMStudio with glyphs for every CIDOC class — a moral duty towards the community»; generic family glyphs now, own glyphs after). New table 2d_render_glyph_types.cidoc_glyphs: a node of a CIDOC class with no EM type (CidocEntityNode, node_type = the compact class, nodes 1.6.78) is drawn with the glyph of its class (`classes`) or of its FAMILY (`families`, the 19 families of cidoc_registry/families.json, PT65), in a HEXAGONAL plate — white paper, #333333 ink stroke 7, a #6E6E6E pictogram — distinct from the ring of the ornaments, the square of the HDT-O layer and the thin circle of the DTC. 19 family glyphs (actor … entity) and 3 OWN glyphs for classes a record uses and whose family says too little: crm:E57_Material (family type), crm:E30_Right (family conceptual), crm:E74_Group (family actor; three figures, the community's grammar). 2d_glyphs gains the keys cidoc:<family> and cidoc:<class> (glyphs_from_svg reads the table like data_glyphs and variant_glyphs). Every one is a DRAFT (src/2D/bozze/cidoc_*.svg, the word BOZZA, `draft: true`): approving is E.D.'s — move the file to src/2D/cidoc/, drop the word, rerun glyphs_from_svg --write. The community glyph (CommunityNode, src/2D/community.svg, approved 12 Dec 2026) is unchanged. ADDITIVE: no key renamed, no style changed.",
+    "1.6.71": "THE GLYPHS OF HDT-O, AS DRAFTS (MICRO-PT75, E.D. 19 Dec 2026: «tutte le classi e proprietà HDT-O devono stare dentro s3Dgraphy, come avviene per tutto il CIDOC, con i suoi glifi»). HDT-O 1.1 enters the CIDOC registry whole (nodes 1.6.81): an HDT-O class is drawn in the SQUARE plate of the HDT-O layer. cidoc_glyphs gains `hdto_classes` (the seven HDT-O classes that already have their glyph keep it: HC1, HC2, HC9, HC10, HC12, HC13, HC16) and `hdto_families` (five DRAFT plates, src/2D/bozze/hdto_<family>.svg: the CIDOC family pictogram of PT66 inside the square — physical for HC3, conceptual for HC4, information for HC5–HC8, HC14, HC15, HC18, event for HC11, HC17, HC19, HC20, entity as fallback). 2d_glyphs gains hdto:physical, hdto:conceptual, hdto:information, hdto:event, hdto:entity (glyphs_from_svg reads the table). The node types TangibleHeritageEntityNode (node_type hdto:HC3_Tangible_Heritage_Entity) and IntangibleHeritageEntityNode (hdto:HC4_…) are drawn this way: their node_type is the class. ADDITIVE: no key renamed, no style changed."
   },
   "2d_render_glyph_types": {
     "_comment": "Node types the 2D renderer draws as a CENTRED GLYPH (their official icon) instead of a shape. Their box is HEIGHT-DRIVEN: the height is the engine node height and the width is that height times the `aspect` below (EM2 made them square; EM3 generalised the square to a per-glyph aspect). Keyed by RUNTIME node_type, deliberately: this block is read both by EMStudio's icons.ts and by its Rust layout engine, and a list keyed by node_type needs no alias table on either side (`node_styles` is keyed by the short abbreviation, EXT/COMB/..., which the engine does not know). Added in 1.6.11 (EM2) because the fact had been living as a hand-written set inside icons.ts, and the layout engine needs the same fact to give those nodes a height-driven box: a glyph drawn 32 wide inside a 90x32 box leaves empty margins, and the connect handle — anchored to the right edge of the box — ends up floating away from the glyph. NB two things this does NOT include. (1) `document` and `property`: their LABEL sits on the drawing (a sheet with a folded corner, a bracketed text annotation), so they are not centred icons. Since 1.6.21 the document has paths all the same and is listed in `sheet_types` below; the property has none (its width is its text). (2) DTC nodes: their glyph is chosen per NODE from `data.dtc_kind` and not from the type, so a consumer decides that node by node — a plain `link` is not a glyph, a `link` with a dtc_kind is.",
@@ -698,6 +699,67 @@
           "why": {
             "en": "a group read from a record: since nodes 1.6.78 (PT65) E74 is no longer a CommunityNode by default, and three figures tell it from a single actor",
             "it": "un gruppo letto da una scheda: dai nodi 1.6.78 (PT65) E74 non è più per default una CommunityNode, e tre figure lo distinguono da un attore singolo"
+          }
+        }
+      },
+      "_comment_hdto": "1.6.71 (MICRO-PT75, E.D. 19 Dec 2026: «tutte le classi e proprietà HDT-O devono stare dentro s3Dgraphy … con i suoi glifi»): HDT-O 1.1 is a family of the CIDOC registry (prefix hdto). A node whose node_type is an HDT-O class is drawn in the GRAMMAR OF THE HDT-O LAYER, the SQUARE plate, never the hexagon: (1) `hdto_classes` — a class that already HAS its glyph keeps it (the glyph key of hdto_glyphs: HC1 heritage_entity, HC2 hdt, HC9 study, HC10 heritage_valuation, HC12 heritage_declaration, HC13 project, HC16 graph); (2) `hdto_families` — every other HDT-O class takes the pictogram of its CIDOC family (the registry's `family`) inside the square plate: 2d_glyphs key `hdto:<family>` (HC3 Tangible Heritage Entity → hdto:physical, HC4 → hdto:conceptual, HC5–HC8 → hdto:information …); (3) a family with no HDT-O plate falls back on `hdto:entity`. Every hdto_families entry is a DRAFT (src/2D/bozze/hdto_<family>.svg, the word BOZZA, `draft: true`): approving is E.D.'s (move to src/2D/hdto/, drop the word, rerun glyphs_from_svg --write).",
+      "hdto_classes": {
+        "hdto:HC1_Heritage_Entity": {
+          "glyph_key": "heritage_entity"
+        },
+        "hdto:HC2_Heritage_Digital_Twin": {
+          "glyph_key": "hdt"
+        },
+        "hdto:HC9_Study": {
+          "glyph_key": "study"
+        },
+        "hdto:HC10_Heritage_Valuation": {
+          "glyph_key": "heritage_valuation"
+        },
+        "hdto:HC12_Heritage_Declaration_Event": {
+          "glyph_key": "heritage_declaration"
+        },
+        "hdto:HC13_Project": {
+          "glyph_key": "project"
+        },
+        "hdto:HC16_Heritage_Proposition_Set": {
+          "glyph_key": "graph"
+        }
+      },
+      "hdto_families": {
+        "physical": {
+          "glyph": "src/2D/hdto/hdto_physical.svg",
+          "description": {
+            "en": "a solid block in the HDT-O square: a tangible heritage entity (HC3)",
+            "it": "un blocco pieno nel quadrato HDT-O: un bene materiale (HC3)"
+          }
+        },
+        "conceptual": {
+          "glyph": "src/2D/hdto/hdto_conceptual.svg",
+          "description": {
+            "en": "the light bulb of the conceptual objects in the HDT-O square: an intangible heritage entity (HC4)",
+            "it": "la lampadina degli oggetti concettuali nel quadrato HDT-O: un bene immateriale (HC4)"
+          }
+        },
+        "information": {
+          "glyph": "src/2D/hdto/hdto_information.svg",
+          "description": {
+            "en": "the page of the information objects in the HDT-O square: a digital representation, a 3D model, a digital object, a provenance statement (HC5–HC8, HC14, HC15, HC18)",
+            "it": "la pagina degli oggetti d'informazione nel quadrato HDT-O: una rappresentazione digitale, un modello 3D, un oggetto digitale, una dichiarazione di provenienza (HC5–HC8, HC14, HC15, HC18)"
+          }
+        },
+        "event": {
+          "glyph": "src/2D/hdto/hdto_event.svg",
+          "description": {
+            "en": "the star of the events in the HDT-O square: a maintenance of a twin, an observation with inference, a provenance assessment, an illicit removal (HC11, HC17, HC19, HC20)",
+            "it": "la stella degli eventi nel quadrato HDT-O: una manutenzione del gemello, un'osservazione con inferenza, una valutazione di provenienza, una rimozione illecita (HC11, HC17, HC19, HC20)"
+          }
+        },
+        "entity": {
+          "glyph": "src/2D/hdto/hdto_entity.svg",
+          "description": {
+            "en": "the generic sign of the family in the HDT-O square: an HDT-O class no other plate reaches",
+            "it": "il segno generico della famiglia nel quadrato HDT-O: una classe HDT-O che nessun'altra lastra raggiunge"
           }
         }
       }
@@ -7462,6 +7524,175 @@
         }
       ],
       "source": "src/2D/bozze/cidoc_crm_E74_Group.svg",
+      "draft": true
+    },
+    "hdto:physical": {
+      "viewBox": [
+        0,
+        0,
+        128.0,
+        128.0
+      ],
+      "aspect": 1.0,
+      "layers": [
+        {
+          "d": "M18 4L110 4C117.73 4 124 10.27 124 18L124 110C124 117.73 117.73 124 110 124L18 124C10.27 124 4 117.73 4 110L4 18C4 10.27 10.27 4 18 4Z",
+          "role": "paper",
+          "fill": "#FFFFFF"
+        },
+        {
+          "d": "M18 4L110 4C117.73 4 124 10.27 124 18L124 110C124 117.73 117.73 124 110 124L18 124C10.27 124 4 117.73 4 110L4 18C4 10.27 10.27 4 18 4Z",
+          "role": "ink",
+          "stroke": "#333333",
+          "stroke_width": 7.0
+        },
+        {
+          "d": "M64 34L90 48L90 80L64 94L38 80L38 48Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        },
+        {
+          "d": "M38 48L64 62L90 48M64 62L64 94",
+          "role": "paper",
+          "stroke": "#FFFFFF",
+          "stroke_width": 4.0,
+          "line_join": "round"
+        }
+      ],
+      "source": "src/2D/bozze/hdto_physical.svg",
+      "draft": true
+    },
+    "hdto:conceptual": {
+      "viewBox": [
+        0,
+        0,
+        128.0,
+        128.0
+      ],
+      "aspect": 1.0,
+      "layers": [
+        {
+          "d": "M18 4L110 4C117.73 4 124 10.27 124 18L124 110C124 117.73 117.73 124 110 124L18 124C10.27 124 4 117.73 4 110L4 18C4 10.27 10.27 4 18 4Z",
+          "role": "paper",
+          "fill": "#FFFFFF"
+        },
+        {
+          "d": "M18 4L110 4C117.73 4 124 10.27 124 18L124 110C124 117.73 117.73 124 110 124L18 124C10.27 124 4 117.73 4 110L4 18C4 10.27 10.27 4 18 4Z",
+          "role": "ink",
+          "stroke": "#333333",
+          "stroke_width": 7.0
+        },
+        {
+          "d": "M64 34C72.61 34 80.25 39.51 82.97 47.68C85.7 55.84 82.89 64.83 76 70L76 78L52 78L52 70C45.11 64.83 42.3 55.84 45.03 47.68C47.75 39.51 55.39 34 64 34Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        },
+        {
+          "d": "M54 82L74 82L74 88L54 88Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        },
+        {
+          "d": "M58 91L70 91L70 95L58 95Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        }
+      ],
+      "source": "src/2D/bozze/hdto_conceptual.svg",
+      "draft": true
+    },
+    "hdto:information": {
+      "viewBox": [
+        0,
+        0,
+        128.0,
+        128.0
+      ],
+      "aspect": 1.0,
+      "layers": [
+        {
+          "d": "M18 4L110 4C117.73 4 124 10.27 124 18L124 110C124 117.73 117.73 124 110 124L18 124C10.27 124 4 117.73 4 110L4 18C4 10.27 10.27 4 18 4Z",
+          "role": "paper",
+          "fill": "#FFFFFF"
+        },
+        {
+          "d": "M18 4L110 4C117.73 4 124 10.27 124 18L124 110C124 117.73 117.73 124 110 124L18 124C10.27 124 4 117.73 4 110L4 18C4 10.27 10.27 4 18 4Z",
+          "role": "ink",
+          "stroke": "#333333",
+          "stroke_width": 7.0
+        },
+        {
+          "d": "M46 34L74 34L84 44L84 94L46 94Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        },
+        {
+          "d": "M54 56L76 56M54 66L76 66M54 76L70 76",
+          "role": "paper",
+          "stroke": "#FFFFFF",
+          "stroke_width": 4.0,
+          "line_join": "round"
+        }
+      ],
+      "source": "src/2D/bozze/hdto_information.svg",
+      "draft": true
+    },
+    "hdto:event": {
+      "viewBox": [
+        0,
+        0,
+        128.0,
+        128.0
+      ],
+      "aspect": 1.0,
+      "layers": [
+        {
+          "d": "M18 4L110 4C117.73 4 124 10.27 124 18L124 110C124 117.73 117.73 124 110 124L18 124C10.27 124 4 117.73 4 110L4 18C4 10.27 10.27 4 18 4Z",
+          "role": "paper",
+          "fill": "#FFFFFF"
+        },
+        {
+          "d": "M18 4L110 4C117.73 4 124 10.27 124 18L124 110C124 117.73 117.73 124 110 124L18 124C10.27 124 4 117.73 4 110L4 18C4 10.27 10.27 4 18 4Z",
+          "role": "ink",
+          "stroke": "#333333",
+          "stroke_width": 7.0
+        },
+        {
+          "d": "M64 34L71 57L94 64L71 71L64 94L57 71L34 64L57 57Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        }
+      ],
+      "source": "src/2D/bozze/hdto_event.svg",
+      "draft": true
+    },
+    "hdto:entity": {
+      "viewBox": [
+        0,
+        0,
+        128.0,
+        128.0
+      ],
+      "aspect": 1.0,
+      "layers": [
+        {
+          "d": "M18 4L110 4C117.73 4 124 10.27 124 18L124 110C124 117.73 117.73 124 110 124L18 124C10.27 124 4 117.73 4 110L4 18C4 10.27 10.27 4 18 4Z",
+          "role": "paper",
+          "fill": "#FFFFFF"
+        },
+        {
+          "d": "M18 4L110 4C117.73 4 124 10.27 124 18L124 110C124 117.73 117.73 124 110 124L18 124C10.27 124 4 117.73 4 110L4 18C4 10.27 10.27 4 18 4Z",
+          "role": "ink",
+          "stroke": "#333333",
+          "stroke_width": 7.0
+        },
+        {
+          "d": "M84 64C84 75.05 75.05 84 64 84C52.95 84 44 75.05 44 64C44 52.95 52.95 44 64 44C75.05 44 84 52.95 84 64Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        }
+      ],
+      "source": "src/2D/bozze/hdto_entity.svg",
       "draft": true
     }
   },

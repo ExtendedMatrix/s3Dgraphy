@@ -5,7 +5,7 @@ contains_proposition_set
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.80, connections 1.6.75) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.81, connections 1.6.76) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links an HDT (HDTNode) to a Heritage Proposition Set (GraphNode / em:EMGraph) it currently aggregates.*
 

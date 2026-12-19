@@ -137,7 +137,10 @@ def test_a_link_by_key_may_climb_to_the_container(source):
     pdf = next(n for n in g.nodes if n.name == "R-9")
     chapel = next(n for n in g.nodes if n.name == "Chapel")
     church = next(n for n in g.nodes if n.name == "Church of St John")
-    assert _edges(g, pdf, chapel) == ["generic_connection"]
+    # MICRO-PT75: a file may be an E36 Visual Item by its media role (nodes
+    # 1.6.81), so at type level the datamodel admits P138 from a file: the link
+    # keeps the property it asks for (it was generic_connection till PT74)
+    assert _edges(g, pdf, chapel) == ["crm:P138_represents"]
     assert _edges(g, pdf, church) == []
 
 

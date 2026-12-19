@@ -1,6 +1,6 @@
 {
  "_generated": "by `python -m s3dgraphy.tools.sync_node_datamodel` — DO NOT hand-edit. The flat class hierarchy (parent/node_type/description) is derived from the Python Node subclasses; hand-authored semantics and CIDOC mappings live in s3Dgraphy_node_datamodel.json.",
- "s3Dgraphy_data_model_version": "1.6.80",
+ "s3Dgraphy_data_model_version": "1.6.81",
  "node_types": {
   "ActivityNodeGroup": {
    "parent": "GroupNode",
@@ -141,6 +141,11 @@
    "parent": "Node",
    "node_type": "horizon",
    "description": "One span of a periodization: label, start, end, colour, order."
+  },
+  "IntangibleHeritageEntityNode": {
+   "parent": "HeritageEntityNode",
+   "node_type": "hdto:HC4_Intangible_Heritage_Entity",
+   "description": "HC4 Intangible Heritage Entity (HDT-O 1.1, ⊂ HC1, ⊂ crm:E89 Propositional Object)."
   },
   "LandscapeSurfaceNode": {
    "parent": "Node",
@@ -326,6 +331,11 @@
    "parent": "Node",
    "node_type": "study",
    "description": "HC9 Study (HDT-O / ECHOES D7.1)."
+  },
+  "TangibleHeritageEntityNode": {
+   "parent": "HeritageEntityNode",
+   "node_type": "hdto:HC3_Tangible_Heritage_Entity",
+   "description": "HC3 Tangible Heritage Entity (HDT-O 1.1, ⊂ HC1, ⊂ crm:E18 Physical Thing)."
   },
   "TimeBranchNodeGroup": {
    "parent": "GroupNode",

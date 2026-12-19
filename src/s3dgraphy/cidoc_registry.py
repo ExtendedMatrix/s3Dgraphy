@@ -1,7 +1,8 @@
 """The CIDOC-family registry, read only.
 
 Every class and property of CIDOC-CRM 7.1.3 and of the extensions this library
-speaks (CRMarchaeo, CRMsci, CRMdig, CRMinf, CRMgeo), generated from the
+speaks (CRMarchaeo, CRMsci, CRMdig, CRMinf, CRMgeo — and, since MICRO-PT75,
+HDT-O 1.1, the Heritage Digital Twin Ontology), generated from the
 official RDFS by :mod:`s3dgraphy.tools.cidoc_registry` into
 ``JSON_config/cidoc_registry/<ontology>.generated.json``. Plain JSON: reading
 it needs no rdflib.
@@ -33,7 +34,10 @@ from importlib.resources import files
 from typing import Any, Dict, Iterable, List, Optional, Set
 
 #: the ontologies of the registry, in the order a list shows them
-PREFIXES = ("crm", "crmarchaeo", "crmsci", "crmdig", "crminf", "crmgeo")
+PREFIXES = ("crm", "crmarchaeo", "crmsci", "crmdig", "crminf", "crmgeo", "hdto")
+
+#: other spellings of a prefix of the registry (HDT-O is sometimes written HDT-O:)
+PREFIX_ALIASES = {"hdt-o": "hdto"}
 
 #: the generic answer for a class no EM type implements
 CIDOC_DIRECT = "CIDOC direct"
@@ -111,10 +115,11 @@ def resolve(term: Optional[str]) -> Optional[str]:
     prefix = None
     if ":" in text and not text.startswith("http"):
         head, rest = text.split(":", 1)
-        if head.lower() in PREFIXES:
-            prefix, text = head.lower(), rest.strip()
+        head = PREFIX_ALIASES.get(head.lower(), head.lower())
+        if head in PREFIXES:
+            prefix, text = head, rest.strip()
         else:
-            return None                      # hdto:, prov:, em: … not this family
+            return None                      # prov:, em: … not this family
     local = text.replace(" ", "_")
     candidates = index["by_local"].get(local.lower()) or []
     if not candidates and local.lower().split("_", 1)[0] == local.lower():
@@ -349,8 +354,9 @@ def coverage() -> Dict[str, Dict[str, int]]:
 
 
 #: prefixes a datamodel ``cidoc`` may carry that are NOT this family: they are
-#: other ontologies (HDT-O, PROV-O, CRMem) and the registry says nothing of them
-OTHER_ONTOLOGIES = ("hdto", "hdt-o", "prov", "em", "geo", "oa", "s3d", "skos", "dcterms")
+#: other ontologies (PROV-O, CRMem…) and the registry says nothing of them.
+#: HDT-O left this list with MICRO-PT75: it is a family of the registry.
+OTHER_ONTOLOGIES = ("prov", "em", "geo", "oa", "s3d", "skos", "dcterms")
 
 
 #: the datamodel fields that BECOME an IRI of the projection

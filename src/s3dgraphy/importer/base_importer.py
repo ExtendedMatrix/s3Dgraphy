@@ -561,6 +561,7 @@ class BaseImporter(ABC):
                     f"named {existing_node.name!r} (a reference): the record's name is kept")
                 existing_node.name = target_name
                 self._names = None
+                self._absorb_named_twin(existing_node, record_key)
         elif record_key or getattr(self, 'match_by_class', False):
             # MICRO-PT72 · a keyed record, or a record of a PACKAGE (each record
             # kind has its class): a node of another class with the same name
@@ -872,6 +873,40 @@ class BaseImporter(ABC):
         self._keys_cache = (sig, out)
         return out
 
+    def _absorb_named_twin(self, node, key: str) -> None:
+        """MICRO-PT75 · a record found by its KEY in a node a reference made
+        (named «Nativity» by an examination) takes the record's name; a node of
+        the SAME class born BY NAME before it (the valuation names the icon by
+        its full title, with no key) is the same record: its edges move onto
+        the keyed node and it goes. Only a twin with no key of its own."""
+        twins = [n for n in self.graph.nodes
+                 if n is not node and n.name == node.name
+                 and type(n) is type(node) and n.node_type == node.node_type]
+        if not twins:
+            return
+        keyed = {id(owner) for _w, owner in self._key_index()}
+        for twin in twins:
+            if id(twin) in keyed:
+                continue
+            for e in [e for e in self.graph.edges
+                      if twin.node_id in (e.edge_source, e.edge_target)]:
+                src = node.node_id if e.edge_source == twin.node_id else e.edge_source
+                tgt = node.node_id if e.edge_target == twin.node_id else e.edge_target
+                eid = f"{src}__{e.edge_type}__{tgt}"
+                if src != tgt and not self.graph.find_edge_by_id(eid) and not any(
+                        x.edge_source == src and x.edge_target == tgt and x.edge_type == e.edge_type
+                        for x in self.graph.edges):
+                    added = self.graph.add_edge(eid, src, tgt, e.edge_type)
+                    attrs = getattr(e, 'attributes', None) or {}
+                    if attrs:
+                        added.attributes.update(attrs)
+            self.graph.remove_node(twin.node_id)
+            self._names = None
+            self._linked_index = None
+            self.warnings.append(
+                f"record {node.name!r} (key {key!r}): the node of the same name and class a file "
+                f"had made by name is the same record — its links joined the keyed node")
+
     def _find_by_key(self, key: str):
         """The node whose written key names the same record (key_matches)."""
         from ..mappings.authoring import key_matches
@@ -1029,55 +1064,91 @@ class BaseImporter(ABC):
         Opt-in: a mapping with no such column is read exactly as before.
         """
         columns = (self.mapping or {}).get('column_mappings', {}) or {}
-        for col_name, cfg in columns.items():
-            if not isinstance(cfg, dict) or not cfg.get('is_linked_entity'):
+        # MICRO-PT75 (schema 1.5) · a column with `link_from` hangs from the
+        # entity another linked-entity column made: those come first, in the
+        # order of the mapping, then the ones that hang from them
+        linked = [(n, c) for n, c in columns.items()
+                  if isinstance(c, dict) and c.get('is_linked_entity')]
+        ordered, placed = [], set()
+        pending = list(linked)
+        while pending:
+            progress = False
+            for item in list(pending):
+                parent = item[1].get('link_from')
+                if not parent or parent in placed:
+                    ordered.append(item)
+                    placed.add(item[0])
+                    pending.remove(item)
+                    progress = True
+            if not progress:                     # a cycle or a parent that is not linked
+                ordered += pending
+                break
+        made: Dict[str, list] = {}
+        for col_name, cfg in ordered:
+            parent_col = cfg.get('link_from')
+            if parent_col:
+                for parent in made.get(parent_col) or ():
+                    made.setdefault(col_name, []).extend(
+                        self._link_entity_column(row_data, col_name, cfg, parent))
                 continue
-            raw = row_data.get(col_name)
-            if self._is_invalid_id(raw):
-                continue
-            text = self._clean_value_for_ui(raw)
-            sep = cfg.get('separator')
-            # MICRO-PT67 · the repeated siblings of an XML (`repeated: true`)
-            # arrive joined by REPEAT_JOIN: each is an item, then split by the
-            # declared separator as before
-            from ..mappings.authoring import REPEAT_JOIN
-            chunks = text.split(REPEAT_JOIN)
-            items = [v.strip() for chunk in chunks for v in (chunk.split(sep) if sep else [chunk])]
-            seen = []
-            for item in items:
-                if item and item not in seen:
-                    seen.append(item)
-            if not seen:
-                continue
-            node_class, type_name = self._linked_entity_class(cfg)
-            edge_type = self._linked_entity_edge(col_name, cfg, record_node, type_name)
-            cidoc_class = type_name if getattr(node_class, '__name__', '') == 'CidocEntityNode' else None
-            keys = self._linked_keys(row_data, col_name, cfg, chunks, sep, seen)
-            reverse = bool(cfg.get('link_reverse'))
-            for value in seen:
-                # MICRO-PT72 · the KEY of the record it cites, before the name
-                key = keys.get(value, '')
-                entity = self._find_by_key(key) if key else None
-                if entity is None:
-                    entity = self._find_linked_entity(value, node_class, cidoc_class)
-                if entity is record_node:
-                    # never the record itself: in Derynia a decoration named
-                    # «Gilding» has the type «Gilding», and two generic nodes
-                    # with one name are two things (measured, MICRO-PT55)
-                    entity = None
-                    self.warnings.append(
-                        f"linked entity {col_name!r}: {value!r} is also the record's own "
-                        f"name — a node of its own, not the record")
-                if entity is None:
-                    entity = self._new_linked_entity(value, node_class, cfg, cidoc_class)
-                    self.linked_entities_created = getattr(self, 'linked_entities_created', 0) + 1
-                if key:
-                    self._write_key(entity, key)
-                src, tgt = (entity, record_node) if reverse else (record_node, entity)
-                edge_id = f"{src.node_id}__{edge_type}__{tgt.node_id}"
-                if not self.graph.find_edge_by_id(edge_id):
-                    self.graph.add_edge(edge_id, src.node_id, tgt.node_id, edge_type)
-                self._linked_entity_term(entity, cfg, value)
+            made[col_name] = self._link_entity_column(row_data, col_name, cfg, record_node)
+
+    def _link_entity_column(self, row_data: Dict[str, Any], col_name: str,
+                            cfg: Dict[str, Any], record_node: Node) -> list:
+        """One linked-entity column of one record: the entities it makes or
+        finds, linked to ``record_node`` (the record, or with ``link_from`` the
+        entity it hangs from). Returns them."""
+        out: list = []
+        # MICRO-PT75 · a value the mapping states (`constant`)
+        raw = cfg['constant'] if isinstance(cfg.get('constant'), str) \
+            else row_data.get(col_name)
+        if self._is_invalid_id(raw):
+            return out
+        text = self._clean_value_for_ui(raw)
+        sep = cfg.get('separator')
+        # MICRO-PT67 · the repeated siblings of an XML (`repeated: true`)
+        # arrive joined by REPEAT_JOIN: each is an item, then split by the
+        # declared separator as before
+        from ..mappings.authoring import REPEAT_JOIN
+        chunks = text.split(REPEAT_JOIN)
+        items = [v.strip() for chunk in chunks for v in (chunk.split(sep) if sep else [chunk])]
+        seen = []
+        for item in items:
+            if item and item not in seen:
+                seen.append(item)
+        if not seen:
+            return out
+        node_class, type_name = self._linked_entity_class(cfg)
+        edge_type = self._linked_entity_edge(col_name, cfg, record_node, type_name)
+        cidoc_class = type_name if getattr(node_class, '__name__', '') == 'CidocEntityNode' else None
+        keys = self._linked_keys(row_data, col_name, cfg, chunks, sep, seen)
+        reverse = bool(cfg.get('link_reverse'))
+        for value in seen:
+            # MICRO-PT72 · the KEY of the record it cites, before the name
+            key = keys.get(value, '')
+            entity = self._find_by_key(key) if key else None
+            if entity is None:
+                entity = self._find_linked_entity(value, node_class, cidoc_class)
+            if entity is record_node:
+                # never the record itself: in Derynia a decoration named
+                # «Gilding» has the type «Gilding», and two generic nodes
+                # with one name are two things (measured, MICRO-PT55)
+                entity = None
+                self.warnings.append(
+                    f"linked entity {col_name!r}: {value!r} is also the record's own "
+                    f"name — a node of its own, not the record")
+            if entity is None:
+                entity = self._new_linked_entity(value, node_class, cfg, cidoc_class)
+                self.linked_entities_created = getattr(self, 'linked_entities_created', 0) + 1
+            if key:
+                self._write_key(entity, key)
+            src, tgt = (entity, record_node) if reverse else (record_node, entity)
+            edge_id = f"{src.node_id}__{edge_type}__{tgt.node_id}"
+            if not self.graph.find_edge_by_id(edge_id):
+                self.graph.add_edge(edge_id, src.node_id, tgt.node_id, edge_type)
+            self._linked_entity_term(entity, cfg, value)
+            out.append(entity)
+        return out
 
     def _linked_keys(self, row_data: Dict[str, Any], col_name: str, cfg: Dict[str, Any],
                      chunks: list, sep, seen: list) -> Dict[str, str]:

@@ -41,7 +41,7 @@ from .nodes.cidoc_entity_node import (
 __all__ = [
     "CidocEntityNode", "canonical_class", "canonical_property", "is_cidoc_class_type",
     "is_cidoc_property_type", "node_class_for_type", "classes_of_type",
-    "relation_allowed", "relation_verdict", "find_entity", "ensure_entity",
+    "relation_allowed", "relation_verdict", "admitted_properties", "find_entity", "ensure_entity",
     "relate", "promote", "catalogue_period_sources", "validate_period",
     "entities", "relations", "used_classes",
 ]
@@ -151,13 +151,51 @@ def relation_verdict(source_type: str, target_type: str, prop: str) -> Tuple[boo
         return False, f"{source_type} has no CIDOC class in the datamodel"
     if not tgt:
         return False, f"{target_type} has no CIDOC class in the datamodel"
-    if domains and not any(cidoc_registry.is_a(s, d) for s in src for d in domains):
+    if domains and not any(cidoc_registry.is_a(s, d) for s in src for d in domains) \
+            and compact not in admitted_properties(source_type)["as_domain"]:
         return False, (f"{compact} wants a domain of {', '.join(domains)}; "
                        f"{source_type} is {', '.join(src)}")
-    if ranges and not any(cidoc_registry.is_a(t, r) for t in tgt for r in ranges):
+    if ranges and not any(cidoc_registry.is_a(t, r) for t in tgt for r in ranges) \
+            and compact not in admitted_properties(target_type)["as_range"]:
         return False, (f"{compact} wants a range of {', '.join(ranges)}; "
                        f"{target_type} is {', '.join(tgt)}")
     return True, "ok"
+
+
+@lru_cache(maxsize=1)
+def _admitted_table() -> Dict[str, Dict[str, Tuple[str, ...]]]:
+    """EM class name → the CIDOC properties its datamodel entry ADMITS beyond
+    the registry's domain and range (``mapping.admitted_properties``, nodes
+    1.6.81, MICRO-PT75: P108 on an HC3, as ECHOES D7.1 Fig. 11 draws it)."""
+    from .mappings.authoring import _NODE_SECTIONS, _load, _node_entries
+    dm = _load("s3Dgraphy_node_datamodel.json")
+    out: Dict[str, Dict[str, Tuple[str, ...]]] = {}
+    for section in _NODE_SECTIONS:
+        for _path, key, entry in _node_entries(dm.get(section) or {}):
+            adm = (entry.get("mapping") or {}).get("admitted_properties") or {}
+            if not isinstance(adm, dict) or not adm:
+                continue
+            out[str(entry.get("class") or key)] = {
+                side: tuple(p for p in (canonical_property(t) for t in adm.get(side) or ()) if p)
+                for side in ("as_domain", "as_range")}
+    return out
+
+
+def admitted_properties(node_type: Optional[str]) -> Dict[str, Tuple[str, ...]]:
+    """``{"as_domain": (...), "as_range": (...)}`` — the CIDOC properties a node
+    of this type may carry beyond what the registry's domain and range say,
+    because its datamodel entry (or an ancestor's) admits them."""
+    empty = {"as_domain": (), "as_range": ()}
+    from .nodes.base_node import Node
+    cls = node_class_for_type(node_type) or next(
+        (c for c in Node.node_type_map.values() if c.__name__ == node_type), None)
+    if cls is None:
+        return empty
+    table = _admitted_table()
+    for base in getattr(cls, "__mro__", ()):
+        if base.__name__ in table:
+            return table[base.__name__]
+    return empty
 
 
 def relation_allowed(source_type: str, target_type: str, prop: str) -> bool:
@@ -351,17 +389,40 @@ def _cidoc_glyph_table() -> Tuple[Dict[str, Any], Dict[str, Any]]:
     return dict(table.get("families") or {}), dict(table.get("classes") or {})
 
 
+@lru_cache(maxsize=1)
+def _hdto_glyph_table() -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """MICRO-PT75 · (``hdto_families``, ``hdto_classes``) of the visual rules
+    1.6.71: the square plates of HDT-O."""
+    import json
+    from .datamodel import JSON_CONFIG
+    rules = json.loads((JSON_CONFIG / "em_visual_rules.json").read_text(encoding="utf-8"))
+    table = (rules.get("2d_render_glyph_types") or {}).get("cidoc_glyphs") or {}
+    return dict(table.get("hdto_families") or {}), dict(table.get("hdto_classes") or {})
+
+
 def glyph_key(node_type: Optional[str]) -> Optional[str]:
     """The ``2d_glyphs`` key of a CIDOC entity, in the order the visual rules
     declare (``2d_render_glyph_types.cidoc_glyphs``, 1.6.70): the class's OWN
     glyph (``cidoc:<class>``), else its FAMILY's (``cidoc:<family>``), else
-    ``cidoc:entity``. None when ``node_type`` is not a class of the registry."""
+    ``cidoc:entity``. An HDT-O class (1.6.71, MICRO-PT75) keeps the glyph it has
+    (``hdto_classes``: ``heritage_entity`` for HC1) or takes the square plate of
+    its family (``hdto:<family>``, else ``hdto:entity``). None when
+    ``node_type`` is not a class of the registry."""
     from .nodes.cidoc_entity_node import canonical_class
     if not node_type or ":" not in str(node_type):
         return None
     cls = canonical_class(node_type)
     if not cls:
         return None
+    if cls.startswith("hdto:"):
+        # MICRO-PT75 · HDT-O is drawn in its square plate: the class's own
+        # glyph (heritage_entity, study …), else the family's HDT-O plate
+        h_families, h_classes = _hdto_glyph_table()
+        own = (h_classes.get(cls) or {}).get("glyph_key")
+        if own:
+            return str(own)
+        fam = cidoc_registry.family_of(cls) or "entity"
+        return f"hdto:{fam}" if fam in h_families else "hdto:entity"
     families, classes = _cidoc_glyph_table()
     if cls in classes:
         return f"cidoc:{cls}"

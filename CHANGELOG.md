@@ -5,6 +5,31 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **All of HDT-O, as all of CIDOC, with its glyphs; Derynia as ECHOES D7.1 Fig. 11** (MICRO-PT75,
+  19 December 2026; E.D.: «tutte le classi e proprietà HDT-O devono stare dentro s3Dgraphy, come
+  avviene per tutto il CIDOC, con i suoi glifi»). **Registry**: HDT-O **1.1** (official RDFS
+  `rdfs/HDT_v1.1.rdf` of ECHOES-ECCCH/HDTO-Heritage-Digital-Twin-Ontology, packaged as
+  `JSON_config/ontologies/HDT_v1.1.rdf` with its sha256, namespace `isl.ics.forth.gr/ontology/echoes/`;
+  the upstream move to `ontology.culturalheritagecloud.eu/hdto/` is recorded as `pending`) is a
+  family of the registry: `cidoc_registry/hdto.generated.json`, 20 classes and 73 properties with
+  superclasses, domains, ranges, inverses and scope notes (properties now carry `scope_note` in
+  every family); `cidoc_registry.PREFIXES` gains `hdto` (alias `hdt-o`), `OTHER_ONTOLOGIES` loses it.
+  **`hdto_extension.ttl` v0.8** is generated from the registry (`python -m
+  s3dgraphy.tools.hdto_extension`, `--check`): the official hierarchy and comments plus the
+  s3Dgraphy editorial notes (HC3 ⊂ HC1 and E18, HC4 ⊂ HC1 and E89, HC5 ⊂ D9, HC17 ⊂ I5 and S27,
+  HC16 without E73, HP3 not transitive). **Nodes 1.6.81**: `TangibleHeritageEntityNode` (HC3) and
+  `IntangibleHeritageEntityNode` (HC4), subclasses of `HeritageEntityNode` whose `node_type` is the
+  compact class (no new `data` field); `mapping.admitted_properties` admits `crm:P108i` on HC3 (the
+  registry says E24); `ResourceFileNode.media_role` gives a frontispiece / detail / drawing /
+  orthophoto file the class E36 Visual Item (`cidoc_by_value`). **Connections 1.6.76**:
+  `has_property` from an HC3. **Visual rules 1.6.71**: `cidoc_glyphs.hdto_classes` (the HDT-O
+  classes that have an EM glyph keep it) and `hdto_families` (square-plate drafts
+  `src/2D/bozze/hdto_*.svg` for the other classes); `cidoc_entities.glyph_key` answers for every
+  HDT-O class; sheet `docs/glyphs/hdto-glyphs-drafts.{svg,pdf}`. **Mapping grammar 1.5**: `constant`
+  and `link_from` on linked entities; the importer absorbs a same-name, same-class twin into the
+  record found by key. **RDF**: a dimension quale also projects as E54 with P2 (E55), P90
+  (xsd:double) and P91 (E58 unit). `docs/hdto-coverage.md` rewritten. Tests
+  `tests/test_pt75_hdto_intera.py`; the Fig. 11 fixture is in em-profiles (package starc).
 - **«Riunisci» keeps the study of the graph that goes** (MICRO-PT74, 19 December 2026; E.D.
   agreed to the proposals of the PT56/PT57 reports). `graph_moves.merge_graphs` (api
   `merge_graphs_into`): the StudyNode of a gathered sub-study survives in the receiving graph as a

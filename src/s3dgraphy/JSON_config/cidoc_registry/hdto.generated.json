@@ -1,0 +1,1422 @@
+{
+ "_generated": "by `python -m s3dgraphy.tools.cidoc_registry` from the official RDFS in JSON_config/ontologies/ — DO NOT hand-edit. To adopt a new release, replace the RDFS file, update SOURCES in the tool and regenerate.",
+ "ontology": "HDT-O",
+ "prefix": "hdto",
+ "namespace": "http://isl.ics.forth.gr/ontology/echoes/",
+ "version": "1.1",
+ "owl_versionInfo": "HDT v1.1 (May, 2026) including references to CIDOC-CRM v7.1.3, CRMdig v5.0, LRMoo v1.0 and Narrative  Ontology v2.0",
+ "sources": [
+  {
+   "file": "ontologies/HDT_v1.1.rdf",
+   "url": "https://raw.githubusercontent.com/ECHOES-ECCCH/HDTO-Heritage-Digital-Twin-Ontology/e59aeaa74bcb2d6f976f5b3dfeb660d3ea018f86/rdfs/HDT_v1.1.rdf",
+   "role": "main",
+   "owl_versionInfo": "HDT v1.1 (May, 2026) including references to CIDOC-CRM v7.1.3, CRMdig v5.0, LRMoo v1.0 and Narrative  Ontology v2.0",
+   "retrieved": "2026-12-19",
+   "sha256": "f7be00fa491502fda92b2ba86d828463b52b40c58fe3cc9865f19e0e85adfce7"
+  }
+ ],
+ "pending": {
+  "commit": "9f30508a3e5d32cc4423123213dde98936c66353",
+  "date": "2026-12-18",
+  "namespace": "http://ontology.culturalheritagecloud.eu/hdto/",
+  "sha256": "c0fd3970991af18d37fa716480001c5b8cb72dbb6468f1a7924a3205b14ee639",
+  "note": "Same classes, properties and axioms (529 triples each, compared with the namespace masked); only the namespace and the owl:versionInfo sentence differ. Not adopted: the namespace the library writes is E.D.'s decision."
+ },
+ "counts": {
+  "classes": 20,
+  "properties": 73
+ },
+ "classes": {
+  "HC1_Heritage_Entity": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC1_Heritage_Entity",
+   "code": "HC1",
+   "label": "Heritage Entity",
+   "superclasses": [
+    "crm:E70_Thing"
+   ],
+   "scope_note": "The class comprises tangible and intangible CH entities of the real world declared as valuable because of their contribution to society, knowledge and/or culture. The value that a heritage entity acquires is relative to the society and culture that assigns it each time. Instances of HC1 Heritage Entity constitute real assets of any nature: physical, movable and immovable, immaterial, or born digital. They may also constitute types or patterns of specific cultural events, traditions and practices, typical of the intangible heritage that should be documented with their features and their extent in space and time. Individual events can be associated to specific instances of HC1 Heritage Entity and be related via their types or patterns to an instance of HC1 Heritage Entity. An instance of HC1 can be considered as the focal item for aggregating the content of its corresponding HC2 Digital Twin instance. Parts of an instance of HC1 Heritage Entity may constitute Heritage Entities in their own right, such as a temple within an archaeological site.",
+   "file": "HDT_v1.1.rdf",
+   "family": "entity"
+  },
+  "HC2_Heritage_Digital_Twin": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC2_Heritage_Digital_Twin",
+   "code": "HC2",
+   "label": "Heritage Digital Twin",
+   "superclasses": [
+    "hdto:HC14_Volatile_Digital_Object"
+   ],
+   "scope_note": "The class comprises aggregates of sets of formal propositions related to an instance of HC1 Heritage Entity documented as single units and serve a specific purpose (formally declared) about the latter. Characteristically, the collected sets of propositions may relate information available in a given system including digital visual representations (e.g. 3D models, images, videos), textual descriptions (e.g. digital documents, narrations or stories), information of the effects or images of events that influenced or/and are related to the state of the Heritage Entity (e.g. earthquakes, floods) and of activities (e.g. restorations, conservations etc.) carried out on it. In other words, it is the aggregation of all (or a selected set of) named graphs that contain formal assertions about or related to the HC1 Heritage Entity. It is the corpus of all (or a set of) named graphs (instances of E73) that contain statements related to the heritage entity. In the context of a defining project or authority, every instance of HC2 Heritage Digital Twin should be linked to one instance of HC1 Heritage Entity and is valid for a specific timespan. It aims to provide an archive of the documented history, traits and social relationships of the corresponding HC1 Heritage Entity. However, there may be multiple instances of HC2, created by different projects, that may overlap or include each other as they are related to the same HC1. The creation of an instance of HC2 depends on the valuation of a heritage entity, since the classification of an item as heritage entity itself primarily depends on the valuation. An instance HC2 Heritage Digital Twin is composed of one or more (persistent) instances of HC16 Heritage Proposition Set, which may be added to, deleted from, or replaced in the Digital Twin at any point in time via distinct actions that are each an instance of HC11 Digital Twin Maintenance. HC2 is thus a subclass of HC14 Volatile Digital Object ( as per the Parthenos Entity Model [1] . All information referred to in the content units having constituted a Digital Twin at any point in time should be traceable back to persistent (“fixed”), citable or at least permanently accessible documents, which the respective studies should anyhow independently have provided according to scientific practice.",
+   "file": "HDT_v1.1.rdf",
+   "family": "information"
+  },
+  "HC3_Tangible_Heritage_Entity": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC3_Tangible_Heritage_Entity",
+   "code": "HC3",
+   "label": "Tangible Heritage Entity",
+   "superclasses": [
+    "crm:E18_Physical_Thing",
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "scope_note": "This class comprises tangible, material entities of the real world, movable objects ( e.g . artistic, archaeological, or cultural) and immovable (built heritage e.g. buildings monuments, cities etc.), regarded as valuable because of their contribution to society, knowledge and/or culture. The “tangible” term here does not exclude that its instances can be associated with an intangible heritage entity, specified through the HP5 has intangible heritage entity property. The digitization of an HC3 is represented by crmdig:L1i was digitized by crmdig:D2 Digitization Process inherited by CRMdig.",
+   "file": "HDT_v1.1.rdf",
+   "family": "physical"
+  },
+  "HC4_Intangible_Heritage_Entity": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC4_Intangible_Heritage_Entity",
+   "code": "HC4",
+   "label": "Intangible Heritage Entity",
+   "superclasses": [
+    "crm:E89_Propositional_Object",
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "scope_note": "This class comprises expressions and declarations of cultural events, specific communication means, traditions and practices having particular social, historical and cultural significance, including practices and expressions, memories and oral traditions about events, things, people. An Intangible Heritage Entity is identified by a society or by evidence or other kind of manifestations. The identity of an Intangible Heritage Entity results from an agreement and a validation made by a group of people for a specific timespan.",
+   "file": "HDT_v1.1.rdf",
+   "family": "conceptual"
+  },
+  "HC5_Digital_Representation": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC5_Digital_Representation",
+   "code": "HC5",
+   "label": "Digital Representation",
+   "superclasses": [
+    "crmdig:D9_Data_Object"
+   ],
+   "scope_note": "This class comprises the digital representations of an crmsci:S15 Observable Entity, representing the HC3 Tangible Aspect of an HC1 Heritage Entity or tangible parts of the latter, such as images, 3D models audio or video items of objects, sites, scenes or paper documents. Instances of HC5 Digital Representation constitute documents in the sense of crm:E31 Document and inherit its properties. To document pieces or collections of digital, non-visual documents, born-digital or digitized physical, real-world ones, typically containing textual or information regarding an HC1 Heritage Entity and intended to be referred to or to become part of the related HC2 Heritage Digital Twin, use the more general class of crm:E31 Document. For scientific data or audio-visual documents, including video and digital 3D models, use the more specific classes of this model - HC7 Digital Audiovisual Object and HC8 3D Model.",
+   "file": "HDT_v1.1.rdf",
+   "family": "information"
+  },
+  "HC6_Sensor_Data": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC6_Sensor_Data",
+   "code": "HC6",
+   "label": "Sensor Data",
+   "superclasses": [
+    "hdto:HC5_Digital_Representation"
+   ],
+   "scope_note": "This class comprises sensor-based digital representations of a crmsci:S15 Observable Entity. Primarily, this class is used for documenting various sensor data types, gathered in real-time or in processing stages, associated with HC1 Heritage Entities. Typical examples include temperature readings, air quality indices from environment sensors, or real-time heritage site monitoring data acquired via IoT applications or imported from tabular data sources. This class provides a format-agnostic abstraction layer that accommodates both standardized API-based sensor data (per OGC SensorThings API) and legacy tabular formats (CSV). Instances of this class often contribute to HC2 Heritage Digital Twins and inherit properties from crm:E31 Document.",
+   "file": "HDT_v1.1.rdf",
+   "family": "information"
+  },
+  "HC7_Digital_Audiovisual_Object": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC7_Digital_Audiovisual_Object",
+   "code": "HC7",
+   "label": "Digital Audiovisual Object",
+   "superclasses": [
+    "hdto:HC5_Digital_Representation"
+   ],
+   "scope_note": "This class comprises digital visual objects, such as photos, videos, special imagery ( e.g. hyper spectral, X-ray images, chemical-physical spectra, etc.), intended to become part of the HC2 Heritage Digital Twin of an HC1 Heritage Entity. Digital documentation of this kind can be born digital or digitised from physical objects (such as paper photographs, drawings and so on). Other examples are Virtual Reality (VR), Augmented Reality (AR) models, other types of visual digital artefacts pertaining to a HC1 Heritage Entity. Both VR and AR products rely on 3D models of the related heritage entity, but may content additional information, unrelated to the current state of the heritage entity, hence their differentiation from 3D models.",
+   "file": "HDT_v1.1.rdf",
+   "family": "information"
+  },
+  "HC8_3D_Model": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC8_3D_Model",
+   "code": "HC8",
+   "label": "3D Model",
+   "superclasses": [
+    "hdto:HC5_Digital_Representation"
+   ],
+   "scope_note": "This class is used to describe in detail the 3D model of HC1 Heritage Entity and is intended as a particular crmdig:D1 Digital Object having its definite identity and resulting from operations such as digitization, acquisition, processing and other actions typical of the three dimensional modelling world (e.g., 3D scanning, wireframe modelling, etc.). The particular features of a 3D model (e.g., its type, format, resolution, size) and its relationships with the series of activities carried out for its creation and manipulation are modelled through the properties inherited from its superclass HC5, which in turn inherits from crmdig:D1 Digital Object, and through the other classes and properties of CRMdig. Specifically, the information regarding the creation of a 3D model as a result output of a digitisation process can be documented using the property path from crmdig crmdig:D2 Digitization Process crmdig:L20 has created HC8 3D Model and respectively information regarding the digitisation of the material object is represented by crm:E18 Physical Thing crmdig:L1i was digitized by crmdig:D2 Digitization Process.",
+   "file": "HDT_v1.1.rdf",
+   "family": "information"
+  },
+  "HC9_Study": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC9_Study",
+   "code": "HC9",
+   "label": "Study",
+   "superclasses": [
+    "crm:E65_Creation"
+   ],
+   "scope_note": "This class comprises activities of analysing heritage entities or other material and immaterial items or events related to heritage entities and studying their relevant contexts throughout the past, with the purpose of revealing and documenting their nature and significance for past, current and future societies, as well as preserving themselves and the knowledge about them. The results of an instance of HC9 Study may be in the form of a scientific or scholarly publication or a dataset. Characteristically, instances of HC9 study occur in units given by specific scientific domain aspects or skills, such as history of art, conservation history, isotope dating, and so forth. Ideally, the study of the different discipline aspects should inform and provide arguments for each other. For instance, techniques or materials identified by conservation science may allow to narrow down time and area of production for an art history study, or historical knowledge may help excluding certain materials during the interpretation of chemical analysis. Instances of HC9 Study may directly relate to the execution of a particular scholarly workflow aiming at systematically planning, finding or initiating studies and collecting their results until they cover all disciplinary aspects intended by a respective project. The progress of such a workflow, constituting an intentional sequence of activities and a coherence of outcomes of the involved activities, can be documented by the inherited crm property “ P134 continued (was continued by)” between instances of HC9 Study. The results of an instance of HC9 Study should be documented in a persistent, citable or at permanently accessible form according to scholarly and scientific practice, independently from being represented partially or completely in an instance of HC2 Digital Twin. If an instance of HC9 Study occurs in the framework of an instance of HC13 Project , the relationship should be documented with the property crm:P9 consists of (forms part of) , such as “The creation of the 3D reconstitution of the Tour de Choeur of Notre-Dame de Chartres cathedral (HC9) forms part of The ChArtRes project (HC13)” or with the property crm: P17 was motivated by (motivated), if the HC13 Project is seen as reason for carrying out the study. The realization of a HC9 Study on an object should trigger a HC10 Heritage Valuation Event if no valuation from institutions or communities was previously documented. The interest from the community and the results of the study are proof of valuation of the object as an HC1 Heritage Entity, which may lead to a proper declaration (HC12 Heritage Declaration Event). A different HC9 Study may terminate the declaration of the object as an HC1 Heritage Entity due of its results.",
+   "file": "HDT_v1.1.rdf",
+   "family": "event"
+  },
+  "HC10_Heritage_Valuation": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC10_Heritage_Valuation",
+   "code": "HC10",
+   "label": "Heritage Valuation",
+   "superclasses": [
+    "crm:E2_Temporal_Entity"
+   ],
+   "scope_note": "The class comprises the characterizations of instances of E70 Thing as instances of HC1 Heritage Entity. An Instance of HC10 constitutes an institutional fact, i.e., it comes into being by declaration of a competent authority and a related community respecting it. It ends with the loss of the heritage entity value, termination of its status by the declaring authority or loss of respect of the declaration or declaring authority by the related communities. An instance of Heritage Valuation will characterize the Heritage Entity as being heritage in the narrower sense of a local community which created it and/or for which it constitutes its active tradition, object of tradition or believe system.",
+   "file": "HDT_v1.1.rdf",
+   "family": "entity"
+  },
+  "HC11_Digital_Twin_Maintenance": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC11_Digital_Twin_Maintenance",
+   "code": "HC11",
+   "label": "Digital Twin Maintenance",
+   "superclasses": [
+    "crm:E65_Creation"
+   ],
+   "scope_note": "The class comprises the documentation of information about a heritage entity in the form of knowledge representation statements, to create or to maintain an instance of HC2 Heritage Digital Twin, that aims to represent or to link to the knowledge on this entity from related studies and their provenance. Such knowledge is typically the result of an instance of HC9 Study. The collection as a Digital Twin is carried out on behalf of a project which maintains a consistent and coherent knowledge base contributed by such studies. Since instances of HC2 Heritage Digital Twin are volatile objects in the sense of the Parthenos Entity Model, care should be taken that all information in the Digital Twin can be traced back to persistent (“fixed”), citable or permanently accessible documents, which the respective studies should anyhow independently have provided as per scientific practice. Instances of HC11 Digital Twin Maintenance should directly relate to the execution of a specific scholarly workflow aiming to systematically plan, find or initiate studies and collect their results until they cover all disciplinary aspects intended by a respective project.",
+   "file": "HDT_v1.1.rdf",
+   "family": "event"
+  },
+  "HC12_Heritage_Declaration_Event": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC12_Heritage_Declaration_Event",
+   "code": "HC12",
+   "label": "Heritage Declaration Event",
+   "superclasses": [
+    "crm:E13_Attribute_Assignment"
+   ],
+   "scope_note": "The class comprises statement activities that lead to the identification and declaration of instances of E70 Thing as instances of HC1 Heritage Entity heritage entity because of their accepted value and contribution to society, knowledge and/or culture. They are activities carried out by legal committees and authorities that decide, report and designate heritage entities following a guideline and specific criteria.",
+   "file": "HDT_v1.1.rdf",
+   "family": "event"
+  },
+  "HC13_Project": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC13_Project",
+   "code": "HC13",
+   "label": "Project",
+   "superclasses": [
+    "crm:E7_Activity"
+   ],
+   "scope_note": "The class comprises instances of collaborative enterprise activities over a time period intended to produce outcomes by to a plan defined by a consortium or a responsible organization/group. An instance of a Project comes into being with the formation of an instance of a Group acting as a team whose aim it is to carry out and maintain the project. An instance of this class may be documented partially already at initiating time, i.e., the activity is expected to continue in the future. As work continues, the instance will accumulate more property instances until it is finished. Note that the future evolution may cause ambiguous identity conditions from some time on. At this point in time, the activity should be declared finished and be reinitiated unambiguously. (Therefore, activities expected to continue in the future are not in the scope of the CIDOC CRM in the narrower sense).",
+   "file": "HDT_v1.1.rdf",
+   "family": "event"
+  },
+  "HC14_Volatile_Digital_Object": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC14_Volatile_Digital_Object",
+   "code": "HC14",
+   "label": "Volatile Digital Object",
+   "superclasses": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "scope_note": "This class comprises instances of a digital object whose content is subject to continuous change, not requiring specific notification or archiving of intermediate state, but which can be considered as one and the same with regards to its provenance, curating authority and the curation plan that determines its information, goal and subject coverage. The curating authority is responsible for assigning a unique identifier of an instance of HC14 Volatile Digital Object and a link to its current content. The content of an instance of HC14 Volatile Digital Object can be anytime identified with a snapshot of the current state of the content, an instance of HC15 Persistent Digital Object taken by the responsible curating authority. This forms a version of previous snapshots taken from the same instance of HC14 Volatile Digital Object. The curator may assign a persistent identifier to a snapshot and is the only one who can identify a true representative snapshot. Reference to content of an instance of PE20 Volatile Digital Object is by official snapshots.",
+   "file": "HDT_v1.1.rdf",
+   "family": "information"
+  },
+  "HC15_Persistent_Digital_Object": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC15_Persistent_Digital_Object",
+   "code": "HC15",
+   "label": "Persistent Digital Object",
+   "superclasses": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "scope_note": "This class comprises instances of digital objects that are the result of a distinct creation moment in which the entirety of the digital object’s content was established and encoded at bit level, whether the creation moment is known or not. Persistent digital objects are identified by their content, bit level encoding and moment of production as a whole unit of information. An instance of persistent digital object continues to exist as long as one copy of it remains on one carrier which has been maintained without change to its internal content, thus propagating the original condition of the instance.",
+   "file": "HDT_v1.1.rdf",
+   "family": "information"
+  },
+  "HC16_Heritage_Proposition_Set": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC16_Heritage_Proposition_Set",
+   "code": "HC16",
+   "label": "Heritage Proposition Set",
+   "superclasses": [
+    "crminf:I4_Proposition_Set",
+    "hdto:HC15_Persistent_Digital_Object"
+   ],
+   "scope_note": "The class comprises content units defined as sets of propositions that are formally encoded in a knowledge representation language. The identity of an instance of HC16 Heritage Proposition Set depends on the total of contained propositions, regardless of equivalent encodings. In a Knowledge Base implementation, an instance of HC16 Heritage Proposition Set may be represented by the URI of a Named Graph comprising its propositions and/or by an external file with a representative encoding of its content.",
+   "file": "HDT_v1.1.rdf",
+   "family": "information"
+  },
+  "HC17_Observation_with_Inference": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC17_Observation_with_Inference",
+   "code": "HC17",
+   "label": "Observation with Inference",
+   "superclasses": [
+    "crminf:I5_Inference_Making",
+    "crmsci:S27_Observation"
+   ],
+   "scope_note": "This class comprises propositions making activities and statements on material states of affairs of reality through directly related inference from the primary result of an observation. This class is designed as a modelling convenience for the frequent case when the primary result of an observation is used in the same context of activity by the same Actor for an inference on the purpose of the observation providing the most relevant conclusion. The primary result and the conclusions should be expressed as sets of formal propositions regarded as true. Besides all properties of I5 Inference Making being applicable to instances of this class, one of the premises implicitly links to the range of the instance of the property HP35 made primary observation: S28 Observable Situation as being true. Thereby, a complex connection between the observation and the inference is a shortcut, without losing the distinction between primary observation and direct interpretation.",
+   "file": "HDT_v1.1.rdf",
+   "family": "event"
+  },
+  "HC18_Provenance_Statement": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC18_Provenance_Statement",
+   "code": "HC18",
+   "label": "Provenance Statement",
+   "superclasses": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "scope_note": "This class comprises statements about the provenance of instances of E70 Thing existing at the time of making the provenance statements. An instance of HC18 Provenance Statement must contain propositions about the presence of the respective instances of E70 Thing in an event or spatiotemporal context of reference. The class comprises statements on the distinctive meaning of provenance as the declared object’s pedigree, that is, the chain of custody, ownership and display of a cultural object. In case that only information objects exist describing the proper thing of interest, such as a photo of a lost archaeological object, or a photo of a photo thereof, an instance of HC18 Provenance Statement should contain the relevant chain of intermediate events transferring the information from the proper thing of interest up to the extant information objects considered, or they, at least, should refer to said chain of intermediate events. The property HP36 is about the provenance of (has provenance claim) can be used to link the instance of Provenance Statement with the proper thing of interest. It is a constraint to the provenance statement that it must contain the description of the relevant context of reference, and, if applicable, to the relevant chain of intermediate events transferring the information.",
+   "file": "HDT_v1.1.rdf",
+   "family": "information"
+  },
+  "HC19_Provenance_Assessment": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC19_Provenance_Assessment",
+   "code": "HC19",
+   "label": "Provenance Assessment",
+   "superclasses": [
+    "crminf:I1_Argumentation"
+   ],
+   "scope_note": "This class comprises activities of making arguments and concluding on the likely provenance of instances of E70 Thing existing at the time of the assessment, or about provenance of things referred to or represented by existing information objects, and subsequent references.",
+   "file": "HDT_v1.1.rdf",
+   "family": "event"
+  },
+  "HC20_Illicit_Removal": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HC20_Illicit_Removal",
+   "code": "HC20",
+   "label": "Illicit Removal",
+   "superclasses": [
+    "crm:E10_Transfer_of_Custody"
+   ],
+   "scope_note": "The class comprises activities that involve illegal actions related to CH objects, such as theft, damaging removal, illicit excavation and looting. An instance of HC20 Illicit Removal documents the criminal event, its typology, and any other relevant details that may be associated with the affected heritage object. The class is intended to support the identification of objects subject to illicit trafficking, promote interoperability with existing police registries/databases (e.g., Interpol Works of Art database, Italian Carabinieri TPC Leonardo database, French OCBC Treima database), and provide a basis for legal provenance assessment.",
+   "file": "HDT_v1.1.rdf",
+   "family": "event"
+  }
+ },
+ "properties": {
+  "HP1_has_digital_twin": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP1_has_digital_twin",
+   "code": "HP1",
+   "label": "has digital twin",
+   "domain": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "range": [
+    "hdto:HC2_Heritage_Digital_Twin"
+   ],
+   "inverse": "hdto:HP1i_is_digital_twin_of",
+   "superproperties": [],
+   "scope_note": "This property links an instance of HC1 Heritage Entity with an instance of its related HC2 Heritage Digital Twin in a given system. If a part of a Heritage Entity is described by an instance of Heritage Digital Twin, it implies that this instance of the Heritage Digital Twin is also part of the instance of the Heritage Digital Twin of the composite Heritage Entity.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP1i_is_digital_twin_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP1i_is_digital_twin_of",
+   "code": "HP1i",
+   "label": "is digital twin of",
+   "domain": [
+    "hdto:HC2_Heritage_Digital_Twin"
+   ],
+   "range": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "inverse": "hdto:HP1_has_digital_twin",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP2_has_story": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP2_has_story",
+   "code": "HP2",
+   "label": "has story",
+   "domain": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "range": [
+    "https://dlnarratives.eu/ontology#Narrative"
+   ],
+   "inverse": "hdto:HP2i_is_story_about",
+   "superproperties": [],
+   "scope_note": "This property links an instance of HC1 Heritage Entity with an instance of a nont:Narrative that refers to it.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP2i_is_story_about": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP2i_is_story_about",
+   "code": "HP2i",
+   "label": "is story about",
+   "domain": [
+    "https://dlnarratives.eu/ontology#Narrative"
+   ],
+   "range": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "inverse": "hdto:HP2_has_story",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP3_is_digital_twin_component_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP3_is_digital_twin_component_of",
+   "code": "HP3",
+   "label": "is digital twin component of",
+   "domain": [
+    "hdto:HC2_Heritage_Digital_Twin"
+   ],
+   "range": [
+    "hdto:HC2_Heritage_Digital_Twin"
+   ],
+   "inverse": "hdto:HP3i_has_digital_twin_component",
+   "superproperties": [],
+   "scope_note": "This property associates an instance of HC2 Heritage Digital Twin with another HC2 of which is component. The term ‘component’ here is not limited to physical or geographical relationships (see examples) but encompasses any kind of main-associated relationship.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP3i_has_digital_twin_component": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP3i_has_digital_twin_component",
+   "code": "HP3i",
+   "label": "has digital twin component",
+   "domain": [
+    "hdto:HC2_Heritage_Digital_Twin"
+   ],
+   "range": [
+    "hdto:HC2_Heritage_Digital_Twin"
+   ],
+   "inverse": "hdto:HP3_is_digital_twin_component_of",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP4_narrates": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP4_narrates",
+   "code": "HP4",
+   "label": "narrates",
+   "domain": [
+    "https://dlnarratives.eu/ontology#Narration"
+   ],
+   "range": [
+    "https://dlnarratives.eu/ontology#Narrative"
+   ],
+   "inverse": "hdto:HP4i_is_narrated_through",
+   "superproperties": [
+    "crm:P148_has_component"
+   ],
+   "scope_note": "This property links an instance of nont:Narration, a subclass of Work in the sense of the FRBR model, with an instance of a nont:Narrative that constitutes a particular expression of it, in the sense of the FRBR model. It is equivalent to the nont:hasNarrative property.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP4i_is_narrated_through": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP4i_is_narrated_through",
+   "code": "HP4i",
+   "label": "is narrated through",
+   "domain": [
+    "https://dlnarratives.eu/ontology#Narrative"
+   ],
+   "range": [
+    "https://dlnarratives.eu/ontology#Narration"
+   ],
+   "inverse": "hdto:HP4_narrates",
+   "superproperties": [
+    "crm:P148i_is_component_of"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP5_has_intangible_heritage_entity": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP5_has_intangible_heritage_entity",
+   "code": "HP5",
+   "label": "has intangible heritage entity",
+   "domain": [
+    "hdto:HC3_Tangible_Heritage_Entity"
+   ],
+   "range": [
+    "hdto:HC4_Intangible_Heritage_Entity"
+   ],
+   "inverse": "hdto:HP5i_is_intangible_heritage_entity_of",
+   "superproperties": [],
+   "scope_note": "This property associates an instance of HC3 Tangible Heritage Entity with its intangible heritage entities (HC4), i.e. the cultural, social and historical value it incorporates.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP5i_is_intangible_heritage_entity_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP5i_is_intangible_heritage_entity_of",
+   "code": "HP5i",
+   "label": "is intangible heritage entity of",
+   "domain": [
+    "hdto:HC4_Intangible_Heritage_Entity"
+   ],
+   "range": [
+    "hdto:HC3_Tangible_Heritage_Entity"
+   ],
+   "inverse": "hdto:HP5_has_intangible_heritage_entity",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP6_has_manifestation_event": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP6_has_manifestation_event",
+   "code": "HP6",
+   "label": "has manifestation event",
+   "domain": [
+    "hdto:HC4_Intangible_Heritage_Entity"
+   ],
+   "range": [
+    "crm:E5_Event"
+   ],
+   "inverse": "hdto:HP6i_event_is_manifestation_of",
+   "superproperties": [
+    "crm:P129_is_about"
+   ],
+   "scope_note": "This property associates an instance of HC4 Intangible Heritage Entity with the instances of the crm:E5 Event (or of the unique and specific crm:E5 Event) through which the intangible entity manifests itself in the physical world.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP6i_event_is_manifestation_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP6i_event_is_manifestation_of",
+   "code": "HP6i",
+   "label": "event is manifestation of",
+   "domain": [
+    "crm:E5_Event"
+   ],
+   "range": [
+    "hdto:HC4_Intangible_Heritage_Entity"
+   ],
+   "inverse": "hdto:HP6_has_manifestation_event",
+   "superproperties": [
+    "crm:P129i_is_subject_of"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP7_is_manifestation_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP7_is_manifestation_of",
+   "code": "HP7",
+   "label": "is manifestation of",
+   "domain": [
+    "hdto:HC3_Tangible_Heritage_Entity"
+   ],
+   "range": [
+    "hdto:HC4_Intangible_Heritage_Entity"
+   ],
+   "inverse": "hdto:HP7i_is_manifested_by",
+   "superproperties": [],
+   "scope_note": "This property associates instances of HC3 Tangible Heritage Entity with the HC4 Intangible Heritage Entity of which they are the manifestation in the physical world.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP7i_is_manifested_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP7i_is_manifested_by",
+   "code": "HP7i",
+   "label": "is manifested by",
+   "domain": [
+    "hdto:HC4_Intangible_Heritage_Entity"
+   ],
+   "range": [
+    "hdto:HC3_Tangible_Heritage_Entity"
+   ],
+   "inverse": "hdto:HP7_is_manifestation_of",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP8_is_narrated_in_document": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP8_is_narrated_in_document",
+   "code": "HP8",
+   "label": "is narrated in document",
+   "domain": [
+    "https://dlnarratives.eu/ontology#Narrative"
+   ],
+   "range": [
+    "crm:E90_Symbolic_Object"
+   ],
+   "inverse": "hdto:HP8i_document_used_for_narration",
+   "superproperties": [],
+   "scope_note": "This property associates an instance of nont:Narrative with instances of E90 Symbolic Object that constitutes a particular version of it.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP8i_document_used_for_narration": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP8i_document_used_for_narration",
+   "code": "HP8i",
+   "label": "document used for narration",
+   "domain": [
+    "crm:E90_Symbolic_Object"
+   ],
+   "range": [
+    "https://dlnarratives.eu/ontology#Narrative"
+   ],
+   "inverse": "hdto:HP8_is_narrated_in_document",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP9_is_visual_representation_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP9_is_visual_representation_of",
+   "code": "HP9",
+   "label": "is visual representation of",
+   "domain": [
+    "hdto:HC7_Digital_Audiovisual_Object"
+   ],
+   "range": [
+    "crmsci:S15_Observable_Entity"
+   ],
+   "inverse": "hdto:HP9i_has_visual_representation",
+   "superproperties": [
+    "hdto:HP22_represents"
+   ],
+   "scope_note": "This property associates an instance of crmsci:S15 Observable Entity with instances of HC7 Digital Audiovisual Object in which it is visually represented. This property expresses the digitisation of the heritage entity by the use of techniques such as digital photography, flatbed or infrared scanning.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP9i_has_visual_representation": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP9i_has_visual_representation",
+   "code": "HP9i",
+   "label": "has visual representation",
+   "domain": [
+    "crmsci:S15_Observable_Entity"
+   ],
+   "range": [
+    "hdto:HC7_Digital_Audiovisual_Object"
+   ],
+   "inverse": "hdto:HP9_is_visual_representation_of",
+   "superproperties": [
+    "hdto:HP22i_has_digital_representation"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP10_tells_about": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP10_tells_about",
+   "code": "HP10",
+   "label": "tells about",
+   "domain": [
+    "https://dlnarratives.eu/ontology#Narrative"
+   ],
+   "range": [
+    "crm:E5_Event"
+   ],
+   "inverse": "hdto:HP10i_is_told_by",
+   "superproperties": [
+    "crm:P129_is_about"
+   ],
+   "scope_note": "This property associates an instance of nont:Narrative with a specific, real or potentially real event that is reported in it. Mythical events constitute instances of crm:E89 Propositional Objects that have no well-defined identity in all their parts, but rather are represented by individual versions, according to each narrative, around a core of common propositions.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP10i_is_told_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP10i_is_told_by",
+   "code": "HP10i",
+   "label": "is told by",
+   "domain": [
+    "crm:E5_Event"
+   ],
+   "range": [
+    "https://dlnarratives.eu/ontology#Narrative"
+   ],
+   "inverse": "hdto:HP10_tells_about",
+   "superproperties": [
+    "crm:P129i_is_subject_of"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP12_regards_as_origin": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP12_regards_as_origin",
+   "code": "HP12",
+   "label": "regards as origin",
+   "domain": [
+    "hdto:HC10_Heritage_Valuation"
+   ],
+   "range": [
+    "crm:E74_Group"
+   ],
+   "inverse": "hdto:HP12i_is_regarded_as_origin_by",
+   "superproperties": [],
+   "scope_note": "This property links an instance of HC10 Heritage Valuation with an instance of E74 Group for which the valued Heritage Entity is regarded to constitute direct heritage, by originating, being created, valued and/or maintained in this Group.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP12i_is_regarded_as_origin_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP12i_is_regarded_as_origin_by",
+   "code": "HP12i",
+   "label": "is regarded as origin by",
+   "domain": [
+    "crm:E74_Group"
+   ],
+   "range": [
+    "hdto:HC10_Heritage_Valuation"
+   ],
+   "inverse": "hdto:HP12_regards_as_origin",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP13_had_target": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP13_had_target",
+   "code": "HP13",
+   "label": "had target",
+   "domain": [
+    "hdto:HC10_Heritage_Valuation"
+   ],
+   "range": [
+    "crm:E74_Group"
+   ],
+   "inverse": "hdto:HP13i_was_community_for",
+   "superproperties": [],
+   "scope_note": "This property links an instance of HC10 Heritage Valuation with an instance of E74 Group which is expected to value the respective entity as Heritage Entity following the declaration, in the case of UNESCO the nations under the UNO.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP13i_was_community_for": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP13i_was_community_for",
+   "code": "HP13i",
+   "label": "was community for",
+   "domain": [
+    "crm:E74_Group"
+   ],
+   "range": [
+    "hdto:HC10_Heritage_Valuation"
+   ],
+   "inverse": "hdto:HP13_had_target",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP14_values": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP14_values",
+   "code": "HP14",
+   "label": "values",
+   "domain": [
+    "hdto:HC10_Heritage_Valuation"
+   ],
+   "range": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "inverse": "hdto:HP14i_is_valued_by",
+   "superproperties": [],
+   "scope_note": "This property links an instance of HC10 Heritage Valuation with an instance of a Heritage Entity the valuation is about.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP14i_is_valued_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP14i_is_valued_by",
+   "code": "HP14i",
+   "label": "is valued by",
+   "domain": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "range": [
+    "hdto:HC10_Heritage_Valuation"
+   ],
+   "inverse": "hdto:HP14_values",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP15_is_heritage_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP15_is_heritage_of",
+   "code": "HP15",
+   "label": "is heritage of",
+   "domain": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "range": [
+    "crm:E74_Group"
+   ],
+   "inverse": "hdto:HP15i_has_original_heritage",
+   "superproperties": [],
+   "scope_note": "This property links an instance of HC1 Heritage Entity with an instance of E74 Group for which the valued Heritage Entity is regarded to constitute heritage, by originating, being created, valued and/or maintained in this Group. This property is a shortcut for the full path from HC1 Heritage Entity through HP14i is valued by, HC10 Heritage Valuation, HP12i is regarded as origin by to crm:E74 Group.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP15i_has_original_heritage": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP15i_has_original_heritage",
+   "code": "HP15i",
+   "label": "has original heritage",
+   "domain": [
+    "crm:E74_Group"
+   ],
+   "range": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "inverse": "hdto:HP15_is_heritage_of",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP16_initiated": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP16_initiated",
+   "code": "HP16",
+   "label": "initiated",
+   "domain": [
+    "hdto:HC12_Heritage_Declaration_Event"
+   ],
+   "range": [
+    "hdto:HC10_Heritage_Valuation"
+   ],
+   "inverse": "hdto:HP16i_was_initiated_by",
+   "superproperties": [],
+   "scope_note": "This property links an instance of HC12 Heritage Declaration Event with an instance of HC10 Heritage Valuation that thereby begins the treatment of the valued entity as being of with heritage value.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP16i_was_initiated_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP16i_was_initiated_by",
+   "code": "HP16i",
+   "label": "was initiated by",
+   "domain": [
+    "hdto:HC10_Heritage_Valuation"
+   ],
+   "range": [
+    "hdto:HC12_Heritage_Declaration_Event"
+   ],
+   "inverse": "hdto:HP16_initiated",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP17_terminated": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP17_terminated",
+   "code": "HP17",
+   "label": "terminated",
+   "domain": [
+    "hdto:HC12_Heritage_Declaration_Event"
+   ],
+   "range": [
+    "hdto:HC10_Heritage_Valuation"
+   ],
+   "inverse": "hdto:HP17i_was_terminated_by",
+   "superproperties": [],
+   "scope_note": "This property links an instance of HC12 Heritage Declaration Event with an instance of HC10 Heritage Valuation that thereby ends the treatment of the valued entity with a heritage value.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP17i_was_terminated_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP17i_was_terminated_by",
+   "code": "HP17i",
+   "label": "was terminated by",
+   "domain": [
+    "hdto:HC10_Heritage_Valuation"
+   ],
+   "range": [
+    "hdto:HC12_Heritage_Declaration_Event"
+   ],
+   "inverse": "hdto:HP17_terminated",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP18_has_documented": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP18_has_documented",
+   "code": "HP18",
+   "label": "has documented",
+   "domain": [
+    "hdto:HC11_Digital_Twin_Maintenance"
+   ],
+   "range": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "inverse": "hdto:HP18i_was_documented_by",
+   "superproperties": [
+    "crm:P16_used_specific_object"
+   ],
+   "scope_note": "This property links an instance of HC11 Digital Twin Maintenance with an instance of a Heritage Entity that refers to.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP18i_was_documented_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP18i_was_documented_by",
+   "code": "HP18i",
+   "label": "was documented by",
+   "domain": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "range": [
+    "hdto:HC11_Digital_Twin_Maintenance"
+   ],
+   "inverse": "hdto:HP18_has_documented",
+   "superproperties": [
+    "crm:P16i_was_used_for"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP19_has_composed": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP19_has_composed",
+   "code": "HP19",
+   "label": "has composed",
+   "domain": [
+    "hdto:HC11_Digital_Twin_Maintenance"
+   ],
+   "range": [
+    "hdto:HC2_Heritage_Digital_Twin"
+   ],
+   "inverse": "hdto:HP19i_was_composed_by",
+   "superproperties": [
+    "crm:P94_has_created"
+   ],
+   "scope_note": "This property links an instance of HC11 Digital Twin Maintenance with an instance of HC2 Digital Twin it has composed or complemented.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP19i_was_composed_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP19i_was_composed_by",
+   "code": "HP19i",
+   "label": "was composed by",
+   "domain": [
+    "hdto:HC2_Heritage_Digital_Twin"
+   ],
+   "range": [
+    "hdto:HC11_Digital_Twin_Maintenance"
+   ],
+   "inverse": "hdto:HP19_has_composed",
+   "superproperties": [
+    "crm:P94i_was_created_by"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP20_was_carried_out_under": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP20_was_carried_out_under",
+   "code": "HP20",
+   "label": "was carried out under",
+   "domain": [
+    "hdto:HC11_Digital_Twin_Maintenance"
+   ],
+   "range": [
+    "hdto:HC13_Project"
+   ],
+   "inverse": "hdto:HP20i_had_contribution",
+   "superproperties": [
+    "crm:P9i_forms_part_of"
+   ],
+   "scope_note": "This property links an instance of HC11 Digital Twin Maintenance with an instance of HC13 Project on behalf of which the documentation and maintenance was carried out.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP20i_had_contribution": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP20i_had_contribution",
+   "code": "HP20i",
+   "label": "had contribution",
+   "domain": [
+    "hdto:HC13_Project"
+   ],
+   "range": [
+    "hdto:HC11_Digital_Twin_Maintenance"
+   ],
+   "inverse": "hdto:HP20_was_carried_out_under",
+   "superproperties": [
+    "crm:P9_consists_of"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP21_is_3D_representation_output_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP21_is_3D_representation_output_of",
+   "code": "HP21",
+   "label": "is 3D representation output of",
+   "domain": [
+    "hdto:HC8_3D_Model"
+   ],
+   "range": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "inverse": "hdto:HP21i_has_3D_representation",
+   "superproperties": [
+    "hdto:HP22_represents"
+   ],
+   "scope_note": "This property associates an instance of HC1 Heritage Entity with instances of HC8 3D Model in which it is digitised and represented.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP21i_has_3D_representation": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP21i_has_3D_representation",
+   "code": "HP21i",
+   "label": "has 3D representation",
+   "domain": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "range": [
+    "hdto:HC8_3D_Model"
+   ],
+   "inverse": "hdto:HP21_is_3D_representation_output_of",
+   "superproperties": [
+    "hdto:HP22i_has_digital_representation"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP22_represents": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP22_represents",
+   "code": "HP22",
+   "label": "represents",
+   "domain": [
+    "hdto:HC5_Digital_Representation"
+   ],
+   "range": [
+    "crmsci:S15_Observable_Entity"
+   ],
+   "inverse": "hdto:HP22i_has_digital_representation",
+   "superproperties": [
+    "crm:P138_represents"
+   ],
+   "scope_note": "This property associates an instance of crmsci:S15 Observable Entity with instances of HC5 Digital Representation in which it is digitally represented.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP22i_has_digital_representation": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP22i_has_digital_representation",
+   "code": "HP22i",
+   "label": "has digital representation",
+   "domain": [
+    "crmsci:S15_Observable_Entity"
+   ],
+   "range": [
+    "hdto:HC5_Digital_Representation"
+   ],
+   "inverse": "hdto:HP22_represents",
+   "superproperties": [
+    "crm:P138i_has_representation"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP23_was_about": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP23_was_about",
+   "code": "HP23",
+   "label": "was about",
+   "domain": [
+    "hdto:HC9_Study"
+   ],
+   "range": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "inverse": "hdto:HP23i_was_subject_of",
+   "superproperties": [
+    "crm:P16_used_specific_object"
+   ],
+   "scope_note": "This property associates an instance of HC9 Study with instances of HC1 Heritage Entity (their HC3 Tangible Heritage Entity and HC4 Intangible Heritage Entity) which were studied or related in relevant ways to a more specific item the study was actually about.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP23i_was_subject_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP23i_was_subject_of",
+   "code": "HP23i",
+   "label": "was subject of",
+   "domain": [
+    "hdto:HC1_Heritage_Entity"
+   ],
+   "range": [
+    "hdto:HC9_Study"
+   ],
+   "inverse": "hdto:HP23_was_about",
+   "superproperties": [
+    "crm:P16i_was_used_for"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP24_has_disciplinary_focus": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP24_has_disciplinary_focus",
+   "code": "HP24",
+   "label": "has disciplinary focus",
+   "domain": [
+    "hdto:HC9_Study"
+   ],
+   "range": [
+    "crm:E55_Type"
+   ],
+   "inverse": "hdto:HP24i_is_aspect_of",
+   "superproperties": [
+    "crm:P2_has_type"
+   ],
+   "scope_note": "This property associates an instance of HC9 Study with the disciplinary aspect under which it investigated the respective heritage entities or related items, such as art conservation, history of art, C14 dating or anthropology.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP24i_is_aspect_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP24i_is_aspect_of",
+   "code": "HP24i",
+   "label": "is aspect of",
+   "domain": [
+    "crm:E55_Type"
+   ],
+   "range": [
+    "hdto:HC9_Study"
+   ],
+   "inverse": "hdto:HP24_has_disciplinary_focus",
+   "superproperties": [
+    "crm:P2i_is_type_of"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP25_has_created": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP25_has_created",
+   "code": "HP25",
+   "label": "has created",
+   "domain": [
+    "hdto:HC9_Study"
+   ],
+   "range": [
+    "crm:E31_Document"
+   ],
+   "inverse": "hdto:HP25i_was_created_by",
+   "superproperties": [
+    "crm:P94_has_created"
+   ],
+   "scope_note": "This property associates an instance of HC9 Study with the resulting instance of crm:E31 Document in a persistent (“fixed”), citable or at least permanently accessible form according to scholarly and scientific practice, independently from being represented partially or completely within an instance of HC2 Digital Twin.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP25i_was_created_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP25i_was_created_by",
+   "code": "HP25i",
+   "label": "was created by",
+   "domain": [
+    "crm:E31_Document"
+   ],
+   "range": [
+    "hdto:HC9_Study"
+   ],
+   "inverse": "hdto:HP25_has_created",
+   "superproperties": [
+    "crm:P94i_was_created_by"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP26_studied_specifically": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP26_studied_specifically",
+   "code": "HP26",
+   "label": "studied specifically",
+   "domain": [
+    "hdto:HC9_Study"
+   ],
+   "range": [
+    "crm:E1_CRM_Entity"
+   ],
+   "inverse": "hdto:HP26i_was_studied_by",
+   "superproperties": [],
+   "scope_note": "This property associates an instance of HC9 Study with an item that was specifically investigated in this study and related in some way to the instances of HC1 Heritage Entity the study was about, such as instances of crm:E39 Actor or crm:E5 Event. This property should only be used, if the instance of HC1 Heritage Entity documented by the property HP23 was about (was subject of) was not the direct object of investigation.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP26i_was_studied_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP26i_was_studied_by",
+   "code": "HP26i",
+   "label": "was studied by",
+   "domain": [
+    "crm:E1_CRM_Entity"
+   ],
+   "range": [
+    "hdto:HC9_Study"
+   ],
+   "inverse": "hdto:HP26_studied_specifically",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP27_used_content_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP27_used_content_of",
+   "code": "HP27",
+   "label": "used content of",
+   "domain": [
+    "hdto:HC11_Digital_Twin_Maintenance"
+   ],
+   "range": [
+    "crm:E31_Document"
+   ],
+   "inverse": "hdto:HP27i_content_was_used_by",
+   "superproperties": [
+    "crm:P16_used_specific_object"
+   ],
+   "scope_note": "This property associates an instance of HC11 Digital Twin Maintenance with an instance of crm:E31 Document, typically results of an instance of HC9 Study, that were used for composing or complementing an instance of HC2 Heritage Digital Twin.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP27i_content_was_used_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP27i_content_was_used_by",
+   "code": "HP27i",
+   "label": "content was used by",
+   "domain": [
+    "crm:E31_Document"
+   ],
+   "range": [
+    "hdto:HC11_Digital_Twin_Maintenance"
+   ],
+   "inverse": "hdto:HP27_used_content_of",
+   "superproperties": [
+    "crm:P16i_was_used_for"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP28_has_snapshot": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP28_has_snapshot",
+   "code": "HP28",
+   "label": "has snapshot",
+   "domain": [
+    "hdto:HC14_Volatile_Digital_Object"
+   ],
+   "range": [
+    "hdto:HC15_Persistent_Digital_Object"
+   ],
+   "inverse": "hdto:HP28i_is_snapshot_of",
+   "superproperties": [
+    "crm:P130_shows_features_of"
+   ],
+   "scope_note": "This property associates an instance of HC14 Volatile Digital Object with an instance of HC15 Persistent Digital Object that captured the official content version of the volatile object at a given point in time, which is equal to the time of creation of the associated persistent object (as to be documented via an instance of crm:E65 Creation or a subclass of it and its properties).",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP28i_is_snapshot_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP28i_is_snapshot_of",
+   "code": "HP28i",
+   "label": "is snapshot of",
+   "domain": [
+    "hdto:HC15_Persistent_Digital_Object"
+   ],
+   "range": [
+    "hdto:HC14_Volatile_Digital_Object"
+   ],
+   "inverse": "hdto:HP28_has_snapshot",
+   "superproperties": [
+    "crm:P130i_features_are_also_found_on"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP29_has_digital_object_part": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP29_has_digital_object_part",
+   "code": "HP29",
+   "label": "has digital object part",
+   "domain": [
+    "hdto:HC14_Volatile_Digital_Object"
+   ],
+   "range": [
+    "crmdig:D1_Digital_Object"
+   ],
+   "inverse": null,
+   "superproperties": [
+    "crm:P106_is_composed_of"
+   ],
+   "scope_note": "This property associates an instance of HC14 Volatile Digital Object with a structural part of that instance. This structural part may be another instance of crmdig:D1 Digital object, be it also a HC14 Volatile Digital Object or in fact be an instance of HC15 Persistent Digital Object.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP30_added_content": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP30_added_content",
+   "code": "HP30",
+   "label": "added content",
+   "domain": [
+    "hdto:HC11_Digital_Twin_Maintenance"
+   ],
+   "range": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "inverse": "hdto:HP30i_content_was_added_by",
+   "superproperties": [
+    "crm:P16_used_specific_object"
+   ],
+   "scope_note": "This property associates an instance of HC11 Digital Twin Maintenance with an instance of HC16 Heritage Proposition Set that it has added to an instance of HC2 Digital Twin. In this way it composes or complements an instance of HC2 Heritage Digital Twin.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP30i_content_was_added_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP30i_content_was_added_by",
+   "code": "HP30i",
+   "label": "content was added by",
+   "domain": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "range": [
+    "hdto:HC11_Digital_Twin_Maintenance"
+   ],
+   "inverse": "hdto:HP30_added_content",
+   "superproperties": [
+    "crm:P16i_was_used_for"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP31_deleted_content": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP31_deleted_content",
+   "code": "HP31",
+   "label": "deleted content",
+   "domain": [
+    "hdto:HC11_Digital_Twin_Maintenance"
+   ],
+   "range": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "inverse": "hdto:HP31i_content_was_deleted_by",
+   "superproperties": [
+    "crm:P16_used_specific_object"
+   ],
+   "scope_note": "This property associates an instance of HC11 Digital Twin Maintenance with an instance of HC16 Heritage Proposition Set that it has deleted from. Typically, this is done in a single action with adding one or more proposition sets that supersedes the deleted one. In this way it composes or complements an instance of HC2 Heritage Digital Twin. Note that the deletion only means to replace the property HP33 contains (is proposition set of) between the respective instance of HC2 Heritage Digital Twin and the “deleted” proposition set by the property HP34 contained (if former proposition set of), and not that the content unit has been purged from the archives.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP31i_content_was_deleted_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP31i_content_was_deleted_by",
+   "code": "HP31i",
+   "label": "content was deleted by",
+   "domain": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "range": [
+    "hdto:HC11_Digital_Twin_Maintenance"
+   ],
+   "inverse": "hdto:HP31_deleted_content",
+   "superproperties": [
+    "crm:P16i_was_used_for"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP32_replaced": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP32_replaced",
+   "code": "HP32",
+   "label": "replaced",
+   "domain": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "range": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "inverse": "hdto:HP32i_was_replaced_by",
+   "superproperties": [],
+   "scope_note": "This property associates an instance of HC16 Heritage Proposition Set with an instance of HC16 Heritage Proposition Set, that was replaced by it in some instance of HC2 Heritage Digital Twin. In detail, if an instance of HC11 Digital Twin Maintenance added a proposition set via HP30 added content (content was added ) and deleted another one via HP31 deleted content (content was deleted by) from a Digital Twin, this property allows to document that the deleted one is replaced by the former, i.e., it constitutes a no more valid version. This property allows documenting directly a chain of previous versions of some proposition sets , starting from the most recent one. The latter should be associated with the property HP33 contains (is proposition set of) to the respective instance of HC2 Heritage Digital Twin for which it is currently valid. All other proposition set in the same chain of versions should be associated with the property HP34 contained (if former proposition set of) to the respective instance of HC2 Heritage Digital Twin for which they had been previously valid.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP32i_was_replaced_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP32i_was_replaced_by",
+   "code": "HP32i",
+   "label": "was replaced by",
+   "domain": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "range": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "inverse": "hdto:HP32_replaced",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP33_contains": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP33_contains",
+   "code": "HP33",
+   "label": "contains",
+   "domain": [
+    "hdto:HC2_Heritage_Digital_Twin"
+   ],
+   "range": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "inverse": "hdto:HP33i_is_proposition_set_of",
+   "superproperties": [],
+   "scope_note": "This property associates an instance of HC2 Heritage Digital Twin with an instance of HC16 Heritage Proposition Set that constitutes a currently valid part of its content.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP33i_is_proposition_set_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP33i_is_proposition_set_of",
+   "code": "HP33i",
+   "label": "is proposition set of",
+   "domain": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "range": [
+    "hdto:HC2_Heritage_Digital_Twin"
+   ],
+   "inverse": "hdto:HP33_contains",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP34_contained": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP34_contained",
+   "code": "HP34",
+   "label": "contained",
+   "domain": [
+    "hdto:HC2_Heritage_Digital_Twin"
+   ],
+   "range": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "inverse": "hdto:HP34i_is_former_proposition_set_of",
+   "superproperties": [],
+   "scope_note": "This property associates an instance of HC2 Heritage Digital Twin with an instance of HC16 Heritage Proposition Set that constituted a former, now no more valid part of its content. This property is necessary to maintain referential integrity for scholarly references to previous content of this instance of HC2 Heritage Digital Twin.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP34i_is_former_proposition_set_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP34i_is_former_proposition_set_of",
+   "code": "HP34i",
+   "label": "is former proposition set of",
+   "domain": [
+    "hdto:HC16_Heritage_Proposition_Set"
+   ],
+   "range": [
+    "hdto:HC2_Heritage_Digital_Twin"
+   ],
+   "inverse": "hdto:HP34_contained",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP35_made_primary_observation": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP35_made_primary_observation",
+   "code": "HP35",
+   "label": "made primary observation",
+   "domain": [
+    "hdto:HC17_Observation_with_Inference"
+   ],
+   "range": [
+    "crmsci:S28_Observable_Situation"
+   ],
+   "inverse": "hdto:HP35i_was_observation_of",
+   "superproperties": [
+    "crmsci:O36_expressed_the_observed_as"
+   ],
+   "scope_note": "This property associates an instance of HC17 Observation with Inference with an instance of crmsci:S28 Observable Situation that constitutes the expression of the primary observation and premise for the following implicit inference by the actors carrying out the respective activity. The alleged timespan of validity of the observed situation must be equal or within the overall timespan of the domain instance used for this property. A narrower timespan of validity for the observed situation can be documented via the property crmsci:S28 Observable Situation. crminf:J24 [3] held at least for (is at least validity of): crm:E52 Timespan.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP35i_was_observation_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP35i_was_observation_of",
+   "code": "HP35i",
+   "label": "was observation of",
+   "domain": [
+    "crmsci:S28_Observable_Situation"
+   ],
+   "range": [
+    "hdto:HC17_Observation_with_Inference"
+   ],
+   "inverse": "hdto:HP35_made_primary_observation",
+   "superproperties": [
+    "crmsci:O36i_was_the_expression_of"
+   ],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP36_is_about_the_provenance_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP36_is_about_the_provenance_of",
+   "code": "HP36",
+   "label": "is about the provenance of",
+   "domain": [
+    "hdto:HC18_Provenance_Statement"
+   ],
+   "range": [
+    "crm:E70_Thing"
+   ],
+   "inverse": "hdto:HP36i_has_provenance_claim",
+   "superproperties": [],
+   "scope_note": "This property associates an instance of HC18 Provenance Statement with an instance of crm:E70 Thing, the provenance of which the statement describes.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP36i_has_provenance_claim": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP36i_has_provenance_claim",
+   "code": "HP36i",
+   "label": "has provenance claim",
+   "domain": [
+    "crm:E70_Thing"
+   ],
+   "range": [
+    "hdto:HC18_Provenance_Statement"
+   ],
+   "inverse": "hdto:HP36_is_about_the_provenance_of",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP37_concluded_provenance": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP37_concluded_provenance",
+   "code": "HP37",
+   "label": "concluded provenance",
+   "domain": [
+    "hdto:HC19_Provenance_Assessment"
+   ],
+   "range": [
+    "hdto:HC18_Provenance_Statement"
+   ],
+   "inverse": "hdto:HP37i_was_assessed_by",
+   "superproperties": [],
+   "scope_note": "This property associates an instance of HC18 Provenance Statement that constitutes the conclusion of the provenance.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP37i_was_assessed_by": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP37i_was_assessed_by",
+   "code": "HP37i",
+   "label": "was assessed by",
+   "domain": [
+    "hdto:HC18_Provenance_Statement"
+   ],
+   "range": [
+    "hdto:HC19_Provenance_Assessment"
+   ],
+   "inverse": "hdto:HP37_concluded_provenance",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP38_is_sensor_representation_of": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP38_is_sensor_representation_of",
+   "code": "HP38",
+   "label": "is sensor representation of",
+   "domain": [
+    "hdto:HC6_Sensor_Data"
+   ],
+   "range": [
+    "crmsci:S15_Observable_Entity"
+   ],
+   "inverse": "hdto:HP38i_has_sensor_representation",
+   "superproperties": [],
+   "scope_note": "This property links a SensorThings API representation with a Thing that is being monitored within the SensorThings data model. It establishes the association between a digital sensor representation and the real-world entity (cultural heritage site, object, or system) it observes.",
+   "file": "HDT_v1.1.rdf"
+  },
+  "HP38i_has_sensor_representation": {
+   "iri": "http://isl.ics.forth.gr/ontology/echoes/HP38i_has_sensor_representation",
+   "code": "HP38i",
+   "label": "has sensor representation",
+   "domain": [
+    "crmsci:S15_Observable_Entity"
+   ],
+   "range": [
+    "hdto:HC6_Sensor_Data"
+   ],
+   "inverse": "hdto:HP38_is_sensor_representation_of",
+   "superproperties": [],
+   "scope_note": "",
+   "file": "HDT_v1.1.rdf"
+  }
+ }
+}

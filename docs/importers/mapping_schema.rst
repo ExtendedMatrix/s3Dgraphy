@@ -112,6 +112,30 @@ A package of records (``records``) is matched by class as well as by name: a
 record of one class is never merged into a node of another class with the same
 name (the object and the heritage entity of the same icon).
 
+Constants and linked entities hanging from linked entities (schema 1.5)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MICRO-PT75 (E.D., 19 December 2026: the Derynia icon as ECHOES D7.1 Fig. 11
+draws it). Additions only: a 1.4 mapping reads as before.
+
+- ``"constant": "<value>"`` on a **linked entity**: the value is stated by the
+  mapping, not read from the source (the E12 «Painting of the Icon of Nativity»,
+  the HC4 the icon carries, which the partner's record does not say). It needs
+  no ``source_path``; it cannot be ``repeated`` nor carry a ``key``; a constant
+  without ``notes`` is warned (a statement of the mapping should say why, and
+  stay *to validate* until the partner confirms it).
+- ``"link_from": "<column>"`` on a **linked entity**: the entity hangs from the
+  entity another linked-entity column makes, not from the record (the date,
+  the place and the makers of the production hang from the E12, which hangs
+  from the icon). The parent must be a linked entity of the same record; a
+  column cannot name itself, and the chain cannot close on itself. The importer
+  makes parents before children; a missing parent value means no child edge.
+
+A record found by its key in a node that a reference made **by name** (the
+valuation names the icon before the object record is read) absorbs a node of
+the same class and the same name that has no key: its edges move to the keyed
+node and the twin goes (a warning says so).
+
 Notes and excluded columns (schema 1.1)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

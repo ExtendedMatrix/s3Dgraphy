@@ -5,7 +5,7 @@ Types — nodes and edges
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.80, connections 1.6.75) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.81, connections 1.6.76) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 The types of the EM language: what ``em.graph`` returns as :class:`~s3dgraphy.em.NodeView` and :class:`~s3dgraphy.em.EdgeView`, and what ``tx.add_node`` / ``tx.add_edge`` accept. The edges a node may have are checked by the contract at every write.
 
@@ -132,6 +132,10 @@ Node types
      - ``horizon``
      - Horizon
      - Orizzonte
+   * - :ref:`IntangibleHeritageEntityNode <type-IntangibleHeritageEntityNode>`
+     - ``hdto:HC4_Intangible_Heritage_Entity``
+     - Intangible Heritage Entity
+     - Entità patrimoniale immateriale
    * - :ref:`LandscapeSurfaceNode <type-LandscapeSurfaceNode>`
      - ``landscape_surface``
      - Landscape surface
@@ -280,6 +284,10 @@ Node types
      - ``study``
      - Study
      - Studio
+   * - :ref:`TangibleHeritageEntityNode <type-TangibleHeritageEntityNode>`
+     - ``hdto:HC3_Tangible_Heritage_Entity``
+     - Tangible Heritage Entity
+     - Entità patrimoniale materiale
    * - :ref:`TimeBranchNodeGroup <type-TimeBranchNodeGroup>`
      - ``TimeBranchNodeGroup``
      - Time Branch Node Group
