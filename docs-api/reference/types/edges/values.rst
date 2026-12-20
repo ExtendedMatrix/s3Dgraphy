@@ -5,7 +5,7 @@ values
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.82, connections 1.6.78) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.83, connections 1.6.78) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links an HC10 Heritage Valuation to the thing it recognises as heritage: a WORK (FunctionalUnitNodeGroup), which acts as the HC1 of the graph when at least one valuation in force values it (the CROWN, s3dgraphy.heritage.crowned\_works; E.D.*
 

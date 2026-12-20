@@ -146,6 +146,13 @@ It is metadata of the container, like the title: it says nothing about the
 content, a reader that does not know it ignores it, and a writer keeps it
 (§4, rule 5).
 
+The path file itself, the `.empath.json` that carries a door and its materials
+from «Find your path» to EMStudio before any study exists, is described by its
+own schema beside this one, `em-path.v1.schema.json` (version 1:
+`{"kind": "em-path", "version": 1, "door", "have", "from"}`), published with
+the others at `https://w3id.org/extendedmatrix/schemas/em-path.v1.schema.json`
+(MICRO-PT88). It is not an em.json document and does not change this format.
+
 **Profiles (optional).** A file whose content uses the types or the
 vocabularies of a community profile declares it in `header.profiles`, a list
 of `{"iri": …, "version": …}` — the identity of each profile and the version
@@ -337,7 +344,9 @@ last resort.
   and the `x-` prefix for extensions. Policy of the two version numbers.
   Added on 25 October 2026, optional and additive: `header.profiles`, the
   community profiles a file uses (§2.7). Added on 20 December 2026, optional
-  and additive: `header.em_path`, the path the study was born from (§2.7). At release: §1 distinguishes the
+  and additive: `header.em_path`, the path the study was born from (§2.7). The
+  schema of the path file `.empath.json` is published beside this one
+  (`em-path.v1.schema.json`, 20 December 2026; §2.7). At release: §1 distinguishes the
   language, the property graph, the container and the library; §2.2 and §8 place
   CRMem among the targets of the mapping.
 - **1.0 — 11 July 2026.** Schema of the flat form (`header` + `graph` +

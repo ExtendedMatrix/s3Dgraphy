@@ -1853,6 +1853,18 @@ class RDFImporter:
                 data["virtual"] = True
             return data
 
+        if node_type == "study":
+            # the inverse of the exporter's study branch (node datamodel
+            # 1.6.83): P17 → E89 → P190 is the research question
+            for q in sorted(store.objects(ref, CRM.P17_was_motivated_by), key=str):
+                if (q, RDF.type, CRM.E89_Propositional_Object) not in store:
+                    continue
+                text = self._one_literal(store, q, CRM.P190_has_symbolic_content)
+                if text:
+                    data["research_question"] = text
+                    break
+            return data
+
         if node_type == "extractor":
             source = self._one_literal(store, ref, CRMINF.J7_is_based_on_evidence_from)
             if source:

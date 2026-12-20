@@ -80,7 +80,8 @@ stamped» says beside a master in EMStudio, EM Tools and 3DSC.
 the `end_reason` node element of the continuity node (BR), seeded from its
 `labels`: «destroyed» → «distrutta». `end_reason_label(reason, lang)` reads it.
 
-`node_elements.<element>` (1.25, node datamodel 1.6.55, MICRO-LG11) is a node
+`node_elements.<element>` (1.25, node datamodel 1.6.55, MICRO-LG11; since 1.38
+also the labelled fields of StudyNode, ``research_question``) is a node
 element of StratigraphicNode that a client NAMES — today `unnumbered`, «Without
 number» → «Senza numero», with its description and scope_note — seeded from the
 element's `label`, `description` and `scope_note`. `node_element_label(name,
@@ -405,6 +406,23 @@ def _collect_node_elements_en(dm: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
     return out
 
 
+def _collect_study_fields_en(dm: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
+    """{field: {"label", "description", "scope_note"}} from the declared fields
+    of StudyNode that carry a ``label`` (1.38, node datamodel 1.6.83:
+    ``research_question``) — named by a client in the study's frame, kept in
+    the same section as the elements of a unit."""
+    fields = (((dm.get("hdto_nodes") or {}).get("StudyNode") or {})
+              .get("fields") or {})
+    out: Dict[str, Dict[str, str]] = {}
+    for name, el in fields.items():
+        if not (isinstance(el, dict) and isinstance(el.get("label"), str)
+                and el["label"].strip()):
+            continue
+        out[name] = {f: el[f] for f in ("label", "description", "scope_note")
+                     if isinstance(el.get(f), str) and el[f].strip()}
+    return out
+
+
 def _collect_packagings_en(dm: Dict[str, Any]) -> Dict[str, Dict[str, str]]:
     """{packaging: {"label": ...}} from the ``labels`` of ResourceNode's
     ``packaging`` field in the datamodel."""
@@ -452,7 +470,8 @@ def _collect_all_en() -> Dict[str, Dict[str, Dict[str, str]]]:
     out["dtc_kinds"] = _collect_dtc_kinds_en(_load(VISUAL_RULES))
     out["stratigraphic_kinds"] = _collect_stratigraphic_kinds_en(_load(DATAMODEL))
     out["end_reasons"] = _collect_end_reasons_en(_load(DATAMODEL))
-    out["node_elements"] = _collect_node_elements_en(_load(DATAMODEL))
+    out["node_elements"] = {**_collect_node_elements_en(_load(DATAMODEL)),
+                            **_collect_study_fields_en(_load(DATAMODEL))}
     out["packagings"] = _collect_packagings_en(_load(DATAMODEL))
     out["master_kinds"] = _collect_master_kinds_en(_load(DATAMODEL))
     out["reasoning"] = _collect_reasoning_en(_load(CONNECTIONS))
@@ -832,7 +851,10 @@ def export_xlsx(path: str, force: bool = False) -> None:
         elif section == "node_elements":
             area = "elements of a unit"
             note = (f"{field} of the element '{key}' of a stratigraphic unit (unnumbered: the "
-                    "unit has no number yet, a person will assign one), shown in an inspector")
+                    "unit has no number yet, a person will assign one), shown in an inspector"
+                    if key != "research_question" else
+                    f"{field} of the field '{key}' of a study: the question the study sets "
+                    "out to answer, shown in the study's frame")
         elif section == "end_reasons":
             area = "end of a unit"
             note = (f"How a stratigraphic unit ends: '{key}' (a type of the continuity "

@@ -11,6 +11,8 @@ https://w3id.org/extendedmatrix/…):
     spec/em-json/CITATION.cff   how to cite it
     schemas/em.v1.1.schema.json the container
     schemas/em.v1.schema.json   the flat form of 1.0 (frozen)
+    schemas/em-path.v1.schema.json  the path file .empath.json (door and materials,
+                                from «Find your path» to EMStudio; MICRO-PT88)
     schemas/index.html          what the schemas are
 
 Every copy says in its head where its source is: this repository, the file, the
@@ -32,7 +34,7 @@ HERE = Path(__file__).resolve().parent
 SPEC_DIR = HERE.parent
 REPO = SPEC_DIR.parents[1]
 REPO_URL = "https://github.com/ExtendedMatrix/s3Dgraphy"
-SCHEMAS = ("em.v1.1.schema.json", "em.v1.schema.json")
+SCHEMAS = ("em.v1.1.schema.json", "em.v1.schema.json", "em-path.v1.schema.json")
 
 
 def _git(*args: str) -> str:
@@ -131,8 +133,10 @@ def _schemas_index(commit: str) -> str:
         rows.append(f'<tr><td><a href="{name}"><code>{name}</code></a></td>'
                     f"<td>{html.escape(schema.get('title', ''))}</td></tr>")
     body = ("<h1>Extended Matrix schemas</h1>\n"
-            "<p>JSON Schemas of the <a href=\"../spec/em-json/\">em.json</a> format, "
-            "dedicated to the public domain (CC0 1.0).</p>\n"
+            "<p>JSON Schemas of the <a href=\"../spec/em-json/\">em.json</a> format "
+            "and of the path file <code>.empath.json</code> that carries a door and "
+            "its materials from <a href=\"../find-your-path/\">Find your path</a> to "
+            "EMStudio, dedicated to the public domain (CC0 1.0).</p>\n"
             "<table><tr><th>Schema</th><th>What</th></tr>\n" + "\n".join(rows) +
             "\n</table>\n<p>Canonical IRIs: <code>https://w3id.org/extendedmatrix/schemas/"
             "&lt;name&gt;</code>.</p>")

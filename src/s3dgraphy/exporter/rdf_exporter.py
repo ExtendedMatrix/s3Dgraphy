@@ -2859,6 +2859,21 @@ class RDFExporter:
                 ctx.add((node_iri, EM.onPage,
                          Literal(int(page), datatype=XSD.nonNegativeInteger)))
 
+        elif node_type == "study":
+            # node datamodel 1.6.83 (MICRO-PT88): the question the study sets
+            # out to answer is the reason for carrying it out — crm:P17 to a
+            # crm:E89 Propositional Object minted under the study (no
+            # dcterms:identifier: not a node), its text crm:P190, tagged as
+            # every text of the study is
+            question = self._to_text(data.get("research_question"))
+            if question:
+                from ..language import node_language
+                q_iri = URIRef(f"{node_iri}/research_question")
+                ctx.add((node_iri, CRM.P17_was_motivated_by, q_iri))
+                ctx.add((q_iri, RDF.type, CRM.E89_Propositional_Object))
+                ctx.add((q_iri, CRM.P190_has_symbolic_content,
+                         self._tagged(question, node_language(node))))
+
         elif node_type == "extractor":
             source = getattr(node, "source", None)
             if source:

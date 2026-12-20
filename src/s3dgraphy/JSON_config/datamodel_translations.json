@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.37",
+ "version": "1.38",
  "languages": [
   "en",
   "it",
@@ -11495,6 +11495,44 @@
     "validated_fr": false,
     "validated_de": false,
     "it": "USARE quando un'unità deve entrare nel grafo prima di avere un numero: riconosciuta in un rapporto, da una conferma orale, nel riordino di dati vecchi. Darle un NOME provvisorio leggibile e mettere l'indicazione; EMStudio mostra «senza numero» accanto all'unità e il controllo di coerenza avvisa finché il numero non è assegnato. NON USARE per nascondere un numero che c'è già, né per un'unità di una serie che si numera diversamente (USV, SF, documenti tengono le loro serie). NON inventare un numero per far tacere l'avviso: il primo numero libero della serie lo sceglie una persona (E.D.: «il numero lo assegna una persona»)."
+   }
+  },
+  "research_question": {
+   "label": {
+    "en": "Research question",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Domanda di ricerca"
+   },
+   "description": {
+    "en": "1.6.83 (MICRO-PT88, E.D. 20 Dec 2026: «la domanda di ricerca è una proprietà dello studio»): the question the study sets out to answer, in the words of who leads it («When was the nave of the church rebuilt, and with which materials?»). One text per study, in the study's language (data.lang, else the working language); its translations are TranslationNodes as for any text. Absent = not said. A property of the STUDY, not of the graph or of a unit: the frame of the study in EMStudio reads and writes it. A study that kept its question in its description is still read as it was: s3dgraphy.hdto.research_question_proposal proposes the question found there (a sentence ending in «?»), and only a person moves it.",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "1.6.83 (MICRO-PT88, E.D. 20 dic 2026: «la domanda di ricerca è una proprietà dello studio»): la domanda a cui lo studio vuole rispondere, nelle parole di chi lo conduce («Quando fu ricostruita la navata della chiesa, e con quali materiali?»). Un testo per studio, nella lingua dello studio (data.lang, altrimenti la lingua di lavoro); le sue traduzioni sono TranslationNode come per ogni testo. Assente = non detta. È una proprietà dello STUDIO, non del grafo né di un'unità: la cornice dello studio in EMStudio la legge e la scrive. Uno studio che teneva la domanda nella descrizione si legge come prima: s3dgraphy.hdto.research_question_proposal propone la domanda trovata lì (una frase che finisce con «?»), e solo una persona la sposta."
+   },
+   "scope_note": {
+    "en": "USE for the question that motivates the study, as a sentence (it may end in «?»). DO NOT USE for the disciplinary focus (disciplinary_focus, HP24), for the kind of study (study_kind) nor for a summary of the results: those are a type, a class and the graph itself. One question per study; a study with several questions writes them as one text.",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "USARE per la domanda che motiva lo studio, come frase (può finire con «?»). NON USARE per l'orientamento disciplinare (disciplinary_focus, HP24), per il tipo di studio (study_kind) né per un riassunto dei risultati: quelli sono un tipo, una classe e il grafo stesso. Una domanda per studio; uno studio con più domande le scrive come un solo testo."
    }
   }
  }

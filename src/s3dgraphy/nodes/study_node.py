@@ -39,6 +39,9 @@ class StudyNode(Node):
         study_kind (str, optional): one of :data:`STUDY_KINDS`; absent when
             nobody said.
         code (str, optional): the short name of the study (GT16, TM16).
+        research_question (str, optional): the question the study sets out to
+            answer (node datamodel 1.6.83, MICRO-PT88); projected as
+            crm:P17_was_motivated_by → crm:E89_Propositional_Object.
     """
     node_type = "study"
 
@@ -47,7 +50,7 @@ class StudyNode(Node):
 
     def __init__(self, node_id, name="Unnamed Study", description="",
                  disciplinary_focus=None, project_iri=None,
-                 study_kind=None, code=None):
+                 study_kind=None, code=None, research_question=None):
         super().__init__(node_id=node_id, name=name, description=description)
         if study_kind is not None and study_kind not in self.STUDY_KINDS:
             raise ValueError(
@@ -62,6 +65,8 @@ class StudyNode(Node):
             self.data["study_kind"] = study_kind
         if code:
             self.data["code"] = code
+        if research_question:
+            self.data["research_question"] = research_question
 
     def to_dict(self):
         return {

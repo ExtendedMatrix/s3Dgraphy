@@ -62,6 +62,7 @@ provisional, registered — and registered means there is a key
 from __future__ import annotations
 
 import hashlib
+import re
 import uuid
 from typing import Any, Dict, Iterable, List, Optional, Union
 
@@ -256,7 +257,7 @@ def declare_hdto(graph, *, study=None, place=None, about=None, parent=None,
     Every argument is a name or a dict; ``None`` leaves that role as it is.
 
     ``study``   ``{name, code, study_kind, disciplinary_focus, authors, date,
-                project_iri}``. ``code`` (GT16) only when given: never derived.
+                project_iri, research_question}``. ``code`` (GT16) only when given: never derived.
     ``place``   ``{name, id, entity_uuid}`` — the site; the projector's node
                 when it exists (:func:`site_place_id`), else a new one.
     ``about``   the HC1, ``{name, uri | authority_refs}``. OPTIONAL: without
@@ -338,7 +339,7 @@ def declare_hdto(graph, *, study=None, place=None, about=None, parent=None,
                              lambda i, n: StudyNode(i, name=n))
         d = _data(study_node)
         for key in ("study_kind", "disciplinary_focus", "project_iri",
-                    "authors", "date"):
+                    "authors", "date", "research_question"):
             if study_s.get(key) is not None:
                 d[key] = study_s[key]
         if _text(study_s.get("code")):
@@ -427,7 +428,7 @@ def read_hdto(graph) -> Dict[str, Any]:
     """The chain of ``graph`` as one dict; whatever is missing is ``None``.
 
     ``{"study": {id, name, code, study_kind, disciplinary_focus, authors,
-    date, project_iri} | None, "place": {id, name, level, kind, within[]} |
+    date, project_iri, research_question} | None, "place": {id, name, level, kind, within[]} |
     None, "about": {id, name, authority_refs} | None, "parent": … | None,
     "project": {id, name} | None, "proposition_set": {id, name} | None,
     "twin": {state, id, name, key, registry}, "parts": [...]}`` — ``parts``
@@ -441,7 +442,7 @@ def read_hdto(graph) -> Dict[str, Any]:
     if study is not None:
         study_view = {"id": study.node_id, "name": study.name or None}
         for key in ("code", "study_kind", "disciplinary_focus", "authors",
-                    "date", "project_iri"):
+                    "date", "project_iri", "research_question"):
             value = _get(study, key)
             study_view[key] = value if value not in ("",) else None
     return {
@@ -457,6 +458,32 @@ def read_hdto(graph) -> Dict[str, Any]:
         "twin": read_twin(graph),
         "parts": read_part_twins(graph),
     }
+
+
+# ── the research question (node datamodel 1.6.83, MICRO-PT88) ──────────────
+
+#: a sentence of a description that ends in «?»
+_QUESTION_RE = re.compile(r"[^.!?\n]*\?")
+
+
+def research_question_proposal(graph) -> Optional[Dict[str, Any]]:
+    """A GENTLE migration (E.D., 20 Dec 2026): studies written before 1.6.83
+    kept their question in the StudyNode's description. When the study has no
+    ``research_question`` yet, the first sentence of its description that ends
+    in «?» is PROPOSED — ``{"study_id", "question", "from": "description"}`` —
+    and nothing is written: only a person moves it (EMStudio's study frame
+    asks). ``None`` when there is no study, the field is already said, or the
+    description holds no question."""
+    study = _role_node(graph, "study")
+    if study is None or _text(_get(study, "research_question")):
+        return None
+    desc = _text(getattr(study, "description", None))
+    for match in _QUESTION_RE.finditer(desc or ""):
+        q = match.group(0).strip()
+        if len(q) > 1:
+            return {"study_id": study.node_id, "question": q,
+                    "from": "description"}
+    return None
 
 
 # ── the twins of a part (1.6.38) ────────────────────────────────────────────

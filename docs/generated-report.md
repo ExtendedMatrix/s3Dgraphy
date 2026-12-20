@@ -10,8 +10,8 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev213 |
-| nodes datamodel | 1.6.82 |
+| s3dgraphy (library) | 1.6.0.dev217 |
+| nodes datamodel | 1.6.83 |
 | connections datamodel | 1.6.78 |
 | qualia datamodel | 1.6.34 |
 | CIDOC-CRM | 7.1.3 |
@@ -34,7 +34,7 @@ The three populations, named apart — see this module's docstring for why there
 | declared in the node datamodel | 71 |
 | — of which authorable types | 66 |
 | — of which abstract family bases | 5 |
-| field-level mapping blocks (not node types) | 12 |
+| field-level mapping blocks (not node types) | 13 |
 | entries with no mapping block | 0 |
 
 Abstract family bases: `CidocEntityNode`, `GroupNode`, `Node`, `ParadataNode`, `StratigraphicNode`.
@@ -64,7 +64,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 326 |
-| test modules in tests/ | 351 |
+| test modules in tests/ | 353 |
 | test modules in tests/*/ | 85 |
 
 ## Alignment by ontology

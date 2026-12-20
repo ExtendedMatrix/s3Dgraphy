@@ -389,11 +389,11 @@
     "1.6.9 (MICRO-PT68)": "consistenza → texture; affidabilita → certainty_level; formazione → origin_type; data_rilevazione / data_rielaborazione → act_start of the recording / revision act; campioni → SampleNode sampled_from; rapporti named (is_relation, handled by s3dgraphy.rapporti). inclusi / attivita / struttura (not qualia) excluded with a note. Every PropertyNode column goes back to us_table (unit_row.property_columns)."
   },
   "_validated_against": {
-    "s3dgraphy": "1.6.0.dev203",
+    "s3dgraphy": "1.6.0.dev218",
     "schema_version": "1.8",
-    "node_datamodel": "1.6.82",
+    "node_datamodel": "1.6.83",
     "connections_datamodel": "1.6.78",
-    "on": "2026-12-19"
+    "on": "2026-12-20"
   },
   "excluded_columns": {
     "id_us": {
