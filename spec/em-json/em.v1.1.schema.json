@@ -157,6 +157,56 @@
               "type": "string"
             }
           }
+        },
+        "em_path": {
+          "type": "object",
+          "description": "The path the study was born from (MICRO-PT86, 20 Dec 2026): the door chosen at the start (the shared vocabulary of «Find your path», extendedmatrix.org), the materials the author said they had, each brought in or still to bring, and the facets chosen. Metadata of the container, written by the editor; it says nothing about the content and is never a reason to refuse a file.",
+          "required": [
+            "door"
+          ],
+          "properties": {
+            "door": {
+              "type": "string",
+              "description": "document-excavation | reconstruct | work-with-sources | start-from-hdt | bring-in-data | publish-and-tell | inspect"
+            },
+            "have": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "A material of the vocabulary (written-sources, drawings, photos, 3d-survey, tabular, remote-sensing, gis, existing-em-graph, cad, hdt) or of a community profile."
+                  },
+                  "state": {
+                    "enum": [
+                      "in",
+                      "pending"
+                    ],
+                    "description": "in: brought into the study; pending: still to bring."
+                  }
+                }
+              }
+            },
+            "facets": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "The facets the study looks through (matrix, graph, hdt, …), in order."
+            },
+            "from": {
+              "type": "string",
+              "description": "Where the path came from, when it was opened from a path file (.empath.json)."
+            },
+            "at": {
+              "type": "string",
+              "description": "When the path was chosen (ISO 8601 date)."
+            }
+          }
         }
       }
     },
@@ -205,7 +255,9 @@
             "external_links": {
               "type": "array",
               "description": "References from a unit of this graph to an element studied in ANOTHER em.json: each like a link whose target also names the study ({id, code, title, path}), with an optional read-only copy of the element's chain. Read whether the other file is there or not.",
-              "items": {"type": "object"}
+              "items": {
+                "type": "object"
+              }
             }
           }
         },

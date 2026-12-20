@@ -131,6 +131,21 @@ follows, and may carry the study's `title`, `description`, `visibility` and,
 for a landscape, the `composition` (the studies it cites). A separate top-level
 `version` counts the revisions of the *work* (not of the format).
 
+**The path of the study (optional).** `header.em_path` keeps how the study
+began (MICRO-PT86, 20 December 2026): the door chosen at the start, in the
+vocabulary shared with «Find your path» on extendedmatrix.org, the materials
+the author said they had, each `in` (brought into the study) or `pending`
+(still to bring), the facets the study looks through and, when the path came
+from a path file (`.empath.json`), where it came from:
+
+```json
+"em_path": {"door": "reconstruct", "have": [{"id": "drawings", "state": "pending"}, {"id": "3d-survey", "state": "in"}], "facets": ["matrix", "graph"]}
+```
+
+It is metadata of the container, like the title: it says nothing about the
+content, a reader that does not know it ignores it, and a writer keeps it
+(§4, rule 5).
+
 **Profiles (optional).** A file whose content uses the types or the
 vocabularies of a community profile declares it in `header.profiles`, a list
 of `{"iri": …, "version": …}` — the identity of each profile and the version
@@ -321,7 +336,8 @@ last resort.
   version of the work, landscape composition. Rule «readers ignore unknown keys»
   and the `x-` prefix for extensions. Policy of the two version numbers.
   Added on 25 October 2026, optional and additive: `header.profiles`, the
-  community profiles a file uses (§2.7). At release: §1 distinguishes the
+  community profiles a file uses (§2.7). Added on 20 December 2026, optional
+  and additive: `header.em_path`, the path the study was born from (§2.7). At release: §1 distinguishes the
   language, the property graph, the container and the library; §2.2 and §8 place
   CRMem among the targets of the mapping.
 - **1.0 — 11 July 2026.** Schema of the flat form (`header` + `graph` +
