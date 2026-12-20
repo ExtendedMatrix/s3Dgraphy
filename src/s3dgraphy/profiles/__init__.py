@@ -33,9 +33,10 @@ from typing import Any, Dict, Optional, Union
 from .core import (ORIGIN_CORE, core_document_types, core_edge_types, core_extractor_types,
                    core_node_types, core_qualia, core_versions)
 from .overlay import EMPTY, Profile, ProfileOverlay, pick_label
-from .package import (BUILTIN_READERS, ENVELOPE, EXECUTABLE_SUFFIXES, FORMATS, OPERATIONS,
-                      PRIMITIVE_PRODUCES, PROFILE_FILE, Package, content_digest, open_package,
-                      own_types, schema_for, validate, validate_envelope, validate_profile)
+from .package import (BUILTIN_READERS, COMMUNITY_KEYS, ENVELOPE, EXECUTABLE_SUFFIXES, FORMATS,
+                      OPERATIONS, PRIMITIVE_PRODUCES, PROFILE_FILE, SCOPES, Package, content_digest,
+                      open_package, own_types, profile_scope, schema_for, scope_declared, validate,
+                      validate_envelope, validate_profile)
 from .problems import ERROR, MESSAGES, WARNING, Problem, ProfileError, Report
 from .semver import satisfies, valid_range
 from .store import (ENV_VAR, INDEX_FILE, activate, compile_index, declare, find, install, installed,
@@ -112,6 +113,7 @@ __all__ = [
     "Problem", "Report", "ProfileError", "Package", "Profile", "ProfileOverlay", "EMPTY",
     "open_package", "validate", "validate_profile", "validate_envelope", "schema_for", "own_types",
     "content_digest", "load", "overlay", "pick_label",
+    "SCOPES", "COMMUNITY_KEYS", "profile_scope", "scope_declared",
     "profiles_dir", "install", "installed", "find", "remove", "compile_index", "read_index",
     "activate", "declare", "prefixes_used", "satisfies", "valid_range",
     "qualia_types", "extractor_types", "document_types", "combiner_types", "file_types", "landmark_sets", "label",

@@ -100,6 +100,10 @@ MESSAGES: Dict[str, Tuple[str, str]] = {
     "range_bad": ("{where}: {value!r} is not a version nor a range", "{where}: {value!r} non è una versione né un intervallo"),
     "datamodel_checked": ("verified against {key} {checked}, here {current}: it is read all the same",
                           "verificato contro {key} {checked}, qui c'è la {current}: si legge lo stesso"),
+    "scope_missing": ("scope is not declared: read as {value!r} from the content (community when the profile declares "
+                      "qualia, qualia_vocabularies, extractor_types or document_types) — write scope: community or project",
+                      "scope non è dichiarato: letto come {value!r} dal contenuto (comunità quando il profilo dichiara "
+                      "qualia, qualia_vocabularies, extractor_types o document_types) — scrivi scope: community o project"),
     # envelope
     "env_key": ("em-extension.toml: {key} is required", "em-extension.toml: {key} è obbligatorio"),
     "env_id": ("em-extension.toml: id {value!r} — lowercase letters, digits, '-', '_' or '.', 2–64",

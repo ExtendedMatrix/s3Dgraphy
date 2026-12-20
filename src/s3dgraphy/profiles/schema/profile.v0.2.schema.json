@@ -73,6 +73,13 @@
       "type": "boolean",
       "description": "true for profiles that only illustrate the specification; never cited by real data."
     },
+    "scope": {
+      "enum": [
+        "community",
+        "project"
+      ],
+      "description": "Whose package this is (MICRO-PT89, E.D. 20 Dec 2026): «community» — the dialect of a scientific community (its qualia, vocabularies, extractor and document types: geophysics, spot heights); «project» — the package of one project or partner, which maps its records into EM (STARC). Tools show the community profiles under «Other communities» and the project packages apart. When absent, readers compute it from the content (community when the profile declares qualia, qualia_vocabularies, extractor_types or document_types; project otherwise) and the validator says so with a warning."
+    },
     "is_profile_of": {
       "type": "array",
       "minItems": 1,

@@ -5,6 +5,16 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **A profile says whose it is: `scope`** (MICRO-PT89, 20 December 2026; E.D. «fai tutto» on
+  the proposals of the PT88 report). The schema of the profile manifest 0.2
+  (`profiles/schema/profile.v0.2.schema.json`) gains the optional key `scope`: `community` (the
+  dialect of a scientific community — qualia, their vocabularies, extractor and document types:
+  geophysics, spot heights) or `project` (the package of one project or partner, mapping its
+  records into EM: STARC). `profiles.profile_scope(manifest)` reads it; absent, it is computed by
+  the rule of PT88 (`COMMUNITY_KEYS`: community when the profile declares qualia,
+  qualia_vocabularies, extractor_types or document_types) and `validate_profile` says so with
+  the warning `scope_missing` (EN + IT; 0.2 manifests only, a 0.1 profile is read by the rule
+  silently). `Profile.scope`, `scope_declared`, `SCOPES`. Tests `tests/test_pt89_profile_scope.py`.
 - **The closures of PT83 and PT84** (MICRO-PT85, 19 December 2026; E.D. «mi torna, procedi»
   on the questions of the two reports). **Mapping grammar 1.8, more than one arrival for a
   column of a table**: `also: [{...}]` on a column, each item an arrival of the same value

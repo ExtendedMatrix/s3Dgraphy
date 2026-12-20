@@ -46,6 +46,12 @@ class Profile:
         return str(self.manifest.get("version") or "")
 
     @property
+    def scope(self) -> str:
+        """``community`` or ``project`` (MICRO-PT89): declared, or computed."""
+        from .package import profile_scope
+        return profile_scope(self.manifest)
+
+    @property
     def origin(self) -> str:
         return f"{self.name}@{self.version}"
 

@@ -675,6 +675,38 @@ def _check_datamodel(m: Dict[str, Any], where: str, r: Report) -> None:
             r.warn("datamodel_checked", where, key=k, checked=v, current=current[k])
 
 
+#: MICRO-PT89 (E.D., 20 Dec 2026) · ``scope``: whose package a profile is.
+SCOPES = ("community", "project")
+#: the keys that make a profile a community's when ``scope`` is not said: the
+#: dialect of a community (qualia, their vocabularies, extractor and document
+#: types). A package that only maps a project's or a partner's records (STARC)
+#: declares none of them. The rule of MICRO-PT88, kept for compatibility.
+COMMUNITY_KEYS = ("qualia", "qualia_vocabularies", "extractor_types", "document_types")
+
+
+def profile_scope(manifest: Any) -> str:
+    """``"community"`` or ``"project"`` for a profile's manifest (``profile.json``):
+    the declared ``scope`` when there is one, otherwise the rule of
+    :data:`COMMUNITY_KEYS` (compatibility: :func:`validate_profile` warns)."""
+    if not isinstance(manifest, Mapping):
+        return "community"
+    said = manifest.get("scope")
+    if said in SCOPES:
+        return str(said)
+    return "community" if any(manifest.get(k) for k in COMMUNITY_KEYS) else "project"
+
+
+def scope_declared(manifest: Any) -> bool:
+    """True when the manifest says its ``scope`` (one of :data:`SCOPES`)."""
+    return isinstance(manifest, Mapping) and manifest.get("scope") in SCOPES
+
+
+def _check_scope(m: Dict[str, Any], fmt: str, where: str, r: Report) -> None:
+    # the key belongs to the 0.2 format: a 0.1 profile is read by the rule, silently
+    if fmt != "0.1" and "scope" not in m:
+        r.warn("scope_missing", where, value=profile_scope(m))
+
+
 def validate_profile(pkg: Package, r: Optional[Report] = None) -> Report:
     """Everything about the profile half (``profile.json`` and the files it names)."""
     r = r if r is not None else Report()
@@ -698,6 +730,7 @@ def validate_profile(pkg: Package, r: Optional[Report] = None) -> Report:
     _check_examples(pkg, m, where, r)
     _check_requires_profile(m, where, r)
     _check_datamodel(m, where, r)
+    _check_scope(m, fmt, where, r)
     return r
 
 
