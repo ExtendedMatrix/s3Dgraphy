@@ -68,6 +68,33 @@ def _judgeable(graph: Graph, e: Dict[str, Any], warnings: List[str]) -> bool:
     return False
 
 
+def _asked_type_if_it_holds(graph: Graph, e: Dict[str, Any]):
+    """MICRO-PT97 (E.D., 22 Dec 2026) · a ``generic_connection`` that remembers
+    the type it was asked as (``attributes.requested_edge_type``, connections
+    1.6.78) is judged again when it is read: when the asked type holds in THIS
+    datamodel — a series into a work, admitted since connections 1.6.79 — the
+    edge comes back with its type and the attribute goes, as :func:`promote`
+    does for a promoted entity. Otherwise the edge stays as written.
+    Returns ``(edge_type, attributes)``."""
+    from ..graph import REQUESTED_EDGE_TYPE
+    edge_type = e.get("edge_type")
+    attrs = e.get("attributes")
+    if edge_type != "generic_connection" or not isinstance(attrs, dict):
+        return edge_type, attrs
+    asked = attrs.get(REQUESTED_EDGE_TYPE)
+    src = graph.find_node_by_id(e.get("source"))
+    tgt = graph.find_node_by_id(e.get("target"))
+    if not asked or src is None or tgt is None:
+        return edge_type, attrs
+    try:
+        holds = graph.validate_connection(src.node_type, tgt.node_type, asked)
+    except Exception:  # noqa: BLE001 — an unknown asked type leaves the edge as written
+        holds = False
+    if not holds:
+        return edge_type, attrs
+    return asked, {k: v for k, v in attrs.items() if k != REQUESTED_EDGE_TYPE}
+
+
 def schema_version_of(doc: Dict[str, Any]) -> int:
     """The em.json SCHEMA version of a document, tolerantly.
 
@@ -369,10 +396,11 @@ def parse_emjson(doc: Dict[str, Any], *,
         if outside:
             warnings.append(f"skipped edge {e.get('id')!r}: {outside}")
             continue
+        edge_type, attrs = _asked_type_if_it_holds(graph, e)
         try:
             edge = graph.add_edge(
                 e.get("id") or f"{e['source']}__{e['edge_type']}__{e['target']}",
-                e["source"], e["target"], e["edge_type"],
+                e["source"], e["target"], edge_type,
                 validate=_judgeable(graph, e, warnings),
             )
         except Exception as exc:
@@ -380,7 +408,6 @@ def parse_emjson(doc: Dict[str, Any], *,
             continue
         # schema 1+: per-edge attributes (e.g. the paradata propagation's
         # derived / derived_from). Absent on legacy files, which is fine.
-        attrs = e.get("attributes")
         if isinstance(attrs, dict) and attrs and edge is not None:
             edge.attributes.update(attrs)
 

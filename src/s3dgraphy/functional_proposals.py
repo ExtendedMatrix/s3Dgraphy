@@ -135,8 +135,10 @@ def proposal_lanes(graph: Any, epoch: Optional[str], members: Iterable[str],
 
 def _member_ok(graph: Any, node_id: str) -> bool:
     """A unit that can be read and that the connections datamodel lets be a
-    member (``is_in_functional_unit`` toward a functional unit: a SERIES of
-    units cannot — the page writes only what the datamodel allows)."""
+    member (``is_in_functional_unit`` toward a functional unit — the page
+    writes only what the datamodel allows). A SERIES of units can since
+    connections 1.6.79 (MICRO-PT97: the columns, beams and plinths of a
+    temple); until then only serVSF could."""
     from .graph import Graph
     n = graph.find_node_by_id(node_id)
     if n is None or not (FU._is_unit(n) or FU.is_functional_unit(n)):

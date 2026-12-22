@@ -5,7 +5,7 @@ has_paradata_nodegroup
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.83, connections 1.6.78) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.83, connections 1.6.79) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Indicates that a node belongs to a paradata node group.*
 

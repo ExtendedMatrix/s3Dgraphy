@@ -221,10 +221,20 @@ def test_a_container_dropped_drops_the_link_not_the_room():
     assert [p["key"] for p in out["proposals"]] == ["r"] and out["proposals"][0]["parent"] is None
 
 
-def test_a_series_is_not_proposed_as_a_member():
+def test_a_series_is_proposed_as_a_member():
+    # MICRO-PT97 (E.D., 22 Dec 2026): connections 1.6.79 admits the series in a
+    # work — until then «a series is not proposed as a member» (MF07)
     from s3dgraphy.graph import Graph as G
-    assert not G.validate_connection("serUSVn", "FunctionalUnitNodeGroup", "is_in_functional_unit")
-    assert P._member_ok(_site(), "SU1") and not P._member_ok(_site(), "ACT1")
+    from s3dgraphy.nodes.stratigraphic_node import SeriesOfNonStructuralVirtualStratigraphicUnit
+    assert G.validate_connection("serUSVn", "FunctionalUnitNodeGroup", "is_in_functional_unit")
+    g = _site()
+    assert P._member_ok(g, "SU1") and not P._member_ok(g, "ACT1")
+    g.add_node(SeriesOfNonStructuralVirtualStratigraphicUnit("USV145", "USV145"))
+    g.add_edge("USV145_fe", "USV145", "E2", "has_first_epoch")
+    g.add_edge("USV145_in_ACT2", "USV145", "ACT2", "is_in_activity")
+    assert P._member_ok(g, "USV145")
+    col = [p for p in P.from_activities(g) if p["activity"] == "ACT2"][0]
+    assert col["members"] == ["SU2", "SU3", "USV145"]
 
 
 # ── C · the real data ────────────────────────────────────────────────────────

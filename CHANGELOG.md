@@ -5,6 +5,20 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The series enter the works** (MICRO-PT97, 22 December 2026; E.D. «concordo»). Connections
+  **1.6.79**: `is_in_functional_unit` admits as members the series of US, of USD, of USV/s and of
+  USV/n (`SeriesOfStratigraphicUnit`, `SeriesOfDocumentaryStratigraphicUnit`,
+  `SeriesOfStructuralVirtualStratigraphicUnit`, `SeriesOfNonStructuralVirtualStratigraphicUnit`)
+  beside serVSF — the Great Temple holds its columns, beams and plinths (USV145, USV148, USV131,
+  serUSVn); until now the arc was read as `generic_connection` with a warning, an oversight of the
+  type-by-type list like RSF in `is_part_of` (25 Sep 2026). A series counts as the other units:
+  members, `work_evidence` (the degree of its type: serSU stratigraphic, serUSD documentary,
+  serUSVs/serUSVn reconstructive), `proposed_life`, `presence`, the Functional Matrix. **The
+  em.json reader judges again a `generic_connection` that remembers the asked type**
+  (`attributes.requested_edge_type`, `emjson_importer._asked_type_if_it_holds`): when the asked type
+  holds in the datamodel that reads it, the edge comes back with its type and the attribute goes,
+  as `promote()` does. No new edge, no new field in `data`. The nine shipped mappings re-stamped.
+  Tests `tests/test_pt97_serie_nei_work.py`.
 - **A profile says whose it is: `scope`** (MICRO-PT89, 20 December 2026; E.D. «fai tutto» on
   the proposals of the PT88 report). The schema of the profile manifest 0.2
   (`profiles/schema/profile.v0.2.schema.json`) gains the optional key `scope`: `community` (the
