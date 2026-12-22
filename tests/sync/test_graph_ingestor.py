@@ -49,6 +49,9 @@ def test_mapped_columns_constant_present():
         "quota_min_rel", "quota_max_rel", "quota_min_usm", "quota_max_usm",
         "inclusi", "data_rilevazione", "data_rielaborazione", "anno_scavo",
         "campioni",
+        # 22 Dec 2026 (MICRO-PT94) · two wall columns promoted from
+        # Enzo Cocca's dictionary, to validate
+        "funz_statica", "rifinitura_usm",
     }
     assert set(MAPPED_COLUMNS) == expected
     assert isinstance(MAPPED_COLUMNS, tuple)  # immutable
