@@ -676,7 +676,7 @@ def _base_and_letter(name: str) -> Tuple[str, Optional[str]]:
 def _is_b_of(latter: str, former: str) -> bool:
     """Are the two names two INSTANCES of one numbered unit — the «b» of the
     other (US12 → US12b) or the letters of the instance chain of the manual
-    (USM5000-A, USD5000-B, ``{TYPE}{ID}-{LETTER}``)? The numbers must match;
+    (USD5000-B, USM5000-C, ``{TYPE}{ID}-{LETTER}``)? The numbers must match;
     the type prefix may differ."""
     lb, ll = _base_and_letter(latter)
     fb, fl = _base_and_letter(former)

@@ -630,12 +630,13 @@ with shapely): new areals, the outside a polygon with a hole, citing the sources
 
 The chain is traversed transitively: if A ``changed_from`` B and B ``changed_from`` C,
 then A, B, and C form a single instance chain representing the complete biography of
-a physical object through time (each arc from the newer instance to the older one).
+a physical object through time (each arc from the newer instance to the older one: in the Matrix the arrow goes down).
 
 **Naming convention** (recommended but not enforced):
 
 ``{TYPE}{ID}-{LETTER}`` where the letter indicates the epoch order (A = most recent,
-B = previous, C = older, etc.). Example: ``USM5000-A``, ``USD5000-B``, ``SF5000-C``.
+B = previous, C = older, etc.). Example: ``SF5000-A`` (the capital on the ground today),
+``USD5000-B`` (its collapse), ``USM5000-C`` (the capital in its Roman place).
 
 The system relies solely on ``changed_from`` edges to identify chains, never on name parsing.
 
