@@ -989,6 +989,15 @@ def evidence(graph: Any, member_ids: Iterable[str]) -> str:
     return SYMBOL
 
 
+def work_evidence(graph: Any, fu_id: str) -> str:
+    """MICRO-PT96 (E.D., 22 Dec 2026) · the degree of evidence of a WORK: the
+    strongest its members give, the members of its sub-works included —
+    what the border of its frame (and of its node, closed) shows in the
+    Matrix, read through ``node_styles.FunctionalUnitNodeGroup.
+    evidence_modifiers``. :data:`SYMBOL` when no member is a unit."""
+    return evidence(graph, members(graph, fu_id, recursive=True))
+
+
 def presence(graph: Any, fu_id: str, horizon: Any = None, *,
              chronology: Optional[Dict[str, Any]] = None,
              proxy_footprints: Optional[Dict[str, Any]] = None,
@@ -1145,6 +1154,6 @@ __all__ = [
     "ContainmentCycle", "scale_rank", "wider_scale", "pattern_descendants", "nesting_cycle",
     "nest_candidates", "nest", "containment_cycles",
     "transformations", "uses", "declared_life", "life", "instances", "coherence", "evidence",
-    "presence", "changed_from_to_review",
+    "work_evidence", "presence", "changed_from_to_review",
     "span_horizons", "life_for_horizons", "horizons_of_life",
 ]

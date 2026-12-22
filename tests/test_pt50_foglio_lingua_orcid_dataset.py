@@ -43,7 +43,7 @@ def _json(name):
 
 def test_the_crown_in_attesa_is_approved():
     vr = _json("em_visual_rules.json")
-    assert vr["version"] in ("1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74") and "MICRO-PT50" in vr["_changelog"]["1.6.67"]  # 1.6.68 MICRO-PT51
+    assert vr["version"] in ("1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74", "1.6.75") and "MICRO-PT50" in vr["_changelog"]["1.6.67"]  # 1.6.68 MICRO-PT51
     e = vr["2d_glyphs"]["crown:pending"]
     assert e["source"] == "src/2D/hdto/crown_pending.svg" and not e.get("draft")
     text = (CONFIG / e["source"]).read_text(encoding="utf-8")

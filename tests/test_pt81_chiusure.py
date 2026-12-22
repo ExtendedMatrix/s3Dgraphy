@@ -86,7 +86,7 @@ def _rules():
 
 def test_1_the_rule_names_the_em_quale_not_a_community():
     r = _rules()
-    assert r["version"] == "1.6.74"
+    assert r["version"] in ("1.6.74", "1.6.75")  # 1.6.75 MICRO-PT96
     v = r["2d_render_glyph_types"]["variant_glyphs"]["US:pictorial"]
     w = v["when_property"]
     assert w["qualia"] == ["layer_nature"]

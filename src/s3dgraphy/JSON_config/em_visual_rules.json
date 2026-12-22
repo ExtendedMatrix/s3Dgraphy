@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.74",
+  "version": "1.6.75",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -85,7 +85,8 @@
     "1.6.69": "THE GLYPH OF THE SAMPLE (MICRO-DM4, E.D. 15 Dec 2026, 17:14: decision 1 left open by MICRO-DM1). The SampleNode (node_type `sample`, crmsci:S13 Sample, nodes 1.6.75) is drawn in the GRAMMAR OF THE HDT-O LAYER: the square plate of heritage_entity.svg and study.svg (white paper, #333333 ink, stroke 7, rx 14) with a #6E6E6E pictogram — a TEST TUBE WITH THE SEDIMENT IN TWO LAYERS (src/2D/hdto/sample.svg). `sample` joins 2d_render_glyph_types.types (aspect 1.0) and hdto_glyphs (its class and what it shows, en/it; `hdto` names the CRMsci class, HDT-O having none of its own, as for `community`); glyphs_from_svg --write gives its 2d_glyphs entry. THE CONTROL SAMPLE (the quale control_sample true) is the same plate with a DASHED outline: the variant `sample:control` (src/2D/hdto/sample_control.svg) in variant_glyphs. It is `computed`, not `when`: the mark is a PropertyNode of the sample (has_property → control_sample), not a field of its data, so the rule that decides is s3dgraphy.sampling.is_control — the same way the crown is computed. The dashes are drawn as segments (the glyph format has no stroke-dasharray): the dashed frame of heritage_valuation_proposal.svg, the same plate. node_styles.SMP (the datamodel's abbreviation): 2d_file_vect = the plate glyph, border #333333, fill #FFFFFF, label under it; NO file_3d and NO material yet — the 3D of the sample (a small cylinder at the point of the taking) is open work: the repo has no generator of the proxies' .glb. ADDITIVE: no key renamed, no aspect changed.",
     "1.6.70": "THE GLYPHS OF THE CIDOC ENTITIES, AS DRAFTS (MICRO-PT66, E.D. 13 and 18 Dec 2026: «EMStudio with glyphs for every CIDOC class — a moral duty towards the community»; generic family glyphs now, own glyphs after). New table 2d_render_glyph_types.cidoc_glyphs: a node of a CIDOC class with no EM type (CidocEntityNode, node_type = the compact class, nodes 1.6.78) is drawn with the glyph of its class (`classes`) or of its FAMILY (`families`, the 19 families of cidoc_registry/families.json, PT65), in a HEXAGONAL plate — white paper, #333333 ink stroke 7, a #6E6E6E pictogram — distinct from the ring of the ornaments, the square of the HDT-O layer and the thin circle of the DTC. 19 family glyphs (actor … entity) and 3 OWN glyphs for classes a record uses and whose family says too little: crm:E57_Material (family type), crm:E30_Right (family conceptual), crm:E74_Group (family actor; three figures, the community's grammar). 2d_glyphs gains the keys cidoc:<family> and cidoc:<class> (glyphs_from_svg reads the table like data_glyphs and variant_glyphs). Every one is a DRAFT (src/2D/bozze/cidoc_*.svg, the word BOZZA, `draft: true`): approving is E.D.'s — move the file to src/2D/cidoc/, drop the word, rerun glyphs_from_svg --write. The community glyph (CommunityNode, src/2D/community.svg, approved 12 Dec 2026) is unchanged. ADDITIVE: no key renamed, no style changed.",
     "1.6.72": "THE GLYPHS OF HDT-O, APPROVED (MICRO-PT77, E.D. 19 Dec 2026: «concordo con tutte le proposte e con i glifi»). The five square plates of the HDT-O families (hdto:physical, hdto:conceptual, hdto:information, hdto:event, hdto:entity) leave src/2D/bozze/ for src/2D/hdto/, without the word BOZZA: 2d_glyphs drops `draft` on them and their `source` is the definitive file; the HDT-O sheet (docs/glyphs/hdto-glyphs.{svg,pdf}) shows them and the drafts sheet is withdrawn. The CIDOC family glyphs of PT66 stay drafts. No key renamed, no drawing changed.",
-    "1.6.71": "THE GLYPHS OF HDT-O, AS DRAFTS (MICRO-PT75, E.D. 19 Dec 2026: «tutte le classi e proprietà HDT-O devono stare dentro s3Dgraphy, come avviene per tutto il CIDOC, con i suoi glifi»). HDT-O 1.1 enters the CIDOC registry whole (nodes 1.6.81): an HDT-O class is drawn in the SQUARE plate of the HDT-O layer. cidoc_glyphs gains `hdto_classes` (the seven HDT-O classes that already have their glyph keep it: HC1, HC2, HC9, HC10, HC12, HC13, HC16) and `hdto_families` (five DRAFT plates, src/2D/bozze/hdto_<family>.svg: the CIDOC family pictogram of PT66 inside the square — physical for HC3, conceptual for HC4, information for HC5–HC8, HC14, HC15, HC18, event for HC11, HC17, HC19, HC20, entity as fallback). 2d_glyphs gains hdto:physical, hdto:conceptual, hdto:information, hdto:event, hdto:entity (glyphs_from_svg reads the table). The node types TangibleHeritageEntityNode (node_type hdto:HC3_Tangible_Heritage_Entity) and IntangibleHeritageEntityNode (hdto:HC4_…) are drawn this way: their node_type is the class. ADDITIVE: no key renamed, no style changed."
+    "1.6.71": "THE GLYPHS OF HDT-O, AS DRAFTS (MICRO-PT75, E.D. 19 Dec 2026: «tutte le classi e proprietà HDT-O devono stare dentro s3Dgraphy, come avviene per tutto il CIDOC, con i suoi glifi»). HDT-O 1.1 enters the CIDOC registry whole (nodes 1.6.81): an HDT-O class is drawn in the SQUARE plate of the HDT-O layer. cidoc_glyphs gains `hdto_classes` (the seven HDT-O classes that already have their glyph keep it: HC1, HC2, HC9, HC10, HC12, HC13, HC16) and `hdto_families` (five DRAFT plates, src/2D/bozze/hdto_<family>.svg: the CIDOC family pictogram of PT66 inside the square — physical for HC3, conceptual for HC4, information for HC5–HC8, HC14, HC15, HC18, event for HC11, HC17, HC19, HC20, entity as fallback). 2d_glyphs gains hdto:physical, hdto:conceptual, hdto:information, hdto:event, hdto:entity (glyphs_from_svg reads the table). The node types TangibleHeritageEntityNode (node_type hdto:HC3_Tangible_Heritage_Entity) and IntangibleHeritageEntityNode (hdto:HC4_…) are drawn this way: their node_type is the class. ADDITIVE: no key renamed, no style changed.",
+    "1.6.75": "THE CLOSED WORK IS A NODE, THE BORDER SAYS THREE THINGS (MICRO-PT96, decisions of E.D. 22 Dec 2026 on the sketch «la cornice chiusa diventa un nodo»). `render_modes.work_crown.frame`: the gold of a crowned work is a SECOND, outer line (#c9a227, 3 px out, 2.4 px, solid) — it no longer replaces the border, which keeps the evidence's colour and the life's line (until now the gold lived only in EMStudio's code, FRAME_GOLD). `render_modes.work_life`: the line of a work's border is its LIFE — declared full, proposed dashed, missing dotted — and its colour the evidence (node_styles.FunctionalUnitNodeGroup.evidence_modifiers, the work's own from s3dgraphy.functional_units.work_evidence, sub-works included); the dotted line of the `symbol` modifier is not used for a work (grey and nothing else). `render_modes.work_closed`: a work closed in the Matrix is ONE node (pill) in the lane where it is born, its members, parts and paradata inside, one line per unit outside and per direction with ×N, physical relations keeping their style, the units in between with an amber dashed stroke (#b56a00), a life over more epochs drawn with the continuity node's sign (node_styles.BR, nothing written), nested works drawn once. Declarations only: EMStudio's Matrix (frames, closed works) and the Work facet's bands read them. ADDITIVE."
   },
   "2d_render_glyph_types": {
     "_comment": "Node types the 2D renderer draws as a CENTRED GLYPH (their official icon) instead of a shape. Their box is HEIGHT-DRIVEN: the height is the engine node height and the width is that height times the `aspect` below (EM2 made them square; EM3 generalised the square to a per-glyph aspect). Keyed by RUNTIME node_type, deliberately: this block is read both by EMStudio's icons.ts and by its Rust layout engine, and a list keyed by node_type needs no alias table on either side (`node_styles` is keyed by the short abbreviation, EXT/COMB/..., which the engine does not know). Added in 1.6.11 (EM2) because the fact had been living as a hand-written set inside icons.ts, and the layout engine needs the same fact to give those nodes a height-driven box: a glyph drawn 32 wide inside a 90x32 box leaves empty margins, and the connect handle — anchored to the right edge of the box — ends up floating away from the glyph. NB two things this does NOT include. (1) `document` and `property`: their LABEL sits on the drawing (a sheet with a folded corner, a bracketed text annotation), so they are not centred icons. Since 1.6.21 the document has paths all the same and is listed in `sheet_types` below; the property has none (its width is its text). (2) DTC nodes: their glyph is chosen per NODE from `data.dtc_kind` and not from the type, so a consumer decides that node by node — a plain `link` is not a glyph, a `link` with a dtc_kind is.",
@@ -9461,7 +9462,63 @@
         "community",
         "institution"
       ],
-      "placement": "centred on the top of the work's circle, its lower third over the rim"
+      "placement": "centred on the top of the work's circle, its lower third over the rim",
+      "frame": {
+        "_comment": "1.6.75 (MICRO-PT96, E.D. 22 Dec 2026, B2: «L'oro diventa una seconda linea, esterna, più la corona nella targhetta. Dentro restano colore e tratto») · a crowned work's FRAME in the Matrix (open: the frame around its members; closed: its node) and its band in the Work facet: a SECOND line, outside the border, `gap_px` away, `width_px` thick, always `line_style`; the border inside keeps the evidence's colour and the life's line (`work_life`). The plate carries the crown (♛: glyph_full / glyph_pending). Pixels at 1:1, screen-sized in a zoomed drawing.",
+        "colour": "#c9a227",
+        "line": "outer",
+        "gap_px": 3,
+        "width_px": 2.4,
+        "line_style": "solid"
+      }
+    },
+    "work_life": {
+      "_comment": "1.6.75 (MICRO-PT96, E.D. 22 Dec 2026, B1: «Il colore segue l'evidenza più forte fra le unità, come già fa il pattern … Il tratto resta riservato alla vita») · THE BORDER OF A WORK in the Matrix (its frame open, its node closed) and in the Work facet's bands: the LINE says how its life is known — `declared` (s3dgraphy.functional_units.declared_life) full, `proposed` (functional_relations.proposed_life) dashed, `missing` dotted; the COLOUR is the work's evidence (`colour_from`, keyed on s3dgraphy.functional_units.work_evidence: the strongest its members give, sub-works included: US, USD, USV/s, grey when none). The `symbol` modifier's dotted line is NOT used here (`symbol_line_ignored`): a work with no unit is grey, and its line still says its life. `dash_px` at 1:1 (screen-sized).",
+      "colour_from": "node_styles.FunctionalUnitNodeGroup.evidence_modifiers",
+      "evidence_from": "s3dgraphy.functional_units.work_evidence",
+      "symbol_line_ignored": true,
+      "width_px": 1.8,
+      "declared": {
+        "line_style": "solid",
+        "dash_px": []
+      },
+      "proposed": {
+        "line_style": "dashed",
+        "dash_px": [
+          6,
+          4
+        ]
+      },
+      "missing": {
+        "line_style": "dotted",
+        "dash_px": [
+          1.5,
+          3
+        ]
+      }
+    },
+    "work_closed": {
+      "_comment": "1.6.75 (MICRO-PT96, E.D. 22 Dec 2026: «Un work chiuso è un nodo unico») · A WORK CLOSED in the Matrix is ONE node, in the lane where it is born (its first epoch), at the centre of the place its members took (the layout is em-core's, the current arrangement its sketch; the lanes close up). A `shape` pill with the border of `work_life` and, crowned, the outer line of `work_crown.frame`; the plate «▸ ♛ name» and under it the count of units and parts. INSIDE: its members and those of its sub-works, their PARTS (is_part_of towards a member) and their PARADATA — a node used in more contexts is instanced (EM's rule, as for documents): the closed work takes its own instance of a shared document, the units outside keep theirs; no paradata group is left without its unit. RELATIONS (`relations`): one line per unit outside and per direction, «×N» when it stands for more than one; a click lists the real relations with the member they belong to; a physical relation (abuts, cuts, fills, overlies…) keeps its own line (edge_style), distinct from «is after». IN BETWEEN (`in_between`): a unit outside that comes after some members and before others stands beside the node with an amber dashed stroke saying how many arrows go up and how many come down; it becomes a member only when the person confirms it and the datamodel admits its type. LIFE OVER MORE EPOCHS (`life_line`): the node stands where the work is born and draws the continuity node's sign (node_styles.BR): the life line up to the last epoch it lives in, the black rhombus where it stops living, no rhombus when it still lives; the arrows meet the line at the height of their epoch. Drawing only: no BR is written. NESTED: a work inside another is drawn once, in its innermost container (as `node_styles.FunctionalUnitNodeGroup.pattern.relations.nested`). A unit in two works: an instance in each, no number (`shared_member.mark` none); closing one takes only its instance; each work keeps its own arrows, as if read alone. A view state: never written in the document.",
+      "shape": "pill",
+      "min_width_px": 150,
+      "height_px": 44,
+      "relations": {
+        "per": "external unit and direction",
+        "count_label": "×N",
+        "physical_keeps_edge_style": true
+      },
+      "in_between": {
+        "colour": "#b56a00",
+        "line_style": "dashed",
+        "dash_px": [
+          5,
+          4
+        ]
+      },
+      "life_line": {
+        "sign_from": "node_styles.BR",
+        "width_px": 8
+      }
     }
   },
   "threed_style": {

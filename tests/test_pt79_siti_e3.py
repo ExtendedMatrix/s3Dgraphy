@@ -240,7 +240,7 @@ def _rules():
 
 def test_4_the_corner_marks_and_the_variant_are_declared_and_approved():
     r = _rules()
-    assert r["version"] == "1.6.74"
+    assert r["version"] in ("1.6.74", "1.6.75")  # 1.6.75 MICRO-PT96
     t = r["2d_render_glyph_types"]
     cm = t["corner_marks"]
     assert cm["by_type"] == {"UL": "mark:hammer"}

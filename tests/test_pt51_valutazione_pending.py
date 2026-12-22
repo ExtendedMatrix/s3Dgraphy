@@ -21,7 +21,7 @@ def _vr():
 
 def test_the_dashed_valuation_is_called_pending():
     vr = _vr()
-    assert vr["version"] in ("1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74") and "MICRO-PT51" in vr["_changelog"]["1.6.68"]  # 1.6.69 MICRO-DM4
+    assert vr["version"] in ("1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74", "1.6.75") and "MICRO-PT51" in vr["_changelog"]["1.6.68"]  # 1.6.69 MICRO-DM4
     t = vr["2d_render_glyph_types"]
     v = t["variant_glyphs"]["heritage_valuation:pending"]
     assert v["of"] == "heritage_valuation"

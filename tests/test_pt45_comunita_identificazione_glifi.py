@@ -310,7 +310,7 @@ def test_the_glyphs_are_drawn_from_the_hc1_facade():
     crown «in attesa», redrawn as an outline and still a draft
     (tests/test_pt48_glifi_approvati_corona_chiara.py)."""
     vr = _json("em_visual_rules.json")
-    assert vr["version"] in ("1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74") and "1.6.65" in vr["_changelog"]
+    assert vr["version"] in ("1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74", "1.6.75") and "1.6.65" in vr["_changelog"]
     gl = vr["2d_glyphs"]
     for key, src, draft in (("heritage_valuation", "hdto/heritage_valuation.svg", False),
                             ("heritage_valuation:pending", "hdto/heritage_valuation_proposal.svg", False),
