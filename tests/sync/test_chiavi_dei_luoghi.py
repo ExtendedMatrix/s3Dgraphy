@@ -99,7 +99,7 @@ def test_the_importer_writes_the_keys_of_em_place_level(tmp_path):
 def test_the_mapping_says_the_level_of_each_place_column():
     from s3dgraphy.mappings import mapping_registry
     m = mapping_registry.load_mapping("pyarchinit_us_mapping", "pyarchinit")
-    assert m["version"] == "1.6.10"   # MICRO-PT68 (the levels unchanged)
+    assert m["version"] == "1.7.0"   # MICRO-PT94; MICRO-PT68 (the levels unchanged)
     cols = m["column_mappings"]
     assert {c: cols[c]["place_level"] for c in PLACES} == PLACE_LEVELS
     assert set(PLACE_LEVELS.values()) <= EM_PLACE_LEVEL

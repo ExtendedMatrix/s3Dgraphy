@@ -251,9 +251,18 @@ class PyArchInitImporter(BaseImporter):
         If no template is declared, fall back to the pre-1.6 behaviour:
         ``str(row_dict[id_column])``.
         """
-        template = (
-            _settings_of(getattr(self, 'mapping', None)).get('node_name_template')
-        )
+        settings = _settings_of(getattr(self, 'mapping', None))
+        # MICRO-PT94 · grammar 1.9: ``name_compose`` (a composition: parts,
+        # separator falling with an empty part, first non-empty, case, zeros,
+        # substitutions) wins over the template; its ``site_code`` part is the
+        # code given at import (``compose_params``), empty when none was given
+        spec = settings.get('name_compose')
+        if isinstance(spec, dict):
+            from ..mappings import compose as _compose
+            composed = _compose.value(spec, row_dict,
+                                      getattr(self, 'compose_params', None) or {})
+            return composed or str(row_dict[id_column])
+        template = settings.get('node_name_template')
         if not template:
             return str(row_dict[id_column])
 
@@ -299,6 +308,9 @@ class PyArchInitImporter(BaseImporter):
             # value. Empty / None components are omitted from the
             # composite name.
             node_name = self._resolve_node_name(row_dict, id_column)
+            # MICRO-PT94 · the label only makes a unit UNIQUE: two rows (two
+            # keys of us_table) with one label are said, never renumbered
+            duplicate = self._note_label(node_name, row_dict)
             
             # print(f"\n=== Processing pyArchInit row ===")
             # print(f"Node name from DB: {node_name}")
@@ -309,6 +321,10 @@ class PyArchInitImporter(BaseImporter):
             
             # 3️⃣ Try to find existing node by NAME (not ID!)
             existing_node = self._find_node_by_name(node_name)
+            if duplicate and not is_enriching_existing:
+                # a unit this import made from ANOTHER row: two units, never
+                # one — the second keeps its own node (the label is said twice)
+                existing_node = None
             
             if existing_node:
                 # ✅ Node found in existing graph: only add properties
@@ -424,6 +440,28 @@ class PyArchInitImporter(BaseImporter):
         except KeyError as e:
             self.warnings.append(f"Missing required column: {str(e)}")
             raise
+
+    #: MICRO-PT94 · the keys of the row a label is said for
+    _LABEL_KEY = ("sito", "area", "settore", "unita_tipo", "us")
+
+    def _note_label(self, label: str, row_dict: Dict[str, Any]) -> bool:
+        """Remember which row made ``label``; ``True`` when another row
+        (another key of us_table) made it first — a duplicate label."""
+        rows = self.__dict__.setdefault("label_rows", {})
+        key = {k: str(row_dict.get(k) if row_dict.get(k) is not None else "").strip()
+               for k in self._LABEL_KEY}
+        seen = rows.setdefault(str(label), [])
+        if key in seen:
+            return False
+        seen.append(key)
+        return len(seen) > 1
+
+    def label_duplicates(self) -> List[Dict[str, Any]]:
+        """MICRO-PT94 · ``[{label, rows: [{sito, area, settore, unita_tipo,
+        us}]}]`` — the labels more than one row of this import produced. The
+        import does not renumber nor invent: the list is what a person reads."""
+        from ..mappings.compose import duplicates
+        return duplicates(self.__dict__.get("label_rows") or {})
 
     #: the unita_tipo that make their own class (the two voids, POL6)
     _VOID_TYPES = ("USN", "USNt")

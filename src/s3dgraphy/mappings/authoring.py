@@ -220,7 +220,20 @@ from typing import Any, Dict, List, Optional, Tuple
 #: on a column — more than one arrival for a column of a TABLE, each item an
 #: arrival of the same value (:func:`expand_also`: ``name#2``… with
 #: ``source_column``). A 1.7 reader imports the first arrival only.
-SCHEMA_VERSION = "1.8"
+#: "1.9" (MICRO-PT94, E.D. 22 Dec 2026, the descriptions of pyArchInit's fields
+#: by Enzo Cocca): the COMPOSITION of a value (:mod:`.compose`) — 
+#: ``source_settings.name_compose``, the label of a record composed from parts
+#: (columns, fixed text, the first non-empty of more columns, a parameter given
+#: at import: ``site_code``), with a separator that falls with an empty part,
+#: case, zeros in front, a table of substitutions; ``compose`` on an entry, a
+#: DERIVED arrival (never goes back); and ``source_list`` on a column (mapped
+#: or excluded) — ``{code, name, open?}``, the list of the source's own
+#: thesaurus the column is chosen from (pyArchInit «2.3 Definizione
+#: stratigrafica»), said and not imported: the words travel as they are
+#: (``open``: the source accepts a word outside the list). A 1.8 reader reads
+#: ``node_name_template`` (kept beside ``name_compose``), ignores composed
+#: arrivals (no column has their name) and ``source_list``.
+SCHEMA_VERSION = "1.9"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -394,6 +407,51 @@ def check_also(columns: Dict[str, Any], errors: List[str]) -> None:
                               f"property_name, is_linked_entity or is_description")
 
 
+# ── MICRO-PT94 · grammar 1.9 · the lists of the source ───────────────────────
+
+def check_source_lists(mapping: Dict[str, Any], errors: List[str]) -> None:
+    """The shape of ``source_list`` on a column, mapped or excluded:
+    ``{code, name, open?}`` — the source's own list the column is chosen from."""
+    blocks = [("column", mapping.get("column_mappings") or {}),
+              ("excluded column", mapping.get("excluded_columns") or {})]
+    for kind, block in blocks:
+        if not isinstance(block, dict):
+            continue
+        for name, column in block.items():
+            if not isinstance(column, dict) or "source_list" not in column:
+                continue
+            sl = column["source_list"]
+            where = f"{kind} {name!r}: source_list"
+            if not isinstance(sl, dict):
+                errors.append(f"{where} is an object {{code, name, open?}}")
+                continue
+            for key in sl:
+                if key not in ("code", "name", "open"):
+                    errors.append(f"{where}: {key!r} is not one of code, name, open")
+            if not (isinstance(sl.get("name"), str) and sl["name"].strip()):
+                errors.append(f"{where} names the list (name)")
+            if "code" in sl and not isinstance(sl["code"], str):
+                errors.append(f"{where}: code is a string («2.3»)")
+            if "open" in sl and not isinstance(sl["open"], bool):
+                errors.append(f"{where}: open is true or false")
+
+
+def _source_side_columns(mapping: Dict[str, Any]) -> set:
+    """The columns a mapping reads beside its entries (excluded, epochs, acts)."""
+    out = set((mapping.get("excluded_columns") or {}).keys())
+    for col in (mapping.get("column_mappings") or {}).values():
+        if isinstance(col, dict):
+            for key in ("act_date_column", "act_year_column"):
+                if col.get(key):
+                    out.add(str(col[key]))
+    for item in mapping.get("epoch_mappings") or []:
+        if isinstance(item, dict):
+            for key in ("period_column", "phase_column", "site_column"):
+                if item.get(key):
+                    out.add(str(item[key]))
+    return out
+
+
 def fill_also(row: Dict[str, Any], columns: Dict[str, Any]) -> Dict[str, Any]:
     """A row read from a source, with the value of its column under the name
     of every arrival that reads it (``source_column``, grammar 1.8) — in
@@ -546,6 +604,18 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
     check_also(columns, errors)
     columns = expand_also(columns)
     settings = source_settings(mapping)
+    # MICRO-PT94 · grammar 1.9: the compositions (label, arrivals) and the
+    # source's lists
+    from . import compose as _compose
+    _compose.check_settings(settings, errors)
+    _compose.check_columns(columns, errors)
+    check_source_lists(mapping, errors)
+    if isinstance(settings.get("name_compose"), dict):
+        _missing = [c for c in _compose.columns_of(settings["name_compose"])
+                    if c not in columns and c not in _source_side_columns(mapping)]
+        if _missing:
+            warnings.append(f"source_settings.name_compose reads {', '.join(_missing)}, "
+                            f"which the mapping neither maps nor excludes")
     fmt = str(settings.get("format_type") or "").lower()
     if fmt not in FORMATS:
         errors.append(f"source_settings.format_type {fmt!r} is not one of "
@@ -603,7 +673,8 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
             warnings.append(f"column {name!r}: a period read from a catalogue is the "
                             f"record's interpretation — a CIDOC entity E4 Period, out of "
                             f"the lanes until a person validates it and dates it")
-        if fmt == "xml" and not column.get("source_path") and "constant" not in column:
+        if fmt == "xml" and not column.get("source_path") and "constant" not in column \
+                and "compose" not in column:
             warnings.append(f"column {name!r}: an XML field needs source_path")
         if column.get("is_linked_entity"):
             _check_linked_entity(name, column, columns, index, errors, warnings)
@@ -2484,6 +2555,11 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
             # ok with an EMPTY graph. Measured by the csv↔xlsx parity test, which
             # is exactly the failure a parity test exists to catch.
             importer._use_existing_graph = bool(enrich_only)
+        # MICRO-PT94 · grammar 1.9: the values given at import (the site's
+        # code) for the compositions — the label, a composed arrival
+        site_code = site_code_for(options, _site)
+        if site_code and not isinstance(importer, _PackageRun):
+            importer.compose_params = {"site_code": site_code}
         if not isinstance(importer, _PackageRun):
             importer.parse()
         relations = _handled_relations(normalized, fmt, source, importer, target,
@@ -2499,6 +2575,11 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                 "warnings": warnings,
                 "errors": [f"{type(exc).__name__}: {exc}"]}
     unmatched = [str(k) for k in (getattr(importer, "unmatched", []) or [])]
+    # MICRO-PT94 · the labels more than one row produced: said, never renumbered
+    label_duplicates = (importer.label_duplicates()
+                        if callable(getattr(importer, "label_duplicates", None)) else [])
+    if label_duplicates:
+        warnings.append(duplicates_line(label_duplicates))
 
     # MICRO-PT78 · rule (a) of «one person, one node» at import: a person this
     # import made with the ORCID of an author of the graph becomes that author
@@ -2523,6 +2604,9 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
         graph_name = source_graph_name(normalized, fmt, source, importer)
         if graph_name:
             target.name = graph_name
+    if site_code:
+        # MICRO-PT94 · the site's code, where the graph keeps its study's code
+        _write_site_code(target, site_code, warnings)
 
     added_nodes = [n for n in target.nodes if n.node_id not in before_nodes]
     lang_of_source = normalized["source_settings"].get("source_lang")
@@ -2601,7 +2685,64 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
         # MICRO-PT82 · the natures of the layer the genre of a sheet proposed
         # (a USR coating, a USM construction): [{unit, kind, nature, property}]
         **({"layer_nature_proposed": nature_proposed} if nature_proposed else {}),
+        # MICRO-PT94 · the site's code given at import (the label's first
+        # part, written as the study's code) and the labels said twice
+        "site_code": site_code or None,
+        "label_duplicates": label_duplicates,
     }
+
+
+# ── MICRO-PT94 · the site's code, given once at import ───────────────────────
+
+def site_code_for(options: Optional[Dict[str, Any]], site: Optional[str] = None) -> Optional[str]:
+    """The code a person gave for ``site`` at import: ``options["site_codes"]
+    [site]``, else ``options["site_code"]``; ``None`` when nobody gave one."""
+    options = options or {}
+    codes = options.get("site_codes")
+    if isinstance(codes, dict) and site is not None:
+        code = str(codes.get(site) or "").strip()
+        if code:
+            return code
+    code = str(options.get("site_code") or "").strip()
+    return code or None
+
+
+def site_code_proposal(graph: Any = None) -> Optional[str]:
+    """What the import proposes as the site's code: the code the graph
+    already keeps (:func:`s3dgraphy.hdto.study_code`), else ``None`` — never
+    invented."""
+    if graph is None:
+        return None
+    from ..hdto import study_code
+    return study_code(graph) or None
+
+
+def _write_site_code(graph: Any, code: str, warnings: List[str]) -> None:
+    """The site's code written where the graph keeps the code of its study
+    (``StudyNode.data.code``): a graph without one gets it confirmed; a graph
+    whose code is another is not changed, and it is said."""
+    from ..hdto import confirm_study_code, propose_study_code, study_code, is_code_proposed
+    have = study_code(graph)
+    if have and have != code and not is_code_proposed(graph):
+        warnings.append(f"the graph's code is {have!r}: the labels were made with "
+                        f"{code!r}, the code of the study is not changed")
+        return
+    if not have:
+        propose_study_code(graph)
+    try:
+        confirm_study_code(graph, code)
+    except ValueError as exc:                       # a confirmed code: not changed
+        warnings.append(str(exc))
+
+
+def duplicates_line(dups: List[Dict[str, Any]]) -> str:
+    """One warning line for the labels said twice (MICRO-PT94)."""
+    def row(r: Dict[str, Any]) -> str:
+        return "/".join(str(r.get(k) or "–") for k in ("area", "settore", "unita_tipo", "us"))
+    shown = "; ".join(f"{d['label']} ({', '.join(row(r) for r in d['rows'])})" for d in dups[:10])
+    more = f" and {len(dups) - 10} more" if len(dups) > 10 else ""
+    return (f"{len(dups)} label(s) produced by more than one row — not renumbered, "
+            f"each row keeps its own unit: {shown}{more}")
 
 
 def _site_graph(site: str):
@@ -2654,6 +2795,7 @@ def _apply_per_site(sites: List[str], mapping: Dict[str, Any], source: str, *,
     merged_text: List[str] = []
     unmatched: List[str] = []
     natures: List[Dict[str, Any]] = []
+    dups: List[Dict[str, Any]] = []
     stamp = None
     for site in sites:
         one = apply_mapping(mapping, source, mode=mode, mapping_name=mapping_name,
@@ -2686,12 +2828,14 @@ def _apply_per_site(sites: List[str], mapping: Dict[str, Any], source: str, *,
         merged_text += one.get("persons_merged_text") or []
         unmatched += one.get("unmatched") or []
         natures += one.get("layer_nature_proposed") or []
+        dups += [{**d, "site": site} for d in one.get("label_duplicates") or []]
         stamp = one.get("injector")
         for w in one.get("warnings") or []:
             line = f"{site}: {w}" if w not in warnings else w
             if line not in warnings:
                 warnings.append(line)
         parts.append({"site": site, "graph_id": g.graph_id, "rows": one.get("rows", 0),
+                      "site_code": one.get("site_code"),
                       "nodes": len(g.nodes), "edges": len(g.edges),
                       "relations_by_type": dict(r.get("by_type") or {})})
     first = next(iter(graphs))
@@ -2713,6 +2857,7 @@ def _apply_per_site(sites: List[str], mapping: Dict[str, Any], source: str, *,
         "errors": [],
         **({"relations": {**rel, "by_type": rel_by_type}} if rel["handled_by"] else {}),
         **({"layer_nature_proposed": natures} if natures else {}),
+        "label_duplicates": dups,
     }
 
 

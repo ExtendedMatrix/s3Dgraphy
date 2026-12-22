@@ -76,6 +76,28 @@ def note_counts(mapping: Dict[str, Any]) -> Dict[str, int]:
 FAMILIES = ("em_units", "em_time", "em", "cidoc", "hdto", "dln", "qualia", "graph")
 
 
+def label_of(mapping: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """MICRO-PT94 · the label of a record as the editor shows it: ``{compose,
+    from_template, template, columns, params}`` — the composition
+    (``name_compose``, else ``node_name_template`` read as one), whether it
+    came from the template, the columns it reads, the values asked at import.
+    ``None`` for a package or a mapping whose label is the bare id."""
+    from .authoring import is_package, source_settings
+    from . import compose
+    if is_package(mapping):
+        return None
+    settings = source_settings(mapping)
+    spec = compose.name_compose_of(settings)
+    if spec is None:
+        return None
+    return {"compose": spec,
+            "from_template": not isinstance(settings.get("name_compose"), dict),
+            "template": settings.get("node_name_template"),
+            "columns": compose.columns_of(spec),
+            "params": compose.params_of(spec),
+            "errors": compose.check(spec)}
+
+
 @lru_cache(maxsize=1)
 def _section_of_type() -> Dict[str, str]:
     """EM node type (abbreviation or class) → the datamodel section it is in."""
@@ -685,8 +707,16 @@ def import_plan(mapping: Dict[str, Any], source: str) -> Dict[str, Any]:
     per_site = len(graphs) > 1
     if not per_site:
         graphs = [{"name": None, "id": None, "rows": rows}]
+    # MICRO-PT94 · what the label asks at import (the site's code) and how it
+    # reads on the first rows of the source, the code still empty
+    label = label_of(mapping)
+    asks = list(label["params"]) if label else []
+    sample = None
+    if label and not label["errors"]:
+        from . import compose
+        sample = compose.preview(label["compose"], compose.rows_of_fields(got.get("fields") or []))
     return {"format": fmt, "table": table, "rows": rows, "graphs": graphs,
-            "per_site": per_site, "coverage": cov}
+            "per_site": per_site, "coverage": cov, "asks": asks, "label_sample": sample}
 
 
 # ── the preview: a small graph from the first rows ───────────────────────────

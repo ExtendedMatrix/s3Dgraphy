@@ -1,18 +1,52 @@
 {
   "name": "pyArchInit US Table",
-  "description": "Mapping for pyArchInit us_table -> Extended Matrix graph. Tier 1: identity via node_uuid passthrough (#14; canonical UUID v7 column added by the pyArchInit node_uuid backfill migration), spatial via LocationNodeGroup (#24), and intrinsic qualia typed -> CIDOC (E54 Dimension / E55 Type / E57 Material) through em_qualia_types.json. Tier 2 (this version): periodo/fase -> EpochNode via has_first_epoch / survive_in_epoch (resolved against periodizzazione_table by epoch_mappings), documentazione/doc_usv -> DocumentNode via has_documentation, schedatore/direttore_us/responsabile_us -> AuthorNode, the author of an act (ActivityNodeGroup: recording / excavation / revision) via has_author, the unit is_in_activity of the act (1.6.7). 1.6.8: a place says its level with the key of em-place-level (place_level: quad_par → quadrato, ambient → ambiente), not the name of the column. 1.6.9 (MICRO-PT68): every column with a certain destination operates both ways (consistenza → texture, affidabilita → certainty_level, formazione → origin_type, the dates of the acts, campioni → SampleNode, rapporti named); every other column of us_table is in excluded_columns with a note that says why and what is needed to decide (mapping schema 1.1: notes, excluded_columns). 1.6.10 (MICRO-PT83): the voices of rapporti may carry their notes (mapping grammar 1.7, voices): «Uguale a» is to validate.",
-  "version": "1.6.10",
+  "description": "Mapping for pyArchInit us_table -> Extended Matrix graph. Tier 1: identity via node_uuid passthrough (#14; canonical UUID v7 column added by the pyArchInit node_uuid backfill migration), spatial via LocationNodeGroup (#24), and intrinsic qualia typed -> CIDOC (E54 Dimension / E55 Type / E57 Material) through em_qualia_types.json. Tier 2 (this version): periodo/fase -> EpochNode via has_first_epoch / survive_in_epoch (resolved against periodizzazione_table by epoch_mappings), documentazione/doc_usv -> DocumentNode via has_documentation, schedatore/direttore_us/responsabile_us -> AuthorNode, the author of an act (ActivityNodeGroup: recording / excavation / revision) via has_author, the unit is_in_activity of the act (1.6.7). 1.6.8: a place says its level with the key of em-place-level (place_level: quad_par → quadrato, ambient → ambiente), not the name of the column. 1.6.9 (MICRO-PT68): every column with a certain destination operates both ways (consistenza → texture, affidabilita → certainty_level, formazione → origin_type, the dates of the acts, campioni → SampleNode, rapporti named); every other column of us_table is in excluded_columns with a note that says why and what is needed to decide (mapping schema 1.1: notes, excluded_columns). 1.6.10 (MICRO-PT83): the voices of rapporti may carry their notes (mapping grammar 1.7, voices): «Uguale a» is to validate. 1.7.0 (MICRO-PT94, E.D. 22 Dec 2026): rebuilt on the dictionary of pyArchInit's fields by Enzo Cocca — his description and use on every column (a note), the thesaurus list it is chosen from (source_list, grammar 1.9), the system columns said as such, the columns to decide reviewed (funz_statica → structural_role, rifinitura_usm → finish, to validate), and the label composed with the site's code (name_compose).",
+  "version": "1.7.0",
   "table_settings": {
     "format_type": "sqlite",
     "table_name": "us_table",
     "node_name_template": "{area}.{settore}.{unita_tipo}{us}",
-    "_comment_template": "Human-readable label, unique WITHIN a site: location (area.settore, dot-separated) + type+number attached (USM1). Site is NOT in the GraphML label (added only in the 3D scene for multi-site). Stable identity is the UUID (entity_uuid -> node_id), not the name. Empty components collapse (1..US1 -> 1.US1)."
+    "_comment_template": "Human-readable label: it only makes a unit UNIQUE (Blender, large scenes); every datum stays in the graph as nodes and the way back never reads anything from the label. 1.7.0 (MICRO-PT94, grammar 1.9): name_compose = {site_code}.{area}.{settore}.{unita_tipo}{us} (GT16.1.1.USM102) — site_code is chosen ONCE at import (pyArchInit's site_table has only the full name) and written as the study's code (StudyNode.data.code); an empty part falls with its dot. node_name_template is the same composition without the site code: what a reader of grammar 1.8 or older (pyArchInit's copy) reads. Two rows with one label are said by the import, never renumbered. Stable identity is the UUID (node_uuid -> node_id).",
+    "name_compose": {
+      "parts": [
+        {
+          "param": "site_code"
+        },
+        {
+          "column": "area"
+        },
+        {
+          "column": "settore"
+        },
+        {
+          "parts": [
+            {
+              "column": "unita_tipo"
+            },
+            {
+              "column": "us"
+            }
+          ],
+          "separator": ""
+        }
+      ],
+      "separator": "."
+    }
   },
   "column_mappings": {
     "sito": {
       "is_filter": true,
       "filter_required": true,
-      "display_name": "Site"
+      "display_name": "Site",
+      "notes": [
+        {
+          "text": "«Nome del sito archeologico a cui appartiene l'unità. Primo elemento della chiave univoca della scheda (sito + area + US + unità tipo).» Uso: Obbligatorio. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "unita_tipo": {
       "is_filter": true,
@@ -21,28 +55,75 @@
       "_comment": "Drives the StratigraphicNode subclass (US/USM/USV...) and is a name component.",
       "notes": [
         {
+          "text": "«Tipo di unità: stratigrafica (US), muraria (USM), virtuale (USVs strutturale, USVn non strutturale), documentaria (USD), reperto speciale (SF, VSF), nodi di paradati dell'Extended Matrix (DOC documento, Extractor/EXT, Combinar/COMB, property/PROP) e altri tipi del vocabolario s3dgraphy. Quarto elemento della chiave univoca (sito + area + US + unità tipo).» Uso: Obbligatorio. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "CON (pyArchInit) becomes the EM continuity node, whose EM code is BR, and goes back as CON (source_code). Asked to Enzo on 27 Nov 2026: is CON in pyArchInit the EM continuity node? No answer yet.",
           "status": "to_validate",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
+          "transient": true
+        },
+        {
+          "text": "nel nodo stratigrafico em, il nome (che poi è un label) del nodo è la concatenazione di sito + tipo di us + numero di us. laddove la numerazione permette di ricominiciare con gli stessi numeri di us in aree e settori adiacenti dello scavo allora anche essi fanno parte della label (sito.area.settore.us_type.numerous). la label in em è univoca per design",
+          "status": "uncertain",
+          "author": "Emanuel Demetrescu",
+          "orcid": "0000-0002-5065-7970",
+          "date": "2026-12-21",
+          "transient": true
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): the label E.D. asks for (note of 21 Dec) is table_settings.name_compose: {site_code}.{area}.{settore}.{unita_tipo}{us} (GT16.1.1.USM102), the site's code given once at import, empty parts falling with their dot; the template stays for pyArchInit's copy of the library. To validate.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
           "transient": true
         }
       ]
     },
     "us": {
       "node_type": "US",
-      "is_id": true
+      "is_id": true,
+      "notes": [
+        {
+          "text": "«Numero identificativo dell'unità stratigrafica (o muraria, virtuale, documento…), assegnato dallo scavatore. Terzo elemento della chiave univoca.» Uso: Obbligatorio. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "node_uuid": {
       "is_passthrough": true,
       "display_name": "Stable UUID",
-      "_comment": "Tier-1 identity: value becomes node_id (== EMid, UUID v7) for idempotent re-import. CANONICAL column = 'node_uuid' (UUID v7), added + backfilled by pyArchInit migration scripts/migrations/2026_05_node_uuid_backfill.py on us_table/inventario_materiali_table/periodizzazione_table (fresh uuid7 per row, NOT copied from the legacy v4 'entity_uuid'); this is what Enzo's graph_ingestor reads. On a PRE-migration DB the column is absent -> importer falls back to uuid4 (run the migration first for idempotent ids). The resident demo DB is pre-migration (only legacy 'entity_uuid')."
+      "_comment": "Tier-1 identity: value becomes node_id (== EMid, UUID v7) for idempotent re-import. CANONICAL column = 'node_uuid' (UUID v7), added + backfilled by pyArchInit migration scripts/migrations/2026_05_node_uuid_backfill.py on us_table/inventario_materiali_table/periodizzazione_table (fresh uuid7 per row, NOT copied from the legacy v4 'entity_uuid'); this is what Enzo's graph_ingestor reads. On a PRE-migration DB the column is absent -> importer falls back to uuid4 (run the migration first for idempotent ids). The resident demo DB is pre-migration (only legacy 'entity_uuid').",
+      "notes": [
+        {
+          "text": "«Identificativo (UUID v7) del nodo nel grafo stratigrafico.» Uso: Compilato dal plugin (migrazione o creazione); collega il record al grafo s3dgraphy/Extended Matrix. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "d_stratigrafica": {
       "node_type": "US",
       "is_description": true,
       "target_id_column": "us",
       "notes": [
+        {
+          "text": "«Definizione oggettiva dell'unità per come appare sul terreno (strato, taglio, riempimento, struttura…), senza interpretazione.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "Today the unit's description. The ICCD 2021 sheet reads two boxes: DEFINIZIONE (PropertyNode definition, scheme em-us-definizione) and DESCRIZIONE (the node's description); pyArchInit has d_stratigrafica (a short definition, «Strato di terra bruna») and descrizione (the long text, excluded here). Which one is the description and whether d_stratigrafica becomes the definition quale: E.D. to decide.",
           "status": "uncertain",
@@ -51,7 +132,12 @@
           "transient": true,
           "about": "is_description"
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.3",
+        "name": "Definizione stratigrafica",
+        "open": true
+      }
     },
     "area": {
       "node_type": "LocationNodeGroup",
@@ -60,21 +146,58 @@
       "is_filter": true,
       "filter_required": false,
       "display_name": "Area",
-      "description": "Excavation area"
+      "description": "Excavation area",
+      "notes": [
+        {
+          "text": "«Area (o zona) di scavo all'interno del sito. Secondo elemento della chiave univoca.» Uso: Obbligatorio. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ],
+      "source_list": {
+        "code": "2.43",
+        "name": "Area",
+        "open": true
+      }
     },
     "settore": {
       "node_type": "LocationNodeGroup",
       "location_kind": "study",
       "place_level": "settore",
       "display_name": "Sector",
-      "description": "Excavation sector"
+      "description": "Excavation sector",
+      "notes": [
+        {
+          "text": "«Settore dello scavo in cui si trova l'unità.» Uso: Si sceglie dalla tendina (sigle del thesaurus 2.1, si usa la sigla breve) o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ],
+      "source_list": {
+        "code": "2.1",
+        "name": "Settore",
+        "open": true
+      }
     },
     "saggio": {
       "node_type": "LocationNodeGroup",
       "location_kind": "study",
       "place_level": "saggio",
       "display_name": "Trench",
-      "description": "Sondage / trench"
+      "description": "Sondage / trench",
+      "notes": [
+        {
+          "text": "«Saggio (trincea, sondaggio) in cui è stata individuata l'unità.» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "quad_par": {
       "node_type": "LocationNodeGroup",
@@ -85,12 +208,26 @@
       "_comment": "1.6.6 (E.D., 27 Nov 2026): a place, like saggio — a LocationNodeGroup of kind study, is_in_location from the unit. Until 1.6.5 it was copied on the unit's node.data by the projector. 1.6.8 (E.D., 27 Nov 2026): its level is quadrato, the key of em-place-level (ICCD US 2021: QUADRATO/I) — the «parete» of pyArchInit's «Quadrato/Parete» is not a place and is no concept; the column's name lives only here and in the way back (unit_row.place_columns).",
       "notes": [
         {
+          "text": "«Quadrato della griglia di scavo o parete (per le murature) in cui si trova l'unità.» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "Level quadrato (em-place-level, ICCD US 2021: QUADRATO/I) since 1.6.8, E.D. 27 Nov 2026. The «parete» of pyArchInit's «Quadrato/Parete» is not a place and is lost as a concept: confirm with Enzo that no row writes a wall there.",
           "status": "to_validate",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true,
           "about": "place_level"
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo answers part of the 18 Dec question: «Quadrato della griglia di scavo o parete (per le murature)» — on a masonry row the value may be a wall, which is not a square. The level quadrato fits the excavation rows only.",
+          "status": "uncertain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
         }
       ]
     },
@@ -102,6 +239,13 @@
       "description": "Functional space / room",
       "_comment": "1.6.8 (E.D., 27 Nov 2026): its level is ambiente, the key of em-place-level (a room: a place answering where). Until 1.6.7 a place of kind functional carried no level.",
       "notes": [
+        {
+          "text": "«Ambiente (vano) dell'edificio in cui si trova l'unità.» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "Level ambiente (em-place-level) since 1.6.8; kind functional. A room answers «where», not «what for»: confirm the kind (functional vs study) with Enzo.",
           "status": "to_validate",
@@ -118,43 +262,135 @@
       "display_name": "Interpretation",
       "notes": [
         {
+          "text": "«Interpretazione funzionale dell'unità (livellamento, crollo, fondazione, riempimento di buca…). Per i tipi non stratigrafici (DOC, Extractor, Combinar, property, CON) l'etichetta cambia e il campo contiene la descrizione del nodo.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "interpretation quale. pyArchInit also has interpretazione (excluded): ICCD 2021 writes INTERPRETAZIONE as the description of the definition property, falling back on interpretation. Two columns, one quale: which one travels (or both, one as description)?",
           "status": "to_validate",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Per i tipi non stratigrafici (DOC, Extractor, Combinar, property, CON) l'etichetta cambia e il campo contiene la descrizione del nodo». On a paradata row it is the node's description, not an interpretation: to decide (the import is unchanged).",
+          "status": "uncertain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.4",
+        "name": "Definizione interpretata",
+        "open": true
+      }
     },
     "lunghezza_max": {
       "node_type": "PropertyNode",
       "property_name": "Length",
-      "display_name": "Length (max)"
+      "display_name": "Length (max)",
+      "notes": [
+        {
+          "text": "«Lunghezza dell'unità.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. Nella scheda: «Lunghezza media (metri) (sic: l'etichetta dice «media», la colonna è la lunghezza massima)». (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "larghezza_media": {
       "node_type": "PropertyNode",
       "property_name": "Width",
-      "display_name": "Width (mean)"
+      "display_name": "Width (mean)",
+      "notes": [
+        {
+          "text": "«Larghezza dell'unità.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. Nella scheda: «Larghezza max (metri) (sic: l'etichetta dice «max», la colonna è la larghezza media)». (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "altezza_max": {
       "node_type": "PropertyNode",
       "property_name": "Height",
-      "display_name": "Height (max)"
+      "display_name": "Height (max)",
+      "notes": [
+        {
+          "text": "«Spessore dell'unità (nella scheda si chiama «Spessore»; la colonna conserva il nome storico di altezza massima).» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Spessore dell'unità (nella scheda si chiama «Spessore»; la colonna conserva il nome storico di altezza massima)». Mapped to Height since 1.6: by Enzo's words it is the thickness — but Thickness is spessore_usm's (see its note). E.D. to decide; the value travels as before until then.",
+          "status": "uncertain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        }
+      ]
     },
     "profondita_max": {
       "node_type": "PropertyNode",
       "property_name": "Depth",
-      "display_name": "Depth (max)"
+      "display_name": "Depth (max)",
+      "notes": [
+        {
+          "text": "«Profondità massima dell'unità (tipicamente di un taglio o di una fossa).» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "spessore_usm": {
       "node_type": "PropertyNode",
       "property_name": "Thickness",
-      "display_name": "Thickness (USM)"
+      "display_name": "Thickness (USM)",
+      "notes": [
+        {
+          "text": "«Spessore dello strato di legante fra gli elementi della muratura. Solo per USM.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Spessore dello strato di legante fra gli elementi della muratura» (in cm) — the binder's thickness, a measure of a component of the masonry, not of the unit. Mapped to Thickness since 1.6: E.D. to decide (with altezza_max, which is the unit's thickness).",
+          "status": "uncertain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        }
+      ]
     },
     "colore": {
       "node_type": "PropertyNode",
       "property_name": "Color",
-      "display_name": "Colour"
+      "display_name": "Colour",
+      "notes": [
+        {
+          "text": "«Colore prevalente del deposito.» Uso: Si sceglie dalla tendina o si scrive (si può indicare anche il codice Munsell). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ],
+      "source_list": {
+        "code": "201.201",
+        "name": "Colore legante",
+        "open": true
+      }
     },
     "consistenza": {
       "node_type": "PropertyNode",
@@ -163,6 +399,13 @@
       "_comment": "1.6.9 (MICRO-PT68): the quale texture, as the ICCD 2021 sheet reads CONSISTENZA (templates/iccd-us-2021, verdict vocabulary, qualia texture). Until 1.6.8 property_name «Compaction», not a quale (refused by the contract); an older graph's Compaction node still goes back to this column (unit_row.LEGACY_PROPERTY_NAMES). The node id is now <unit>_texture.",
       "notes": [
         {
+          "text": "«Consistenza (compattezza) del deposito.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "The values are pyArchInit's words in the site's language (Compatta, Friabile, Compact…), not the keys of the texture vocabulary (smooth, rough, granular…) nor yet of em-us-consistenza: the value travels as it is. A vocabulary alignment is open.",
           "status": "to_validate",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -170,17 +413,118 @@
           "transient": true,
           "about": "property_name"
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.11",
+        "name": "Consistenza",
+        "open": true
+      }
     },
     "tecnica_muraria_usm": {
       "node_type": "PropertyNode",
       "property_name": "Construction Technique",
-      "display_name": "Masonry technique"
+      "display_name": "Masonry technique",
+      "notes": [
+        {
+          "text": "«Tecnica costruttiva della muratura (opera incerta, opera laterizia, a sacco…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ],
+      "source_list": {
+        "code": "2.37",
+        "name": "Tecniche costruttive",
+        "open": true
+      }
+    },
+    "funz_statica": {
+      "node_type": "PropertyNode",
+      "property_name": "structural_role",
+      "display_name": "Static function (USM)",
+      "notes": [
+        {
+          "text": "«Funzione statica della muratura (portante, di tamponamento, di rivestimento…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): mapped to the quale structural_role («Role in the overall structural system»). Enzo's description makes the destination certain: «Funzione statica della muratura (portante, di tamponamento, di rivestimento…). Solo per USM.» The words travel as they are (list 2.5). To validate with E.D.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true,
+          "about": "property_name"
+        },
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: USM.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ],
+      "source_list": {
+        "code": "2.5",
+        "name": "Funzione statica",
+        "open": true
+      }
+    },
+    "rifinitura_usm": {
+      "node_type": "PropertyNode",
+      "property_name": "finish",
+      "display_name": "Finish (USM)",
+      "notes": [
+        {
+          "text": "«Trattamento di finitura dei giunti o della superficie (stilatura, rasatura…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): mapped to the quale finish («Final treatment of the surface»). Enzo: «Trattamento di finitura dei giunti o della superficie (stilatura, rasatura…). Solo per USM.» — the finish of the wall face, joints included. The words travel as they are (list 2.41). To validate with E.D.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true,
+          "about": "property_name"
+        },
+        {
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: USM.",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ],
+      "source_list": {
+        "code": "2.41",
+        "name": "Rifinitura",
+        "open": true
+      }
     },
     "stato_di_conservazione": {
       "node_type": "PropertyNode",
       "property_name": "Conservation State",
-      "display_name": "Conservation state"
+      "display_name": "Conservation state",
+      "notes": [
+        {
+          "text": "«Stato di conservazione dell'unità al momento dello scavo.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ],
+      "source_list": {
+        "code": "2.12",
+        "name": "Stato di conservazione",
+        "open": true
+      }
     },
     "affidabilita": {
       "node_type": "PropertyNode",
@@ -188,6 +532,13 @@
       "display_name": "Reliability",
       "_comment": "1.6.9 (MICRO-PT68): AFFIDABILITÀ of the ICCD 2021 sheet is the quale certainty_level (templates/iccd-us-2021: «la certezza della Extended Matrix: una qualia epistemica, non una nota»).",
       "notes": [
+        {
+          "text": "«Grado di affidabilità stratigrafica dell'unità (quanto è sicura la sua integrità e la sua posizione nella sequenza).» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "The values are pyArchInit's (Buona, Discreta, Good, Fair…), not the keys of certainty_level (certain, highly_probable, probable…). They travel as they are; the alignment of the two lists is open (iccd-us-affidabilita / em-us-affidabilita).",
           "status": "to_validate",
@@ -205,6 +556,13 @@
       "_comment": "1.6.9 (MICRO-PT68): FORMAZIONE NATURALE / ARTIFICIALE of the ICCD 2021 sheet is the quale origin_type (templates/iccd-us-2021, formazione_natura). modo_formazione, the discursive line, is another column (excluded).",
       "notes": [
         {
+          "text": "«Origine del deposito: naturale o prodotto dall'uomo.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "The values are pyArchInit's words (Antropica, Naturale, Anthropic…), not the keys natural / artificial of origin_type: they travel as they are; mapping the words onto the keys is open.",
           "status": "to_validate",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -212,53 +570,144 @@
           "transient": true,
           "about": "property_name"
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.9",
+        "name": "Formazione",
+        "open": true
+      }
     },
     "orientamento": {
       "node_type": "PropertyNode",
       "property_name": "Orientation",
-      "display_name": "Orientation"
+      "display_name": "Orientation",
+      "notes": [
+        {
+          "text": "«Orientamento della muratura. Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ],
+      "source_list": {
+        "code": "2.23",
+        "name": "Orientamento",
+        "open": true
+      }
     },
     "quota_abs": {
       "node_type": "PropertyNode",
       "property_name": "elevation",
       "display_name": "Absolute elevation (MASL)",
-      "_comment": "Spatial qualia E54 Dimension. Each quota -> its OWN property_name so they don't collide on the {node_id}_{property_name} id rule. property_name == em_qualia_types.json `id` for exact-match CIDOC resolution (the resolver lowercases but does NOT map spaces->underscores, so snake-case ids are the safe form). NOTE: on the resident demo DB these us_table columns are EMPTY (quote live in the separate pyarchinit_quote table) — populated only on DBs that record quote inline."
+      "_comment": "Spatial qualia E54 Dimension. Each quota -> its OWN property_name so they don't collide on the {node_id}_{property_name} id rule. property_name == em_qualia_types.json `id` for exact-match CIDOC resolution (the resolver lowercases but does NOT map spaces->underscores, so snake-case ids are the safe form). NOTE: on the resident demo DB these us_table columns are EMPTY (quote live in the separate pyarchinit_quote table) — populated only on DBs that record quote inline.",
+      "notes": [
+        {
+          "text": "«Quota dell'unità sul livello del mare.» Uso: Si scrive un numero (la virgola è convertita in punto); il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "quota_relativa": {
       "node_type": "PropertyNode",
       "property_name": "elevation_relative",
-      "display_name": "Relative elevation"
+      "display_name": "Relative elevation",
+      "notes": [
+        {
+          "text": "«Quota dell'unità rispetto al punto zero dello scavo (può essere negativa).» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "quota_min_abs": {
       "node_type": "PropertyNode",
       "property_name": "elevation_min_absolute",
-      "display_name": "Min absolute elevation"
+      "display_name": "Min absolute elevation",
+      "notes": [
+        {
+          "text": "«Quota minima dell'unità sul livello del mare.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "quota_max_abs": {
       "node_type": "PropertyNode",
       "property_name": "elevation_max_absolute",
-      "display_name": "Max absolute elevation"
+      "display_name": "Max absolute elevation",
+      "notes": [
+        {
+          "text": "«Quota massima dell'unità sul livello del mare.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "quota_min_rel": {
       "node_type": "PropertyNode",
       "property_name": "elevation_min_relative",
-      "display_name": "Min relative elevation"
+      "display_name": "Min relative elevation",
+      "notes": [
+        {
+          "text": "«Quota minima dell'unità rispetto al punto zero dello scavo.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "quota_max_rel": {
       "node_type": "PropertyNode",
       "property_name": "elevation_max_relative",
-      "display_name": "Max relative elevation"
+      "display_name": "Max relative elevation",
+      "notes": [
+        {
+          "text": "«Quota massima dell'unità rispetto al punto zero dello scavo.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "quota_min_usm": {
       "node_type": "PropertyNode",
       "property_name": "elevation_min_usm",
-      "display_name": "Min elevation (USM)"
+      "display_name": "Min elevation (USM)",
+      "notes": [
+        {
+          "text": "«Quota minima della muratura (punto più basso conservato). Solo per USM.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "quota_max_usm": {
       "node_type": "PropertyNode",
       "property_name": "elevation_max_usm",
-      "display_name": "Max elevation (USM)"
+      "display_name": "Max elevation (USM)",
+      "notes": [
+        {
+          "text": "«Quota massima della muratura (punto più alto conservato). Solo per USM.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "schedatore": {
       "node_type": "AuthorNode",
@@ -266,14 +715,56 @@
       "display_name": "Compiler",
       "_comment": "1.6.7 (27 Nov 2026, E.D.: FIRST THE ACTS): the person is the AUTHOR OF AN ACT, not of the unit — a shared AuthorNode (deduped by name), has_author from the act; the unit is_in_activity of the act (ActivityNodeGroup, data.act_kind from em-documentation-act). schedatore = the recording act, one per unit (pyArchInit's sheet: «Responsabile compilazione sul campo»). act_kind says which act; person_role (a key of em-person-role) the role on the has_author edge when the act does not say it. Until 1.6.6: has_author unit -> person, the role in the description.",
       "act_date_column": "data_rilevazione",
-      "_comment_date": "1.6.9 (MICRO-PT68): act_date_column — the DATE of the recording act is pyArchInit's data_rilevazione (ICCD 2021 DATA RILEVAMENTO SUL CAMPO, anchor recording_act.act_start). Written as the act's act_start, as the row has it; an act the row dates without a person is made without author."
+      "_comment_date": "1.6.9 (MICRO-PT68): act_date_column — the DATE of the recording act is pyArchInit's data_rilevazione (ICCD 2021 DATA RILEVAMENTO SUL CAMPO, anchor recording_act.act_start). Written as the act's act_start, as the row has it; an act the row dates without a person is made without author.",
+      "notes": [
+        {
+          "text": "data_rilevazione: «Data in cui l'unità è stata rilevata sul campo.» Uso: Testo libero; conviene usare sempre lo stesso formato (gg-mm-aaaa). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "«Persona che ha compilato la scheda sul campo.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ],
+      "source_list": {
+        "code": "2.16",
+        "name": "Schedatore",
+        "open": true
+      }
     },
     "direttore_us": {
       "node_type": "AuthorNode",
       "act_kind": "excavation",
       "act_year_column": "anno_scavo",
       "display_name": "Director",
-      "_comment": "The excavation act, SHARED by the units of the same site, year (anno_scavo, its act_start) and director (pyArchInit's sheet: «Responsabile scientifico delle indagini»)."
+      "_comment": "The excavation act, SHARED by the units of the same site, year (anno_scavo, its act_start) and director (pyArchInit's sheet: «Responsabile scientifico delle indagini»).",
+      "notes": [
+        {
+          "text": "«Responsabile scientifico (direttore) dello scavo.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "anno_scavo: «Anno in cui l'unità è stata scavata o documentata.» Uso: Proposto in automatico con l'anno corrente quando si crea una nuova scheda; si può correggere. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ],
+      "source_list": {
+        "code": "2.17",
+        "name": "Direttore us",
+        "open": true
+      }
     },
     "responsabile_us": {
       "node_type": "AuthorNode",
@@ -281,20 +772,63 @@
       "display_name": "Revision",
       "_comment": "The revision act, one per unit: pyArchInit's own sheet calls this box «Responsabile rielaborazione» (gui/ui/US_USM.ui, the grid of «Dati schedatura»; the printed sheet, pyarchinit_exp_USsheet_pdf.py: RESPONSABILE RIELABORAZIONE / RESPONSIBLE FOR REVISION). Confirmed by E.D., 27 Nov 2026.",
       "act_date_column": "data_rielaborazione",
-      "_comment_date": "1.6.9 (MICRO-PT68): the revision act's date, data_rielaborazione (ICCD 2021 DATA RIELABORAZIONE, revision_act.act_start)."
+      "_comment_date": "1.6.9 (MICRO-PT68): the revision act's date, data_rielaborazione (ICCD 2021 DATA RIELABORAZIONE, revision_act.act_start).",
+      "notes": [
+        {
+          "text": "data_rielaborazione: «Data della rielaborazione dei dati della scheda.» Uso: Testo libero; conviene usare sempre lo stesso formato (gg-mm-aaaa). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "«Persona che ha rielaborato i dati della scheda dopo lo scavo.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ],
+      "source_list": {
+        "code": "2.18",
+        "name": "Responsabile us",
+        "open": true
+      }
     },
     "documentazione": {
       "node_type": "DocumentNode",
       "doc_format": "pyarchinit_checklist",
       "doc_content_nature_default": "2d_object",
       "display_name": "Documentation",
-      "_comment": "Tier-2: pyArchInit presence checklist [[label,'Si'],...]; each affirmative entry -> one per-US DocumentNode (has_documentation). All pyArchInit checklist types (Fotografie/Planimetrie/Sezioni/Diapositive/Fotopiano) are 2D."
+      "_comment": "Tier-2: pyArchInit presence checklist [[label,'Si'],...]; each affirmative entry -> one per-US DocumentNode (has_documentation). All pyArchInit checklist types (Fotografie/Planimetrie/Sezioni/Diapositive/Fotopiano) are 2D.",
+      "notes": [
+        {
+          "text": "«Elenco della documentazione grafica e fotografica che riguarda l'unità: per ogni riga il tipo di documento e il riferimento (numero di tavola, di foto, di rilievo).» Uso: Si aggiunge una riga con «inserisci riga», si sceglie il tipo dalla tendina della prima cella e si scrive il riferimento. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ],
+      "source_list": {
+        "code": "2.19",
+        "name": "Tipo documentazione + lista fissa ICCD"
+      }
     },
     "doc_usv": {
       "node_type": "DocumentNode",
       "doc_format": "path",
       "display_name": "USV document file",
-      "_comment": "Tier-2: single file reference -> shared DocumentNode deduped by path, path stored as url."
+      "_comment": "Tier-2: single file reference -> shared DocumentNode deduped by path, path stored as url.",
+      "notes": [
+        {
+          "text": "«Per le unità di tipo DOC (nodo documento dell'Extended Matrix): riferimento al file del documento-fonte (diario, rilievo, fotopiano…), salvato come «DosCo\\nome_file».» Uso: Compare al posto della definizione interpretativa solo quando l'unità tipo è DOC: con «...» si sceglie il file e la casella scrive «DosCo\\nome_file». (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     "campioni": {
       "node_type": "SampleNode",
@@ -304,14 +838,32 @@
       "_comment": "1.6.9 (MICRO-PT68): CAMPIONATURE of the ICCD 2021 sheet (MICRO-DM3, E.D. 15 Dec 2026): one SampleNode per code (CS-001), found or made by site and code (sample::<site>::<code>), the canonical edge sampled_from from the sample to the unit. The way back writes the names joined by the separator.",
       "notes": [
         {
+          "text": "«Elenco dei campioni prelevati dall'unità, indicati per tipo di materiale campionato.» Uso: Si aggiunge una riga e si sceglie il tipo dalla tendina della cella. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "pyArchInit writes one code per row on the demo (CS-001); the separator «,» is an assumption for a row with several samples. The USM sample columns (campioni_malta_usm, campioni_mattone_usm, campioni_pietra_usm) are excluded: same edge, but the way back could not tell which column a sample came from.",
           "status": "to_validate",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true,
           "about": "separator"
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Elenco dei campioni prelevati dall'unità, indicati per tipo di materiale campionato» — a list of TYPES ([['Carbone'], ['Malta']], list 2.13), not of codes; «Il dettaglio dei singoli campioni (numero, cassa, analisi) si registra nella Scheda Campioni». A SampleNode per item would be named «Carbone»: the samples as nodes come from campioni_table (S13; draft in bozze/), this column says the sampled material. E.D. to decide; the import is unchanged.",
+          "status": "uncertain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.13",
+        "name": "Campioni"
+      }
     },
     "rapporti": {
       "is_relation": true,
@@ -330,7 +882,16 @@
             }
           ]
         }
-      }
+      },
+      "notes": [
+        {
+          "text": "«Rapporti fisici e temporali fra questa unità e le altre: è il dato da cui nasce la sequenza stratigrafica. Ogni riga dice «questa US [rapporto] la US n. dell'area x del sito y». Le schede vecchie o importate possono avere solo le prime due colonne (rapporto e US).» Uso: Si aggiunge una riga con «+», si sceglie il rapporto dalla tendina e si scrivono US, area e sito dell'unità collegata. I simboli servono alle unità dell'Extended Matrix: «>» / «<» = rapporto solo temporale (posteriore a / anteriore a, senza contatto fisico); «>>» / «<<» = collegamento della catena dei paradati (documento, estrattore, combinatore → unità virtuale); «<->» compare nell'elenco ma non è convertito dall'esportazione s3dgraphy. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     }
   },
   "relations": [],
@@ -361,7 +922,23 @@
         "start_column": "cron_iniziale",
         "end_column": "cron_finale",
         "name_column": "descrizione"
-      }
+      },
+      "notes": [
+        {
+          "text": "fase_iniziale: «Fase, all'interno del periodo iniziale, in cui l'unità si forma.» Uso: Si sceglie fra le fasi che il periodo scelto ha nella Scheda Periodizzazione. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "periodo_iniziale: «Periodo in cui l'unità si forma (o inizia a esistere), secondo la periodizzazione del sito.» Uso: Si sceglie solo fra i periodi creati nella Scheda Periodizzazione per lo stesso sito (la tendina non si può scrivere). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     },
     {
       "edge_type": "survive_in_epoch",
@@ -377,7 +954,23 @@
         "start_column": "cron_iniziale",
         "end_column": "cron_finale",
         "name_column": "descrizione"
-      }
+      },
+      "notes": [
+        {
+          "text": "fase_finale: «Fase, all'interno del periodo finale, in cui l'unità smette di essere in uso.» Uso: Si sceglie fra le fasi del periodo finale nella Scheda Periodizzazione; usata per datazione e codice periodo. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "periodo_finale: «Periodo in cui l'unità smette di essere in uso o viene obliterata. Si lascia vuoto se coincide con l'iniziale.» Uso: Si sceglie fra i periodi della Scheda Periodizzazione. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        }
+      ]
     }
   ],
   "_tier2_done": {
@@ -386,23 +979,31 @@
     "documentazione / doc_usv": "v1.6.2 DocumentNode via has_documentation (checklist -> per-US docs; file path -> shared doc).",
     "schedatore / direttore_us / responsabile_us": "v1.6.2 AuthorNode via has_author (deduped per person); v1.6.7 the author of an ACT — recording, excavation (shared by site, year, director), revision — the unit is_in_activity of it; the role on the edge (em-person-role) only where the act does not say it.",
     "quota_abs / quota_relativa / quota_min_abs / quota_max_abs / quota_min_rel / quota_max_rel / quota_min_usm / quota_max_usm": "v1.6.3 spatial qualia E54 Dimension, each a distinct property_name == em_qualia_types.json elevation* id (no collision). Empty on the demo DB (quote live in pyarchinit_quote).",
-    "1.6.9 (MICRO-PT68)": "consistenza → texture; affidabilita → certainty_level; formazione → origin_type; data_rilevazione / data_rielaborazione → act_start of the recording / revision act; campioni → SampleNode sampled_from; rapporti named (is_relation, handled by s3dgraphy.rapporti). inclusi / attivita / struttura (not qualia) excluded with a note. Every PropertyNode column goes back to us_table (unit_row.property_columns)."
+    "1.6.9 (MICRO-PT68)": "consistenza → texture; affidabilita → certainty_level; formazione → origin_type; data_rilevazione / data_rielaborazione → act_start of the recording / revision act; campioni → SampleNode sampled_from; rapporti named (is_relation, handled by s3dgraphy.rapporti). inclusi / attivita / struttura (not qualia) excluded with a note. Every PropertyNode column goes back to us_table (unit_row.property_columns).",
+    "1.7.0 (MICRO-PT94)": "Enzo's descriptions in the notes; source_list on the 49 thesaurus columns; funz_statica → structural_role, rifinitura_usm → finish (to validate); name_compose with site_code; rapporti untouched (is_after has its MICRO)."
   },
   "_validated_against": {
-    "s3dgraphy": "1.6.0.dev218",
-    "schema_version": "1.8",
+    "s3dgraphy": "1.6.0.dev225",
+    "schema_version": "1.9",
     "node_datamodel": "1.6.83",
     "connections_datamodel": "1.6.78",
-    "on": "2026-12-20"
+    "on": "2026-12-22"
   },
   "excluded_columns": {
     "id_us": {
       "notes": [
         {
-          "text": "A key or a lock of the database (chiave primaria del DB; l'identità nel grafo è node_uuid): it stays in the database; the graph's identity is node_uuid.",
+          "text": "«Identificativo interno del record, assegnato automaticamente dal database.» Uso: Non si compila; serve ai collegamenti interni (per esempio fra la scheda e le geometrie, la matrice e le foto). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
           "status": "certain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "Campo di sistema: resta nel database (chiave primaria del DB; l'identità nel grafo è node_uuid); l'identità nel grafo è node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
           "transient": true
         }
       ]
@@ -410,6 +1011,20 @@
     "descrizione": {
       "hypothesis": "StratigraphicNode.description · crm:P3_has_note",
       "notes": [
+        {
+          "text": "«Descrizione fisica dell'unità: composizione, colore, consistenza, inclusi, limiti, andamento, spessore.» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo's dictionary says that descrizione is what pyArchInit transmits to the Extended Matrix as the node's description («trasmessa all'Extended Matrix come descrizione del nodo»), and that d_stratigrafica goes into the label of the exported nodes. The destination of descrizione is the node's description — but d_stratigrafica holds it today and has no other arrival (no quale of definition): the swap is E.D.'s to decide, with the definition quale.",
+          "status": "uncertain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
         {
           "text": "The long description. ICCD 2021: DESCRIZIONE → the node's description; but d_stratigrafica is the description today. One of the two must become the definition quale or a note: E.D. to decide (see d_stratigrafica).",
           "status": "uncertain",
@@ -423,6 +1038,20 @@
       "hypothesis": "PropertyNode · quale interpretation · crminf:I4_Proposition_Set",
       "notes": [
         {
+          "text": "«Interpretazione dell'unità: come e perché si è formata, a quale attività o fase appartiene.» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo separates two interpretations: d_interpretativa «Interpretazione funzionale dell'unità» (a term of list 2.4) and interpretazione «come e perché si è formata, a quale attività o fase appartiene» (free text, used by the site's narrative). One quale (Interpretation) for two columns: still to decide which travels.",
+          "status": "uncertain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
+        {
           "text": "ICCD 2021 writes INTERPRETAZIONE as the description of the definition property, falling back on the interpretation quale — which d_interpretativa already fills. Two columns, one quale.",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -434,17 +1063,43 @@
     "scavato": {
       "notes": [
         {
+          "text": "«Indica se l'unità è stata scavata (asportata) oppure solo documentata e lasciata in posto.» Uso: Si sceglie dalla tendina. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "Proposed to stay in the database: stato del lavoro (Sì/No). Se serve un fatto, è l'atto di scavo: ActivityNodeGroup excavation.",
           "status": "to_validate",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "203.203",
+        "name": "Valori sì/no",
+        "open": true
+      }
     },
     "attivita": {
       "hypothesis": "ActivityNodeGroup --is_in_activity--> · crm:P9i_forms_part_of → crm:E7_Activity",
       "notes": [
+        {
+          "text": "«Attività (gruppo di azioni stratigrafiche omogenee) a cui l'unità appartiene, secondo la sequenza Unità → Attività → Fase → Periodo.» Uso: Testo libero; conviene usare una sigla breve e sempre uguale. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo's words make the destination certain — «nell'Extended Matrix/s3dgraphy, formano il gruppo di attività»: an ActivityNodeGroup (is_in_activity), which the sync already makes (sync.group_projector). Not mapped here because the grammar has no arrival «a group named by the value» for the column importer (the mapper's import): what is missing is that arrival, not the decision.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
         {
           "text": "Mapped until 1.6.8 as «Activity», not a quale: excluded. Issue #26 and the ICCD 2021 table propose an ActivityNodeGroup (is_in_activity), as the acts of documentation; but an attività of pyArchInit is a narrative activity (Livellamento…), and the unit is already in its recording/excavation/revision acts. Which: an act without act_kind, a PropertyNode of a quale to add, or the description? On the demo the 4 paradata rows also lose it on the way back.",
           "status": "uncertain",
@@ -458,16 +1113,42 @@
       "hypothesis": "ActivityNodeGroup (excavation) → PropertyNode · quale methodology_used · crm:P33_used_specific_technique → crm:E29_Design_or_Procedure",
       "notes": [
         {
+          "text": "«Modalità con cui l'unità è stata scavata.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Modalità con cui l'unità è stata scavata» (list 2.8) — of the excavation act, as proposed; the grammar has no property of an act yet.",
+          "status": "uncertain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
+        {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: è dell'atto di scavo, non dell'unità.",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.8",
+        "name": "Metodo di scavo",
+        "open": true
+      }
     },
     "inclusi": {
       "notes": [
+        {
+          "text": "«Elenco degli inclusi presenti nel deposito (materiali antropici o naturali dispersi nella matrice).» Uso: Si aggiunge una riga con «inserisci riga» e si sceglie la voce dalla tendina della cella; «rimuovi riga» la toglie. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "Mapped until 1.6.8 as «Inclusions», which is not a quale (refused by the contract): excluded. The inclusions of a deposit have no quale of their own; material_type would say ONE material, not the list. A quale (inclusions?) or a component model is needed: E.D. to decide, em_qualia_types.",
           "status": "missing",
@@ -475,11 +1156,22 @@
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "202.202",
+        "name": "Inclusi"
+      }
     },
     "data_schedatura": {
       "hypothesis": "ActivityNodeGroup (recording).act_start · quale absolute_time_start · crm:P4_has_time-span → crm:E52_Time-Span",
       "notes": [
+        {
+          "text": "«Data in cui è stata compilata la scheda.» Uso: Proposta in automatico con la data del giorno (gg-mm-aaaa) quando si crea una nuova scheda; si può correggere. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "The date the sheet was filled in (DD-MM-YYYY on the demo), not the date of the recording on the field (data_rilevazione, which is the recording act's act_start since 1.6.9). A third date of the recording act, or the date of a different act (the sheet's compilation)? E.D. to decide, then em-documentation-act.",
           "status": "uncertain",
@@ -493,6 +1185,20 @@
       "hypothesis": "FunctionalUnitNodeGroup --is_in_functional_unit--> · crm:P46i_forms_part_of → crm:E24_Physical_Human-Made_Thing",
       "notes": [
         {
+          "text": "«Struttura (muro, edificio, fossa, tomba…) di cui l'unità fa parte, indicata come SIGLA-NUMERO della Scheda Struttura.» Uso: Tendina a spunta: propone le strutture create nella Scheda Struttura per lo stesso sito; se ne possono spuntare più d'una. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Struttura (muro, edificio, fossa, tomba…) di cui l'unità fa parte, indicata come SIGLA-NUMERO della Scheda Struttura», several per unit. The destination is the structure's node of struttura_table (draft bozze/pyarchinit_struttura_mapping.json): as attivita, the sync's group projector makes it; the column importer has no arrival for it.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
+        {
           "text": "Mapped until 1.6.8 as «Structure», not a quale: excluded. The codes (ED-1, FO-1) name rows of struttura_table: the hypothesis is a FunctionalUnitNodeGroup (is_in_functional_unit) found by code, the work the unit belongs to. Needs E.D. (the work and its origin) and Enzo (struttura_table as a second table of the mapping, like periodizzazione).",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -504,6 +1210,20 @@
     "cont_per": {
       "notes": [
         {
+          "text": "«Codice (o codici) di periodo che l'unità attraversa, ricavato dalla periodizzazione: se l'unità va dal periodo-fase con codice 4 a quello con codice 6 il valore è «4/5/6».» Uso: Non si scrive a mano: lo calcola il pulsante «1- Crea codice periodo» per tutte le US del sito, leggendo il codice periodo (cont_per) della Scheda Periodizzazione per periodo/fase iniziale e finale. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Non si scrive a mano: lo calcola il pulsante «1- Crea codice periodo»» from periodo/fase. Derived: stays in the database.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
+        {
           "text": "Proposed to stay in the database: derivato: codice di periodizzazione ricalcolabile da periodo/fase.",
           "status": "to_validate",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -514,6 +1234,20 @@
     },
     "order_layer": {
       "notes": [
+        {
+          "text": "«Posizione dell'unità nella sequenza stratigrafica (indice di livello): unità sullo stesso livello hanno lo stesso numero, i numeri sono consecutivi.» Uso: Non si scrive a mano (la casella è bloccata): lo calcola il pulsante «Ordine stratigrafico» dai rapporti delle US cercate (sito e area), dopo aver verificato che non ci siano paradossi. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Non si scrive a mano (la casella è bloccata): lo calcola il pulsante «Ordine stratigrafico» dai rapporti». Derived from the relations: stays in the database.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
         {
           "text": "Proposed to stay in the database: derivato: posizione nella matrice, si ricalcola dal grafo.",
           "status": "to_validate",
@@ -527,19 +1261,14 @@
       "hypothesis": "ExtractorNode --has_data_provenance--> (della proprietà datazione) · crminf:I5_Inference_Making",
       "notes": [
         {
-          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: la ragione della datazione è paradata, non una proprietà.",
-          "status": "uncertain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
-          "transient": true
-        }
-      ]
-    },
-    "funz_statica": {
-      "hypothesis": "PropertyNode · quale structural_role · crm:P2_has_type → crm:E55_Type",
-      "notes": [
+          "text": "«Materiali o elementi che permettono di datare l'unità (ceramiche, monete, oggetti diagnostici).» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
-          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: USM.",
+          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: la ragione della datazione è paradata, non una proprietà.",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
@@ -551,17 +1280,36 @@
       "hypothesis": "PropertyNode · quale (manca) · crm:P32_used_general_technique → crm:E55_Type",
       "notes": [
         {
+          "text": "«Grado di lavorazione degli elementi in pietra della muratura (spaccati, sbozzati, squadrati…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "No quale says it yet. USM, lavorazione dei materiali; nessuna qualia la dice (construction_technique è già di tecnica_muraria_usm). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.42",
+        "name": "Lavorazione litica",
+        "open": true
+      }
     },
     "spess_giunti": {
       "hypothesis": "PropertyNode · quale (manca) · crm:P43_has_dimension → crm:E54_Dimension",
       "notes": [
+        {
+          "text": "«Spessore dei giunti di malta fra gli elementi della muratura. Solo per USM.» Uso: Testo libero (misura con unità). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. USM, spessore dei giunti: una misura senza qualia propria. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -575,6 +1323,13 @@
       "hypothesis": "PropertyNode · quale arrangement · crm:P2_has_type → crm:E55_Type",
       "notes": [
         {
+          "text": "«Caratteristiche dei letti di posa (orizzontali, regolari, inclinati…). Solo per USM.» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: USM.",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -586,6 +1341,13 @@
     "alt_mod": {
       "hypothesis": "PropertyNode · quale (manca) · crm:P43_has_dimension → crm:E54_Dimension",
       "notes": [
+        {
+          "text": "«Altezza di un modulo di cinque corsi della muratura, misura utile per il confronto cronotipologico. Solo per USM.» Uso: Testo libero (misura con unità). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. USM, altezza del modulo. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -599,6 +1361,13 @@
       "hypothesis": "FunctionalUnitNodeGroup --is_in_functional_unit--> · crmba:B1_Built_Work (CRMba non registrato) / crm:E24_Physical_Human-Made_Thing",
       "notes": [
         {
+          "text": "«Unità edilizia (insieme di murature coerenti) a cui appartiene la USM.» Uso: Testo libero (la tendina è vuota e si scrive). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: unità edilizia di riassunto.",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -610,6 +1379,13 @@
     "reimp": {
       "hypothesis": "PropertyNode · quale (manca) · crmba:BP14_re-used_specific_object (CRMba non registrato) / crm:P16_used_specific_object",
       "notes": [
+        {
+          "text": "«Indica se nella muratura sono reimpiegati materiali provenienti da costruzioni precedenti. Solo per USM.» Uso: Si sceglie Si/No (si può scrivere). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. reimpiego di materiali nella muratura. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -623,29 +1399,36 @@
       "hypothesis": "PropertyNode · quale (manca) · crm:P32_used_general_technique → crm:E55_Type",
       "notes": [
         {
+          "text": "«Modo in cui sono messi in opera i laterizi (filari orizzontali, a spina di pesce, sfalsati…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "No quale says it yet. USM, posa in opera. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.36",
+        "name": "Posa in opera laterizi",
+        "open": true
+      }
     },
     "cons_legante": {
       "hypothesis": "PropertyNode (del componente legante) · quale texture · crm:P2_has_type → crm:E55_Type",
       "notes": [
         {
-          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
-          "status": "uncertain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
-          "transient": true
-        }
-      ]
-    },
-    "col_legante": {
-      "hypothesis": "PropertyNode (del componente legante) · quale color · crm:P2_has_type → crm:E55_Type",
-      "notes": [
+          "text": "«Consistenza del legante (malta) della muratura. Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
@@ -653,11 +1436,46 @@
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.6",
+        "name": "Consistenza legante usm",
+        "open": true
+      }
+    },
+    "col_legante": {
+      "hypothesis": "PropertyNode (del componente legante) · quale color · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "«Colore o colori del legante. Solo per USM.» Uso: Si aggiunge una riga e si sceglie il colore dalla tendina della cella. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ],
+      "source_list": {
+        "code": "201.201",
+        "name": "Colore legante"
+      }
     },
     "aggreg_legante": {
       "hypothesis": "PropertyNode (del componente legante) · quale granulometry · crm:P45_consists_of → crm:E57_Material",
       "notes": [
+        {
+          "text": "«Aggregati presenti nel legante (sabbia, ghiaia, cocciopesto…). Solo per USM.» Uso: Si aggiunge una riga e si scrive la voce (la cella non ha tendina). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
@@ -671,29 +1489,35 @@
       "hypothesis": "PropertyNode (del componente materiale) · quale texture · crm:P2_has_type → crm:E55_Type",
       "notes": [
         {
+          "text": "«Consistenza e tessitura del materiale da costruzione. Solo per USM.» Uso: Si aggiunge una riga e si sceglie la voce dalla tendina della cella. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.7",
+        "name": "Consistenza/texture"
+      }
     },
     "col_materiale": {
       "hypothesis": "PropertyNode (del componente materiale) · quale color · crm:P2_has_type → crm:E55_Type",
       "notes": [
         {
-          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
-          "status": "uncertain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
-          "transient": true
-        }
-      ]
-    },
-    "inclusi_materiali_usm": {
-      "hypothesis": "PropertyNode (del componente materiale) · quale material_type · crm:P45_consists_of → crm:E57_Material",
-      "notes": [
+          "text": "«Colore o colori del materiale da costruzione. Solo per USM.» Uso: Si aggiunge una riga e si sceglie il colore dalla tendina della cella (stessa lista dei colori del legante). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
@@ -701,11 +1525,52 @@
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "201.201",
+        "name": "Colore legante"
+      }
+    },
+    "inclusi_materiali_usm": {
+      "hypothesis": "PropertyNode (del componente materiale) · quale material_type · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "«Inclusi presenti nel materiale da costruzione (per esempio nell'impasto dei laterizi). Solo per USM.» Uso: Si aggiunge una riga e si sceglie la voce dalla tendina della cella. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ],
+      "source_list": {
+        "code": "202.202",
+        "name": "Inclusi"
+      }
     },
     "n_catalogo_generale": {
       "hypothesis": "PropertyNode · quale inventory_number · crm:P48_has_preferred_identifier → crm:E42_Identifier",
       "notes": [
+        {
+          "text": "«Numero di catalogo generale della scheda (dato ICCD).» Uso: Testo libero. Attenzione: nella scheda la casella sotto l'etichetta «Nr. Nella scheda: «Nr. Cat. Interno (sic: nella scheda le due etichette sono invertite, questa casella salva il catalogo generale)». (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Numero di catalogo generale della scheda (dato ICCD)» — a number of the SHEET (a document), not of the unit; and the sheet's two labels are swapped (see the source note). inventory_number on the unit stays a hypothesis.",
+          "status": "uncertain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
         {
           "text": "NCTN. Hypothesis: PropertyNode of the quale inventory_number (crm:P48_has_preferred_identifier). Deferred since #26 (identifier quale vs document); with the quale in em_qualia_types it is one line here. E.D. to confirm that NCTN is the preferred identifier.",
           "status": "to_validate",
@@ -719,6 +1584,13 @@
       "hypothesis": "PropertyNode · quale (manca) · crm:P1_is_identified_by → crm:E42_Identifier",
       "notes": [
         {
+          "text": "«Numero di catalogo interno assegnato dall'ente o dal progetto (dato ICCD).» Uso: Testo libero. Nella scheda: «Nr. Cat. Genenerale (sic: etichetta invertita, questa casella salva il catalogo interno)». (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "No quale says it yet. identificativo locale; nessuna qualia generica di identificatore (sampling_group/from_container sono altro). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -730,6 +1602,13 @@
     "n_catalogo_internazionale": {
       "hypothesis": "PropertyNode · quale (manca) · crm:P1_is_identified_by → crm:E42_Identifier",
       "notes": [
+        {
+          "text": "«Codice di catalogo internazionale della scheda (dato ICCD).» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. come n_catalogo_interno. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -743,17 +1622,43 @@
       "hypothesis": "(manca: attore istituzionale) · crm:E74_Group; crm:P14_carried_out_by",
       "notes": [
         {
+          "text": "«Soprintendenza competente per la tutela del sito (dato ICCD).» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "An institution (the MiC office): EM has no type for an institutional actor (AuthorNode is a person). Since PT65 an E74 Group with no EM type is a CidocEntityNode crm:E74_Group, linked by P14 / P49: that is the hypothesis, to be confirmed by E.D. (ICCD 2021 keeps ufficio_mic blocked for the same reason).",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.2",
+        "name": "Soprintendenza",
+        "open": true
+      }
     },
     "ref_tm": {
       "hypothesis": "SpecialFindUnit --is_part_of--> (in entrata) · crm:P46i_forms_part_of",
       "notes": [
+        {
+          "text": "«Riferimento alla cassetta della Tabella Materiali (TMA) che contiene i materiali dell'unità.» Uso: Si può scrivere a mano; il plugin lo riempie con il numero di cassetta della scheda TMA che ha lo stesso sito, area e US («Sincronizza Record» / «Sincronizza Tutto DB»). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: filled by the plug-in from the TMA box with the same site, area and US. Derived from another table: the edge comes from that table's mapping (the finds and the box), not from this column.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
         {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: riferimento a tabella materiali / reperto / numismatica: arco dal reperto all'unità.",
           "status": "uncertain",
@@ -767,6 +1672,20 @@
       "hypothesis": "SpecialFindUnit --is_part_of--> (in entrata) · crm:P46i_forms_part_of",
       "notes": [
         {
+          "text": "«Numeri dei reperti archeologici (RA) dell'Inventario Materiali che provengono dall'unità.» Uso: Compilato dal plugin: legge i numeri di reperto dell'Inventario Materiali con lo stesso sito, area e US, li elenca separati da virgola e blocca la casella (sfondo azzurro). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Compilato dal plugin: legge i numeri di reperto dell'Inventario Materiali con lo stesso sito, area e US». Derived: the edge comes from inventario_materiali_table (draft in bozze/).",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
+        {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: riferimento a tabella materiali / reperto / numismatica: arco dal reperto all'unità.",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -778,6 +1697,20 @@
     "ref_n": {
       "hypothesis": "SpecialFindUnit --is_part_of--> (in entrata) · crm:P46i_forms_part_of",
       "notes": [
+        {
+          "text": "«Numeri delle schede ceramica (Pottery) che provengono dall'unità.» Uso: Compilato dal plugin: legge i numeri (id_number) della Scheda Pottery con lo stesso sito, area e US, li elenca separati da virgola e blocca la casella (sfondo verde). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Compilato dal plugin: legge i numeri (id_number) della Scheda Pottery». Derived from pottery_table: stays here.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
         {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: riferimento a tabella materiali / reperto / numismatica: arco dal reperto all'unità.",
           "status": "uncertain",
@@ -791,6 +1724,20 @@
       "hypothesis": "PropertyNode · quale (manca) · crm:P3_has_note",
       "notes": [
         {
+          "text": "«Posizione dell'unità: coordinate del centro del poligono disegnato nel GIS oppure una descrizione della collocazione.» Uso: Il plugin propone le coordinate «x, y» del centroide dell'ultimo poligono dell'unità nel layer delle US (pyunitastratigrafiche); si può anche scrivere a mano. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: the plug-in proposes the centroid «x, y» of the unit's last polygon in pyunitastratigrafiche, or a description. A centroid is derived from the geometry (the proxy, the footprint): stays in the database; a written description has no quale.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
+        {
           "text": "No quale says it yet. posizione descrittiva nel saggio, non coordinata (absolute_position è una coordinata). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -802,6 +1749,13 @@
     "criteri_distinzione": {
       "hypothesis": "PropertyNode · quale (manca) · crm:P3_has_note",
       "notes": [
+        {
+          "text": "«Criteri con cui l'unità è stata distinta da quelle vicine (colore, consistenza, composizione…).» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. ICCD 2021 usa `criteria_of_distinction`, che non è una qualia. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -815,29 +1769,36 @@
       "hypothesis": "PropertyNode · quale (manca) · crm:P3_has_note",
       "notes": [
         {
+          "text": "«Processo con cui l'unità si è formata (accumulo, asportazione, messa in opera…).» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "No quale says it yet. ICCD 2021 `formation_mode_description`, non qualia. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.10",
+        "name": "Modo formazione",
+        "open": true
+      }
     },
     "componenti_organici": {
       "hypothesis": "PropertyNode · quale (manca; material_type per i singoli termini) · crm:P45_consists_of → crm:E57_Material",
       "notes": [
         {
-          "text": "No quale says it yet. organici/inorganici sono doppioni di componenti_* (migrazione); una coppia sola nel contratto. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
-          "status": "missing",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
-          "transient": true
-        }
-      ]
-    },
-    "componenti_inorganici": {
-      "hypothesis": "PropertyNode · quale (manca; material_type per i singoli termini) · crm:P45_consists_of → crm:E57_Material",
-      "notes": [
+          "text": "«Componenti organici presenti nel deposito (carboni, ossa, semi, legno…).» Uso: Si aggiunge una riga con «inserisci riga» e si sceglie la voce dalla tendina della cella. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. organici/inorganici sono doppioni di componenti_* (migrazione); una coppia sola nel contratto. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -845,11 +1806,45 @@
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.14",
+        "name": "Componenti organici"
+      }
+    },
+    "componenti_inorganici": {
+      "hypothesis": "PropertyNode · quale (manca; material_type per i singoli termini) · crm:P45_consists_of → crm:E57_Material",
+      "notes": [
+        {
+          "text": "«Componenti inorganici presenti nel deposito (ghiaia, laterizi, malta, ceramica…).» Uso: Si aggiunge una riga con «inserisci riga» e si sceglie la voce dalla tendina della cella. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "No quale says it yet. organici/inorganici sono doppioni di componenti_* (migrazione); una coppia sola nel contratto. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
+          "status": "missing",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ],
+      "source_list": {
+        "code": "2.15",
+        "name": "Componenti inorganici"
+      }
     },
     "altezza_min": {
       "hypothesis": "PropertyNode · quale (manca) · crm:P43_has_dimension → crm:E54_Dimension",
       "notes": [
+        {
+          "text": "«Altezza (o spessore) minima dell'unità.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. height dice il massimo; manca un minimo (come elevation_min_*). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -863,6 +1858,13 @@
       "hypothesis": "PropertyNode · quale (manca) · crm:P43_has_dimension → crm:E54_Dimension",
       "notes": [
         {
+          "text": "«Profondità minima dell'unità.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "No quale says it yet. come altezza_min. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -874,6 +1876,13 @@
     "osservazioni": {
       "hypothesis": "PropertyNode · quale (manca) · crm:P3_has_note",
       "notes": [
+        {
+          "text": "«Note aggiuntive: dubbi, ipotesi alternative, problemi di scavo, confronti.» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. ICCD 2021 `observations`, non qualia. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -887,6 +1896,20 @@
       "hypothesis": "PropertyNode · quale (manca; period_attribution è E55 di stile) · crm:P4_has_time-span → crm:E52_Time-Span",
       "notes": [
         {
+          "text": "«Datazione dell'unità in parole (secolo, età, intervallo), ripresa dalla periodizzazione.» Uso: Si compila da sola quando si scelgono periodo e fase: prende la «datazione estesa» della Scheda Periodizzazione per periodo/fase iniziale e, se c'è il periodo finale, scrive «iniziale / finale». (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Si compila da sola quando si scelgono periodo e fase» (the «datazione estesa» of periodizzazione_table). Derived: the epoch comes from periodo/fase (EpochNode); stays in the database.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
+        {
           "text": "No quale says it yet. testo di datazione; l'epoca vera viene già da periodo/fase (EpochNode). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -898,6 +1921,13 @@
     "flottazione": {
       "hypothesis": "PropertyNode (o atto sul campione) · quale (manca) · crm:P32_used_general_technique → crm:E55_Type",
       "notes": [
+        {
+          "text": "«Indica se il sedimento dell'unità è stato sottoposto a flottazione.» Uso: Si sceglie Si/No (si può scrivere). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. Sì/No. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -911,6 +1941,13 @@
       "hypothesis": "PropertyNode (o atto sul campione) · quale (manca) · crm:P32_used_general_technique → crm:E55_Type",
       "notes": [
         {
+          "text": "«Indica se il sedimento dell'unità è stato setacciato.» Uso: Si sceglie Si/No (si può scrivere). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "No quale says it yet. Sì/No. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -921,6 +1958,13 @@
     },
     "cod_ente_schedatore": {
       "notes": [
+        {
+          "text": "«Ente responsabile della schedatura (codice o nome dell'ente, dato ICCD).» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "Proposed to stay in the database: codice amministrativo ICCD dell'ente; gestionale.",
           "status": "to_validate",
@@ -934,6 +1978,20 @@
       "hypothesis": "PropertyNode · quale length · crm:P43_has_dimension → crm:E54_Dimension",
       "notes": [
         {
+          "text": "«Lunghezza della muratura conservata. Solo per USM.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Lunghezza della muratura conservata» against lunghezza_max «Lunghezza dell'unità»: two measures of two kinds of row; the id collision of 18 Dec stands.",
+          "status": "uncertain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
+        {
           "text": "Issue #26: Length, «idem» lunghezza_max. But both are filled on the masonry rows of the demo: on the same unit the two would collide on the id <unit>_Length. Which one wins for a USM, or a distinct quale?",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -945,6 +2003,20 @@
     "altezza_usm": {
       "hypothesis": "PropertyNode · quale height · crm:P43_has_dimension → crm:E54_Dimension",
       "notes": [
+        {
+          "text": "«Altezza della muratura conservata. Solo per USM.» Uso: Si scrive un numero con il punto decimale; il plugin controlla che sia un numero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Altezza della muratura conservata». Note: altezza_max is NOT a height (see its note): Height would be free for this column if altezza_max moves to thickness — E.D. to decide both.",
+          "status": "uncertain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
         {
           "text": "Issue #26: Height, «idem» altezza_max: the same collision as lunghezza_usm on masonry rows.",
           "status": "uncertain",
@@ -958,17 +2030,36 @@
       "hypothesis": "PropertyNode · quale (manca) · crm:P43_has_dimension → crm:E54_Dimension",
       "notes": [
         {
+          "text": "«Modulo costruttivo della muratura (dimensioni ricorrenti degli elementi o dei corsi). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "No quale says it yet. «5 corsi in 34 cm». A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.38",
+        "name": "Modulo",
+        "open": true
+      }
     },
     "campioni_malta_usm": {
       "hypothesis": "SampleNode --sampled_from--> · quale planned_analysis (sul campione) · crmsci:S13_Sample; crmsci:O5_removed",
       "notes": [
+        {
+          "text": "«Sigle dei campioni di malta prelevati dalla muratura. Solo per USM.» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: campioni di malta / laterizio / pietra della USM.",
           "status": "uncertain",
@@ -982,6 +2073,13 @@
       "hypothesis": "SampleNode --sampled_from--> · quale planned_analysis (sul campione) · crmsci:S13_Sample; crmsci:O5_removed",
       "notes": [
         {
+          "text": "«Sigle dei campioni di laterizio (mattone) prelevati dalla muratura. Solo per USM.» Uso: Testo libero. Attenzione: nella scheda la casella sotto l'etichetta «Campioni pietra» salva i campioni di mattone e quella sotto «Campioni mattone» i campioni di pietra. Nella scheda: «Campioni pietra (sic: etichetta invertita, questa casella salva i campioni di mattone)». (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: campioni di malta / laterizio / pietra della USM.",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -993,6 +2091,13 @@
     "campioni_pietra_usm": {
       "hypothesis": "SampleNode --sampled_from--> · quale planned_analysis (sul campione) · crmsci:S13_Sample; crmsci:O5_removed",
       "notes": [
+        {
+          "text": "«Sigle dei campioni di pietra prelevati dalla muratura. Solo per USM.» Uso: Testo libero. Nella scheda: «Campioni mattone (sic: etichetta invertita, questa casella salva i campioni di pietra)». (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: campioni di malta / laterizio / pietra della USM.",
           "status": "uncertain",
@@ -1006,6 +2111,13 @@
       "hypothesis": "PropertyNode · quale (manca) · crmba:BP14_re-used_specific_object (CRMba non registrato) / crm:P3_has_note",
       "notes": [
         {
+          "text": "«Provenienza dei materiali da costruzione (cava, reimpiego, produzione locale…). Solo per USM.» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "No quale says it yet. provenienza (spesso reimpiego). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -1018,6 +2130,13 @@
       "hypothesis": "PropertyNode · quale (manca) · crm:P3_has_note",
       "notes": [
         {
+          "text": "«Criteri con cui la muratura è stata distinta da quelle adiacenti. Solo per USM.» Uso: Testo libero. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "No quale says it yet. come criteri_distinzione, per la USM. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -1027,8 +2146,22 @@
       ]
     },
     "uso_primario_usm": {
-      "hypothesis": "PropertyNode · quale primary_function · crm:P2_has_type → crm:E55_Type",
+      "hypothesis": "PropertyNode · quale (manca: re-use, negated) · crm:P3_has_note",
       "notes": [
+        {
+          "text": "«Indica se i materiali sono in uso primario (non reimpiegati). Solo per USM.» Uso: Si sceglie Si/No (si può scrivere). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Indica se i materiali sono in uso primario (non reimpiegati)» — Sì/No, the negation of reimp, not a function: primary_function (18 Dec hypothesis) does not fit. No quale says re-use yet (see reimp).",
+          "status": "missing",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
         {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: ATTENZIONE: i valori sono Sì/No, non una funzione: il nome della colonna e il contenuto non coincidono.",
           "status": "uncertain",
@@ -1042,17 +2175,36 @@
       "hypothesis": "PropertyNode · quale (manca) · crm:P2_has_type → crm:E55_Type",
       "notes": [
         {
+          "text": "«Tipo di opera muraria (muro portante, fondazione, tramezzo…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "No quale says it yet. «Muratura portante». A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.20",
+        "name": "Tipologia dell'opera",
+        "open": true
+      }
     },
     "sezione_muraria": {
       "hypothesis": "PropertyNode · quale (manca) · crmba:B2_Morphological_Building_Section (CRMba non registrato) / crm:P2_has_type",
       "notes": [
+        {
+          "text": "«Tipo di sezione della muratura (a sacco, piena, a due paramenti…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. «A sacco». A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -1060,11 +2212,23 @@
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.21",
+        "name": "Sezione muraria",
+        "open": true
+      }
     },
     "superficie_analizzata": {
       "hypothesis": "PropertyNode · quale (manca) · crm:P3_has_note",
       "notes": [
+        {
+          "text": "«Porzione di paramento esaminata (prospetto, dimensioni o percentuale). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. la porzione documentata («Prospetto sud, 4,2 x 1,1 m»). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -1072,59 +2236,95 @@
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.22",
+        "name": "Superficie analizzata",
+        "open": true
+      }
     },
     "materiali_lat": {
       "hypothesis": "PropertyNode (del componente laterizio) · quale material_type · crm:P45_consists_of → crm:E57_Material",
       "notes": [
         {
+          "text": "«Tipo di laterizi usati nella muratura (mattoni, tegole, coppi…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.24",
+        "name": "Materiali laterizi",
+        "open": true
+      }
     },
     "lavorazione_lat": {
       "hypothesis": "PropertyNode (del componente laterizio) · quale construction_technique · crm:P32_used_general_technique → crm:E55_Type",
       "notes": [
         {
+          "text": "«Lavorazione/cottura dei laterizi (crudi, cotti, semifusi…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.25",
+        "name": "Lavorazione laterizi",
+        "open": true
+      }
     },
     "consistenza_lat": {
       "hypothesis": "PropertyNode (del componente laterizio) · quale texture · crm:P2_has_type → crm:E55_Type",
       "notes": [
         {
+          "text": "«Consistenza (durezza) dei laterizi. Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.26",
+        "name": "Consistenza laterizi",
+        "open": true
+      }
     },
     "forma_lat": {
       "hypothesis": "PropertyNode (del componente laterizio) · quale feature_shape · crm:P2_has_type → crm:E55_Type",
       "notes": [
         {
-          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
-          "status": "uncertain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
-          "transient": true
-        }
-      ]
-    },
-    "colore_lat": {
-      "hypothesis": "PropertyNode (del componente laterizio) · quale color · crm:P2_has_type → crm:E55_Type",
-      "notes": [
+          "text": "«Forma dei laterizi (rettangolari, quadrati, spezzoni…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
@@ -1132,11 +2332,47 @@
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.27",
+        "name": "Forma laterizi",
+        "open": true
+      }
+    },
+    "colore_lat": {
+      "hypothesis": "PropertyNode (del componente laterizio) · quale color · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "«Colore dei laterizi. Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ],
+      "source_list": {
+        "code": "2.28",
+        "name": "Colore laterizi",
+        "open": true
+      }
     },
     "impasto_lat": {
       "hypothesis": "PropertyNode (del componente laterizio) · quale (manca) · crm:P45_consists_of → crm:E57_Material",
       "notes": [
+        {
+          "text": "«Caratteristiche dell'impasto dei laterizi (depurato, poco depurato…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. qualia di un componente (il laterizio). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -1144,23 +2380,23 @@
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.29",
+        "name": "Impasto laterizi",
+        "open": true
+      }
     },
     "forma_p": {
       "hypothesis": "PropertyNode (del componente pietra) · quale feature_shape · crm:P2_has_type → crm:E55_Type",
       "notes": [
         {
-          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
-          "status": "uncertain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
-          "transient": true
-        }
-      ]
-    },
-    "colore_p": {
-      "hypothesis": "PropertyNode (del componente pietra) · quale color · crm:P2_has_type → crm:E55_Type",
-      "notes": [
+          "text": "«Forma degli elementi in pietra (regolari, irregolari…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
@@ -1168,11 +2404,47 @@
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.32",
+        "name": "Forma materiali litici",
+        "open": true
+      }
+    },
+    "colore_p": {
+      "hypothesis": "PropertyNode (del componente pietra) · quale color · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "«Colore della pietra. Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ],
+      "source_list": {
+        "code": "2.33",
+        "name": "Colore materiali litici",
+        "open": true
+      }
     },
     "taglio_p": {
       "hypothesis": "PropertyNode (del componente pietra) · quale (manca) · crm:P32_used_general_technique → crm:E55_Type",
       "notes": [
+        {
+          "text": "«Modo in cui è stata tagliata la pietra (a scalpello, a sega, a martellina…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "No quale says it yet. qualia di un componente (la pietra). A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -1180,71 +2452,95 @@
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.34",
+        "name": "Taglio",
+        "open": true
+      }
     },
     "posa_opera_p": {
       "hypothesis": "PropertyNode (del componente pietra) · quale arrangement · crm:P2_has_type → crm:E55_Type",
       "notes": [
         {
+          "text": "«Modo in cui sono messi in opera gli elementi in pietra (corsi regolari, irregolari, alternati…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.35",
+        "name": "Posa opera materiali litici",
+        "open": true
+      }
     },
     "inerti_usm": {
       "hypothesis": "PropertyNode (del componente legante) · quale material_type · crm:P45_consists_of → crm:E57_Material",
       "notes": [
         {
+          "text": "«Inerti presenti nel legante (sabbia, ghiaino…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.39",
+        "name": "Inerti",
+        "open": true
+      }
     },
     "tipo_legante_usm": {
       "hypothesis": "PropertyNode (del componente legante) · quale material_type · crm:P45_consists_of → crm:E57_Material",
       "notes": [
         {
+          "text": "«Tipo di legante (malta di calce, argilla, legante assente…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
           "date": "2026-12-18",
           "transient": true
         }
-      ]
-    },
-    "rifinitura_usm": {
-      "hypothesis": "PropertyNode · quale finish · crm:P2_has_type → crm:E55_Type",
-      "notes": [
-        {
-          "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: USM.",
-          "status": "uncertain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
-          "transient": true
-        }
-      ]
+      ],
+      "source_list": {
+        "code": "2.40",
+        "name": "Tipologia legante",
+        "open": true
+      }
     },
     "materiale_p": {
       "hypothesis": "PropertyNode (del componente pietra) · quale material_type · crm:P45_consists_of → crm:E57_Material",
       "notes": [
         {
-          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
-          "status": "uncertain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
-          "transient": true
-        }
-      ]
-    },
-    "consistenza_p": {
-      "hypothesis": "PropertyNode (del componente pietra) · quale texture · crm:P2_has_type → crm:E55_Type",
-      "notes": [
+          "text": "«Tipo di pietra usata nella muratura (tufo, calcare, arenaria…). Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
           "status": "uncertain",
@@ -1252,11 +2548,54 @@
           "date": "2026-12-18",
           "transient": true
         }
-      ]
+      ],
+      "source_list": {
+        "code": "2.30",
+        "name": "Materiali litici",
+        "open": true
+      }
+    },
+    "consistenza_p": {
+      "hypothesis": "PropertyNode (del componente pietra) · quale texture · crm:P2_has_type → crm:E55_Type",
+      "notes": [
+        {
+          "text": "«Consistenza (durezza) della pietra. Solo per USM.» Uso: Si sceglie dalla tendina o si scrive. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "A quale of a COMPONENT of the masonry (the binder, the brick, the stone), not of the unit: written on the unit it would be confused with the unit's own quale. Needs a way to say the component (E.D.).",
+          "status": "uncertain",
+          "author": "MICRO-PT68 (Claude Code, for E.D.)",
+          "date": "2026-12-18",
+          "transient": true
+        }
+      ],
+      "source_list": {
+        "code": "2.31",
+        "name": "Consistenza materiali litici",
+        "open": true
+      }
     },
     "rapporti2": {
       "hypothesis": "come rapporti (con tipo e definizione del bersaglio) · crmarchaeo:AP11_has_physical_relation_to",
       "notes": [
+        {
+          "text": "«Copia arricchita dei rapporti stratigrafici pensata per la vecchia esportazione verso l'Extended Matrix: per ogni rapporto riporta anche il tipo, la definizione interpretativa e il periodo-fase («2-1») dell'unità collegata. Le schede vecchie hanno solo i primi cinque elementi.» Uso: Campo dismesso: dal maggio 2026 la linguetta «Rapporti Stratigrafici per EM» è nascosta perché duplicava i rapporti, e l'esportazione s3dgraphy/Extended Matrix legge il campo rapporti. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Campo dismesso: dal maggio 2026 la linguetta «Rapporti Stratigrafici per EM» è nascosta perché duplicava i rapporti, e l'esportazione s3dgraphy/Extended Matrix legge il campo rapporti.»",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
         {
           "text": "The enriched duplicate of rapporti (type and definition of the target): only one of the two goes in the contract, and rapporti is the one the sync reads and writes. Stays in the database.",
           "status": "certain",
@@ -1270,6 +2609,20 @@
       "hypothesis": "PropertyNode · quale finds_count · crm:P43_has_dimension → crm:E54_Dimension",
       "notes": [
         {
+          "text": "«Campo previsto per le quantificazioni dei materiali dell'unità.» Uso: Conservato nel database; la scheda attuale non lo usa. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Conservato nel database; la scheda attuale non lo usa.» Stays in the database.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
+        {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: «Frammenti ceramici: 12; laterizi: 4»: un conteggio per classe, va spezzato.",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -1281,6 +2634,20 @@
     "unita_edilizie": {
       "hypothesis": "FunctionalUnitNodeGroup --is_in_functional_unit--> · crm:E24_Physical_Human-Made_Thing",
       "notes": [
+        {
+          "text": "«Campo previsto per l'elenco delle unità edilizie collegate.» Uso: Conservato nel database; la scheda attuale non lo usa (l'unità edilizia di una USM si scrive in un_ed_riass). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «la scheda attuale non lo usa (l'unità edilizia di una USM si scrive in un_ed_riass)». Stays in the database.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
         {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: doppione di un_ed_riass (UE 1/UE 2).",
           "status": "uncertain",
@@ -1294,6 +2661,20 @@
       "hypothesis": "PropertyNode · quale (manca; material_type per i singoli termini) · crm:P45_consists_of → crm:E57_Material",
       "notes": [
         {
+          "text": "«Vecchio campo dei componenti organici, sostituito da componenti_organici.» Uso: Conservato nel database; la scheda attuale non lo usa. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Vecchio campo dei componenti organici, sostituito da componenti_organici.» Stays in the database.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
+        {
           "text": "No quale says it yet. organici/inorganici sono doppioni di componenti_* (migrazione); una coppia sola nel contratto. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -1305,6 +2686,20 @@
     "inorganici": {
       "hypothesis": "PropertyNode · quale (manca; material_type per i singoli termini) · crm:P45_consists_of → crm:E57_Material",
       "notes": [
+        {
+          "text": "«Vecchio campo dei componenti inorganici, sostituito da componenti_inorganici.» Uso: Conservato nel database; la scheda attuale non lo usa. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «Vecchio campo dei componenti inorganici, sostituito da componenti_inorganici.» Stays in the database.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
         {
           "text": "No quale says it yet. organici/inorganici sono doppioni di componenti_* (migrazione); una coppia sola nel contratto. A quale to add to em_qualia_types (E.D.), or a decision that it stays in the database.",
           "status": "missing",
@@ -1318,6 +2713,20 @@
       "hypothesis": "DocumentNode --has_documentation--> · crm:P70i_is_documented_in → crm:E31_Document",
       "notes": [
         {
+          "text": "«Campo previsto per un riferimento sintetico alla documentazione dell'unità.» Uso: Conservato nel database; la scheda attuale non lo usa (la documentazione si registra nella tabella «Documentazione»). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): Enzo: «la scheda attuale non lo usa (la documentazione si registra nella tabella «Documentazione»)». Stays in the database.",
+          "status": "to_validate",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
+        {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: «Scheda US 1, fotopiano e sezione».",
           "status": "uncertain",
           "author": "MICRO-PT68 (Claude Code, for E.D.)",
@@ -1329,10 +2738,17 @@
     "version_number": {
       "notes": [
         {
-          "text": "A key or a lock of the database (concorrenza ottimistica del DB): it stays in the database; the graph's identity is node_uuid.",
+          "text": "«Numero di versione del record.» Uso: Aumenta a ogni salvataggio; serve a riconoscere le modifiche concorrenti (avviso di conflitto di versione). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
           "status": "certain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "Campo di sistema: resta nel database (concorrenza ottimistica del DB); l'identità nel grafo è node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
           "transient": true
         }
       ]
@@ -1340,10 +2756,17 @@
     "editing_by": {
       "notes": [
         {
-          "text": "A key or a lock of the database (lock di editing): it stays in the database; the graph's identity is node_uuid.",
+          "text": "«Chi sta modificando il record.» Uso: Blocco del record durante la modifica in lavoro multiutente; vuoto quando nessuno lo sta modificando. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
           "status": "certain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "Campo di sistema: resta nel database (lock di editing); l'identità nel grafo è node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
           "transient": true
         }
       ]
@@ -1351,10 +2774,17 @@
     "editing_since": {
       "notes": [
         {
-          "text": "A key or a lock of the database (lock di editing): it stays in the database; the graph's identity is node_uuid.",
+          "text": "«Da quando il record è in modifica.» Uso: Blocco del record durante la modifica in lavoro multiutente; vuoto quando nessuno lo sta modificando. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
           "status": "certain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "Campo di sistema: resta nel database (lock di editing); l'identità nel grafo è node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
           "transient": true
         }
       ]
@@ -1362,10 +2792,17 @@
     "last_modified_by": {
       "notes": [
         {
-          "text": "A key or a lock of the database (audit del DB (la paternità di un atto va in AuthorNode/has_author)): it stays in the database; the graph's identity is node_uuid.",
+          "text": "«Ultimo utente che ha modificato il record.» Uso: Compilato dal plugin al salvataggio. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
           "status": "certain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "Campo di sistema: resta nel database (audit del DB (la paternità di un atto va in AuthorNode/has_author)); l'identità nel grafo è node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
           "transient": true
         }
       ]
@@ -1373,10 +2810,17 @@
     "last_modified_timestamp": {
       "notes": [
         {
-          "text": "A key or a lock of the database (audit del DB): it stays in the database; the graph's identity is node_uuid.",
+          "text": "«Data e ora dell'ultima modifica.» Uso: Compilato dal plugin al salvataggio. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
           "status": "certain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "Campo di sistema: resta nel database (audit del DB); l'identità nel grafo è node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
           "transient": true
         }
       ]
@@ -1384,10 +2828,17 @@
     "audit_trail": {
       "notes": [
         {
-          "text": "A key or a lock of the database (audit del DB): it stays in the database; the graph's identity is node_uuid.",
+          "text": "«Registro delle modifiche del record.» Uso: Compilato dal plugin; storico delle variazioni. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
           "status": "certain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "Campo di sistema: resta nel database (audit del DB); l'identità nel grafo è node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
           "transient": true
         }
       ]
@@ -1395,17 +2846,38 @@
     "entity_uuid": {
       "notes": [
         {
-          "text": "A key or a lock of the database (UUID v4 legacy; sostituito da node_uuid (UUID v7)): it stays in the database; the graph's identity is node_uuid.",
+          "text": "«Identificativo universale (UUID) del record, stabile fra database diversi.» Uso: Compilato dal plugin; serve alla sincronizzazione e allo scambio con StratiGraph/s3dgraphy. (dizionario dei campi pyArchInit, E. Cocca, 2026)",
           "status": "certain",
-          "author": "MICRO-PT68 (Claude Code, for E.D.)",
-          "date": "2026-12-18",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "Campo di sistema: resta nel database (UUID v4 legacy; sostituito da node_uuid (UUID v7)); l'identità nel grafo è node_uuid.",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
           "transient": true
         }
       ]
     },
     "other_locations": {
-      "hypothesis": "LocationNodeGroup --is_in_location--> · crm:P53_has_former_or_current_location → crm:E53_Place",
+      "hypothesis": "ActivityNodeGroup --is_in_activity-- (from a paradata node) · crm:P9i_forms_part_of → crm:E7_Activity",
       "notes": [
+        {
+          "text": "«Per i nodi di paradati (documento, estrattore, combinatore, proprietà): altre attività dello scavo a cui il nodo appartiene oltre a quella principale (campo Attività). Serve quando la stessa fonte documenta unità di attività diverse.» Uso: Lista a selezione multipla con le sigle di attività già usate nel sito; si selezionano quelle aggiuntive (l'attività principale è esclusa automaticamente). (dizionario dei campi pyArchInit, E. Cocca, 2026)",
+          "status": "certain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": false
+        },
+        {
+          "text": "1.7.0 (MICRO-PT94): the hypothesis of 18 Dec (a place) is wrong. Enzo: «Per i nodi di paradati (documento, estrattore, combinatore, proprietà): altre attività dello scavo a cui il nodo appartiene oltre a quella principale» — more ActivityNodeGroup of a paradata node, a JSON list of activity codes. Same missing arrival as attivita.",
+          "status": "uncertain",
+          "author": "MICRO-PT94 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        },
         {
           "text": "Proposal of the CIDOC registry session (18 Dec 2026), not a decision: vuota sul DB di esempio (migrazione yef_other_locations).",
           "status": "uncertain",

@@ -4326,7 +4326,38 @@ def mapping_desk(mapping: Dict[str, Any], lang: str = "en") -> Dict[str, Any]:
     from .mappings import desk
     return {"counts": desk.note_counts(mapping),
             **desk.arrivals_and_connectors(mapping, lang),
-            "band": desk.relation_band(mapping)}
+            "band": desk.relation_band(mapping),
+            # MICRO-PT94 · grammar 1.9: the label's composition, as the editor
+            # shows and edits it
+            "label": desk.label_of(mapping)}
+
+
+def mapping_compose_check(spec: Dict[str, Any]) -> List[str]:
+    """MICRO-PT94 · the errors of a composition (mapping grammar 1.9), in
+    prose; empty when it holds. An unknown operation is refused. See
+    :mod:`s3dgraphy.mappings.compose`."""
+    from .mappings import compose
+    return compose.check(spec)
+
+
+def mapping_compose_preview(spec: Dict[str, Any], rows: List[Dict[str, Any]],
+                            params: Optional[Dict[str, Any]] = None) -> List[str]:
+    """MICRO-PT94 · the composed value of each row (an editor's preview on
+    three true rows). ``rows`` may be the source's fields with their samples
+    (:func:`mapping_source_fields`), read as rows. Raises ``ValueError`` on a
+    composition :func:`mapping_compose_check` refuses."""
+    from .mappings import compose
+    if rows and isinstance(rows[0], dict) and "samples" in rows[0] and "name" in rows[0]:
+        rows = compose.rows_of_fields(rows)
+    return compose.preview(spec, rows, params)
+
+
+def mapping_site_code_proposal(graph: Any = None) -> Optional[str]:
+    """MICRO-PT94 · the site's code an import proposes: the code the graph
+    already keeps (the study's), else ``None`` — chosen once by the person,
+    never invented."""
+    from .mappings.authoring import site_code_proposal
+    return site_code_proposal(graph)
 
 
 def mapping_propose(fields: List[Dict[str, Any]], *, fmt: str, source: str = "",

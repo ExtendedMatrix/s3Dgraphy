@@ -55,11 +55,11 @@ def _props(graph):
 # ── 2 · the grammar ──────────────────────────────────────────────────────────
 
 def test_2_the_grammar_is_1_8():
-    assert A.SCHEMA_VERSION == "1.8"
+    assert A.SCHEMA_VERSION == "1.9"  # PT94
     for f in (ROOT / "src/s3dgraphy/mappings").rglob("*.json"):
         m = json.loads(f.read_text("utf-8"))
         if isinstance(m, dict) and "_validated_against" in m:
-            assert m["_validated_against"]["schema_version"] == "1.8", f.name
+            assert m["_validated_against"]["schema_version"] == "1.9", f.name  # PT94
 
 
 def test_2_also_expands_into_entries_reading_the_column():

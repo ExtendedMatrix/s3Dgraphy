@@ -70,6 +70,10 @@ MAPPED_COLUMNS: tuple[str, ...] = (
     "inclusi",
     "data_rilevazione", "data_rielaborazione", "anno_scavo",
     "campioni",
+    # 22 Dec 2026 (MICRO-PT94, pyarchinit_us_mapping 1.7.0 on Enzo Cocca's
+    # descriptions): two columns to decide that became properties, to validate
+    # — funz_statica (structural_role), rifinitura_usm (finish)
+    "funz_statica", "rifinitura_usm",
 )
 
 

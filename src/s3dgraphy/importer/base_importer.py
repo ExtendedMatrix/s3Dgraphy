@@ -540,6 +540,10 @@ class BaseImporter(ABC):
         if columns and isinstance(row_data, dict):
             from ..mappings.authoring import fill_also
             fill_also(row_data, columns)
+            # MICRO-PT94 · grammar 1.9: a composed arrival (``compose``) gets
+            # its value from the row's columns and the import's parameters
+            from ..mappings import compose as _compose
+            _compose.fill(row_data, columns, getattr(self, 'compose_params', None) or {})
         return row_data
 
     def _process_row_mapped(self, row_data: Dict[str, Any]) -> Optional[Node]:
