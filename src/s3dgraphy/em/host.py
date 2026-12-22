@@ -78,6 +78,53 @@ class App(Protocol):
 
 
 @runtime_checkable
+class AI(Protocol):
+    """The models half (``em.ai``, MICRO-AI3, 22 Dec 2026) — DECLARED here,
+    given by the HOST. s3Dgraphy makes no network call: EMStudio gives it
+    through its bridge (a StratiGraph node's ``POST /v1/ask``, else the
+    provider chosen in its Settings); a notebook or a node may give their own.
+    A host without it leaves ``host.ai`` unset and ``em.ai`` raises
+    :class:`NotAvailable`.
+
+    The rules a host keeps: the key never reaches the caller (the plugin asks,
+    the host calls); the Qwen family is never asked; an answer says who
+    answered and carries a receipt (``call_ref``); nothing is written into the
+    graph from here — what a model produced becomes an ``em.write`` of the
+    caller, whose DTC names the model and the receipt."""
+
+    def sources(self) -> List[Dict[str, Any]]:
+        """The sources of models and which one asks now."""
+        ...
+
+    def models(self, role: Optional[str] = None) -> List[Dict[str, Any]]:
+        """The models there are (``id``, ``roles``, ``standing``: sovereign ·
+        signalled · excluded, ``licence``…), those covering ``role``."""
+        ...
+
+    def ask(self, text: str, role: Optional[str] = None, model: Optional[str] = None,
+            system: Optional[str] = None, context: Optional[Dict[str, Any]] = None,
+            job: Any = None, json_schema: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+        """Ask a model: ``{answer, answered_by, call_ref, seconds, tokens,
+        warning}`` (``answer`` parsed and checked when ``json_schema`` is
+        given; ``warning`` the sentence for a model nobody validated or a
+        third party's service, None for a sovereign one)."""
+        ...
+
+    def job(self, name: str, max_calls: int = 0, max_tokens: int = 0) -> Dict[str, Any]:
+        """Open the fence of one round of work (a ceiling in calls, tokens)."""
+        ...
+
+    def usage(self) -> Dict[str, Any]:
+        """How much was asked, of which models."""
+        ...
+
+    def deposit(self, path: str, dtc: Dict[str, Any], call_ref: str) -> Dict[str, Any]:
+        """Deposit a file a model produced, with its record (profile
+        ``em-bucket-dtc/1``) and the model's receipt."""
+        ...
+
+
+@runtime_checkable
 class Host(Protocol):
     """What an application implements to give ``em`` a home."""
 
@@ -111,6 +158,9 @@ class Host(Protocol):
         line, the DTC process of the act) — through the seam (``guard_write``)
         again, since the host is the one that owns the graph."""
         ...
+
+    # Optional (MICRO-AI3): ``ai`` — an :class:`AI` (``em.ai``). A host with
+    # no models leaves it out.
 
     # Optional (MICRO-PL17): ``proved(result)`` — told of every ``em.write``
     # that ended as a proof (``dry_run``), so a console can show what it would
@@ -386,7 +436,7 @@ def current() -> Any:
     return _current
 
 
-__all__ = ["App", "Host", "NoApp", "ScriptHost", "AUTHOR_ENV", "SCRIPT_CALLER", "install",
+__all__ = ["App", "AI", "Host", "NoApp", "ScriptHost", "AUTHOR_ENV", "SCRIPT_CALLER", "install",
            "uninstall", "current", "script_caller", "process_of", "touched_ids", "Versions"]
 
 

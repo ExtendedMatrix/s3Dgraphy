@@ -470,3 +470,62 @@ def test_dir_of_em_is_its_public_names():
         assert not {"Any", "Dict", "List", "Optional", "annotations"} & set(names)
     assert "graph" in dir(em_mod)
     from s3dgraphy.em import Catalogs, language, message  # noqa: F401 — the API is unchanged
+
+
+def test_em_ai_is_the_hosts_and_makes_no_call():
+    """MICRO-AI3 · ``em.ai`` is declared here and GIVEN by the host: with none
+    it says so; with one it forwards every call, unchanged; s3Dgraphy's em
+    imports no network module for it."""
+    import sys
+    from s3dgraphy.em.host import AI, ScriptHost
+    em.host.uninstall()
+    assert em.ai.available is False
+    with pytest.raises(em.NotAvailable):
+        em.ai.ask("hello")
+
+    class FakeAI:
+        def __init__(self):
+            self.seen = []
+
+        def sources(self):
+            return [{"source": "fake", "asks": True}]
+
+        def models(self, role=None):
+            return [{"id": "m1", "roles": [role] if role else [], "standing": "sovereign"}]
+
+        def ask(self, text, role=None, model=None, system=None, context=None, job=None, json_schema=None):
+            self.seen.append((text, role, model, system, context, job, json_schema))
+            return {"answer": text.upper(), "answered_by": {"id": "m1"}, "call_ref": "r1",
+                    "seconds": 0.0, "tokens": {}, "warning": None}
+
+        def job(self, name, max_calls=0, max_tokens=0):
+            return {"id": "j1", "name": name, "max_calls": max_calls, "max_tokens": max_tokens}
+
+        def usage(self):
+            return {"rows": []}
+
+        def deposit(self, path, dtc, call_ref):
+            return {"ref": "sha256:0", "call_ref": call_ref}
+
+        where = "fake"
+
+    h = ScriptHost(language="en")
+    h.ai = FakeAI()
+    em.host.install(h)
+    try:
+        assert isinstance(h.ai, AI)
+        assert em.ai.available is True
+        out = em.ai.ask("strato", role="translation", json_schema={"type": "string"}, job="j1")
+        assert out["answer"] == "STRATO" and out["call_ref"] == "r1"
+        assert h.ai.seen == [("strato", "translation", None, None, None, "j1", {"type": "string"})]
+        assert em.ai.models("translation")[0]["roles"] == ["translation"]
+        assert em.ai.job("giro", 3)["max_calls"] == 3
+        assert em.ai.deposit("f", {}, "r1")["call_ref"] == "r1"
+        assert em.ai.where == "fake"                 # beyond the interface: the host's own
+    finally:
+        em.host.uninstall()
+    import s3dgraphy.em as em_mod
+    src = open(em_mod.__file__, encoding="utf-8").read() + open(em_mod.host.__file__, encoding="utf-8").read()
+    assert "urllib" not in src and "socket" not in src and "requests" not in src
+    assert "ai" in em_mod.__all__ and "ai" in dir(em_mod)
+    assert sys.modules.get("s3dgraphy.em") is em_mod

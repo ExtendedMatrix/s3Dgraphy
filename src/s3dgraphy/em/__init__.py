@@ -374,6 +374,131 @@ class _App:
 app = _App()
 
 
+class _AI:
+    """``em.ai`` — the models, given by the CURRENT host (MICRO-AI3).
+
+    s3Dgraphy declares the interface (:class:`~s3dgraphy.em.host.AI`) and
+    makes no network call: EMStudio gives ``em.ai`` through its bridge (a
+    StratiGraph node by role, else the provider of its Settings), and a
+    plugin finds there what it needs to talk to a model without a client of
+    its own and without a key. With no host that gives it, every call raises
+    :class:`~s3dgraphy.em.errors.NotAvailable`; check :attr:`available` first.
+
+    Nothing is written into the graph from here: what a model produced
+    becomes an :func:`em.write <s3dgraphy.em.write.write>` of the caller.
+
+    Example:
+        >>> em.ai.available
+        False
+        >>> em.ai
+        <em.ai: not given by this host (none)>
+    """
+
+    def _a(self) -> Any:
+        a = getattr(host.current(), "ai", None)
+        if a is None:
+            raise NotAvailable("ai", host.current().name)
+        return a
+
+    @property
+    def available(self) -> bool:
+        """True when the current host gives ``em.ai``.
+
+        Example:
+            >>> em.ai.available
+            False
+        """
+        return getattr(host.current(), "ai", None) is not None
+
+    def sources(self):
+        """The sources of models and which one asks now.
+
+        Raises:
+            NotAvailable: when the host gives no models.
+
+        Example:
+            >>> em.ai.sources()
+            Traceback (most recent call last):
+            ...
+            s3dgraphy.em.errors.NotAvailable: no application: «ai» needs EMStudio or Blender (this is none)
+        """
+        return self._a().sources()
+
+    def models(self, role=None):
+        """The models there are — ``id``, ``roles``, ``standing`` (sovereign ·
+        signalled · excluded), ``licence`` — those covering ``role``.
+
+        Raises:
+            NotAvailable: when the host gives no models.
+        """
+        return self._a().models(role)
+
+    def ask(self, text, role=None, model=None, system=None, context=None, job=None, json_schema=None):
+        """Ask a model; the answer says who answered and carries its receipt.
+
+        Args:
+            text: what to ask.
+            role: what for (``translation``, ``sheet_and_commands``,
+                ``long_reasoning``…): a node picks the model that covers it.
+            model: a model of the list, when there is a reason to pick one.
+            system: the instruction; the host's default otherwise.
+            context: a JSON-able dict sent with the text.
+            job: a round opened with :meth:`job` (or its id).
+            json_schema: the answer must be JSON valid against it.
+
+        Returns:
+            dict: ``{answer, answered_by, call_ref, seconds, tokens, warning}``.
+
+        Raises:
+            NotAvailable: when the host gives no models.
+            EmError: the host's refusal, with its sentence.
+        """
+        return self._a().ask(text, role=role, model=model, system=system, context=context,
+                             job=job, json_schema=json_schema)
+
+    def job(self, name, max_calls=0, max_tokens=0):
+        """Open the fence of one round of work: past the ceiling the next ask
+        is refused with a sentence.
+
+        Raises:
+            NotAvailable: when the host gives no models.
+        """
+        return self._a().job(name, max_calls, max_tokens)
+
+    def usage(self):
+        """How much was asked, of which models.
+
+        Raises:
+            NotAvailable: when the host gives no models.
+        """
+        return self._a().usage()
+
+    def deposit(self, path, dtc, call_ref):
+        """Deposit a file a model produced, with its record (profile
+        ``em-bucket-dtc/1``) and the model's receipt.
+
+        Raises:
+            NotAvailable: when the host gives no models.
+        """
+        return self._a().deposit(path, dtc, call_ref)
+
+    def __getattr__(self, name: str) -> Any:
+        # what a host's em.ai has beyond the interface (EMStudio: where, room, calls)
+        if name.startswith("_"):
+            raise AttributeError(name)
+        a = getattr(host.current(), "ai", None)
+        if a is not None and hasattr(a, name):
+            return getattr(a, name)
+        raise AttributeError(f"em.ai of {host.current().name} has no {name!r}")
+
+    def __repr__(self) -> str:
+        a = getattr(host.current(), "ai", None)
+        return repr(a) if a is not None else f"<em.ai: not given by this host ({host.current().name})>"
+
+
+ai = _AI()
+
+
 def __getattr__(name: str) -> Any:
     # PEP 562: ``em.graph`` is read each time — the host's CURRENT graph
     if name == "graph":
@@ -516,6 +641,8 @@ def help(lang: Optional[str] = None) -> str:                # noqa: A001
         ("em.stamp(file, inputs=[…]) — il timbro di un elaborato derivato" if it else
          "em.stamp(file, inputs=[…]) — the stamp of a derived artifact"),
         ("em.on(evento, fn) — " if it else "em.on(event, fn) — ") + ", ".join(EVENTS),
+        ("em.ai — i modelli, dati dall'ospite (ask, models, job, usage, deposit)" if it else
+         "em.ai — the models, given by the host (ask, models, job, usage, deposit)"),
         ("em.app — selezione, viste, Spazio, comandi" if it else
          "em.app — selection, views, Space, commands")
         + ("" if h.name != "none" else (" (nessuna applicazione)" if it else " (no application)")),
@@ -538,7 +665,7 @@ def help(lang: Optional[str] = None) -> str:                # noqa: A001
     return text
 
 
-__all__ = ["API_VERSION", "EVENTS", "graph", "vocab", "profiles", "catalogs", "extensions", "ext", "plugins", "app", "write",
+__all__ = ["API_VERSION", "EVENTS", "graph", "vocab", "profiles", "catalogs", "extensions", "ext", "plugins", "app", "ai", "write",
            "stamp", "StampError",
            "on", "off", "open", "use", "save", "help", "host", "events", "EmError", "NotAvailable",
            "Refused", "NodeNotFound", "AmbiguousNode", "ConceptNotFound", "GraphView", "NodeView",
