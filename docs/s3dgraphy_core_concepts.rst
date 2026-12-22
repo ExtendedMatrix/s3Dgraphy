@@ -634,8 +634,8 @@ a physical object through time (each arc from the newer instance to the older on
 
 **Naming convention** (recommended but not enforced):
 
-``{TYPE}{ID}-{LETTER}`` where the letter indicates the epoch order (A = most recent,
-B = previous, C = older, etc.). Example: ``SF5000-A`` (the capital on the ground today),
+``{TYPE}{ID}-{LETTER}`` where the letter tells the instances apart: it is not
+necessarily ordinal, the order is given by the epochs and by ``changed_from``. Example: ``SF5000-A`` (the capital on the ground today),
 ``USD5000-B`` (its collapse), ``USM5000-C`` (the capital in its Roman place).
 
 The system relies solely on ``changed_from`` edges to identify chains, never on name parsing.
