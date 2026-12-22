@@ -5,9 +5,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: EMStudio Python API 1.2.0\n"
+"Project-Id-Version: EMStudio Python API 1.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 21:15+0100\n"
+"POT-Creation-Date: 2026-12-23 00:05+0100\n"
 "PO-Revision-Date: 2026-11-19 21:17+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: it <LL@li.org>\n"
@@ -22,6 +22,21 @@ msgstr "Registro delle modifiche"
 
 msgid "*What changed in* ``em`` *between versions.* A plugin reads these numbers through ``em_api_min`` / ``em_api_max`` in its manifest; they are the API's own, distinct from s3dgraphy's and EMStudio's."
 msgstr "*Che cosa è cambiato in* ``em`` *da una versione all'altra.* Un plugin legge questi numeri attraverso ``em_api_min`` / ``em_api_max`` nel suo manifest; sono quelli dell'API, distinti da quelli di s3dgraphy e di EMStudio."
+
+msgid "1.3.0 — 22 December 2026"
+msgstr "1.3.0 — 22 dicembre 2026"
+
+msgid "``em.ai``: the models, given by the host (EMStudio through its bridge): ``sources()``, ``models(role)``, ``ask(text, role, model, system, context, job, json_schema)``, ``job``, ``usage``, ``deposit``. s3Dgraphy declares the interface (:class:`~s3dgraphy.em.host.AI`) and makes no network call; with no host that gives it, every call raises ``NotAvailable``."
+msgstr "``em.ai``: i modelli, dati dall'ospite (EMStudio attraverso il suo bridge): ``sources()``, ``models(role)``, ``ask(text, role, model, system, context, job, json_schema)``, ``job``, ``usage``, ``deposit``. s3Dgraphy dichiara l'interfaccia (:class:`~s3dgraphy.em.host.AI`) e non fa chiamate di rete; senza un ospite che la dà, ogni chiamata solleva ``NotAvailable``."
+
+msgid "The permission ``models`` in ``[code.permissions]``: «may send text to the language models». A plugin calls ``em.ai.ask``, ``job`` or ``deposit`` only when it declares it (``EmError``, ``code = \"no_models_permission\"``, otherwise); ``sources()`` and ``models()`` stay free; the person's own code needs none. ``em.plugins.declares(plugin, permission)``."
+msgstr "Il permesso ``models`` in ``[code.permissions]``: «può mandare testo ai modelli linguistici». Un plugin chiama ``em.ai.ask``, ``job`` o ``deposit`` solo se lo dichiara (altrimenti ``EmError``, ``code = \"no_models_permission\"``); ``sources()`` e ``models()`` restano liberi; il codice della persona non ne ha bisogno. ``em.plugins.declares(plugin, permission)``."
+
+msgid "The «yes» to a third party's service is the person's, asked by the host in its own window: it is not an argument of ``em.ai.ask`` and nothing a plugin can call gives it. What a model writes into a room stays a proposal (``volatile``) until a person accepts it."
+msgstr "Il «sì» a un servizio di terzi è della persona, chiesto dall'ospite in una sua finestra: non è un argomento di ``em.ai.ask`` e niente che un plugin possa chiamare lo dà. Quello che un modello scrive in una stanza resta una proposta (``volatile``) finché una persona non l'accetta."
+
+msgid "A plugin that uses ``em.ai`` declares ``em_api_min = \"1.3\"`` (EMStudio also gives ``em.ai`` to an older s3Dgraphy)."
+msgstr "Un plugin che usa ``em.ai`` dichiara ``em_api_min = \"1.3\"`` (EMStudio dà ``em.ai`` anche a un s3Dgraphy più vecchio)."
 
 msgid "1.2.0 — 19 November 2026"
 msgstr "1.2.0 — 19 novembre 2026"

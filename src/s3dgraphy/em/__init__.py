@@ -39,7 +39,7 @@ from .errors import EmError, NotAvailable, Refused
 from .events import EVENTS, on, off
 from .extensions import Extensions
 from .graph import AmbiguousNode, EdgeView, GraphView, NodeNotFound, NodeView, PropertyView
-from .messages import language, message
+from .messages import both, language, message
 from .vocab import Concept, ConceptNotFound, Profiles, Vocab
 from .catalogs import Catalogs
 from .write import Transaction, WriteResult, write
@@ -50,7 +50,7 @@ del globals()["graph"]
 
 #: the API's own version — what a plugin's ``em_api_min``/``em_api_max`` are read
 #: against (SPEC-plugin §14.7), distinct from s3Dgraphy's and EMStudio's
-API_VERSION = "1.2.0"   # 1.1 (W14, MICRO-PL17): em.ext, em.plugins, document-saved; 1.2 (G-5, MICRO-GEO02): em.stamp, ctx.stamp
+API_VERSION = "1.3.0"   # 1.1 (W14, MICRO-PL17): em.ext, em.plugins, document-saved; 1.2 (G-5, MICRO-GEO02): em.stamp, ctx.stamp; 1.3 (MICRO-AI3, MICRO-PT101): em.ai, the permission «models»
 
 vocab = Vocab()
 profiles = Profiles()
@@ -374,6 +374,21 @@ class _App:
 app = _App()
 
 
+def _refuse_without_models(what: str = "ask") -> None:
+    """Raise :class:`EmError` (``code = "no_models_permission"``) when ``em``
+    is acting on behalf of a plugin that did not declare the permission
+    ``models`` in its ``[code.permissions]`` (MICRO-PT101). Nothing on the
+    person's own code. A host that gives ``em.ai`` to an older s3Dgraphy keeps
+    the same rule with :func:`plugins.declares`."""
+    calling = plugins.calling_now()
+    if calling is None or plugins.declares(calling.plugin, "models"):
+        return
+    exc = EmError(both("ai_needs_models", plugin=calling.plugin.id, what=what),
+                  code="no_models_permission", plugin=calling.plugin.id)
+    exc.code = "no_models_permission"
+    raise exc
+
+
 class _AI:
     """``em.ai`` — the models, given by the CURRENT host (MICRO-AI3).
 
@@ -398,6 +413,17 @@ class _AI:
         a = getattr(host.current(), "ai", None)
         if a is None:
             raise NotAvailable("ai", host.current().name)
+        return a
+
+    def _sends(self, what: str) -> Any:
+        """The host's ``ai`` for a call that SENDS text to a model (``ask``,
+        ``job``, ``deposit``): a plugin must declare the permission
+        ``models`` (MICRO-PT101) — the trust window says it, and a plugin that
+        did not ask it is refused with a sentence. The person's own code (the
+        console, the Script Editor) runs on no plugin's behalf and needs none.
+        ``sources()`` and ``models()`` stay free: they send nothing."""
+        a = self._a()
+        _refuse_without_models(what)
         return a
 
     @property
@@ -453,8 +479,8 @@ class _AI:
             NotAvailable: when the host gives no models.
             EmError: the host's refusal, with its sentence.
         """
-        return self._a().ask(text, role=role, model=model, system=system, context=context,
-                             job=job, json_schema=json_schema)
+        return self._sends("ask").ask(text, role=role, model=model, system=system, context=context,
+                                      job=job, json_schema=json_schema)
 
     def job(self, name, max_calls=0, max_tokens=0):
         """Open the fence of one round of work: past the ceiling the next ask
@@ -463,7 +489,7 @@ class _AI:
         Raises:
             NotAvailable: when the host gives no models.
         """
-        return self._a().job(name, max_calls, max_tokens)
+        return self._sends("job").job(name, max_calls, max_tokens)
 
     def usage(self):
         """How much was asked, of which models.
@@ -480,7 +506,7 @@ class _AI:
         Raises:
             NotAvailable: when the host gives no models.
         """
-        return self._a().deposit(path, dtc, call_ref)
+        return self._sends("deposit").deposit(path, dtc, call_ref)
 
     def __getattr__(self, name: str) -> Any:
         # what a host's em.ai has beyond the interface (EMStudio: where, room, calls)

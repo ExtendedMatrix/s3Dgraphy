@@ -31,6 +31,14 @@ has a ``setup(ctx)``:
 ``em.write`` writes **as the plugin**: a command declared ``writes = false``
 cannot write at all.
 
+**Permissions.** ``[code.permissions]`` names what the plugin may do beyond
+the graph, each with its reason in one sentence: ``files`` (read and write
+files on this machine), ``network`` (connect to the network by itself),
+``clipboard``, ``processes`` (start programs) and, from em 1.3, ``models``
+(send text to the language models, through ``em.ai``). The host's trust
+window says them, and asks again when they change. ``em.ai.ask``, ``job`` and
+``deposit`` refuse a plugin that did not declare ``models``.
+
 * The slots, with their versions and what each draws: :doc:`reference/slots`.
 * The loader and its checks: :mod:`s3dgraphy.em.plugins`.
 * Installing, enabling and removing from Python: :mod:`s3dgraphy.em.extensions`.

@@ -5,6 +5,23 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **`em.ai` and the permission `models`; `em.API_VERSION` 1.3.0** (MICRO-AI3 and MICRO-PT101,
+  22 December 2026; E.D. 23:05 «Concordo su tutto»). `em.ai` is the models half of `em`,
+  DECLARED here (`host.AI`) and given by the host (EMStudio through its bridge): `sources()`,
+  `models(role)`, `ask(text, role, model, system, context, job, json_schema)`, `job`, `usage`,
+  `deposit`; no network call in s3Dgraphy. Being a new public name, it moves **`em.API_VERSION`
+  to 1.3.0** (a plugin that needs it declares `em_api_min = "1.3"`). The closed set of
+  `[code.permissions]` gains **`models`** — «may send text to the language models»
+  (`profiles.package.PERMISSIONS`, with `PERMISSION_WORDS`: what each permission lets a plugin
+  do, EN + IT, for a host's trust window). `em.ai.ask`, `job` and `deposit` called on behalf of
+  a plugin that did not declare it raise `EmError` (`code = "no_models_permission"`, EN + IT);
+  `sources()` and `models()` stay free, and the person's own code (a console, a script) runs on
+  no plugin's behalf. `em.plugins.declares(plugin, permission)`. The rules a host keeps, in
+  `host.AI`: the «yes» to a third party's service is the PERSON's, asked in the host's window,
+  never an argument of `ask` nor anything code can call; what a model writes into a room stays a
+  proposal (`volatile`) until a person accepts it. A trust given before asks again when a
+  plugin adds `models` (the permissions are among `TRUST_KEYS`). No datamodel change. Tests
+  `tests/test_em_ai_models_permission.py`.
 - **The arrow of `changed_from`, the series in two more edges, the 3D model of VSF, RSF and serVSF**
   (MICRO-PT98, 22 December 2026; E.D. 17:48 «Per 2 3 e 4 concordo con le tue proposte»). Connections
   **1.6.80**, translations **1.39**. (1) `changed_from` runs from the NEW position to the ORIGINAL

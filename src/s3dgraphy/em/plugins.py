@@ -534,6 +534,23 @@ def calling_now() -> Optional[Calling]:
     return _calling.get()
 
 
+def declares(plugin: Plugin, permission: str) -> bool:
+    """Whether ``plugin`` declared ``permission`` in its manifest's
+    ``[code.permissions]`` (``files``, ``network``, ``clipboard``,
+    ``processes``, ``models`` — :data:`s3dgraphy.profiles.package.PERMISSIONS`).
+    ``em.ai.ask``, ``job`` and ``deposit`` ask ``models`` of a plugin
+    (MICRO-PT101); the person's own code runs on no plugin's behalf.
+
+    Example:
+        >>> p = Plugin("demo", "1.0.0", "dev", Path("."), {"code": {"permissions": {"models": "Asks a model"}}})
+        >>> declares(p, "models"), declares(p, "network")
+        (True, False)
+    """
+    code = (getattr(plugin, "meta", None) or {}).get("code") or {}
+    perms = code.get("permissions") if isinstance(code, dict) else None
+    return isinstance(perms, dict) and permission in perms
+
+
 class _as_caller:
     def __init__(self, plugin: Plugin, command: Optional[CommandDecl]):
         self.value = Calling(plugin, command)
@@ -1370,7 +1387,7 @@ class Ext:
 
 
 __all__ = ["CommandDecl", "Plugin", "PackageView", "ExportFile", "Context", "Calling", "Ext",
-           "calling_now", "sync", "loaded", "get", "unload", "reset", "commands", "describe",
+           "calling_now", "declares", "sync", "loaded", "get", "unload", "reset", "commands", "describe",
            "registry", "descriptor_of", "invoke", "run_checks", "readers_for", "read_commands",
            "plugins_data_dir", "DATA_ENV", "PanelDecl", "read_panels", "shape", "compute",
            "panels", "tools"]

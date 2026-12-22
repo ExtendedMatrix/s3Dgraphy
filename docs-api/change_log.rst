@@ -7,6 +7,26 @@ Change log
 through ``em_api_min`` / ``em_api_max`` in its manifest; they are the API's
 own, distinct from s3dgraphy's and EMStudio's.
 
+1.3.0 — 22 December 2026
+------------------------
+
+* ``em.ai``: the models, given by the host (EMStudio through its bridge):
+  ``sources()``, ``models(role)``, ``ask(text, role, model, system, context,
+  job, json_schema)``, ``job``, ``usage``, ``deposit``. s3Dgraphy declares the
+  interface (:class:`~s3dgraphy.em.host.AI`) and makes no network call; with
+  no host that gives it, every call raises ``NotAvailable``.
+* The permission ``models`` in ``[code.permissions]``: «may send text to the
+  language models». A plugin calls ``em.ai.ask``, ``job`` or ``deposit`` only
+  when it declares it (``EmError``, ``code = "no_models_permission"``,
+  otherwise); ``sources()`` and ``models()`` stay free; the person's own code
+  needs none. ``em.plugins.declares(plugin, permission)``.
+* The «yes» to a third party's service is the person's, asked by the host in
+  its own window: it is not an argument of ``em.ai.ask`` and nothing a plugin
+  can call gives it. What a model writes into a room stays a proposal
+  (``volatile``) until a person accepts it.
+* A plugin that uses ``em.ai`` declares ``em_api_min = "1.3"`` (EMStudio also
+  gives ``em.ai`` to an older s3Dgraphy).
+
 1.2.0 — 19 November 2026
 ------------------------
 

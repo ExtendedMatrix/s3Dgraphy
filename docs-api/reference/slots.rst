@@ -5,7 +5,7 @@ Slots
 
 .. note::
 
-   Generated from ``s3dgraphy.extensions.slots`` for em API 1.2.0 by ``docs-api/_tools/gen_slots.py``.
+   Generated from ``s3dgraphy.extensions.slots`` for em API 1.3.0 by ``docs-api/_tools/gen_slots.py``.
 
 A **slot** is a place of the interface or of the flow where a host accepts something from a plugin, with a name and a version: ``in = ["context.node@1", "menu.tools@1"]`` in the plugin's manifest. A slot newer than the host's turns that entry off, not the plugin.
 

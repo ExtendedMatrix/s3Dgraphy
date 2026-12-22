@@ -5,9 +5,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: EMStudio Python API 1.2.0\n"
+"Project-Id-Version: EMStudio Python API 1.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-19 21:15+0100\n"
+"POT-Creation-Date: 2026-12-23 00:05+0100\n"
 "PO-Revision-Date: 2026-11-19 21:17+0100\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: it <LL@li.org>\n"
@@ -28,6 +28,9 @@ msgstr "Un plugin è la sezione ``[code]`` di un ``em-extension.toml``: nomina i
 
 msgid "``ctx`` (:class:`~s3dgraphy.em.plugins.Context`) is the plugin's handle: ``command``, ``on``, ``expose``, ``file`` (a file returned to the host), ``stamp`` (the stamp of a derived artifact), ``data_dir``. Inside a command, ``em.write`` writes **as the plugin**: a command declared ``writes = false`` cannot write at all."
 msgstr "``ctx`` (:class:`~s3dgraphy.em.plugins.Context`) è il punto d'accesso del plugin: ``command``, ``on``, ``expose``, ``file`` (un file restituito all'host), ``stamp`` (il timbro di un artefatto derivato), ``data_dir``. Dentro un comando, ``em.write`` scrive **come il plugin**: un comando dichiarato ``writes = false`` non può scrivere affatto."
+
+msgid "**Permissions.** ``[code.permissions]`` names what the plugin may do beyond the graph, each with its reason in one sentence: ``files`` (read and write files on this machine), ``network`` (connect to the network by itself), ``clipboard``, ``processes`` (start programs) and, from em 1.3, ``models`` (send text to the language models, through ``em.ai``). The host's trust window says them, and asks again when they change. ``em.ai.ask``, ``job`` and ``deposit`` refuse a plugin that did not declare ``models``."
+msgstr "**Permessi.** ``[code.permissions]`` nomina ciò che il plugin può fare oltre il grafo, ciascuno con il suo perché in una frase: ``files`` (leggere e scrivere file su questa macchina), ``network`` (collegarsi alla rete da sé), ``clipboard``, ``processes`` (avviare programmi) e, da em 1.3, ``models`` (mandare testo ai modelli linguistici, attraverso ``em.ai``). La finestra di fiducia dell'ospite li dice, e chiede di nuovo quando cambiano. ``em.ai.ask``, ``job`` e ``deposit`` rifiutano un plugin che non ha dichiarato ``models``."
 
 msgid "The slots, with their versions and what each draws: :doc:`reference/slots`."
 msgstr "Gli slot, con le loro versioni e ciò che ciascuno disegna: :doc:`reference/slots`."

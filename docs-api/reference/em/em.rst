@@ -41,6 +41,14 @@
 
    The application half: :doc:`../context`.
 
+.. data:: ai
+   :no-index:
+
+   The models, given by the host (em API 1.3): ``sources``, ``models``,
+   ``ask``, ``job``, ``usage``, ``deposit``; the interface is
+   :class:`~s3dgraphy.em.host.AI`. A plugin declares the permission
+   ``models`` to ask.
+
 Functions
 ---------
 

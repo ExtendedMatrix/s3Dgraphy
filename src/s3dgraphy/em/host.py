@@ -90,7 +90,20 @@ class AI(Protocol):
     the host calls); the Qwen family is never asked; an answer says who
     answered and carries a receipt (``call_ref``); nothing is written into the
     graph from here — what a model produced becomes an ``em.write`` of the
-    caller, whose DTC names the model and the receipt."""
+    caller, whose DTC names the model and the receipt.
+
+    Two more (MICRO-PT101, E.D. 22 Dec 2026). **The «yes» to a third party's
+    service is the person's**: when the service that would answer leaves the
+    ecosystem (a StratiGraph node's 409), the host asks the PERSON in its own
+    window — once per session, node, service and study, again when the
+    material under embargo changes — and never takes the yes from code: no
+    argument of ``ask``, nothing a plugin or a script can call; without it
+    ``ask`` raises :class:`EmError` with the node's sentence. **A plugin
+    declares ``models``** (``[code.permissions]``) to ``ask``, ``job`` or
+    ``deposit``: ``em.ai`` refuses it otherwise (``sources`` and ``models``
+    stay free; the person's own code needs no permission). What a model writes
+    into a room stays a PROPOSAL (``em.write(…, volatile=True)``), out of the
+    saved file until a person accepts it."""
 
     def sources(self) -> List[Dict[str, Any]]:
         """The sources of models and which one asks now."""

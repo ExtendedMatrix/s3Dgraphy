@@ -82,6 +82,12 @@ MESSAGES: Dict[str, Dict[str, str]] = {
         "en": "the plugin «{plugin}» failed to start: {error}",
         "it": "il plugin «{plugin}» non è partito: {error}",
     },
+    "ai_needs_models": {
+        "en": "em.ai.{what}: the plugin «{plugin}» did not declare the permission «models» (may send text to "
+              "the language models) — its author adds it to [code.permissions] and the trust is asked again",
+        "it": "em.ai.{what}: il plugin «{plugin}» non ha dichiarato il permesso «models» (può mandare testo ai "
+              "modelli linguistici) — il suo autore lo aggiunge a [code.permissions] e la fiducia si richiede",
+    },
     "plugin_em_api": {
         "en": "it needs em {range}; this host has em {version}",
         "it": "chiede em {range}; qui c'è em {version}",

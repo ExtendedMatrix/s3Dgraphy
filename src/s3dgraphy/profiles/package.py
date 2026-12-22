@@ -53,7 +53,17 @@ OPERATIONS = {"distance": ("landmark", 2, 2), "angle": ("landmark", 3, 3), "rati
               "symmetry_index": ("landmark", 2, None)}
 #: the readers the tools have (``builtin:<id>``, SPEC-pacchetto §7)
 BUILTIN_READERS = ("gltf", "glb", "mesh", "pointcloud", "image", "pdf", "3tz", "iiif", "text", "svg", "video", "audio")
-PERMISSIONS = ("files", "network", "clipboard", "processes")
+#: the closed set of SPEC-pacchetto §6: ``models`` (MICRO-PT101, E.D. 22 Dec 2026)
+#: = «may send text to the language models» (``em.ai.ask``, ``job``, ``deposit``)
+PERMISSIONS = ("files", "network", "clipboard", "processes", "models")
+#: what each permission lets a plugin do, in the trust window's two languages
+PERMISSION_WORDS = {
+    "files": {"en": "may read and write files on this machine", "it": "può leggere e scrivere file su questa macchina"},
+    "network": {"en": "may connect to the network by itself", "it": "può collegarsi alla rete da sé"},
+    "clipboard": {"en": "may read and write the clipboard", "it": "può leggere e scrivere gli appunti"},
+    "processes": {"en": "may start programs on this machine", "it": "può avviare programmi su questa macchina"},
+    "models": {"en": "may send text to the language models", "it": "può mandare testo ai modelli linguistici"},
+}
 HOSTS = ("emstudio", "blender", "server")
 WRITING_CAPABILITIES = {"write-graph", "attach-asset", "materialize-3D", "ingest-batch"}
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
@@ -1019,5 +1029,5 @@ def content_digest(pkg: Package, *, section: str = "data") -> str:
 
 
 __all__ = ["PROFILE_FILE", "ENVELOPE", "FORMATS", "EXECUTABLE_SUFFIXES", "PRIMITIVE_PRODUCES", "OPERATIONS",
-           "BUILTIN_READERS", "PERMISSIONS", "HOSTS", "CODE_PROBLEMS", "is_code_problem", "Source", "Package", "open_package", "own_types",
+           "BUILTIN_READERS", "PERMISSIONS", "PERMISSION_WORDS", "HOSTS", "CODE_PROBLEMS", "is_code_problem", "Source", "Package", "open_package", "own_types",
            "schema_for", "validate_profile", "validate_envelope", "validate", "content_digest", "sha256_hex"]
