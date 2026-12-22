@@ -1,6 +1,6 @@
 {
   "name": "Source list → Documents",
-  "description": "AUX-COMPLETE (DP-61): map a bibliographic source list (xlsx) into DocumentNodes — the Documents sheet of em_data. The ID column identifies each source (a DocumentNode); TITLE is carried as a property. The RICH bibliographic fields (FILENAME / YEAR / AUTHOR_IDS / ROLE / CONTENT_NATURE / GEOMETRY) map to DocumentNode attributes, whose schema extension is DP-58 — left to E.D.; for now only ID + TITLE are mapped, the rest is a declared follow-up.",
+  "description": "AUX-COMPLETE (DP-61): a bibliographic source list (xlsx, sheet «Sources», ID / TITLE) into DocumentNodes. The ID column identifies each source (a DocumentNode, its name); TITLE is its description (MICRO-PT99, 22 Dec 2026: until then a PropertyNode «title», not a quale). The RICH bibliographic fields (FILENAME / YEAR / AUTHOR_IDS / ROLE / CONTENT_NATURE / GEOMETRY) are the em_data Documents sheet's, read by the em_data importer.",
   "version": "1.6.0",
   "id_column": "ID",
   "name_column": "TITLE",
@@ -17,19 +17,13 @@
       "description": "Stable identifier of the source document."
     },
     "TITLE": {
-      "node_type": "PropertyNode",
-      "property_name": "title",
+      "node_type": "DocumentNode",
+      "is_description": true,
       "display_name": "Title",
-      "description": "Title of the source."
+      "description": "Title of the source: the document's description."
     }
   },
-  "relations": [
-    {
-      "source_column": "ID",
-      "target_column": "TITLE",
-      "edge_type": "has_property"
-    }
-  ],
+  "relations": [],
   "allowed_formats": [
     "pdf",
     "doc",
@@ -40,7 +34,7 @@
     "png"
   ],
   "_validated_against": {
-    "s3dgraphy": "1.6.0.dev218",
+    "s3dgraphy": "1.6.0.dev231",
     "schema_version": "1.9",
     "node_datamodel": "1.6.83",
     "connections_datamodel": "1.6.80",

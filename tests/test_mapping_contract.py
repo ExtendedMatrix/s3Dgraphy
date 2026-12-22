@@ -102,8 +102,8 @@ KNOWN_TARGET_ERRORS = {
     "emdb/usm_mapping.json": {"BuildingTechnique"},
     # pyarchinit_us_mapping: struck off by MICRO-PT68 (1.6.9) — consistenza
     # → texture, inclusi / attivita / struttura in excluded_columns
-    "source_list/em_sourcelist_it.json": {"description", "bibliography", "document_type"},
-    "source_list/source_list_mapping.json": {"title"},
+    # source_list: struck off by MICRO-PT99 — Descrizione / TITLE → the
+    # document's description, Url → its url, Tipo in excluded_columns
 }
 
 

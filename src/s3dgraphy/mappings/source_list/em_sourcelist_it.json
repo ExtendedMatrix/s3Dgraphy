@@ -1,6 +1,6 @@
 {
   "name": "EM sourcelist (template italiano)",
-  "description": "The sourcelist of the Extended Matrix template, in Italian: sheet «sources», a title in row 1 (the name of the site) and the header in row 2 — Nome / Descrizione / Url / Proprietà che può validare / id. originario / Tipo / Anteprima. Each Nome (D.01, D.02…) is a DocumentNode; Descrizione, Url (in the template it holds the bibliographic reference, measured on San Pietro) and Tipo become its properties. Registered in dev29 from the mapping measured on San Pietro (1 Oct 2026: 24 DocumentNodes, the language on 95 nodes). The two columns «Proprietà che può validare» and «id. originario» are not mapped: what they become is a decision for E.D., not a guess.",
+  "description": "The sourcelist of the Extended Matrix template, in Italian: sheet «sources», a title in row 1 (the name of the site) and the header in row 2 — Nome / Descrizione / Url / Proprietà che può validare / id. originario / Tipo / Anteprima. Each Nome (D.01, D.02…) is a DocumentNode. Registered in dev29 from the mapping measured on San Pietro (1 Oct 2026). MICRO-PT99 (22 Dec 2026): the same grammar as the English template — Descrizione is the document's description, Url its url; Proprietà che può validare, id. originario, Tipo and Anteprima do not enter (excluded_columns), what they become is E.D.'s decision. Until then Descrizione, Url and Tipo were PropertyNodes named by the column, not qualia (the contract's measured errors).",
   "version": "1.6.0",
   "id_column": "Nome",
   "name_column": "Descrizione",
@@ -18,30 +18,92 @@
       "description": "The identifier of the source, as the EM template writes it (D.01, D.02…)."
     },
     "Descrizione": {
-      "node_type": "PropertyNode",
-      "property_name": "description",
+      "node_type": "DocumentNode",
+      "is_description": true,
       "display_name": "Descrizione",
-      "description": "What the source is."
+      "description": "What the source is: the document's description."
     },
     "Url": {
-      "node_type": "PropertyNode",
-      "property_name": "bibliography",
+      "node_type": "DocumentNode",
+      "is_attribute": true,
+      "property_name": "url",
       "display_name": "Url",
-      "description": "In the EM template this column holds the bibliographic reference (or a link)."
-    },
-    "Tipo": {
-      "node_type": "PropertyNode",
-      "property_name": "document_type",
-      "display_name": "Tipo",
-      "description": "The kind of the source (3D, incisione, rilievo fotografico…)."
+      "description": "In the EM template this column holds the bibliographic reference (or a link): the document's url, as in EM 1.5."
     }
   },
   "relations": [],
   "_validated_against": {
-    "s3dgraphy": "1.6.0.dev218",
+    "s3dgraphy": "1.6.0.dev231",
     "schema_version": "1.9",
     "node_datamodel": "1.6.83",
     "connections_datamodel": "1.6.80",
     "on": "2026-12-22"
+  },
+  "excluded_columns": {
+    "Proprietà che può validare": {
+      "display_name": "Proprietà che può validare",
+      "hypothesis": "a selection of qualia the document can validate: a list of quale ids on the document, or an extractor per quale (D.02.01 → property) when the source is read",
+      "notes": [
+        {
+          "text": "Not imported (MICRO-PT99): the column is free text («Shape and extent of the temple foundation; preservation of the cistern»), not a list of qualia; what it becomes is E.D.'s decision. Kept in the sheet.",
+          "status": "to_validate",
+          "author": "MICRO-PT99 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        }
+      ]
+    },
+    "id. originario": {
+      "display_name": "id. originario",
+      "hypothesis": "an identifier of the document in its archive or library (a shelfmark): {\"node_type\": \"PropertyNode\", \"property_name\": \"inventory_number\"} or an alternative label of the document",
+      "notes": [
+        {
+          "text": "Not imported (MICRO-PT99): the document's datamodel has no field for the archive's reference; GreatTemple writes «Sargetia XIV, 1979, pp. 139–154».",
+          "status": "to_validate",
+          "author": "MICRO-PT99 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        }
+      ]
+    },
+    "Tipo": {
+      "display_name": "Tipo",
+      "hypothesis": "document_type / document_subtype (em_document_types.json) when the value is one of its terms; free text («engraving», «3D», «Photo») has no term to go to",
+      "notes": [
+        {
+          "text": "Not imported (MICRO-PT99): free text in EM 1.5; the datamodel's document_type and document_subtype are closed vocabularies and no value of the measured lists is one of their terms.",
+          "status": "to_validate",
+          "author": "MICRO-PT99 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        }
+      ]
+    },
+    "Anteprima": {
+      "display_name": "Anteprima",
+      "hypothesis": "a picture of the document: its file in DosCo (D.nn_….jpg) through the DosCo door",
+      "notes": [
+        {
+          "text": "Not imported (MICRO-PT99): an image embedded in a cell is not read; empty in every list measured.",
+          "status": "to_validate",
+          "author": "MICRO-PT99 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        }
+      ]
+    },
+    "Note": {
+      "display_name": "Note",
+      "hypothesis": "an annotation of the document: its description, or an annotation node",
+      "notes": [
+        {
+          "text": "Not imported (MICRO-PT99): the document's datamodel has no notes field; free text, it could stay in the description if E.D. decides so.",
+          "status": "to_validate",
+          "author": "MICRO-PT99 (Claude Code, for E.D.)",
+          "date": "2026-12-22",
+          "transient": true
+        }
+      ]
+    }
   }
 }

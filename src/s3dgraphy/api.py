@@ -4566,6 +4566,34 @@ def recognise_mapping(source: str, sheet: Any = None) -> List[Dict[str, Any]]:
     return found
 
 
+def source_list_plan(path: str, *, graph: Any = None,
+                     mapping_name: Optional[str] = None) -> Dict[str, Any]:
+    """MICRO-PT99 · what importing a list of the sources (``source_list.xlsx``)
+    would do to ``graph``, nothing written: the mapping recognised among the
+    registered ``source_list`` ones, the sheets read (README skipped, the
+    header found, «Analytical» / «Comparative» each with its role), three
+    outcomes — ``new``, ``same``, ``different`` (field by field: ``fill`` where
+    the graph is empty, ``conflict`` where it says another thing) —, the rows
+    skipped (no identifier, written twice, the template's example row, two
+    documents of that name in the graph), the columns that hold values and do
+    not enter, the DosCo folder beside the file. See
+    :mod:`s3dgraphy.importer.source_list`."""
+    from .importer import source_list as _sl
+    return _sl.plan(graph, path, mapping_name=mapping_name)
+
+
+def source_list_apply(graph: Any, path: str, *, mapping_name: Optional[str] = None,
+                      take_sheet: Any = ()) -> Dict[str, Any]:
+    """MICRO-PT99 · import a list of the sources into ``graph``: new documents
+    made, empty fields filled, the graph kept where it says another thing unless
+    ``take_sheet`` names the entry (``"D.02:description"``, ``("D.02", "url")``,
+    or ``"D.02"`` for all its conflicts). Repeatable: a document is known by its
+    name, never made twice. → the plan plus ``created``, ``filled``, ``taken``,
+    ``kept``. See :mod:`s3dgraphy.importer.source_list`."""
+    from .importer import source_list as _sl
+    return _sl.apply(graph, path, mapping_name=mapping_name, take_sheet=take_sheet)
+
+
 def mapping_apply(mapping: Dict[str, Any], source: str, *, graph: Any = None,
                   mode: str = "volatile", mapping_name: Optional[str] = None,
                   injector: Optional[str] = None, enrich_only: bool = False,

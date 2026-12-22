@@ -75,8 +75,11 @@ def test_the_registered_mapping_imports_the_documents(sourcelist):
     docs = [n for n in g.nodes if n.node_type == "document"]
     assert len(docs) == documents
     if documents == 24:
+        # MICRO-PT99: Descrizione and Url are the document's own description and
+        # url, Tipo does not enter — the language on the 24 documents (95 with
+        # the 71 PropertyNodes named by the columns, before)
         assert sum(1 for n in g.nodes
-                   if (getattr(n, "data", {}) or {}).get("lang") == "it") == 95
+                   if (getattr(n, "data", {}) or {}).get("lang") == "it") == 24
 
 
 def test_the_sheet_name_is_compared_without_case(tmp_path):

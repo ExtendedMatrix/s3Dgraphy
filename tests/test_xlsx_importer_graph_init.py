@@ -42,7 +42,7 @@ def test_source_list_rows_become_document_nodes(tmp_path):
         path, mapping_name="source_list_mapping", graph_id="Src")
     docs = [n for n in graph.nodes if n.node_type == "document"]
     assert sorted(n.name for n in docs) == ["D.01", "D.02"]
-    # TITLE is carried as a property, wired with has_property
-    titles = [n for n in graph.nodes if n.node_type == "property"]
-    assert len(titles) == 2
-    assert sum(1 for e in graph.edges if e.edge_type == "has_property") == 2
+    # TITLE is the document's description (MICRO-PT99: until then a
+    # PropertyNode «title», which is not a quale, wired with has_property)
+    assert {n.name: n.description for n in docs} == {"D.01": "Scavo 2020", "D.02": "Rilievo 2021"}
+    assert not [n for n in graph.nodes if n.node_type == "property"]

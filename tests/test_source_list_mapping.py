@@ -23,7 +23,8 @@ def test_source_list_mapping_loads_and_targets_documents():
     m = reg.load_mapping("source_list_mapping", "source_list")
     assert m is not None
     cols = m["column_mappings"]
-    # the ID column is the DocumentNode; TITLE is carried as a property
+    # the ID column is the DocumentNode; TITLE is its description (MICRO-PT99:
+    # until then a PropertyNode «title», which is not a quale)
     assert cols["ID"]["node_type"] == "DocumentNode"
     assert cols["ID"].get("is_id") is True
-    assert cols["TITLE"]["node_type"] == "PropertyNode"
+    assert cols["TITLE"].get("is_description") is True
