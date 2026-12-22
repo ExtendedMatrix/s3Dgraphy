@@ -676,7 +676,7 @@ def _base_and_letter(name: str) -> Tuple[str, Optional[str]]:
 def _is_b_of(latter: str, former: str) -> bool:
     """Are the two names two INSTANCES of one numbered unit — the «b» of the
     other (US12 → US12b) or the letters of the instance chain of the manual
-    (USM5000-A ← USD5000-B, ``{TYPE}{ID}-{LETTER}``)? The numbers must match;
+    (USM5000-A, USD5000-B, ``{TYPE}{ID}-{LETTER}``)? The numbers must match;
     the type prefix may differ."""
     lb, ll = _base_and_letter(latter)
     fb, fl = _base_and_letter(former)
@@ -737,6 +737,112 @@ def changed_from_to_review(graph: Any, *, lang: str = "en") -> List[Dict[str, An
                     "latter_functional_units": l_fus, "former_functional_units": f_fus,
                     "proposal": proposal})
     return out
+
+
+# ── MICRO-PT98 · the arrow of changed_from ──────────────────────────────────
+#
+# E.D., 22 Dec 2026: ``changed_from`` runs from the NEW position to the
+# ORIGINAL one, everywhere — read as its name, «RSF 120b changed from USV/s
+# 120», the sense of ``is_after``, of crm:P123i_resulted_from and of the chain
+# between works (connections 1.6.80). An arc drawn the other way is found by
+# the epochs of birth and PROPOSED for turning: never converted, neither at
+# load nor at import; the user decides.
+
+def _births(graph: Any) -> Dict[str, Tuple[float, str]]:
+    """``{node_id: (start, epoch_id)}`` — the start of the EARLIEST epoch each
+    node is born in (``has_first_epoch``), on the epochs' effective intervals
+    (a sub-epoch restricted by its parent). A node without a dated first epoch
+    is absent."""
+    try:
+        iv = graph.epoch_intervals(warnings=[])
+    except Exception:  # noqa: BLE001 — a graph without the method: no reading
+        iv = {}
+    out: Dict[str, Tuple[float, str]] = {}
+    for e in graph.edges:
+        if e.edge_type != "has_first_epoch":
+            continue
+        start = (iv.get(e.edge_target) or {}).get("start")
+        if start is None:
+            continue
+        cur = out.get(e.edge_source)
+        if cur is None or float(start) < cur[0]:
+            out[e.edge_source] = (float(start), e.edge_target)
+    return out
+
+
+def changed_from_reversed(graph: Any, *, lang: str = "en") -> List[Dict[str, Any]]:
+    """The ``changed_from`` (or ``changed_to``) DRAWN THE OTHER WAY: the epochs
+    of birth say that the node written as the NEW one (the source of a
+    ``changed_from``) is OLDER than the one written as the ORIGINAL (its
+    target). ``changed_from`` runs from the new position to the original one
+    (connections 1.6.80, MICRO-PT98): such an arc reads «the Roman capital
+    changed from the wall of the 5th century».
+
+    Only a PROPOSAL — turn the arrow (:func:`turn_changed_from`) — never a
+    conversion: the user decides. Silent when it cannot be decided: a node
+    without a dated first epoch, or both born in epochs that start in the same
+    year (the find of today and the USD of its collapse drawn in one epoch,
+    the instances of one phase). A find carries the epoch of its finding or of
+    its deposition, never of its making, so the SF found today in an ancient
+    layer is never older than the original it changed from.
+
+    ``[{edge_id, edge_type, new, original, new_name, original_name,
+    new_epoch, original_epoch, new_start, original_start, proposal}]`` —
+    ``new`` / ``original`` as WRITTEN (the source / target of a
+    ``changed_from``, the other way round for ``changed_to``)."""
+    it = lang == "it"
+    births = _births(graph)
+    out: List[Dict[str, Any]] = []
+    for e in graph.edges:
+        if e.edge_type not in (CHANGE_EDGE, "changed_to"):
+            continue
+        new, original = ((e.edge_source, e.edge_target) if e.edge_type == CHANGE_EDGE
+                         else (e.edge_target, e.edge_source))
+        bn, bo = births.get(new), births.get(original)
+        if bn is None or bo is None or not bn[0] < bo[0]:
+            continue
+        nn, on = graph.find_node_by_id(new), graph.find_node_by_id(original)
+        n_name = getattr(nn, "name", None) or new
+        o_name = getattr(on, "name", None) or original
+        ne, oe = graph.find_node_by_id(bn[1]), graph.find_node_by_id(bo[1])
+        ne_name = getattr(ne, "name", None) or bn[1]
+        oe_name = getattr(oe, "name", None) or bo[1]
+        proposal = (
+            f"{n_name} è scritta come cambiata da {o_name}, ma nasce prima ({ne_name}, {bn[0]:g}) "
+            f"di {o_name} ({oe_name}, {bo[0]:g}). changed_from va dalla posizione nuova a quella "
+            f"d'origine: girare la freccia ({o_name} cambiata da {n_name})? Decide l'utente."
+            if it else
+            f"{n_name} is written as changed from {o_name}, but it is born earlier ({ne_name}, "
+            f"{bn[0]:g}) than {o_name} ({oe_name}, {bo[0]:g}). changed_from runs from the new "
+            f"position to the original one: turn the arrow ({o_name} changed from {n_name})? "
+            f"The user decides.")
+        out.append({"edge_id": e.edge_id, "edge_type": e.edge_type,
+                    "new": new, "original": original,
+                    "new_name": n_name, "original_name": o_name,
+                    "new_epoch": bn[1], "original_epoch": bo[1],
+                    "new_start": bn[0], "original_start": bo[0],
+                    "proposal": proposal})
+    return out
+
+
+def turn_changed_from(graph: Any, edge_id: str) -> Dict[str, Any]:
+    """Turn the arrow of ONE ``changed_from`` (or ``changed_to``): the same
+    edge — its id, its type, its attributes — with source and target swapped.
+    The gesture :func:`changed_from_reversed` proposes; done only when asked.
+    ``{edge_id, edge_type, source, target}`` as it is now. ``ValueError`` for
+    an unknown id or another edge type."""
+    edge = graph.find_edge_by_id(edge_id)
+    if edge is None:
+        raise ValueError(f"no edge {edge_id!r}")
+    if edge.edge_type not in (CHANGE_EDGE, "changed_to"):
+        raise ValueError(f"{edge_id!r} is a {edge.edge_type}, not a changed_from")
+    attrs = dict(getattr(edge, "attributes", None) or {})
+    src, tgt, et = edge.edge_source, edge.edge_target, edge.edge_type
+    graph.remove_edge(edge_id)
+    turned = graph.add_edge(edge_id, tgt, src, et)
+    if attrs:
+        turned.attributes = attrs
+    return {"edge_id": edge_id, "edge_type": et, "source": tgt, "target": src}
 
 
 # ── MICRO-PT40 · two functional units that are the same ──────────────────────
@@ -1154,6 +1260,7 @@ __all__ = [
     "ContainmentCycle", "scale_rank", "wider_scale", "pattern_descendants", "nesting_cycle",
     "nest_candidates", "nest", "containment_cycles",
     "transformations", "uses", "declared_life", "life", "instances", "coherence", "evidence",
-    "work_evidence", "presence", "changed_from_to_review",
+    "work_evidence", "presence", "changed_from_to_review", "changed_from_reversed",
+    "turn_changed_from",
     "span_horizons", "life_for_horizons", "horizons_of_life",
 ]

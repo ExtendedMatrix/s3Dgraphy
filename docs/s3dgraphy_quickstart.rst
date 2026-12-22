@@ -351,8 +351,10 @@ Version Control and Documentation History
    site.add_node(initial_plan)
    site.add_node(revised_plan)
 
-   # Link versions
-   site.add_edge("ver_001", "DOC006_v1", "DOC006_v2", "changed_from")
+   # Link versions: the newer changed from the older (connections 1.6.80).
+   # NB: changed_from joins units, sites and works; between two documents the
+   # datamodel degrades it to a generic_connection.
+   site.add_edge("ver_001", "DOC006_v2", "DOC006_v1", "changed_from")
 
 Integration with External Tools
 -------------------------------

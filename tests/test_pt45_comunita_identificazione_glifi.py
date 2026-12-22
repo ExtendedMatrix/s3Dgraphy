@@ -117,7 +117,7 @@ def test_the_datamodel_declares_the_community_beside_the_author():
 
 def test_hp12_and_hp13_reach_the_group_not_the_author():
     c = _json("s3Dgraphy_connections_datamodel.json")
-    assert c["s3Dgraphy_connections_model_version"] == "1.6.79"
+    assert c["s3Dgraphy_connections_model_version"] == "1.6.80"
     et = c["edge_types"]
     for k, iri, rev in (("regards_as_origin", "hdto:HP12_regards_as_origin", "is_regarded_as_origin_by"),
                         ("had_target", "hdto:HP13_had_target", "was_community_for")):
@@ -145,7 +145,8 @@ def test_the_writer_puts_the_groups_on_the_valuation():
 def test_the_identification_is_an_attribution_with_author_and_date():
     c = _json("s3Dgraphy_connections_datamodel.json")
     iw = c["edge_types"]["identified_with"]
-    assert iw["allowed_connections"] == {"source": ["HeritageEntityNode"],
+    # the rule only (PT98 wrote a «_note» beside it: never a series)
+    assert {k: v for k, v in iw["allowed_connections"].items() if not k.startswith("_")} == {"source": ["HeritageEntityNode"],
                                          "target": ["FunctionalUnitNodeGroup", "SpecialFindUnit",
                                                     "ReusedSpecialFind"]}  # PT72: the movable object
     assert iw["mapping"]["cidoc"] == "em:identifiedWith"

@@ -5,7 +5,7 @@ sampled_from
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.83, connections 1.6.79) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.83, connections 1.6.80) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links a SAMPLE (SampleNode, crmsci:S13 Sample) to the stratigraphic unit, the cut or the find it was taken from: «sample S041 from unit 2601», «S044 from the lower fill of cut 2604, unit 2605» (two edges), «S050, the residues inside the jar SF 12», «S051, the mortar on the reused column drum RSF 3».*
 

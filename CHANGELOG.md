@@ -5,6 +5,27 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The arrow of `changed_from`, the series in two more edges, the 3D model of VSF, RSF and serVSF**
+  (MICRO-PT98, 22 December 2026; E.D. 17:48 «Per 2 3 e 4 concordo con le tue proposte»). Connections
+  **1.6.80**, translations **1.39**. (1) `changed_from` runs from the NEW position to the ORIGINAL
+  one, everywhere, read as its name: «RSF 120b changed from USV/s 120» — the sense of `is_after`,
+  of `crm:P123i_resulted_from` and of the chain between works. Every reader and writer of the
+  library already did so (`member_start`, `epoch_instances`, `functional_units.transformations`,
+  `functional_relations`, `landscape`, `landscape_matrix_csv`, the RDF projection and the
+  ContinuityNode's `also_when`); the description and the scope note of 22 Nov said the opposite and
+  are corrected in the datamodel, in the nine languages of the translations and in `docs/`.
+  **`functional_units.changed_from_reversed`** (also `api.`) finds an arc drawn the other way — the
+  node written as the new one is born (`has_first_epoch`, effective interval) earlier than the
+  original — and PROPOSES to turn it; silent when the epochs do not decide (an end undated, the same
+  start). **`turn_changed_from`** turns one arc (same id, type, attributes) when the user asks:
+  never a conversion at load or import. (2) `is_part_of` admits serSU, serUSD, serUSVs and serUSVn
+  as source and target beside serVSF; `is_observed_in` admits serSU and serUSD (a virtual series is
+  not observed); `sampled_from` and `identified_with` stay as they are, their notes say why. A
+  SERIES as container takes no terminus post quem from what is part of it
+  (`builtin_rules._contained_in`): a column added by a restoration does not make the series later;
+  as a member, a series dates its container as any member. (3) `has_representation_model_sf` admits
+  VSF, RSF and serVSF as source (`hat_as_rmsf` attaches to them). No new edge, no new field in
+  `data`. The nine shipped mappings re-stamped. Tests `tests/test_pt98_verso_e_serie.py`.
 - **The series enter the works** (MICRO-PT97, 22 December 2026; E.D. «concordo»). Connections
   **1.6.79**: `is_in_functional_unit` admits as members the series of US, of USD, of USV/s and of
   USV/n (`SeriesOfStratigraphicUnit`, `SeriesOfDocumentaryStratigraphicUnit`,

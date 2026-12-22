@@ -301,7 +301,8 @@ Temporal Relations
    - CRMarchaeo: ``AP22_is_equal_in_time_to``
 
 **changed_from**
-   Temporal transformation (one unit becoming another)
+   Temporal transformation (one unit becoming another), from the NEW unit to the
+   ORIGINAL one: «US12b changed from US12» (connections 1.6.80)
    
    - CIDOC-CRM: ``P123i_resulted_from``
    - Extension: ``AP4_produced_surface (was_surface_produced_by)``

@@ -406,8 +406,13 @@ Temporal Relationships
 **changed_from**
    Between two stratigraphic units, the dotted line says a **change of position in
    space** (connections 1.6.57, decision of E.D., 22 Nov 2026): the matter moved. It
-   runs from the unit in the original position -- often a USV/s or a USD, because that
-   position is reconstructed -- to the unit in the new one (US → US-b, or an RSF).
+   runs from the unit in the NEW position (US-b, or an RSF) to the unit in the original
+   one -- often a USV/s or a USD, because that position is reconstructed -- and reads as
+   its name: «RSF 120b changed from USV/s 120», the sense of ``is_after`` and of
+   ``P123i_resulted_from`` (connections 1.6.80, MICRO-PT98, 22 Dec 2026: the note of
+   22 Nov said the opposite). An arc drawn the other way is found by the epochs of birth
+   and proposed for turning by ``s3dgraphy.functional_units.changed_from_reversed``
+   (``turn_changed_from`` does it when the user asks) -- never converted in silence.
    When multiple nodes are connected by ``changed_from`` edges, they form an
    **instance chain** -- a navigable sequence documenting the biography of a single
    object through its positions.
@@ -625,7 +630,7 @@ with shapely): new areals, the outside a polygon with a hole, citing the sources
 
 The chain is traversed transitively: if A ``changed_from`` B and B ``changed_from`` C,
 then A, B, and C form a single instance chain representing the complete biography of
-a physical object through time.
+a physical object through time (each arc from the newer instance to the older one).
 
 **Naming convention** (recommended but not enforced):
 
@@ -885,7 +890,7 @@ including extensions:
      - P114_is_equal_in_time_to
      - Contemporary elements or features
    * - changed_from
-     - P123_resulted_from
+     - P123i_resulted_from (the new instance resulted from the original)
      - Same object across epochs (instance chain)
    * - has_data_provenance
      - P70i_is_documented_in

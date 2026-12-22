@@ -56,7 +56,7 @@ def test_p17_admits_a_study_and_e89_exists():
 def test_the_label_is_translated_en_and_it():
     from s3dgraphy.tools import datamodel_i18n as I18N
     tr = json.loads((CONFIG / "datamodel_translations.json").read_text(encoding="utf-8"))
-    assert tr["version"] == "1.38"
+    assert tr["version"] == "1.39"
     assert I18N.node_element_label("research_question", "en") == "Research question"
     assert I18N.node_element_label("research_question", "it") == "Domanda di ricerca"
     assert I18N.translate("node_elements", "research_question", "scope_note", "it").startswith("USARE")

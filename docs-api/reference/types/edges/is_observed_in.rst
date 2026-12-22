@@ -5,7 +5,7 @@ is_observed_in
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.83, connections 1.6.79) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.83, connections 1.6.80) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
 *A stratigraphic unit, a special find or a documentary unit is KNOWN THROUGH a topographic unit (UT): the wall seen in a cellar, the mosaic in a test pit, the roof tiles picked up on the surface are observed in the UT that frames that observation.*
 
@@ -19,7 +19,7 @@ is_observed_in
    * - Reverse
      - ``observes``
    * - Source
-     - :ref:`StratigraphicUnit <type-StratigraphicUnit>`, :ref:`SpecialFindUnit <type-SpecialFindUnit>`, :ref:`DocumentaryStratigraphicUnit <type-DocumentaryStratigraphicUnit>`
+     - :ref:`StratigraphicUnit <type-StratigraphicUnit>`, :ref:`SpecialFindUnit <type-SpecialFindUnit>`, :ref:`DocumentaryStratigraphicUnit <type-DocumentaryStratigraphicUnit>`, :ref:`SeriesOfStratigraphicUnit <type-SeriesOfStratigraphicUnit>`, :ref:`SeriesOfDocumentaryStratigraphicUnit <type-SeriesOfDocumentaryStratigraphicUnit>`
    * - Target
      - :ref:`TopographicUnitNode <type-TopographicUnitNode>`
    * - CIDOC

@@ -73,7 +73,17 @@ def _node_temporal_property(graph, node, property_type):
 # ---------------------------------------------------------------------------
 
 def _contained_in(graph, node):
-    """The nodes this one contains: the source end of its ``is_part_of`` edges."""
+    """The nodes this one contains: the source end of its ``is_part_of`` edges.
+
+    A SERIES contains nothing here (MICRO-PT98, connections 1.6.80): what is
+    part of a series (the column USV146 of the series of the columns USV145,
+    the VSF its serVSF repeats) is one of its REPETITIONS, not a find in a
+    deposit — a column added by a later restoration does not make the series
+    later. The series keeps its own dating (its epochs); as a MEMBER of a unit
+    (the brick courses of the wall US 12) it dates that unit as any member."""
+    from ..classification import is_series
+    if is_series(getattr(node, "node_type", "") or ""):
+        return []
     members = []
     for edge in getattr(graph, "edges", []) or []:
         if getattr(edge, "edge_type", None) != "is_part_of":

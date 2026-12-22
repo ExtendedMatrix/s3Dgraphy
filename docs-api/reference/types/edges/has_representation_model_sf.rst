@@ -5,9 +5,9 @@ has_representation_model_sf
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.83, connections 1.6.79) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.83, connections 1.6.80) for em API 1.2.0 by ``docs-api/_tools/gen_types.py``.
 
-*Connects special find units to their representation model in 3D space.*
+*Connects special find units to their representation model in 3D space: the find (SF), the virtual find (VSF), the reused find (RSF) and the series of a virtual find (serVSF) — the find moved and placed again, whose position is the model's transform (1.6.80, MICRO-PT98).*
 
 .. list-table::
    :widths: 25 75
@@ -19,7 +19,7 @@ has_representation_model_sf
    * - Reverse
      - ``is_sf_representation_model_of``
    * - Source
-     - :ref:`SpecialFindUnit <type-SpecialFindUnit>`
+     - :ref:`SpecialFindUnit <type-SpecialFindUnit>`, :ref:`VirtualSpecialFindUnit <type-VirtualSpecialFindUnit>`, :ref:`ReusedSpecialFind <type-ReusedSpecialFind>`, :ref:`SeriesOfVirtualSpecialFindUnit <type-SeriesOfVirtualSpecialFindUnit>`
    * - Target
      - :ref:`RepresentationModelSpecialFindNode <type-RepresentationModelSpecialFindNode>`
    * - CIDOC
@@ -28,7 +28,7 @@ has_representation_model_sf
 Description
 -----------
 
-Connects special find units to their representation model in 3D space.
+Connects special find units to their representation model in 3D space: the find (SF), the virtual find (VSF), the reused find (RSF) and the series of a virtual find (serVSF) — the find moved and placed again, whose position is the model's transform (1.6.80, MICRO-PT98).
 
 From em
 -------

@@ -57,7 +57,7 @@ def test_1_the_quale_and_its_terms_are_translated():
     assert i18n.qualia_value_label("layer_nature", "natural_deposit", "it") == "Deposito naturale"
     assert i18n.qualia_value_label("layer_nature", "nope", "it") is None
     tr = json.loads((CONFIG / "datamodel_translations.json").read_text("utf-8"))
-    assert tr["version"] == "1.38"  #  1.38 dal 20 dic 2026 (MICRO-PT88: node_elements.research_question, la domanda dello studio EN + IT); 1.37 MICRO-PT82: value_support
+    assert tr["version"] == "1.39"  #  1.38 dal 20 dic 2026 (MICRO-PT88: node_elements.research_question, la domanda dello studio EN + IT); 1.37 MICRO-PT82: value_support
 
 
 def test_1_the_unit_has_its_nature_as_a_type_in_rdf():

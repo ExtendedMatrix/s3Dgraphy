@@ -415,6 +415,24 @@ def epoch_instances(graph: Graph, node_id: str) -> List[Dict[str, Any]]:
     return _instances(graph, node_id)
 
 
+def changed_from_reversed(graph: Graph, *, lang: str = "en") -> List[Dict[str, Any]]:
+    """The ``changed_from`` drawn the other way — the node written as the new
+    one is born earlier than the original — each with the PROPOSAL to turn the
+    arrow (``changed_from`` runs from the new position to the original one,
+    connections 1.6.80). Silent when the epochs do not decide. Nothing is
+    written. See :func:`s3dgraphy.functional_units.changed_from_reversed`."""
+    from .functional_units import changed_from_reversed as _rev
+    return _rev(graph, lang=lang)
+
+
+def turn_changed_from(graph: Graph, edge_id: str) -> Dict[str, Any]:
+    """Turn the arrow of one ``changed_from``: the same edge, source and target
+    swapped — done only when the user asks. See
+    :func:`s3dgraphy.functional_units.turn_changed_from`."""
+    from .functional_units import turn_changed_from as _turn
+    return _turn(graph, edge_id)
+
+
 def end_reasons() -> tuple:
     """How a unit can end: destroyed, transformed, removed, relocated, unknown
     (the default) — ContinuityNode.properties.end_reason."""
