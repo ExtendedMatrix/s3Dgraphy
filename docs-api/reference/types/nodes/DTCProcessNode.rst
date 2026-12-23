@@ -5,7 +5,7 @@ DTCProcessNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.84, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.85, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *A DTC PROCESS step: the transformation/processing event that turns inputs into produced digital objects (data.dtc\_kind from the \`process\` axis, e.g.*
 
@@ -53,6 +53,8 @@ Fields
      - em:parameters
    * - ``software``
      - em:software
+   * - ``products``
+     - crmdig:L11\_had\_output + prov:generated → crmdig:D1\_Digital\_Object <act>/product/<role>/<digest> (em:productRole, em:checksum, em:residency, dcterms:format, rdfs:seeAlso, rdfs:label)
 
 Edges
 -----

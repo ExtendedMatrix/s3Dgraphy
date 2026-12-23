@@ -5,7 +5,7 @@ RegistrationTransformNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.84, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.85, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *The 7-parameter similarity (rotation 3x3 row-major, translation [x,y,z], positive scale) that places a produced model, with data.rms and data.residuals — the error bar, stored beside the claim rather than in a log nobody keeps.*
 
@@ -28,9 +28,21 @@ RegistrationTransformNode
 Description
 -----------
 
-The 7-parameter similarity (rotation 3x3 row-major, translation [x,y,z], positive scale) that places a produced model, with data.rms and data.residuals — the error bar, stored beside the claim rather than in a log nobody keeps. data.crs is the frame the model lands IN; null means a site-local frame (mode 'local'), which is NOT the same sentence as an absent transform. Re-registration is a NEW node produced by a NEW crmdig:D7; the superseded one is never edited.
+The 7-parameter similarity (rotation 3x3 row-major, translation [x,y,z], positive scale) that places a produced model, with data.rms and data.residuals — the error bar, stored beside the claim rather than in a log nobody keeps. data.crs is the frame the model lands IN; null means a site-local frame (mode 'local'), which is NOT the same sentence as an absent transform. Re-registration is a NEW node produced by a NEW crmdig:D7; the superseded one is never edited. 1.6.85 (E.D. 23 Dec 2026): data.scale\_origin says where the scale comes from — control (ground control points), prior (a LiDAR, a scale bar) or arbitrary (neither: the bundle resolved it at will) — orthogonal to the two shapes (absolute is control; local is prior or arbitrary); absent = not declared, read as «I don't know» and never as metric.
 
-*Italiano*: La similitudine a 7 parametri (rotazione 3x3 per righe, traslazione [x,y,z], scala positiva) che colloca un modello prodotto, con data.rms e data.residuals — la barra d'errore, conservata accanto all'affermazione anziché in un log che nessuno tiene. data.crs è il sistema di riferimento IN cui il modello si colloca; null indica un sistema locale di sito (modalità 'local'), che NON equivale a una trasformazione assente. Una nuova registrazione è un NUOVO nodo prodotto da un NUOVO crmdig:D7; quello superato non viene mai modificato.
+*Italiano*: La similitudine a 7 parametri (rotazione 3x3 per righe, traslazione [x,y,z], scala positiva) che colloca un modello prodotto, con data.rms e data.residuals — la barra d'errore, conservata accanto all'affermazione anziché in un log che nessuno tiene. data.crs è il sistema di riferimento IN cui il modello si colloca; null indica un sistema locale di sito (modalità 'local'), che NON equivale a una trasformazione assente. Una nuova registrazione è un NUOVO nodo prodotto da un NUOVO crmdig:D7; quello superato non viene mai modificato. 1.6.85 (E.D. 23 dic 2026): data.scale\_origin dice da dove viene la scala — control (punti di controllo a terra), prior (un LiDAR, una barra di scala) o arbitrary (nessuno dei due: il bundle l'ha risolta a piacere) — indipendente dalle due forme (absolute è control; local è prior o arbitrary); assente = non dichiarata, letta come «non so» e mai come metrica.
+
+Fields
+------
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - Field
+     - Mapping / note
+   * - ``scale_origin``
+     - em:scaleOrigin
 
 Edges
 -----

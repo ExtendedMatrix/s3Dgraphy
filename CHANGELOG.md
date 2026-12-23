@@ -5,6 +5,32 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The secondary products of the photogrammetric act; where the scale comes from** (MICRO
+  «fotogrammetria: i prodotti secondari e l'origine della scala», 23 December 2026; E.D. 07:15:
+  point 1 road (b), point 2 on the transform, point 3 only noted). Nodes and node registry
+  **1.6.85**, em.ttl **1.6.46**, translations **1.42**; connections unchanged. (1) **The act
+  declares its other products**: `build_photogrammetry_delta(products=[…])` takes
+  `ProducedOutput(role, checksum, url?, media_type?, residency?, name?)` (or the same as a record;
+  `api.produced_output`), role one of `mesh` (the bare mesh one projects onto) · `cameras` ·
+  `point_cloud` · `archive` (`PRODUCT_ROLES`, declared in
+  `DTCProcessNode.properties.products`). They live ON the crmdig:D7 as `data.products`, not as
+  nodes: made for machines, never among the sources nor in the resources panel. Canonical order
+  (role, digest); the same product twice is one; no role or no checksum is refused. Without
+  `products` the delta is as before. **`model_products(graph, model_id, role=None)`** (also
+  `api.model_products`) finds them from the model, with the `process_id` they were read on. RDF:
+  each a `crmdig:D1_Digital_Object` minted under the act's IRI (`<act>/product/<role>/<digest>`),
+  `crmdig:L11_had_output` + `prov:generated` of the same D7, `em:productRole`, `em:checksum`,
+  `em:residency`, `dcterms:format`; read back into `data.products` (no node is made of them).
+  (2) **`RegistrationTransformNode.scale_origin`**: `control` (GCP) · `prior` (LiDAR, scale bar)
+  · `arbitrary` (the bundle resolved it at will — bare ODM); absent = not declared, read as «I
+  don't know». Absolute mode writes `control`; local takes `prior` or `arbitrary` from
+  `build_photogrammetry_delta(scale_origin=…)` or from the caller's transform; `control` without
+  a control set, anything else with one, or two origins disagreeing are refused.
+  **`is_metric(graph, model_id)`** and **`scale_origin_of(graph, transform_id)`** (also in
+  `api`): a transform written before is read as `control` when `has_gcp_set` points at a set,
+  otherwise as undeclared; no transform → not metric. No warning, no check (E.D.: the library
+  declares, it does not watch). RDF `em:scaleOrigin`, written only when declared. Tests
+  `tests/test_fotogrammetria_prodotti_e_scala.py`.
 - **The bag of finds becomes a node; the sample receives photographs** (MICRO «il sacchetto diventa
   un nodo», 23 December 2026; E.D.'s decision of the same day, which REPLACES decision 2 of
   MICRO-DM1, 15 Dec: «the bag is a card attached to the unit, no new node type»). Nodes and node

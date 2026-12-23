@@ -75,7 +75,7 @@ def _georef(g, sx=1040.0, sy=2040.0):
 
 def test_the_datamodels_declare_what_pt13_writes():
     dm = load_json_mapping("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.84"  #   1.6.82 MICRO-PT77;   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4);   1.6.77 MICRO-DM4 (the sample's symbol); 1.6.76 MICRO-DM2 (sample from a find); 1.6.75 MICRO-DM1 (SampleNode); 1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once); 1.6.73 MICRO-PT50 (GraphNode.language declared, the dataset subtype); 1.6.72 MICRO-PT46 (publication, the literature); 1.6.71 MICRO-PT45 (CommunityNode, E74);1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);  1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 MICRO-PT16
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.85"  #   1.6.82 MICRO-PT77;   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4);   1.6.77 MICRO-DM4 (the sample's symbol); 1.6.76 MICRO-DM2 (sample from a find); 1.6.75 MICRO-DM1 (SampleNode); 1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once); 1.6.73 MICRO-PT50 (GraphNode.language declared, the dataset subtype); 1.6.72 MICRO-PT46 (publication, the literature); 1.6.71 MICRO-PT45 (CommunityNode, E74);1.6.70 MICRO-PT42 (HC10, HC12: la corona); 1.6.69 MICRO-PT21 (la carota nella forma di E.D.);  1.6.68 dal 8 dic 2026 (MICRO-PT18: le letture come proprietà, la posizione ricavata);1.6.67 MICRO-PT16
     comb = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["CombinerNode"]["properties"] \
         if "subtypes" in dm["paradata_nodes"].get("ParadataNode", {}) else None
     text = json.dumps(dm)
@@ -95,7 +95,7 @@ def test_the_datamodels_declare_what_pt13_writes():
     assert cdm["s3Dgraphy_connections_model_version"] == "1.6.81"  #   1.6.74 MICRO-PT56 (includes_study from a StudyNode: the sub-study);  1.6.71 MICRO-DM1 (sampled_from);1.6.70 MICRO-PT46 (is_referred_to_by, HP25 to a document); 1.6.69 MICRO-PT45 (had_target, identified_with);1.6.68 MICRO-PT43 (HP1 admits the work); 1.6.67 MICRO-PT42 (archi HDT-O: values, initiated, terminated, regards_as_origin, studied_specifically); 1.6.66 MICRO-PT40 (la frase del work)
     assert cdm["declared_source_assertion"]["also"][0]["edges"] == ["overlies"]
     tr = load_json_mapping("datamodel_translations.json")
-    assert tr["version"] == "1.41"  #  1.38 dal 20 dic 2026 (MICRO-PT88: node_elements.research_question, la domanda dello studio EN + IT);  1.34 dal 12 dic 2026 (MICRO-PT46: is_referred_to_by); 1.33 dal 12 dic 2026 (MICRO-PT45: CommunityNode, had_target, identified_with, frasi di regards_as_origin); 1.32 dal 12 dic 2026 (MICRO-PT42: HC10, HC12, archi HDT-O EN + IT); 1.31 MICRO-PT40
+    assert tr["version"] == "1.42"  #  1.38 dal 20 dic 2026 (MICRO-PT88: node_elements.research_question, la domanda dello studio EN + IT);  1.34 dal 12 dic 2026 (MICRO-PT46: is_referred_to_by); 1.33 dal 12 dic 2026 (MICRO-PT45: CommunityNode, had_target, identified_with, frasi di regards_as_origin); 1.32 dal 12 dic 2026 (MICRO-PT42: HC10, HC12, archi HDT-O EN + IT); 1.31 MICRO-PT40
     assert tr["dtc_kinds"]["map_algebra"]["label"]["it"] == "Algebra di mappe"
     assert tr["dtc_kinds"]["coring"]["label"]["it"] == "Campagna di carotaggio"
 

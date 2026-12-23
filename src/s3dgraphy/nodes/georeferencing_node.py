@@ -223,9 +223,28 @@ class RegistrationTransformNode(Node):
     ``crs`` is the frame the model lands IN. ``None`` means a site-local frame —
     the mode (b) of the design — and that is a different sentence from "we do
     not know", which is what an absent transform says.
+
+    ``scale_origin`` says WHERE THE SCALE COMES FROM (MICRO fotogrammetria,
+    E.D. 23 Dec 2026): ``control`` (ground control points — the scale of the
+    world coordinates), ``prior`` (a LiDAR, a scale bar: a measured length with
+    no frame) or ``arbitrary`` (neither: the bundle resolved the scale at will —
+    bare ODM without control, where one unit was about two metres at Ilici).
+    It is orthogonal to the two shapes: ``absolute`` is always ``control``,
+    ``local`` is ``prior`` or ``arbitrary``. ``None`` = not declared, which is
+    read as «I don't know», never as metric. Declared, never watched: what to
+    do with a model that is not metric beside one that is is the assembling
+    tool's decision (:func:`s3dgraphy.photogrammetry.is_metric`).
     """
 
     node_type = "registration_transform"
+
+    #: where the scale of a placement comes from (MICRO fotogrammetria, 23 Dec 2026)
+    SCALE_CONTROL = "control"
+    SCALE_PRIOR = "prior"
+    SCALE_ARBITRARY = "arbitrary"
+    SCALE_ORIGINS = (SCALE_CONTROL, SCALE_PRIOR, SCALE_ARBITRARY)
+    #: the origins whose scale is a measured one
+    METRIC_SCALE_ORIGINS = (SCALE_CONTROL, SCALE_PRIOR)
 
     def __init__(self, node_id: str, name: str = "Registration",
                  rotation: Optional[List[List[float]]] = None,
@@ -235,9 +254,23 @@ class RegistrationTransformNode(Node):
                  rms: Optional[float] = None,
                  residuals: Optional[Dict[str, float]] = None,
                  description: str = "",
-                 data: Optional[Dict[str, Any]] = None):
+                 data: Optional[Dict[str, Any]] = None,
+                 scale_origin: Optional[str] = None):
         super().__init__(node_id=node_id, name=name, description=description)
         self.data = dict(data or {})
+        if scale_origin is None:
+            scale_origin = self.data.get("scale_origin")
+        if isinstance(scale_origin, str):
+            scale_origin = scale_origin.strip() or None
+        if scale_origin is not None and scale_origin not in self.SCALE_ORIGINS:
+            raise GeoreferencingError(
+                f"scale_origin {scale_origin!r}: the scale of a placement comes "
+                f"from {', '.join(self.SCALE_ORIGINS)} — or it is not declared")
+        self.scale_origin = scale_origin
+        if scale_origin is None:
+            self.data.pop("scale_origin", None)
+        else:
+            self.data["scale_origin"] = scale_origin
         self.rotation = self._identity() if rotation is None else self._rotation(rotation)
         self.translation = ([0.0, 0.0, 0.0] if translation is None
                             else self._vector(translation))
@@ -281,6 +314,17 @@ class RegistrationTransformNode(Node):
         allowed to look like mode (a).
         """
         return self.crs is not None
+
+    @property
+    def metric(self) -> bool:
+        """True only when the scale is DECLARED measured (control or prior).
+
+        ``arbitrary`` is not metric, and neither is an undeclared origin: «I
+        don't know» is never read as metres. On a graph, prefer
+        :func:`s3dgraphy.photogrammetry.scale_origin_of`, which also reads the
+        control set a transform written before the declaration points at.
+        """
+        return self.scale_origin in self.METRIC_SCALE_ORIGINS
 
     def to_dict(self) -> Dict[str, Any]:
         return {"id": self.node_id, "type": self.node_type, "name": self.name,

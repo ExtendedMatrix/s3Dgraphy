@@ -1840,6 +1840,43 @@ def produced_model(checksum: str, *, url: Optional[str] = None,
                          residency=residency, name=name, node_id=node_id)
 
 
+def produced_output(role: str, checksum: str, *, url: Optional[str] = None,
+                    media_type: Optional[str] = None,
+                    residency: str = "resident",
+                    name: Optional[str] = None):
+    """A SECONDARY product of a reconstruction — the bare mesh (``mesh``), the
+    cameras (``cameras``), the dense cloud, the engine's archive — described for
+    the ``products`` of :func:`build_photogrammetry_delta`. Recorded on the act,
+    never as a resource of the room (MICRO fotogrammetria, 23 Dec 2026)."""
+    from .photogrammetry import ProducedOutput
+    return ProducedOutput(role=role, checksum=checksum, url=url,
+                          media_type=media_type, residency=residency, name=name)
+
+
+def model_products(graph, model_id: str, role: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Given a produced model, the other products of the act that made it —
+    the bare mesh to project onto, the cameras — read off the graph (each with
+    ``process_id``). Read-only. See :func:`s3dgraphy.photogrammetry.model_products`."""
+    from .photogrammetry import model_products as _read
+    return _read(graph, model_id, role=role)
+
+
+def scale_origin_of(graph, transform_id: str) -> Optional[str]:
+    """Where a placement's scale comes from: ``control``, ``prior``,
+    ``arbitrary``, or ``None`` (not declared and not deducible — «I don't
+    know»). Read-only."""
+    from .photogrammetry import scale_origin_of as _read
+    return _read(graph, transform_id)
+
+
+def is_metric(graph, model_id: str) -> bool:
+    """Is this model metric? False when its scale is arbitrary, undeclared, or
+    it has no placement. A reading, not a check: the assembling tool decides
+    what to do with the answer. Read-only."""
+    from .photogrammetry import is_metric as _read
+    return _read(graph, model_id)
+
+
 def gcp_set(node_id: str, points, *, crs: Optional[str] = None,
             name: str = "Ground control points"):
     """A control set, validated on construction. Raises on a point that
@@ -1852,14 +1889,17 @@ def gcp_set(node_id: str, points, *, crs: Optional[str] = None,
 def registration_transform(node_id: str = "registration", *,
                            rotation=None, translation=None, scale: float = 1.0,
                            crs: Optional[str] = None, rms: Optional[float] = None,
-                           residuals=None, name: str = "Registration"):
+                           residuals=None, name: str = "Registration",
+                           scale_origin: Optional[str] = None):
     """A placement, stated. Optional: `build_photogrammetry_delta` makes the
     canonical one for the mode when none is given — pass one only when the
-    engine reported real parameters."""
+    engine reported real parameters. `scale_origin` is where its scale comes
+    from: ``control``, ``prior`` or ``arbitrary`` (None = not declared)."""
     from .nodes.georeferencing_node import RegistrationTransformNode
     return RegistrationTransformNode(node_id, name=name, rotation=rotation,
                                      translation=translation, scale=scale,
-                                     crs=crs, rms=rms, residuals=residuals)
+                                     crs=crs, rms=rms, residuals=residuals,
+                                     scale_origin=scale_origin)
 
 
 def fit_registration(local, world, *, scale: bool = False, ids=None, use=None) -> Dict[str, Any]:

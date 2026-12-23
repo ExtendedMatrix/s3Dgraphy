@@ -58,7 +58,7 @@ def test_the_graphs_already_written_are_read_as_the_quale(name):
 
 def test_existence_is_labelled_in_every_language():
     tr = _translations()
-    assert tr["version"] == "1.41"
+    assert tr["version"] == "1.42"
     label = tr["qualia"]["existence"]["label"]
     assert label["it"] == "Esistenza"
     for lang in tr["languages"]:

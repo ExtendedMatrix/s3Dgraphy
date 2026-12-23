@@ -74,6 +74,7 @@ from ..exporter.rdf_exporter import (
     AP11_SUBPROPS,
     CRM,
     CRMARCHAEO,
+    CRMDIG,
     CRMINF,
     DEFAULT_BASE_URI,
     EM,
@@ -1899,6 +1900,18 @@ class RDFImporter:
                     and isinstance(software[0], dict) and software[0].get("name"):
                 # the card the interfaces read, filled as declare_derivation does
                 data.setdefault("tool", dict(software[0]))
+            # MICRO fotogrammetria (23 Dec 2026): the secondary products, the
+            # D1 outputs minted under the event's own IRI, back into
+            # data.products in the builder's canonical order
+            products = self._read_products(store, ref)
+            if products:
+                data["products"] = products
+            return data
+
+        if node_type == "registration_transform":
+            origin = self._one_literal(store, ref, EM.scaleOrigin)
+            if origin:
+                data["scale_origin"] = origin
             return data
 
         if node_type == "narrative":
@@ -1908,6 +1921,33 @@ class RDFImporter:
             return data
 
         return data
+
+    def _read_products(self, store: ConjunctiveGraph, ref: Any) -> List[Dict[str, Any]]:
+        """The records of an act's secondary products (``<act>/product/…``)."""
+        from ..photogrammetry.delta import sort_products
+        prefix = str(ref).rstrip("/") + "/product/"
+        out: List[Dict[str, Any]] = []
+        for p in sorted({o for o in store.objects(ref, CRMDIG.L11_had_output)
+                         if str(o).startswith(prefix)}, key=str):
+            role = self._one_literal(store, p, EM.productRole)
+            checksum = self._one_literal(store, p, EM.checksum)
+            if not (role and checksum):
+                self.warnings.append(
+                    f"a product of '{ref}' without its role or its checksum: skipped")
+                continue
+            url = self._one_literal(store, p, RDFS.seeAlso)
+            if url is None:
+                seen = next(iter(store.objects(p, RDFS.seeAlso)), None)
+                url = str(seen) if seen is not None else None
+            record: Dict[str, Any] = {
+                "role": role, "checksum": checksum, "url": url or checksum,
+                "media_type": self._one_literal(store, p, DCTERMS.format),
+                "residency": self._one_literal(store, p, EM.residency) or "resident"}
+            name = self._one_literal(store, p, RDFS.label)
+            if name:
+                record["name"] = name
+            out.append(record)
+        return sort_products(out)
 
     # ── edge rebuild ────────────────────────────────────────────────────────
 

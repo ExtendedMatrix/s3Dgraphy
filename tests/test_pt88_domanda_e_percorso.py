@@ -34,7 +34,7 @@ def _dm():
 
 def test_the_question_is_a_declared_field_of_the_study():
     dm = _dm()
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.84"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.85"
     field = dm["hdto_nodes"]["StudyNode"]["fields"]["research_question"]
     assert field["type"] == "string" and field["required"] is False
     assert field["natural_language"] is True
@@ -56,7 +56,7 @@ def test_p17_admits_a_study_and_e89_exists():
 def test_the_label_is_translated_en_and_it():
     from s3dgraphy.tools import datamodel_i18n as I18N
     tr = json.loads((CONFIG / "datamodel_translations.json").read_text(encoding="utf-8"))
-    assert tr["version"] == "1.41"
+    assert tr["version"] == "1.42"
     assert I18N.node_element_label("research_question", "en") == "Research question"
     assert I18N.node_element_label("research_question", "it") == "Domanda di ricerca"
     assert I18N.translate("node_elements", "research_question", "scope_note", "it").startswith("USARE")

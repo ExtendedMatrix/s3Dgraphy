@@ -5,7 +5,7 @@ taken_out_of
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.84, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.85, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links a FIND (SpecialFindUnit, ReusedSpecialFind) to the BAG OF FINDS (FindsBagNode) it was taken out of: «sherd F031, recognised in bag P031, becomes a find of its own».*
 

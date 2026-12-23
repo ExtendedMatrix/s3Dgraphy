@@ -59,6 +59,18 @@ PROCESS_KIND = "photogrammetry"
 #: the output axis, for the model resource
 MODEL_KIND = "mesh"
 
+#: the ROLES of the secondary products of the act (MICRO fotogrammetria, E.D.
+#: 23 Dec 2026), declared on DTCProcessNode.properties.products in the node
+#: datamodel: ``mesh`` the bare uncompressed mesh one projects onto, ``cameras``
+#: the position and orientation of the shots (in any format: the media type
+#: says which), ``point_cloud`` the dense cloud, ``archive`` everything the
+#: engine handed back, in one file. A new role is a datamodel bump, not a
+#: free string: a consumer looks a product up by its role.
+PRODUCT_ROLES = ("mesh", "cameras", "point_cloud", "archive")
+
+#: where the scale of a placement comes from — the node's own tuple
+SCALE_ORIGINS = RegistrationTransformNode.SCALE_ORIGINS
+
 
 @dataclass
 class ProducedModel:
@@ -83,6 +95,77 @@ class ProducedModel:
         if self.node_id:
             return str(self.node_id)
         return f"model.{self.checksum.split(':')[-1][:12]}"
+
+
+@dataclass
+class ProducedOutput:
+    """A SECONDARY product of the act — made for machines, not for readers.
+
+    The bare mesh a trace is projected onto, the cameras that project it: the
+    same act made them as it made the model, so they are recorded ON that act
+    (``data.products`` of the crmdig:D7) and not as resources of the room —
+    nobody consults them, they must not appear among the sources nor in the
+    resources panel. The same four facts as the model: the digest (required,
+    the locator when there is no ``url``), the media type, the residency.
+    """
+
+    role: str
+    checksum: str
+    url: Optional[str] = None
+    media_type: Optional[str] = None
+    residency: str = "resident"
+    #: the file's own name, when it helps a person tell two of a role apart
+    name: Optional[str] = None
+
+    def as_record(self) -> Dict[str, Any]:
+        record: Dict[str, Any] = {"role": self.role, "checksum": self.checksum,
+                                  "url": self.url or self.checksum,
+                                  "media_type": self.media_type,
+                                  "residency": self.residency or "resident"}
+        if self.name:
+            record["name"] = self.name
+        return record
+
+
+def sort_products(records: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The canonical order of an act's products: by role as
+    :data:`PRODUCT_ROLES` lists them, then by digest. The same act declares
+    the same list whatever order the caller found the files in, and RDF —
+    which has no order — gives it back the same."""
+    def key(r: Dict[str, Any]):
+        role = r.get("role")
+        rank = PRODUCT_ROLES.index(role) if role in PRODUCT_ROLES else len(PRODUCT_ROLES)
+        return (rank, str(role), str(r.get("checksum") or ""))
+    return sorted(records, key=key)
+
+
+def _products(raw: Optional[Sequence[Any]]) -> Any:
+    """The products as records, or the refusal's words (a str)."""
+    out: List[Dict[str, Any]] = []
+    seen = set()
+    for item in raw or []:
+        if isinstance(item, dict):
+            item = ProducedOutput(
+                role=str(item.get("role") or ""),
+                checksum=str(item.get("checksum") or item.get("sha256") or ""),
+                url=item.get("url"), media_type=item.get("media_type"),
+                residency=item.get("residency") or "resident",
+                name=item.get("name"))
+        if not isinstance(item, ProducedOutput):
+            return (f"a product is a ProducedOutput or a record, not a "
+                    f"{type(item).__name__}")
+        if item.role not in PRODUCT_ROLES:
+            return (f"a product's role is one of {PRODUCT_ROLES}, not "
+                    f"{item.role!r}: a consumer looks a product up by its role")
+        if not str(item.checksum or "").strip():
+            return (f"the {item.role} product has no checksum: bytes nobody "
+                    f"can verify are not a product of the act")
+        key = (item.role, item.checksum)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(item.as_record())
+    return sort_products(out)
 
 
 @dataclass
@@ -117,7 +200,9 @@ def build_photogrammetry_delta(*,
                                tool: Optional[Dict[str, Any]] = None,
                                image_count: Optional[int] = None,
                                at: Optional[str] = None,
-                               warnings: Optional[Sequence[str]] = None
+                               warnings: Optional[Sequence[str]] = None,
+                               products: Optional[Sequence[Any]] = None,
+                               scale_origin: Optional[str] = None
                                ) -> PhotogrammetryDelta:
     """The DTC provenance of one reconstruction, as a delta somebody applies.
 
@@ -144,6 +229,19 @@ def build_photogrammetry_delta(*,
     * a ``transform`` whose CRS disagrees with the mode, which is the same lie
       arriving by a different door;
     * no inputs, or an output with no checksum.
+
+    ``products`` (optional) are the act's SECONDARY products —
+    :class:`ProducedOutput` or records ``{role, checksum, url?, media_type?,
+    residency?, name?}`` — written on the event as ``data.products``, never as
+    nodes. Without them the delta is what it always was. A product with a role
+    outside :data:`PRODUCT_ROLES`, or with no checksum, is refused.
+
+    ``scale_origin`` declares where the transform's scale comes from (one of
+    :data:`SCALE_ORIGINS`). Absolute mode is ``control`` and writes it; local
+    mode is ``prior`` or ``arbitrary`` (bare ODM: ``arbitrary``), and left out
+    it stays undeclared — read as «I don't know», never as metric. Refused when
+    the shape cannot support it (``control`` with no control set, anything but
+    ``control`` with one) or when a caller's transform declares another.
 
     The author is NOT defaulted. A writing act without one is refused by
     :func:`s3dgraphy.contract.core.invoke`, and the delta carries whatever it was
@@ -178,6 +276,37 @@ def build_photogrammetry_delta(*,
             message="control points were given but the mode is 'local': the "
                     "graph would record evidence that registered nothing. Say "
                     "mode='absolute'.")
+
+    if scale_origin is not None and scale_origin not in SCALE_ORIGINS:
+        return PhotogrammetryDelta(
+            ok=False,
+            message=f"unknown scale_origin {scale_origin!r}: it is one of "
+                    f"{SCALE_ORIGINS}, or left out when nobody knows")
+    if transform is not None and transform.scale_origin is not None:
+        if scale_origin is not None and scale_origin != transform.scale_origin:
+            return PhotogrammetryDelta(
+                ok=False,
+                message=f"the transform says its scale comes from "
+                        f"{transform.scale_origin!r} and the call says "
+                        f"{scale_origin!r}: one placement has one scale")
+        scale_origin = transform.scale_origin
+    if mode == "absolute":
+        if scale_origin not in (None, RegistrationTransformNode.SCALE_CONTROL):
+            return PhotogrammetryDelta(
+                ok=False,
+                message=f"absolute mode takes its scale from the control "
+                        f"points: scale_origin is 'control', not {scale_origin!r}")
+        scale_origin = RegistrationTransformNode.SCALE_CONTROL
+    elif scale_origin == RegistrationTransformNode.SCALE_CONTROL:
+        return PhotogrammetryDelta(
+            ok=False,
+            message="scale_origin 'control' in local mode: there is no control "
+                    "set for the scale to come from. A LiDAR or a scale bar is "
+                    "'prior'; neither is 'arbitrary'.")
+
+    product_records = _products(products)
+    if isinstance(product_records, str):
+        return PhotogrammetryDelta(ok=False, message=product_records)
 
     inputs = [str(r) for r in (input_resources or []) if str(r).strip()]
     if not inputs and not acquisition:
@@ -215,7 +344,7 @@ def build_photogrammetry_delta(*,
             "registration",
             name=("Registration (absolute)" if expected_crs
                   else "Registration (site frame)"),
-            crs=expected_crs,
+            crs=expected_crs, scale_origin=scale_origin,
             description=("solved from ground control points" if expected_crs
                          else "scaled and oriented in a site-local frame"))
     elif bool(transform.crs) != bool(expected_crs):
@@ -229,6 +358,9 @@ def build_photogrammetry_delta(*,
                      f"lands the model in a NAMED frame, and in local mode it "
                      f"must not claim to"))
 
+    if scale_origin is not None and transform.scale_origin is None:
+        transform.scale_origin = scale_origin
+        transform.data["scale_origin"] = scale_origin
     transform_id = stable_id("registration", model_id, mode)
     transform.node_id = transform_id
     nodes.append(_payload(transform, author, at))
@@ -258,6 +390,8 @@ def build_photogrammetry_delta(*,
                  "image_count": count,
                  "created_by": author, "created_at": at},
     }
+    if product_records:
+        process["data"]["products"] = product_records
     edges.append(_edge(process_id, model_id, EDGE_HAD_OUTPUT))
     for ref in event_inputs:
         edges.append(_edge(process_id, ref, EDGE_HAD_INPUT))
@@ -282,6 +416,85 @@ def build_photogrammetry_delta(*,
         delta=Delta(nodes=nodes, edges=edges, author=author, process=process),
         model_id=model_id, transform_id=transform_id, gcp_set_id=gcp_set_id,
         process_id=process_id, warnings=notes)
+
+
+# ── readings, for the consumers ──────────────────────────────────────────────
+
+def _edges(graph: Any) -> List[Any]:
+    return list(getattr(graph, "edges", None) or [])
+
+
+def _node(graph: Any, node_id: str) -> Any:
+    finder = getattr(graph, "find_node_by_id", None)
+    return finder(node_id) if finder else None
+
+
+def model_products(graph: Any, model_id: str,
+                   role: Optional[str] = None) -> List[Dict[str, Any]]:
+    """The secondary products of the act that produced ``model_id``.
+
+    Given the model, the reconstruction's other outputs — the bare mesh, the
+    cameras — as their records (``role``, ``checksum``, ``url``, ``media_type``,
+    ``residency``, ``name?``) plus ``process_id``, the act they were read on:
+    the graph remembers what produced them, so a consumer does not have to
+    remember the job. ``role`` filters. Empty when the model has no recorded
+    genesis or its genesis declared no product.
+    """
+    out: List[Dict[str, Any]] = []
+    for edge in _edges(graph):
+        if (getattr(edge, "edge_type", None) != EDGE_HAD_OUTPUT
+                or getattr(edge, "edge_target", None) != model_id):
+            continue
+        process_id = getattr(edge, "edge_source", None)
+        process = _node(graph, process_id)
+        data = getattr(process, "data", None) or {}
+        for record in data.get("products") or []:
+            if not isinstance(record, dict):
+                continue
+            if role is not None and record.get("role") != role:
+                continue
+            out.append({**record, "process_id": process_id})
+    return out
+
+
+def scale_origin_of(graph: Any, transform_id: str) -> Optional[str]:
+    """Where the scale of this placement comes from — declared, or deduced.
+
+    The declaration (``data.scale_origin``) wins. A transform written before it
+    existed is read by its shape: one that ``has_gcp_set`` points at a control
+    set is ``control``. Otherwise ``None`` — «I don't know», which no reader
+    may take for metric.
+    """
+    node = _node(graph, transform_id)
+    if node is None:
+        return None
+    declared = getattr(node, "scale_origin", None) or (
+        (getattr(node, "data", None) or {}).get("scale_origin"))
+    if declared in SCALE_ORIGINS:
+        return declared
+    for edge in _edges(graph):
+        if (getattr(edge, "edge_type", None) == EDGE_HAS_GCP_SET
+                and getattr(edge, "edge_source", None) == transform_id):
+            return RegistrationTransformNode.SCALE_CONTROL
+    return None
+
+
+def is_metric(graph: Any, model_id: str) -> bool:
+    """Is this model metric? True when one of its placements has a measured
+    scale (``control`` or ``prior``, declared or deduced).
+
+    False when the scale is ``arbitrary``, when nobody declared it, and when
+    the model has no placement at all. A reading, not a check: nothing here
+    warns or refuses — what to do with a non-metric model beside a metric one
+    is the assembling tool's decision.
+    """
+    for edge in _edges(graph):
+        if (getattr(edge, "edge_type", None) == EDGE_HAS_TRANSFORM
+                and getattr(edge, "edge_source", None) == model_id):
+            origin = scale_origin_of(graph, getattr(edge, "edge_target", None))
+            if origin in RegistrationTransformNode.METRIC_SCALE_ORIGINS:
+                return True
+    return False
 
 
 # ── small helpers ────────────────────────────────────────────────────────────

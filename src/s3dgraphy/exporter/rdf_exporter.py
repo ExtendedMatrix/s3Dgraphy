@@ -2936,6 +2936,51 @@ class RDFExporter:
                     is_uri = origin.startswith(("http://", "https://"))
                     ctx.add((node_iri, EM.retrievedFrom, Literal(
                         origin, datatype=XSD.anyURI if is_uri else None)))
+            # MICRO fotogrammetria (23 Dec 2026): the act's SECONDARY products
+            # (data.products — the bare mesh, the cameras) are outputs of the
+            # same D7, so they leave as crmdig:L11_had_output / prov:generated
+            # of it, each a crmdig:D1 minted UNDER the event's IRI. They carry
+            # no dcterms:identifier, so a reader never takes them for nodes.
+            self._emit_products(node_iri, data.get("products"), ctx)
+
+        elif node_type == "registration_transform":
+            # MICRO fotogrammetria (23 Dec 2026): where the scale comes from,
+            # only when declared — an absent origin is «I don't know», and a
+            # default written here would become an assertion that travels.
+            origin = data.get("scale_origin")
+            if origin:
+                ctx.add((node_iri, EM.scaleOrigin, Literal(str(origin))))
+
+    @staticmethod
+    def product_iri(node_iri: URIRef, record: Dict[str, Any]) -> URIRef:
+        """The IRI of a secondary product of an act: under the act's own IRI,
+        by role and digest — the same bytes of the same act, the same IRI."""
+        digest = str(record.get("checksum") or "").split(":")[-1]
+        return URIRef(f"{node_iri}/product/{record.get('role')}/{digest}")
+
+    @classmethod
+    def _emit_products(cls, node_iri: URIRef, products: Any, ctx) -> None:
+        for record in products or []:
+            if not (isinstance(record, dict) and record.get("role")
+                    and record.get("checksum")):
+                continue
+            p = cls.product_iri(node_iri, record)
+            ctx.add((node_iri, CRMDIG.L11_had_output, p))
+            ctx.add((node_iri, PROV.generated, p))
+            ctx.add((p, RDF.type, CRMDIG.D1_Digital_Object))
+            ctx.add((p, RDF.type, PROV.Entity))
+            ctx.add((p, EM.productRole, Literal(str(record["role"]))))
+            ctx.add((p, EM.checksum, Literal(str(record["checksum"]))))
+            url = record.get("url")
+            if url and url != record["checksum"]:
+                is_uri = isinstance(url, str) and url.startswith(("http://", "https://"))
+                ctx.add((p, RDFS.seeAlso, URIRef(url) if is_uri else Literal(str(url))))
+            if record.get("media_type"):
+                ctx.add((p, DCTERMS.format, Literal(str(record["media_type"]))))
+            if record.get("residency"):
+                ctx.add((p, EM.residency, Literal(str(record["residency"]))))
+            if record.get("name"):
+                ctx.add((p, RDFS.label, Literal(str(record["name"]))))
 
     #: The transformation of a 3D object and its predicates (em.ttl section 20,
     #: E.D. 16-17 Oct 2026): the vectors as rdf:JSON arrays of three numbers,

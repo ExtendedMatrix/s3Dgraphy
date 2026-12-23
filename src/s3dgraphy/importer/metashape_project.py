@@ -1672,6 +1672,7 @@ def _apply_placement(graph: Any, delta: Any, model_id: str) -> None:
                 payload["id"], name=payload.get("name") or "Registration",
                 rotation=d.get("rotation"), translation=d.get("translation"),
                 scale=d.get("scale") or 1.0, crs=d.get("crs"),
+                scale_origin=d.get("scale_origin"),
                 description=payload.get("description") or "")
         else:
             node = GCPSetNode(payload["id"], name=payload.get("name") or "",

@@ -210,7 +210,12 @@ def test_the_photogrammetry_package_is_semantics_only():
         "build_photogrammetry_delta", "ProducedModel", "PhotogrammetryDelta",
         "MODES", "PROCESS_KIND", "MODEL_KIND",
         "EDGE_HAS_TRANSFORM", "EDGE_HAS_GCP_SET",
-        "EDGE_HAD_INPUT", "EDGE_HAD_OUTPUT", "EDGE_DERIVED_FROM"])
+        "EDGE_HAD_INPUT", "EDGE_HAD_OUTPUT", "EDGE_DERIVED_FROM",
+        # MICRO fotogrammetria (23 Dec 2026): the secondary products described,
+        # the scale's origin named, and three READINGS of the graph — still
+        # nothing that runs
+        "ProducedOutput", "PRODUCT_ROLES", "SCALE_ORIGINS",
+        "model_products", "scale_origin_of", "is_metric"])
     files = sorted(p.name for p in
                    (SRC / "photogrammetry").iterdir() if p.suffix == ".py")
     assert files == ["__init__.py", "delta.py"]

@@ -326,6 +326,12 @@ def test_without_three_camera_positions_the_placement_stays_local(tmp_path):
     assert {p["mode"] for p in out["placements"]} == {"local"}
     assert not [n for n in graph.nodes if n.node_type == "gcp_set"]
     assert any("placement is written local" in w for w in out["warnings"])
+    # MICRO fotogrammetria (23 Dec 2026): a local chunk says nothing about its
+    # scale — read as «I don't know», never as metric
+    from s3dgraphy.photogrammetry import is_metric, scale_origin_of
+    for p in out["placements"]:
+        assert scale_origin_of(graph, p["transform"]) is None
+        assert is_metric(graph, p["model"]) is False
 
 
 def test_with_three_enabled_markers_the_placement_is_absolute(tmp_path):
@@ -357,6 +363,12 @@ def test_with_three_enabled_markers_the_placement_is_absolute(tmp_path):
     assert len(gcp) == 1 and gcp[0].data["crs"] == "EPSG:7791"
     assert gcp[0].data["points"][0]["observations"][0]["image"] == "DJI_0170"
     assert {e.edge_type for e in graph.edges} >= {"has_registration_transform", "has_gcp_set"}
+    # MICRO fotogrammetria (23 Dec 2026): registered on markers, the scale is
+    # the control's — written on the transform, and metric
+    from s3dgraphy.photogrammetry import is_metric
+    for p in out["placements"]:
+        assert graph.find_node_by_id(p["transform"]).data["scale_origin"] == "control"
+        assert is_metric(graph, p["model"]) is True
 
 
 def test_no_private_path_reaches_the_rdf(tmp_path):
