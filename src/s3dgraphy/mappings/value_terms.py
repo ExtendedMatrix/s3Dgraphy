@@ -42,6 +42,26 @@ is what the source said.
 * any other column (an id, a description): the term is not written, and the
   validation says so.
 
+**The closed fields of the datamodel** (grammar 1.10, MICRO-PT102, E.D. 23
+Dec 2026). A source value may also correspond to the CLOSED FIELDS a node
+type declares — the axes of a DocumentNode (``content_nature``,
+``document_type``, ``document_subtype``, ``role``, ``geometry``): an entry of
+``terms`` is then ``{"fields": {field: term, …}}`` instead of a concept, and
+every field and term is the datamodel's (:func:`closed_fields`, never a list
+written here). The column is a column of the record's node, not a property::
+
+    "Type": {"node_type": "DocumentNode",
+             "value_terms": {"terms": {
+                 "3D":    {"fields": {"content_nature": "3d_object",
+                                      "document_type": "spatial_documentation",
+                                      "document_subtype": "3d_model"}},
+                 "Photo": {"fields": {"content_nature": "2d_object"}}}}}
+
+Such a column is a table of CORRESPONDENCES: a value with no entry does not
+enter at all (no text, no guess) and the import lists it
+(:func:`fields_for`, :func:`is_fields_column`; the source list,
+:mod:`s3dgraphy.importer.source_list`).
+
 A value with no entry in ``terms`` is imported as before (text only): the
 mapping is a work in progress, and «what is still unmapped» is an editor's
 question (:func:`unmapped_values`). Matching is on the exact source value
@@ -127,10 +147,14 @@ def check(name: str, column: Mapping[str, Any]) -> Tuple[List[str], List[str]]:
         if not isinstance(term, Mapping):
             errors.append(f"{where}.terms[{value!r}] is not a term")
             continue
+        if FIELDS_KEY in term:
+            errors += _check_fields(where, value, term, column)
+            continue
         concept = str(term.get("concept") or "").strip()
         if not concept.startswith(("http://", "https://", "urn:")):
             errors.append(f"{where}.terms[{value!r}]: the concept is an URI, not {concept!r}")
     if not spec.get("vocabulary") and any(isinstance(t, Mapping) and not t.get("vocabulary")
+                                          and FIELDS_KEY not in t
                                           for t in terms.values()):
         warnings.append(f"{where}: no vocabulary named — the terms cannot be read "
                         f"against an installed package")
@@ -150,6 +174,111 @@ def check(name: str, column: Mapping[str, Any]) -> Tuple[List[str], List[str]]:
     return errors, warnings
 
 
+# ── the closed fields of the datamodel (grammar 1.10) ───────────────────────
+
+#: the key of an entry that gives the datamodel's closed fields
+FIELDS_KEY = "fields"
+
+
+def closed_fields(node_type: Any) -> Dict[str, Tuple[str, ...]]:
+    """``{field: (terms…)}`` — the CLOSED fields a node type declares, read
+    from the datamodel's own sources (the document axes of em_visual_rules,
+    the categories and subtypes of em_document_types). Empty for a type that
+    declares none."""
+    if str(node_type or "") not in ("DocumentNode", "document"):
+        return {}
+    from ..nodes.document_node import (DOCUMENT_CONTENT_NATURES, DOCUMENT_GEOMETRIES,
+                                       DOCUMENT_ROLES)
+    types, subtypes = _document_types()
+    return {"content_nature": tuple(DOCUMENT_CONTENT_NATURES),
+            "role": tuple(DOCUMENT_ROLES),
+            "geometry": tuple(DOCUMENT_GEOMETRIES),
+            "document_type": tuple(types),
+            "document_subtype": tuple(subtypes)}
+
+
+def _document_types() -> Tuple[List[str], Dict[str, str]]:
+    """``([categories], {subtype: its category})`` of em_document_types.json."""
+    import json
+    from ..datamodel import JSON_CONFIG
+    try:
+        doc = json.loads((JSON_CONFIG / "em_document_types.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return [], {}
+    cats: List[str] = []
+    subs: Dict[str, str] = {}
+    for cat, entry in (doc.get("document_types") or {}).items():
+        if not isinstance(entry, Mapping):
+            continue
+        cats.append(str(cat))
+        for sub in (entry.get("subtypes") or {}):
+            subs.setdefault(str(sub), str(cat))
+    return cats, subs
+
+
+def _check_fields(where: str, value: Any, term: Mapping[str, Any],
+                  column: Mapping[str, Any]) -> List[str]:
+    """The errors of one ``{"fields": …}`` entry."""
+    errors: List[str] = []
+    fields = term.get(FIELDS_KEY)
+    here = f"{where}.terms[{value!r}].{FIELDS_KEY}"
+    if not isinstance(fields, Mapping) or not fields:
+        return [f"{here} is an object {{field: term}} of the datamodel"]
+    if term.get("concept"):
+        errors.append(f"{where}.terms[{value!r}]: a term is a concept OR the datamodel's "
+                      f"fields, not both")
+    allowed = closed_fields(column.get("node_type"))
+    if not allowed:
+        return errors + [f"{here}: {column.get('node_type')!r} declares no closed field — "
+                         f"the datamodel's fields are a DocumentNode's"]
+    for field, val in fields.items():
+        if field not in allowed:
+            errors.append(f"{here}: {field!r} is not a closed field of "
+                          f"{column.get('node_type')} ({', '.join(allowed)})")
+        elif val not in allowed[field]:
+            errors.append(f"{here}.{field}: {val!r} is not one of its terms "
+                          f"({', '.join(allowed[field])})")
+    sub, cat = fields.get("document_subtype"), fields.get("document_type")
+    if sub and cat:
+        owner = _document_types()[1].get(str(sub))
+        if owner and owner != cat:
+            errors.append(f"{here}: the subtype {sub!r} is of {owner!r}, not of {cat!r}")
+    if column.get("is_id") or column.get("is_description") or column.get("is_linked_entity"):
+        errors.append(f"{here}: the datamodel's fields belong to a column of the record's "
+                      f"node, not to an id, a description or a linked entity")
+    return errors
+
+
+def is_fields_column(column: Any) -> bool:
+    """Is this column a table of correspondences onto the datamodel's closed
+    fields (every entry of its ``terms`` a ``{"fields": …}``)?"""
+    spec = spec_of(column)
+    terms = (spec or {}).get("terms")
+    return (isinstance(terms, Mapping) and bool(terms)
+            and all(isinstance(t, Mapping) and FIELDS_KEY in t for t in terms.values()))
+
+
+def fields_for(column: Any, value: Any) -> Optional[Dict[str, str]]:
+    """The datamodel's fields a source ``value`` corresponds to in this column
+    (exact value first, then case, accents and spaces folded), only the
+    fields and terms the datamodel declares — or None: a value without a
+    correspondence does not enter."""
+    spec = spec_of(column)
+    terms = (spec or {}).get("terms")
+    if not isinstance(terms, Mapping) or value is None or not str(value).strip():
+        return None
+    raw = terms.get(str(value)) or terms.get(str(value).strip())
+    if raw is None:
+        key = _fold(value)
+        raw = next((t for k, t in terms.items() if _fold(k) == key), None)
+    fields = raw.get(FIELDS_KEY) if isinstance(raw, Mapping) else None
+    if not isinstance(fields, Mapping):
+        return None
+    allowed = closed_fields(column.get("node_type"))
+    out = {str(k): str(v) for k, v in fields.items() if k in allowed and v in allowed[k]}
+    return out or None
+
+
 def vocabularies_used(mapping: Mapping[str, Any]) -> List[Dict[str, Any]]:
     """``[{vocabulary, version?, columns, terms}]``: the vocabularies a mapping's
     columns map values onto — what a mapping package must say it needs."""
@@ -162,7 +291,7 @@ def vocabularies_used(mapping: Mapping[str, Any]) -> List[Dict[str, Any]]:
         if not spec:
             continue
         for term in (spec.get("terms") or {}).values():
-            if not isinstance(term, Mapping):
+            if not isinstance(term, Mapping) or FIELDS_KEY in term:
                 continue
             vid = str(term.get("vocabulary") or spec.get("vocabulary") or "")
             ver = str(term.get("version") or spec.get("version") or "")
@@ -180,7 +309,8 @@ def unmapped_values(column: Mapping[str, Any], values: Iterable[Any]) -> List[st
     seen: List[str] = []
     for v in values:
         s = str(v).strip() if v is not None else ""
-        if s and s not in seen and term_for(column, s) is None:
+        found = fields_for(column, s) if is_fields_column(column) else term_for(column, s)
+        if s and s not in seen and found is None:
             seen.append(s)
     return seen
 

@@ -124,7 +124,7 @@ def test_the_literature_is_an_edge_of_its_own_with_p67i():
 
 def test_the_phrases_are_in_every_language():
     t = _json("datamodel_translations.json")
-    assert t["version"] == "1.39"  # 1.37 before MICRO-PT88
+    assert t["version"] == "1.40"  # 1.37 before MICRO-PT88
     row = t["edge_types"]["is_referred_to_by"]
     assert row["ui_phrase_as_source"]["it"] == "{node} di cui si parla in {x}"
     assert row["ui_phrase_as_target"]["it"] == "{node} che parla di {x}"

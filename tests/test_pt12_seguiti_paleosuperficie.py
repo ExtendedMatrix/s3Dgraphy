@@ -85,7 +85,7 @@ def test_the_datamodel_declares_the_three_properties_and_the_world_point():
 
 def test_the_quale_palaeosurface_and_the_dtc_kind_interpolation():
     q = load_json_mapping("em_qualia_types.json")
-    assert q["metadata"]["version"] == "1.6.34"  # 1.6.26 MICRO-PT21 (scope); 1.6.25 MICRO-PT18;
+    assert q["metadata"]["version"] == "1.6.35"  # 1.6.26 MICRO-PT21 (scope); 1.6.25 MICRO-PT18;
     spatial = q["qualia_categories"][1]["subcategories"]["spatial"]["qualia"]
     pal = next(x for x in spatial if x["id"] == "palaeosurface")
     assert pal["applies_to"][0]["node_type"] == "StructuralVirtualStratigraphicUnit"
@@ -93,7 +93,7 @@ def test_the_quale_palaeosurface_and_the_dtc_kind_interpolation():
     rules = load_json_mapping("em_visual_rules.json")
     assert rules["version"] in ("1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74", "1.6.75") and "interpolation" in rules["dtc_kinds"]["process"]
     tr = load_json_mapping("datamodel_translations.json")
-    assert tr["version"] in ("1.29", "1.30", "1.31", "1.32", "1.33", "1.34", "1.35", "1.36", "1.37", "1.38", "1.39")  # 1.30 MICRO-PT13; 1.31 MICRO-PT40; 1.32 MICRO-PT42
+    assert tr["version"] in ("1.29", "1.30", "1.31", "1.32", "1.33", "1.34", "1.35", "1.36", "1.37", "1.38", "1.39", "1.40")  # 1.30 MICRO-PT13; 1.31 MICRO-PT40; 1.32 MICRO-PT42
     assert tr["qualia"]["palaeosurface"]["label"]["it"] == "Paleosuperficie"
     assert tr["dtc_kinds"]["interpolation"]["label"]["it"] == "Interpolazione"
 

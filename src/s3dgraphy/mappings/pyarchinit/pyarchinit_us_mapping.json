@@ -983,11 +983,11 @@
     "1.7.0 (MICRO-PT94)": "Enzo's descriptions in the notes; source_list on the 49 thesaurus columns; funz_statica → structural_role, rifinitura_usm → finish (to validate); name_compose with site_code; rapporti untouched (is_after has its MICRO)."
   },
   "_validated_against": {
-    "s3dgraphy": "1.6.0.dev225",
-    "schema_version": "1.9",
+    "s3dgraphy": "1.6.0.dev232",
+    "schema_version": "1.10",
     "node_datamodel": "1.6.83",
     "connections_datamodel": "1.6.80",
-    "on": "2026-12-22"
+    "on": "2026-12-23"
   },
   "excluded_columns": {
     "id_us": {

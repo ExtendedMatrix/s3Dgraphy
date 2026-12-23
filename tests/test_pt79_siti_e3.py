@@ -201,7 +201,7 @@ def test_2_an_e3_entity_takes_the_type_and_no_p44_from_itself():
 
 def test_2_the_declaration_is_in_the_qualia_datamodel():
     q = json.loads((ROOT / "src/s3dgraphy/JSON_config/em_qualia_types.json").read_text("utf-8"))
-    assert q["metadata"]["version"] == "1.6.34"
+    assert q["metadata"]["version"] == "1.6.35"
     found = [x for c in q["qualia_categories"] for s in (c.get("subcategories") or {}).values()
              for x in s.get("qualia") or [] if x.get("id") == "conservation_state"]
     rdf = found[0]["condition_state"]["rdf"]

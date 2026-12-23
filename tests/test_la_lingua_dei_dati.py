@@ -381,6 +381,8 @@ _PROSE_QUALIA = {
     "exhibition_history": "mostra «Roma antica», 1911",
     "publication_history": "Boni 1900, p. 12; Lanciani 1902",
     "ownership_chain": "collezione Farnese, poi Borbone",
+    # 1.6.35 (MICRO-PT102): existence is a quale, a sentence in a language
+    "existence": "i tagli per le colonne nello stilobate",
 }
 
 

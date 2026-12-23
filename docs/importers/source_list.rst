@@ -16,11 +16,28 @@ One row per source, in the sheet ``sources`` of the EM template
 * **Name** — the identifier, ``D.01``, ``D.02``…: the document's name and its
   identity at every import. Never renumber a list already imported.
 * **Description** — what the source is: the document's description.
-* **Url** — the citation, the DOI or the link: the document's ``url`` (what an
-  EM 1.5 document's URL held).
-* **Property that can validate**, **original id.**, **Type**, **Preview**,
-  **Notes** — kept in the sheet; they do not enter the graph yet (their
-  destination is an open decision, see the mapping's ``excluded_columns``).
+* **Url** — the citation, the DOI or the link: the document's ``url`` as it
+  is, a citation too (what an EM 1.5 document's URL held).
+* **Notes** — after the description, a blank line between
+  (``Description\n\nNotes: …``). The comparison at a new import is on this
+  composed text: a note is never added twice, and a note written in the sheet
+  after the first import is proposed as a difference.
+* **original id.** — the identifier of the document in its archive or library
+  (``ASR, Fondo Disegni, b.12, c.34r``): a property of the document with the
+  quale ``inventory_number`` (``has_property``).
+* **Type** — read through a **table of correspondences** written in the
+  mapping (``value_terms`` with ``{"fields": …}``, mapping grammar 1.10): each
+  value of the list gives the document's closed fields ``content_nature``,
+  ``document_type``, ``document_subtype`` (``3D`` → ``3d_object`` ·
+  ``spatial_documentation`` · ``3d_model``; ``engraving`` → ``2d_object``). A
+  value without a correspondence **does not enter**, and the preview lists it
+  (``unmapped_terms``): never guessed. The table speaks English and Italian.
+* **Property that can validate** — stays in the sheet; the preview says it
+  holds values.
+* **Preview** — no field: the picture of a document is its file in DosCo.
+
+MICRO-PT102 (E.D., 23 Dec 2026) decided these destinations; they hold for every
+``source_list`` mapping.
 
 The template's example row («example row — replace or delete») is never
 imported. The Italian template (``Nome / Descrizione / Url …``, header in row
@@ -73,8 +90,18 @@ In italiano
 template EM (o nei due fogli «Analytical Sources» / «Comparative Sources»):
 *Name* è l'identificativo (``D.01``) e l'identità del documento a ogni
 importazione — non si rinumera un elenco già importato; *Description* la
-descrizione; *Url* la citazione, il DOI o il link. Le altre colonne restano nel
-foglio finché non si decide dove vanno. La riga d'esempio del template non entra.
+descrizione; *Url* la citazione, il DOI o il link, così com'è. *Notes* va in
+coda alla descrizione, dopo una riga vuota («Notes: …», «Note: …» nel template
+italiano): il confronto è sul testo composto, quindi una nota non entra mai due
+volte e una nota scritta dopo si propone come differenza. *original id.* («id.
+originario») è una proprietà del documento con la quale ``inventory_number``.
+*Type* («Tipo») passa per la tabella di corrispondenze scritta nella mappatura
+(``value_terms`` con ``fields``): ogni valore dà i campi chiusi del documento
+(``content_nature``, ``document_type``, ``document_subtype``); un valore senza
+corrispondenza non entra e l'anteprima lo elenca. *Property that can validate*
+resta nel foglio, detto nell'anteprima; *Preview* non ha campo: l'immagine è il
+file in DosCo. La riga d'esempio del template non entra (decisioni di E.D., 23
+dicembre 2026, MICRO-PT102).
 
 **Chi lo importa.** ``api.source_list_plan`` dice che cosa succederebbe,
 ``api.source_list_apply`` scrive; in EMStudio *File ▸ Importa ▸ Elenco delle

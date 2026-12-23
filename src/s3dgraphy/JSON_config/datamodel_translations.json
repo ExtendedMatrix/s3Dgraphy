@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.39",
+ "version": "1.40",
  "languages": [
   "en",
   "it",
@@ -5318,6 +5318,27 @@
     "fr": "Largeur",
     "de": "Breite"
    }
+  },
+  "existence": {
+   "label": {
+    "en": "Existence",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Esistenza",
+    "el": "Ύπαρξη",
+    "he": "קיום",
+    "es": "Existencia",
+    "pl": "Istnienie",
+    "ro": "Existență",
+    "fr": "Existence",
+    "de": "Existenz"
+   }
   }
  },
  "qualia_categories": {
@@ -5846,6 +5867,27 @@
     "ro": "Qualia descoperirilor",
     "fr": "Qualia du mobilier",
     "de": "Qualia der Funde"
+   }
+  },
+  "assertion": {
+   "label": {
+    "en": "Assertion Qualia",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Qualia di asserzione",
+    "el": "Qualia ισχυρισμού",
+    "he": "קוואליה של טענה",
+    "es": "Qualia de aserción",
+    "pl": "Qualia twierdzenia",
+    "ro": "Qualia de aserțiune",
+    "fr": "Qualia d'assertion",
+    "de": "Behauptungs-Qualia"
    }
   }
  },
@@ -11348,6 +11390,27 @@
     "validated_fr": false,
     "validated_de": false,
     "it": "da verificare"
+   }
+  },
+  "esistenza": {
+   "label": {
+    "en": "Existence",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Esistenza",
+    "el": "Ύπαρξη",
+    "he": "קיום",
+    "es": "Existencia",
+    "pl": "Istnienie",
+    "ro": "Existență",
+    "fr": "Existence",
+    "de": "Existenz"
    }
   }
  },

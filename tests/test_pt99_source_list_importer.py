@@ -57,9 +57,12 @@ def test_the_english_template_is_registered_and_recognised():
     assert ("em_sourcelist_en", "source_list") in names
     got = {m["name"]: m for m in SL.mappings()}
     en = got["em_sourcelist_en"]
-    assert {f for _c, f in en["columns"].values()} == {"name", "description", "url"}
-    assert {c for c, _e in en["excluded"].values()} == {
-        "Property that can validate", "original id.", "Type", "Preview", "Notes"}
+    # MICRO-PT102 (E.D., 23 Dec 2026): original id. → inventory_number, Type → the
+    # document's closed fields, Notes after the description; two columns stay out
+    assert {f for _c, f in en["columns"].values()} == {
+        "name", "description", "url", "inventory_number", "type:Type"}
+    assert set(en["parts"].values()) == {"Notes"}
+    assert {c for c, _e in en["excluded"].values()} == {"Property that can validate", "Preview"}
 
 
 def test_the_empty_template_skips_readme_and_example_row(tmp_path):
@@ -93,13 +96,17 @@ def test_a_template_with_rows_makes_documents(tmp_path):
     r = api.source_list_apply(g, path)
     docs = _docs(g)
     assert set(docs) == {"D.01", "D.02"}
-    assert docs["D.02"].description == "Dodwell's engraving"
+    assert docs["D.02"].description == "Dodwell's engraving\n\nNotes: seen in 2019"  # PT102
     assert docs["D.02"].url == "Cifarelli 2004, p. 26"
-    # nothing new in data: no role on a sheet named «sources», no column of its own
+    # nothing new in data: no role on a sheet named «sources»; the Type only as
+    # the document's declared closed fields (MICRO-PT102)
     assert "role" not in docs["D.01"].data
-    assert set(docs["D.02"].data) <= {"lang"}
+    assert docs["D.01"].data["content_nature"] == "3d_object"
+    assert docs["D.01"].data["document_subtype"] == "3d_model"
+    assert set(docs["D.02"].data) <= {"lang", "content_nature"}
+    assert SL.graph_value(docs["D.02"], "inventory_number", g) == "ASR b.12"
     excluded = {e["column"]: e["count"] for e in r["excluded"]}
-    assert excluded == {"Property that can validate": 2, "original id.": 1, "Type": 2, "Notes": 1}
+    assert excluded == {"Property that can validate": 2}
     assert r["blank_rows"] == 1
 
 

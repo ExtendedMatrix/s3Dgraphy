@@ -233,7 +233,14 @@ from typing import Any, Dict, List, Optional, Tuple
 #: (``open``: the source accepts a word outside the list). A 1.8 reader reads
 #: ``node_name_template`` (kept beside ``name_compose``), ignores composed
 #: arrivals (no column has their name) and ``source_list``.
-SCHEMA_VERSION = "1.9"
+#: "1.10" (MICRO-PT102, E.D. 23 Dec 2026, the columns of the source list): an
+#: entry of ``value_terms.terms`` may give the datamodel's CLOSED FIELDS of the
+#: record's node instead of a concept — ``{"fields": {"content_nature":
+#: "3d_object", "document_subtype": "3d_model"}}`` — a table of
+#: correspondences where a value without an entry does not enter
+#: (:func:`s3dgraphy.mappings.value_terms.fields_for`). A 1.9 reader refuses
+#: the entry as a term without a concept and imports the value as text.
+SCHEMA_VERSION = "1.10"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -3044,7 +3051,8 @@ def check_stamp(mapping: Dict[str, Any]) -> List[str]:
         out.append(
             f"mapping grammar {was!r} vs {is_!r}: additions only (notes, "
             f"excluded columns since 1.1, value_terms since 1.2, voices since "
-                f"1.7, also since 1.8), the descriptor "
+                f"1.7, also since 1.8, compose since 1.9, the datamodel's "
+            f"fields in value_terms since 1.10), the descriptor "
             f"reads as before — "
             f"re-validate it to record the grammar it was checked against")
     for field, label in (("node_datamodel", "node"),

@@ -42,7 +42,7 @@ def _quale(qid):
 
 def test_1_the_rule_is_declared():
     q = _qualia()
-    assert q["metadata"]["version"] == "1.6.34"
+    assert q["metadata"]["version"] == "1.6.35"
     rule = q["metadata"]["term_rule"]
     assert rule["rdf"] == {"from_property": "crm:P2_has_type", "term_class": "crm:E55_Type"}
     assert set(rule["not_for"]) == {"type", "layer_nature", "conservation_state"}

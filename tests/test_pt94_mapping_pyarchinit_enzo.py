@@ -163,8 +163,8 @@ def test_a_composed_arrival_is_derived_and_imported(tmp_path):
 def test_the_mapping_is_1_7_0_on_grammar_1_9_and_keeps_the_contract():
     m = _mapping()
     assert m["version"] == "1.7.0"
-    assert SCHEMA_VERSION == "1.9"
-    assert m["_validated_against"]["schema_version"] == "1.9"
+    assert SCHEMA_VERSION == "1.10"
+    assert m["_validated_against"]["schema_version"] == "1.10"
     assert validate_mapping(m) == {"ok": True, "errors": [], "warnings": []}
     assert contract.validate_file(str(MAPPING))["ok"]
     assert A.check_notes(m) == []

@@ -876,6 +876,20 @@ class _Datamodel:
         return None
 
 
+def _is_existence(ptype: Any) -> bool:
+    """Is this property the quale ``existence``? By its name (``existence``,
+    ``Existence``, a dotted ``Paradata.existence``) or by a name the qualia
+    file reads as it (``esistenza``, property_names)."""
+    text = str(ptype or "")
+    if text.lower().endswith("existence"):
+        return True
+    try:
+        from ..terms import quale_of
+        return quale_of(text.rsplit(".", 1)[-1]) == "existence"
+    except Exception:                                  # noqa: BLE001 — no qualia file
+        return False
+
+
 def _narrative_authors_from_data(data: Dict[str, Any]) -> List[str]:
     """Author ids read out of a serialised narrative payload (chapters and
     blocks), for the case where the node degraded to a base ``Node``."""
@@ -1861,7 +1875,10 @@ class RDFExporter:
                     uid for uid in unit_ids
                     if getattr(node_by_id.get(uid), "node_type", None) in VIRTUAL_TYPES
                 ]
-                if virtual_units and str(ptype).lower().endswith("existence"):
+                # MICRO-PT102 · the quale existence (qualia 1.6.35), read by its
+                # name as before and under the Italian «esistenza» of the graphs
+                # written before the quale (property_names.esistenza)
+                if virtual_units and _is_existence(ptype):
                     for uid in virtual_units:
                         ctx.add((belief_iri, CRMINF.J4_that,
                                  self._node_iri(g.graph_id, uid)))

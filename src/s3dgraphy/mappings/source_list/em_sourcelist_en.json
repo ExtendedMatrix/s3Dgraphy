@@ -1,6 +1,6 @@
 {
   "name": "EM source list (template)",
-  "description": "The source list of the Extended Matrix template (source_list.xlsx, EM 1.3–1.5), in English: a sheet «sources» (or the two sheets «Analytical Sources» / «Comparative Sources»), the header Name / Description / Url / Property that can validate / original id. / Type / Preview / Notes, a README sheet in front. Each Name (D.01, D.02…) is a DocumentNode: Description its description, Url its url (the template says «Citation, DOI, or URL of the source», what an EM 1.5 document's URL held). The other columns do not enter (excluded_columns): what they become is E.D.'s decision (MICRO-PT99). Read by s3dgraphy.importer.source_list (a repeatable import: new, same, different).",
+  "description": "The source list of the Extended Matrix template (source_list.xlsx, EM 1.3–1.5), in English: a sheet «sources» (or the two sheets «Analytical Sources» / «Comparative Sources»), the header Name / Description / Url / Property that can validate / original id. / Type / Preview / Notes, a README sheet in front. Each Name (D.01, D.02…) is a DocumentNode. E.D.'s decisions (23 Dec 2026, MICRO-PT102, on the PT99 report): Description is the document's description with the Notes after it; Url its url as it is (a citation too); original id. a property of the document with the quale inventory_number; Type a table of correspondences onto the document's closed fields (content_nature, document_type, document_subtype) — a value without an entry does not enter and the preview lists it; Property that can validate stays in the sheet; Preview has no field (the picture is the file in DosCo). Read by s3dgraphy.importer.source_list (a repeatable import: new, same, different).",
   "version": "1.6.0",
   "id_column": "Name",
   "name_column": "Description",
@@ -19,89 +19,265 @@
       "node_type": "DocumentNode",
       "is_description": true,
       "display_name": "Description",
-      "description": "What the source is: the document's description."
+      "description": "What the source is: the document's description, with the Notes of the row after it («Notes: …», a blank line between): the comparison at a new import is on this composed text, so a note is never added twice and a note written later is proposed as a difference (E.D., 23 Dec 2026, MICRO-PT102).",
+      "compose": {
+        "parts": [
+          {
+            "column": "Description"
+          },
+          {
+            "column": "Notes"
+          }
+        ],
+        "separator": "\n\nNotes: "
+      }
     },
     "Url": {
       "node_type": "DocumentNode",
       "is_attribute": true,
       "property_name": "url",
       "display_name": "Url",
-      "description": "Citation, DOI or URL of the source: the document's url."
+      "description": "Citation, DOI or URL of the source: the document's url as it is, a citation too, as in EM 1.5 (E.D., 23 Dec 2026, MICRO-PT102)."
+    },
+    "original id.": {
+      "node_type": "PropertyNode",
+      "property_name": "inventory_number",
+      "display_name": "original id.",
+      "description": "The identifier of the document in its archive or library (a shelfmark, «ASR, Fondo Disegni, b.12, c.34r»; «Sargetia XIV, 1979, pp. 139–154»): a property of the document with the quale inventory_number (E.D., 23 Dec 2026, MICRO-PT102)."
+    },
+    "Type": {
+      "node_type": "DocumentNode",
+      "display_name": "Type",
+      "description": "What kind of source it is, in the words of the list: a TABLE OF CORRESPONDENCES onto the closed fields of the document (content_nature, document_type, document_subtype — em_visual_rules, em_document_types). A value without an entry does not enter, and the preview lists it: never guessed (E.D., 23 Dec 2026, MICRO-PT102).",
+      "value_terms": {
+        "terms": {
+          "3D": {
+            "fields": {
+              "content_nature": "3d_object",
+              "document_type": "spatial_documentation",
+              "document_subtype": "3d_model"
+            }
+          },
+          "Photo": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Foto": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Image": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Immagine": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "immagini": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Text": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "testo": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "immagini;testo": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "images;text": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "PDF": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "PDF file": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "File PDF": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "PDF (scanned, OCR)": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "PDF (unpublished)": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "engraving": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "incisione": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Perspective drawing": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Prospettiva": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Axonometry": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Assonometria": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Photographic survey": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Rilievo fotografico": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Section and photographic survey": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Sezione e rilievo fotografico": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
+          "Planimetry": {
+            "fields": {
+              "content_nature": "2d_object",
+              "document_type": "spatial_documentation",
+              "document_subtype": "technical_drawing"
+            }
+          },
+          "Planimetria": {
+            "fields": {
+              "content_nature": "2d_object",
+              "document_type": "spatial_documentation",
+              "document_subtype": "technical_drawing"
+            }
+          },
+          "Plan": {
+            "fields": {
+              "content_nature": "2d_object",
+              "document_type": "spatial_documentation",
+              "document_subtype": "technical_drawing"
+            }
+          },
+          "Pianta": {
+            "fields": {
+              "content_nature": "2d_object",
+              "document_type": "spatial_documentation",
+              "document_subtype": "technical_drawing"
+            }
+          },
+          "Elevation": {
+            "fields": {
+              "content_nature": "2d_object",
+              "document_type": "spatial_documentation",
+              "document_subtype": "technical_drawing"
+            }
+          },
+          "Prospetto": {
+            "fields": {
+              "content_nature": "2d_object",
+              "document_type": "spatial_documentation",
+              "document_subtype": "technical_drawing"
+            }
+          },
+          "Graphic survey": {
+            "fields": {
+              "content_nature": "2d_object",
+              "document_type": "spatial_documentation",
+              "document_subtype": "technical_drawing"
+            }
+          },
+          "rilievo grafico": {
+            "fields": {
+              "content_nature": "2d_object",
+              "document_type": "spatial_documentation",
+              "document_subtype": "technical_drawing"
+            }
+          }
+        }
+      },
+      "notes": [
+        {
+          "text": "The table starts from the values measured in the lists at hand (San Pietro, Great Temple, Amba Aradam, Segni): «Analisi documentale» has no entry (not a kind of document). To be reread by E.D.",
+          "status": "to_validate",
+          "author": "MICRO-PT102 (Claude Code, for E.D.)",
+          "date": "2026-12-23"
+        }
+      ]
     }
   },
   "relations": [],
   "excluded_columns": {
     "Property that can validate": {
       "display_name": "Property that can validate",
-      "hypothesis": "a selection of qualia the document can validate: a list of quale ids on the document, or an extractor per quale (D.02.01 → property) when the source is read",
+      "hypothesis": "what the document can validate, in the words of the list (free text, sometimes a list of qualia)",
       "notes": [
         {
-          "text": "Not imported (MICRO-PT99): the column is free text («Shape and extent of the temple foundation; preservation of the cistern»), not a list of qualia; what it becomes is E.D.'s decision. Kept in the sheet.",
-          "status": "to_validate",
-          "author": "MICRO-PT99 (Claude Code, for E.D.)",
-          "date": "2026-12-22",
-          "transient": true
-        }
-      ]
-    },
-    "original id.": {
-      "display_name": "original id.",
-      "hypothesis": "an identifier of the document in its archive or library (a shelfmark): {\"node_type\": \"PropertyNode\", \"property_name\": \"inventory_number\"} or an alternative label of the document",
-      "notes": [
-        {
-          "text": "Not imported (MICRO-PT99): the document's datamodel has no field for the archive's reference; GreatTemple writes «Sargetia XIV, 1979, pp. 139–154».",
-          "status": "to_validate",
-          "author": "MICRO-PT99 (Claude Code, for E.D.)",
-          "date": "2026-12-22",
-          "transient": true
-        }
-      ]
-    },
-    "Type": {
-      "display_name": "Type",
-      "hypothesis": "document_type / document_subtype (em_document_types.json) when the value is one of its terms; free text («engraving», «3D», «Photo») has no term to go to",
-      "notes": [
-        {
-          "text": "Not imported (MICRO-PT99): free text in EM 1.5; the datamodel's document_type and document_subtype are closed vocabularies and no value of the measured lists is one of their terms.",
-          "status": "to_validate",
-          "author": "MICRO-PT99 (Claude Code, for E.D.)",
-          "date": "2026-12-22",
-          "transient": true
+          "text": "Stays in the sheet (E.D., 23 Dec 2026, MICRO-PT102): the preview says the column holds values; when the source is read, the extractor of each property says what it validates.",
+          "status": "certain",
+          "author": "MICRO-PT102 (Claude Code, for E.D.)",
+          "date": "2026-12-23"
         }
       ]
     },
     "Preview": {
       "display_name": "Preview",
-      "hypothesis": "a picture of the document: its file in DosCo (D.nn_….jpg) through the DosCo door",
+      "hypothesis": "a picture of the document",
       "notes": [
         {
-          "text": "Not imported (MICRO-PT99): an image embedded in a cell is not read; empty in every list measured.",
-          "status": "to_validate",
-          "author": "MICRO-PT99 (Claude Code, for E.D.)",
-          "date": "2026-12-22",
-          "transient": true
-        }
-      ]
-    },
-    "Notes": {
-      "display_name": "Notes",
-      "hypothesis": "an annotation of the document: its description, or an annotation node",
-      "notes": [
-        {
-          "text": "Not imported (MICRO-PT99): the document's datamodel has no notes field; free text, it could stay in the description if E.D. decides so.",
-          "status": "to_validate",
-          "author": "MICRO-PT99 (Claude Code, for E.D.)",
-          "date": "2026-12-22",
-          "transient": true
+          "text": "No field (E.D., 23 Dec 2026, MICRO-PT102): the picture of a document is its file in DosCo (D.nn_….jpg), linked by the DosCo door.",
+          "status": "certain",
+          "author": "MICRO-PT102 (Claude Code, for E.D.)",
+          "date": "2026-12-23"
         }
       ]
     }
   },
   "_validated_against": {
-    "s3dgraphy": "1.6.0.dev231",
-    "schema_version": "1.9",
+    "s3dgraphy": "1.6.0.dev232",
+    "schema_version": "1.10",
     "node_datamodel": "1.6.83",
     "connections_datamodel": "1.6.80",
-    "on": "2026-12-22"
+    "on": "2026-12-23"
   }
 }

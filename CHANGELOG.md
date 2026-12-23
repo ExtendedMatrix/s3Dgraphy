@@ -5,6 +5,29 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **`existence` is a quale; the columns of the source list; mapping grammar 1.10** (MICRO-PT102,
+  23 December 2026; E.D. 06:39 «Sì a tutto e ok alle proposte alle 4 domande»). Qualia **1.6.35**,
+  translations **1.40**, mapping grammar **1.10**. (1) **`existence`** (epistemic › assertion, a
+  new subcategory): that the unit existed, said explicitly and carried to a document — a statement
+  in words (`string`, `natural_language`), not a yes/no; de facto required for the units
+  reconstructed by typology (USV/n, VSF, serUSVn, serVSF) and expected on a USD; RDF
+  `crminf:I4_Proposition_Set` (on a unit of the virtual family the belief's `J4_that` is the unit
+  itself, as before). The graphs that wrote `existence` or `esistenza` without the quale stay
+  valid: `property_names.esistenza` reads the Italian name as the quale (`terms.quale_of`), and the
+  exporter's reconstruction claim reads it too (`rdf_exporter._is_existence`); nothing is
+  rewritten. Labels in the nine languages. (2) **`value_terms` onto the datamodel's closed
+  fields** (grammar 1.10): an entry of `terms` may be `{"fields": {"content_nature": "3d_object",
+  "document_type": …, "document_subtype": …}}` — a table of CORRESPONDENCES where a value with no
+  entry does not enter (`value_terms.closed_fields`, `fields_for`, `is_fields_column`; the generic
+  importer writes the fields and warns the value it could not place). Every shipped mapping is
+  re-stamped. (3) **The source list** (`importer.source_list`, `em_sourcelist_en` /
+  `em_sourcelist_it`): «original id.» → a property of the document with the quale
+  `inventory_number`; «Notes» after the description (`compose`, «Notes: …» / «Note: …»), the
+  comparison on the composed text (never twice; a note written later is a difference); «Type» →
+  the table of correspondences in the mapping, English and Italian, from the values measured in the
+  lists at hand (`unmapped_terms` in the plan for the rest); «Url» as it is; «Property that can
+  validate» stays in the sheet, «Preview» has no field. Tests
+  `tests/test_pt102_existence_colonne_fonti.py`; `docs/importers/source_list.rst` (EN + IT).
 - **`em.ai` and the permission `models`; `em.API_VERSION` 1.3.0** (MICRO-AI3 and MICRO-PT101,
   22 December 2026; E.D. 23:05 «Concordo su tutto»). `em.ai` is the models half of `em`,
   DECLARED here (`host.AI`) and given by the host (EMStudio through its bridge): `sources()`,

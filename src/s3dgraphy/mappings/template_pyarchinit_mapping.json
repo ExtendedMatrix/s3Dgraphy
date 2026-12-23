@@ -91,10 +91,10 @@
     }
   ],
   "_validated_against": {
-    "s3dgraphy": "1.6.0.dev218",
-    "schema_version": "1.9",
+    "s3dgraphy": "1.6.0.dev232",
+    "schema_version": "1.10",
     "node_datamodel": "1.6.83",
     "connections_datamodel": "1.6.80",
-    "on": "2026-12-22"
+    "on": "2026-12-23"
   }
 }

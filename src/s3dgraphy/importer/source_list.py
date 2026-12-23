@@ -19,15 +19,25 @@ the DocumentNode, never a new field.
 
 **What a column becomes** is the mapping's, in the grammar of every mapping:
 the identifier (``is_id``) is the document's name (``D.01``), ``is_description``
-its description, ``is_attribute`` an attribute of the node (``url``). The
-columns in ``excluded_columns`` — and any other column the sheet has — do not
-enter: the plan says they hold values, how many, with examples.
+its description — COMPOSED when the entry says ``compose`` (the Notes after the
+Description, MICRO-PT102), ``is_attribute`` an attribute of the node (``url``,
+as written: a citation too), a ``PropertyNode`` column a property of the
+document with its quale (``original id.`` → ``inventory_number``, has_property),
+a column whose ``value_terms`` give the datamodel's closed fields (grammar
+1.10: ``Type`` → ``content_nature``, ``document_type``, ``document_subtype``)
+those fields — a value without a correspondence does not enter, and the plan
+lists it (``unmapped_terms``). The columns in ``excluded_columns`` — and any
+other column the sheet has — do not enter: the plan says they hold values,
+how many, with examples (E.D., 23 Dec 2026: «Property that can validate»
+stays in the sheet, «Preview» has no field).
 
 **A repeatable import.** :func:`plan` reads the sheet against a graph and says,
 before anything is written, three outcomes: ``new`` (no document of that name),
 ``same`` (there, and the sheet says nothing the graph does not), ``different``
 (there, and field by field the graph's value and the sheet's: ``fill`` where
-the graph is empty, ``conflict`` where it says another thing). :func:`apply`
+the graph is empty, ``conflict`` where it says another thing). A composed
+description is compared as composed: a re-import never adds a note twice, and
+a note written in the sheet after the first import is a difference. :func:`apply`
 writes the new documents and the fills; on a conflict the GRAPH wins, unless the
 person chose the sheet on that entry (``take_sheet``). Rows without an
 identifier, identifiers written twice in the workbook and the template's example
@@ -56,8 +66,15 @@ MAPPING_TYPE = "source_list"
 #: how many rows of a sheet are looked at for the header
 SCAN_ROWS = 20
 
-#: the fields of a document a source list can say, in the order shown
-FIELDS = ("description", "url", "role")
+#: the fields of a document a source list can say, in the order shown (a
+#: property's quale, e.g. ``inventory_number``, comes after them)
+FIELDS = ("description", "url", "content_nature", "document_type", "document_subtype", "role")
+
+#: the fields kept in the document's ``data`` — its declared closed fields
+DATA_FIELDS = ("role", "content_nature", "document_type", "document_subtype", "geometry")
+
+#: the fields of the node itself; any other field is a PROPERTY of the document
+NODE_FIELDS = ("description", "url") + DATA_FIELDS
 
 #: words that mark the example row of a template («example row — replace or
 #: delete»); a row with one of them in any cell is skipped, never imported
@@ -105,15 +122,26 @@ def _text(value: Any) -> str:
 def mappings() -> List[Dict[str, Any]]:
     """The registered ``source_list`` mappings as this importer reads them:
     ``[{name, display_name, mapping, columns: {key: (column, field)},
-    excluded: {key: (column, entry)}, id_key}]`` — ``field`` is ``name``,
-    ``description`` or an attribute (``url``); a column mapped to anything else
-    is counted with the excluded ones (``hypothesis`` says what it was)."""
+    excluded: {key: (column, entry)}, id_key, compose, parts, typed, props}]`` —
+    ``field`` is ``name``, ``description``, an attribute (``url``), a quale
+    (``inventory_number``: ``props``) or ``type:<column>`` for a table of
+    correspondences onto the datamodel's fields (``typed: {field: column
+    entry}``); ``compose`` the composition of the description and ``parts``
+    the keys of the columns it reads; a column mapped to anything else is
+    counted with the excluded ones (``hypothesis`` says what it was)."""
     from ..mappings import mapping_registry
+    from ..mappings import compose as _compose
+    from ..mappings.value_terms import is_fields_column
+    from ..terms import quale_of
     out = []
     for name, display, _desc in mapping_registry.list_available_mappings(MAPPING_TYPE):
         data = mapping_registry.load_mapping(name, MAPPING_TYPE) or {}
         cols: Dict[str, Tuple[str, str]] = {}
         excluded: Dict[str, Tuple[str, Dict[str, Any]]] = {}
+        typed: Dict[str, Dict[str, Any]] = {}
+        props: Dict[str, str] = {}
+        parts: Dict[str, str] = {}
+        spec = None
         id_key = None
         for col, cfg in (data.get("column_mappings") or {}).items():
             if not isinstance(cfg, dict) or str(col).startswith("_"):
@@ -123,26 +151,43 @@ def mappings() -> List[Dict[str, Any]]:
                 id_key = column_key(col)
             elif cfg.get("is_description"):
                 cols[column_key(col)] = (col, "description")
+                if _compose.is_derived(cfg):
+                    spec = cfg["compose"]
+                    for c in _compose.columns_of(spec):
+                        parts[column_key(c)] = c
             elif cfg.get("is_attribute") and cfg.get("property_name") in ("url",):
                 cols[column_key(col)] = (col, str(cfg["property_name"]))
+            elif is_fields_column(cfg):
+                field = f"type:{col}"
+                cols[column_key(col)] = (col, field)
+                typed[field] = cfg
+            elif cfg.get("node_type") == "PropertyNode" and quale_of(cfg.get("property_name")):
+                quale = str(quale_of(cfg.get("property_name")))
+                cols[column_key(col)] = (col, quale)
+                props[quale] = col
             else:
                 excluded[column_key(col)] = (col, {"hypothesis": cfg})
         for col, entry in (data.get("excluded_columns") or {}).items():
             if not str(col).startswith("_"):
                 excluded[column_key(col)] = (col, entry if isinstance(entry, dict) else {})
+        for k in list(parts):
+            if k in cols:
+                parts.pop(k)
+            excluded.pop(k, None)
         if id_key is None and data.get("id_column"):
             id_key = column_key(data["id_column"])
             cols.setdefault(id_key, (data["id_column"], "name"))
         if id_key:
             out.append({"name": name, "display_name": display or name, "mapping": data,
-                        "columns": cols, "excluded": excluded, "id_key": id_key})
+                        "columns": cols, "excluded": excluded, "id_key": id_key,
+                        "compose": spec, "parts": parts, "typed": typed, "props": props})
     return out
 
 
 def _header_in(rows: Sequence[Sequence[Any]], m: Dict[str, Any]) -> Optional[Tuple[int, int]]:
     """``(row index, how many of the mapping's columns it names)`` — the best
     header of the mapping among ``rows``, or None when no row names its id."""
-    known = set(m["columns"]) | set(m["excluded"])
+    known = set(m["columns"]) | set(m["excluded"]) | set(m.get("parts") or {})
     best = None
     for i, row in enumerate(rows):
         keys = {column_key(v) for v in row if _text(v)}
@@ -166,8 +211,10 @@ def read(path: str, *, mapping_name: Optional[str] = None) -> Dict[str, Any]:
     ``reason`` ``no_id`` · ``example`` · ``duplicate`` (every occurrence of an
     identifier written twice, ``also`` where the others are); ``excluded``:
     ``[{column, count, examples: [{name, value}], hypothesis?, notes?}]`` the
-    columns that hold values and do not enter. ``ValueError`` when no sheet has
-    the header of a source list."""
+    columns that hold values and do not enter; ``unmapped_terms``: ``[{column,
+    value, count, names}]`` the values of a table of correspondences (``Type``)
+    that have no entry in the mapping, so do not enter. ``ValueError`` when no
+    sheet has the header of a source list."""
     import openpyxl
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     try:
@@ -186,7 +233,8 @@ def read(path: str, *, mapping_name: Optional[str] = None) -> Dict[str, Any]:
                 h = _header_in(top, m)
                 if h is None:
                     continue
-                score = (h[1] / max(1, len(m["columns"]) + len(m["excluded"])), h[1])
+                score = (h[1] / max(1, len(m["columns"]) + len(m["excluded"])
+                                    + len(m.get("parts") or {})), h[1])
                 if best is None or score > best[0]:
                     best = (score, m, h[0])
             if best is None:
@@ -205,20 +253,27 @@ def read(path: str, *, mapping_name: Optional[str] = None) -> Dict[str, Any]:
     for _s, m, _h, _d in found:
         by_name[m["name"]] = by_name.get(m["name"], 0) + 1
     chosen = max(found, key=lambda f: by_name[f[1]["name"]])[1]
+    from ..mappings import compose as _compose
+    from ..mappings.value_terms import fields_for
     sheets, rows, skipped = [], [], []
     blank = 0
     excluded: Dict[str, Dict[str, Any]] = {}
+    unmapped: Dict[Tuple[str, str], Dict[str, Any]] = {}
     for title, m, hrow, data in found:
         header = data[hrow]
         role = role_of_sheet(title)
         where: Dict[int, Tuple[str, str]] = {}
         other: Dict[int, Tuple[str, Dict[str, Any]]] = {}
+        # the columns a composed description reads, under the mapping's names
+        part_at: Dict[int, str] = {}
         for c, v in enumerate(header):
             k = column_key(v)
             if not k:
                 continue
             if k in m["columns"]:
                 where[c] = (str(v).strip(), m["columns"][k][1])
+            elif k in (m.get("parts") or {}):
+                part_at[c] = m["parts"][k]
             else:
                 other[c] = (str(v).strip(), m["excluded"].get(k, (v, {}))[1])
         n_docs = 0
@@ -229,12 +284,26 @@ def read(path: str, *, mapping_name: Optional[str] = None) -> Dict[str, Any]:
                 continue
             name = ""
             fields: Dict[str, str] = {}
-            for c, (_col, field) in where.items():
+            typed_values: List[Tuple[str, str]] = []
+            by_name: Dict[str, str] = {}
+            for c, (col, field) in where.items():
                 v = cells[c] if c < len(cells) else ""
+                by_name[m["columns"][column_key(col)][0]] = v
                 if field == "name":
                     name = v
+                elif field.startswith("type:"):
+                    if v:
+                        typed_values.append((field, v))
                 elif v:
                     fields[field] = v
+            for c, col in part_at.items():
+                by_name[col] = cells[c] if c < len(cells) else ""
+            if m.get("compose"):
+                composed = _compose.value(m["compose"], by_name)
+                if composed:
+                    fields["description"] = composed
+                else:
+                    fields.pop("description", None)
             low = " ".join(cells).lower()
             if any(mark in low for mark in EXAMPLE_MARKS):
                 skipped.append({"sheet": title, "row": i, "name": name, "reason": "example"})
@@ -245,6 +314,19 @@ def read(path: str, *, mapping_name: Optional[str] = None) -> Dict[str, Any]:
                 continue
             if role:
                 fields["role"] = role
+            # the TYPE: only through the mapping's table of correspondences
+            for field, v in typed_values:
+                found_fields = fields_for(m["typed"][field], v)
+                if found_fields:
+                    for fk, fv in found_fields.items():
+                        fields.setdefault(fk, fv)
+                else:
+                    col = field.split(":", 1)[1]
+                    u = unmapped.setdefault((col, v), {"column": col, "value": v,
+                                                       "count": 0, "names": []})
+                    u["count"] += 1
+                    if len(u["names"]) < 12:
+                        u["names"].append(name)
             for c, (col, entry) in other.items():
                 v = cells[c] if c < len(cells) else ""
                 if v:
@@ -278,7 +360,8 @@ def read(path: str, *, mapping_name: Optional[str] = None) -> Dict[str, Any]:
             "mapping_display": chosen["display_name"],
             "source_lang": ((chosen["mapping"].get("source_settings") or {}).get("source_lang")),
             "sheets": sheets, "skipped_sheets": skipped_sheets, "rows": keep,
-            "skipped": skipped, "blank_rows": blank, "excluded": list(excluded.values())}
+            "skipped": skipped, "blank_rows": blank, "excluded": list(excluded.values()),
+            "unmapped_terms": sorted(unmapped.values(), key=lambda u: (-u["count"], u["value"]))}
 
 
 # ── the graph ───────────────────────────────────────────────────────────────
@@ -291,15 +374,45 @@ def _documents(graph: Any) -> Dict[str, List[Any]]:
     return out
 
 
-def graph_value(node: Any, field: str) -> str:
+def _property_of(graph: Any, node: Any, quale: str) -> Optional[Any]:
+    """The document's PropertyNode of ``quale`` (by has_property; its name or
+    property_type read as the quale, :func:`s3dgraphy.terms.quale_of`)."""
+    if graph is None:
+        return None
+    from ..terms import quale_of
+    for e in getattr(graph, "edges", []) or []:
+        if e.edge_type != "has_property" or e.edge_source != node.node_id:
+            continue
+        p = graph.find_node_by_id(e.edge_target)
+        if p is None or getattr(p, "node_type", "") != "property":
+            continue
+        for label in (getattr(p, "property_type", None), getattr(p, "name", None)):
+            if label and str(label) != "string" and quale_of(label) == quale:
+                return p
+    return None
+
+
+def graph_value(node: Any, field: str, graph: Any = None) -> str:
     """What the graph says of a document's field (the explicit ``role``, not the
-    one read from the D.nn number)."""
+    one read from the D.nn number; a property of the document by its quale,
+    which needs the ``graph``)."""
     if field == "description":
         return str(getattr(node, "description", "") or "").strip()
     if field == "url":
         return str(getattr(node, "url", "") or "").strip()
-    data = getattr(node, "data", None) or {}
-    return str(data.get(field) or "").strip()
+    if field in DATA_FIELDS:
+        data = getattr(node, "data", None) or {}
+        return str(data.get(field) or "").strip()
+    prop = _property_of(graph, node, field)
+    if prop is None:
+        return ""
+    return str(getattr(prop, "value", None) or getattr(prop, "description", "") or "").strip()
+
+
+def _ordered(fields: Dict[str, str]) -> List[str]:
+    """The fields of a row in the order shown: :data:`FIELDS`, then the
+    properties by name."""
+    return [f for f in FIELDS if f in fields] + sorted(f for f in fields if f not in FIELDS)
 
 
 def _same(a: str, b: str) -> bool:
@@ -358,11 +471,11 @@ def plan(graph: Any, path: str, *, mapping_name: Optional[str] = None) -> Dict[s
             continue
         node = there[0]
         diffs = []
-        for field in FIELDS:
+        for field in _ordered(r["fields"]):
             s = r["fields"].get(field, "")
             if not s:
                 continue
-            g = graph_value(node, field)
+            g = graph_value(node, field, graph)
             if _same(g, s):
                 continue
             diffs.append({"field": field, "graph": g, "sheet": s,
@@ -381,17 +494,35 @@ def plan(graph: Any, path: str, *, mapping_name: Optional[str] = None) -> Dict[s
         "fills": sum(1 for d in different for x in d["diffs"] if x["kind"] == "fill"),
         "conflicts": sum(1 for d in different for x in d["diffs"] if x["kind"] == "conflict"),
         "skipped": len(got["skipped"]),
-        "excluded_columns": len(got["excluded"])}
+        "excluded_columns": len(got["excluded"]),
+        "unmapped_terms": sum(u["count"] for u in got.get("unmapped_terms") or [])}
     return got
 
 
-def _set(node: Any, field: str, value: str) -> None:
+def _set(node: Any, field: str, value: str, graph: Any = None) -> None:
     if field == "description":
         node.description = value
     elif field == "url":
         node.url = value
-    else:
+    elif field in DATA_FIELDS:
         node.data[field] = value
+    else:
+        _set_property(graph, node, field, value)
+
+
+def _set_property(graph: Any, node: Any, quale: str, value: str) -> Any:
+    """The document's property of ``quale`` says ``value`` — the one already
+    there, or a new PropertyNode (name and property_type the quale) tied to
+    the document by has_property. Nothing in the document's ``data``."""
+    from ..nodes.property_node import PropertyNode
+    prop = _property_of(graph, node, quale)
+    if prop is not None:
+        prop.value = value
+        return prop
+    prop = PropertyNode(str(uuid.uuid4()), quale, value=value, property_type=quale)
+    graph.add_node(prop)
+    graph.add_edge(str(uuid.uuid4()), node.node_id, prop.node_id, "has_property")
+    return prop
 
 
 def apply(graph: Any, path: str, *, mapping_name: Optional[str] = None,
@@ -432,6 +563,9 @@ def apply(graph: Any, path: str, *, mapping_name: Optional[str] = None,
         node = DocumentNode(str(uuid.uuid4()), r["name"], description=f.get("description", ""),
                             url=f.get("url") or None, role=f.get("role"))
         graph.add_node(node)
+        for field in _ordered(f):
+            if field not in ("description", "url", "role") and f.get(field):
+                _set(node, field, f[field], graph)
         created.append({"name": r["name"], "node_id": node.node_id})
     for d in p["different"]:
         node = graph.find_node_by_id(d["node_id"])
@@ -439,10 +573,10 @@ def apply(graph: Any, path: str, *, mapping_name: Optional[str] = None,
             continue
         for x in d["diffs"]:
             if x["kind"] == "fill":
-                _set(node, x["field"], x["sheet"])
+                _set(node, x["field"], x["sheet"], graph)
                 filled.append({"name": d["name"], "field": x["field"]})
             elif (d["name"], x["field"]) in wanted or (d["name"], "*") in wanted:
-                _set(node, x["field"], x["sheet"])
+                _set(node, x["field"], x["sheet"], graph)
                 taken.append({"name": d["name"], "field": x["field"], "was": x["graph"]})
             else:
                 kept.append({"name": d["name"], "field": x["field"]})
@@ -486,5 +620,5 @@ def _act(graph: Any, path: str, p: Dict[str, Any], touched: List[str], created: 
     return node.node_id
 
 
-__all__ = ["MAPPING_TYPE", "FIELDS", "EXAMPLE_MARKS", "column_key", "role_of_sheet", "mappings",
+__all__ = ["MAPPING_TYPE", "FIELDS", "DATA_FIELDS", "NODE_FIELDS", "EXAMPLE_MARKS", "column_key", "role_of_sheet", "mappings",
            "read", "plan", "apply", "dosco_of", "graph_value"]

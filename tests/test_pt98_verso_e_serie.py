@@ -97,7 +97,7 @@ def test_the_datamodel_says_new_to_original():
 
 def test_the_translations_follow_in_every_language():
     tr = json.loads(I18N.read_text("utf-8"))
-    assert tr["version"] == "1.39"
+    assert tr["version"] == "1.40"
     cf = tr["edge_types"]["changed_from"]
     d = _dm()["edge_types"]["changed_from"]
     assert cf["description"]["en"] == d["description"]

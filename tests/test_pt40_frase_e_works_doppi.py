@@ -46,7 +46,7 @@ def test_the_phrase_in_italian_and_the_fallback():
     assert i18n.edge_ui_phrase("is_in_functional_unit", "as_target", "it") == "{x} nell'unità funzionale {node}"
     assert i18n.edge_ui_phrase("is_in_functional_unit", "as_target", "fr") == "{x} dans l'unité fonctionnelle {node}"
     tr = json.loads((CFG / "datamodel_translations.json").read_text(encoding="utf-8"))
-    assert tr["version"] == "1.39"  # 1.37 before MICRO-PT88
+    assert tr["version"] == "1.40"  # 1.37 before MICRO-PT88
 
 
 #  1.34 dal 12 dic 2026 (MICRO-PT46: is_referred_to_by); 1.33 dal 12 dic 2026 (MICRO-PT45: CommunityNode, had_target, identified_with, frasi di regards_as_origin); ── 2 · the twins ───────────────────────────────────────────────────────────

@@ -821,6 +821,27 @@ class BaseImporter(ABC):
                 if col_name in skip_columns:
                     continue
 
+                # MICRO-PT102 (grammar 1.10) · a table of correspondences onto
+                # the datamodel's CLOSED fields (value_terms {"fields": …}):
+                # the node's declared fields, never a property; a value with no
+                # correspondence does not enter and is counted
+                from ..mappings.value_terms import is_fields_column, fields_for
+                if is_fields_column(col_config):
+                    raw = row_data.get(col_name)
+                    value = self._clean_value_for_ui(raw) if raw is not None else ''
+                    if value:
+                        found = fields_for(col_config, value)
+                        if found:
+                            if getattr(strat_node, 'data', None) is None:
+                                strat_node.data = {}
+                            for _k, _v in found.items():
+                                strat_node.data[_k] = _v
+                        else:
+                            self.warnings.append(
+                                f"{col_name} {value!r} of {getattr(strat_node, 'name', '')!r}: "
+                                f"no correspondence in the mapping — not imported")
+                    continue
+
                 # 3. Attribute columns → store as node attribute, not PropertyNode
                 #    (EXTRACTOR, DOCUMENT → consumed by GraphMLExporter for ParadataNodeGroup)
                 if col_config.get('is_attribute', False):

@@ -226,7 +226,7 @@ def test_candidates_come_from_the_installed_vocabularies(monkeypatch):
 
 
 def test_grammar_1_2_reads_a_1_1_stamp_as_additions_only():
-    assert A.SCHEMA_VERSION == "1.9"  # 1.9: compose, source_list (PT94); 1.8: also (PT85); 1.7: voices (PT83); 1.3: repeated (PT67); 1.4: keys, measures, class by value, value relations (PT72); 1.5: constant, link_from (PT75); 1.6: stated ends of value relations, epoch dates, link false (PT77)
+    assert A.SCHEMA_VERSION == "1.10"  # 1.9: compose, source_list (PT94); 1.8: also (PT85); 1.7: voices (PT83); 1.3: repeated (PT67); 1.4: keys, measures, class by value, value relations (PT72); 1.5: constant, link_from (PT75); 1.6: stated ends of value relations, epoch dates, link false (PT77)
     m = _package()
     m[A.STAMP_KEY] = dict(A.validation_stamp(), schema_version="1.1")
     w = A.check_stamp(m)
