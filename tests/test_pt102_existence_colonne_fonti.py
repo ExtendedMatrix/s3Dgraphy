@@ -42,7 +42,7 @@ def _translations():
 
 def test_existence_is_a_quale_of_the_epistemic_family():
     q = _qualia()
-    assert q["metadata"]["version"] == "1.6.35"
+    assert q["metadata"]["version"] == "1.6.36"
     epi = next(c for c in q["qualia_categories"] if c["id"] == "epistemic")
     entry = next(x for x in epi["subcategories"]["assertion"]["qualia"] if x["id"] == "existence")
     assert entry["data_type"] == "string" and entry["natural_language"] is True
@@ -58,7 +58,7 @@ def test_the_graphs_already_written_are_read_as_the_quale(name):
 
 def test_existence_is_labelled_in_every_language():
     tr = _translations()
-    assert tr["version"] == "1.40"
+    assert tr["version"] == "1.41"
     label = tr["qualia"]["existence"]["label"]
     assert label["it"] == "Esistenza"
     for lang in tr["languages"]:

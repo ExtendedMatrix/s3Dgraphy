@@ -5,7 +5,7 @@ Types — nodes and edges
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.83, connections 1.6.80) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.84, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 The types of the EM language: what ``em.graph`` returns as :class:`~s3dgraphy.em.NodeView` and :class:`~s3dgraphy.em.EdgeView`, and what ``tx.add_node`` / ``tx.add_edge`` accept. The edges a node may have are checked by the contract at every write.
 
@@ -92,6 +92,10 @@ Node types
      - ``extractor``
      - Extractor
      - Estrattore
+   * - :ref:`FindsBagNode <type-FindsBagNode>`
+     - ``finds_bag``
+     - Finds bag
+     - Sacchetto di reperti
    * - :ref:`FunctionalUnitNodeGroup <type-FunctionalUnitNodeGroup>`
      - ``FunctionalUnitNodeGroup``
      - Functional Unit
@@ -344,6 +348,10 @@ Edge types
      - Changed from
      - Trasformato da
      - ``changed_to``
+   * - :ref:`collected_from <edge-collected_from>`
+     - Collected from
+     - Raccolto da
+     - ``filled_bag``
    * - :ref:`combines <edge-combines>`
      - Combines
      - Combina
@@ -612,6 +620,10 @@ Edge types
      - Survives in epoch
      - Sopravvive nell'epoca
      - ``contains_surviving``
+   * - :ref:`taken_out_of <edge-taken_out_of>`
+     - Taken out of
+     - Estratto da
+     - ``gave_find``
    * - :ref:`terminated <edge-terminated>`
      - Terminated
      - Ha chiuso

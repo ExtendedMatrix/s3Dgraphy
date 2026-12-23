@@ -15,14 +15,22 @@ from; never a virtual unit. The taking stays in the node: every statement is a P
 (``sampling_group``), the control sample a mark (``control_sample``): no group
 node.
 
-THE SINGLE FIND stays an SF (or an RSF): nothing new here but the two qualia
-of the light field sheet, ``recovery_state`` (left in situ, lifted) and
-``from_container`` (the bag a notable piece came out of).
+THE SINGLE FIND stays an SF (or an RSF): nothing new here but the quale of
+the light field sheet ``recovery_state`` (left in situ, lifted) and the bag a
+notable piece came out of (``taken_out_of``, below).
 
-THE BAG is not a node: it documents the unit. Each count is a PropertyNode
-``finds_count`` ON THE UNIT, its value the number, with ``data.container``
-(P031), ``data.find_class`` and ``data.find_part`` — the logic of the ICCD
-Tabella Materiali (TMA), one record per unit and container.
+THE BAG IS A NODE (E.D., 23 Dec 2026, replacing decision 2 of 15 Dec 2026):
+a :class:`~s3dgraphy.nodes.finds_bag_node.FindsBagNode` whose name is the
+bag's number as written (P031), ``collected_from`` the unit (connections
+1.6.81). Each count is a PropertyNode ``finds_count`` OF THE BAG, its value the
+number, with ``data.find_class`` and ``data.find_part`` — the logic of the
+ICCD Tabella Materiali (TMA). A find taken out of a bag is ``taken_out_of``
+it. A photograph of the bag reaches it by ``has_linked_resource``.
+
+THE OLD MODEL (nodes 1.6.75–1.6.83: counts on the unit with
+``data.container``, the find's property ``from_container``) is read once by
+:func:`migrate_bags`, which makes the bag nodes and moves counts and finds
+onto them (exposed as ``s3dgraphy.api.migrate_bags``).
 
 Not here (MICRO-DM1 decisions 3 and 4): the «to do» reminder is a message of
 the room (the server's), and «save as a draft» is the record status «from the
@@ -32,6 +40,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 
+from .nodes.finds_bag_node import FindsBagNode
 from .nodes.property_node import PropertyNode
 from .nodes.sample_node import SampleNode
 
@@ -44,7 +53,16 @@ PLANNED_ANALYSIS = "planned_analysis"
 SAMPLING_GROUP = "sampling_group"
 CONTROL_SAMPLE = "control_sample"
 FINDS_COUNT = "finds_count"
+#: The quale of the old model (em_qualia_types 1.6.27, superseded in 1.6.36):
+#: read by :func:`migrate_bags` and :func:`from_container`, never written.
 FROM_CONTAINER = "from_container"
+#: The edges of the bag (connections 1.6.81).
+COLLECTED_FROM = "collected_from"
+TAKEN_OUT_OF = "taken_out_of"
+#: The classes a bag may be collected from (connections 1.6.81, allowed targets).
+BAG_SOURCES = ("StratigraphicUnit", "NegativeStratigraphicUnit")
+#: The classes that may be taken out of a bag (allowed sources of taken_out_of).
+BAG_FINDS = ("SpecialFindUnit", "ReusedSpecialFind")
 RECOVERY_STATE = "recovery_state"
 RECOVERY_STATES = ("in_situ", "lifted")
 #: The quantities of a sample and their units (em_qualia_types: weight, volume).
@@ -279,87 +297,317 @@ def set_recovery_state(graph: Any, find_id: str, state: str) -> PropertyNode:
     return _property(graph, find_id, RECOVERY_STATE, state)
 
 
-def set_from_container(graph: Any, find_id: str, container: str) -> PropertyNode:
-    """The bag a notable piece taken out of it as an SF came from
-    (``from_container``): a property, the bag is not a node."""
-    return _property(graph, find_id, FROM_CONTAINER, str(container))
+def _is_a(node: Any, names: Sequence[str]) -> bool:
+    return node is not None and any(c.__name__ in names for c in type(node).__mro__)
+
+
+def _units_of_find(graph: Any, find_id: str) -> List[str]:
+    """The units a find ``is_part_of`` that can fill a bag."""
+    return [e.edge_target for e in graph.edges
+            if e.edge_source == find_id and e.edge_type == "is_part_of"
+            and _is_a(_node(graph, e.edge_target), BAG_SOURCES)]
+
+
+def set_from_container(graph: Any, find_id: str, container: str, *,
+                       unit_id: Optional[str] = None) -> FindsBagNode:
+    """The bag a notable piece was taken out of: the find is ``taken_out_of``
+    the bag node (connections 1.6.81). ``container`` is a bag's id or its name
+    as written (P031); a name is looked up among the bags of ``unit_id`` or,
+    when not given, of the unit the find ``is_part_of``, and the bag is made
+    when that unit has none of that name. A find comes out of one bag: the
+    edge replaces any earlier one. Returns the bag.
+
+    Changed (E.D. 23 Dec 2026): until then this wrote the property
+    ``from_container`` and returned it."""
+    find = _node(graph, find_id)
+    if not _is_a(find, BAG_FINDS):
+        raise KeyError(f"{find_id!r} is not a find (SF, RSF)")
+    the_bag = _node(graph, str(container))
+    if not isinstance(the_bag, FindsBagNode):
+        units = [unit_id] if unit_id else _units_of_find(graph, find_id)
+        if not units:
+            raise ValueError(f"{find_id!r} is part of no unit: say unit_id to find bag {container!r}")
+        the_bag = add_bag(graph, units[0], str(container))
+    stale = [e.edge_id for e in graph.edges
+             if e.edge_source == find_id and e.edge_type == TAKEN_OUT_OF
+             and e.edge_target != the_bag.node_id]
+    if stale:
+        graph.remove_edges(stale)
+    _edge(graph, find_id, the_bag.node_id, TAKEN_OUT_OF)
+    return the_bag
+
+
+def bag_of(graph: Any, find_id: str) -> Optional[FindsBagNode]:
+    """The bag node a find was taken out of, or None."""
+    for e in graph.edges:
+        if e.edge_source == find_id and e.edge_type == TAKEN_OUT_OF:
+            node = _node(graph, e.edge_target)
+            if isinstance(node, FindsBagNode):
+                return node
+    return None
 
 
 def from_container(graph: Any, find_id: str) -> Optional[str]:
-    """The bag a find came from, or None."""
+    """The NAME of the bag a find came from, or None — read from the edge
+    ``taken_out_of`` and, on a graph of the old model not yet migrated, from
+    the property ``from_container``."""
+    the_bag = bag_of(graph, find_id)
+    if the_bag is not None:
+        return str(the_bag.name)
     found = properties_of(graph, find_id, FROM_CONTAINER)
     return str(found[0].value) if found and found[0].value else None
 
 
 # ── the bag ─────────────────────────────────────────────────────────────────
 
-def add_count(graph: Any, unit_id: str, container: str, count: int, *,
+def bag_id_for(unit_id: str, name: str) -> str:
+    """The id a bag takes when none is given: ``<unit>.bag.<name>``."""
+    return f"{unit_id}.bag.{_slug(name)}"
+
+
+def bags_of(graph: Any, unit_id: str) -> List[FindsBagNode]:
+    """The bag nodes ``collected_from`` a unit, in the order of their edges."""
+    out: List[FindsBagNode] = []
+    for e in graph.edges:
+        if e.edge_target == unit_id and e.edge_type == COLLECTED_FROM:
+            node = _node(graph, e.edge_source)
+            if isinstance(node, FindsBagNode) and node not in out:
+                out.append(node)
+    return out
+
+
+def find_bag(graph: Any, unit_id: str, name: str) -> Optional[FindsBagNode]:
+    """The bag of a unit with that name (as written, spaces trimmed), or None."""
+    wanted = " ".join(str(name).split())
+    for node in bags_of(graph, unit_id):
+        if " ".join(str(node.name).split()) == wanted:
+            return node
+    return None
+
+
+def unit_of_bag(graph: Any, bag_id: str) -> Optional[str]:
+    """The unit a bag was collected from, or None."""
+    for e in graph.edges:
+        if e.edge_source == bag_id and e.edge_type == COLLECTED_FROM:
+            return e.edge_target
+    return None
+
+
+def add_bag(graph: Any, unit_id: str, name: str, *, node_id: Optional[str] = None,
+            description: str = "") -> FindsBagNode:
+    """The bag ``name`` (its number as written: P031) of a unit — a
+    :class:`FindsBagNode` ``collected_from`` the unit. The same name again
+    gives the same bag (a description, when said, is updated)."""
+    unit = _node(graph, unit_id)
+    if unit is None:
+        raise KeyError(unit_id)
+    if not _is_a(unit, BAG_SOURCES):
+        raise ValueError(f"a bag is collected from a unit or a cut ({', '.join(BAG_SOURCES)}), "
+                         f"not from a {type(unit).__name__}")
+    if not str(name).strip():
+        raise ValueError("a bag has a name: its number as written on it")
+    found = find_bag(graph, unit_id, name)
+    if found is not None:
+        if description:
+            found.description = description
+        return found
+    the_bag = FindsBagNode(node_id or bag_id_for(unit_id, name), name=str(name).strip(),
+                           description=description)
+    graph.add_node(the_bag)
+    _edge(graph, the_bag.node_id, unit_id, COLLECTED_FROM)
+    return the_bag
+
+
+def _resolve_bag(graph: Any, unit_id: Optional[str], container: str) -> FindsBagNode:
+    """A bag given by its id, or by its name among the bags of ``unit_id``
+    (made when missing)."""
+    node = _node(graph, str(container))
+    if isinstance(node, FindsBagNode):
+        return node
+    if unit_id is None:
+        raise KeyError(f"{container!r} is not a bag: say the unit to name it")
+    return add_bag(graph, unit_id, str(container))
+
+
+def _count_of(graph: Any, bag_id: str, find_class: Optional[str],
+              find_part: Optional[str]) -> Optional[PropertyNode]:
+    for pn in properties_of(graph, bag_id, FINDS_COUNT):
+        d = pn.data or {}
+        if (d.get("find_class") or None) == (find_class or None) and \
+                (d.get("find_part") or None) == (find_part or None):
+            return pn
+    return None
+
+
+def add_count(graph: Any, unit_id: Optional[str], container: str, count: int, *,
               find_class: Optional[str] = None, find_part: Optional[str] = None) -> PropertyNode:
-    """A count of a bag (``finds_count``) on the unit it documents: «P031,
-    pottery, rims: 2». ``find_class`` / ``find_part`` are keys of em-find-class
-    / em-find-part; no part = the total of the class. The same container,
-    class and part again replace the count. A count carries no comment (a
-    PropertyNode's description mirrors its value): a note on the bag — «one
-    shows possible cut marks» — is said in the unit's observations, or the
-    piece becomes a find of its own (:func:`find_out_of_bag`)."""
-    if _node(graph, unit_id) is None:
+    """A count of a bag (``finds_count``) on the BAG: «P031, pottery, rims: 2».
+    ``container`` is the bag's name as written (made, ``collected_from`` the
+    unit, when the unit has no bag of that name) or a bag's id (then
+    ``unit_id`` may be None). ``find_class`` / ``find_part`` are keys of
+    em-find-class / em-find-part; no part = the total of the class. The same
+    bag, class and part again replace the count. A count carries no comment (a
+    PropertyNode's description mirrors its value): a note on the bag is said
+    in the bag's observations, or the piece becomes a find of its own
+    (:func:`find_out_of_bag`)."""
+    if unit_id is not None and _node(graph, unit_id) is None:
         raise KeyError(unit_id)
     if int(count) < 0:
         raise ValueError("a count is not negative")
-    data = {"container": str(container), "units": "n"}
+    the_bag = _resolve_bag(graph, unit_id, container)
+    existing = _count_of(graph, the_bag.node_id, find_class, find_part)
+    if existing is not None:
+        existing.value = int(count)
+        return existing
+    data: Dict[str, Any] = {"units": "n"}
     if find_class:
         data["find_class"] = str(find_class)
     if find_part:
         data["find_part"] = str(find_part)
-    key = ".".join(_slug(x) for x in (container, find_class or "all", find_part or "all"))
-    return _property(graph, unit_id, FINDS_COUNT, int(count), key=key, data=data)
+    key = ".".join(_slug(x) for x in (find_class or "all", find_part or "all"))
+    return _property(graph, the_bag.node_id, FINDS_COUNT, int(count), key=key, data=data)
+
+
+def bag_counts(graph: Any, bag_id: str) -> List[Dict[str, Any]]:
+    """The counts of one bag node, as rows ``{find_class, find_part, count}``
+    (the total of a class first, then its parts)."""
+    rows = []
+    for pn in properties_of(graph, bag_id, FINDS_COUNT):
+        d = pn.data or {}
+        rows.append({"find_class": d.get("find_class"), "find_part": d.get("find_part"),
+                     "count": pn.value})
+    rows.sort(key=lambda r: (str(r["find_class"] or ""), r["find_part"] is not None,
+                             str(r["find_part"] or "")))
+    return rows
 
 
 def bag(graph: Any, unit_id: str, container: str) -> List[Dict[str, Any]]:
-    """The counts of one container of a unit, as rows
+    """The counts of one bag of a unit (by its name), as rows
     ``{find_class, find_part, count}``."""
-    return [row for row in bags(graph, unit_id).get(str(container), [])]
+    found = find_bag(graph, unit_id, container)
+    return bag_counts(graph, found.node_id) if found is not None else []
 
 
 def bags(graph: Any, unit_id: str) -> Dict[str, List[Dict[str, Any]]]:
-    """The counts of a unit by container: ``{container: [rows]}``."""
-    out: Dict[str, List[Dict[str, Any]]] = {}
-    for pn in properties_of(graph, unit_id, FINDS_COUNT):
-        d = pn.data or {}
-        out.setdefault(str(d.get("container") or ""), []).append({
-            "find_class": d.get("find_class"), "find_part": d.get("find_part"),
-            "count": pn.value})
-    for rows in out.values():
-        rows.sort(key=lambda r: (str(r["find_class"] or ""), r["find_part"] is not None,
-                                 str(r["find_part"] or "")))
-    return out
+    """The counts of a unit by bag: ``{bag name: [rows]}``."""
+    return {str(b.name): bag_counts(graph, b.node_id) for b in bags_of(graph, unit_id)}
 
 
 def find_out_of_bag(graph: Any, unit_id: str, container: str, find_id: str, *,
                     name: str = "", description: str = "", node_type: str = "SF") -> Any:
     """A notable piece comes out of a bag and becomes a find of its own: an SF
-    (or RSF) ``is_part_of`` the unit, which declares the bag it came from
-    (``from_container``). The bag's counts are not touched: whether the piece
-    is still counted there is the recorder's to say. Returns the find."""
+    (or RSF) ``is_part_of`` the unit and ``taken_out_of`` the bag (made when
+    the unit has no bag of that name). The bag's counts are not touched:
+    whether the piece is still counted there is the recorder's to say.
+    Returns the find."""
     from .nodes.stratigraphic_node import ReusedSpecialFind, SpecialFindUnit
     if _node(graph, unit_id) is None:
         raise KeyError(unit_id)
     cls = {"SF": SpecialFindUnit, "RSF": ReusedSpecialFind}.get(node_type)
     if cls is None:
         raise ValueError("node_type must be SF or RSF")
+    the_bag = _resolve_bag(graph, unit_id, container)
     find = cls(node_id=find_id, name=name or find_id, description=description)
     graph.add_node(find)
     _edge(graph, find_id, unit_id, "is_part_of")
-    set_from_container(graph, find_id, container)
+    set_from_container(graph, find_id, the_bag.node_id)
     return find
+
+
+# ── from the old model ──────────────────────────────────────────────────────
+
+def _owners(graph: Any, pn_id: str) -> List[Tuple[str, str]]:
+    """``(owner id, edge id)`` of every ``has_property`` towards a PropertyNode."""
+    return [(e.edge_source, e.edge_id) for e in graph.edges
+            if e.edge_target == pn_id and e.edge_type == "has_property"]
+
+
+def needs_bag_migration(graph: Any) -> bool:
+    """Whether the graph still carries the old model of the bag: a
+    ``finds_count`` on something that is not a bag, or a ``from_container``."""
+    for pn in graph.nodes:
+        if not isinstance(pn, PropertyNode):
+            continue
+        quale = pn.property_type or pn.name
+        if quale == FROM_CONTAINER:
+            return True
+        if quale == FINDS_COUNT and any(
+                not isinstance(_node(graph, o), FindsBagNode) for o, _ in _owners(graph, pn.node_id)):
+            return True
+    return False
+
+
+def migrate_bags(graph: Any) -> Dict[str, Any]:
+    """Turn a graph of the OLD model of the bag (nodes 1.6.75–1.6.83) into the
+    new one, once (E.D., 23 Dec 2026):
+
+    * every ``finds_count`` on a unit with ``data.container`` MOVES to the bag
+      of that name (made, ``collected_from`` the unit, when missing): the
+      same PropertyNode, so its id and its paradata stay, re-tied by
+      ``has_property`` from the bag, without ``data.container``;
+    * every ``from_container`` of a find becomes the edge ``taken_out_of``
+      towards the bag of that name of the unit the find ``is_part_of``, and
+      the property is removed.
+
+    Nothing is invented: a count without a container, a count on something
+    that cannot fill a bag, a find part of no unit are LEFT as they are and
+    listed in ``left``. Idempotent: a second run finds nothing to do.
+
+    Returns ``{"bags_created": [ids], "counts_moved": n, "finds_linked": n,
+    "left": [{"node": id, "why": text}]}``."""
+    report: Dict[str, Any] = {"bags_created": [], "counts_moved": 0,
+                              "finds_linked": 0, "left": []}
+    before = {n.node_id for n in graph.nodes if isinstance(n, FindsBagNode)}
+    for pn in [n for n in graph.nodes if isinstance(n, PropertyNode)
+               and (n.property_type or n.name) == FINDS_COUNT]:
+        for owner_id, edge_id in _owners(graph, pn.node_id):
+            owner = _node(graph, owner_id)
+            if isinstance(owner, FindsBagNode):
+                continue
+            container = str((pn.data or {}).get("container") or "").strip()
+            if not container:
+                report["left"].append({"node": pn.node_id, "why": "a count with no container: "
+                                       "which bag is not said"})
+                continue
+            if not _is_a(owner, BAG_SOURCES):
+                report["left"].append({"node": pn.node_id, "why": f"a count on a "
+                                       f"{type(owner).__name__}, which fills no bag"})
+                continue
+            the_bag = add_bag(graph, owner_id, container)
+            graph.remove_edge(edge_id)
+            pn.data.pop("container", None)
+            _edge(graph, the_bag.node_id, pn.node_id, "has_property")
+            report["counts_moved"] += 1
+    for pn in [n for n in graph.nodes if isinstance(n, PropertyNode)
+               and (n.property_type or n.name) == FROM_CONTAINER]:
+        owners = _owners(graph, pn.node_id)
+        name = str(pn.value or "").strip()
+        try:
+            if not owners:
+                raise ValueError("the property belongs to no find")
+            if not name:
+                raise ValueError("the property names no bag")
+            for find_id, _ in owners:
+                set_from_container(graph, find_id, name)
+        except (KeyError, ValueError) as err:
+            report["left"].append({"node": pn.node_id, "why": str(err)})
+            continue
+        graph.remove_node(pn.node_id)
+        report["finds_linked"] += len(owners)
+    report["bags_created"] = sorted(n.node_id for n in graph.nodes
+                                    if isinstance(n, FindsBagNode) and n.node_id not in before)
+    return report
 
 
 __all__ = [
     "SAMPLED_FROM", "TAKEN_ON", "PLANNED_ANALYSIS", "SAMPLING_GROUP", "CONTROL_SAMPLE",
     "FINDS_COUNT", "FROM_CONTAINER", "RECOVERY_STATE", "RECOVERY_STATES", "QUANTITIES",
-    "NOT_MEASURED", "SAMPLE_SOURCES",
+    "NOT_MEASURED", "SAMPLE_SOURCES", "COLLECTED_FROM", "TAKEN_OUT_OF", "BAG_SOURCES",
+    "BAG_FINDS",
     "add_sample", "add_planned_analysis", "samples", "sources_of", "samples_from",
     "properties_of", "sampling_group_of", "is_control", "samples_in_group",
     "link_to_group_of", "set_recovery_state", "set_from_container", "from_container",
-    "add_count", "bag", "bags", "find_out_of_bag",
+    "bag_of", "bag_id_for", "bags_of", "find_bag", "unit_of_bag", "add_bag",
+    "add_count", "bag_counts", "bag", "bags", "find_out_of_bag",
+    "needs_bag_migration", "migrate_bags",
 ]

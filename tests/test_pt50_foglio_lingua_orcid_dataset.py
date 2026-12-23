@@ -43,7 +43,7 @@ def _json(name):
 
 def test_the_crown_in_attesa_is_approved():
     vr = _json("em_visual_rules.json")
-    assert vr["version"] in ("1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74", "1.6.75") and "MICRO-PT50" in vr["_changelog"]["1.6.67"]  # 1.6.68 MICRO-PT51
+    assert vr["version"] in ("1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74", "1.6.75", "1.6.76") and "MICRO-PT50" in vr["_changelog"]["1.6.67"]  # 1.6.68 MICRO-PT51
     e = vr["2d_glyphs"]["crown:pending"]
     assert e["source"] == "src/2D/hdto/crown_pending.svg" and not e.get("draft")
     text = (CONFIG / e["source"]).read_text(encoding="utf-8")
@@ -61,7 +61,7 @@ def test_the_crown_in_attesa_is_approved():
     # (1.6.73, MICRO-PT79: the sign in the corner — US:pictorial, mark:hammer,
     # mark:brush — drafts of the unit glyphs, not of the HDT-O layer; 1.6.74,
     # MICRO-PT81: approved, no longer drafts)
-    assert [k for k in drafts if not k.startswith("hdto:")] == ["site"]
+    assert [k for k in drafts if not k.startswith("hdto:")] == ["finds_bag", "site"]  # finds_bag: 1.6.76, the bag of finds (E.D. 23 Dec 2026)
     # (1.6.72, MICRO-PT77: the five family plates are approved by E.D. — no
     # draft of the HDT-O layer is left)
     assert sorted(k for k in drafts if k.startswith("hdto:")) == []
@@ -151,7 +151,7 @@ def test_the_sheet_has_no_draft_and_is_up_to_date(tmp_path):
 def test_the_working_language_is_declared_on_the_graph_node():
     from s3dgraphy.language import STUDY_LANG_KEY
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.83"  #   1.6.82 MICRO-PT77;   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4);   1.6.77 MICRO-DM4 (the sample's symbol); 1.6.76 MICRO-DM2 (sample from a find); 1.6.75 MICRO-DM1 (SampleNode);1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once);
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.84"  #   1.6.82 MICRO-PT77;   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4);   1.6.77 MICRO-DM4 (the sample's symbol); 1.6.76 MICRO-DM2 (sample from a find); 1.6.75 MICRO-DM1 (SampleNode);1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once);
     p = dm["container_nodes"]["GraphNode"]["properties"]["language"]
     assert p["kind"] == "node_element" and p["em_json"] == f"data.{STUDY_LANG_KEY}"
     assert p["rdf"] == "dcterms:language" and p["cidoc"].startswith("P72_has_language")

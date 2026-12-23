@@ -82,14 +82,20 @@ HDTO_GROUP = {"community": "CommunityNode"}
 # MICRO-DM4 (E.D., 15 Dec 2026): the sample takes the HDT-O plate, though its
 # class is a CRMsci one (S13 Sample)
 HDTO_SAMPLE = {"sample": "SampleNode"}
+#: E.D., 23 Dec 2026 (MICRO «il sacchetto diventa un nodo»): the bag of finds, in
+#: the family of the sample, a DRAFT (2d_glyphs.finds_bag.draft) — its `hdto`
+#: names no class (the CIDOC class of the bag is said in the node datamodel only).
+HDTO_DRAFTS = {"finds_bag": "FindsBagNode"}
 
 
 def test_every_HDT_O_glyph_says_what_it_shows_in_en_and_it():
     table = _rules()["2d_render_glyph_types"]["hdto_glyphs"]
-    assert set(k for k in table if not k.startswith("_")) == set(HDTO) | set(HDTO_PT45) | set(HDTO_GROUP) | set(HDTO_SAMPLE)
+    assert set(k for k in table if not k.startswith("_")) == set(HDTO) | set(HDTO_PT45) | set(HDTO_GROUP) | set(HDTO_SAMPLE) | set(HDTO_DRAFTS)
     for nt in table:
         if not nt.startswith("_"):
-            assert not table[nt].get("draft"), nt
+            assert not table[nt].get("draft"), nt   # a draft says so in 2d_glyphs, not here
+    for nt, cls in HDTO_DRAFTS.items():
+        assert table[nt]["class"] == cls and table[nt]["hdto"].startswith("none"), nt
     for nt, cls in {**HDTO, **HDTO_PT45, **HDTO_GROUP, **HDTO_SAMPLE}.items():
         spec = table[nt]
         assert spec["class"] == cls, nt

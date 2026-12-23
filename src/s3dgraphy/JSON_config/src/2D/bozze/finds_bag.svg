@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><!-- BOZZA · EM · FindsBagNode (finds_bag) · the bag of finds of a unit: a bag closed by a tie, with its tag (the white label written on it), grey (#6E6E6E) in the SQUARE plate of the HDT-O layer (white paper, #333333 ink, stroke 7) — the family of the sample (hdto/sample.svg). Drawn by Claude on 23 Dec 2026 (MICRO «il sacchetto diventa un nodo»), PROVISIONAL: the graphic language of EM is E.D.'s — to approve, move it to src/2D/hdto/finds_bag.svg, drop the word BOZZA, rerun glyphs_from_svg in write mode. Same licence as the datamodel. -->
+<rect x="4" y="4" width="120" height="120" rx="14" fill="#FFFFFF" stroke="#333333" stroke-width="7"/>
+<path d="M46 20H82L74 36H54Z" fill="#6E6E6E"/>
+<path d="M50 36H78V44H50Z" fill="#6E6E6E"/>
+<path d="M52 48C40 60 34 78 36 94C37 101 42 106 50 106H78C86 106 91 101 92 94C94 78 88 60 76 48Z" fill="#6E6E6E"/>
+<path d="M50 68H78V88H50Z" fill="#FFFFFF"/>
+<path d="M55 75H73M55 81H67" fill="none" stroke="#6E6E6E" stroke-width="3"/>
+</svg>

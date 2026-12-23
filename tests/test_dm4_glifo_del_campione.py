@@ -31,7 +31,7 @@ def _layers_by_role(entry):
 
 def test_the_rules_are_1_6_69_and_say_why():
     vr = _vr()
-    assert vr["version"] in ("1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74", "1.6.75")   # 1.6.70: PT66
+    assert vr["version"] in ("1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74", "1.6.75", "1.6.76")   # 1.6.70: PT66
     assert "MICRO-DM4" in vr["_changelog"]["1.6.69"]
 
 
@@ -97,7 +97,7 @@ def test_the_style_smp_declares_the_plate_and_no_3d_yet():
 
 def test_the_datamodel_names_the_glyph():
     dm = json.loads((CFG / "s3Dgraphy_node_datamodel.json").read_text(encoding="utf-8"))
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.83"  #   1.6.82 MICRO-PT77;   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72; 1.6.78 MICRO-PT65
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.84"  #   1.6.82 MICRO-PT77;   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72; 1.6.78 MICRO-PT65
     s = dm["sample_nodes"]["SampleNode"]
     assert s["abbreviation"] == "SMP"
     assert "src/2D/hdto/sample.svg" in s["symbol"] and "sample:control" in s["symbol"]

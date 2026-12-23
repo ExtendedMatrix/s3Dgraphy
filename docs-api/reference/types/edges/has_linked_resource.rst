@@ -5,7 +5,7 @@ has_linked_resource
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.83, connections 1.6.80) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.84, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Connects a node to its linked resource(s).*
 
@@ -19,7 +19,7 @@ has_linked_resource
    * - Reverse
      - ``is_linked_resource_of``
    * - Source
-     - :ref:`StratigraphicNode <type-StratigraphicNode>`, :ref:`ParadataNode <type-ParadataNode>`, :ref:`DocumentNode <type-DocumentNode>`, :ref:`RepresentationModelNode <type-RepresentationModelNode>`, :ref:`RepresentationModelDocNode <type-RepresentationModelDocNode>`, :ref:`RepresentationModelSpecialFindNode <type-RepresentationModelSpecialFindNode>`, :ref:`SemanticShapeNode <type-SemanticShapeNode>`, :ref:`AnnotationRegionNode <type-AnnotationRegionNode>`, :ref:`RepresentationModelNodeGroup <type-RepresentationModelNodeGroup>`, :ref:`LocationNodeGroup <type-LocationNodeGroup>`, :ref:`LandscapeSurfaceNode <type-LandscapeSurfaceNode>`, :ref:`LandscapeUnitNode <type-LandscapeUnitNode>`
+     - :ref:`StratigraphicNode <type-StratigraphicNode>`, :ref:`ParadataNode <type-ParadataNode>`, :ref:`DocumentNode <type-DocumentNode>`, :ref:`RepresentationModelNode <type-RepresentationModelNode>`, :ref:`RepresentationModelDocNode <type-RepresentationModelDocNode>`, :ref:`RepresentationModelSpecialFindNode <type-RepresentationModelSpecialFindNode>`, :ref:`SemanticShapeNode <type-SemanticShapeNode>`, :ref:`AnnotationRegionNode <type-AnnotationRegionNode>`, :ref:`RepresentationModelNodeGroup <type-RepresentationModelNodeGroup>`, :ref:`LocationNodeGroup <type-LocationNodeGroup>`, :ref:`LandscapeSurfaceNode <type-LandscapeSurfaceNode>`, :ref:`LandscapeUnitNode <type-LandscapeUnitNode>`, :ref:`SampleNode <type-SampleNode>`, :ref:`FindsBagNode <type-FindsBagNode>`
    * - Target
      - :ref:`ResourceNode <type-ResourceNode>`
    * - CIDOC

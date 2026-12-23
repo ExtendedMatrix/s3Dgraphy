@@ -884,6 +884,26 @@ def migrate_em_id(graph: Graph) -> Dict[str, Any]:
     return _migrate(graph)
 
 
+def migrate_bags(graph: Graph) -> Dict[str, Any]:
+    """The bag of finds becomes a node (E.D., 23 Dec 2026; nodes 1.6.84,
+    connections 1.6.81): a graph of the OLD model — counts ``finds_count`` on
+    the unit with ``data.container``, the find's property ``from_container`` —
+    is turned into the new one ONCE: a ``FindsBagNode`` per container,
+    ``collected_from`` its unit, holding the counts (the same PropertyNodes,
+    re-tied), and each find ``taken_out_of`` its bag. Nothing invented (what
+    cannot be placed is listed in ``left``); idempotent. For StratiField,
+    EMStudio and the templates. See :func:`s3dgraphy.sampling.migrate_bags`."""
+    from .sampling import migrate_bags as _migrate
+    return _migrate(graph)
+
+
+def needs_bag_migration(graph: Graph) -> bool:
+    """Whether the graph still carries the old model of the bag (see
+    :func:`migrate_bags`)."""
+    from .sampling import needs_bag_migration as _needs
+    return _needs(graph)
+
+
 def unit_label(graph: Graph, name: str, separator: str = ".", *,
                container=None, propose: bool = True) -> str:
     """A unit's name with the study's code as prefix (GT16.US001). Without a

@@ -1688,4 +1688,6 @@ _NON_STRAT_TYPES: frozenset[str] = frozenset({
     "CommunityNode",
     # MICRO-DM1: a sample (S13) is matter taken from a unit, not a unit.
     "SampleNode",
+    # E.D. 23 Dec 2026: a bag of finds holds finds of a unit, it is not a unit.
+    "FindsBagNode",
 })

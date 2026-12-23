@@ -5,6 +5,33 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The bag of finds becomes a node; the sample receives photographs** (MICRO «il sacchetto diventa
+  un nodo», 23 December 2026; E.D.'s decision of the same day, which REPLACES decision 2 of
+  MICRO-DM1, 15 Dec: «the bag is a card attached to the unit, no new node type»). Nodes and node
+  registry **1.6.84**, connections **1.6.81**, qualia **1.6.36**, em.ttl **1.6.45**, visual rules
+  **1.6.76**, translations **1.41**. (1) **`FindsBagNode`** (abbreviation BAG, `node_type`
+  `finds_bag`, section `sample_nodes`; `nodes/finds_bag_node.py`): the bag of finds of a unit as a
+  thing — its name the bag's number as written, `collected_from` its unit (new edge, US or USN,
+  `em:collectedFrom`; reverse `filled_bag`), holder of its counts `finds_count` (class and part on
+  each count; no more counts on the unit); a find taken out of it is `taken_out_of` it (new edge,
+  SF/RSF → bag, `em:takenOutOf`; reverse `gave_find`), which replaces the property
+  `from_container` (superseded, still read). Both edges declare `cidoc` empty, their em:
+  shortcuts on `crm:E18_Physical_Thing`. The bag is a source of `has_linked_resource`
+  (photographs), `has_documentation`, `has_property`, `has_author`. CIDOC class **crm:E78 Curated
+  Holding**, a proposal written in ONE place (`FindsBagNode.mapping.cidoc`; alternative E19/E22,
+  to be discussed with Felicetti). (2) **`SampleNode` is a source of `has_linked_resource`**: a
+  photograph of a sample is linked to it, as for the units. (3) **`s3dgraphy.sampling`**:
+  `add_bag`, `find_bag`, `bags_of`, `unit_of_bag`, `bag_counts`, `bag_of`; `add_count`,
+  `bag(s)`, `find_out_of_bag`, `set_from_container`, `from_container` work on the node
+  (`set_from_container` now returns the bag node); **`migrate_bags`** (also
+  `api.migrate_bags`, with `api.needs_bag_migration`) turns a graph of the old model into the new
+  one once — the same PropertyNodes re-tied to the bag (ids and paradata kept), `from_container`
+  into the edge; nothing invented (what cannot be placed is listed in `left`), idempotent. (4) A
+  PROVISIONAL glyph, marked as such: the HDT-O plate with a bag closed by a tie
+  (`src/2D/bozze/finds_bag.svg`, `2d_glyphs.finds_bag` `draft: true`, `node_styles.BAG`) — the
+  graphic language of EM is E.D.'s. Labels and descriptions in the nine languages; every
+  shipped mapping re-stamped. Tests `tests/test_il_sacchetto_diventa_un_nodo.py`; the two bag
+  tests of `tests/test_dm1_campione_reperto_sacchetto.py` reversed.
 - **`existence` is a quale; the columns of the source list; mapping grammar 1.10** (MICRO-PT102,
   23 December 2026; E.D. 06:39 «Sì a tutto e ok alle proposte alle 4 domande»). Qualia **1.6.35**,
   translations **1.40**, mapping grammar **1.10**. (1) **`existence`** (epistemic › assertion, a

@@ -10,10 +10,10 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev229 |
-| nodes datamodel | 1.6.83 |
-| connections datamodel | 1.6.80 |
-| qualia datamodel | 1.6.34 |
+| s3dgraphy (library) | 1.6.0.dev232 |
+| nodes datamodel | 1.6.84 |
+| connections datamodel | 1.6.81 |
+| qualia datamodel | 1.6.36 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
 | CRMsci | 3.2 |
@@ -23,7 +23,7 @@ Every figure on this page is read off the datamodels and the installed package a
 | HDT-O | 1.1 |
 | PROV-O | W3C Recommendation 2013-04-30 |
 | DLN | 2.0 |
-| CRMem | 1.6.44 |
+| CRMem | 1.6.45 |
 
 ## Node types
 
@@ -31,8 +31,8 @@ The three populations, named apart — see this module's docstring for why there
 
 | What | Count |
 | --- | --- |
-| declared in the node datamodel | 71 |
-| — of which authorable types | 66 |
+| declared in the node datamodel | 72 |
+| — of which authorable types | 67 |
 | — of which abstract family bases | 5 |
 | field-level mapping blocks (not node types) | 13 |
 | entries with no mapping block | 0 |
@@ -43,15 +43,15 @@ Abstract family bases: `CidocEntityNode`, `GroupNode`, `Node`, `ParadataNode`, `
 
 | What | Count |
 | --- | --- |
-| declared in the connections datamodel | 74 |
-| — of which live (not deprecated) | 73 |
-| — declaring a named reverse direction | 66 |
+| declared in the connections datamodel | 76 |
+| — of which live (not deprecated) | 75 |
+| — declaring a named reverse direction | 68 |
 
 ## Python classes
 
 | What | Count |
 | --- | --- |
-| Python node classes in the generated registry | 75 |
+| Python node classes in the generated registry | 76 |
 | — of which abstract (no own node_type) | 4 |
 | present in the registry, absent from the datamodel | 4 |
 
@@ -63,19 +63,19 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 
 | What | Count |
 | --- | --- |
-| public API callables | 331 |
-| test modules in tests/ | 358 |
+| public API callables | 335 |
+| test modules in tests/ | 362 |
 | test modules in tests/*/ | 85 |
 
 ## Alignment by ontology
 
-Of the 71 node types declared, **25 reuse a class from an existing ontology unchanged** and **46 declare a class in the Extended Matrix namespace**. Every one of the latter keeps a CIDOC anchor, so the table below covers all of them.
+Of the 72 node types declared, **26 reuse a class from an existing ontology unchanged** and **46 declare a class in the Extended Matrix namespace**. Every one of the latter keeps a CIDOC anchor, so the table below covers all of them.
 
 Node types, by the ontology of the CIDOC class they are anchored to:
 
 | Ontology | Node types |
 | --- | --- |
-| crm | 34 |
+| crm | 35 |
 | crmarchaeo | 13 |
 | crmdig | 8 |
 | hdto | 8 |
@@ -89,8 +89,8 @@ Edge types, by the ontology of the CIDOC predicate they emit. An edge with no CI
 | Ontology | Edge types |
 | --- | --- |
 | crm | 40 |
+| (none declared) | 13 |
 | hdto | 12 |
-| (none declared) | 11 |
 | crmdig | 6 |
 | crmarchaeo | 2 |
 | prov | 2 |
@@ -100,7 +100,7 @@ Edge types carrying a second, extension predicate beside (or instead of) the CID
 
 | Ontology | Edge types |
 | --- | --- |
-| em | 16 |
+| em | 18 |
 | CRMarchaeo | 11 |
 | prov | 7 |
 | CIDOC-CRM | 5 |

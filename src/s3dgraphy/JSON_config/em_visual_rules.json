@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.75",
+  "version": "1.6.76",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -86,7 +86,8 @@
     "1.6.70": "THE GLYPHS OF THE CIDOC ENTITIES, AS DRAFTS (MICRO-PT66, E.D. 13 and 18 Dec 2026: «EMStudio with glyphs for every CIDOC class — a moral duty towards the community»; generic family glyphs now, own glyphs after). New table 2d_render_glyph_types.cidoc_glyphs: a node of a CIDOC class with no EM type (CidocEntityNode, node_type = the compact class, nodes 1.6.78) is drawn with the glyph of its class (`classes`) or of its FAMILY (`families`, the 19 families of cidoc_registry/families.json, PT65), in a HEXAGONAL plate — white paper, #333333 ink stroke 7, a #6E6E6E pictogram — distinct from the ring of the ornaments, the square of the HDT-O layer and the thin circle of the DTC. 19 family glyphs (actor … entity) and 3 OWN glyphs for classes a record uses and whose family says too little: crm:E57_Material (family type), crm:E30_Right (family conceptual), crm:E74_Group (family actor; three figures, the community's grammar). 2d_glyphs gains the keys cidoc:<family> and cidoc:<class> (glyphs_from_svg reads the table like data_glyphs and variant_glyphs). Every one is a DRAFT (src/2D/bozze/cidoc_*.svg, the word BOZZA, `draft: true`): approving is E.D.'s — move the file to src/2D/cidoc/, drop the word, rerun glyphs_from_svg --write. The community glyph (CommunityNode, src/2D/community.svg, approved 12 Dec 2026) is unchanged. ADDITIVE: no key renamed, no style changed.",
     "1.6.72": "THE GLYPHS OF HDT-O, APPROVED (MICRO-PT77, E.D. 19 Dec 2026: «concordo con tutte le proposte e con i glifi»). The five square plates of the HDT-O families (hdto:physical, hdto:conceptual, hdto:information, hdto:event, hdto:entity) leave src/2D/bozze/ for src/2D/hdto/, without the word BOZZA: 2d_glyphs drops `draft` on them and their `source` is the definitive file; the HDT-O sheet (docs/glyphs/hdto-glyphs.{svg,pdf}) shows them and the drafts sheet is withdrawn. The CIDOC family glyphs of PT66 stay drafts. No key renamed, no drawing changed.",
     "1.6.71": "THE GLYPHS OF HDT-O, AS DRAFTS (MICRO-PT75, E.D. 19 Dec 2026: «tutte le classi e proprietà HDT-O devono stare dentro s3Dgraphy, come avviene per tutto il CIDOC, con i suoi glifi»). HDT-O 1.1 enters the CIDOC registry whole (nodes 1.6.81): an HDT-O class is drawn in the SQUARE plate of the HDT-O layer. cidoc_glyphs gains `hdto_classes` (the seven HDT-O classes that already have their glyph keep it: HC1, HC2, HC9, HC10, HC12, HC13, HC16) and `hdto_families` (five DRAFT plates, src/2D/bozze/hdto_<family>.svg: the CIDOC family pictogram of PT66 inside the square — physical for HC3, conceptual for HC4, information for HC5–HC8, HC14, HC15, HC18, event for HC11, HC17, HC19, HC20, entity as fallback). 2d_glyphs gains hdto:physical, hdto:conceptual, hdto:information, hdto:event, hdto:entity (glyphs_from_svg reads the table). The node types TangibleHeritageEntityNode (node_type hdto:HC3_Tangible_Heritage_Entity) and IntangibleHeritageEntityNode (hdto:HC4_…) are drawn this way: their node_type is the class. ADDITIVE: no key renamed, no style changed.",
-    "1.6.75": "THE CLOSED WORK IS A NODE, THE BORDER SAYS THREE THINGS (MICRO-PT96, decisions of E.D. 22 Dec 2026 on the sketch «la cornice chiusa diventa un nodo»). `render_modes.work_crown.frame`: the gold of a crowned work is a SECOND, outer line (#c9a227, 3 px out, 2.4 px, solid) — it no longer replaces the border, which keeps the evidence's colour and the life's line (until now the gold lived only in EMStudio's code, FRAME_GOLD). `render_modes.work_life`: the line of a work's border is its LIFE — declared full, proposed dashed, missing dotted — and its colour the evidence (node_styles.FunctionalUnitNodeGroup.evidence_modifiers, the work's own from s3dgraphy.functional_units.work_evidence, sub-works included); the dotted line of the `symbol` modifier is not used for a work (grey and nothing else). `render_modes.work_closed`: a work closed in the Matrix is ONE node (pill) in the lane where it is born, its members, parts and paradata inside, one line per unit outside and per direction with ×N, physical relations keeping their style, the units in between with an amber dashed stroke (#b56a00), a life over more epochs drawn with the continuity node's sign (node_styles.BR, nothing written), nested works drawn once. Declarations only: EMStudio's Matrix (frames, closed works) and the Work facet's bands read them. ADDITIVE."
+    "1.6.75": "THE CLOSED WORK IS A NODE, THE BORDER SAYS THREE THINGS (MICRO-PT96, decisions of E.D. 22 Dec 2026 on the sketch «la cornice chiusa diventa un nodo»). `render_modes.work_crown.frame`: the gold of a crowned work is a SECOND, outer line (#c9a227, 3 px out, 2.4 px, solid) — it no longer replaces the border, which keeps the evidence's colour and the life's line (until now the gold lived only in EMStudio's code, FRAME_GOLD). `render_modes.work_life`: the line of a work's border is its LIFE — declared full, proposed dashed, missing dotted — and its colour the evidence (node_styles.FunctionalUnitNodeGroup.evidence_modifiers, the work's own from s3dgraphy.functional_units.work_evidence, sub-works included); the dotted line of the `symbol` modifier is not used for a work (grey and nothing else). `render_modes.work_closed`: a work closed in the Matrix is ONE node (pill) in the lane where it is born, its members, parts and paradata inside, one line per unit outside and per direction with ×N, physical relations keeping their style, the units in between with an amber dashed stroke (#b56a00), a life over more epochs drawn with the continuity node's sign (node_styles.BR, nothing written), nested works drawn once. Declarations only: EMStudio's Matrix (frames, closed works) and the Work facet's bands read them. ADDITIVE.",
+    "1.6.76": "THE BAG OF FINDS, AS A DRAFT (MICRO «il sacchetto diventa un nodo», E.D. 23 Dec 2026). The FindsBagNode (node_type `finds_bag`, nodes 1.6.84, abbreviation BAG) is drawn in the family of the sample: the SQUARE plate of the HDT-O layer (white paper, #333333 ink, stroke 7, rx 14) with a #6E6E6E pictogram — a BAG CLOSED BY A TIE, with the white tag written on it (src/2D/bozze/finds_bag.svg). `finds_bag` joins 2d_render_glyph_types.types (aspect 1.0) and hdto_glyphs (what it shows, en/it); glyphs_from_svg --write gives its 2d_glyphs entry, `draft: true`. node_styles.BAG: 2d_file_vect = the draft, border #333333, fill #FFFFFF, label under it; no file_3d and no material. PROVISIONAL, MARKED AS SUCH: the graphic language of EM is E.D.'s — to approve, move the file to src/2D/hdto/finds_bag.svg, drop the word BOZZA, rerun glyphs_from_svg --write. ADDITIVE: no key renamed, no aspect changed."
   },
   "2d_render_glyph_types": {
     "_comment": "Node types the 2D renderer draws as a CENTRED GLYPH (their official icon) instead of a shape. Their box is HEIGHT-DRIVEN: the height is the engine node height and the width is that height times the `aspect` below (EM2 made them square; EM3 generalised the square to a per-glyph aspect). Keyed by RUNTIME node_type, deliberately: this block is read both by EMStudio's icons.ts and by its Rust layout engine, and a list keyed by node_type needs no alias table on either side (`node_styles` is keyed by the short abbreviation, EXT/COMB/..., which the engine does not know). Added in 1.6.11 (EM2) because the fact had been living as a hand-written set inside icons.ts, and the layout engine needs the same fact to give those nodes a height-driven box: a glyph drawn 32 wide inside a 90x32 box leaves empty margins, and the connect handle — anchored to the right edge of the box — ends up floating away from the glyph. NB two things this does NOT include. (1) `document` and `property`: their LABEL sits on the drawing (a sheet with a folded corner, a bracketed text annotation), so they are not centred icons. Since 1.6.21 the document has paths all the same and is listed in `sheet_types` below; the property has none (its width is its text). (2) DTC nodes: their glyph is chosen per NODE from `data.dtc_kind` and not from the type, so a consumer decides that node by node — a plain `link` is not a glyph, a `link` with a dtc_kind is.",
@@ -110,7 +111,8 @@
       "heritage_valuation",
       "heritage_declaration",
       "community",
-      "sample"
+      "sample",
+      "finds_bag"
     ],
     "sheet_types": [
       "document"
@@ -188,6 +190,14 @@
         "description": {
           "en": "A test tube with the sediment in two layers: a sample, matter taken from a unit, a cut or a find to be analysed. The control sample (control_sample true) has the same plate with a DASHED outline (variant sample:control).",
           "it": "Una provetta con il sedimento a due strati: un campione, materia prelevata da un'unità, un taglio o un reperto per essere analizzata. Il campione di controllo (control_sample vero) ha la stessa lastra dal contorno TRATTEGGIATO (variante sample:control)."
+        }
+      },
+      "finds_bag": {
+        "class": "FindsBagNode",
+        "hdto": "none: the CIDOC class of the bag is said in the node datamodel only (FindsBagNode.mapping.cidoc, a proposal)",
+        "description": {
+          "en": "A bag closed by a tie, with its tag: the bag of finds of a unit, holder of their counts by class and part. A DRAFT (src/2D/bozze/finds_bag.svg), to be approved or redrawn by E.D.",
+          "it": "Un sacchetto chiuso da un laccio, col suo cartellino: il sacchetto dei reperti di un'unità, che ne porta i conteggi per classe e parte. Una BOZZA (src/2D/bozze/finds_bag.svg), da approvare o ridisegnare da E.D."
         }
       },
       "_comment_pt48": "1.6.66 (MICRO-PT48) · heritage_valuation and heritage_declaration APPROVED by E.D. (12 Dec 2026), in src/2D/hdto/. `community` is listed here because it belongs to the HDT-O layer (the group of HP12/HP13), though its glyph is the author's family (no plate) and its source is src/2D/community.svg; its `hdto` names the CIDOC class, HDT-O having none of its own.",
@@ -865,6 +875,7 @@
       "crown:pending": 2.0,
       "sample": 1.0,
       "sample:control": 1.0,
+      "finds_bag": 1.0,
       "US:pictorial": 1.957
     },
     "_aspect_correction_1_6_18": "author 0.875 → 0.984 (2026-09-30). 0.875 was measured from src/2D/author.svg (448×512), a Font Awesome silhouette that is NOT the palette pictogram; the pictogram (author.png, 126×128, redrawn as src/2D/bozze/author.svg) is 0.984, the same as author_ai. The drawing wins (2d_glyphs rule), and the layout reads this number. Until EMStudio draws 2d_glyphs, sync-datamodels.sh will WARN on author, because icons.ts still resolves the FA author.svg.",
@@ -1979,6 +1990,56 @@
         }
       ],
       "source": "src/2D/hdto/sample.svg"
+    },
+    "finds_bag": {
+      "viewBox": [
+        0,
+        0,
+        128.0,
+        128.0
+      ],
+      "aspect": 1.0,
+      "layers": [
+        {
+          "d": "M18 4L110 4C117.73 4 124 10.27 124 18L124 110C124 117.73 117.73 124 110 124L18 124C10.27 124 4 117.73 4 110L4 18C4 10.27 10.27 4 18 4Z",
+          "role": "paper",
+          "fill": "#FFFFFF"
+        },
+        {
+          "d": "M18 4L110 4C117.73 4 124 10.27 124 18L124 110C124 117.73 117.73 124 110 124L18 124C10.27 124 4 117.73 4 110L4 18C4 10.27 10.27 4 18 4Z",
+          "role": "ink",
+          "stroke": "#333333",
+          "stroke_width": 7.0
+        },
+        {
+          "d": "M46 20L82 20L74 36L54 36Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        },
+        {
+          "d": "M50 36L78 36L78 44L50 44Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        },
+        {
+          "d": "M52 48C40 60 34 78 36 94C37 101 42 106 50 106L78 106C86 106 91 101 92 94C94 78 88 60 76 48Z",
+          "role": "ground",
+          "fill": "#6E6E6E"
+        },
+        {
+          "d": "M50 68L78 68L78 88L50 88Z",
+          "role": "paper",
+          "fill": "#FFFFFF"
+        },
+        {
+          "d": "M55 75L73 75M55 81L67 81",
+          "role": "ground",
+          "stroke": "#6E6E6E",
+          "stroke_width": 3.0
+        }
+      ],
+      "source": "src/2D/bozze/finds_bag.svg",
+      "draft": true
     },
     "document": {
       "viewBox": [
@@ -8721,6 +8782,17 @@
     "SMP": {
       "_comment": "1.6.69 (MICRO-DM4, E.D. 15 Dec 2026) · the SAMPLE (SampleNode, node_type `sample`, crmsci:S13): drawn as its glyph, the HDT-O plate with a test tube with the sediment in two layers (2d_glyphs.sample); the control sample takes the variant sample:control (dashed plate, computed by s3dgraphy.sampling.is_control). No 3D yet: a small cylinder at the point of the taking is open work (no generator of the proxies' .glb in this repo), so no file_3d and no material.",
       "2d_file_vect": "src/2D/hdto/sample.svg",
+      "style": {
+        "border_color": "#333333",
+        "fill_color": "#FFFFFF",
+        "border_style": "solid",
+        "shape": "rounded_rectangle"
+      },
+      "label_position": "over"
+    },
+    "BAG": {
+      "_comment": "1.6.76 (E.D. 23 Dec 2026, MICRO «il sacchetto diventa un nodo») · the BAG OF FINDS (FindsBagNode, node_type `finds_bag`): drawn as its glyph, the HDT-O plate with a bag closed by a tie (2d_glyphs.finds_bag), a DRAFT (src/2D/bozze/finds_bag.svg) until E.D. decides. No 3D: no file_3d and no material.",
+      "2d_file_vect": "src/2D/bozze/finds_bag.svg",
       "style": {
         "border_color": "#333333",
         "fill_color": "#FFFFFF",

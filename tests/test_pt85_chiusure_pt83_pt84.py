@@ -215,7 +215,7 @@ def _graph():
 
 def test_9_the_qualia_declare_p103_and_p62():
     q = json.loads((ROOT / "src/s3dgraphy/JSON_config/em_qualia_types.json").read_text("utf-8"))
-    assert q["metadata"]["version"] == "1.6.35"
+    assert q["metadata"]["version"] == "1.6.36"
     by = {x["id"]: x for c in q["qualia_categories"] for s in c["subcategories"].values()
           for x in s["qualia"]}
     assert by["primary_function"]["mappings"]["term_unit_predicate"] == "crm:P103_was_intended_for"

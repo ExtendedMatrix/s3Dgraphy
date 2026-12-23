@@ -9,6 +9,10 @@ Decision 2: the single find stays an SF (and RSF); the bag is not a node — a
 count of finds is a PropertyNode ``finds_count`` on the unit (container, class,
 part: the ICCD Tabella Materiali); a notable piece out of a bag becomes an SF
 that declares its bag (``from_container``, a property, not an edge).
+REPLACED on 23 Dec 2026 by E.D. (MICRO «il sacchetto diventa un nodo»): the
+bag is a FindsBagNode holding its counts, the find is ``taken_out_of`` it —
+the two tests of the bag below are reversed accordingly, the details in
+tests/test_il_sacchetto_diventa_un_nodo.py.
 
 The phrases are those of the T7.3 kit (stratigraph-templates
 phrasebook/phrases.csv, A31–A42).
@@ -50,7 +54,7 @@ def _site() -> Graph:
 
 def test_the_sample_is_a_node_type_of_its_own_mapped_on_s13():
     dm = _load("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.83"  #   1.6.82 MICRO-PT77;   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4); 1.6.77 MICRO-DM4 (the sample's symbol)
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.84"  #   1.6.82 MICRO-PT77;   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4); 1.6.77 MICRO-DM4 (the sample's symbol)
     s = dm["sample_nodes"]["SampleNode"]
     assert s["parent"] == "Node"
     assert s["mapping"]["cidoc"] == "crmsci:S13_Sample"
@@ -82,7 +86,7 @@ def test_the_glyph_of_the_sample_is_the_hdto_plate_with_a_test_tube():
 
 def test_sampled_from_goes_from_the_sample_to_the_unit_or_the_cut():
     cd = _load("s3Dgraphy_connections_datamodel.json")
-    assert cd["s3Dgraphy_connections_model_version"] == "1.6.80"
+    assert cd["s3Dgraphy_connections_model_version"] == "1.6.81"
     e = cd["edge_types"]["sampled_from"]
     assert e["allowed_connections"]["source"] == ["SampleNode"]
     # the find (SF, RSF) joins since 1.6.72 (MICRO-DM2): tests/test_dm2_campione_da_reperto.py
@@ -110,7 +114,7 @@ def test_em_ttl_declares_the_shortcut():
 
 def test_the_qualia_of_the_sample_and_of_the_finds_are_registered():
     q = _load("em_qualia_types.json")
-    assert q["metadata"]["version"] == "1.6.35"
+    assert q["metadata"]["version"] == "1.6.36"
     by_id = {t["id"]: t for c in q["qualia_categories"]
              for s in c["subcategories"].values() for t in s["qualia"]}
     for quale in ("planned_analysis", "sampling_group", "control_sample",
@@ -283,7 +287,9 @@ def test_the_rdf_round_trip_gives_the_sample_back_and_not_the_taking(tmp_path):
 
 # ── the find and the bag ────────────────────────────────────────────────────
 
-def test_a31_the_bag_is_counts_on_the_unit_not_a_node():
+def test_a31_the_bag_is_a_node_holding_its_counts():
+    """Reversed on 23 Dec 2026 (E.D.): four counts and ONE bag node, not four
+    counts on the unit."""
     g = _site()
     n_nodes = len([n for n in g.nodes if not isinstance(n, type(None))])
     S.add_count(g, "US2501", "P031", 12, find_class="pottery")
@@ -293,13 +299,14 @@ def test_a31_the_bag_is_counts_on_the_unit_not_a_node():
     rows = S.bag(g, "US2501", "P031")
     assert [(r["find_part"], r["count"]) for r in rows] == [(None, 12), ("base", 1),
                                                            ("body", 9), ("rim", 2)]
-    # four PropertyNodes, no bag node
-    assert len(g.nodes) == n_nodes + 4
-    keys = {GraphMerger._qualia_key(p) for p in S.properties_of(g, "US2501", "finds_count")}
+    # four PropertyNodes and one bag node
+    assert len(g.nodes) == n_nodes + 5
+    (bag,) = S.bags_of(g, "US2501")
+    keys = {GraphMerger._qualia_key(p) for p in S.properties_of(g, bag.node_id, "finds_count")}
     assert len(keys) == 4
     # the same container, class and part again replace the count
     S.add_count(g, "US2501", "P031", 3, find_class="pottery", find_part="rim")
-    assert len(S.properties_of(g, "US2501", "finds_count")) == 4
+    assert len(S.properties_of(g, bag.node_id, "finds_count")) == 4
     assert [r["count"] for r in S.bag(g, "US2501", "P031") if r["find_part"] == "rim"] == [3]
 
 
@@ -318,7 +325,9 @@ def test_a_notable_piece_out_of_the_bag_becomes_an_sf_that_names_its_bag():
     assert any(e.edge_type == "is_part_of" and e.edge_source == "F031" and e.edge_target == "US2501"
                for e in g.edges)
     assert S.from_container(g, "F031") == "P031"
-    assert "from_container" not in (getattr(sf, "data", None) or {})   # a property, not data
+    assert "from_container" not in (getattr(sf, "data", None) or {})   # never data
+    # since 23 Dec 2026 an edge towards the bag node, not a property
+    assert [e.edge_type for e in g.edges if e.edge_source == "F031"] == ["is_part_of", "taken_out_of"]
     assert not [e for e in g.edges if e.edge_type == "generic_connection"]
 
 

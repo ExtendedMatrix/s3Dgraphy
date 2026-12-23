@@ -48,6 +48,9 @@ from .community_node import CommunityNode
 # MICRO-DM1 (E.D. 15 Dec 2026): the sample (crmsci:S13 Sample), taken from a
 # unit or a cut (sampled_from); the taking projects as an S2 in RDF.
 from .sample_node import SampleNode
+# MICRO «il sacchetto diventa un nodo» (E.D. 23 Dec 2026): the bag of finds,
+# collected_from its unit, holder of its counts; a find is taken_out_of it.
+from .finds_bag_node import FindsBagNode
 # MICRO-PT65 (E.D. 18 Dec 2026): a node of a CIDOC-family class no EM type
 # implements; its node_type IS the class (crm:E74_Group).
 from .cidoc_entity_node import CidocEntityNode
@@ -167,6 +170,7 @@ __all__ = [
     "AuthorAINode",
     "CommunityNode",
     "SampleNode",
+    "FindsBagNode",
     "CidocEntityNode",
     "ResourceNode",
     "ResourceFileNode",

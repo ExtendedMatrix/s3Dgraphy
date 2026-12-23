@@ -104,9 +104,10 @@ def test_every_glyph_type_declares_the_svg_its_paths_come_from():
     # a draft lives, and that its file says so
     # MICRO-PT45 (E.D., 12 Dec 2026, d.4) drew the HDT-O valuation, declaration
     # and group as drafts; MICRO-PT48 (E.D., same day) approved them: none waits
-    assert not any(glyphs.get(nt, {}).get("draft")
-                   for nt in glyph_node_types(rules)), \
-        "no node-type glyph is a draft since 1.6.20 (PT45's approved in 1.6.66)"
+    # 1.6.76 (E.D., 23 Dec 2026): the bag of finds is a DECLARED draft, the
+    # graphic language of EM being E.D.'s — the one node-type glyph that waits
+    assert [nt for nt in glyph_node_types(rules) if glyphs.get(nt, {}).get("draft")] \
+        == ["finds_bag"], "no other node-type glyph is a draft since 1.6.20 (PT45's approved in 1.6.66)"
 
 
 def test_every_node_type_the_canvas_draws_resolves_to_a_FILE():

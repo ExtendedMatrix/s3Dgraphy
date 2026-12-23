@@ -34,7 +34,7 @@ def _quale(qid):
 
 def test_1_the_quale_layer_nature_is_declared_with_its_terms():
     q, ln = _quale("layer_nature")
-    assert q["metadata"]["version"] == "1.6.35"  # 1.6.32 MICRO-PT82: support
+    assert q["metadata"]["version"] == "1.6.36"  # 1.6.32 MICRO-PT82: support
     assert ln["data_type"] == "controlled_vocabulary"
     assert ln["values"] == ["natural_deposit", "anthropic_deposit", "construction",
                             "coating", "pictorial", "protective", "support"]  # support: MICRO-PT82
@@ -57,7 +57,7 @@ def test_1_the_quale_and_its_terms_are_translated():
     assert i18n.qualia_value_label("layer_nature", "natural_deposit", "it") == "Deposito naturale"
     assert i18n.qualia_value_label("layer_nature", "nope", "it") is None
     tr = json.loads((CONFIG / "datamodel_translations.json").read_text("utf-8"))
-    assert tr["version"] == "1.40"  #  1.38 dal 20 dic 2026 (MICRO-PT88: node_elements.research_question, la domanda dello studio EN + IT); 1.37 MICRO-PT82: value_support
+    assert tr["version"] == "1.41"  #  1.38 dal 20 dic 2026 (MICRO-PT88: node_elements.research_question, la domanda dello studio EN + IT); 1.37 MICRO-PT82: value_support
 
 
 def test_1_the_unit_has_its_nature_as_a_type_in_rdf():
@@ -86,7 +86,7 @@ def _rules():
 
 def test_1_the_rule_names_the_em_quale_not_a_community():
     r = _rules()
-    assert r["version"] in ("1.6.74", "1.6.75")  # 1.6.75 MICRO-PT96
+    assert r["version"] in ("1.6.74", "1.6.75", "1.6.76")  # 1.6.75 MICRO-PT96
     v = r["2d_render_glyph_types"]["variant_glyphs"]["US:pictorial"]
     w = v["when_property"]
     assert w["qualia"] == ["layer_nature"]

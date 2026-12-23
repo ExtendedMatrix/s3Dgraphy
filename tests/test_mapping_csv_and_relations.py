@@ -376,14 +376,19 @@ def test_the_edges_group_with_the_datamodels_real_counts():
     # decisione: CRMsci passa per l'S2 Sample Taking; scorciatoia em:sampledFrom,
     # solo estensione, quindi `unmapped`; inverso was_sampled_by).
     # unmapped 4 -> 5, totale 71 -> 72; elencati 138 -> 140.
+    # 23 dic 2026, il sacchetto diventa un nodo: collected_from (sacchetto →
+    # US/USN, em:collectedFrom) e taken_out_of (SF/RSF → sacchetto,
+    # em:takenOutOf), `cidoc` vuoto per decisione come sampled_from, quindi
+    # `unmapped`; inversi filled_bag e gave_find.
+    # unmapped 5 -> 7, totale 72 -> 74; elencati 140 -> 144.
     assert canonical == {"CIDOC-CRM": 38, "CRMarchaeo": 8, "CRMdig": 6, "CRMem": 1,
-                         "HDT-O": 12, "PROV-O": 2, "unmapped": 5}, canonical
-    assert sum(canonical.values()) == 72, "the datamodel's own relation count"
+                         "HDT-O": 12, "PROV-O": 2, "unmapped": 7}, canonical
+    assert sum(canonical.values()) == 74, "the datamodel's own relation count"
     listed = {g["ontology"]: g["count"] for g in groups}
     assert listed == {"CIDOC-CRM": 74, "CRMarchaeo": 15, "CRMdig": 12, "CRMem": 2,
-                      "HDT-O": 24, "PROV-O": 4, "unmapped": 9}, listed
-    assert sum(listed.values()) == 140, "72 canonical + 2 older spellings + "\
-                                        "66 reverses (8 are symmetric and "\
+                      "HDT-O": 24, "PROV-O": 4, "unmapped": 13}, listed
+    assert sum(listed.values()) == 144, "74 canonical + 2 older spellings + "\
+                                        "68 reverses (8 are symmetric and "\
                                         "have none)"
     filtered = {g["ontology"]: [e["edge_type"] for e in g["edges"]]
                 for g in api.mapping_edge_groups("US", "US")}

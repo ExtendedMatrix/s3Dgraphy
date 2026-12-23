@@ -20,7 +20,7 @@ def _rules():
 
 def test_the_rules_declare_the_crown_line_the_life_and_the_closed_work():
     r = _rules()
-    assert r["version"] == "1.6.75" and "1.6.75" in r["_changelog"]
+    assert r["version"] in ("1.6.75", "1.6.76") and "1.6.75" in r["_changelog"]
     rm = r["render_modes"]
     frame = rm["work_crown"]["frame"]
     assert frame["colour"] == "#c9a227" and frame["line"] == "outer" and frame["gap_px"] > 0
