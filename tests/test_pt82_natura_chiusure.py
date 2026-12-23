@@ -34,7 +34,7 @@ def _quale(qid):
 
 def test_1_support_is_the_seventh_term():
     q, ln = _quale("layer_nature")
-    assert q["metadata"]["version"] == "1.6.36"
+    assert q["metadata"]["version"] == "1.6.37"
     assert ln["values"][-1] == "support" and len(ln["values"]) == 7
     assert ln["terms"]["support"]["concept"] == NATURE + "support"
     assert "canvas" in ln["terms"]["support"]["description"]

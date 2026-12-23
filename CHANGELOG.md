@@ -5,6 +5,20 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **Existence, expected on six types alike; the class of a quale for its aliases** (MICRO-PT104,
+  23 December 2026; E.D. 09:06, «Sì a tutto» on the questions of the PT102 report). Qualia
+  **1.6.37**; no other datamodel moves. (1) **`expected_for`**, a declarative field of a quale
+  (rule in `metadata.expected_for_rule`): the node types, written as in the node datamodel, on
+  which it is expected. `existence` declares `USD`, `serUSD`, `USVn`, `VSF`, `serUSVn`,
+  `serVSF`, and its description no longer splits «de facto required» from «expected».
+  `terms.expected_for(quale)`, `terms.expected_qualia(node_type)`, `terms.check_expected_for()`
+  (every name a stratigraphic node type). Nothing is refused or warned when the property is
+  missing. CIDOC of `existence` unchanged (`crminf:I4_Proposition_Set`). (2) **RDF**: the
+  exporter gives the class of a quale to the names `property_names` reads as it (`esistenza` →
+  `crminf:I4_Proposition_Set`, `material` → `crm:E57_Material`), in `get_qualia_crm_iri` and
+  `qualia_class`. A graph already written with those names exports differently: the
+  PropertyNode `material` was `em:Qualia`, now `crm:E57_Material`. The round trip gives back the
+  same names, values and edges. Tests `tests/test_pt104_existence_attesa.py`.
 - **The secondary products of the photogrammetric act; where the scale comes from** (MICRO
   «fotogrammetria: i prodotti secondari e l'origine della scala», 23 December 2026; E.D. 07:15:
   point 1 road (b), point 2 on the transform, point 3 only noted). Nodes and node registry

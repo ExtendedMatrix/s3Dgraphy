@@ -42,7 +42,7 @@ def _translations():
 
 def test_existence_is_a_quale_of_the_epistemic_family():
     q = _qualia()
-    assert q["metadata"]["version"] == "1.6.36"
+    assert q["metadata"]["version"] == "1.6.37"
     epi = next(c for c in q["qualia_categories"] if c["id"] == "epistemic")
     entry = next(x for x in epi["subcategories"]["assertion"]["qualia"] if x["id"] == "existence")
     assert entry["data_type"] == "string" and entry["natural_language"] is True
@@ -139,7 +139,9 @@ def test_the_source_list_mappings_hold(name):
     for v in ("3D", "Photo", "engraving", "Perspective drawing", "immagini;testo",
               "PDF file", "Rilievo fotografico", "incisione"):
         assert VT.fields_for(typ, v), v
-    assert "Analisi documentale" not in terms
+    # MICRO-PT104 (E.D. 23 Dec 2026): read as a text, the fields of «Text»
+    assert VT.fields_for(typ, "Analisi documentale") == VT.fields_for(typ, "Text")
+    assert "Diario di scavo" not in terms
 
 
 # ── 3. the source list ───────────────────────────────────────────────────────
@@ -167,8 +169,9 @@ ROWS = [
     ["D.01", "Photogrammetric model", "Demetrescu 2015", "geometry", None, "3D", None, None],
     ["D.02", "Dodwell's engraving", "Cifarelli 2004, p. 26", "shape", "ASR, Fondo Disegni, b.12",
      "engraving", None, "Converted to svg"],
-    ["D.03", "Archive analysis", "http://example.org/d3", None, None, "Analisi documentale",
+    ["D.03", "Excavation diary", "http://example.org/d3", None, None, "Diario di scavo",
      None, None],
+    ["D.04", "Archive analysis", None, None, None, "Analisi documentale", None, None],
 ]
 
 
@@ -186,7 +189,9 @@ def test_the_columns_enter_as_decided(tmp_path):
     # no correspondence: nothing enters, and the plan says it
     assert not {"content_nature", "document_subtype"} & set(d["D.03"].data)
     assert [(u["value"], u["names"]) for u in r["unmapped_terms"]] == [
-        ("Analisi documentale", ["D.03"])]
+        ("Diario di scavo", ["D.03"])]
+    # MICRO-PT104: «Analisi documentale» is a text
+    assert d["D.04"].data["content_nature"] == "2d_object"
     # original id. → a property of the document, quale inventory_number
     props = [g.find_node_by_id(e.edge_target) for e in g.edges
              if e.edge_type == "has_property" and e.edge_source == d["D.02"].node_id]
@@ -261,7 +266,8 @@ def test_the_generic_importer_reads_the_table_too(tmp_path):
     ws.append(["San Pietro"])
     ws.append(header)
     ws.append(["D.01", "Rilievo", None, None, None, "3D", None])
-    ws.append(["D.02", "Analisi", None, None, None, "Analisi documentale", None])
+    ws.append(["D.02", "Diario", None, None, None, "Diario di scavo", None])
+    ws.append(["D.03", "Analisi", None, None, None, "Analisi documentale", None])
     path = tmp_path / "it.xlsx"
     wb.save(path)
     mapping = mapping_registry.load_mapping("em_sourcelist_it", "source_list")
@@ -272,4 +278,5 @@ def test_the_generic_importer_reads_the_table_too(tmp_path):
     assert d["D.01"].data.get("content_nature") == "3d_object"
     assert "content_nature" not in d["D.02"].data
     assert not any(n.node_type == "property" and n.name in ("Tipo", "Type") for n in g.nodes)
-    assert any("Analisi documentale" in w for w in res.get("warnings") or []), res.get("warnings")
+    assert any("Diario di scavo" in w for w in res.get("warnings") or []), res.get("warnings")
+    assert d["D.03"].data.get("content_nature") == "2d_object"     # MICRO-PT104

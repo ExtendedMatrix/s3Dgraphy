@@ -32,6 +32,8 @@ One row per source, in the sheet ``sources`` of the EM template
   ``spatial_documentation`` · ``3d_model``; ``engraving`` → ``2d_object``). A
   value without a correspondence **does not enter**, and the preview lists it
   (``unmapped_terms``): never guessed. The table speaks English and Italian.
+  «Analisi documentale» is read as a text, with the fields of «Text»
+  (MICRO-PT104, E.D. 23 Dec 2026).
 * **Property that can validate** — stays in the sheet; the preview says it
   holds values.
 * **Preview** — no field: the picture of a document is its file in DosCo.
@@ -98,7 +100,7 @@ originario») è una proprietà del documento con la quale ``inventory_number``.
 *Type* («Tipo») passa per la tabella di corrispondenze scritta nella mappatura
 (``value_terms`` con ``fields``): ogni valore dà i campi chiusi del documento
 (``content_nature``, ``document_type``, ``document_subtype``); un valore senza
-corrispondenza non entra e l'anteprima lo elenca. *Property that can validate*
+corrispondenza non entra e l'anteprima lo elenca. «Analisi documentale» si legge come un testo, con i campi di «Text» (MICRO-PT104). *Property that can validate*
 resta nel foglio, detto nell'anteprima; *Preview* non ha campo: l'immagine è il
 file in DosCo. La riga d'esempio del template non entra (decisioni di E.D., 23
 dicembre 2026, MICRO-PT102).

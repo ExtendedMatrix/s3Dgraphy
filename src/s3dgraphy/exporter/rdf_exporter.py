@@ -329,6 +329,11 @@ class _Datamodel:
         self._build_node_class_index(self.node_datamodel)
 
         self._qualia_class_index: Dict[str, str] = {}
+        #: MICRO-PT104 · a property NAME the qualia file reads as a quale
+        #: (em_qualia_types property_names.<name>.quale: esistenza → existence,
+        #: material → material_type), lower case → the quale id. The class of
+        #: the quale is given to the alias too (get_qualia_crm_iri, qualia_class)
+        self._qualia_aliases: Dict[str, str] = {}
         #: the qualia whose value is text in a natural language (em_qualia_types
         #: `natural_language: true`), read by is_natural_language
         self._qualia_natural_language: set = set()
@@ -389,6 +394,9 @@ class _Datamodel:
                 self._build_node_class_index(item)
 
     def _build_qualia_index(self, qualia_doc: Dict[str, Any]) -> None:
+        for alias, entry in (qualia_doc.get("property_names") or {}).items():
+            if isinstance(entry, dict) and entry.get("quale"):
+                self._qualia_aliases[str(alias).lower()] = str(entry["quale"])
         for cat in qualia_doc.get("qualia_categories", []):
             for sub in (cat.get("subcategories") or {}).values():
                 for q in sub.get("qualia", []) or []:
@@ -677,7 +685,9 @@ class _Datamodel:
         """The CIDOC class a quale declares (em_qualia_types mappings.cidoc_crm)."""
         if not property_type:
             return None
-        return self._qualia_class_index.get(str(property_type))
+        key = str(property_type)
+        return (self._qualia_class_index.get(key)
+                or self._qualia_class_index.get(self._qualia_aliases.get(key.lower(), "")))
 
     def get_extension_condition(self, edge_type: str) -> Optional[Dict[str, List[str]]]:
         """The whole ``mapping.extension_when`` of an edge: the classes the
@@ -871,6 +881,14 @@ class _Datamodel:
         if "." in property_type:
             tail_lower = property_type.rsplit(".", 1)[-1].lower()
             crm = self._qualia_class_index.get(tail_lower)
+            if crm:
+                return _resolve_prefixed(crm)
+        # 5) MICRO-PT104 · a name the qualia file reads as a quale
+        #    (property_names: esistenza → existence, material → material_type):
+        #    the alias takes the class of its quale, as the id does
+        for key in (property_type, property_type.rsplit(".", 1)[-1]):
+            quale = self._qualia_aliases.get(key.lower())
+            crm = self._qualia_class_index.get(quale or "")
             if crm:
                 return _resolve_prefixed(crm)
         return None

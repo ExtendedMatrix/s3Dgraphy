@@ -136,7 +136,7 @@ def test_em_ttl_declares_the_two_shortcuts_on_e18():
 
 def test_the_counts_are_the_bags_and_the_old_quale_is_superseded():
     q = _load("em_qualia_types.json")
-    assert q["metadata"]["version"] == "1.6.36"
+    assert q["metadata"]["version"] == "1.6.37"
     by_id = {t["id"]: t for c in q["qualia_categories"]
              for s in c["subcategories"].values() for t in s["qualia"]}
     assert "FindsBagNode" in by_id["finds_count"]["description"]

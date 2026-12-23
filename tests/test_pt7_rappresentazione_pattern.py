@@ -57,7 +57,7 @@ def _json(name):
 
 def test_the_datamodel_lets_a_pattern_carry_a_footprint_and_a_point_only_there():
     q = _json("em_qualia_types.json")
-    assert q["metadata"]["version"] in ("1.6.23", "1.6.24", "1.6.25", "1.6.26", "1.6.27", "1.6.28", "1.6.29", "1.6.30", "1.6.31", "1.6.32", "1.6.33", "1.6.34", "1.6.35", "1.6.36")  # 1.6.24 MICRO-PT12; 1.6.25 MICRO-PT18
+    assert q["metadata"]["version"] in ("1.6.23", "1.6.24", "1.6.25", "1.6.26", "1.6.27", "1.6.28", "1.6.29", "1.6.30", "1.6.31", "1.6.32", "1.6.33", "1.6.34", "1.6.35", "1.6.36", "1.6.37")  # 1.6.24 MICRO-PT12; 1.6.25 MICRO-PT18
     # walk the file for the quale (its nesting is the categories')
     def walk(o):
         if isinstance(o, dict):

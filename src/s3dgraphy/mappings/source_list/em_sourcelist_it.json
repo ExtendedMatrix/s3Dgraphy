@@ -95,6 +95,11 @@
               "content_nature": "2d_object"
             }
           },
+          "Analisi documentale": {
+            "fields": {
+              "content_nature": "2d_object"
+            }
+          },
           "immagini;testo": {
             "fields": {
               "content_nature": "2d_object"
@@ -240,7 +245,7 @@
       },
       "notes": [
         {
-          "text": "The table starts from the values measured in the lists at hand (San Pietro, Great Temple, Amba Aradam, Segni): «Analisi documentale» has no entry (not a kind of document). To be reread by E.D.",
+          "text": "The table starts from the values measured in the lists at hand (San Pietro, Great Temple, Amba Aradam, Segni). «Analisi documentale» is read as a text, with the fields of «Text» (E.D., 23 Dec 2026, MICRO-PT104). To be reread by E.D.",
           "status": "to_validate",
           "author": "MICRO-PT102 (Claude Code, for E.D.)",
           "date": "2026-12-23"

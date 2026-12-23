@@ -103,6 +103,55 @@ def quale_of(name: Any) -> Optional[str]:
     return aliases.get(key)
 
 
+def expected_for(name: Any) -> Tuple[str, ...]:
+    """The node types on which the quale ``name`` (its id, or a name the file
+    reads as it) is EXPECTED — ``expected_for`` in ``em_qualia_types.json``
+    (1.6.37, MICRO-PT104), the types written as in the node datamodel
+    (``USD``, ``USVn``, ``serVSF``…). Empty when it declares none.
+
+    Declarative only: it orders and marks what a tool offers for a unit; a
+    property that is missing is neither refused nor warned."""
+    q = quale_of(name)
+    if not q:
+        return ()
+    types = _qualia_table()[0].get(q, {}).get("expected_for") or []
+    return tuple(str(t) for t in types if isinstance(t, str))
+
+
+def expected_qualia(node_type: Any) -> Tuple[str, ...]:
+    """The quale ids expected on a unit of ``node_type`` (``USVn`` →
+    ``("existence",)``), in the order of the qualia file."""
+    t = str(node_type or "").strip()
+    if not t:
+        return ()
+    return tuple(qid for qid, entry in _qualia_table()[0].items()
+                 if t in (entry.get("expected_for") or []))
+
+
+def check_expected_for() -> List[str]:
+    """The problems of the ``expected_for`` fields of the qualia file: a field
+    that is not a list of names, a name that is not a stratigraphic node type
+    of the node datamodel (``StratigraphicNode.subtypes``). Empty = valid."""
+    from .datamodel import JSON_CONFIG
+    nodes = json.loads((JSON_CONFIG / "s3Dgraphy_node_datamodel.json").read_text(encoding="utf-8"))
+    known = set(((nodes.get("stratigraphic_nodes") or {}).get("StratigraphicNode") or {})
+                .get("subtypes") or {})
+    problems: List[str] = []
+    for qid, entry in _qualia_table()[0].items():
+        if "expected_for" not in entry:
+            continue
+        types = entry["expected_for"]
+        if not isinstance(types, list) or not all(isinstance(t, str) for t in types):
+            problems.append(f"{qid}: expected_for must be a list of node types")
+            continue
+        for t in types:
+            if t not in known:
+                problems.append(f"{qid}: expected_for names {t!r}, not a stratigraphic node type")
+        if len(set(types)) != len(types):
+            problems.append(f"{qid}: expected_for repeats a node type")
+    return problems
+
+
 def controlled_quale(name: Any, overlay: Any = None) -> Optional[Dict[str, Any]]:
     """The quale entry when a property of this name takes its values from an
     external vocabulary; None otherwise (free text, numbers, a closed custom
@@ -494,7 +543,7 @@ __all__ = [
     "TERM_KEY", "VOCABULARIES_KEY", "KIND_UNCONTROLLED", "KIND_MISSING_VOCABULARY",
     "WARNING_CATEGORY", "VOCABULARY_WARNING_KINDS", "FROM_VOCABULARY", "FROM_STORED", "FROM_TEXT",
     "FROM_ALIGNMENT",
-    "quale_of", "controlled_quale", "is_controlled", "make_term", "term_of", "set_term",
+    "quale_of", "expected_for", "expected_qualia", "check_expected_for", "controlled_quale", "is_controlled", "make_term", "term_of", "set_term",
     "clear_term", "value_label", "vocabulary_warnings", "same_text", "candidates", "link",
     "used_terms", "read_section", "declare", "embedded_concept",
 ]

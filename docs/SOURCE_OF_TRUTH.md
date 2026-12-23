@@ -168,6 +168,24 @@ its language tag (`"strato di crollo"@it`); everything else leaves as before.
   em.json gives `data.lang` back exactly where it was.
 - SKOS concepts do not change: their label resolves at reading.
 
+## Expected qualia (`expected_for`)
+
+Decided by E.D. on 2026-12-23 (MICRO-PT104). A quale may declare the node types
+on which it is **expected**: `"expected_for": ["USD", "serUSD", "USVn", "VSF",
+"serUSVn", "serVSF"]` on `existence` (qualia 1.6.37, rule in
+`metadata.expected_for_rule`).
+
+- **The names** are the node types as the node datamodel writes them: the keys
+  of `StratigraphicNode.subtypes`, the em.json `node_type`. A name that is not
+  one is a fault of the file: `s3dgraphy.terms.check_expected_for()` lists them
+  (empty = valid), and the test suite runs it.
+- **The readers.** `terms.expected_for(quale)` (by its id or a name the file
+  reads as it) and `terms.expected_qualia(node_type)`. EMStudio reads the
+  vendored file and puts the expected terms first, marked, in the dialogue of
+  the properties of a unit of that type; no list of types lives in its code.
+- **Declarative only.** A missing expected property is neither refused nor
+  warned: the validator and the badge's corrector have no check for it.
+
 ## The rule, in one line
 
 > If the datamodel can answer, ask it. If it cannot, the fix is a field in the

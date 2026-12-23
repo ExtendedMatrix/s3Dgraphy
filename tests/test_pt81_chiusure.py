@@ -34,7 +34,7 @@ def _quale(qid):
 
 def test_1_the_quale_layer_nature_is_declared_with_its_terms():
     q, ln = _quale("layer_nature")
-    assert q["metadata"]["version"] == "1.6.36"  # 1.6.32 MICRO-PT82: support
+    assert q["metadata"]["version"] == "1.6.37"  # 1.6.32 MICRO-PT82: support
     assert ln["data_type"] == "controlled_vocabulary"
     assert ln["values"] == ["natural_deposit", "anthropic_deposit", "construction",
                             "coating", "pictorial", "protective", "support"]  # support: MICRO-PT82
