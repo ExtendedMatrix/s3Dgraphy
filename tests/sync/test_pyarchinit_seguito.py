@@ -248,11 +248,20 @@ def test_7_a_new_relation_goes_on_both_rows_in_their_language(tmp_path):
 
 # ------------------------------------------------------------- 8. epochs
 
+def _by_row(nodes):
+    """EpochNodes by their row's key (periodo, fase): since #49 the id is the
+    row's node_uuid, `epoch_<p>_<f>` only for a row without one."""
+    def key(n):
+        held = {**(getattr(n, "data", None) or {}), **(getattr(n, "attributes", None) or {})}
+        return str(held.get("periodo")), str(held.get("fase"))
+    return {key(n): n for n in nodes if type(n).__name__ == "EpochNode"}
+
+
 def test_8_the_epoch_row_is_in_the_epoch_fields(tmp_path):
     db = _db(tmp_path)
     graph = GraphProjector().populate_graph(db, sito=SITO)
-    epochs = {n.node_id: n for n in graph.nodes if type(n).__name__ == "EpochNode"}
-    e1 = epochs["epoch_1_1"]
+    epochs = _by_row(graph.nodes)
+    e1 = epochs[("1", "1")]
     assert (e1.start_time, e1.end_time) == (-100.0, 100.0)
     assert e1.name == "Late Roman" and e1.description == "IV-V secolo d.C."
     assert set(e1.attributes) == {"periodo", "fase"}
@@ -260,7 +269,7 @@ def test_8_the_epoch_row_is_in_the_epoch_fields(tmp_path):
         "periodo": "1", "fase": "1", "cron_iniziale": -100, "cron_finale": 100,
         "descrizione": "Late Roman", "datazione_estesa": "IV-V secolo d.C."}
     # epoch 2 has no datazione_estesa: the name stands for it
-    assert epoch_columns(epochs["epoch_2_1"])["datazione_estesa"] == "Early Medieval"
+    assert epoch_columns(epochs[("2", "1")])["datazione_estesa"] == "Early Medieval"
     doc, _g2, _w = _via_emjson(graph)
     for n in _nodes(doc):
         if n["node_type"] == "EpochNode":
@@ -271,18 +280,19 @@ def test_8_an_old_file_reads_the_epoch_fields_and_writes_them_back(tmp_path):
     db = _db(tmp_path)
     doc, _g, _w = _via_emjson(GraphProjector().populate_graph(db, sito=SITO))
     for n in _nodes(doc):      # the epoch as the projector wrote it up to dev143
-        if n["node_type"] == "EpochNode" and n["id"] == "epoch_1_1":
+        key = (str(n.get("data", {}).get("periodo")), str(n.get("data", {}).get("fase")))
+        if n["node_type"] == "EpochNode" and key == ("1", "1"):
             n.pop("description", None)
             n["data"].update(cron_iniziale="-100", cron_finale="100",
                              datazione_estesa="Late Roman")
-        if n["node_type"] == "EpochNode" and n["id"] == "epoch_2_1":
+        if n["node_type"] == "EpochNode" and key == ("2", "1"):
             n["data"].update(datazione_estesa="VI-VIII secolo")
     g2, warnings = parse_emjson(doc)
     assert any("periodizzazione fields" in w for w in warnings), warnings
-    eps = {n.node_id: n for n in g2.nodes if type(n).__name__ == "EpochNode"}
+    eps = _by_row(g2.nodes)
     for ep in eps.values():
         assert not {"cron_iniziale", "cron_finale", "datazione_estesa"} & set(ep.data or {})
-    assert eps["epoch_2_1"].description == "VI-VIII secolo"
+    assert eps[("2", "1")].description == "VI-VIII secolo"
     # the way back writes the missing periodisation row from the fields
     ins = tmp_path / "ep.sqlite"
     shutil.copy2(db, ins)
@@ -298,3 +308,67 @@ def test_8_an_old_file_reads_the_epoch_fields_and_writes_them_back(tmp_path):
                       "WHERE sito=? AND periodo=2", (SITO,)).fetchone()
     con.close()
     assert row == (100, 400, "Early Medieval", "VI-VIII secolo")
+
+
+# ------------------------------------------------- 8b. the epoch's id (#49)
+
+def _period_uuids(db):
+    con = sqlite3.connect(db)
+    out = {(str(p), str(f)): u for p, f, u in con.execute(
+        "SELECT periodo, fase, node_uuid FROM periodizzazione_table WHERE sito=?", (SITO,))}
+    con.close()
+    return out
+
+
+def test_8b_the_epoch_is_named_by_its_rows_node_uuid(tmp_path):
+    """Identity from the id, not from the name (E.D., 15 Dec 2026): the
+    same period keeps its id in every database it travels to."""
+    db = _db(tmp_path)
+    uuids = _period_uuids(db)
+    assert all(uuids.values())
+    epochs = _by_row(GraphProjector().populate_graph(db, sito=SITO).nodes)
+    assert {k: e.node_id for k, e in epochs.items()} == uuids
+    assert set(epochs[("1", "1")].attributes) == {"periodo", "fase"}   # data unchanged
+
+
+def test_8b_a_row_without_node_uuid_keeps_the_old_name(tmp_path):
+    db = _db(tmp_path)
+    con = sqlite3.connect(db)
+    con.execute("UPDATE periodizzazione_table SET node_uuid=NULL WHERE periodo=2")
+    con.commit()
+    con.close()
+    epochs = _by_row(GraphProjector().populate_graph(db, sito=SITO).nodes)
+    assert epochs[("2", "1")].node_id == "epoch_2_1"
+    assert epochs[("1", "1")].node_id == _period_uuids(db)[("1", "1")]
+
+
+def test_8b_the_way_back_writes_the_epochs_id_into_the_row(tmp_path):
+    db = _db(tmp_path)
+    uuids = _period_uuids(db)
+    _doc, g2, _w = _via_emjson(GraphProjector().populate_graph(db, sito=SITO))
+    other = tmp_path / "other.sqlite"
+    shutil.copy2(db, other)
+    con = sqlite3.connect(other)
+    con.execute("DELETE FROM periodizzazione_table WHERE periodo=2")        # a new period here
+    con.execute("UPDATE periodizzazione_table SET node_uuid=NULL WHERE periodo=1")  # made before #49
+    con.commit()
+    con.close()
+    GraphIngestor().populate_list(g2, other, sito=SITO, dry_run=False, create_missing_epochs=True)
+    assert _period_uuids(other) == uuids
+
+
+def test_8b_an_id_another_row_holds_is_not_written_twice(tmp_path):
+    """The node_uuid index is unique: a period whose id belongs to a row of
+    another site (a copy of the site under another name) is written
+    without one, and the ingest does not fail."""
+    db = _db(tmp_path)
+    _doc, g2, _w = _via_emjson(GraphProjector().populate_graph(db, sito=SITO))
+    copy = tmp_path / "copy.sqlite"
+    shutil.copy2(db, copy)
+    GraphIngestor().populate_list(g2, copy, sito="Copia", dry_run=False, create_missing_epochs=True)
+    con = sqlite3.connect(copy)
+    rows = con.execute("SELECT periodo, fase, node_uuid FROM periodizzazione_table "
+                       "WHERE sito='Copia'").fetchall()
+    con.close()
+    assert rows and all(u is None for _p, _f, u in rows)
+    assert _period_uuids(copy) == _period_uuids(db)                     # the original untouched

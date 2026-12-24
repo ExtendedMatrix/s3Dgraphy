@@ -919,16 +919,22 @@ class GraphProjector:
             epoch_by_key = {}  # (periodo:int, fase:str) -> EpochNode
             from ._db_handle import _columns_of
             try:
-                has_datazione = "datazione_estesa" in _columns_of(
-                    handle.engine, "periodizzazione_table")
+                period_cols = _columns_of(handle.engine, "periodizzazione_table")
             except Exception:
-                has_datazione = False
+                period_cols = set()
+            has_datazione = "datazione_estesa" in period_cols
+            # #49 (E.D., 15 Dec 2026): the epoch takes the row's node_uuid as
+            # its id, like units and EMStudio epochs — identity from the id,
+            # not from the name; `epoch_<periodo>_<fase>` only for a row
+            # that has none (or a database without the column).
+            has_node_uuid = "node_uuid" in period_cols
             try:
                 raw_rows = conn.execute(
                     text(
                         "SELECT periodo, fase, cron_iniziale, cron_finale, "
                         "descrizione, "
-                        + ("datazione_estesa " if has_datazione else "NULL ")
+                        + ("datazione_estesa, " if has_datazione else "NULL, ")
+                        + ("node_uuid " if has_node_uuid else "NULL ")
                         + "FROM periodizzazione_table"
                         + (" WHERE sito = :sito" if sito_filter is not None
                            else "")
@@ -958,12 +964,13 @@ class GraphProjector:
             rows_sorted = sorted(raw_rows, key=_sort_key)
 
             try:
-                for periodo, fase, cron_ini, cron_fin, descr, datazione \
-                        in rows_sorted:
+                for periodo, fase, cron_ini, cron_fin, descr, datazione, \
+                        row_uuid in rows_sorted:
                     if periodo is None:
                         continue
                     key = (int(periodo), str(fase) if fase is not None else "")
-                    node_id = f"epoch_{key[0]}_{key[1]}"
+                    node_id = (str(row_uuid).strip() if row_uuid and str(row_uuid).strip()
+                               else f"epoch_{key[0]}_{key[1]}")
                     # Skip if already present (idempotent on repeat
                     # invocation in single-graph mode).
                     if graph.find_node_by_id(node_id) is not None:
