@@ -10,9 +10,9 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev233 |
-| nodes datamodel | 1.6.85 |
-| connections datamodel | 1.6.81 |
+| s3dgraphy (library) | 1.6.0.dev234 |
+| nodes datamodel | 1.6.86 |
+| connections datamodel | 1.6.82 |
 | qualia datamodel | 1.6.37 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
@@ -23,7 +23,7 @@ Every figure on this page is read off the datamodels and the installed package a
 | HDT-O | 1.1 |
 | PROV-O | W3C Recommendation 2013-04-30 |
 | DLN | 2.0 |
-| CRMem | 1.6.46 |
+| CRMem | 1.6.47 |
 
 ## Node types
 
@@ -63,8 +63,8 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 
 | What | Count |
 | --- | --- |
-| public API callables | 339 |
-| test modules in tests/ | 364 |
+| public API callables | 343 |
+| test modules in tests/ | 365 |
 | test modules in tests/*/ | 85 |
 
 ## Alignment by ontology

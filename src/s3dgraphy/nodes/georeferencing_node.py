@@ -185,6 +185,33 @@ class GCPSetNode(Node):
                 or (p.get("local") and not p.get("excluded"))]
         return len(seen) >= self.MINIMUM_POINTS
 
+    def add_observation(self, point_id: str, image: str, pixel: Any) -> Dict[str, Any]:
+        """Where a point of the set was SEEN: on photograph ``image`` at
+        ``pixel`` [x, y] (MICRO «gli stati della collocazione», 24 Dec 2026: a
+        set is born from a survey with names and coordinates, and the
+        observations on the photographs are added after). Validated as at
+        construction; the same observation twice is one. Returns the point."""
+        pid = str(point_id or "").strip()
+        point = next((p for p in self.points if p["id"] == pid), None)
+        if point is None:
+            raise GeoreferencingError(
+                f"no control point {pid!r} in this set: an observation of a "
+                f"point the survey did not measure controls nothing")
+        image = str(image or "").strip()
+        if not image:
+            raise GeoreferencingError(
+                f"an observation of {pid!r} names no image: a pixel without a "
+                f"photograph cannot be re-measured")
+        if (not isinstance(pixel, (list, tuple)) or len(pixel) != 2
+                or not all(isinstance(c, (int, float)) for c in pixel)):
+            raise GeoreferencingError(
+                f"an observation of {pid!r} on {image!r} has no [x, y] pixel")
+        obs = {"image": image, "pixel": [float(pixel[0]), float(pixel[1])]}
+        if obs not in point["observations"]:
+            point["observations"].append(obs)
+        self.data["points"] = self.points
+        return point
+
     def gcp_list(self, *, crs: Optional[str] = None) -> str:
         """The set as ODM's ``gcp_list.txt`` — the one format the engine reads.
 
@@ -234,6 +261,25 @@ class RegistrationTransformNode(Node):
     read as «I don't know», never as metric. Declared, never watched: what to
     do with a model that is not metric beside one that is is the assembling
     tool's decision (:func:`s3dgraphy.photogrammetry.is_metric`).
+
+    **The four components** (MICRO «gli stati della collocazione», E.D. 24 Dec
+    2026). The scale is one of FOUR things a placement fixes, and each comes
+    from somewhere of its own: the ``scale``, the ``levelling`` (the rotations
+    about X and Y — which way is up), the ``orientation`` (the rotation about
+    Z — where the north is) and the ``position`` (X, Y, Z). Each has its
+    origin, ``<component>_origin``, one of :attr:`ORIGINS`: ``control`` (ground
+    control points), ``prior`` (a sensor or a known measure) or ``arbitrary``;
+    absent = «I don't know». ``scale_origin`` is the scale component, as it was.
+    A ``prior`` may say WHICH sensor, ``<component>_sensor``, one of
+    :attr:`PRIOR_SENSORS` (a LiDAR, the gravity of an IMU, a compass, a GNSS, a
+    measured distance) — the detail is optional, and it is refused on anything
+    but a prior. A LiDAR scan is in scale and nothing else: ``scale_origin
+    prior`` (sensor ``lidar``), the other three ``arbitrary`` or unsaid. A
+    placement whose four origins are all measured (control or prior) PLACES the
+    model (:attr:`placed`, :func:`s3dgraphy.photogrammetry.is_placed`) — which
+    is not the same as georeferenced: four priors may place a model in a frame
+    with no name. The terms are the SKOS module em-placement (ExtendedMatrix
+    vocabularies).
     """
 
     node_type = "registration_transform"
@@ -246,6 +292,17 @@ class RegistrationTransformNode(Node):
     #: the origins whose scale is a measured one
     METRIC_SCALE_ORIGINS = (SCALE_CONTROL, SCALE_PRIOR)
 
+    #: the four components of a placement, each with its own origin (MICRO «gli
+    #: stati della collocazione», 24 Dec 2026): scale; levelling, the rotations
+    #: about X and Y; orientation, the rotation about Z (the north); position
+    COMPONENTS = ("scale", "levelling", "orientation", "position")
+    #: the origins of any component — the scale's three
+    ORIGINS = SCALE_ORIGINS
+    #: the origins that are a measure, of any component
+    MEASURED_ORIGINS = METRIC_SCALE_ORIGINS
+    #: what a ``prior`` may say it comes from (keys of em-placement)
+    PRIOR_SENSORS = ("lidar", "imu_gravity", "compass", "gnss", "measured_distance")
+
     def __init__(self, node_id: str, name: str = "Registration",
                  rotation: Optional[List[List[float]]] = None,
                  translation: Optional[List[float]] = None,
@@ -255,22 +312,32 @@ class RegistrationTransformNode(Node):
                  residuals: Optional[Dict[str, float]] = None,
                  description: str = "",
                  data: Optional[Dict[str, Any]] = None,
-                 scale_origin: Optional[str] = None):
+                 scale_origin: Optional[str] = None,
+                 levelling_origin: Optional[str] = None,
+                 orientation_origin: Optional[str] = None,
+                 position_origin: Optional[str] = None,
+                 sensors: Optional[Dict[str, str]] = None):
         super().__init__(node_id=node_id, name=name, description=description)
         self.data = dict(data or {})
-        if scale_origin is None:
-            scale_origin = self.data.get("scale_origin")
-        if isinstance(scale_origin, str):
-            scale_origin = scale_origin.strip() or None
-        if scale_origin is not None and scale_origin not in self.SCALE_ORIGINS:
-            raise GeoreferencingError(
-                f"scale_origin {scale_origin!r}: the scale of a placement comes "
-                f"from {', '.join(self.SCALE_ORIGINS)} — or it is not declared")
-        self.scale_origin = scale_origin
-        if scale_origin is None:
-            self.data.pop("scale_origin", None)
-        else:
-            self.data["scale_origin"] = scale_origin
+        given = {"scale": scale_origin, "levelling": levelling_origin,
+                 "orientation": orientation_origin, "position": position_origin}
+        for component in self.COMPONENTS:
+            origin = given[component]
+            if origin is None:
+                origin = self.data.get(f"{component}_origin")
+            if isinstance(origin, str):
+                origin = origin.strip() or None
+            if origin is not None and origin not in self.ORIGINS:
+                raise GeoreferencingError(
+                    f"{component}_origin {origin!r}: the {component} of a "
+                    f"placement comes from {', '.join(self.ORIGINS)} — or it is "
+                    f"not declared")
+            setattr(self, f"{component}_origin", origin)
+            if origin is None:
+                self.data.pop(f"{component}_origin", None)
+            else:
+                self.data[f"{component}_origin"] = origin
+        self._set_sensors(sensors)
         self.rotation = self._identity() if rotation is None else self._rotation(rotation)
         self.translation = ([0.0, 0.0, 0.0] if translation is None
                             else self._vector(translation))
@@ -285,6 +352,55 @@ class RegistrationTransformNode(Node):
         self.data.update({"rotation": self.rotation, "translation": self.translation,
                           "scale": self.scale, "crs": self.crs, "rms": self.rms,
                           "residuals": self.residuals})
+
+    def _set_sensors(self, sensors: Optional[Dict[str, str]]) -> None:
+        """The sensor of each prior, from the call or from ``data``: refused on
+        a component that does not exist, on one that is not ``prior``, and
+        outside :attr:`PRIOR_SENSORS`."""
+        given = dict(sensors or {})
+        for key in given:
+            if key not in self.COMPONENTS:
+                raise GeoreferencingError(
+                    f"a sensor for {key!r}: the components of a placement are "
+                    f"{', '.join(self.COMPONENTS)}")
+        for component in self.COMPONENTS:
+            sensor = given.get(component)
+            if sensor is None:
+                sensor = self.data.get(f"{component}_sensor")
+            if isinstance(sensor, str):
+                sensor = sensor.strip() or None
+            if sensor is None:
+                self.data.pop(f"{component}_sensor", None)
+                continue
+            if sensor not in self.PRIOR_SENSORS:
+                raise GeoreferencingError(
+                    f"{component}_sensor {sensor!r}: a prior comes from "
+                    f"{', '.join(self.PRIOR_SENSORS)}")
+            if getattr(self, f"{component}_origin") != self.SCALE_PRIOR:
+                raise GeoreferencingError(
+                    f"{component}_sensor {sensor!r} on a {component} whose origin "
+                    f"is {getattr(self, f'{component}_origin')!r}: a sensor "
+                    f"details a prior, and only a prior")
+            self.data[f"{component}_sensor"] = sensor
+
+    @property
+    def origins(self) -> Dict[str, Optional[str]]:
+        """The declared origin of each component (``None`` = not declared). On
+        a graph, prefer :func:`s3dgraphy.photogrammetry.placement_origins_of`,
+        which also reads the shape of a transform written before."""
+        return {c: getattr(self, f"{c}_origin", None) for c in self.COMPONENTS}
+
+    @property
+    def sensors(self) -> Dict[str, str]:
+        """The sensor said for each prior that says one."""
+        return {c: self.data[f"{c}_sensor"] for c in self.COMPONENTS
+                if self.data.get(f"{c}_sensor")}
+
+    @property
+    def placed(self) -> bool:
+        """True only when all four components are DECLARED measured (control or
+        prior). «I don't know» is never measured."""
+        return all(o in self.MEASURED_ORIGINS for o in self.origins.values())
 
     @staticmethod
     def _identity() -> List[List[float]]:

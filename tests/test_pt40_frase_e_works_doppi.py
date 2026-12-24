@@ -33,7 +33,7 @@ TEMPLU = Path("/tmp/pt40/T/EM/TempluMare_v14.em.json")
 
 def test_is_in_functional_unit_has_its_phrase_member_first():
     conn = json.loads((CFG / "s3Dgraphy_connections_datamodel.json").read_text(encoding="utf-8"))
-    assert conn["s3Dgraphy_connections_model_version"] == "1.6.81"  #   1.6.74 MICRO-PT56 (includes_study from a StudyNode: the sub-study);  1.6.71 MICRO-DM1 (sampled_from);1.6.70 MICRO-PT46 (is_referred_to_by, HP25 to a document); 1.6.69 MICRO-PT45 (had_target, identified_with);1.6.68 MICRO-PT43
+    assert conn["s3Dgraphy_connections_model_version"] == "1.6.82"  #   1.6.74 MICRO-PT56 (includes_study from a StudyNode: the sub-study);  1.6.71 MICRO-DM1 (sampled_from);1.6.70 MICRO-PT46 (is_referred_to_by, HP25 to a document); 1.6.69 MICRO-PT45 (had_target, identified_with);1.6.68 MICRO-PT43
     edge = conn["edge_types"]["is_in_functional_unit"]
     assert edge["ui_phrase"] == {"as_source": "{node} in functional unit {x}",
                                  "as_target": "{x} in functional unit {node}"}

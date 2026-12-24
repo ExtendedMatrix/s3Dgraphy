@@ -1877,6 +1877,49 @@ def is_metric(graph, model_id: str) -> bool:
     return _read(graph, model_id)
 
 
+def placement_origins_of(graph, transform_id: str) -> Dict[str, Optional[str]]:
+    """Where each component of a placement comes from — ``{scale, levelling,
+    orientation, position}`` → ``control``, ``prior``, ``arbitrary`` or
+    ``None`` («I don't know»), declared or deduced from the shape (MICRO «gli
+    stati della collocazione», 24 Dec 2026). Read-only."""
+    from .photogrammetry import placement_origins_of as _read
+    return _read(graph, transform_id)
+
+
+def is_placed(graph, model_id: str) -> bool:
+    """Is this model PLACED («collocato»)? True when one of its placements has
+    all four components — scale, levelling, orientation, position — measured
+    (control or prior). A LiDAR scan is in scale but not placed. Placed is not
+    georeferenced. A reading, not a check. Read-only."""
+    from .photogrammetry import is_placed as _read
+    return _read(graph, model_id)
+
+
+def gcp_set_from_survey(text: str, node_id: str, *, crs: Optional[str] = None,
+                        survey: Optional[str] = None,
+                        name: str = "Ground control points") -> Dict[str, Any]:
+    """A control set BORN FROM A SURVEY (MICRO «gli stati della collocazione»,
+    24 Dec 2026): the points of a total station's file or a CSV (``id x y
+    z``, a header followed — see :func:`parse_control_points`), each with its
+    name and its coordinates, no observation yet (they are added after, with
+    ``GCPSetNode.add_observation``). ``survey`` is the id of the ResourceNode
+    of that file: the set is linked to it by ``has_linked_resource``, the
+    file the set's content is stored on.
+
+    Returns ``{gcp_set: GCPSetNode, edges: [{source, target, edge_type}],
+    skipped: [{line, why}], delimiter, columns}`` — the caller adds them to
+    the graph. A file with no point is refused (GeoreferencingError)."""
+    from .geometry.registration import gcp_set_from_survey as _read
+    return _read(text, node_id, crs=crs, survey=survey, name=name)
+
+
+def surveys_of(graph, gcp_set_id: str) -> List[str]:
+    """The files of the survey a control set was read from (the ids of the
+    ResourceNodes it ``has_linked_resource``). Read-only."""
+    from .geometry.registration import surveys_of as _read
+    return _read(graph, gcp_set_id)
+
+
 def gcp_set(node_id: str, points, *, crs: Optional[str] = None,
             name: str = "Ground control points"):
     """A control set, validated on construction. Raises on a point that
@@ -1890,16 +1933,27 @@ def registration_transform(node_id: str = "registration", *,
                            rotation=None, translation=None, scale: float = 1.0,
                            crs: Optional[str] = None, rms: Optional[float] = None,
                            residuals=None, name: str = "Registration",
-                           scale_origin: Optional[str] = None):
+                           scale_origin: Optional[str] = None,
+                           levelling_origin: Optional[str] = None,
+                           orientation_origin: Optional[str] = None,
+                           position_origin: Optional[str] = None,
+                           sensors: Optional[Dict[str, str]] = None):
     """A placement, stated. Optional: `build_photogrammetry_delta` makes the
     canonical one for the mode when none is given — pass one only when the
     engine reported real parameters. `scale_origin` is where its scale comes
-    from: ``control``, ``prior`` or ``arbitrary`` (None = not declared)."""
+    from: ``control``, ``prior`` or ``arbitrary`` (None = not declared); the
+    levelling (X/Y), the orientation (Z, north) and the position say theirs
+    the same way, and `sensors` which sensor a prior comes from
+    (``{"scale": "lidar"}``; MICRO «gli stati della collocazione»)."""
     from .nodes.georeferencing_node import RegistrationTransformNode
     return RegistrationTransformNode(node_id, name=name, rotation=rotation,
                                      translation=translation, scale=scale,
                                      crs=crs, rms=rms, residuals=residuals,
-                                     scale_origin=scale_origin)
+                                     scale_origin=scale_origin,
+                                     levelling_origin=levelling_origin,
+                                     orientation_origin=orientation_origin,
+                                     position_origin=position_origin,
+                                     sensors=sensors)
 
 
 def fit_registration(local, world, *, scale: bool = False, ids=None, use=None) -> Dict[str, Any]:

@@ -5,6 +5,32 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The states of a placement; the control points born from a survey** (MICRO «gli stati della
+  collocazione di un modello, e i GCP del rilievo», 24 December 2026, E.D.). Nodes and node
+  registry **1.6.86**, connections **1.6.82**, em.ttl **1.6.47**; qualia, visual rules and
+  translations unchanged. (1) **Four components, each with its origin**:
+  `RegistrationTransformNode` declares `scale_origin` (as before), `levelling_origin` (the
+  rotations about X and Y), `orientation_origin` (the rotation about Z, the north) and
+  `position_origin` (X, Y, Z), each `control` · `prior` · `arbitrary`, absent = «I don't know»;
+  a prior may say its sensor, `sensors={"scale": "lidar", …}` → `data.<component>_sensor`, one
+  of `lidar` · `imu_gravity` · `compass` · `gnss` · `measured_distance` (`PRIOR_SENSORS`),
+  refused on anything but a prior. `node.origins`, `node.sensors`, `node.placed`.
+  **`is_placed(graph, model_id)`** («collocato»: ONE placement with all four measured) and
+  **`placement_origins_of(graph, transform_id)`** (declared, else deduced: a transform with a
+  control set is control on all four), both in `s3dgraphy.photogrammetry` and `api`. Placed is
+  not georeferenced. `build_photogrammetry_delta(origins=…, sensors=…)`: absolute mode writes
+  control on all four, local never control, a conflicting transform is refused.
+  `registration_nodes` (a registration by points) writes control on levelling, orientation and
+  position, and on the scale only when it fitted one; a transform with `data.scaled` false is no
+  longer deduced scale-control. RDF `em:levellingOrigin`, `em:orientationOrigin`,
+  `em:positionOrigin`, `em:<component>Sensor`, read back. A LiDAR scan: scale prior (lidar), the
+  rest arbitrary — metric, not placed. (2) **The vocabulary**: the SKOS module `em-placement`
+  (ExtendedMatrix/vocabularies 0.1.0, components, origins and sensors, it/en), `scheme` on each
+  property. (3) **The GCPs are born from a survey**: `has_linked_resource` admits `GCPSetNode`
+  as a source, to the ResourceNode of the survey's file; **`api.gcp_set_from_survey(text,
+  node_id, crs=…, survey=…)`** reads the points (name and coordinates, no observation) and
+  gives the edge; `api.surveys_of`; `GCPSetNode.add_observation(point, image, pixel)` adds where
+  a point was seen. Tests `tests/test_gli_stati_della_collocazione.py`.
 - **Existence, expected on six types alike; the class of a quale for its aliases** (MICRO-PT104,
   23 December 2026; E.D. 09:06, «Sì a tutto» on the questions of the PT102 report). Qualia
   **1.6.37**; no other datamodel moves. (1) **`expected_for`**, a declarative field of a quale

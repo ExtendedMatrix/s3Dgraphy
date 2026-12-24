@@ -5,7 +5,7 @@ includes_study
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.85, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.86, connections 1.6.82) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links an HC13 Project to an HC9 Study carried out within it, and (1.6.74) a MAIN study to a SUB-STUDY that is part of it (the em.json's study in the shelf → the study of one of its graphs: the monument → one block).*
 

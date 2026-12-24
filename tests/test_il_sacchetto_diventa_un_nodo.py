@@ -54,7 +54,7 @@ def _edges(g, edge_type):
 
 def test_the_bag_is_a_node_type_of_the_datamodel():
     dm = _load("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.85"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.86"
     bag = dm["sample_nodes"]["FindsBagNode"]
     assert bag["parent"] == "Node" and bag["abbreviation"] == "BAG"
     for key in ("description", "scope_note", "symbol", "mapping", "properties_note"):
@@ -72,7 +72,7 @@ def test_the_bag_is_a_node_type_of_the_datamodel():
     walk(dm)
     assert abbreviations.count("BAG") == 1
     reg = _load("node_registry.generated.json")
-    assert reg["s3Dgraphy_data_model_version"] == "1.6.85"
+    assert reg["s3Dgraphy_data_model_version"] == "1.6.86"
     assert reg["node_types"]["FindsBagNode"]["parent"] == "Node"
     assert reg["node_types"]["FindsBagNode"]["node_type"] == "finds_bag"
     assert FindsBagNode.node_type == "finds_bag"
@@ -92,7 +92,7 @@ def test_the_cidoc_class_of_the_bag_is_said_in_one_place():
 
 def test_the_edges_of_the_bag():
     cd = _load("s3Dgraphy_connections_datamodel.json")
-    assert cd["s3Dgraphy_connections_model_version"] == "1.6.81"
+    assert cd["s3Dgraphy_connections_model_version"] == "1.6.82"
     et = cd["edge_types"]
     c = et["collected_from"]
     assert c["allowed_connections"] == {**c["allowed_connections"],
@@ -131,7 +131,7 @@ def test_em_ttl_declares_the_two_shortcuts_on_e18():
         assert (prop, rdflib.RDF.type, rdflib.OWL.ObjectProperty) in g
         assert (prop, rdflib.RDFS.domain, CRM.E18_Physical_Thing) in g
         assert (prop, rdflib.RDFS.range, CRM.E18_Physical_Thing) in g
-    assert "1.6.46" in {str(o) for o in g.objects(None, rdflib.OWL.versionInfo)}
+    assert "1.6.47" in {str(o) for o in g.objects(None, rdflib.OWL.versionInfo)}
 
 
 def test_the_counts_are_the_bags_and_the_old_quale_is_superseded():

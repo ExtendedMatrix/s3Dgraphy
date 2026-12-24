@@ -5,7 +5,7 @@ GraphNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.85, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.86, connections 1.6.82) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Represents the EM graph itself as a node, used as anchor for graph-wide metadata (author, license, embargo, default epoch, project-level provenance).*
 

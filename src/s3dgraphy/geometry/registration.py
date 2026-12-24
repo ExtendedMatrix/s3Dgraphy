@@ -373,6 +373,50 @@ def pair_by_name(local: Iterable[Dict[str, Any]], world: Iterable[Dict[str, Any]
     return {"pairs": pairs, "only_local": only_local, "only_world": only_world}
 
 
+# ── a control set born from a survey ─────────────────────────────────────────
+
+def gcp_set_from_survey(text: str, node_id: str, *, crs: Optional[str] = None,
+                        survey: Optional[str] = None,
+                        name: str = "Ground control points") -> Dict[str, Any]:
+    """The control set of a survey's file (MICRO «gli stati della collocazione»,
+    E.D. 24 Dec 2026): each point read by :func:`parse_points` becomes a
+    control point with its name and its world coordinates, and no observation
+    — where it was seen on the photographs is added after
+    (``GCPSetNode.add_observation``). ``survey``, the ResourceNode of the file,
+    gets the edge ``has_linked_resource`` from the set: the set's content is
+    stored on that file (P67 refers to, CRMdig L19 stores). The lines that are
+    not points are said in ``skipped``, never guessed. No point at all is
+    refused: a survey that measured nothing controls nothing."""
+    from ..nodes.georeferencing_node import GCPSetNode, GeoreferencingError
+    from .frame import normalise_crs
+    read = parse_points(text)
+    if not read["points"]:
+        raise GeoreferencingError(
+            "no point in this survey: a control set is born from measured "
+            "points, a name and three coordinates each")
+    points = [{"id": p["id"], "world": list(p["xyz"]), "observations": []}
+              for p in read["points"]]
+    gcp = GCPSetNode(node_id, name=name, points=points,
+                     crs=normalise_crs(crs) if crs else None)
+    edges = []
+    if survey:
+        edges.append({"source": node_id, "target": str(survey),
+                      "edge_type": "has_linked_resource"})
+    return {"gcp_set": gcp, "edges": edges, "skipped": read["skipped"],
+            "delimiter": read["delimiter"], "columns": read["columns"]}
+
+
+def surveys_of(graph, gcp_set_id: str) -> List[str]:
+    """The ResourceNodes a control set ``has_linked_resource`` — the files of
+    the survey it was read from."""
+    out = []
+    for e in getattr(graph, "edges", []) or []:
+        if (getattr(e, "edge_type", None) == "has_linked_resource"
+                and getattr(e, "edge_source", None) == gcp_set_id):
+            out.append(e.edge_target)
+    return out
+
+
 # ── what the graph holds ─────────────────────────────────────────────────────
 
 def registration_nodes(fit: Dict[str, Any], points: Sequence[Dict[str, Any]], *,
@@ -397,10 +441,18 @@ def registration_nodes(fit: Dict[str, Any], points: Sequence[Dict[str, Any]], *,
             entry["excluded"] = True
         gcp_points.append(entry)
     gcp = GCPSetNode(gcp_id, name=gcp_name, points=gcp_points, crs=crs_n)
+    # MICRO «gli stati della collocazione» (24 Dec 2026): the pairs fixed the
+    # rotation and the translation — levelling, orientation and position come
+    # from the control; the scale only when it was fitted, else it stays the
+    # model's own and is not said here
+    control = RegistrationTransformNode.SCALE_CONTROL
     rt = RegistrationTransformNode(transform_id, name=name, rotation=fit["rotation"],
                                    translation=fit["translation"], scale=float(fit.get("scale") or 1.0),
                                    crs=crs_n, rms=fit.get("rms"), residuals=fit.get("residuals") or {},
-                                   description=description)
+                                   description=description,
+                                   scale_origin=control if fit.get("scaled") else None,
+                                   levelling_origin=control, orientation_origin=control,
+                                   position_origin=control)
     rt.data["mean"] = fit.get("mean")
     rt.data["scaled"] = bool(fit.get("scaled"))
     rt.data["method"] = "points"

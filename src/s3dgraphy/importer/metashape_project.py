@@ -1673,6 +1673,11 @@ def _apply_placement(graph: Any, delta: Any, model_id: str) -> None:
                 rotation=d.get("rotation"), translation=d.get("translation"),
                 scale=d.get("scale") or 1.0, crs=d.get("crs"),
                 scale_origin=d.get("scale_origin"),
+                levelling_origin=d.get("levelling_origin"),
+                orientation_origin=d.get("orientation_origin"),
+                position_origin=d.get("position_origin"),
+                sensors={c: d[f"{c}_sensor"] for c in RegistrationTransformNode.COMPONENTS
+                         if d.get(f"{c}_sensor")},
                 description=payload.get("description") or "")
         else:
             node = GCPSetNode(payload["id"], name=payload.get("name") or "",

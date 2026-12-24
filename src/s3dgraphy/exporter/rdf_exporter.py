@@ -2965,9 +2965,16 @@ class RDFExporter:
             # MICRO fotogrammetria (23 Dec 2026): where the scale comes from,
             # only when declared — an absent origin is «I don't know», and a
             # default written here would become an assertion that travels.
-            origin = data.get("scale_origin")
-            if origin:
-                ctx.add((node_iri, EM.scaleOrigin, Literal(str(origin))))
+            # MICRO «gli stati della collocazione» (24 Dec 2026): the same for
+            # the four components — em:<component>Origin, and the sensor of a
+            # prior as em:<component>Sensor — each only when declared
+            for component in ("scale", "levelling", "orientation", "position"):
+                origin = data.get(f"{component}_origin")
+                if origin:
+                    ctx.add((node_iri, EM[f"{component}Origin"], Literal(str(origin))))
+                sensor = data.get(f"{component}_sensor")
+                if sensor:
+                    ctx.add((node_iri, EM[f"{component}Sensor"], Literal(str(sensor))))
 
     @staticmethod
     def product_iri(node_iri: URIRef, record: Dict[str, Any]) -> URIRef:

@@ -5,7 +5,7 @@ is_referred_to_by
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.85, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.86, connections 1.6.82) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links a WORK (FunctionalUnitNodeGroup) or a STUDY (StudyNode) to a DOCUMENT that speaks of it — its LITERATURE, the entry of an annotated bibliography (MICRO-PT46, E.D.*
 

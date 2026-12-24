@@ -207,7 +207,7 @@ def test_identified_with_admits_a_movable_object():
     path = os.path.join(os.path.dirname(s3dgraphy.__file__), "JSON_config",
                         "s3Dgraphy_connections_datamodel.json")
     conn = json.load(open(path, encoding="utf-8"))
-    assert conn["s3Dgraphy_connections_model_version"] == "1.6.81"
+    assert conn["s3Dgraphy_connections_model_version"] == "1.6.82"
     targets = conn["edge_types"]["identified_with"]["allowed_connections"]["target"]
     assert "SpecialFindUnit" in targets and "FunctionalUnitNodeGroup" in targets
 

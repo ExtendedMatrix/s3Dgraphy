@@ -5,7 +5,7 @@ GCPSetNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.85, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.86, connections 1.6.82) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *The set of ground control points a registration was (or will be) solved from.*
 
@@ -35,7 +35,7 @@ The set of ground control points a registration was (or will be) solved from. da
 Edges
 -----
 
-**Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`
+**Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_linked_resource <edge-has_linked_resource>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`
 
 **Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_gcp_set <edge-has_gcp_set>`, :ref:`studied_specifically <edge-studied_specifically>`
 

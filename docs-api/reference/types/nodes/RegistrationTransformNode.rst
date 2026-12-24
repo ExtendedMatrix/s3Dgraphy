@@ -5,7 +5,7 @@ RegistrationTransformNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.85, connections 1.6.81) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.86, connections 1.6.82) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *The 7-parameter similarity (rotation 3x3 row-major, translation [x,y,z], positive scale) that places a produced model, with data.rms and data.residuals — the error bar, stored beside the claim rather than in a log nobody keeps.*
 
@@ -43,6 +43,20 @@ Fields
      - Mapping / note
    * - ``scale_origin``
      - em:scaleOrigin
+   * - ``levelling_origin``
+     - em:levellingOrigin
+   * - ``orientation_origin``
+     - em:orientationOrigin
+   * - ``position_origin``
+     - em:positionOrigin
+   * - ``scale_sensor``
+     - em:scaleSensor
+   * - ``levelling_sensor``
+     - em:levellingSensor
+   * - ``orientation_sensor``
+     - em:orientationSensor
+   * - ``position_sensor``
+     - em:positionSensor
 
 Edges
 -----

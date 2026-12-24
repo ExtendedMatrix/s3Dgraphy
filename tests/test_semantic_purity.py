@@ -215,7 +215,11 @@ def test_the_photogrammetry_package_is_semantics_only():
         # the scale's origin named, and three READINGS of the graph — still
         # nothing that runs
         "ProducedOutput", "PRODUCT_ROLES", "SCALE_ORIGINS",
-        "model_products", "scale_origin_of", "is_metric"])
+        "model_products", "scale_origin_of", "is_metric",
+        # MICRO «gli stati della collocazione» (24 Dec 2026): the four
+        # components named, two more readings — still nothing that runs
+        "PLACEMENT_COMPONENTS", "PRIOR_SENSORS",
+        "placement_origins_of", "is_placed"])
     files = sorted(p.name for p in
                    (SRC / "photogrammetry").iterdir() if p.suffix == ".py")
     assert files == ["__init__.py", "delta.py"]

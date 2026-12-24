@@ -71,6 +71,13 @@ PRODUCT_ROLES = ("mesh", "cameras", "point_cloud", "archive")
 #: where the scale of a placement comes from — the node's own tuple
 SCALE_ORIGINS = RegistrationTransformNode.SCALE_ORIGINS
 
+#: the four components of a placement (MICRO «gli stati della collocazione»,
+#: E.D. 24 Dec 2026) — scale, levelling (X/Y), orientation (Z, north),
+#: position — each with an origin among :data:`SCALE_ORIGINS`
+PLACEMENT_COMPONENTS = RegistrationTransformNode.COMPONENTS
+#: what a ``prior`` may say it comes from — the node's own tuple
+PRIOR_SENSORS = RegistrationTransformNode.PRIOR_SENSORS
+
 
 @dataclass
 class ProducedModel:
@@ -202,7 +209,9 @@ def build_photogrammetry_delta(*,
                                at: Optional[str] = None,
                                warnings: Optional[Sequence[str]] = None,
                                products: Optional[Sequence[Any]] = None,
-                               scale_origin: Optional[str] = None
+                               scale_origin: Optional[str] = None,
+                               origins: Optional[Dict[str, str]] = None,
+                               sensors: Optional[Dict[str, str]] = None
                                ) -> PhotogrammetryDelta:
     """The DTC provenance of one reconstruction, as a delta somebody applies.
 
@@ -243,6 +252,15 @@ def build_photogrammetry_delta(*,
     the shape cannot support it (``control`` with no control set, anything but
     ``control`` with one) or when a caller's transform declares another.
 
+    ``origins`` (MICRO «gli stati della collocazione», 24 Dec 2026) declares the
+    origin of the other components — ``{"levelling": …, "orientation": …,
+    "position": …}`` (``"scale"`` too, the same as ``scale_origin``) — under the
+    same rules: absolute mode writes ``control`` on all four, local mode never
+    ``control``, a caller's transform that says otherwise is refused, and an
+    unsaid one stays unsaid. ``sensors`` says which sensor a ``prior`` comes
+    from (``{"scale": "lidar"}``, keys of :data:`PRIOR_SENSORS`); refused on
+    anything but a prior.
+
     The author is NOT defaulted. A writing act without one is refused by
     :func:`s3dgraphy.contract.core.invoke`, and the delta carries whatever it was
     given so that refusal fires where it belongs.
@@ -276,6 +294,53 @@ def build_photogrammetry_delta(*,
             message="control points were given but the mode is 'local': the "
                     "graph would record evidence that registered nothing. Say "
                     "mode='absolute'.")
+
+    origins = dict(origins or {})
+    for key in origins:
+        if key not in PLACEMENT_COMPONENTS:
+            return PhotogrammetryDelta(
+                ok=False,
+                message=f"unknown component {key!r} of a placement: the "
+                        f"components are {PLACEMENT_COMPONENTS}")
+    if origins.get("scale") is not None:
+        if scale_origin is not None and scale_origin != origins["scale"]:
+            return PhotogrammetryDelta(
+                ok=False,
+                message=f"scale_origin {scale_origin!r} and origins['scale'] "
+                        f"{origins['scale']!r}: one placement has one scale")
+        scale_origin = origins["scale"]
+    resolved: Dict[str, Optional[str]] = {}
+    for component in PLACEMENT_COMPONENTS[1:]:
+        origin = origins.get(component)
+        if origin is not None and origin not in SCALE_ORIGINS:
+            return PhotogrammetryDelta(
+                ok=False,
+                message=f"unknown {component}_origin {origin!r}: it is one of "
+                        f"{SCALE_ORIGINS}, or left out when nobody knows")
+        declared = getattr(transform, f"{component}_origin", None) if transform else None
+        if declared is not None and origin is not None and declared != origin:
+            return PhotogrammetryDelta(
+                ok=False,
+                message=f"the transform says its {component} comes from "
+                        f"{declared!r} and the call says {origin!r}: one "
+                        f"placement has one {component}")
+        origin = origin or declared
+        if mode == "absolute":
+            if origin not in (None, RegistrationTransformNode.SCALE_CONTROL):
+                return PhotogrammetryDelta(
+                    ok=False,
+                    message=f"absolute mode takes its {component} from the "
+                            f"control points: {component}_origin is 'control', "
+                            f"not {origin!r}")
+            origin = RegistrationTransformNode.SCALE_CONTROL
+        elif origin == RegistrationTransformNode.SCALE_CONTROL:
+            return PhotogrammetryDelta(
+                ok=False,
+                message=f"{component}_origin 'control' in local mode: there is "
+                        f"no control set for the {component} to come from. A "
+                        f"sensor or a known measure is 'prior'; neither is "
+                        f"'arbitrary'.")
+        resolved[component] = origin
 
     if scale_origin is not None and scale_origin not in SCALE_ORIGINS:
         return PhotogrammetryDelta(
@@ -361,6 +426,24 @@ def build_photogrammetry_delta(*,
     if scale_origin is not None and transform.scale_origin is None:
         transform.scale_origin = scale_origin
         transform.data["scale_origin"] = scale_origin
+    for component, origin in resolved.items():
+        if origin is not None and getattr(transform, f"{component}_origin", None) is None:
+            setattr(transform, f"{component}_origin", origin)
+            transform.data[f"{component}_origin"] = origin
+    if sensors or transform.sensors:
+        merged = dict(transform.sensors)
+        for component, sensor in (sensors or {}).items():
+            if merged.get(component) not in (None, sensor):
+                return PhotogrammetryDelta(
+                    ok=False,
+                    message=f"the transform says its {component} prior is "
+                            f"{merged[component]!r} and the call says "
+                            f"{sensor!r}: one prior has one sensor")
+            merged[component] = sensor
+        try:
+            transform._set_sensors(merged)
+        except Exception as exc:  # GeoreferencingError: said, not raised
+            return PhotogrammetryDelta(ok=False, message=str(exc))
     transform_id = stable_id("registration", model_id, mode)
     transform.node_id = transform_id
     nodes.append(_payload(transform, author, at))
@@ -462,21 +545,67 @@ def scale_origin_of(graph: Any, transform_id: str) -> Optional[str]:
 
     The declaration (``data.scale_origin``) wins. A transform written before it
     existed is read by its shape: one that ``has_gcp_set`` points at a control
-    set is ``control``. Otherwise ``None`` — «I don't know», which no reader
-    may take for metric.
+    set is ``control`` — unless it says it was fitted WITHOUT the scale
+    (``data.scaled`` false, a registration by points that kept the model's own
+    scale: then the control gave no scale). Otherwise ``None`` — «I don't
+    know», which no reader may take for metric.
     """
+    return placement_origins_of(graph, transform_id)["scale"]
+
+
+def placement_origins_of(graph: Any, transform_id: str) -> Dict[str, Optional[str]]:
+    """Where each component of this placement comes from — ``{scale,
+    levelling, orientation, position}`` → ``control`` · ``prior`` ·
+    ``arbitrary`` · ``None`` (MICRO «gli stati della collocazione», 24 Dec
+    2026).
+
+    The declaration (``data.<component>_origin``) wins. Undeclared, the shape
+    is read as :func:`scale_origin_of` reads it: a transform that
+    ``has_gcp_set`` points at a control set took every component from it
+    (the scale only when it was fitted with one). Otherwise ``None``.
+    """
+    out: Dict[str, Optional[str]] = {c: None for c in PLACEMENT_COMPONENTS}
     node = _node(graph, transform_id)
     if node is None:
-        return None
-    declared = getattr(node, "scale_origin", None) or (
-        (getattr(node, "data", None) or {}).get("scale_origin"))
-    if declared in SCALE_ORIGINS:
-        return declared
+        return out
+    data = getattr(node, "data", None) or {}
+    controlled = None
+    for component in PLACEMENT_COMPONENTS:
+        declared = getattr(node, f"{component}_origin", None) or data.get(f"{component}_origin")
+        if declared in SCALE_ORIGINS:
+            out[component] = declared
+            continue
+        if controlled is None:
+            controlled = any(
+                getattr(edge, "edge_type", None) == EDGE_HAS_GCP_SET
+                and getattr(edge, "edge_source", None) == transform_id
+                for edge in _edges(graph))
+        if not controlled:
+            continue
+        if component == "scale" and data.get("scaled") is False:
+            continue
+        out[component] = RegistrationTransformNode.SCALE_CONTROL
+    return out
+
+
+def is_placed(graph: Any, model_id: str) -> bool:
+    """Is this model PLACED («collocato»)? True when ONE of its placements has
+    all four components measured — scale, levelling, orientation and position
+    each ``control`` or ``prior``, declared or deduced.
+
+    One placement, not a sum: two solutions of two halves do not make one.
+    False when a component is ``arbitrary``, when nobody declared it, and when
+    the model has no placement. Placed is not georeferenced: four priors can
+    place a model in a frame with no name. A reading, not a check.
+    """
+    measured = RegistrationTransformNode.MEASURED_ORIGINS
     for edge in _edges(graph):
-        if (getattr(edge, "edge_type", None) == EDGE_HAS_GCP_SET
-                and getattr(edge, "edge_source", None) == transform_id):
-            return RegistrationTransformNode.SCALE_CONTROL
-    return None
+        if (getattr(edge, "edge_type", None) == EDGE_HAS_TRANSFORM
+                and getattr(edge, "edge_source", None) == model_id):
+            origins = placement_origins_of(graph, getattr(edge, "edge_target", None))
+            if all(o in measured for o in origins.values()):
+                return True
+    return False
 
 
 def is_metric(graph: Any, model_id: str) -> bool:

@@ -1909,9 +1909,15 @@ class RDFImporter:
             return data
 
         if node_type == "registration_transform":
-            origin = self._one_literal(store, ref, EM.scaleOrigin)
-            if origin:
-                data["scale_origin"] = origin
+            # the four components of a placement and the sensor of a prior
+            # (MICRO «gli stati della collocazione», 24 Dec 2026)
+            for component in ("scale", "levelling", "orientation", "position"):
+                origin = self._one_literal(store, ref, EM[f"{component}Origin"])
+                if origin:
+                    data[f"{component}_origin"] = origin
+                sensor = self._one_literal(store, ref, EM[f"{component}Sensor"])
+                if sensor:
+                    data[f"{component}_sensor"] = sensor
             return data
 
         if node_type == "narrative":

@@ -12,16 +12,18 @@ live where every other node class lives, in :mod:`s3dgraphy.nodes`.
 
 from .delta import (EDGE_DERIVED_FROM, EDGE_HAD_INPUT, EDGE_HAD_OUTPUT,
                     EDGE_HAS_GCP_SET, EDGE_HAS_TRANSFORM, MODEL_KIND, MODES,
+                    PLACEMENT_COMPONENTS, PRIOR_SENSORS,
                     PROCESS_KIND, PRODUCT_ROLES, SCALE_ORIGINS,
                     PhotogrammetryDelta, ProducedModel, ProducedOutput,
-                    build_photogrammetry_delta, is_metric, model_products,
-                    scale_origin_of)
+                    build_photogrammetry_delta, is_metric, is_placed,
+                    model_products, placement_origins_of, scale_origin_of)
 
 __all__ = [
     "build_photogrammetry_delta", "ProducedModel", "ProducedOutput",
     "PhotogrammetryDelta", "MODES", "PROCESS_KIND", "MODEL_KIND",
-    "PRODUCT_ROLES", "SCALE_ORIGINS",
+    "PRODUCT_ROLES", "SCALE_ORIGINS", "PLACEMENT_COMPONENTS", "PRIOR_SENSORS",
     "model_products", "scale_origin_of", "is_metric",
+    "placement_origins_of", "is_placed",
     "EDGE_HAS_TRANSFORM", "EDGE_HAS_GCP_SET",
     "EDGE_HAD_INPUT", "EDGE_HAD_OUTPUT", "EDGE_DERIVED_FROM",
 ]
