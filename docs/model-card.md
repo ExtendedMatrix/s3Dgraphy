@@ -23,10 +23,12 @@ Module: `s3dgraphy.model_card`; doors in `s3dgraphy.api`.
 | `software` | the processing software, `{name, version?}` | the process's `software` (`DTCProcessNode`, crmdig:D7) |
 | `process_kind` | a `dtc_kinds.process` key, when the method implies none | the process's `dtc_kind` |
 | `represents` | the units (or the context) | `has_linked_resource` unit → model |
-| `placement` | `{scale, levelling, orientation, position}` → `{origin, sensor?}` | `RegistrationTransformNode`, only when at least one component is **measured** (`prior`): all `arbitrary`, or none said, writes no registration |
-| `unit` | the unit of the file's coordinates | the registration's `raw_values.unit` (when a registration is written) |
+| `placement` | `{scale, levelling, orientation, position}` → `{origin, sensor?}` | `RegistrationTransformNode`, only when at least one component is **measured** (`prior`): all `arbitrary`, or none said, writes no registration — or, on a correction, the **withdrawal** of the measured placement in force |
+| `unit` | the unit of the file's coordinates | the model's resource, `data.unit` (`em:coordinateUnit`), with or without a registration (a graph written by dev242: the registration's `raw_values.unit`, still read) |
 | `file_hints` | heading, latitude, longitude, altitude read from the file | the registration's `raw_values`, beside the origins they make true (`prior` from `compass` / `gnss`) |
-| `sources` | for each field: `file`, `ask`, `declared`, `graph` | `data.field_sources` (`file` \| `declared`): on the model's resource for `made_by`, `date`, `method`, `device`, `app`, `software`, `represents`; on the registration for `placement.*` and `unit` |
+| `sources` | for each field: `file`, `ask`, `declared`, `graph` | `data.field_sources` (`file` \| `declared`): on the model's resource for `made_by`, `date`, `method`, `device`, `app`, `software`, `unit`, `represents`; on the registration for `placement.*` |
+| `placed` | read back only: is the model placed by its placement in force? `false` = «to be placed» | `is_placed` |
+| `withdrawn` | read back only: `{placement, act, by, at, why}` when the measured placement was withdrawn | `placement_withdrawn_of` |
 
 ## Three functions
 
@@ -39,6 +41,12 @@ card.represents = ["US12", "US13"]                  # what the person says
 run = api.build_model_card_delta(card, checksum="sha256:…", author=orcid, at=now)
 # run.delta → apply it; run.model_id, run.acquisition_id, run.transform_id …
 api.model_card_of(graph, run.model_id)              # the card, read back
+
+# a correction that measures nothing withdraws the placement in force
+fix = api.build_model_card_delta(corrected, checksum="sha256:…", author=orcid,
+                                 at=now, graph=graph, reason="wrong north")
+fix.withdrawn_id                                    # the placement withdrawn
+api.placement_withdrawn_of(graph_after, run.model_id)  # {placement, act, by, at, why}
 ```
 
 * **`read_model_card(raw, filename, media_type)`** reads a **glb** (`asset.generator`,
@@ -82,6 +90,53 @@ api.model_card_of(graph, run.model_id)              # the card, read back
 5. **No registration if nothing is measured**: when every component said is
    `arbitrary`, or none is said, the card writes no `RegistrationTransformNode`
    (a warning says so), as `build_photogrammetry_delta` does. Then the raw values
-   have nowhere to go: a bare photogrammetric glb keeps no unit (the unit of a
-   glb is metres by specification, not a measure). A sensor on a component that
-   is not a `prior` is still refused.
+   stay with the file's reading. A sensor on a component that is not a `prior` is
+   still refused. (Until dev242 a bare photogrammetric glb kept no unit: since
+   node datamodel 1.6.91 the unit is on the resource, see below.)
+
+## Withdrawing a placement, and the unit of the file
+
+Decisions of E.D., 25 December 2026 (node datamodel 1.6.91, em.ttl 1.6.51).
+
+**The withdrawal.** A correction of the card that brings every component to
+`arbitrary` (or to «I don't know», no origin) cannot just write nothing: the
+placement written before, with its `prior`s, would stay the one in force and the
+graph would go on saying «measured». So when `graph` holds the model and its
+placement in force measures at least one component, `build_model_card_delta`
+writes the **act of withdrawal** with what the language already has to supersede
+a placement — no new field, no new edge:
+
+* a new `RegistrationTransformNode`, the **last added** and so the one in force
+  (`registration_in_force`), with the origins said (`arbitrary`, or absent), no
+  sensor, identity parameters, the raw values of the file;
+* **who** and **when** are its birth stamps, `created_by` (= `author`) and
+  `created_at` (= `at`; now when not given; refused when not later than the
+  placement it withdraws, which would then stay in force);
+* **why** is its `description`, with the id of the placement it withdraws
+  (`reason=`, by default «the identity card was corrected: nothing is measured»);
+* the withdrawn placement is **never edited**: it stays as provenance, as every
+  superseded registration does.
+
+`is_placed` is false again; `model_card_of` says `placed: false` («to be placed»)
+and `withdrawn: {placement, act, by, at, why}`. `placement_withdrawn_of(graph,
+model_id)` reads every withdrawal, whoever wrote it: the placement in force
+measures nothing, an older one did. The result says `withdrawn_id`.
+
+Without `graph`, nothing can be withdrawn (the card does not know what is in
+force): the warning says so. A placement in force that already measures nothing
+is not withdrawn again. Placing the model again as it was before the withdrawal
+is a new act: a new transform id (the old node keeps its old birth stamp and
+could not be in force again).
+
+**The unit is on the model's resource.** The unit of the file's coordinates is a
+property of the file, not of a placement: `ResourceNode.unit` (`data.unit`, RDF
+`em:coordinateUnit`), its source in the resource's `field_sources`. It is kept
+with or without a registration — a bare photogrammetric glb keeps its `m`. The
+registration's `raw_values` keep heading, latitude, longitude and altitude. A
+graph written with dev242 (the unit in the registration's `raw_values`, its
+source in the registration's `field_sources`) is still read: the registration in
+force first, else the latest that says a unit.
+
+**For a tool applying a correction.** The delta of a correction carries the
+model's resource again, with `unit` and `field_sources`: when the resource is
+already in the graph, apply those fields to it (update, not skip).

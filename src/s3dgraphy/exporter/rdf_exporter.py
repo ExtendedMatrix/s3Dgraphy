@@ -3110,6 +3110,11 @@ class RDFExporter:
             ctx.add((node_iri, EM.fieldSources, Literal(
                 json.dumps(sources, ensure_ascii=False, sort_keys=True),
                 datatype=RDF.JSON)))
+        # the unit of the file's coordinates, a property of the file (MICRO
+        # «ritirare la collocazione e l'unità», 25 Dec 2026)
+        unit = data.get("unit")
+        if isinstance(unit, str) and unit.strip():
+            ctx.add((node_iri, EM.coordinateUnit, Literal(unit.strip())))
 
     def _emit_addresses(self, node: Any, node_iri: URIRef,
                         data: Dict[str, Any], ctx) -> None:

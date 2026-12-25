@@ -1888,6 +1888,16 @@ def model_card_of(graph, model_id: str):
     return _read(graph, model_id)
 
 
+def placement_withdrawn_of(graph, model_id: str):
+    """The measured placement of a model that was WITHDRAWN — the placement
+    in force measures nothing, an older one did — as ``{placement, act, by,
+    at, why}``, or ``None``. Read-only. See
+    :func:`s3dgraphy.model_card.placement_withdrawn_of` (MICRO «ritirare la
+    collocazione e l'unità», 25 Dec 2026)."""
+    from .model_card import placement_withdrawn_of as _read
+    return _read(graph, model_id)
+
+
 def scale_origin_of(graph, transform_id: str) -> Optional[str]:
     """Where a placement's scale comes from: ``control``, ``prior``,
     ``arbitrary``, or ``None`` (not declared and not deducible — «I don't

@@ -5,6 +5,20 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **Withdrawing a placement, and the unit of the file** (MICRO «ritirare una collocazione e tenere
+  l'unità del file», decisions of E.D., 25 December 2026; node datamodel 1.6.91, em.ttl 1.6.51;
+  1.6.0.dev243). (1) A correction of the identity card that measures nothing (every component
+  `arbitrary` or «I don't know»), on a model whose placement in force measures something, now
+  WITHDRAWS it: `build_model_card_delta(…, graph=…, reason=…)` writes a new
+  `RegistrationTransformNode` — the last added, so the one in force — measuring nothing, with its
+  birth stamps (who, when) and its description (why, and which placement); the withdrawn one is
+  never edited. `is_placed` is false again; `ModelCardDelta.withdrawn_id`; `ModelCard.placed` and
+  `ModelCard.withdrawn` (read back only); `model_card.placement_withdrawn_of` /
+  `api.placement_withdrawn_of`. Placing again as before is a new transform id. No new field or
+  edge for the withdrawal. (2) **Behaviour change**: the unit of the file is on the model's
+  resource, `ResourceNode.unit` (`data.unit`, `em:coordinateUnit`), with its source in the
+  resource's `field_sources`, with or without a registration; `raw_values` no longer carries it;
+  a dev242 graph (unit in `raw_values`) is still read. `tests/test_ritirare_la_collocazione_e_l_unita.py`.
 - **The identity card of a model: five refinements** (MICRO «la carta d'identità, cinque ritocchi»,
   decisions of E.D., 25 December 2026; node datamodel 1.6.90, em.ttl 1.6.50; 1.6.0.dev242). (1) `date` is
   declared on every DTC step (`DTCAcquisitionNode`, `DTCProcessNode`; RDF `crm:P4_has_time-span`

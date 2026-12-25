@@ -5,7 +5,7 @@ TangibleHeritageEntityNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.90, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.91, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *HC3 Tangible Heritage Entity (HDT-O 1.1, ⊂ HC1 Heritage Entity, ⊂ crm:E18 Physical Thing): a material heritage entity, movable (an icon, a statue, a find recognised as heritage) or immovable (a building, a monument, a city).*
 

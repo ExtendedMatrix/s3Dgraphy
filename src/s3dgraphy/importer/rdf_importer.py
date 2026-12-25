@@ -1687,6 +1687,9 @@ class RDFImporter:
             sources = self._json_literal(store, ref, EM.fieldSources, "field_sources")
             if sources:
                 data["field_sources"] = sources
+            unit = self._one_literal(store, ref, EM.coordinateUnit)
+            if unit:
+                data["unit"] = str(unit)
             # dev27: the languages of the content (dcterms:language, one per
             # tag) → data.lang, a string for one and a sorted list for more —
             # the canonical form language.set_content_languages writes

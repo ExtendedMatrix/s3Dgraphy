@@ -34,7 +34,7 @@ def _dm():
 
 def test_the_question_is_a_declared_field_of_the_study():
     dm = _dm()
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.90"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.91"
     field = dm["hdto_nodes"]["StudyNode"]["fields"]["research_question"]
     assert field["type"] == "string" and field["required"] is False
     assert field["natural_language"] is True

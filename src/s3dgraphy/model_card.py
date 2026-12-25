@@ -46,8 +46,9 @@ ritocchi», decisions of E.D., 25 Dec 2026, node datamodel 1.6.90):
 1. the DATE on the DTC step (``data.date``, declared on every DTC step): the
    capture's, or the process's for a model with no capture — read by
    :func:`s3dgraphy.attribution.acquired_of` too;
-2. the RAW VALUES read from the file — the unit of its coordinates, the
-   compass heading, latitude, longitude, altitude — on the registration
+2. the RAW VALUES read from the file — the compass heading, latitude,
+   longitude, altitude (and the unit of its coordinates until 1.6.90: see 7)
+   — on the registration
    (``data.raw_values``), beside the origins they make true, so the
    computation can be redone;
 3. WHERE EACH FIELD CAME FROM — ``file`` (read from the file) or
@@ -60,6 +61,22 @@ ritocchi», decisions of E.D., 25 Dec 2026, node datamodel 1.6.90):
    ``arbitrary`` (or none is said) the card writes no
    ``RegistrationTransformNode`` — and so the raw values with it — as
    :func:`s3dgraphy.photogrammetry.build_photogrammetry_delta` does.
+
+**Withdrawing a placement, and the unit of the file** (MICRO «ritirare una
+collocazione e tenere l'unità del file», decisions of E.D., 25 Dec 2026, node
+datamodel 1.6.91):
+
+6. a CORRECTION that measures nothing, on a model whose placement in force
+   measures something, WITHDRAWS that placement: a new registration, the last
+   added and so the one in force, measuring nothing, with who and when (its
+   birth stamps) and why (its description). The withdrawn one stays as
+   provenance; ``is_placed`` is false again and :func:`model_card_of` says
+   «to be placed» (``placed`` false, ``withdrawn`` the record);
+   :func:`placement_withdrawn_of` reads every withdrawal;
+7. the UNIT of the file's coordinates is on the model's resource
+   (``data.unit``, with its source in the resource's ``field_sources``): a
+   property of the file, kept with or without a registration. A graph written
+   by 1.6.90 (the unit in the registration's ``raw_values``) is still read.
 """
 
 from __future__ import annotations
@@ -70,6 +87,7 @@ import struct
 import zipfile
 from dataclasses import dataclass, field
 from io import BytesIO
+from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .contract.core import Delta, stable_id
@@ -106,10 +124,13 @@ FROM_GRAPH = "graph"      # read back from the graph (model_card_of)
 FIELDS = ("made_by", "date", "method", "device", "app", "software", "unit",
           "represents") + tuple(f"placement.{c}" for c in COMPONENTS)
 #: the fields whose source is kept on the model's resource
-#: (``data.field_sources``); the others — the placement and the unit — on the
-#: registration, beside what they made true
+#: (``data.field_sources``), the unit with them since node datamodel 1.6.91
+#: (the unit is a property of the file); the placement's on the registration,
+#: beside what they made true
 RESOURCE_FIELDS = ("made_by", "date", "method", "device", "app", "software",
-                   "represents")
+                   "unit", "represents")
+#: the fields whose source is kept on the registration
+PLACEMENT_FIELDS = tuple(f"placement.{c}" for c in COMPONENTS)
 #: the sources the graph keeps (``to ask`` is the absence of the field;
 #: ``graph`` is a reading)
 STORED_SOURCES = (FROM_FILE, DECLARED)
@@ -149,16 +170,26 @@ class ModelCard:
     * ``process_kind`` — the process kind when the method does not imply one
       (a key of ``dtc_kinds.process``);
     * ``unit`` — the unit of the file's coordinates as the file says it
-      (``"m"`` for a glb: glTF is in metres by specification). A unit is not
-      a measured scale: the scale's origin says that;
+      (``"m"`` for a glb: glTF is in metres by specification), written on the
+      model's resource (``data.unit``: a property of the file, with or
+      without a registration). A unit is not a measured scale: the scale's
+      origin says that;
     * ``represents`` — node ids of the units (or the context) the model
       represents;
     * ``placement`` — ``{component: {"origin": …, "sensor"?: …}}`` for the
       components of :data:`COMPONENTS` that are said;
     * ``file_hints`` — the raw values read from the file (``heading``,
-      ``latitude``, ``longitude``, ``altitude``): written, with the unit, to
-      the registration's ``raw_values`` when a registration is written;
-    * ``format`` — ``glb`` · ``ply`` · ``usdz`` when read from bytes.
+      ``latitude``, ``longitude``, ``altitude``): written to the
+      registration's ``raw_values`` when a registration is written;
+    * ``format`` — ``glb`` · ``ply`` · ``usdz`` when read from bytes;
+    * ``placed`` — READ BACK only (:func:`model_card_of`): is the model placed
+      by its placement in force (:func:`s3dgraphy.photogrammetry.is_placed`)?
+      ``False`` is «to be placed» («da collocare»); ``None`` on a card that
+      was not read from a graph;
+    * ``withdrawn`` — READ BACK only: when the placement in force measures
+      nothing and an older one did, the measured placement was WITHDRAWN —
+      ``{placement, act, by, at, why}`` (:func:`placement_withdrawn_of`).
+      ``None`` otherwise. :func:`build_model_card_delta` ignores both.
     """
 
     made_by: Optional[Dict[str, Any]] = None
@@ -174,6 +205,8 @@ class ModelCard:
     file_hints: Dict[str, float] = field(default_factory=dict)
     format: Optional[str] = None
     sources: Dict[str, str] = field(default_factory=dict)
+    placed: Optional[bool] = None
+    withdrawn: Optional[Dict[str, Any]] = None
 
     def as_dict(self) -> Dict[str, Any]:
         return {"made_by": self.made_by, "date": self.date,
@@ -182,7 +215,8 @@ class ModelCard:
                 "unit": self.unit, "represents": list(self.represents),
                 "placement": {c: dict(v) for c, v in self.placement.items()},
                 "file_hints": dict(self.file_hints), "format": self.format,
-                "sources": dict(self.sources)}
+                "sources": dict(self.sources), "placed": self.placed,
+                "withdrawn": dict(self.withdrawn) if self.withdrawn else None}
 
     @classmethod
     def from_dict(cls, raw: Dict[str, Any]) -> "ModelCard":
@@ -202,7 +236,10 @@ class ModelCard:
                               if isinstance(v, dict)},
                    file_hints=dict(raw.get("file_hints") or {}),
                    format=_text(raw.get("format")),
-                   sources=dict(raw.get("sources") or {}))
+                   sources=dict(raw.get("sources") or {}),
+                   placed=raw.get("placed") if isinstance(raw.get("placed"), bool) else None,
+                   withdrawn=dict(raw["withdrawn"]) if isinstance(raw.get("withdrawn"), dict)
+                   else None)
 
     def to_ask(self) -> List[str]:
         """The fields still to be asked."""
@@ -501,6 +538,8 @@ class ModelCardDelta:
     device_id: Optional[str] = None
     author_id: Optional[str] = None
     transform_id: Optional[str] = None
+    #: the placement in force this delta WITHDRAWS (nothing measured any more)
+    withdrawn_id: Optional[str] = None
     warnings: List[str] = field(default_factory=list)
 
     def as_dict(self) -> Dict[str, Any]:
@@ -509,6 +548,7 @@ class ModelCardDelta:
                 "acquisition_id": self.acquisition_id,
                 "process_id": self.process_id, "device_id": self.device_id,
                 "author_id": self.author_id, "transform_id": self.transform_id,
+                "withdrawn_id": self.withdrawn_id,
                 "warnings": list(self.warnings)}
 
 
@@ -574,6 +614,51 @@ def stored_sources(card: "ModelCard", fields: Sequence[str]) -> Dict[str, str]:
     return out
 
 
+def _measures(graph: Any, transform_id: str) -> bool:
+    """Does this placement measure at least one component (``control`` or
+    ``prior``, declared or deduced)?"""
+    from .photogrammetry import placement_origins_of
+    return any(o in _RT.MEASURED_ORIGINS
+               for o in placement_origins_of(graph, transform_id).values())
+
+
+def placement_withdrawn_of(graph: Any, model_id: str) -> Optional[Dict[str, Any]]:
+    """The measured placement of a model that was WITHDRAWN, or ``None``.
+
+    A reading of what the graph already says (MICRO «ritirare la collocazione
+    e l'unità», 25 Dec 2026): the placement in force
+    (:func:`s3dgraphy.geometry.registration.registration_in_force`, the last
+    added) measures nothing, and an older registration on the same model
+    measured at least one component — that one no longer holds. Returns
+    ``{placement, act, by, at, why}``: the withdrawn transform, the transform
+    in force that withdrew it, who and when (its birth stamps ``created_by``,
+    ``created_at``) and why (its ``description``). It reads every
+    withdrawal, whoever wrote it — :func:`build_model_card_delta` on a
+    correction, or a tool that placed the model again with nothing measured.
+    Read-only."""
+    from datetime import datetime, timezone
+    from .geometry.registration import _birth_stamp, registrations_on
+    floor = datetime.min.replace(tzinfo=timezone.utc)
+    ranked = []
+    for i, t in enumerate(registrations_on(graph, model_id)):
+        stamp = _birth_stamp(t)
+        ranked.append(((stamp is not None, stamp or floor, i), t))
+    if not ranked:
+        return None
+    ranked.sort(key=lambda kt: kt[0])
+    act = ranked[-1][1]
+    if _measures(graph, act.node_id):
+        return None
+    for _, older in reversed(ranked[:-1]):
+        if _measures(graph, older.node_id):
+            data = _data(act)
+            return {"placement": older.node_id, "act": act.node_id,
+                    "by": data.get("created_by") or getattr(act, "created_by", None),
+                    "at": data.get("created_at") or getattr(act, "created_at", None),
+                    "why": _text(getattr(act, "description", None))}
+    return None
+
+
 def build_model_card_delta(card: Any, *, checksum: str,
                            url: Optional[str] = None,
                            media_type: Optional[str] = None,
@@ -583,7 +668,8 @@ def build_model_card_delta(card: Any, *, checksum: str,
                            node_id: Optional[str] = None,
                            author: Optional[str] = None,
                            at: Optional[str] = None,
-                           graph: Any = None) -> ModelCardDelta:
+                           graph: Any = None,
+                           reason: Optional[str] = None) -> ModelCardDelta:
     """The identity card of a model, and the reference to its file, as a delta.
 
     ``card`` is a :class:`ModelCard` or its dict. The file is its digest
@@ -617,14 +703,34 @@ def build_model_card_delta(card: Any, *, checksum: str,
     * the placement, ONLY when at least one component is MEASURED (a
       ``prior``): a ``RegistrationTransformNode`` with the four origins and
       the sensors, identity parameters (the file's own frame), no CRS, the
-      raw values read from the file (``raw_values``: unit, heading,
-      latitude, longitude, altitude) and the sources of the placement and the
-      unit (``field_sources``), and ``has_registration_transform`` from the
+      raw values read from the file (``raw_values``: heading, latitude,
+      longitude, altitude) and the sources of the placement
+      (``field_sources``), and ``has_registration_transform`` from the
       model. Every component ``arbitrary``, or none said: no registration
-      (as the photogrammetric landing);
+      (as the photogrammetric landing) — unless the model has a measured
+      placement in force, which is then WITHDRAWN (below);
+    * the WITHDRAWAL of a placement (MICRO «ritirare la collocazione e
+      l'unità», decision of E.D., 25 Dec 2026): when nothing is measured and
+      ``graph`` holds the model with a placement in force that measures at
+      least one component, a correction cannot just write nothing — the old
+      placement would stay in force. The act of withdrawal is what the
+      language already has for superseding a placement: a NEW
+      ``RegistrationTransformNode``, the last added and so the one in force
+      (:func:`s3dgraphy.geometry.registration.registration_in_force`), with
+      the origins said (``arbitrary``, or absent for «I don't know»), no
+      sensor, identity parameters, its birth stamps saying WHO and WHEN
+      (``created_by`` = ``author``, ``created_at`` = ``at``, now when not
+      given, and refused when not later than the placement it withdraws) and
+      its ``description`` saying WHY (``reason``) and which placement it
+      withdraws. The withdrawn one is never edited: it stays as provenance.
+      ``is_placed`` is false again and :func:`model_card_of` reads the card
+      «to be placed». The result's ``withdrawn_id`` names it;
+    * the unit of the file's coordinates on the model's resource
+      (``data.unit``), with or without a registration: a property of the
+      file;
     * where each field came from: the model's ``field_sources``
       (``file`` | ``declared``, for the fields of :data:`RESOURCE_FIELDS` the
-      card says);
+      card says, the unit among them);
     * ``has_linked_resource`` from every unit of ``represents`` (checked
       against ``graph`` when given: an id it does not hold is refused).
 
@@ -671,13 +777,29 @@ def build_model_card_delta(card: Any, *, checksum: str,
                 return no(f"{unit!r} is not a node of this graph: the model "
                           f"cannot represent it")
 
+    # the model id, and whether its placement in force is withdrawn: a
+    # withdrawal needs a birth stamp (it is what puts it in force), so ``at``
+    # is now when not given
+    model_id = str(node_id) if node_id else f"model.{checksum.split(':')[-1][:12]}"
+    transform_id = withdrawn_id = None
+    origins = {c: card.placement.get(c, {}).get("origin") for c in COMPONENTS}
+    measured = any(o not in (None, _RT.SCALE_ARBITRARY) for o in origins.values())
+    in_force = None
+    if graph is not None and graph.find_node_by_id(model_id) is not None:
+        from .geometry.registration import registration_in_force
+        in_force = registration_in_force(graph, model_id)
+    withdrawing = (not measured and in_force is not None
+                   and _measures(graph, in_force.node_id))
+    if withdrawing and not at:
+        from datetime import datetime, timezone
+        at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     stamp = {"created_by": author, "created_at": at}
     notes: List[str] = []
     nodes: List[Dict[str, Any]] = []
     edges: List[Dict[str, Any]] = []
 
     # ── the model ────────────────────────────────────────────────────────────
-    model_id = str(node_id) if node_id else f"model.{checksum.split(':')[-1][:12]}"
     stem = (filename.rsplit(".", 1)[0] if filename and "." in filename else filename)
     model = {"id": model_id, "node_type": "resource",
              "name": _text(name) or _text(stem) or f"model {model_id}",
@@ -685,6 +807,10 @@ def build_model_card_delta(card: Any, *, checksum: str,
                       "residency": residency or "resident",
                       "media_type": media_type or MEDIA_TYPES.get(card.format or ""),
                       "resource_type": "3d_model", "dtc_kind": "mesh", **stamp}}
+    # the unit is a property of the file: on the resource, with or without a
+    # registration (node datamodel 1.6.91)
+    if card.unit:
+        model["data"]["unit"] = card.unit
     # the file's name names the resource (``name``): no ``data.filename``,
     # which the ResourceNode does not declare
     sources = stored_sources(card, RESOURCE_FIELDS)
@@ -775,25 +901,65 @@ def build_model_card_delta(card: Any, *, checksum: str,
                 edges.append(_edge(step, author_id, EDGE_HAS_AUTHOR))
 
     # ── the placement ────────────────────────────────────────────────────────
-    transform_id = None
-    origins = {c: card.placement.get(c, {}).get("origin") for c in COMPONENTS}
-    measured = any(o not in (None, _RT.SCALE_ARBITRARY) for o in origins.values())
-    if any(origins.values()) and not measured:
-        notes.append("nothing is measured (every component said is arbitrary): "
-                     "no registration is written")
-    if measured:
+    if not measured and not withdrawing:
+        if in_force is not None and any(origins.values()):
+            notes.append("nothing is measured (every component said is arbitrary): "
+                         f"no registration is written; the placement in force "
+                         f"{in_force.node_id} measures nothing already")
+        elif any(origins.values()):
+            notes.append("nothing is measured (every component said is arbitrary): "
+                         "no registration is written"
+                         + ("" if graph is not None else
+                            " (without the graph, a placement in force cannot be "
+                            "withdrawn)"))
+    if measured or withdrawing:
         from .nodes.georeferencing_node import GeoreferencingError
         sensors = {c: s["sensor"] for c, s in card.placement.items()
                    if s.get("sensor")}
-        transform_id = stable_id("registration", "model-card", model_id,
-                                 repr(sorted(origins.items())), repr(sorted(sensors.items())))
+        if withdrawing:
+            withdrawn_id = in_force.node_id
+            transform_id = stable_id("registration", "model-card", model_id,
+                                     "withdraws", withdrawn_id)
+            from .geometry.registration import _birth_stamp
+            old_stamp = _birth_stamp(in_force)
+            new_stamp = _birth_stamp(SimpleNamespace(data={"created_at": at}))
+            if new_stamp is None:
+                return no(f"the withdrawal needs an ISO 8601 instant, not {at!r}: "
+                          f"its birth stamp is what puts it in force")
+            if old_stamp is not None and new_stamp <= old_stamp:
+                return no(f"the withdrawal ({at}) is not later than the placement "
+                          f"it withdraws ({in_force.node_id}): it would not be in force")
+            why = _text(reason) or ("the identity card was corrected: nothing is "
+                                    "measured")
+            old_name = _text(getattr(in_force, "name", None))
+            name = "Placement withdrawn (identity card)"
+            description = (f"withdraws the placement {withdrawn_id}"
+                           + (f" ({old_name})" if old_name else "")
+                           + f": {why}. Nothing is measured; the withdrawn "
+                             f"placement stays as provenance.")
+            notes.append(f"nothing is measured: the placement in force "
+                         f"{withdrawn_id} is withdrawn (it stays as provenance); "
+                         f"the model is to be placed")
+        else:
+            transform_id = stable_id("registration", "model-card", model_id,
+                                     repr(sorted(origins.items())),
+                                     repr(sorted(sensors.items())))
+            # the same placement said again AFTER another one (a withdrawal,
+            # a correction) is a new act: the old node with this id is
+            # provenance and keeps its birth stamp, so it could not be in
+            # force again
+            if (graph is not None and graph.find_node_by_id(transform_id) is not None
+                    and in_force is not None and in_force.node_id != transform_id):
+                transform_id = stable_id(transform_id, "after", in_force.node_id)
+            name = "Registration (identity card)"
+            description = "the file's own frame, as the identity card declares it"
         try:
-            t = _RT(transform_id, name="Registration (identity card)",
+            t = _RT(transform_id, name=name,
                     scale_origin=origins["scale"],
                     levelling_origin=origins["levelling"],
                     orientation_origin=origins["orientation"],
                     position_origin=origins["position"], sensors=sensors,
-                    description="the file's own frame, as the identity card declares it")
+                    description=description)
         except GeoreferencingError as exc:
             return no(str(exc))
         payload = t.to_dict()
@@ -801,12 +967,9 @@ def build_model_card_delta(card: Any, *, checksum: str,
         payload["data"] = {**(payload.get("data") or {}), **stamp}
         raw = {k: card.file_hints[k] for k in RAW_KEYS
                if _number(card.file_hints.get(k)) is not None}
-        if card.unit:
-            raw = {"unit": card.unit, **raw}
         if raw:
             payload["data"]["raw_values"] = raw
-        place_sources = stored_sources(
-            card, tuple(f"placement.{c}" for c in COMPONENTS) + ("unit",))
+        place_sources = stored_sources(card, PLACEMENT_FIELDS)
         if place_sources:
             payload["data"]["field_sources"] = place_sources
         nodes.append(payload)
@@ -824,13 +987,14 @@ def build_model_card_delta(card: Any, *, checksum: str,
                  + ", ".join(filter(None, [
                      "a capture" if acquisition_id else None,
                      "a process" if process_id else None,
-                     "a placement" if transform_id else None,
+                     ("a placement withdrawn" if withdrawn_id else
+                      "a placement" if transform_id else None),
                      f"{len(card.represents)} units" if card.represents else None]))
                  or f"{model['name']} ({model_id})"),
         delta=Delta(nodes=nodes, edges=edges, author=author),
         model_id=model_id, acquisition_id=acquisition_id, process_id=process_id,
         device_id=device_id, author_id=author_id, transform_id=transform_id,
-        warnings=notes)
+        withdrawn_id=withdrawn_id, warnings=notes)
 
 
 # ── 3 · the card, read back from the graph ──────────────────────────────────
@@ -875,9 +1039,15 @@ def model_card_of(graph: Any, model_id: str) -> Optional[ModelCard]:
     (:func:`s3dgraphy.photogrammetry.placement_origins_of`). Every field
     found is the source the graph kept for it (``field_sources``: ``file``
     or ``declared``, on the model's resource and on the registration in
-    force), else ``graph``; every other ``ask``. The unit and the raw values
-    (``file_hints``) come from the registration's ``raw_values``. A reading:
-    nothing is written.
+    force), else ``graph``; every other ``ask``. The unit is the model's
+    resource's (``data.unit``, node datamodel 1.6.91); for a graph written
+    before (dev242: the unit in the registration's ``raw_values``) it is read
+    there — the registration in force, else the latest that says one. The raw
+    values (``file_hints``) come from the registration in force. ``placed``
+    says whether the placement in force places the model
+    (:func:`s3dgraphy.photogrammetry.is_placed`: ``False`` is «to be
+    placed»), ``withdrawn`` the measured placement a later one withdrew
+    (:func:`placement_withdrawn_of`). A reading: nothing is written.
 
     Works on a model written by :func:`build_model_card_delta` and on one
     produced by :func:`s3dgraphy.photogrammetry.build_photogrammetry_delta`.
@@ -958,14 +1128,30 @@ def model_card_of(graph: Any, model_id: str) -> Optional[ModelCard]:
             represents.append(sid)
     card.represents = list(dict.fromkeys(represents))
 
-    from .geometry.registration import registration_in_force
-    from .photogrammetry import placement_origins_of
+    from .geometry.registration import registration_in_force, registrations_on
+    from .photogrammetry import is_placed, placement_origins_of
     t = registration_in_force(graph, model_id)
     td: Dict[str, Any] = {}
+    # the unit: the resource's; else, in a graph written by dev242, the
+    # registration's raw values (the one in force, else the latest saying one)
+    unit_source: Optional[str] = None
+    card.unit = _text(md.get("unit"))
+    if card.unit:
+        unit_source = (md.get("field_sources") or {}).get("unit") \
+            if isinstance(md.get("field_sources"), dict) else None
+    else:
+        older = [r for r in registrations_on(graph, model_id) if r is not t]
+        for r in ([t] if t is not None else []) + list(reversed(older)):
+            rd = _data(r)
+            raw = rd.get("raw_values") if isinstance(rd.get("raw_values"), dict) else {}
+            if _text(raw.get("unit")):
+                card.unit = _text(raw.get("unit"))
+                said = rd.get("field_sources")
+                unit_source = said.get("unit") if isinstance(said, dict) else None
+                break
     if t is not None:
         td = _data(t)
         raw = td.get("raw_values") if isinstance(td.get("raw_values"), dict) else {}
-        card.unit = _text(raw.get("unit"))
         card.file_hints = {k: float(raw[k]) for k in RAW_KEYS
                            if _number(raw.get(k)) is not None}
         for component, origin in placement_origins_of(graph, t.node_id).items():
@@ -984,13 +1170,17 @@ def model_card_of(graph: Any, model_id: str) -> Optional[ModelCard]:
         said = holder.get("field_sources")
         if isinstance(said, dict):
             kept.update({str(k): str(v) for k, v in said.items()
-                         if v in STORED_SOURCES})
+                         if v in STORED_SOURCES and k != "unit"})
+    if unit_source in STORED_SOURCES:
+        kept["unit"] = unit_source
     values = {"made_by": card.made_by, "date": card.date, "method": card.method,
               "device": card.device, "app": card.app, "software": card.software,
               "unit": card.unit, "represents": card.represents}
     values.update({f"placement.{c}": card.placement.get(c) for c in COMPONENTS})
     card.sources = {k: (kept.get(k, FROM_GRAPH) if v else TO_ASK)
                     for k, v in values.items()}
+    card.placed = is_placed(graph, model_id)
+    card.withdrawn = placement_withdrawn_of(graph, model_id)
     return card
 
 
@@ -999,4 +1189,4 @@ __all__ = ["ModelCard", "ModelCardDelta", "METHODS", "COMPONENTS", "ORIGINS",
            "RAW_KEYS", "FROM_FILE", "TO_ASK", "DECLARED",
            "FROM_GRAPH", "MEDIA_TYPES", "kind_of", "placement_from",
            "read_model_card", "build_model_card_delta", "model_card_of",
-           "stored_sources"]
+           "stored_sources", "placement_withdrawn_of", "PLACEMENT_FIELDS"]

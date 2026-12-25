@@ -156,8 +156,11 @@ def test_the_raw_values_stay_beside_the_origins_they_make_true():
     run = build_model_card_delta(read_model_card(LIDAR_GLB, "scan.glb"),
                                  checksum=DIGEST, author=AUTHOR, at=AT)
     t = _node(run, run.transform_id)
-    assert t["data"]["raw_values"] == {"unit": "m", "heading": 187.5, "latitude": 41.89,
+    # since nodes 1.6.91 the unit is on the model's resource, not here
+    # (MICRO «ritirare la collocazione e l'unità»)
+    assert t["data"]["raw_values"] == {"heading": 187.5, "latitude": 41.89,
                                        "longitude": 12.49, "altitude": 21.5}
+    assert _node(run, run.model_id)["data"]["unit"] == "m"
     assert t["data"]["orientation_origin"] == "prior"
     assert t["data"]["orientation_sensor"] == "compass"
     assert t["data"]["position_sensor"] == "gnss"
@@ -194,12 +197,11 @@ def test_each_field_says_whether_it_was_read_or_declared():
     assert model["data"]["field_sources"] == {
         "made_by": FROM_FILE, "date": DECLARED, "method": FROM_FILE,
         "device": FROM_FILE, "app": FROM_FILE, "software": DECLARED,
-        "represents": DECLARED}
+        "unit": FROM_FILE, "represents": DECLARED}
     t = _node(run, run.transform_id)
     assert t["data"]["field_sources"] == {
         "placement.scale": FROM_FILE, "placement.levelling": FROM_FILE,
-        "placement.orientation": FROM_FILE, "placement.position": FROM_FILE,
-        "unit": FROM_FILE}
+        "placement.orientation": FROM_FILE, "placement.position": FROM_FILE}
     back = model_card_of(_graph(run), run.model_id)
     assert back.sources["made_by"] == FROM_FILE
     assert back.sources["date"] == DECLARED
@@ -281,13 +283,15 @@ def test_one_prior_is_enough_and_the_arbitrary_ones_are_kept_beside_it():
     assert t["data"]["orientation_origin"] == "arbitrary"
 
 
-def test_a_bare_photogrammetric_glb_keeps_no_unit_alone():
+def test_a_bare_photogrammetric_glb_keeps_its_unit_on_the_resource():
+    # dev242 lost it (no registration, no unit); since nodes 1.6.91 the unit is
+    # a property of the file (MICRO «ritirare la collocazione e l'unità»)
     card = read_model_card(_glb({"asset": {"version": "2.0", "generator": "Recon 1.0"}}), "m.glb")
     card.method = "photogrammetry"
     run = build_model_card_delta(card, checksum=DIGEST, author=AUTHOR, at=AT)
     assert run.transform_id is None
     back = model_card_of(_graph(run), run.model_id)
-    assert back.unit is None and back.sources["unit"] == TO_ASK
+    assert back.unit == "m" and back.sources["unit"] == FROM_FILE
 
 
 def test_a_sensor_on_an_arbitrary_component_is_still_refused():
@@ -297,7 +301,10 @@ def test_a_sensor_on_an_arbitrary_component_is_still_refused():
     assert not run.ok and "sensor" in run.message
 
 
-def test_model_card_class_is_unchanged_in_shape():
+def test_model_card_class_shape():
+    # + placed, withdrawn: read back only (MICRO «ritirare la collocazione e
+    # l'unità», 25 Dec 2026)
     assert set(ModelCard().as_dict()) == {
         "made_by", "date", "method", "device", "app", "software", "process_kind",
-        "unit", "represents", "placement", "file_hints", "format", "sources"}
+        "unit", "represents", "placement", "file_hints", "format", "sources",
+        "placed", "withdrawn"}
