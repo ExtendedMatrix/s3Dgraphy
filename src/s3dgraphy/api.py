@@ -1861,6 +1861,33 @@ def model_products(graph, model_id: str, role: Optional[str] = None) -> List[Dic
     return _read(graph, model_id, role=role)
 
 
+def read_model_card(raw: bytes, filename: str = "", media_type: str = ""):
+    """What a model's FILE says about it (glb, ply, usdz) — the identity card
+    of an imported model, partial: every field ``file`` (read) or ``ask``
+    (to be asked). See :func:`s3dgraphy.model_card.read_model_card` (MICRO
+    «la carta d'identità del modello», E.D. 25 Dec 2026)."""
+    from .model_card import read_model_card as _read
+    return _read(raw, filename=filename, media_type=media_type)
+
+
+def build_model_card_delta(card, *, checksum: str, **kwargs):
+    """The identity card of an imported model, and its file's digest, as a
+    delta: the model's resource, its capture, the process that made it, the
+    device, the maker, the placement (only when a component is declared) and
+    the units it represents. Nodes and edges of the datamodel only; the graph
+    is not touched. See :func:`s3dgraphy.model_card.build_model_card_delta`."""
+    from .model_card import build_model_card_delta as _build
+    return _build(card, checksum=checksum, **kwargs)
+
+
+def model_card_of(graph, model_id: str):
+    """The identity card of a model, read back from the graph (a
+    :class:`s3dgraphy.model_card.ModelCard`, or ``None``). Read-only. See
+    :func:`s3dgraphy.model_card.model_card_of`."""
+    from .model_card import model_card_of as _read
+    return _read(graph, model_id)
+
+
 def scale_origin_of(graph, transform_id: str) -> Optional[str]:
     """Where a placement's scale comes from: ``control``, ``prior``,
     ``arbitrary``, or ``None`` (not declared and not deducible — «I don't

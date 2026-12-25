@@ -43,6 +43,21 @@ All notable changes to **s3dgraphy** are documented here.
   decision (21 September 2026).
 
 ### Added
+- **The identity card of an imported model** (MICRO «la carta d'identità del modello», decision of
+  E.D. 25 December 2026; 1.6.0.dev241). New module `s3dgraphy.model_card` and three doors in
+  `s3dgraphy.api`: `read_model_card(raw, filename)` reads a glb (asset generator/copyright and
+  `extras`), a ply (header comments) and a usdz (its `.usda` text layers) into a partial
+  `ModelCard` — who made it, when, the device, the capture app and version, the unit, heading and
+  GNSS hints, the method when the app is a phone's LiDAR app, the four components of the placement
+  — each field `file` or `ask`; `build_model_card_delta(card, checksum=…)` writes the model's
+  resource (the photogrammetric delta's id), the capture (`dtc_acquisition`, `laserscanner` for
+  LiDAR, `photo` for photogrammetry, with `data.date` and the app as `software`), the process
+  (`dtc_process` with its software), the device (`dtc_device`, `dtc_happened_on_device`), the maker
+  (`AuthorNode`, `has_author`; the graph's own by ORCID iD), the placement (a
+  `RegistrationTransformNode` only when at least one component is declared; `control` refused) and
+  `has_linked_resource` from the units; `model_card_of(graph, model_id)` reads the card back (also
+  of a model of the photogrammetric landing). No datamodel change. `docs/model-card.md`,
+  `tests/test_la_carta_d_identita_del_modello.py`.
 - **The diary is a document; the mode is said in the technique; three defects** (MICRO «il diario
   e tre difetti», decided by E.D. 15 December 2026). `em_document_types.json` **2.5**; nodes,
   connections, qualia, visual rules and em.ttl unchanged; no new node type. (1) **The type of a

@@ -495,6 +495,7 @@ Table of Contents
    s3dgraphy_json_config
    drawing-a-glyph
    file-frame
+   model-card
    s3dgraphy_integration_emtools
 
 .. toctree::

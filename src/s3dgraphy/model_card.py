@@ -1,0 +1,907 @@
+"""La carta d'identità di un modello importato (MICRO «la carta d'identità
+del modello», decisione di E.D., 25 dicembre 2026).
+
+When a 3D model made with another tool enters the ecosystem — a LiDAR scan
+from a phone, a photogrammetric reconstruction, a model somebody already had —
+whoever imports it declares, or the tool reads from the file, an IDENTITY
+CARD: **who made it, when, with what** (the device, the capture app, the
+processing software and its version), **what it represents** (the units, or
+the context), and **the state of the four components of its placement**
+(scale, levelling, orientation, position, each with its origin and, for a
+prior, its sensor). The card becomes DTC and stays attached to the model.
+
+Three functions, one shape:
+
+* :func:`read_model_card` — what the FILE says (glb ``asset``/``extras``, ply
+  header comments, the text layers of a usdz): a partial card where every
+  field is ``"file"`` (read from the file) or ``"ask"`` (to be asked);
+* :func:`build_model_card_delta` — the card and the file's reference → the
+  delta: the model's resource, the capture (``DTCAcquisitionNode``, crmdig:D12
+  → D2 for a capture kind), the process that made the model
+  (``DTCProcessNode``, crmdig:D7, with its software), the device
+  (``DTCDeviceNode``, crmdig:D8), the maker (``AuthorNode`` by
+  ``has_author``), the placement (``RegistrationTransformNode``, only when at
+  least one component is declared) and the units (``has_linked_resource``);
+* :func:`model_card_of` — the inverse: the card of a model read back from
+  the graph, for every tool that shows one.
+
+Nothing here is new grammar: every node, edge and field is already in the
+datamodel. The delta is the same shape :func:`s3dgraphy.photogrammetry.
+build_photogrammetry_delta` writes (the same model id from the digest, the same
+resource fields), so a model that arrived by a card and one produced by the
+node's own engine read the same way — and :func:`model_card_of` reads both.
+
+**What the card does not do.** It does not place the model: a component
+declared ``prior`` says what it rests on, the transform's parameters stay the
+file's own frame (identity) until somebody places it. It does not land a
+campaign document or a representation model (that is the photogrammetric
+landing's decision, :func:`s3dgraphy.photogrammetry.promote_model_to_rm`
+later). It does not keep the raw values read from the file (a heading, a
+latitude): they travel in the card (``file_hints``) for the tool to show, and
+the graph keeps only what they made true (an orientation ``prior`` from a
+``compass``).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import struct
+import zipfile
+from dataclasses import dataclass, field
+from io import BytesIO
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from .contract.core import Delta, stable_id
+from .nodes.georeferencing_node import RegistrationTransformNode as _RT
+
+#: how a model was made — the card's ``method``. ``lidar`` and
+#: ``photogrammetry`` are captures (an acquisition is written); ``existing``
+#: (a model somebody already had) and ``other`` are not.
+METHODS = ("lidar", "photogrammetry", "existing", "other")
+#: the capture kind (``dtc_kinds.acquisition``) of each capturing method
+CAPTURE_KIND = {"lidar": "laserscanner", "photogrammetry": "photo"}
+#: the device genus (``dtc_kinds.device``) of each capturing method: the
+#: laser scan's apparatus is ``device.scanner`` (em_visual_rules), the
+#: photographs' a camera
+DEVICE_KIND = {"lidar": "scanner", "photogrammetry": "camera"}
+#: the process kind (``dtc_kinds.process``) a method implies; the others say
+#: none unless the card does (``process_kind``)
+PROCESS_KIND = {"photogrammetry": "photogrammetry"}
+
+#: the four components of a placement and what a prior may rest on — the
+#: node's own tuples, not restated
+COMPONENTS = _RT.COMPONENTS
+ORIGINS = _RT.ORIGINS
+PRIOR_SENSORS = _RT.PRIOR_SENSORS
+
+#: where a field of a card comes from
+FROM_FILE = "file"        # read from the file
+TO_ASK = "ask"            # nobody said it yet: to be asked
+DECLARED = "declared"     # said by whoever imports
+FROM_GRAPH = "graph"      # read back from the graph (model_card_of)
+
+#: the fields of a card that have a source (``placement.<component>`` for the
+#: four components)
+FIELDS = ("made_by", "date", "method", "device", "app", "software", "unit",
+          "represents") + tuple(f"placement.{c}" for c in COMPONENTS)
+
+#: the three formats the reader knows, with their media types
+MEDIA_TYPES = {"glb": "model/gltf-binary", "usdz": "model/vnd.usdz+zip",
+               "ply": "application/ply"}
+
+#: edges (the core's, not re-declared)
+EDGE_HAD_INPUT = "dtc_had_input"
+EDGE_HAD_OUTPUT = "dtc_had_output"
+EDGE_ON_DEVICE = "dtc_happened_on_device"
+EDGE_HAS_AUTHOR = "has_author"
+EDGE_HAS_TRANSFORM = "has_registration_transform"
+EDGE_LINKED_RESOURCE = "has_linked_resource"
+
+
+# ── the card ────────────────────────────────────────────────────────────────
+
+@dataclass
+class ModelCard:
+    """The identity card of a model. Every field optional; ``sources`` says,
+    for each of :data:`FIELDS`, where it comes from (``file``, ``ask``,
+    ``declared``, ``graph``).
+
+    * ``made_by`` — who made it: ``{"name": …, "orcid"?: …}`` (a string is a
+      name);
+    * ``date`` — when: an ISO date or instant, a year;
+    * ``method`` — one of :data:`METHODS`;
+    * ``device`` — ``{"make"?, "model"?, "serial"?}``, the apparatus;
+    * ``app`` — ``{"name", "version"?}``, the capture app (on the
+      acquisition's ``software``);
+    * ``software`` — ``{"name", "version"?}``, the processing software (on
+      the process's ``software``);
+    * ``process_kind`` — the process kind when the method does not imply one
+      (a key of ``dtc_kinds.process``);
+    * ``unit`` — the unit of the file's coordinates as the file says it
+      (``"m"`` for a glb: glTF is in metres by specification). A unit is not
+      a measured scale: the scale's origin says that;
+    * ``represents`` — node ids of the units (or the context) the model
+      represents;
+    * ``placement`` — ``{component: {"origin": …, "sensor"?: …}}`` for the
+      components of :data:`COMPONENTS` that are said;
+    * ``file_hints`` — the raw values read from the file (``heading``,
+      ``latitude``, ``longitude``, ``altitude``): for the tool to show, not
+      written to the graph;
+    * ``format`` — ``glb`` · ``ply`` · ``usdz`` when read from bytes.
+    """
+
+    made_by: Optional[Dict[str, Any]] = None
+    date: Optional[str] = None
+    method: Optional[str] = None
+    device: Optional[Dict[str, Any]] = None
+    app: Optional[Dict[str, Any]] = None
+    software: Optional[Dict[str, Any]] = None
+    process_kind: Optional[str] = None
+    unit: Optional[str] = None
+    represents: List[str] = field(default_factory=list)
+    placement: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    file_hints: Dict[str, float] = field(default_factory=dict)
+    format: Optional[str] = None
+    sources: Dict[str, str] = field(default_factory=dict)
+
+    def as_dict(self) -> Dict[str, Any]:
+        return {"made_by": self.made_by, "date": self.date,
+                "method": self.method, "device": self.device, "app": self.app,
+                "software": self.software, "process_kind": self.process_kind,
+                "unit": self.unit, "represents": list(self.represents),
+                "placement": {c: dict(v) for c, v in self.placement.items()},
+                "file_hints": dict(self.file_hints), "format": self.format,
+                "sources": dict(self.sources)}
+
+    @classmethod
+    def from_dict(cls, raw: Dict[str, Any]) -> "ModelCard":
+        raw = dict(raw or {})
+        made_by = raw.get("made_by")
+        if isinstance(made_by, str):
+            made_by = {"name": made_by}
+        return cls(made_by=made_by, date=_text(raw.get("date")),
+                   method=_text(raw.get("method")),
+                   device=_record(raw.get("device")),
+                   app=_record(raw.get("app")),
+                   software=_record(raw.get("software")),
+                   process_kind=_text(raw.get("process_kind")),
+                   unit=_text(raw.get("unit")),
+                   represents=[str(r) for r in raw.get("represents") or [] if str(r).strip()],
+                   placement={str(c): dict(v) for c, v in (raw.get("placement") or {}).items()
+                              if isinstance(v, dict)},
+                   file_hints=dict(raw.get("file_hints") or {}),
+                   format=_text(raw.get("format")),
+                   sources=dict(raw.get("sources") or {}))
+
+    def to_ask(self) -> List[str]:
+        """The fields still to be asked."""
+        return [f for f in FIELDS if self.sources.get(f, TO_ASK) == TO_ASK]
+
+
+def _text(value: Any) -> Optional[str]:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text or None
+
+
+def _record(value: Any) -> Optional[Dict[str, Any]]:
+    if value is None or value == "" or value == {}:
+        return None
+    if isinstance(value, str):
+        return {"name": value.strip()} if value.strip() else None
+    if isinstance(value, dict):
+        out = {k: v for k, v in value.items() if _text(v) is not None}
+        return out or None
+    return None
+
+
+# ── 1 · what the file says ──────────────────────────────────────────────────
+
+_HEADING = ("trueheading", "heading", "compassheading", "north", "yaw_north")
+_LAT = ("latitude", "lat", "gpslatitude")
+_LON = ("longitude", "lon", "lng", "gpslongitude")
+_ALT = ("altitude", "alt", "elevation", "gpsaltitude")
+_AUTHOR = ("author", "creator", "artist", "operator", "made_by", "createdby")
+_DATE = ("capturedate", "capture_date", "capturedat", "datecaptured", "date",
+         "created", "creationdate", "creation_date", "datetime", "timestamp")
+_DEVICE_MODEL = ("devicemodel", "device_model", "device", "model", "hardware")
+_DEVICE_MAKE = ("devicemake", "device_make", "make", "manufacturer")
+_APP = ("app", "application", "appname", "software", "generator")
+_APP_VERSION = ("appversion", "app_version", "softwareversion", "version")
+_UNIT = ("unit", "units", "lengthunit", "length_unit")
+
+#: capture apps of phones and tablets with a LiDAR: a file one of them wrote
+#: is a LiDAR scan unless it says otherwise (the list EMStudio's ingress
+#: proposes from, read as a proposal)
+_LIDAR_WORDS = re.compile(r"lidar|ipad|iphone|polycam|scaniverse|3d ?scanner ?app|"
+                          r"sitescape|roomplan|record3d", re.I)
+
+
+def kind_of(raw: bytes, filename: str = "", media_type: str = "") -> str:
+    """``glb``, ``usdz``, ``ply`` or ``""`` — from the bytes' signature (a
+    usdz is a zip: accepted when the name or the media type says usdz)."""
+    head = bytes(raw[:8])
+    if head[:4] == b"glTF":
+        return "glb"
+    if head[:4] in (b"ply\n", b"ply\r"):
+        return "ply"
+    if head[:4] == b"PK\x03\x04":
+        said = f"{filename} {media_type}".lower()
+        return "usdz" if "usdz" in said else ""
+    return ""
+
+
+def _number(v: Any) -> Optional[float]:
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    try:
+        return float(str(v).strip().replace(",", "."))
+    except (TypeError, ValueError):
+        return None
+
+
+def _flatten(obj: Any, out: Dict[str, Any], depth: int = 0) -> None:
+    """The keys of a metadata block (nested too: ``geolocation: {latitude…}``),
+    lower-cased; the first met wins."""
+    if depth > 3 or not isinstance(obj, dict):
+        return
+    for k, v in obj.items():
+        if isinstance(v, dict):
+            _flatten(v, out, depth + 1)
+        elif not isinstance(v, list):
+            out.setdefault(str(k).lower(), v)
+
+
+def _first(found: Dict[str, Any], keys: Sequence[str]) -> Optional[str]:
+    for k in keys:
+        v = _text(found.get(k))
+        if v is not None:
+            return v
+    return None
+
+
+def _hints(found: Dict[str, Any]) -> Dict[str, float]:
+    out: Dict[str, float] = {}
+    for name, keys in (("heading", _HEADING), ("latitude", _LAT),
+                       ("longitude", _LON), ("altitude", _ALT)):
+        for k in keys:
+            v = _number(found.get(k))
+            if v is not None:
+                out[name] = v
+                break
+    if "heading" in out and not 0 <= out["heading"] <= 360:
+        out.pop("heading")
+    if not ("latitude" in out and "longitude" in out
+            and -90 <= out["latitude"] <= 90 and -180 <= out["longitude"] <= 180):
+        out.pop("latitude", None)
+        out.pop("longitude", None)
+        out.pop("altitude", None)
+    return out
+
+
+def _read_glb(raw: bytes) -> Tuple[Dict[str, Any], Optional[str], Optional[str]]:
+    """``(metadata, generator, unit)`` from the JSON chunk of a glb."""
+    try:
+        n, kind = struct.unpack("<I4s", raw[12:20])
+        doc = json.loads(raw[20:20 + n].decode("utf-8").rstrip(" \x00"))
+    except Exception:                              # noqa: BLE001 — a broken glb
+        return {}, None, None
+    if kind != b"JSON" or not isinstance(doc, dict):
+        return {}, None, None
+    asset = doc.get("asset") if isinstance(doc.get("asset"), dict) else {}
+    found: Dict[str, Any] = {}
+    _flatten(asset.get("extras"), found)
+    _flatten(doc.get("extras"), found)
+    for group in ("scenes", "nodes"):
+        for item in (doc.get(group) or [])[:4]:
+            if isinstance(item, dict):
+                _flatten(item.get("extras"), found)
+    if asset.get("copyright") and not _first(found, _AUTHOR):
+        found["author"] = asset.get("copyright")
+    # glTF 2.0 §3.4: «the units for all linear distances are meters»
+    return found, _text(asset.get("generator")), "m"
+
+
+_PLY_APP = re.compile(r"^comment\s+(?:created|generated|exported|made)\s+(?:by|with)\s+(.+)$", re.I)
+_PLY_KV = re.compile(r"^(?:comment|obj_info)\s+([A-Za-z_][A-Za-z0-9_]*)\s*[:=]?\s+(.+?)\s*$", re.I)
+
+
+def _read_ply(raw: bytes) -> Tuple[Dict[str, Any], Optional[str], Optional[str]]:
+    """``(metadata, app, unit)`` from the comments of a ply header."""
+    head = bytes(raw[:16384]).split(b"end_header", 1)[0].decode("latin-1")
+    app, found = None, {}
+    for line in head.splitlines():
+        line = line.strip()
+        m = _PLY_APP.match(line)
+        if m and not app:
+            app = m.group(1).strip()
+            continue
+        m = _PLY_KV.match(line)
+        if m:
+            found.setdefault(m.group(1).lower(), m.group(2).strip())
+    return found, app, _first(found, _UNIT)
+
+
+_USDA_STR = re.compile(r'\b(?:string|token|double|float|int)\s+([A-Za-z_][A-Za-z0-9_]*)\s*=\s*'
+                       r'("(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?)')
+_USDA_META = re.compile(r'\b(metersPerUnit|upAxis|doc|creator)\s*=\s*'
+                        r'("(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?)')
+
+
+def _read_usdz(raw: bytes) -> Tuple[Dict[str, Any], Optional[str], Optional[str]]:
+    """``(metadata, app, unit)`` from the TEXT layers of a usdz (``.usda``):
+    the stage metadata (``metersPerUnit``, ``creator``, ``doc``) and the
+    ``customLayerData`` entries. A binary layer (``.usdc``) is not parsed —
+    what it says stays to be asked."""
+    found: Dict[str, Any] = {}
+    try:
+        with zipfile.ZipFile(BytesIO(raw)) as z:
+            for info in z.infolist()[:16]:
+                if not info.filename.lower().endswith(".usda") or info.file_size > 4_000_000:
+                    continue
+                text = z.read(info).decode("utf-8", "replace")
+                for rx in (_USDA_META, _USDA_STR):
+                    for m in rx.finditer(text):
+                        value = m.group(2)
+                        if value.startswith('"'):
+                            value = value[1:-1]
+                        found.setdefault(m.group(1).lower(), value)
+    except Exception:                              # noqa: BLE001 — not a zip
+        return {}, None, None
+    unit = None
+    mpu = _number(found.get("metersperunit"))
+    if mpu is not None:
+        unit = {1.0: "m", 0.01: "cm", 0.001: "mm"}.get(round(mpu, 6), f"{mpu} m")
+    app = _first(found, ("creator",) + _APP)
+    return found, app, unit
+
+
+def _app_record(name: Optional[str], found: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """``{"name", "version"?}`` from a generator string (``"X 2.1"`` → name
+    and version) or the metadata."""
+    name = _text(name) or _first(found, _APP)
+    if not name:
+        return None
+    version = _first(found, _APP_VERSION)
+    m = re.match(r"^(.*?)[\s/v]+(\d+(?:\.\d+)+\S*)$", name)
+    if m and not version:
+        name, version = m.group(1).strip(), m.group(2)
+    out: Dict[str, Any] = {"name": name}
+    if version:
+        out["version"] = version
+    return out
+
+
+def placement_from(method: Optional[str], hints: Dict[str, float]
+                   ) -> Tuple[Dict[str, Dict[str, Any]], Dict[str, str]]:
+    """``(placement, sources)`` — the components the file makes true.
+
+    A LiDAR scan is in scale (``prior``, ``lidar``) and levelled by the
+    gravity the phone's IMU measures (``prior``, ``imu_gravity``); its north
+    and its origin are the phone's at the start (``arbitrary``) — unless the
+    file says a heading (orientation ``prior``, ``compass``) or a latitude
+    and longitude (position ``prior``, ``gnss``). Without a LiDAR, only the
+    heading and the position can be read; the rest is to be asked."""
+    placement: Dict[str, Dict[str, Any]] = {}
+    if method == "lidar":
+        placement["scale"] = {"origin": "prior", "sensor": "lidar"}
+        placement["levelling"] = {"origin": "prior", "sensor": "imu_gravity"}
+        placement["orientation"] = {"origin": "arbitrary"}
+        placement["position"] = {"origin": "arbitrary"}
+    if "heading" in hints:
+        placement["orientation"] = {"origin": "prior", "sensor": "compass"}
+    if "latitude" in hints and "longitude" in hints:
+        placement["position"] = {"origin": "prior", "sensor": "gnss"}
+    sources = {f"placement.{c}": (FROM_FILE if c in placement else TO_ASK)
+               for c in COMPONENTS}
+    return placement, sources
+
+
+def read_model_card(raw: bytes, filename: str = "", media_type: str = "") -> ModelCard:
+    """What the FILE says about the model, as a partial card.
+
+    Reads a glb (``asset.generator``, ``asset.copyright``, the ``extras`` of
+    the asset, the document, the first scenes and nodes; the unit is metres
+    by glTF's specification), a ply (the ``comment``/``obj_info`` lines of
+    its header: ``created by X``, ``key value``) and a usdz (its ``.usda``
+    text layers: ``metersPerUnit``, ``creator``, ``customLayerData``). From
+    them: the maker, the date, the device, the capture app and its version,
+    the unit, the compass heading and the GNSS position (``file_hints``), and
+    the method when the app is a phone's LiDAR app. The placement follows
+    (:func:`placement_from`). Every field of :data:`FIELDS` gets a source:
+    ``file`` when read, ``ask`` when not — ``represents`` is always to be
+    asked: no file knows the units of a study.
+
+    Bytes that are none of the three formats give an empty card, every field
+    to be asked."""
+    raw = bytes(raw or b"")
+    fmt = kind_of(raw, filename, media_type)
+    reader = {"glb": _read_glb, "ply": _read_ply, "usdz": _read_usdz}.get(fmt)
+    found, generator, unit = reader(raw) if reader else ({}, None, None)
+
+    card = ModelCard(format=fmt or None)
+    card.unit = unit
+    card.file_hints = _hints(found)
+    author = _first(found, _AUTHOR)
+    if author:
+        card.made_by = {"name": author}
+        orcid = _text(found.get("orcid"))
+        if orcid:
+            card.made_by["orcid"] = orcid
+    card.date = _first(found, _DATE)
+    device = {}
+    for key, keys in (("make", _DEVICE_MAKE), ("model", _DEVICE_MODEL)):
+        value = _first(found, keys)
+        if value:
+            device[key] = value
+    card.device = device or None
+    card.app = _app_record(generator, found)
+    said = " ".join(filter(None, [(card.app or {}).get("name"),
+                                  (card.device or {}).get("model"),
+                                  _text(found.get("technique")),
+                                  _text(found.get("capturemode"))]))
+    if _LIDAR_WORDS.search(said or ""):
+        card.method = "lidar"
+    card.placement, place_sources = placement_from(card.method, card.file_hints)
+
+    values = {"made_by": card.made_by, "date": card.date, "method": card.method,
+              "device": card.device, "app": card.app, "software": None,
+              "unit": card.unit, "represents": None}
+    card.sources = {k: (FROM_FILE if v else TO_ASK) for k, v in values.items()}
+    card.sources.update(place_sources)
+    return card
+
+
+# ── 2 · the card into the graph ─────────────────────────────────────────────
+
+@dataclass
+class ModelCardDelta:
+    """The delta to apply, or the reason there is none."""
+
+    ok: bool
+    message: str
+    delta: Delta = field(default_factory=Delta)
+    model_id: Optional[str] = None
+    acquisition_id: Optional[str] = None
+    process_id: Optional[str] = None
+    device_id: Optional[str] = None
+    author_id: Optional[str] = None
+    transform_id: Optional[str] = None
+    warnings: List[str] = field(default_factory=list)
+
+    def as_dict(self) -> Dict[str, Any]:
+        return {"ok": self.ok, "message": self.message,
+                "delta": self.delta.as_dict(), "model_id": self.model_id,
+                "acquisition_id": self.acquisition_id,
+                "process_id": self.process_id, "device_id": self.device_id,
+                "author_id": self.author_id, "transform_id": self.transform_id,
+                "warnings": list(self.warnings)}
+
+
+def _edge(source: str, target: str, edge_type: str) -> Dict[str, Any]:
+    return {"id": f"{source}__{edge_type}__{target}", "source": source,
+            "target": target, "edge_type": edge_type}
+
+
+def _software_list(record: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    if not record or not _text(record.get("name")):
+        return []
+    out = {"name": _text(record.get("name"))}
+    if _text(record.get("version")):
+        out["version"] = _text(record.get("version"))
+    return [out]
+
+
+def _author_payload(made_by: Dict[str, Any], graph: Any,
+                    stamp: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """The maker as an AuthorNode payload — the one of ``graph`` with the same
+    ORCID iD when there is one (returned with ``_existing``)."""
+    from .editorial import normalize_orcid
+    from .nodes.author_node import AuthorNode
+
+    name = _text(made_by.get("name"))
+    orcid = normalize_orcid(made_by.get("orcid"))
+    if not name and not orcid:
+        return None
+    if graph is not None and orcid:
+        for node in list(getattr(graph, "nodes", None) or []):
+            if (getattr(node, "node_type", None) == "author"
+                    and normalize_orcid((getattr(node, "data", None) or {}).get("orcid")) == orcid):
+                return {"id": node.node_id, "_existing": True}
+    node_id = stable_id("author", orcid or " ".join((name or "").lower().split()))
+    node = AuthorNode(node_id, name=name or orcid, orcid=orcid or "noorcid",
+                      surname=_text(made_by.get("surname")) or "nosurname")
+    payload = node.to_dict()
+    payload["node_type"] = payload.pop("type")
+    payload["id"] = node_id    # AuthorNode.to_dict leaves the id out
+    data = dict(payload.get("data") or {})
+    if not orcid:
+        data.pop("orcid", None)    # «no iD», said by the key being absent
+    data.update(stamp)
+    payload["data"] = data
+    return payload
+
+
+def build_model_card_delta(card: Any, *, checksum: str,
+                           url: Optional[str] = None,
+                           media_type: Optional[str] = None,
+                           filename: Optional[str] = None,
+                           name: Optional[str] = None,
+                           residency: str = "resident",
+                           node_id: Optional[str] = None,
+                           author: Optional[str] = None,
+                           at: Optional[str] = None,
+                           graph: Any = None) -> ModelCardDelta:
+    """The identity card of a model, and the reference to its file, as a delta.
+
+    ``card`` is a :class:`ModelCard` or its dict. The file is its digest
+    (``checksum``, ``sha256:…``, required: bytes nobody can verify are not a
+    model), with ``url`` (the digest is the locator when absent),
+    ``media_type``, ``filename``. ``author`` is who IMPORTS (the stamps
+    ``created_by``/``created_at`` with ``at``); the card's ``made_by`` is who
+    MADE the model — two people, often.
+
+    Writes, with nodes and edges already in the datamodel:
+
+    * the model: a ``resource`` (``resource_type`` ``3d_model``, ``dtc_kind``
+      ``mesh``), id ``model.<12 hex of the digest>`` as the photogrammetric
+      delta gives it — the same bytes are the same node;
+    * the capture, for ``method`` ``lidar`` (``laserscanner``) or
+      ``photogrammetry`` (``photo``): a ``dtc_acquisition`` with ``date``
+      (``data.date``, read by :func:`s3dgraphy.attribution.acquired_of`), the
+      capture app as its ``software`` and ``technique``;
+    * the process that made the model, when there is a processing software,
+      a ``process_kind`` or the method implies one (photogrammetry): a
+      ``dtc_process`` with ``software`` and ``tool``, the capture as its input
+      (``dtc_had_input``). For a model with no capture (``existing``,
+      ``other``) the process carries the date and the maker;
+    * ``dtc_had_output`` from the last step to the model;
+    * the device (``dtc_device``, id from make | model | serial, see
+      :mod:`s3dgraphy.dtc.devices`), ``dtc_happened_on_device`` from the
+      capture (else the process);
+    * the maker (``author``, the graph's own when ``graph`` holds one with
+      the same ORCID iD), ``has_author`` from every step written, else from
+      the model;
+    * the placement, ONLY when at least one component is declared: a
+      ``RegistrationTransformNode`` with the four origins and the sensors,
+      identity parameters (the file's own frame), no CRS, and
+      ``has_registration_transform`` from the model;
+    * ``has_linked_resource`` from every unit of ``represents`` (checked
+      against ``graph`` when given: an id it does not hold is refused).
+
+    Refuses an unknown method, an unknown component, origin or sensor (the
+    node's own rule), a ``control`` origin (a card has no control set: that is
+    the photogrammetric delta's absolute mode), and no checksum. The delta
+    carries no ``process`` (the act of importing is the caller's: a tool
+    names its own D7). The graph is not touched.
+    """
+    if not isinstance(card, ModelCard):
+        card = ModelCard.from_dict(card if isinstance(card, dict) else {})
+    checksum = str(checksum or "").strip()
+
+    def no(message: str) -> ModelCardDelta:
+        return ModelCardDelta(ok=False, message=message)
+
+    if not checksum:
+        return no("the model has no checksum: a resource pointing at bytes "
+                  "nobody can verify is what the asset layer exists to prevent")
+    method = card.method
+    if method is not None and method not in METHODS:
+        return no(f"unknown method {method!r}: it is one of {METHODS}")
+    for component, said in card.placement.items():
+        if component not in COMPONENTS:
+            return no(f"unknown component {component!r} of a placement: the "
+                      f"components are {COMPONENTS}")
+        origin = said.get("origin")
+        if origin is not None and origin not in ORIGINS:
+            return no(f"unknown {component} origin {origin!r}: it is one of "
+                      f"{ORIGINS}, or left out when nobody knows")
+        if origin == _RT.SCALE_CONTROL:
+            return no(f"{component} origin 'control' on a card: there is no "
+                      f"control set behind it. Placing by control points is a "
+                      f"registration (build_photogrammetry_delta, absolute mode)")
+    if graph is not None:
+        for unit in card.represents:
+            if graph.find_node_by_id(unit) is None:
+                return no(f"{unit!r} is not a node of this graph: the model "
+                          f"cannot represent it")
+
+    stamp = {"created_by": author, "created_at": at}
+    notes: List[str] = []
+    nodes: List[Dict[str, Any]] = []
+    edges: List[Dict[str, Any]] = []
+
+    # ── the model ────────────────────────────────────────────────────────────
+    model_id = str(node_id) if node_id else f"model.{checksum.split(':')[-1][:12]}"
+    stem = (filename.rsplit(".", 1)[0] if filename and "." in filename else filename)
+    model = {"id": model_id, "node_type": "resource",
+             "name": _text(name) or _text(stem) or f"model {model_id}",
+             "data": {"url": url or checksum, "checksum": checksum,
+                      "residency": residency or "resident",
+                      "media_type": media_type or MEDIA_TYPES.get(card.format or ""),
+                      "resource_type": "3d_model", "dtc_kind": "mesh", **stamp}}
+    # the file's name names the resource (``name``): no ``data.filename``,
+    # which the ResourceNode does not declare
+    nodes.append(model)
+
+    # ── the capture ──────────────────────────────────────────────────────────
+    acquisition_id = process_id = None
+    steps: List[str] = []
+    if method in CAPTURE_KIND:
+        acquisition_id = stable_id("acquisition", "model-card", model_id)
+        app = _software_list(card.app)
+        acq = {"id": acquisition_id, "node_type": "dtc_acquisition",
+               "name": ("LiDAR scan" if method == "lidar" else "Photographic campaign")
+                       + (f" · {app[0]['name']}" if app else ""),
+               "description": f"the capture of {model['name']}",
+               "data": {"dtc_kind": CAPTURE_KIND[method],
+                        "technique": "LiDAR" if method == "lidar" else "photogrammetry",
+                        **stamp}}
+        if app:
+            acq["data"]["software"] = app
+            acq["data"]["tool"] = dict(app[0])
+        if card.date:
+            acq["data"]["date"] = card.date
+        nodes.append(acq)
+        steps.append(acquisition_id)
+
+    # ── the process ──────────────────────────────────────────────────────────
+    software = _software_list(card.software)
+    process_kind = card.process_kind or PROCESS_KIND.get(method or "")
+    needs_process = bool(software or process_kind) or (
+        acquisition_id is None and (card.made_by or card.date or card.device))
+    if needs_process:
+        process_id = stable_id("process", "model-card", model_id)
+        proc = {"id": process_id, "node_type": "dtc_process",
+                "name": (f"{software[0]['name']} processing" if software
+                         else "the making of the model"),
+                "description": f"→ {model['name']}",
+                "data": {**stamp}}
+        if process_kind:
+            proc["data"]["dtc_kind"] = process_kind
+        if software:
+            proc["data"]["software"] = software
+            proc["data"]["tool"] = dict(software[0])
+        if card.date and acquisition_id is None:
+            proc["data"]["date"] = card.date
+        nodes.append(proc)
+        if acquisition_id:
+            edges.append(_edge(process_id, acquisition_id, EDGE_HAD_INPUT))
+        steps.append(process_id)
+    if steps:
+        edges.append(_edge(steps[-1], model_id, EDGE_HAD_OUTPUT))
+
+    # ── the device ───────────────────────────────────────────────────────────
+    device_id = None
+    if card.device and steps:
+        from .dtc.devices import device_identity
+        from .nodes.dtc_device_node import DTCDeviceNode
+        identity = device_identity(make=card.device.get("make"),
+                                   model=card.device.get("model"),
+                                   serial=card.device.get("serial"))
+        if identity is not None:
+            device_id = identity["id"]
+            if graph is None or graph.find_node_by_id(device_id) is None:
+                data = {k: identity[k] for k in ("make", "model", "serial") if k in identity}
+                data["distinguishes"] = identity["distinguishes"]
+                dev = DTCDeviceNode(device_id, name=identity["label"],
+                                    dtc_kind=DEVICE_KIND.get(method or ""), data=data)
+                payload = dev.to_dict()
+                payload["node_type"] = payload.pop("type")
+                payload["data"] = {**(payload.get("data") or {}), **stamp}
+                nodes.append(payload)
+            edges.append(_edge(steps[0], device_id, EDGE_ON_DEVICE))
+    elif card.device:
+        notes.append("a device was said but no step was written to have "
+                     "happened on it: not recorded")
+
+    # ── the maker ────────────────────────────────────────────────────────────
+    author_id = None
+    if card.made_by:
+        payload = _author_payload(card.made_by, graph, stamp)
+        if payload is not None:
+            author_id = payload["id"]
+            if not payload.pop("_existing", False):
+                nodes.append(payload)
+            for step in steps or [model_id]:
+                edges.append(_edge(step, author_id, EDGE_HAS_AUTHOR))
+
+    # ── the placement ────────────────────────────────────────────────────────
+    transform_id = None
+    origins = {c: card.placement.get(c, {}).get("origin") for c in COMPONENTS}
+    if any(origins.values()):
+        from .nodes.georeferencing_node import GeoreferencingError
+        sensors = {c: s["sensor"] for c, s in card.placement.items()
+                   if s.get("sensor")}
+        transform_id = stable_id("registration", "model-card", model_id,
+                                 repr(sorted(origins.items())), repr(sorted(sensors.items())))
+        try:
+            t = _RT(transform_id, name="Registration (identity card)",
+                    scale_origin=origins["scale"],
+                    levelling_origin=origins["levelling"],
+                    orientation_origin=origins["orientation"],
+                    position_origin=origins["position"], sensors=sensors,
+                    description="the file's own frame, as the identity card declares it")
+        except GeoreferencingError as exc:
+            return no(str(exc))
+        payload = t.to_dict()
+        payload["node_type"] = payload.pop("type")
+        payload["data"] = {**(payload.get("data") or {}), **stamp}
+        nodes.append(payload)
+        edges.append(_edge(model_id, transform_id, EDGE_HAS_TRANSFORM))
+
+    # ── what it represents ───────────────────────────────────────────────────
+    for unit in dict.fromkeys(card.represents):
+        edges.append(_edge(unit, model_id, EDGE_LINKED_RESOURCE))
+    if not card.represents:
+        notes.append("the model represents no unit yet")
+
+    return ModelCardDelta(
+        ok=True,
+        message=(f"{model['name']} ({model_id}): "
+                 + ", ".join(filter(None, [
+                     "a capture" if acquisition_id else None,
+                     "a process" if process_id else None,
+                     "a placement" if transform_id else None,
+                     f"{len(card.represents)} units" if card.represents else None]))
+                 or f"{model['name']} ({model_id})"),
+        delta=Delta(nodes=nodes, edges=edges, author=author),
+        model_id=model_id, acquisition_id=acquisition_id, process_id=process_id,
+        device_id=device_id, author_id=author_id, transform_id=transform_id,
+        warnings=notes)
+
+
+# ── 3 · the card, read back from the graph ──────────────────────────────────
+
+def _node(graph: Any, node_id: Any) -> Any:
+    return graph.find_node_by_id(node_id) if node_id else None
+
+
+def _data(node: Any) -> Dict[str, Any]:
+    data = getattr(node, "data", None)
+    return data if isinstance(data, dict) else {}
+
+
+def _first_software(data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    sw = data.get("software")
+    if isinstance(sw, list) and sw and isinstance(sw[0], dict):
+        return _record({k: sw[0].get(k) for k in ("name", "version")})
+    tool = data.get("tool")
+    if isinstance(tool, dict):
+        return _record({k: tool.get(k) for k in ("name", "version")})
+    return None
+
+
+def model_card_of(graph: Any, model_id: str) -> Optional[ModelCard]:
+    """The identity card of a model, read from the graph — for every tool
+    that shows one. ``None`` when ``model_id`` is not a node of ``graph``.
+
+    The steps are found walking up from the model: the step that output it
+    (``dtc_had_output``), and the inputs of a process (``dtc_had_input``)
+    that are acquisitions. From them: the method (the capture's kind:
+    ``laserscanner`` → ``lidar``, ``photo`` → ``photogrammetry``; a process
+    of kind photogrammetry with no capture → ``photogrammetry``; a process
+    alone → ``existing``), the date (the capture's ``data.date``, else the
+    process's), the capture app (the capture's software), the processing
+    software (the process's), the device (``dtc_happened_on_device``), the
+    maker (``has_author`` from a step, else from the model). ``represents``:
+    the nodes that link the model (``has_linked_resource``) and are not a
+    document nor a representation model, plus the units that reach it
+    through one (as the photogrammetric landing writes it). The placement is
+    the one IN FORCE (:func:`s3dgraphy.geometry.registration.
+    registration_in_force`), its origins declared or deduced
+    (:func:`s3dgraphy.photogrammetry.placement_origins_of`). Every field
+    found is ``graph``, every other ``ask``. A reading: nothing is written.
+
+    Works on a model written by :func:`build_model_card_delta` and on one
+    produced by :func:`s3dgraphy.photogrammetry.build_photogrammetry_delta`.
+    """
+    model = _node(graph, model_id)
+    if model is None:
+        return None
+    edges = list(getattr(graph, "edges", None) or [])
+
+    def sources_of(target: str, edge_type: str) -> List[str]:
+        return [e.edge_source for e in edges
+                if e.edge_type == edge_type and e.edge_target == target]
+
+    def targets_of(source: str, edge_type: str) -> List[str]:
+        return [e.edge_target for e in edges
+                if e.edge_type == edge_type and e.edge_source == source]
+
+    acquisitions: List[Any] = []
+    processes: List[Any] = []
+    for sid in sources_of(model_id, EDGE_HAD_OUTPUT):
+        step = _node(graph, sid)
+        nt = getattr(step, "node_type", None)
+        if nt == "dtc_acquisition":
+            acquisitions.append(step)
+        elif nt == "dtc_process":
+            processes.append(step)
+            for iid in targets_of(sid, EDGE_HAD_INPUT):
+                inp = _node(graph, iid)
+                if getattr(inp, "node_type", None) == "dtc_acquisition":
+                    acquisitions.append(inp)
+    acq = acquisitions[0] if acquisitions else None
+    proc = processes[0] if processes else None
+
+    card = ModelCard()
+    ad, pd, md = _data(acq), _data(proc), _data(model)
+    kind = ad.get("dtc_kind")
+    method = {v: k for k, v in CAPTURE_KIND.items()}.get(kind)
+    if method is None and proc is not None:
+        method = "photogrammetry" if pd.get("dtc_kind") == "photogrammetry" else "existing"
+    card.method = method
+    card.date = _text(ad.get("date") or ad.get("taken_at") or pd.get("date"))
+    card.app = _first_software(ad) if acq is not None else None
+    card.software = _first_software(pd) if proc is not None else None
+    if proc is not None and pd.get("dtc_kind") and pd.get("dtc_kind") != PROCESS_KIND.get(method or ""):
+        card.process_kind = pd.get("dtc_kind")
+
+    for step in [s for s in (acq, proc) if s is not None]:
+        for did in targets_of(step.node_id, EDGE_ON_DEVICE):
+            dev = _node(graph, did)
+            if dev is not None:
+                card.device = _record({k: _data(dev).get(k) for k in ("make", "model", "serial")})
+                break
+        if card.device:
+            break
+
+    for sid in [s.node_id for s in (acq, proc) if s is not None] + [model_id]:
+        found = targets_of(sid, EDGE_HAS_AUTHOR)
+        if found:
+            who = _node(graph, found[0])
+            wd = _data(who)
+            orcid = wd.get("orcid")
+            card.made_by = {"name": str(getattr(who, "name", "") or wd.get("name") or "")}
+            if orcid and orcid != "noorcid":
+                card.made_by["orcid"] = orcid
+            break
+
+    represents: List[str] = []
+    for sid in sources_of(model_id, EDGE_LINKED_RESOURCE):
+        holder = _node(graph, sid)
+        nt = getattr(holder, "node_type", None)
+        if nt == "document":
+            represents += sources_of(sid, "has_documentation")
+        elif nt == "representation_model":
+            represents += [u for u in sources_of(sid, "has_representation_model")
+                           if getattr(_node(graph, u), "node_type", None)
+                           not in ("document", "EpochNode")]
+        elif holder is not None:
+            represents.append(sid)
+    card.represents = list(dict.fromkeys(represents))
+
+    from .geometry.registration import registration_in_force
+    from .photogrammetry import placement_origins_of
+    t = registration_in_force(graph, model_id)
+    if t is not None:
+        td = _data(t)
+        for component, origin in placement_origins_of(graph, t.node_id).items():
+            if origin is None:
+                continue
+            said: Dict[str, Any] = {"origin": origin}
+            sensor = td.get(f"{component}_sensor")
+            if sensor:
+                said["sensor"] = sensor
+            card.placement[component] = said
+
+    media = _text(md.get("media_type")) or ""
+    card.format = {v: k for k, v in MEDIA_TYPES.items()}.get(media)
+    values = {"made_by": card.made_by, "date": card.date, "method": card.method,
+              "device": card.device, "app": card.app, "software": card.software,
+              "unit": None, "represents": card.represents}
+    card.sources = {k: (FROM_GRAPH if v else TO_ASK) for k, v in values.items()}
+    for c in COMPONENTS:
+        card.sources[f"placement.{c}"] = FROM_GRAPH if c in card.placement else TO_ASK
+    return card
+
+
+__all__ = ["ModelCard", "ModelCardDelta", "METHODS", "COMPONENTS", "ORIGINS",
+           "PRIOR_SENSORS", "FIELDS", "FROM_FILE", "TO_ASK", "DECLARED",
+           "FROM_GRAPH", "MEDIA_TYPES", "kind_of", "placement_from",
+           "read_model_card", "build_model_card_delta", "model_card_of"]
