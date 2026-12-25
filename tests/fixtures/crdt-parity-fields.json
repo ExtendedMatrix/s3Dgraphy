@@ -11,7 +11,7 @@
     "description": "base",
     "data": {
      "created_at": "2026-08-13T10:00:00Z",
-     "created_by": "0000-0002-1825-0097"
+     "created_by": "0000-0000-0000-0028"
     }
    },
    {
@@ -21,7 +21,7 @@
     "description": "da svuotare",
     "data": {
      "created_at": "2026-08-13T10:00:00Z",
-     "created_by": "0000-0001-5109-3700"
+     "created_by": "0000-0000-0000-001X"
     }
    }
   ],
@@ -34,7 +34,7 @@
    "field": "description",
    "value": "muro in opus",
    "ts": "2026-08-13T11:00:00Z",
-   "author": "0000-0002-1825-0097"
+   "author": "0000-0000-0000-0028"
   },
   {
    "op": "update_field",
@@ -42,7 +42,7 @@
    "field": "data.dating",
    "value": "II sec. d.C.",
    "ts": "2026-08-13T12:00:00Z",
-   "author": "0000-0001-5109-3700"
+   "author": "0000-0000-0000-001X"
   },
   {
    "op": "update_field",
@@ -50,7 +50,7 @@
    "field": "description",
    "remove": true,
    "ts": "2026-08-13T11:00:00Z",
-   "author": "0000-0002-1825-0097"
+   "author": "0000-0000-0000-0028"
   },
   {
    "op": "update_field",
@@ -58,7 +58,7 @@
    "field": "description",
    "value": "vecchia",
    "ts": "2026-08-13T10:00:00Z",
-   "author": "0000-0001-5109-3700"
+   "author": "0000-0000-0000-001X"
   },
   {
    "op": "update_field",
@@ -66,7 +66,7 @@
    "field": "data.nota",
    "value": "scritta dopo",
    "ts": "2026-08-13T12:00:00Z",
-   "author": "0000-0001-5109-3700"
+   "author": "0000-0000-0000-001X"
   },
   {
    "op": "update_field",
@@ -74,8 +74,8 @@
    "field": "description",
    "value": "muro di fondazione",
    "ts": "2026-08-13T11:00:00Z",
-   "author": "0000-0001-5109-3700"
+   "author": "0000-0000-0000-001X"
   }
  ],
- "expected_digest": "sha256:c52c5c4a2947"
+ "expected_digest": "sha256:e833207c3c94"
 }

@@ -919,6 +919,12 @@ def placement_origins_of(graph: Any, transform_id: str) -> Dict[str, Optional[st
     ``arbitrary`` · ``None`` (MICRO «gli stati della collocazione», 24 Dec
     2026).
 
+    It reads the transform it is given. Which transform a model's state is
+    read on is the placement IN FORCE, the last added
+    (:func:`s3dgraphy.geometry.registration.registration_in_force`, decision
+    of E.D., 25 Dec 2026): :func:`is_metric` and :func:`is_placed` read only
+    that one; the older ones are provenance.
+
     The declaration (``data.<component>_origin``) wins. Undeclared, the shape
     is read as :func:`scale_origin_of` reads it: a transform that
     ``has_gcp_set`` points at a control set took every component from it
@@ -948,42 +954,51 @@ def placement_origins_of(graph: Any, transform_id: str) -> Dict[str, Optional[st
     return out
 
 
-def is_placed(graph: Any, model_id: str) -> bool:
-    """Is this model PLACED («collocato»)? True when ONE of its placements has
-    all four components measured — scale, levelling, orientation and position
-    each ``control`` or ``prior``, declared or deduced.
+def _in_force(graph: Any, model_id: str) -> Any:
+    from ..geometry.registration import registration_in_force
+    return registration_in_force(graph, model_id)
 
-    One placement, not a sum: two solutions of two halves do not make one.
-    False when a component is ``arbitrary``, when nobody declared it, and when
-    the model has no placement. Placed is not georeferenced: four priors can
-    place a model in a frame with no name. A reading, not a check.
+
+def is_placed(graph: Any, model_id: str) -> bool:
+    """Is this model PLACED («collocato»)? True when its placement IN FORCE
+    has all four components measured — scale, levelling, orientation and
+    position each ``control`` or ``prior``, declared or deduced.
+
+    In force is the LAST ADDED (decision of E.D., 25 Dec 2026), the one
+    :func:`s3dgraphy.geometry.registration.registration_of` reads: the latest
+    birth stamp (``created_at``), then the order of the file. The older
+    placements stay as provenance and say nothing about now: a model placed by
+    control points and then placed again with an arbitrary position is not
+    placed. One placement, not a sum: two solutions of two halves do not make
+    one. False when a component is ``arbitrary``, when nobody declared it, and
+    when the model has no placement. Placed is not georeferenced: four priors
+    can place a model in a frame with no name. A reading, not a check.
     """
+    t = _in_force(graph, model_id)
+    if t is None:
+        return False
     measured = RegistrationTransformNode.MEASURED_ORIGINS
-    for edge in _edges(graph):
-        if (getattr(edge, "edge_type", None) == EDGE_HAS_TRANSFORM
-                and getattr(edge, "edge_source", None) == model_id):
-            origins = placement_origins_of(graph, getattr(edge, "edge_target", None))
-            if all(o in measured for o in origins.values()):
-                return True
-    return False
+    origins = placement_origins_of(graph, t.node_id)
+    return all(o in measured for o in origins.values())
 
 
 def is_metric(graph: Any, model_id: str) -> bool:
-    """Is this model metric? True when one of its placements has a measured
+    """Is this model metric? True when its placement IN FORCE has a measured
     scale (``control`` or ``prior``, declared or deduced).
 
+    In force is the LAST ADDED (decision of E.D., 25 Dec 2026), as in
+    :func:`is_placed`: a model placed with control points and then placed
+    again with a scale nobody knows is NOT metric any more — the old
+    placement stays as provenance, it does not lend its scale to the new one.
     False when the scale is ``arbitrary``, when nobody declared it, and when
     the model has no placement at all. A reading, not a check: nothing here
     warns or refuses — what to do with a non-metric model beside a metric one
     is the assembling tool's decision.
     """
-    for edge in _edges(graph):
-        if (getattr(edge, "edge_type", None) == EDGE_HAS_TRANSFORM
-                and getattr(edge, "edge_source", None) == model_id):
-            origin = scale_origin_of(graph, getattr(edge, "edge_target", None))
-            if origin in RegistrationTransformNode.METRIC_SCALE_ORIGINS:
-                return True
-    return False
+    t = _in_force(graph, model_id)
+    if t is None:
+        return False
+    return scale_origin_of(graph, t.node_id) in RegistrationTransformNode.METRIC_SCALE_ORIGINS
 
 
 # ── small helpers ────────────────────────────────────────────────────────────

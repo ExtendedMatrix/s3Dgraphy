@@ -280,6 +280,21 @@ class RegistrationTransformNode(Node):
     is not the same as georeferenced: four priors may place a model in a frame
     with no name. The terms are the SKOS module em-placement (ExtendedMatrix
     vocabularies).
+
+    **The placement in force** (decision of E.D., 25 Dec 2026). A model may
+    carry several transforms: placing it again adds a new one, and the old
+    stay as provenance, never edited. Only ONE is in force — the LAST ADDED,
+    the one :func:`s3dgraphy.geometry.registration.registration_of` reads: the
+    latest birth stamp (``created_at``), then the order of the file. Whether a
+    model is metric or placed is read on that one only; an older placement
+    does not lend its scale or its components to a newer one. Declared, not
+    watched: no warning, no check.
+
+    **Who placed it, and when.** No field of its own: they are the birth
+    stamps every Node carries — ``created_by`` (em:createdBy, an ORCID iD) and
+    ``created_at`` (prov:generatedAtTime) — which the photogrammetry delta and
+    EMStudio write on every transform, since a placement is born once and
+    never edited.
     """
 
     node_type = "registration_transform"

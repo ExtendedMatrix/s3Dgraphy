@@ -281,7 +281,7 @@
   "_validated_against": {
     "s3dgraphy": "1.6.0.dev232",
     "schema_version": "1.10",
-    "node_datamodel": "1.6.88",
+    "node_datamodel": "1.6.89",
     "connections_datamodel": "1.6.84",
     "on": "2026-12-23"
   }

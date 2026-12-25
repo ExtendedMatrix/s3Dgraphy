@@ -10,7 +10,7 @@
     "name": "US5",
     "data": {
      "created_at": "2026-08-13T10:00:00Z",
-     "created_by": "0000-0002-1825-0097"
+     "created_by": "0000-0000-0000-0028"
     }
    },
    {
@@ -19,7 +19,7 @@
     "name": "USV7",
     "data": {
      "created_at": "2026-08-13T10:00:00Z",
-     "created_by": "0000-0002-1825-0097"
+     "created_by": "0000-0000-0000-0028"
     }
    },
    {
@@ -29,7 +29,7 @@
     "description": "travertino",
     "data": {
      "created_at": "2026-08-13T10:00:00Z",
-     "created_by": "0000-0002-1825-0097",
+     "created_by": "0000-0000-0000-0028",
      "property_type": "material"
     }
    }
@@ -44,7 +44,7 @@
    "target": "P1",
    "edge_type": "has_property",
    "ts": "2026-08-13T10:00:00Z",
-   "author": "0000-0002-1825-0097"
+   "author": "0000-0000-0000-0028"
   },
   {
    "op": "add_edge",
@@ -56,7 +56,7 @@
     "inherited": true
    },
    "ts": "2026-08-13T11:00:00Z",
-   "author": "0000-0001-5109-3700"
+   "author": "0000-0000-0000-001X"
   },
   {
    "op": "add_edge",
@@ -65,7 +65,7 @@
    "target": "P1",
    "edge_type": "has_property",
    "ts": "2026-08-13T12:00:00Z",
-   "author": "0000-0002-1825-0097"
+   "author": "0000-0000-0000-0028"
   },
   {
    "op": "add_edge",
@@ -80,8 +80,8 @@
     }
    },
    "ts": "2026-08-13T11:00:00Z",
-   "author": "0000-0001-5109-3700"
+   "author": "0000-0000-0000-001X"
   }
  ],
- "expected_digest": "sha256:db09aa9b16f1"
+ "expected_digest": "sha256:6f3f8dd52b16"
 }

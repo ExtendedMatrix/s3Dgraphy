@@ -10,7 +10,7 @@
         "name": "US 4",
         "data": {
           "created_at": "2026-10-12T07:00:00Z",
-          "created_by": "0000-0001-5109-3700"
+          "created_by": "0000-0000-0000-001X"
         }
       },
       {
@@ -20,11 +20,11 @@
         "description": "vecchia",
         "data": {
           "created_at": "2026-10-12T07:00:00Z",
-          "created_by": "0000-0001-5109-3700",
+          "created_by": "0000-0000-0000-001X",
           "field_clocks": {
             "description": {
               "ts": "2026-10-12T07:12:47Z",
-              "by": "0000-0001-5109-3700"
+              "by": "0000-0000-0000-001X"
             }
           }
         }
@@ -39,7 +39,7 @@
       "field": "name",
       "value": "US 4 · A",
       "ts": "2026-10-12T07:12:47.100Z",
-      "author": "0000-0001-5109-3700"
+      "author": "0000-0000-0000-001X"
     },
     {
       "op": "update_field",
@@ -47,7 +47,7 @@
       "field": "name",
       "value": "US 4 · B",
       "ts": "2026-10-12T07:12:47.400Z",
-      "author": "0000-0002-1825-0097"
+      "author": "0000-0000-0000-0028"
     },
     {
       "op": "update_field",
@@ -55,7 +55,7 @@
       "field": "description",
       "value": "nuova",
       "ts": "2026-10-12T07:12:47.300Z",
-      "author": "0000-0002-1825-0097"
+      "author": "0000-0000-0000-0028"
     },
     {
       "op": "add_edge",
@@ -63,14 +63,14 @@
       "target": "US5",
       "edge_type": "is_after",
       "ts": "2026-10-12T07:12:48.250Z",
-      "author": "0000-0002-1825-0097"
+      "author": "0000-0000-0000-0028"
     },
     {
       "op": "remove_node",
       "id": "US5",
       "ts": "2026-10-12T07:12:49.900Z",
-      "author": "0000-0001-5109-3700"
+      "author": "0000-0000-0000-001X"
     }
   ],
-  "expected_digest": "sha256:e2f99a97b69f"
+  "expected_digest": "sha256:42beb7a27b58"
 }

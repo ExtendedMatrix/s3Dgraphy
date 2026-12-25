@@ -11,9 +11,9 @@
     "description": "base",
     "data": {
      "created_at": "2026-08-13T10:00:00Z",
-     "created_by": "0000-0002-1825-0097",
+     "created_by": "0000-0000-0000-0028",
      "modified_at": "2026-08-13T10:00:00Z",
-     "modified_by": "0000-0002-1825-0097"
+     "modified_by": "0000-0000-0000-0028"
     }
    },
    {
@@ -22,7 +22,7 @@
     "name": "US2",
     "data": {
      "created_at": "2026-08-13T10:00:00Z",
-     "created_by": "0000-0001-5109-3700"
+     "created_by": "0000-0000-0000-001X"
     }
    },
    {
@@ -31,7 +31,7 @@
     "name": "Mario Rossi",
     "data": {
      "created_at": "2026-08-13T10:00:00Z",
-     "created_by": "0000-0002-1825-0097"
+     "created_by": "0000-0000-0000-0028"
     }
    }
   ],
@@ -51,7 +51,7 @@
    "field": "description",
    "value": "muro in opus",
    "ts": "2026-08-13T11:00:00Z",
-   "author": "0000-0002-1825-0097"
+   "author": "0000-0000-0000-0028"
   },
   {
    "op": "update_field",
@@ -59,7 +59,7 @@
    "field": "data.dating",
    "value": "II sec. d.C.",
    "ts": "2026-08-13T12:00:00Z",
-   "author": "0000-0001-5109-3700"
+   "author": "0000-0000-0000-001X"
   },
   {
    "op": "update_field",
@@ -67,7 +67,7 @@
    "field": "description",
    "value": "muro di fondazione",
    "ts": "2026-08-13T11:00:00Z",
-   "author": "0000-0001-5109-3700"
+   "author": "0000-0000-0000-001X"
   },
   {
    "op": "add_node",
@@ -77,13 +77,13 @@
     "name": "US3"
    },
    "ts": "2026-08-13T11:00:00Z",
-   "author": "0000-0001-5109-3700"
+   "author": "0000-0000-0000-001X"
   },
   {
    "op": "remove_node",
    "id": "US2",
    "ts": "2026-08-13T11:00:00Z",
-   "author": "0000-0002-1825-0097"
+   "author": "0000-0000-0000-0028"
   },
   {
    "op": "update_field",
@@ -91,7 +91,7 @@
    "field": "description",
    "value": "resuscitato",
    "ts": "2026-08-13T12:00:00Z",
-   "author": "0000-0002-1825-0097"
+   "author": "0000-0000-0000-0028"
   },
   {
    "op": "add_edge",
@@ -100,13 +100,13 @@
    "source": "US2",
    "target": "US3",
    "ts": "2026-08-13T11:00:00Z",
-   "author": "0000-0002-1825-0097"
+   "author": "0000-0000-0000-0028"
   },
   {
    "op": "remove_edge",
    "id": "e1",
    "ts": "2026-08-13T12:00:00Z",
-   "author": "0000-0001-5109-3700"
+   "author": "0000-0000-0000-001X"
   },
   {
    "op": "update_field",
@@ -114,7 +114,7 @@
    "field": "name",
    "value": "Mario Rossi (capomastro)",
    "ts": "2026-08-13T11:30:00Z",
-   "author": "0000-0001-5109-3700"
+   "author": "0000-0000-0000-001X"
   },
   {
    "op": "add_node",
@@ -123,12 +123,12 @@
     "node_type": "author",
     "name": "Mario Rossi",
     "data": {
-     "orcid": "0000-0002-1825-0097"
+     "orcid": "0000-0000-0000-0028"
     }
    },
    "ts": "2026-08-13T11:00:00Z",
-   "author": "0000-0002-1825-0097"
+   "author": "0000-0000-0000-0028"
   }
  ],
- "expected_digest": "sha256:102258676e69"
+ "expected_digest": "sha256:79ce2479d510"
 }

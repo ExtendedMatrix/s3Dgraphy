@@ -5,7 +5,7 @@ IntangibleHeritageEntityNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.88, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.89, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *HC4 Intangible Heritage Entity (HDT-O 1.1, ⊂ HC1 Heritage Entity, ⊂ crm:E89 Propositional Object): expressions and declarations of cultural events, traditions, practices, beliefs, memories and oral traditions of particular social, historical and cultural significance, whose identity results from an agreement of a group of people for a time-span.*
 

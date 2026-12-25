@@ -1870,9 +1870,12 @@ def scale_origin_of(graph, transform_id: str) -> Optional[str]:
 
 
 def is_metric(graph, model_id: str) -> bool:
-    """Is this model metric? False when its scale is arbitrary, undeclared, or
-    it has no placement. A reading, not a check: the assembling tool decides
-    what to do with the answer. Read-only."""
+    """Is this model metric? Read on its placement IN FORCE only — the last
+    added, as ``registration_of`` reads it (decision of E.D., 25 Dec 2026):
+    an older placement with a measured scale does not lend it to a newer one.
+    False when that scale is arbitrary, undeclared, or the model has no
+    placement. A reading, not a check: the assembling tool decides what to do
+    with the answer. Read-only."""
     from .photogrammetry import is_metric as _read
     return _read(graph, model_id)
 
@@ -1887,10 +1890,11 @@ def placement_origins_of(graph, transform_id: str) -> Dict[str, Optional[str]]:
 
 
 def is_placed(graph, model_id: str) -> bool:
-    """Is this model PLACED («collocato»)? True when one of its placements has
-    all four components — scale, levelling, orientation, position — measured
-    (control or prior). A LiDAR scan is in scale but not placed. Placed is not
-    georeferenced. A reading, not a check. Read-only."""
+    """Is this model PLACED («collocato»)? True when its placement IN FORCE —
+    the last added, as ``registration_of`` reads it (decision of E.D., 25 Dec
+    2026) — has all four components — scale, levelling, orientation, position
+    — measured (control or prior). A LiDAR scan is in scale but not placed.
+    Placed is not georeferenced. A reading, not a check. Read-only."""
     from .photogrammetry import is_placed as _read
     return _read(graph, model_id)
 

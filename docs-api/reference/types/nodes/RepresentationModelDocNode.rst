@@ -5,7 +5,7 @@ RepresentationModelDocNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.88, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.89, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *3D representation of a documentary node — e.g.*
 

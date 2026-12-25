@@ -24,7 +24,10 @@
    * - ``active``
      - the id of the workspace in front; **set** it (an id or a label) to switch
 
-The seven built-in workspaces are ``canvas`` (Stratigraphy), ``provenance``
-(Sources), ``assets`` (Contents), ``narrative``, ``space``, ``sheets`` and
-``scripting`` — the Script Editor, the Python console under it and the Matrix
-beside them. The person's own workspaces follow, with their own ids.
+The eight built-in workspaces, in the bar's order, are ``setup`` (Study
+setup), ``canvas`` (Stratigraphy), ``provenance`` (Sources), ``assets``
+(Archive), ``narrative`` (Narrative), ``space`` (Space), ``sheets`` (Sheets)
+and ``scripting`` (Scripting) — the Script Editor, the Python console under it
+and the Matrix beside them. The person's own workspaces follow, with their own
+ids. ``dtc``, ``comparisons`` and ``functional`` are parked: not in the bar,
+their saved arrangements kept.

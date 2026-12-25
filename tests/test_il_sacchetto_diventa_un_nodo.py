@@ -54,7 +54,7 @@ def _edges(g, edge_type):
 
 def test_the_bag_is_a_node_type_of_the_datamodel():
     dm = _load("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.88"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.89"
     bag = dm["sample_nodes"]["FindsBagNode"]
     assert bag["parent"] == "Node" and bag["abbreviation"] == "BAG"
     for key in ("description", "scope_note", "symbol", "mapping", "properties_note"):
@@ -72,7 +72,7 @@ def test_the_bag_is_a_node_type_of_the_datamodel():
     walk(dm)
     assert abbreviations.count("BAG") == 1
     reg = _load("node_registry.generated.json")
-    assert reg["s3Dgraphy_data_model_version"] == "1.6.88"
+    assert reg["s3Dgraphy_data_model_version"] == "1.6.89"
     assert reg["node_types"]["FindsBagNode"]["parent"] == "Node"
     assert reg["node_types"]["FindsBagNode"]["node_type"] == "finds_bag"
     assert FindsBagNode.node_type == "finds_bag"

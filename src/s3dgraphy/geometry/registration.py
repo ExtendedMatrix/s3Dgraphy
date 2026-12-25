@@ -465,13 +465,82 @@ def registration_nodes(fit: Dict[str, Any], points: Sequence[Dict[str, Any]], *,
             "edges": [{"source": transform_id, "target": gcp_id, "edge_type": "has_gcp_set"}]}
 
 
+def _birth_stamp(node: Any):
+    """The birth stamp of a transform (``created_at``, the stamp every Node
+    carries: prov:generatedAtTime) as an aware UTC datetime, or ``None`` when
+    it has none or it is not an ISO 8601 instant."""
+    from datetime import datetime, timezone
+    data = getattr(node, "data", None) or {}
+    raw = data.get("created_at") if isinstance(data, dict) else None
+    raw = raw or getattr(node, "created_at", None)
+    if not raw:
+        return None
+    text = str(raw).strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        stamp = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if stamp.tzinfo is None:
+        stamp = stamp.replace(tzinfo=timezone.utc)
+    return stamp.astimezone(timezone.utc)
+
+
+def registrations_on(graph, node_id: str) -> List[Any]:
+    """The transforms ``node_id -has_registration_transform->`` points at, in
+    the order of the file (no inheritance from the asset or the hats)."""
+    from ..resources.files import _node
+    out: List[Any] = []
+    seen = set()
+    for e in graph.edges:
+        if e.edge_type != "has_registration_transform" or e.edge_source != node_id:
+            continue
+        if e.edge_target in seen:
+            continue
+        seen.add(e.edge_target)
+        t = _node(graph, e.edge_target)
+        if t is not None:
+            out.append(t)
+    return out
+
+
+def registration_in_force(graph, node_id: str) -> Optional[Any]:
+    """The placement IN FORCE among the registrations on ``node_id`` — the
+    LAST ADDED (decision of E.D., 25 Dec 2026, MICRO «la collocazione in
+    vigore»). A re-registration adds a new transform and the old ones stay, as
+    provenance: only the one in force says where the model is, whether it is
+    metric (:func:`s3dgraphy.photogrammetry.is_metric`) and whether it is
+    placed (:func:`s3dgraphy.photogrammetry.is_placed`).
+
+    «Last added» is read from the graph, not from the order things happen to
+    sit in memory: the transform with the latest BIRTH STAMP (``created_at``,
+    which the photogrammetry delta and EMStudio write on every placement)
+    wins. Equal stamps, and transforms without one, are ordered as the file
+    lists their ``has_registration_transform`` edges, the later winning; a
+    stamped transform always beats an unstamped one (an RDF round trip keeps
+    the stamps, not the order of the edges). ``None`` when nobody placed it.
+    """
+    from datetime import datetime, timezone
+    floor = datetime.min.replace(tzinfo=timezone.utc)
+    best, best_key = None, None
+    for i, t in enumerate(registrations_on(graph, node_id)):
+        stamp = _birth_stamp(t)
+        key = (stamp is not None, stamp or floor, i)
+        if best_key is None or key > best_key:
+            best, best_key = t, key
+    return best
+
+
 def registration_of(graph, node_id: str) -> Tuple[Optional[Any], Optional[str]]:
     """``(transform node, where)``: the registration that places the file(s)
     of ``node_id`` — on the resource itself, else on its asset (a version, a
     LOD, a tileset made from the master inherits the master's placement, as it
     inherits its frame), else on its hats. With several on one node (a
     re-registration adds a new one and the old stays, as provenance) the LAST
-    added is the one in force. ``(None, None)`` when nobody placed it."""
+    added is the one in force: :func:`registration_in_force` (the latest
+    birth stamp, then the order of the file). ``(None, None)`` when nobody
+    placed it."""
     from ..resources.files import _node
     order: List[str] = [node_id]
     node = _node(graph, node_id)
@@ -486,10 +555,7 @@ def registration_of(graph, node_id: str) -> Tuple[Optional[Any], Optional[str]]:
         except RuntimeError:
             pass
     for i in order:
-        found = [e.edge_target for e in graph.edges
-                 if e.edge_type == "has_registration_transform" and e.edge_source == i]
-        if found:
-            t = _node(graph, found[-1])
-            if t is not None:
-                return t, i
+        t = registration_in_force(graph, i)
+        if t is not None:
+            return t, i
     return None, None
