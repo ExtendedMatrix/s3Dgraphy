@@ -40,7 +40,7 @@ def _conn():
 
 def test_1d_requested_edge_type_is_declared_on_generic_connection():
     c = _conn()
-    assert c["s3Dgraphy_connections_model_version"] == "1.6.83"
+    assert c["s3Dgraphy_connections_model_version"] == "1.6.84"
     attrs = c["edge_types"]["generic_connection"]["attributes"]
     assert set(attrs) == {REQUESTED_EDGE_TYPE}
     spec = attrs[REQUESTED_EDGE_TYPE]

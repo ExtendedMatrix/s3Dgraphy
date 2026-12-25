@@ -361,7 +361,8 @@ already interpreting, so a region never appears bare — it is created inside a
 chain, by ``api.create_annotation_paradata``.
 
 Do NOT confuse it with ``SemanticShapeNode``: that one is 3D geometry of the
-SCENE (``crmgeo:SP5``, expressing *where* a thing is), while a region makes no
+SCENE (``crm:E73_Information_Object``, an information object that represents
+*where* a thing is), while a region makes no
 claim about where anything is — it says *which part of which picture* was looked
 at. They are separate classes because they answer different questions in
 different coordinate systems; one field set with a kind flag would force every

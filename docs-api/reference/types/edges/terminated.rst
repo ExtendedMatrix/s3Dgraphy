@@ -5,7 +5,7 @@ terminated
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.87, connections 1.6.83) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.88, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links an HC12 Heritage Declaration Event to the HC10 Heritage Valuation it closes: from that act on, the valuation is no longer in force (the UNESCO de-listing of the Dresden Elbe Valley in 2009 terminated its valuation of 2004).*
 

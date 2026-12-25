@@ -5,7 +5,7 @@ FindsBagNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.87, connections 1.6.83) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.88, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *A bag of finds: the physical container of the finds collected from a unit, counted by class and part — «bag P031 of unit 2501: 12 sherds, 2 rims, 1 base, 9 body sherds».*
 

@@ -16,11 +16,13 @@ from s3dgraphy import cidoc_registry as cr
 ROOT = Path(__file__).resolve().parent.parent
 
 #: Prefixed names the docs may still write that no registered release declares,
-#: each with its reason. Not repaired here: they hang on E.D.'s open CRMgeo
-#: decision (21 Sep 2026: SP5 is not in CRMgeo 2.0.1, SP6 is the candidate).
+#: each with its reason. SemanticShapeNode's SP5 was struck off on 25 Dec 2026
+#: (E.D.: «E73 va bene», docs/api/nodes.rst now says crm:E73_Information_Object).
+#: What remains is the projection of the ``geometry`` quale, a decision of its own
+#: still open (em_qualia_types: «DEFAULT, defensible, NOT final», with E36 as the
+#: alternative, to be decided with em:AnnotationRegion; confirm_with Felicetti).
 KNOWN_DOC_DEAD = {
     "crmgeo:SP5_Geometric_Place_Expression",   # docs/DATA_FORMALIZATIONS.md, geometry quale
-    "crmgeo:SP5",                              # docs/api/nodes.rst, SemanticShapeNode
 }
 
 _PREFIXED = re.compile(

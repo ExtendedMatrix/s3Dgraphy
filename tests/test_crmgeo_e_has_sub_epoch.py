@@ -4,9 +4,11 @@ decisions of E.D. 25 Dec 2026, 01:31).
 
 1. The namespace the library writes, http://www.cidoc-crm.org/extensions/crmgeo/,
    serves CRMgeo 2.0.1 (the registry, 18 Dec 2026): both datamodels declare that
-   version, and every crmgeo: IRI they write is alive in it. CRMgeo is used as
-   little as possible: what remains (SP10 for the horizon, SP6 for the district,
-   SP4 for the scene-local frame) has no core term that says the same thing.
+   version, and every crmgeo: IRI they write is alive in it. CRMgeo is a member
+   of the CIDOC family like the others (E.D., 25 Dec 2026, 07:36: «non voglio
+   limitare crmgeo by design adesso che accetto tutto cidoc»): it is used wherever
+   its class or property is the right one, so the tests check that what is written
+   is alive, not how much of it there is.
 
 2. ``has_sub_epoch`` runs mother epoch → phase. Its core projection is
    ``crm:P10i_contains``, the same direction as the edge (no ``rdf_subject``);
@@ -64,9 +66,7 @@ def test_no_crmgeo_iri_of_the_datamodels_is_dead():
            if "crmgeo" in str(r.get("value")) or "crmgeo" in str(r.get("compact"))]
     assert geo, "the datamodels still write crmgeo: terms"
     assert all(r["status"] == "ok" for r in geo), geo
-    # exactly the uses the report justifies
-    assert sorted(r["compact"] for r in geo) == [
-        "crmgeo:SP10_DeclarativeTime-Span", "crmgeo:SP6_Declarative_Place"]
+    # no closed list of allowed CRMgeo terms: a new use is welcome if it is alive
 
 
 def test_em_ttl_crmgeo_terms_are_alive():
@@ -77,12 +77,14 @@ def test_em_ttl_crmgeo_terms_are_alive():
     used = {str(t)[len(ns):] for triple in store for t in triple
             if isinstance(t, rdflib.URIRef) and str(t).startswith(ns)}
     used.discard("")          # the owl:imports of the namespace itself
-    assert used == {"SP4_Spatial_Coordinate_Reference_System"}, used
+    assert used, "em.ttl states no crmgeo: IRI"
     for local in used:
         assert cr.exists(f"crmgeo:{local}"), local
 
 
-def test_has_geoposition_no_longer_names_crmgeo():
+def test_has_geoposition_names_no_extension_it_does_not_have():
+    # extension_name was a CRMgeo label with no extension behind it; that alone
+    # is why it is null (not a rule against CRMgeo, E.D. 25 Dec 2026, 07:36)
     m = _dm("s3Dgraphy_connections_datamodel.json")["edge_types"]["has_geoposition"]["mapping"]
     assert m["cidoc"] == "P53_has_former_or_current_location"
     assert m["extension_mapping"] is None and m["extension_name"] is None

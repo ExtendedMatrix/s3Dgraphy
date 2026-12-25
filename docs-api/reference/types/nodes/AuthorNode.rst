@@ -5,7 +5,7 @@ AuthorNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.87, connections 1.6.83) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.88, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Human author of one or more nodes.*
 
@@ -28,9 +28,9 @@ AuthorNode
 Description
 -----------
 
-Human author of one or more nodes. Identified by ORCID where possible. Python: AuthorNode (node\_type='author'). The AI-assisted variant is AuthorAINode (subclass of AuthorNode). An isinstance check against AuthorNode matches both at the code level; the node\_type discriminator and the em\_extension.uri distinguish them semantically.
+Human author of one or more nodes. Identified by ORCID where possible. Python: AuthorNode (node\_type='author'). The AI-assisted variant is AuthorAINode (subclass of AuthorNode). An isinstance check against AuthorNode matches both at the code level; the node\_type discriminator and the em\_extension.uri distinguish them semantically. A body (an office, a superintendency, a company) is not an AuthorNode: it is a CidocEntityNode of the actor family (crm:E74\_Group).
 
-*Italiano*: Autore umano di uno o più nodi. Identificato tramite ORCID ove possibile. Python: AuthorNode (node\_type='author'). La variante assistita dall'IA è AuthorAINode (sottoclasse di AuthorNode). Un controllo isinstance su AuthorNode riconosce entrambe a livello di codice; il discriminatore node\_type e em\_extension.uri le distinguono sul piano semantico.
+*Italiano*: Autore umano di uno o più nodi. Identificato tramite ORCID ove possibile. Python: AuthorNode (node\_type='author'). La variante assistita dall'IA è AuthorAINode (sottoclasse di AuthorNode). Un controllo isinstance su AuthorNode riconosce entrambe a livello di codice; il discriminatore node\_type e em\_extension.uri le distinguono sul piano semantico. Un ente (un ufficio, una soprintendenza, un'impresa) non è un AuthorNode: è un CidocEntityNode della famiglia actor (crm:E74\_Group).
 
 Fields
 ------

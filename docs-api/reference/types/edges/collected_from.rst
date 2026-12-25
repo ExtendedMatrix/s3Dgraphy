@@ -5,7 +5,7 @@ collected_from
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.87, connections 1.6.83) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.88, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links a BAG OF FINDS (FindsBagNode) to the stratigraphic unit its finds were collected from: «bag P031 from unit 2501».*
 
