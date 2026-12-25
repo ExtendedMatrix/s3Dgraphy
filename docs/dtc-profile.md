@@ -190,6 +190,26 @@ the recording it came from stays where it was, as the guarantee of its act.
 Nothing promotes a recording by itself, and the gesture belongs to the clients
 that hold the recordings, not to this vocabulary.
 
+**The mode of a recording is said in the technique, with two words.** A
+recording is one of two things, and the deposit record says which in
+`transformation.technique` — the field a record accepts on a capture and
+refuses on a retrieval, which is exactly the case of a recording. The words are
+a controlled pair, not a vocabulary, so that they do not drift into synonyms:
+
+| Mode | Words (en / it) | What it is |
+|---|---|---|
+| command | `command` / `comando` | a short command held down, read back and confirmed («create US 105») |
+| diary | `diary` / `diario` | the long dictation of the day, the voice of a field journal |
+
+Anything else (StratiField's earlier «dettatura», or nothing) reads as an
+unknown mode: the reader says `unknown` and does not guess. The server already
+reads both words in both languages (`stratigraph-server`, `app/recordings.py`,
+`MODE_WORDS`). The diary is the promoted case *par excellence*: the dictations
+stay where they are, as the guarantee of each act, and above them stands a
+Document typed `field_documentation` / `field_journal` (`em_document_types.json`
+2.5), whose files are the versions of the transcript — the text is what one
+cites (E.D., 15 Dec 2026).
+
 The **container** of the file — FLAC, Opus, MP3 — is metadata of the Resource,
 as it is for images, and does not enter this vocabulary: there is no hierarchy
 of audio formats here, as there is none of image formats.

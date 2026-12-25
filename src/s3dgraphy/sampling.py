@@ -98,10 +98,17 @@ def _edge(graph: Any, source: str, target: str, edge_type: str) -> Any:
     return graph.add_edge(eid, source, target, edge_type)
 
 
-def _property(graph: Any, owner_id: str, quale: str, value: Any, *, key: str = "",
-              description: str = "", data: Optional[Dict[str, Any]] = None) -> PropertyNode:
+def set_property(graph: Any, owner_id: str, quale: str, value: Any, *, key: str = "",
+                 description: str = "", data: Optional[Dict[str, Any]] = None) -> PropertyNode:
     """A PropertyNode ``quale`` of ``owner_id`` (``<owner>.<quale>[.<key>]``),
-    created or updated, tied by ``has_property``."""
+    created or updated, tied by ``has_property`` — a property written the way
+    this module writes those of a sample, a find or a bag: one node per
+    quale (and ``key``), the same id again updates it.
+
+    Public since the MICRO «il diario e tre difetti» (E.D. 15 Dec 2026), so
+    that whoever writes the material, the measurements or the state of
+    conservation of a find does not cross an underscore to write it the right
+    way. ``_property`` stays as its alias."""
     pid = f"{owner_id}.{quale}" + (f".{key}" if key else "")
     pn = _node(graph, pid)
     if pn is None:
@@ -115,6 +122,10 @@ def _property(graph: Any, owner_id: str, quale: str, value: Any, *, key: str = "
         pn.data.update(data or {})
     _edge(graph, owner_id, pid, "has_property")
     return pn
+
+
+#: the name the module used before the property had a public one
+_property = set_property
 
 
 def _slug(text: Any) -> str:
@@ -291,9 +302,22 @@ def link_to_group_of(graph: Any, sample_id: str, other_id: str) -> str:
 # ── the single find ─────────────────────────────────────────────────────────
 
 def set_recovery_state(graph: Any, find_id: str, state: str) -> PropertyNode:
-    """Left in situ or lifted (``recovery_state``) — not the way it lay."""
+    """Left in situ or lifted (``recovery_state``) — not the way it lay.
+
+    The state of recovery is of a MOVABLE object: an SF. An RSF is fixed by
+    definition — put back on purpose in a stable unit, a spolium in a wall —
+    and lifting it would mean taking the wall down: refused, with the reason
+    (MICRO «il diario e tre difetti», E.D. 15 Dec 2026). Anything that is not
+    a find is refused as well."""
     if state not in RECOVERY_STATES:
         raise ValueError(f"state must be one of {RECOVERY_STATES}, got {state!r}")
+    find = _node(graph, find_id)
+    if _is_a(find, ("ReusedSpecialFind",)):
+        raise ValueError(f"{find_id!r} is an RSF: it is fixed where it is — put back on purpose "
+                         f"in a stable unit, a spolium in a wall — so it is neither left in situ "
+                         f"nor lifted: the state of recovery is of a movable object (an SF)")
+    if not _is_a(find, ("SpecialFindUnit",)):
+        raise KeyError(f"{find_id!r} is not a find (SF): the state of recovery is of a movable object")
     return _property(graph, find_id, RECOVERY_STATE, state)
 
 
@@ -306,6 +330,17 @@ def _units_of_find(graph: Any, find_id: str) -> List[str]:
     return [e.edge_target for e in graph.edges
             if e.edge_source == find_id and e.edge_type == "is_part_of"
             and _is_a(_node(graph, e.edge_target), BAG_SOURCES)]
+
+
+def _check_container(container: Any) -> None:
+    """A piece that comes OUT of a bag needs a bag: no container (empty,
+    blank, None) is refused before anything is written. Without a bag it is
+    another story, which the caller builds with the classes (SpecialFindUnit,
+    ReusedSpecialFind) — not a find out of a bag that does not exist."""
+    if container is None or not str(container).strip():
+        raise ValueError("a find out of a bag needs the bag: say its number as written "
+                         "(or its id); a find that comes from no bag is made with its class "
+                         "(SpecialFindUnit, ReusedSpecialFind), not with this function")
 
 
 def set_from_container(graph: Any, find_id: str, container: str, *,
@@ -322,6 +357,7 @@ def set_from_container(graph: Any, find_id: str, container: str, *,
     find = _node(graph, find_id)
     if not _is_a(find, BAG_FINDS):
         raise KeyError(f"{find_id!r} is not a find (SF, RSF)")
+    _check_container(container)
     the_bag = _node(graph, str(container))
     if not isinstance(the_bag, FindsBagNode):
         units = [unit_id] if unit_id else _units_of_find(graph, find_id)
@@ -503,6 +539,7 @@ def find_out_of_bag(graph: Any, unit_id: str, container: str, find_id: str, *,
     from .nodes.stratigraphic_node import ReusedSpecialFind, SpecialFindUnit
     if _node(graph, unit_id) is None:
         raise KeyError(unit_id)
+    _check_container(container)
     cls = {"SF": SpecialFindUnit, "RSF": ReusedSpecialFind}.get(node_type)
     if cls is None:
         raise ValueError("node_type must be SF or RSF")
@@ -606,7 +643,7 @@ __all__ = [
     "BAG_FINDS",
     "add_sample", "add_planned_analysis", "samples", "sources_of", "samples_from",
     "properties_of", "sampling_group_of", "is_control", "samples_in_group",
-    "link_to_group_of", "set_recovery_state", "set_from_container", "from_container",
+    "link_to_group_of", "set_property", "set_recovery_state", "set_from_container", "from_container",
     "bag_of", "bag_id_for", "bags_of", "find_bag", "unit_of_bag", "add_bag",
     "add_count", "bag_counts", "bag", "bags", "find_out_of_bag",
     "needs_bag_migration", "migrate_bags",

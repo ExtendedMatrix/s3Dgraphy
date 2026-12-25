@@ -5,6 +5,25 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The diary is a document; the mode is said in the technique; three defects** (MICRO «il diario
+  e tre difetti», decided by E.D. 15 December 2026). `em_document_types.json` **2.5**; nodes,
+  connections, qualia, visual rules and em.ttl unchanged; no new node type. (1) **The type of a
+  document**: a fourth datum of a `DocumentNode`, declared and optional, beside role, content
+  nature and geometry — `data.document_subtype` with its category in `data.document_type`, from
+  the vocabulary of the document types, not a closed list in the code. New category
+  `field_documentation` with `field_journal` (the giornale di scavo: a DocumentNode, not a
+  NarrativeNode; the recordings of a dictation stay beneath it as the guarantee of the act, the
+  versions of the transcript are its files), `record_sheet`, `excavation_report`; and
+  `historical_documentation.oral_source`. No AAT concept (not verified). Published in SKOS as
+  the originated module `em-document-type` 0.1.0 of ExtendedMatrix/vocabularies (seven
+  concepts, `skos:notation` = the key). The DocumentNode docstring and `docs/api/nodes.rst` say
+  it. (2) **The mode of a recording** (`docs/dtc-profile.md`): the controlled pair in
+  `transformation.technique`, `command` / `comando` and `diary` / `diario`. (3)
+  `sampling.set_recovery_state` refuses an RSF (fixed by definition, a spolium in a wall) with
+  the reason, and anything that is not an SF; `find_out_of_bag` and `set_from_container` refuse
+  a missing bag (empty, blank, and now `None`, which made a bag named «None») before writing
+  anything; **`sampling.set_property`** is the public name of the module's way of writing a
+  property (`_property` stays its alias). `tests/test_il_diario_e_tre_difetti.py`.
 - **The states of a placement; the control points born from a survey** (MICRO «gli stati della
   collocazione di un modello, e i GCP del rilievo», 24 December 2026, E.D.). Nodes and node
   registry **1.6.86**, connections **1.6.82**, em.ttl **1.6.47**; qualia, visual rules and

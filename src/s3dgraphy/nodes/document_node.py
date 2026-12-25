@@ -83,6 +83,26 @@ class DocumentNode(ParadataNode):
     yellow) via ``em_visual_rules.json``. ``role`` and
     ``content_nature`` are metadata only — they do not drive visuals.
 
+    None of the three says *what* the document is: a field journal and a
+    PDF of a bibliography would look alike. That is a FOURTH datum,
+    declared and optional, outside the three axes: the **type** —
+    ``data.document_subtype`` (``field_journal``, ``record_sheet``,
+    ``excavation_report``, ``publication``, ``dataset``, ``cartography``,
+    ``oral_source``, …) with its category in ``data.document_type``
+    (``field_documentation``, ``bibliographic_documentation``, …). Its
+    terms are not a closed list in this code: they come from the
+    vocabulary of the document types, ``em_document_types.json`` (which a
+    profile may extend), published in SKOS as the originated module
+    ``em-document-type`` of ExtendedMatrix/vocabularies, whose
+    ``skos:notation`` is the key written here. Absent = not typed, the
+    case of most documents. The field journal (giornale di scavo) is a
+    document of this kind, not a narrative (E.D., 15 Dec 2026): the
+    recordings of a dictation stay beneath it as the guarantee of the act
+    (a DTC acquisition ``audio_recording``), and the versions of its
+    transcript are its files. The type travels with the other data in
+    em-json; in RDF only the subtypes whose concept is verified leave as
+    ``crm:P2_has_type`` (node datamodel, ``document_subtype``).
+
     Legacy convention (``D.NNN`` with ``NNN >= 1000`` → comparative)
     is honoured as a **fallback** by :meth:`effective_role` when no
     explicit attribute is set.

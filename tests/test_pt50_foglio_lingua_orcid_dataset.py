@@ -181,7 +181,7 @@ def test_the_declared_language_is_what_the_library_writes_and_exports(tmp_path):
 
 def test_the_dataset_is_a_type_of_the_vocabulary_beside_publication():
     dt = _json("em_document_types.json")
-    assert dt["metadata"]["version"] == "2.4" and "MICRO-PT50" in dt["metadata"]["changelog"]["2.4"]
+    assert dt["metadata"]["version"] in ("2.4", "2.5") and "MICRO-PT50" in dt["metadata"]["changelog"]["2.4"]
     subs = dt["document_types"]["bibliographic_documentation"]["subtypes"]
     assert list(subs) == ["publication", "dataset"]
     assert subs["dataset"]["vocabulary_mappings"]["dcmi_type"] == DCMI_DATASET

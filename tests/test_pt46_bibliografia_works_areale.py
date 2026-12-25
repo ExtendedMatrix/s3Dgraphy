@@ -135,7 +135,7 @@ def test_the_phrases_are_in_every_language():
 
 def test_the_publication_is_a_type_of_document():
     dt = _json("em_document_types.json")
-    assert dt["metadata"]["version"] in ("2.3", "2.4")  # 2.4 MICRO-PT50 (dataset)
+    assert dt["metadata"]["version"] in ("2.3", "2.4", "2.5")  # 2.4 MICRO-PT50 (dataset), 2.5 the field journal
     cat = dt["document_types"]["bibliographic_documentation"]
     assert cat["vocabulary_mappings"]["getty_aat"] == "300111999"
     assert cat["subtypes"]["publication"]["vocabulary_mappings"]["getty_aat"] == "300111999"

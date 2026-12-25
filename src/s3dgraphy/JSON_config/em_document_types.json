@@ -1,8 +1,9 @@
 {
   "metadata": {
-    "version": "2.4",
-    "last_updated": "2026-12-12",
+    "version": "2.5",
+    "last_updated": "2026-12-25",
     "changelog": {
+      "2.5": "MICRO «il diario e tre difetti» (decided by E.D. 15 Dec 2026, points 1 and 3 of the rationale of the seven decisions): field_documentation — the documentation the excavation produces while it digs — with field_journal (the giornale di scavo: a DocumentNode, not a NarrativeNode; the recordings of a dictation stay beneath it as the guarantee of the act, the versions of the transcript are its files), record_sheet (a filled sheet kept as a document) and excavation_report; historical_documentation.oral_source (an interview, an oral testimony). The key a graph writes is the subtype, in data.document_subtype, its category in data.document_type; published in SKOS as the originated module em-document-type 0.1.0 of ExtendedMatrix/vocabularies (skos:notation = the key). No AAT concept: not verified, never from memory.",
       "2.4": "MICRO-PT50 (decided by E.D. 12 Dec 2026, on the report of MICRO-PT46): bibliographic_documentation.dataset — the dataset a study produces (HP25), beside publication. Its concept is the DCMI Type Dataset (http://purl.org/dc/dcmitype/Dataset, verified on purl.org 12 Dec 2026: rdfs:Class «Data encoded in a defined structure»; the AAT has none that fits). Named by its citation, its DOI or URL the document's url, as a publication (s3dgraphy.bibliography.add_dataset).",
       "2.3": "MICRO-PT46 (decided by E.D. 12 Dec 2026, design table of the Study setup desk): bibliographic_documentation.publication — an entry of a bibliography is a DOCUMENT typed publication, not a new class (Getty AAT 300111999 «publications (documents)», verified on data.getty.edu 12 Dec 2026). Its citation is the document's name, its DOI or URL the document's url; it is bound to a work or a study as LITERATURE by the edge is_referred_to_by (connections 1.6.70, CIDOC P67i), the annotation on the edge; a publication a study produced is its HP25 (study_produced_proposition_set). s3dgraphy.bibliography writes and reads it.",
       "2.2": "MICRO-D-GIS-DOCUMENTI (decided by E.D. 15 Nov 2026): spatial_documentation.cartography — a cartographic source (a cadastre, a historical plan, an orthophoto, contour lines, a CAD plan) is a DOCUMENT; its sheets are files of one resource under it, each with its frame; in the space it has an RMDoc, never an RM; its date is a date, never an epoch (s3dgraphy.gis.document).",
@@ -247,6 +248,41 @@
               "negative_reference"
             ]
           }
+        },
+        "oral_source": {
+          "id": "oral_source",
+          "name": "Oral Source",
+          "description": "A testimony told aloud — an interview, the memory of a place or of an excavation of the past — held as a document: content_nature audio_object when the sound itself is kept, 2d_object for its transcript. A field recording becomes one only by an explicit promotion (dtc-profile.md, «a recording is an act, not a document»).",
+          "vocabulary_mappings": {
+            "getty_aat": null,
+            "_getty_aat_note": "Not assigned: the AAT concept was not verified on data.getty.edu (25 Dec 2026). To be filled after a check, never from memory."
+          },
+          "formats": [
+            "flac",
+            "opus",
+            "mp3",
+            "wav",
+            "txt",
+            "pdf"
+          ],
+          "possible_extractions": [
+            "testimony",
+            "dates_of_events",
+            "places",
+            "persons"
+          ],
+          "metadata_requirements": {
+            "mandatory": [
+              "speaker",
+              "date"
+            ],
+            "optional": [
+              "interviewer",
+              "place",
+              "language",
+              "transcript"
+            ]
+          }
         }
       }
     },
@@ -375,6 +411,122 @@
               "previous_version",
               "software_used",
               "collapse_simulation"
+            ]
+          }
+        }
+      }
+    },
+    "field_documentation": {
+      "id": "field_documentation",
+      "name": "Field Documentation",
+      "description": "The documentation the excavation produces while it digs (MICRO «il diario e tre difetti», E.D. 15 Dec 2026): a primary source made by those who dig and read afterwards to draw properties of the units from it — an extractor is the bridge between a sentence written or dictated and a property of a US. Not a narrative: a NarrativeNode cites the graph afterwards, this feeds it while the work goes on (and a narrative may later include it).",
+      "vocabulary_mappings": {
+        "getty_aat": null,
+        "_getty_aat_note": "Not assigned: the AAT concept was not verified on data.getty.edu (25 Dec 2026). To be filled after a check, never from memory.",
+        "cidoc_crm": {
+          "class": "E31_Document",
+          "property": "P70_documents"
+        },
+        "dublin_core": {
+          "type": "dcterms:source"
+        }
+      },
+      "subtypes": {
+        "field_journal": {
+          "id": "field_journal",
+          "name": "Field Journal",
+          "description": "The field journal (giornale di scavo, diario): the day-by-day account of the excavation, written or dictated on site. When it is dictated the recordings stay beneath it as the GUARANTEE of the act (a DTC acquisition of kind audio_recording, rule of 1 Dec 2026); the versions of the transcript are the FILES of the document (its resources), and the text is what one cites.",
+          "vocabulary_mappings": {
+            "getty_aat": null,
+            "_getty_aat_note": "Not assigned: the AAT concept was not verified on data.getty.edu (25 Dec 2026). To be filled after a check, never from memory."
+          },
+          "formats": [
+            "txt",
+            "md",
+            "pdf",
+            "docx",
+            "json"
+          ],
+          "possible_extractions": [
+            "unit_observations",
+            "stratigraphic_relations",
+            "finds",
+            "samples",
+            "dates_of_work",
+            "decisions"
+          ],
+          "metadata_requirements": {
+            "mandatory": [
+              "author",
+              "date_from"
+            ],
+            "optional": [
+              "date_to",
+              "area",
+              "language",
+              "transcript_versions"
+            ]
+          }
+        },
+        "record_sheet": {
+          "id": "record_sheet",
+          "name": "Filled Record Sheet",
+          "description": "A filled record sheet (scheda compilata) — of a unit, a find, a sample, a tomb — kept and cited AS A DOCUMENT: the paper sheet, its scan, the exported form. When its fields are simply the properties of the node it describes, it is not a document: they are written on the node.",
+          "vocabulary_mappings": {
+            "getty_aat": null,
+            "_getty_aat_note": "Not assigned: the AAT concept was not verified on data.getty.edu (25 Dec 2026). To be filled after a check, never from memory."
+          },
+          "formats": [
+            "pdf",
+            "tiff",
+            "jpg",
+            "xlsx",
+            "json"
+          ],
+          "possible_extractions": [
+            "unit_description",
+            "stratigraphic_relations",
+            "measurements",
+            "finds"
+          ],
+          "metadata_requirements": {
+            "mandatory": [
+              "sheet_model",
+              "author",
+              "date"
+            ],
+            "optional": [
+              "sheet_number",
+              "area"
+            ]
+          }
+        },
+        "excavation_report": {
+          "id": "excavation_report",
+          "name": "Excavation Report",
+          "description": "The report (relazione di scavo): the account written after a campaign or a phase, which argues what the journal and the sheets recorded. Published, it is also a publication of a bibliography (bibliographic_documentation.publication); this type says it is the excavation's own.",
+          "vocabulary_mappings": {
+            "getty_aat": null,
+            "_getty_aat_note": "Not assigned: the AAT concept was not verified on data.getty.edu (25 Dec 2026). To be filled after a check, never from memory."
+          },
+          "formats": [
+            "pdf",
+            "docx",
+            "odt"
+          ],
+          "possible_extractions": [
+            "interpretation",
+            "periodization",
+            "stratigraphic_sequence"
+          ],
+          "metadata_requirements": {
+            "mandatory": [
+              "author",
+              "date"
+            ],
+            "optional": [
+              "campaign",
+              "recipient"
             ]
           }
         }

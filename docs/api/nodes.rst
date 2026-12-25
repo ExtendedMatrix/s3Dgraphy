@@ -91,7 +91,12 @@ Node type reference
      - A qualia/attribute (``value``, ``property_type``, ``units``).
    * - ``DocumentNode``
      - ``document``
-     - A source document (role / content_nature / geometry axes).
+     - A source document (role / content_nature / geometry axes). What it
+       *is* — a field journal, a filled sheet, a report, a publication, a
+       drawing, an oral source — is a fourth datum, declared and optional:
+       ``data.document_subtype`` with its category in ``data.document_type``,
+       from ``em_document_types.json`` (SKOS module ``em-document-type`` of
+       ExtendedMatrix/vocabularies), not a closed list in the code.
    * - ``ExtractorNode``
      - ``extractor``
      - An extraction of information from a single source.
