@@ -1,0 +1,77 @@
+{
+  "header": {
+    "format": "em.json",
+    "version": "1.1",
+    "schema_version": 3
+  },
+  "graph": {
+    "graph_id": "rip1",
+    "name": "Graph rip1",
+    "nodes": [
+      {
+        "id": "geo_rip1",
+        "node_type": "geo_position",
+        "name": "Geo",
+        "data": {
+          "epsg": 4326,
+          "shift_x": 0,
+          "shift_y": 0,
+          "shift_z": 0
+        }
+      },
+      {
+        "id": "us1",
+        "node_type": "US",
+        "name": "US1",
+        "description": "Floor in opus spicatum"
+      },
+      {
+        "id": "us2",
+        "node_type": "US",
+        "name": "US2",
+        "description": "Levelling layer"
+      },
+      {
+        "id": "us3",
+        "node_type": "US",
+        "name": "US3",
+        "description": "Wall foundation"
+      },
+      {
+        "id": "ep1",
+        "node_type": "EpochNode",
+        "name": "Roman",
+        "data": {
+          "start_time": -100,
+          "end_time": 400
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "edge_type": "is_after",
+        "source": "us1",
+        "target": "us2"
+      },
+      {
+        "id": "e2",
+        "edge_type": "is_after",
+        "source": "us2",
+        "target": "us3"
+      },
+      {
+        "id": "e3",
+        "edge_type": "has_first_epoch",
+        "source": "us1",
+        "target": "ep1"
+      },
+      {
+        "id": "e1",
+        "edge_type": "is_after",
+        "source": "us1",
+        "target": "us2"
+      }
+    ]
+  }
+}
