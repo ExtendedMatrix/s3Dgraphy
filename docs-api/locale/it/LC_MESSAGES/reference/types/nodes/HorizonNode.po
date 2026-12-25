@@ -59,7 +59,7 @@ msgstr ""
 msgid "CIDOC"
 msgstr ""
 
-msgid "``crmgeo:SP10_Declarative_Time-Span``"
+msgid "``crmgeo:SP10_DeclarativeTime-Span``"
 msgstr ""
 
 msgid "Description"

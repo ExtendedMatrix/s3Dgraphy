@@ -735,7 +735,7 @@ least until Y», whatever the epochs. ``Graph.chronology`` reads it as a *window
 closes the unit before Y gives ``[chronology window]``
 (``observation.observation_conflicts`` lists the same as data). The xlsx importer writes
 it for the USD / serUSD and the real units closed by a BR cited by an *analytical*
-document with a YEAR. In RDF the property is a ``crmsci:S4_Observation`` the unit reaches
+document with a YEAR. In RDF the property is a ``crmsci:S4_Single_Observation`` the unit reaches
 by ``crmsci:O8i_was_observed_by``, with its ``crm:P4_has_time-span``.
 
 **Migration.** The em.json loader turns the old edges (``survive_in_epoch`` with

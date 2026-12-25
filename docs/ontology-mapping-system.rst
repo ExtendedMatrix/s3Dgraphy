@@ -140,11 +140,13 @@ class no EM type implements answers «CIDOC direct»).
 The test suite checks, against the registry, every ``cidoc`` and
 ``extension_mapping`` of the two datamodels, every CIDOC-family IRI in the
 triples of ``em.ttl`` and ``hdto_extension.ttl``, and every term the RDF
-exporter writes (``tests/test_cidoc_registry.py``). On 18 Dec 2026 two
-datamodel IRIs are not declared by any official release —
-``crmgeo:SP10_Declarative_Time-Span`` (CRMgeo 2.0.1 spells it
-``SP10_DeclarativeTime-Span``) and ``crmsci:S4_Observation`` (CRMsci 3.2 has
-``S4_Single_Observation``); the test lists them and fails on any new one.
+exporter writes (``tests/test_cidoc_registry.py``). On 18 Dec 2026 it found
+two datamodel IRIs no official release declares — ``SP10_Declarative_Time-Span``
+(CRMgeo 2.0.1 spells it ``crmgeo:SP10_DeclarativeTime-Span``) and
+``S4_Observation`` (CRMsci 3.2 has ``crmsci:S4_Single_Observation``); both were
+repaired in node datamodel 1.6.78 and none is left. The test fails on any new
+one, and ``tests/test_iri_morti_del_registro.py`` does the same for the
+prefixed names the prose documentation writes.
 
 CRMba is not in the registry: no machine-readable release of 1.4.1 is published
 (only ``CRMba_v1.4.rdfs``, FORTH 2016, and a draft at the namespace).

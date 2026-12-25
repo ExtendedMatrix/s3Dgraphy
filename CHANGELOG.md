@@ -4,6 +4,19 @@ All notable changes to **s3dgraphy** are documented here.
 
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
+### Fixed
+- **The dead IRIs the CIDOC registry found** (MICRO «gli IRI morti del registro», 25 December
+  2026). `cidoc_registry.audit_datamodel()` on HEAD finds no dead IRI: the two the registry session
+  listed on 18 December (`SP10_Declarative_Time-Span`, `S4_Observation`) were repaired in node
+  datamodel 1.6.78 (MICRO-PT65), and `KNOWN_DEAD` was already empty. Their old names still lived in
+  the prose: `docs/crmem.rst`, `docs/s3dgraphy_core_concepts.rst`, `docs/ontology-mapping-system.rst`
+  and the msgids of the Italian docs-api catalogues of HorizonNode and NegativeTopographicUnitNode
+  now write `crmgeo:SP10_DeclarativeTime-Span` and `crmsci:S4_Single_Observation`. No datamodel,
+  em.ttl, exporter or mapping changed, so no bump. `tests/test_iri_morti_del_registro.py` checks
+  every prefixed CIDOC-family name in `docs/` and `docs-api/` against the registry; it freezes
+  `crmgeo:SP5_Geometric_Place_Expression` and `crmgeo:SP5`, which hang on E.D.'s open CRMgeo
+  decision (21 September 2026).
+
 ### Added
 - **The diary is a document; the mode is said in the technique; three defects** (MICRO «il diario
   e tre difetti», decided by E.D. 15 December 2026). `em_document_types.json` **2.5**; nodes,

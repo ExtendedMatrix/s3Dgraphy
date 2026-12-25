@@ -56,7 +56,7 @@ msgstr ""
 msgid "CIDOC"
 msgstr ""
 
-msgid "``crmsci:S4_Observation``"
+msgid "``crmsci:S4_Single_Observation``"
 msgstr ""
 
 msgid "Description"

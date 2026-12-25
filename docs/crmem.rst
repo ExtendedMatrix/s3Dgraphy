@@ -178,7 +178,7 @@ non-observed, as a virtual unit is. Everything else stays outside:
 * the **topographic unit** (UT) is observed: ``crm:E26_Physical_Feature``, whose
   scope note already comprises «a landscape»;
 * the **negative topographic unit** (UT0, «−UT», an area surveyed where nothing
-  was found) is an observation too: ``crmsci:S4_Observation``;
+  was found) is an observation too: ``crmsci:S4_Single_Observation``;
 * the **district** is a declared place: ``crmgeo:SP6_Declarative_Place``, which
   is already ``E53`` and ``E89``. Whether it is urban or rural is a descriptive
   scale, so a vocabulary: ``em:DistrictUrban`` and ``em:DistrictRural`` are two
@@ -186,7 +186,7 @@ non-observed, as a virtual unit is. Everything else stays outside:
   unit are, not classes;
 * membership of a district (``is_in_district``) leaves as
   ``crm:P53_has_former_or_current_location``; the horizon is a
-  ``crmgeo:SP10_Declarative_Time-Span`` and a periodization an
+  ``crmgeo:SP10_DeclarativeTime-Span`` and a periodization an
   ``E32_Authority_Document``.
 
 The paradata triad is why **CRMinf is a formal dependency of CRMem** and not
