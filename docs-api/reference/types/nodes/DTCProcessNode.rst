@@ -5,7 +5,7 @@ DTCProcessNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.86, connections 1.6.82) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.87, connections 1.6.83) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *A DTC PROCESS step: the transformation/processing event that turns inputs into produced digital objects (data.dtc\_kind from the \`process\` axis, e.g.*
 

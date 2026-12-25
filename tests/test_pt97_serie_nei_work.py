@@ -49,7 +49,7 @@ def _work(g, wid="W", name="Temple"):
 
 def test_the_datamodel_lists_the_series_by_their_class_names():
     d = json.loads(CONN.read_text("utf-8"))
-    assert d["s3Dgraphy_connections_model_version"] == "1.6.82"
+    assert d["s3Dgraphy_connections_model_version"] == "1.6.83"
     assert "v1.6.79 (22 Dec 2026, MICRO-PT97" in d["description"]  # 1.6.80 MICRO-PT98 on top
     e = d["edge_types"]["is_in_functional_unit"]
     src = e["allowed_connections"]["source"]

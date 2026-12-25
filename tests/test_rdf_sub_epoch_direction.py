@@ -28,6 +28,7 @@ from s3dgraphy.importer.rdf_importer import import_rdf
 CRM = "http://www.cidoc-crm.org/cidoc-crm/"
 EM = "https://w3id.org/em/ontology#"
 P10 = CRM + "P10_falls_within"
+P10I = CRM + "P10i_contains"
 HAS_SUB = EM + "hasSubEpoch"
 
 
@@ -63,9 +64,12 @@ def test_the_sub_epoch_falls_within_its_parent(tmp_path):
     path = tmp_path / "ep.ttl"
     RDFExporter(str(path), format="turtle").export_single_graph(_periodised())
     triples = _node_triples(path)
-    # CRM: the PART falls within the WHOLE
-    assert ("PH1", P10, "EP") in triples
-    assert ("PH2", P10, "EP") in triples
+    # CRM: since connections 1.6.83 (MICRO «CRMgeo e has_sub_epoch», E.D.
+    # 25 Dec 2026) the WHOLE contains the PART, the edge's own direction;
+    # from 1.6.49 to 1.6.82 it was <sub> P10_falls_within <parent>
+    assert ("EP", P10I, "PH1") in triples
+    assert ("EP", P10I, "PH2") in triples
+    assert ("PH1", P10, "EP") not in triples
     assert ("EP", P10, "PH1") not in triples
     # CRMem keeps the edge's own direction: the parent has the sub-epoch
     assert ("EP", HAS_SUB, "PH1") in triples
@@ -95,10 +99,9 @@ def _legacy_file(tmp_path, with_extension):
     RDFExporter(str(path), format="turtle").export_single_graph(_periodised("old"))
     store = rdflib.Graph()
     store.parse(str(path), format="turtle")
-    for s, p, o in list(store.triples((None, rdflib.URIRef(P10), None))):
-        if _local(s) in ("PH1", "PH2"):
-            store.remove((s, p, o))
-            store.add((o, p, s))
+    for s, p, o in list(store.triples((None, rdflib.URIRef(P10I), None))):
+        store.remove((s, p, o))
+        store.add((s, rdflib.URIRef(P10), o))
     if not with_extension:
         store.remove((None, rdflib.URIRef(HAS_SUB), None))
     store.serialize(str(path), format="turtle")

@@ -80,7 +80,7 @@ def _edges(g, et):
 
 def test_the_datamodel_says_new_to_original():
     d = _dm()
-    assert d["s3Dgraphy_connections_model_version"] == "1.6.82"
+    assert d["s3Dgraphy_connections_model_version"] == "1.6.83"
     assert "v1.6.80 (22 Dec 2026, MICRO-PT98" in d["description"]  # 1.6.81 since 23 Dec 2026 (the bag of finds)
     cf = d["edge_types"]["changed_from"]
     assert "It runs from the unit in the NEW position to the unit in the ORIGINAL one" in cf["description"]

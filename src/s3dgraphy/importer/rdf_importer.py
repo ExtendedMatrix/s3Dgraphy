@@ -2028,6 +2028,37 @@ class RDFImporter:
                 if not preds:
                     continue
 
+            # 0b) a core predicate an older writer used for an edge whose core
+            #     has since changed (has_sub_epoch: crm:P10_falls_within until
+            #     connections 1.6.82, crm:P10i_contains since 1.6.83)
+            for edge_type, (old_pred, source_first) in _LEGACY_CORE.items():
+                if old_pred not in preds or not self.inverse.narrow_by_endpoints(
+                        [edge_type], src_class, tgt_class):
+                    continue
+                preds = preds - {old_pred}
+                ext = self.inverse.dm.get_edge_mapping(edge_type)[1]
+                ext = str(ext) if ext is not None else ""
+                if ext and ext in preds:
+                    # the extension on the same pair reads the edge: the core
+                    # went out source-first, as before 1.6.49
+                    self._legacy_direction(edge_type, src_id, tgt_id, "old")
+                elif ext and ext in pairs.get((o_text, s_text), ()):
+                    # the extension on the reverse pair reads the edge: the
+                    # core went out target-first, as from 1.6.49 to 1.6.82
+                    self._legacy_direction(edge_type, tgt_id, src_id, "mid")
+                else:
+                    old = source_first(g, src_id, tgt_id)
+                    a, b = (src_id, tgt_id) if old else (tgt_id, src_id)
+                    self._legacy_direction(edge_type, a, b,
+                                           "old" if old else "mid")
+                    if (a, b, edge_type) not in added:
+                        added.add((a, b, edge_type))
+                        counter += 1
+                        g.add_edge(f"rdf_e{counter}", a, b, edge_type)
+                        self.stats["edges"] += 1
+            if not preds:
+                continue
+
             # MICRO-PT65 · CIDOC relations: a property of the registry the EM
             # datamodel has no edge for, or any property but the generic
             # signature (P130 + AP11) towards or from a CIDOC entity
@@ -2078,7 +2109,7 @@ class RDFImporter:
                         and self.inverse.emits_inverted(pick)):
                     # the core triple on the SAME pair as the extension: written
                     # source-first, the direction before it was inverted
-                    self._legacy_direction(pick, src_id, tgt_id, core)
+                    self._legacy_direction(pick, src_id, tgt_id, "old")
                 if core:
                     covered_cores.add(core)
                 # the AP11 family also emits the generic AP11 triple; a
@@ -2159,11 +2190,6 @@ class RDFImporter:
                     ext = self.inverse.dm.get_edge_mapping(pick)[1]
                     if ext is not None and str(ext) in pairs.get((o_text, s_text), ()):
                         continue
-                    legacy = _LEGACY_SOURCE_FIRST.get(pick)
-                    if legacy is not None and legacy(g, src_id, tgt_id):
-                        self._legacy_direction(pick, src_id, tgt_id, pred)
-                        resolved.append((pick, False))
-                        continue
                 resolved.append((pick, True))
 
             for edge_type, via_core in dict.fromkeys(resolved):
@@ -2231,18 +2257,25 @@ class RDFImporter:
         return relation_allowed(src_class or "", tgt_class or "", prop)
 
     def _legacy_direction(self, edge_type: str, parent: str, sub: str,
-                          pred: str) -> None:
+                          generation: str) -> None:
         """Say that an older writer's core triple was read the right way round.
 
-        Only ``has_sub_epoch`` has a legacy direction today: until connections
-        1.6.48 its ``crm:P10_falls_within`` went out source-first, <parent> P10
-        <sub-epoch>. Read as the edge parent → sub-epoch all the same."""
+        Only ``has_sub_epoch`` has older directions today. Its core is
+        ``crm:P10i_contains`` since connections 1.6.83, <parent> P10i <sub>;
+        before it was ``crm:P10_falls_within``: <sub> P10 <parent> from 1.6.49
+        to 1.6.82 (``generation`` "mid"), <parent> P10 <sub> until 1.6.48
+        ("old"). Read as the edge parent → sub-epoch all the same."""
         self.stats["edges_legacy_direction"] = (
             self.stats.get("edges_legacy_direction", 0) + 1)
+        if generation == "old":
+            how = ("written <parent> P10_falls_within <sub-epoch>, as by "
+                   "writers before 1.6.49")
+        else:
+            how = ("written <sub-epoch> P10_falls_within <parent>, as by "
+                   "writers from 1.6.49 to 1.6.82")
         self.warnings.append(
-            f"{edge_type} '{parent}' → '{sub}': {pred.rsplit('/', 1)[-1]} "
-            f"written <parent> → <sub-epoch>, as by writers before 1.6.49; "
-            f"read the right way round (<sub-epoch> P10_falls_within <parent>)")
+            f"{edge_type} '{parent}' → '{sub}': {how}; read as the edge "
+            f"parent → sub-epoch (crm:P10i_contains since 1.6.83)")
 
     def _rebuild_has_property_from_i17(self, store: ConjunctiveGraph,
                                        node_prefix: str,
@@ -2502,10 +2535,12 @@ def _strictly_contains(g: S3DGraph, subject: str, obj: str) -> bool:
     return a[0] <= b[0] and b[1] <= a[1] and a != b
 
 
-#: edges whose core predicate went out source-first before it was inverted,
-#: with the test that recognises a triple of that time when the extension
-#: that would settle it is absent (MICRO sub-epoch RDF, 25 Oct 2026)
-_LEGACY_SOURCE_FIRST = {"has_sub_epoch": _strictly_contains}
+#: edges whose core predicate an older writer wrote differently: the old
+#: predicate, and the test that says a triple of it went out SOURCE-first
+#: (before connections 1.6.49) rather than target-first (1.6.49 to 1.6.82) when
+#: the extension that would settle it is absent (MICRO sub-epoch RDF, 25 Oct
+#: 2026; MICRO «CRMgeo e has_sub_epoch», 25 Dec 2026)
+_LEGACY_CORE = {"has_sub_epoch": (str(CRM.P10_falls_within), _strictly_contains)}
 
 
 def _as_number(text: Any) -> Any:

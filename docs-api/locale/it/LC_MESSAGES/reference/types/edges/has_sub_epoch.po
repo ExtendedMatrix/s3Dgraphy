@@ -56,7 +56,7 @@ msgstr ""
 msgid "CIDOC"
 msgstr ""
 
-msgid "``P10_falls_within · em:hasSubEpoch``"
+msgid "``P10i_contains · em:hasSubEpoch``"
 msgstr ""
 
 msgid "Description"

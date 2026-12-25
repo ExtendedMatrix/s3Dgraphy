@@ -591,8 +591,9 @@ class _Datamodel:
         """Does the CORE predicate of this canonical edge put its target first?
 
         Only the core (`mapping.cidoc`). An extension predicate is declared in
-        em.ttl with the edge's own direction, so it never inverts: has_sub_epoch
-        (connections 1.6.49) goes out as <sub> crm:P10_falls_within <parent>
+        em.ttl with the edge's own direction, so it never inverts: is_after goes
+        out as <earlier> AP28 <later> (rdf_subject target). has_sub_epoch no
+        longer inverts (connections 1.6.83): <parent> crm:P10i_contains <sub>
         beside <parent> em:hasSubEpoch <sub>."""
         entry = (self.connections_datamodel.get("edge_types") or {}).get(canonical) or {}
         return (entry.get("mapping") or {}).get("rdf_subject") == "target"
@@ -3579,8 +3580,8 @@ class RDFExporter:
         source_iri = self._node_iri(g.graph_id, edge.edge_target if inverted else edge.edge_source)
         target_iri = self._node_iri(g.graph_id, edge.edge_source if inverted else edge.edge_target)
         # The extension predicates keep the edge's own direction: `rdf_subject`
-        # turns the CORE triple round, never the em: one beside it (has_sub_epoch,
-        # connections 1.6.49: <sub> P10 <parent>, <parent> em:hasSubEpoch <sub>).
+        # turns the CORE triple round, never the em: one beside it (is_after;
+        # has_sub_epoch did from 1.6.49 to 1.6.82, P10i_contains since 1.6.83).
         ext_inverted = inverted != self.datamodel.mapping_inverts(edge_type)
         ext_source = self._node_iri(g.graph_id, edge.edge_target if ext_inverted else edge.edge_source)
         ext_target = self._node_iri(g.graph_id, edge.edge_source if ext_inverted else edge.edge_target)

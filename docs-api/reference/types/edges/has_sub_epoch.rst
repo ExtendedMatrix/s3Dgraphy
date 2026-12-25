@@ -5,7 +5,7 @@ has_sub_epoch
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.86, connections 1.6.82) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.87, connections 1.6.83) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Splits an epoch into ordered sub-epochs (phases).*
 
@@ -23,7 +23,7 @@ has_sub_epoch
    * - Target
      - :ref:`EpochNode <type-EpochNode>`
    * - CIDOC
-     - ``P10_falls_within · em:hasSubEpoch``
+     - ``P10i_contains · em:hasSubEpoch``
 
 Description
 -----------

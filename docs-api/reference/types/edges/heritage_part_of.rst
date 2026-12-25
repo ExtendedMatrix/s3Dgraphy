@@ -5,7 +5,7 @@ heritage_part_of
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.86, connections 1.6.82) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.87, connections 1.6.83) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Part-whole BETWEEN Heritage Entities (HC1): the source entity forms part of the target entity — e.g.*
 
