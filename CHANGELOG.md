@@ -6,7 +6,7 @@ All notable changes to **s3dgraphy** are documented here.
 
 ### Changed
 - **What a series' model becomes in the room** (MICRO «il modello della serie», E.D. 23 December
-  2026 18:55 and 20:15, with the four components of 24 December; 1.6.0.dev237).
+  2026 18:55 and 20:15, with the four components of 24 December; 1.6.0.dev238).
   `build_photogrammetry_delta` now lands ONE campaign document (`node_type` `document`, the series;
   its id from the acquisition) with the photographs as its files (`has_linked_resource`, not
   sub-documents), the date of the shots on it (`data.acquired`, `{start, end}` for a campaign, and
