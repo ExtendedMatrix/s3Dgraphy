@@ -15,8 +15,10 @@ from .delta import (EDGE_DERIVED_FROM, EDGE_HAD_INPUT, EDGE_HAD_OUTPUT,
                     PLACEMENT_COMPONENTS, PRIOR_SENSORS,
                     PROCESS_KIND, PRODUCT_ROLES, SCALE_ORIGINS,
                     PhotogrammetryDelta, ProducedModel, ProducedOutput,
-                    build_photogrammetry_delta, is_metric, is_placed,
-                    model_products, placement_origins_of, scale_origin_of)
+                    PRESENT_STATE, build_photogrammetry_delta, is_metric,
+                    is_placed, model_products, placement_origins_of,
+                    present_state_epoch, promote_model_to_rm, rm_id_for,
+                    scale_origin_of)
 
 __all__ = [
     "build_photogrammetry_delta", "ProducedModel", "ProducedOutput",
@@ -24,6 +26,7 @@ __all__ = [
     "PRODUCT_ROLES", "SCALE_ORIGINS", "PLACEMENT_COMPONENTS", "PRIOR_SENSORS",
     "model_products", "scale_origin_of", "is_metric",
     "placement_origins_of", "is_placed",
+    "present_state_epoch", "promote_model_to_rm", "rm_id_for", "PRESENT_STATE",
     "EDGE_HAS_TRANSFORM", "EDGE_HAS_GCP_SET",
     "EDGE_HAD_INPUT", "EDGE_HAD_OUTPUT", "EDGE_DERIVED_FROM",
 ]

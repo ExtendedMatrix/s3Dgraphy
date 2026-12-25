@@ -64,6 +64,12 @@ def _graph(run) -> Graph:
         g.add_node(_instantiate(payload["node_type"], payload, warnings))
     from s3dgraphy.nodes.base_node import Node
     g.add_node(Node("acq.march", "acq.march"))
+    # the photographs and the units are in the room the delta lands in
+    # (MICRO «il modello della serie»: the campaign document cites them)
+    for e in run.delta.edges:
+        for ref in (e["source"], e["target"]):
+            if g.find_node_by_id(ref) is None:
+                g.add_node(Node(ref, ref))
     for e in run.delta.edges:
         g.add_edge(e["id"], e["source"], e["target"], e["edge_type"])
     assert not warnings, warnings

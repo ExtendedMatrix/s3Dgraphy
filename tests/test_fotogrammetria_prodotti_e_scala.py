@@ -71,9 +71,13 @@ def _graph(run) -> Graph:
     warnings: list = []
     for payload in list(run.delta.nodes) + [run.delta.process]:
         g.add_node(_instantiate(payload["node_type"], payload, warnings))
-    for ref in ("acq.march", "US12"):
+    # the acquisition, the unit and the photographs are in the room (the
+    # campaign document cites the photographs: MICRO «il modello della serie»)
+    from s3dgraphy.nodes.base_node import Node
+    refs = ["acq.march", "US12"] + [r for e in run.delta.edges
+                                    for r in (e["source"], e["target"])]
+    for ref in refs:
         if g.find_node_by_id(ref) is None:
-            from s3dgraphy.nodes.base_node import Node
             g.add_node(Node(ref, ref))
     for e in run.delta.edges:
         g.add_edge(e["id"], e["source"], e["target"], e["edge_type"])
@@ -180,7 +184,9 @@ def test_the_api_reads_them_too():
 def test_the_products_survive_em_json(tmp_path):
     from s3dgraphy.exporter.emjson_exporter import export_emjson
     from s3dgraphy.importer.emjson_importer import import_emjson
-    run = _build(products=_products(), scale_origin="arbitrary")
+    # a PRIOR scale: since «il modello della serie» (23 Dec 2026) a transform
+    # with nothing measured is not written, so the round trip carries a prior
+    run = _build(products=_products(), scale_origin="prior")
     g = _graph(run)
     path = tmp_path / "g.em.json"
     export_emjson(g, str(path))
@@ -190,8 +196,8 @@ def test_the_products_survive_em_json(tmp_path):
     assert [p["checksum"] for p in model_products(back, run.model_id, role="mesh")] == [MESH]
     tr = back.find_node_by_id(run.transform_id)
     assert isinstance(tr, RegistrationTransformNode)
-    assert tr.scale_origin == "arbitrary"
-    assert is_metric(back, run.model_id) is False
+    assert tr.scale_origin == "prior"
+    assert is_metric(back, run.model_id) is True
 
 
 def _rdf_round_trip(g: Graph, tmp_path):
@@ -209,7 +215,7 @@ def _rdf_round_trip(g: Graph, tmp_path):
 def test_the_products_leave_as_outputs_of_the_same_d7_and_come_back(tmp_path):
     from rdflib.namespace import PROV, RDF
     from s3dgraphy.exporter.rdf_exporter import CRMDIG
-    run = _build(products=_products(), scale_origin="arbitrary")
+    run = _build(products=_products(), scale_origin="prior")
     g = _graph(run)
     store, back, warnings = _rdf_round_trip(g, tmp_path)
 
@@ -232,7 +238,7 @@ def test_the_products_leave_as_outputs_of_the_same_d7_and_come_back(tmp_path):
     assert not [w for w in warnings if "product" in w.lower()], warnings
 
     tr = back.find_node_by_id(run.transform_id)
-    assert tr.data.get("scale_origin") == "arbitrary"
+    assert tr.data.get("scale_origin") == "prior"
 
 
 # ── 2 · where the scale comes from ───────────────────────────────────────────
@@ -255,11 +261,13 @@ def test_the_transform_declares_its_scale_origin_or_says_nothing():
 
 
 def test_bare_odm_is_local_with_an_arbitrary_scale_in_the_shape():
+    """Since «il modello della serie» (23 Dec 2026): an arbitrary scale and
+    nothing else measured writes NO transform — the absence is the statement
+    — and the model is a document. Never metric."""
     run = _build(scale_origin="arbitrary")
     assert run.ok, run.message
-    tr = next(n for n in run.delta.nodes if n["id"] == run.transform_id)
-    assert tr["data"]["crs"] is None
-    assert tr["data"]["scale_origin"] == "arbitrary"
+    assert run.transform_id is None and run.landing == "document"
+    assert not any(n["node_type"] == "registration_transform" for n in run.delta.nodes)
     assert is_metric(_graph(run), run.model_id) is False
 
 
@@ -303,10 +311,8 @@ def test_a_callers_transform_brings_its_own_scale_origin():
 
 def test_undeclared_local_reads_as_i_dont_know_never_metric():
     run = _build()
-    tr = next(n for n in run.delta.nodes if n["id"] == run.transform_id)
-    assert "scale_origin" not in tr["data"]
+    assert run.transform_id is None               # nothing said, nothing written
     g = _graph(run)
-    assert scale_origin_of(g, run.transform_id) is None
     assert is_metric(g, run.model_id) is False
 
 

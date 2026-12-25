@@ -1895,6 +1895,36 @@ def is_placed(graph, model_id: str) -> bool:
     return _read(graph, model_id)
 
 
+def promote_model_to_rm(graph, *, transform, document_id: Optional[str] = None,
+                        model_id: Optional[str] = None,
+                        author: Optional[str] = None, at: Optional[str] = None,
+                        epoch=None, gcp_set=None) -> Dict[str, Any]:
+    """A photogrammetric model that landed as a DOCUMENT (not placed) becomes
+    a representation model, with the placement of whoever places it (MICRO
+    «il modello della serie», E.D. 23 Dec 2026). The ``transform`` (see
+    :func:`registration_transform`) must place: its four components measured
+    (control or prior), or the promotion is refused naming the ones that are
+    not. ``document_id`` is the campaign document (the model is found from
+    it), ``epoch`` an EpochNode id or a payload for a new one — left out, the
+    epoch covering the document's acquisition date, or a new «Stato attuale».
+    Returns ``{ok, message, delta, model_id, rm_id, transform_id, epoch_id,
+    document_id, …}`` — a delta to apply, the graph is not touched. See
+    :func:`s3dgraphy.photogrammetry.promote_model_to_rm`."""
+    from .photogrammetry import promote_model_to_rm as _promote
+    return _promote(graph, transform=transform, document_id=document_id,
+                    model_id=model_id, author=author, at=at, epoch=epoch,
+                    gcp_set=gcp_set).as_dict()
+
+
+def present_state_epoch(graph, acquired) -> Dict[str, Any]:
+    """The epoch a model acquired at ``acquired`` (an instant, a date, or
+    ``{start, end}``) is shown in: the room's epoch covering that year, or a
+    new «Stato attuale» from that year as a payload to write. ``{epoch_id,
+    node, created}``. Read-only."""
+    from .photogrammetry import present_state_epoch as _read
+    return _read(graph, acquired)
+
+
 def gcp_set_from_survey(text: str, node_id: str, *, crs: Optional[str] = None,
                         survey: Optional[str] = None,
                         name: str = "Ground control points") -> Dict[str, Any]:

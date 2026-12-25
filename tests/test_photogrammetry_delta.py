@@ -71,18 +71,30 @@ def test_absolute_mode_writes_the_placement_and_the_evidence():
     edges = {(e["source"], e["edge_type"], e["target"]) for e in run.delta.edges}
     assert (run.model_id, "has_registration_transform", run.transform_id) in edges
     assert (run.transform_id, "has_gcp_set", run.gcp_set_id) in edges
-    assert ("US12", "has_linked_resource", run.model_id) in edges
+    # placed (control on all four): the unit has the model as its RM — the
+    # old unit → has_linked_resource → model shortcut is gone (MICRO «il
+    # modello della serie», 23 Dec 2026)
+    assert ("US12", "has_representation_model", run.rm_id) in edges
+    assert (run.rm_id, "has_linked_resource", run.model_id) in edges
+    assert ("US12", "has_linked_resource", run.model_id) not in edges
 
 
 def test_local_mode_has_no_crs_no_control_set_and_says_so():
+    """Local mode with nothing measured (MICRO «il modello della serie», 23
+    Dec 2026): no transform at all — none would be true — and the model is a
+    document of the campaign. A local transform is written when something IS
+    measured, and then it names no CRS."""
     run = _build(acquisition="acq.march", mode="local")
     assert run.ok
-    assert run.gcp_set_id is None
-    transform = next(n for n in run.delta.nodes if n["id"] == run.transform_id)
-    assert transform["data"]["crs"] is None
-    assert not any(e["edge_type"] == "has_gcp_set" for e in run.delta.edges)
+    assert run.gcp_set_id is None and run.transform_id is None
+    assert not any(e["edge_type"] in ("has_gcp_set", "has_registration_transform")
+                   for e in run.delta.edges)
     assert any("NOT georeferenced" in w for w in run.warnings)
-    assert "locally scaled" in run.message
+    assert "not placed" in run.message and run.landing == "document"
+
+    lidar = _build(acquisition="acq.march", mode="local", scale_origin="prior")
+    transform = next(n for n in lidar.delta.nodes if n["id"] == lidar.transform_id)
+    assert transform["data"]["crs"] is None
 
 
 def test_the_transform_object_knows_whether_it_georeferences():

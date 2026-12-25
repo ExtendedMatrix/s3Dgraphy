@@ -4,6 +4,31 @@ All notable changes to **s3dgraphy** are documented here.
 
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
+### Changed
+- **What a series' model becomes in the room** (MICRO «il modello della serie», E.D. 23 December
+  2026 18:55 and 20:15, with the four components of 24 December; 1.6.0.dev237).
+  `build_photogrammetry_delta` now lands ONE campaign document (`node_type` `document`, the series;
+  its id from the acquisition) with the photographs as its files (`has_linked_resource`, not
+  sub-documents), the date of the shots on it (`data.acquired`, `{start, end}` for a campaign, and
+  `data.absolute_time_start`), and every unit of `subject`/`subjects` pointing at it with
+  `has_documentation`. Then it forks on PLACED (the four components measured, control or prior):
+  a placed model becomes a representation model — `Document → has_representation_model → RM`,
+  `unit → has_representation_model → RM`, `RM → has_linked_resource → model`, the placement on the
+  model, and `epoch` (an id, or a payload for a new one) `→ has_representation_model → RM`; a model
+  NOT placed stays a file of the document, with no RM, no epoch and **no transform** unless at
+  least one component is measured (a LiDAR scale is kept; an all-arbitrary transform is no longer
+  written — the absence of `has_registration_transform` is the statement). The D7 is unchanged.
+  **Behaviour change**: the `unit → has_linked_resource → model` shortcut is no longer written.
+  New: `promote_model_to_rm` (a document-model becomes an RM with the placement of whoever places
+  it — refused unless the transform places, naming the components that are not measured; the RM id
+  is `rm_id_for(model)`, the same a placed landing gives), `present_state_epoch` (the epoch that
+  covers the year of the acquisition, or a new «Stato attuale» from that year as a payload), both
+  in `s3dgraphy.api` too. `model_products` accepts the campaign document or the RM and reads the
+  bare mesh and the cameras through the model it holds. The verses were read in the connections
+  datamodel, not deduced (`has_representation_model` FROM Epoch / Stratigraphic / Document TO the
+  RM; `has_documentation` FROM the unit TO the DocumentNode); no datamodel change.
+  `tests/test_il_modello_della_serie.py`; four older tests follow the rule.
+
 ### Fixed
 - **The dead IRIs the CIDOC registry found** (MICRO «gli IRI morti del registro», 25 December
   2026). `cidoc_registry.audit_datamodel()` on HEAD finds no dead IRI: the two the registry session

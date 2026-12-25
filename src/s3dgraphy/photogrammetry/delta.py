@@ -51,8 +51,13 @@ EDGE_HAS_GCP_SET = "has_gcp_set"
 EDGE_HAD_INPUT = "dtc_had_input"
 EDGE_HAD_OUTPUT = "dtc_had_output"
 EDGE_DERIVED_FROM = "dtc_derived_from"
-#: how a produced model is linked to what it is a model OF
+#: how a file is held: a document's files, an RM's model (P67 / L19)
 EDGE_LINKED_RESOURCE = "has_linked_resource"
+#: unit → document (P70i): the campaign documents the units of the series
+EDGE_HAS_DOCUMENTATION = "has_documentation"
+#: epoch / unit / document → RM (P138i): read in the connections datamodel,
+#: FROM the represented (or the publishing document, or the epoch) TO the RM
+EDGE_HAS_RM = "has_representation_model"
 
 #: the process axis of the DTC vocabulary (em_visual_rules.json → dtc_kinds)
 PROCESS_KIND = "photogrammetry"
@@ -187,12 +192,22 @@ class PhotogrammetryDelta:
     gcp_set_id: Optional[str] = None
     process_id: Optional[str] = None
     warnings: List[str] = field(default_factory=list)
+    #: what the model became in the room (MICRO «il modello della serie»,
+    #: E.D. 23 Dec 2026): ``"rm"`` when placed, ``"document"`` when not
+    landing: Optional[str] = None
+    placed: Optional[bool] = None
+    document_id: Optional[str] = None
+    rm_id: Optional[str] = None
+    epoch_id: Optional[str] = None
 
     def as_dict(self) -> Dict[str, Any]:
         return {"ok": self.ok, "message": self.message,
                 "delta": self.delta.as_dict(), "model_id": self.model_id,
                 "transform_id": self.transform_id, "gcp_set_id": self.gcp_set_id,
-                "process_id": self.process_id, "warnings": list(self.warnings)}
+                "process_id": self.process_id, "warnings": list(self.warnings),
+                "landing": self.landing, "placed": self.placed,
+                "document_id": self.document_id, "rm_id": self.rm_id,
+                "epoch_id": self.epoch_id}
 
 
 def build_photogrammetry_delta(*,
@@ -211,7 +226,11 @@ def build_photogrammetry_delta(*,
                                products: Optional[Sequence[Any]] = None,
                                scale_origin: Optional[str] = None,
                                origins: Optional[Dict[str, str]] = None,
-                               sensors: Optional[Dict[str, str]] = None
+                               sensors: Optional[Dict[str, str]] = None,
+                               subjects: Optional[Sequence[str]] = None,
+                               acquired: Any = None,
+                               document_name: Optional[str] = None,
+                               epoch: Any = None
                                ) -> PhotogrammetryDelta:
     """The DTC provenance of one reconstruction, as a delta somebody applies.
 
@@ -260,6 +279,33 @@ def build_photogrammetry_delta(*,
     unsaid one stays unsaid. ``sensors`` says which sensor a ``prior`` comes
     from (``{"scale": "lidar"}``, keys of :data:`PRIOR_SENSORS`); refused on
     anything but a prior.
+
+    **What the model becomes in the room** (MICRO «il modello della serie»,
+    E.D. 23 Dec 2026, 18:55 and the correction of 20:15; on the four
+    components of 24 Dec). Every reconstruction lands ONE campaign document
+    (``node_type`` ``document``, the series: id from ``acquisition``, else
+    from the photographs), with the photographs as its files
+    (``has_linked_resource``, not sub-documents), ``acquired`` on it
+    (``data.acquired``, and its date as ``data.absolute_time_start``) and
+    every unit of ``subject``/``subjects`` pointing at it with
+    ``has_documentation``. Then the fork, on PLACED (the four components
+    measured, :attr:`RegistrationTransformNode.placed`):
+
+    * placed → a representation model (``landing="rm"``):
+      ``Document → has_representation_model → RM``, ``unit →
+      has_representation_model → RM``, ``RM → has_linked_resource → model``,
+      the placement on the model, and ``epoch`` (an existing EpochNode's id,
+      or a payload ``{name, start_time, end_time?, id?}`` for a new one, see
+      :func:`present_state_epoch`) ``→ has_representation_model → RM``;
+    * not placed → the model stays a document (``landing="document"``): the
+      glb is a file of the campaign document, no RM, no epoch, and no
+      transform states a placement that is not there — a transform is written
+      only when at least one component IS measured (a LiDAR scale is kept).
+      It becomes an RM later with :func:`promote_model_to_rm`.
+
+    The D7 is identical in both branches. The old ``unit →
+    has_linked_resource → model`` shortcut is no longer written: the unit
+    reaches the model through the document (and the RM).
 
     The author is NOT defaulted. A writing act without one is refused by
     :func:`s3dgraphy.contract.core.invoke`, and the delta carries whatever it was
@@ -444,16 +490,24 @@ def build_photogrammetry_delta(*,
             transform._set_sensors(merged)
         except Exception as exc:  # GeoreferencingError: said, not raised
             return PhotogrammetryDelta(ok=False, message=str(exc))
-    transform_id = stable_id("registration", model_id, mode)
-    transform.node_id = transform_id
-    nodes.append(_payload(transform, author, at))
-    edges.append(_edge(model_id, transform_id, EDGE_HAS_TRANSFORM))
-
+    measured = RegistrationTransformNode.MEASURED_ORIGINS
+    placed = transform.placed
+    # a transform is a sentence about a placement: written when the model is
+    # placed, or when at least ONE component is measured (a LiDAR scale is a
+    # fact); all arbitrary or unsaid, it would say nothing true and look like
+    # a placement — the absence of the edge is the honest statement
+    keep_transform = placed or any(o in measured for o in transform.origins.values())
+    transform_id = None
     gcp_set_id = None
-    if gcp_set is not None:
-        gcp_set_id = gcp_set.node_id
-        nodes.append(_payload(gcp_set, author, at))
-        edges.append(_edge(transform_id, gcp_set_id, EDGE_HAS_GCP_SET))
+    if keep_transform:
+        transform_id = stable_id("registration", model_id, mode)
+        transform.node_id = transform_id
+        nodes.append(_payload(transform, author, at))
+        edges.append(_edge(model_id, transform_id, EDGE_HAS_TRANSFORM))
+        if gcp_set is not None:
+            gcp_set_id = gcp_set.node_id
+            nodes.append(_payload(gcp_set, author, at))
+            edges.append(_edge(transform_id, gcp_set_id, EDGE_HAS_GCP_SET))
 
     # ── the genesis ──────────────────────────────────────────────────────────
     # The id is derived from what the act IS, so a retry after a dropped
@@ -482,23 +536,315 @@ def build_photogrammetry_delta(*,
         for ref in inputs:
             edges.append(_edge(model_id, ref, EDGE_DERIVED_FROM))
 
-    if subject:
-        edges.append(_edge(subject, model_id, EDGE_LINKED_RESOURCE))
+    # ── the campaign document, and what the model becomes ───────────────────
+    units: List[str] = []
+    for unit in ([subject] if subject else []) + list(subjects or []):
+        unit = str(unit or "").strip()
+        if unit and unit not in units:
+            units.append(unit)
+    acquired_value, acquired_start = _acquired(acquired)
+    document_id = stable_id("campaign", acquisition or "|".join(sorted(inputs)))
+    document = {"id": document_id, "node_type": "document",
+                "name": (str(document_name).strip() if document_name
+                         and str(document_name).strip()
+                         else "Photogrammetric campaign"),
+                "description": f"{count} photographs, one photogrammetric campaign",
+                "data": {"created_by": author, "created_at": at}}
+    if acquired_value is not None:
+        document["data"]["acquired"] = acquired_value
+        document["data"]["absolute_time_start"] = acquired_start[:10]
+    nodes.append(document)
+    # the photographs are the document's files, not sub-documents (13 Nov)
+    for ref in inputs:
+        edges.append(_edge(document_id, ref, EDGE_LINKED_RESOURCE))
+    for unit in units:
+        edges.append(_edge(unit, document_id, EDGE_HAS_DOCUMENTATION))
+
+    rm_id = epoch_id = None
+    if placed:
+        rm_id = rm_id_for(model_id)
+        rm = {"id": rm_id, "node_type": "representation_model",
+              "name": model["name"],
+              "description": "placed photogrammetric model",
+              "data": {"created_by": author, "created_at": at}}
+        if acquired_value is not None:
+            rm["data"]["acquired"] = acquired_value
+        nodes.append(rm)
+        edges.append(_edge(document_id, rm_id, EDGE_HAS_RM))
+        edges.append(_edge(rm_id, model_id, EDGE_LINKED_RESOURCE))
+        for unit in units:
+            edges.append(_edge(unit, rm_id, EDGE_HAS_RM))
+        epoch_node = _epoch_payload(epoch, author, at)
+        if isinstance(epoch_node, str):
+            return PhotogrammetryDelta(ok=False, message=epoch_node)
+        if epoch_node is not None:
+            nodes.append(epoch_node)
+            epoch_id = epoch_node["id"]
+        elif epoch:
+            epoch_id = str(epoch)
+        if epoch_id:
+            edges.append(_edge(epoch_id, rm_id, EDGE_HAS_RM))
+        else:
+            notes.append("placed, but no epoch was given: the representation "
+                         "model is in no epoch yet")
+    else:
+        edges.append(_edge(document_id, model_id, EDGE_LINKED_RESOURCE))
+        # the same words whatever the components say: which ones are not
+        # measured is on the transform (placement_origins_of), and a note
+        # that changed with them would be watching, which the library does not
+        notes.append(
+            "not placed: the model lands as a file of the campaign document, "
+            "with no representation model and no epoch — it becomes one when "
+            "somebody places it (promote_model_to_rm)")
 
     if mode == "local":
         notes.append(
-            "local mode: the model is scaled and oriented in a site frame and "
-            "is NOT georeferenced — assembling it beside an absolute model needs "
-            "a re-registration, which is a new act")
+            "local mode: the model is NOT georeferenced — assembling it beside "
+            "an absolute model needs a re-registration, which is a new act")
+
+    shape = ("georeferenced" if placed and transform.georeferenced
+             else "placed" if placed else "not placed")
+    return PhotogrammetryDelta(
+        ok=True,
+        message=(f"{count} photographs → a {shape} model ({model_id}), "
+                 f"{'a representation model' if placed else 'a document'} "
+                 f"in the room"),
+        delta=Delta(nodes=nodes, edges=edges, author=author, process=process),
+        model_id=model_id, transform_id=transform_id, gcp_set_id=gcp_set_id,
+        process_id=process_id, warnings=notes,
+        landing="rm" if placed else "document", placed=placed,
+        document_id=document_id, rm_id=rm_id, epoch_id=epoch_id)
+
+
+def rm_id_for(model_id: str) -> str:
+    """The id of the representation model of a produced model — the same at
+    landing and at promotion, so the two converge on one node."""
+    return stable_id("representation_model", model_id)
+
+
+def _acquired(raw: Any):
+    """``(value for data.acquired, its start as a string)`` — an instant, a
+    date, or ``{start, end}`` (an interval collapsing to its start when the
+    two are equal). ``(None, None)`` when nothing was said."""
+    if raw is None or raw == "" or raw == {}:
+        return None, None
+    if isinstance(raw, dict):
+        start = str(raw.get("start") or "").strip()
+        end = str(raw.get("end") or "").strip()
+        if not start:
+            return None, None
+        if not end or end == start:
+            return start, start
+        return {"start": start, "end": end}, start
+    text = str(raw).strip()
+    return (text, text) if text else (None, None)
+
+
+def _year(text: Optional[str]) -> Optional[int]:
+    import re
+    found = re.match(r"\s*(-?\d{1,4})", str(text or ""))
+    return int(found.group(1)) if found else None
+
+
+def _epoch_payload(epoch: Any, author: Optional[str], at: Optional[str]) -> Any:
+    """``epoch`` as a node to write (a dict given), ``None`` (an id, or
+    nothing), or the refusal's words (a str)."""
+    if not isinstance(epoch, dict):
+        return None
+    if epoch.get("node_type") == "EpochNode":
+        # a node payload already (what present_state_epoch hands back): its
+        # start lives in data, as em.json keeps it
+        epoch = {**(epoch.get("data") or {}), "id": epoch.get("id"),
+                 "name": epoch.get("name"), "description": epoch.get("description")}
+    name = str(epoch.get("name") or "").strip()
+    start = epoch.get("start_time")
+    if not name or not isinstance(start, (int, float)):
+        return ("a new epoch needs a name and a numeric start_time (a year): "
+                f"got {epoch!r}")
+    data: Dict[str, Any] = {"start_time": start}
+    if isinstance(epoch.get("end_time"), (int, float)):
+        data["end_time"] = epoch["end_time"]
+    data.update({"created_by": author, "created_at": at})
+    return {"id": str(epoch.get("id") or stable_id("epoch", name, start)),
+            "node_type": "EpochNode", "name": name,
+            "description": str(epoch.get("description") or ""), "data": data}
+
+
+#: the name of the epoch a survey of today is put in when the room has none
+#: that covers its date (E.D. 23 Dec 2026: «una foto scattata nel 2026 è la
+#: migliore rappresentazione del 2026»)
+PRESENT_STATE = "Stato attuale"
+
+
+def present_state_epoch(graph: Any, acquired: Any) -> Dict[str, Any]:
+    """The epoch a model acquired at ``acquired`` is shown in.
+
+    The first EpochNode of ``graph`` whose ``[start_time, end_time]`` covers
+    the YEAR of the acquisition (an open end covers every year after its
+    start) → ``{epoch_id, node: None, created: False}``. None does → a new
+    «Stato attuale» starting at that year, as a payload to write → ``{epoch_id,
+    node, created: True}``. No date at all → ``{epoch_id: None, node: None,
+    created: False}``: an epoch is not invented from nothing. A reading; the
+    graph is not touched.
+    """
+    _value, start = _acquired(acquired)
+    year = _year(start)
+    if year is None:
+        return {"epoch_id": None, "node": None, "created": False}
+    for node in list(getattr(graph, "nodes", None) or []):
+        if getattr(node, "node_type", None) != "EpochNode":
+            continue
+        data = getattr(node, "data", None) or {}
+        lo = getattr(node, "start_time", None)
+        hi = getattr(node, "end_time", None)
+        lo = data.get("start_time") if lo is None else lo
+        hi = data.get("end_time") if hi is None else hi
+        try:
+            lo = float(lo) if lo not in (None, "") else None
+            hi = float(hi) if hi not in (None, "") else None
+        except (TypeError, ValueError):
+            continue
+        if lo is None:
+            continue
+        if lo <= year and (hi is None or year <= hi):
+            return {"epoch_id": node.node_id, "node": None, "created": False}
+    node = _epoch_payload({"name": PRESENT_STATE, "start_time": year,
+                           "description": f"the state of the place as surveyed from {start[:10]}"},
+                          None, None)
+    node["data"] = {"start_time": year}
+    return {"epoch_id": node["id"], "node": node, "created": True}
+
+
+def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransformNode],
+                        document_id: Optional[str] = None,
+                        model_id: Optional[str] = None,
+                        author: Optional[str] = None, at: Optional[str] = None,
+                        epoch: Any = None,
+                        gcp_set: Optional[GCPSetNode] = None) -> PhotogrammetryDelta:
+    """A document-model becomes a representation model, placed by whoever
+    places it (MICRO «il modello della serie», E.D. 23 Dec 2026: «diventa RM
+    dopo, a mano, quando qualcuno lo scala e lo colloca nello Spazio»).
+
+    ``document_id`` is the campaign document the model is a file of; the model
+    (``model_id``) is found from it when not given — its one 3D resource. The
+    ``transform`` is the placement, and it must PLACE: all four components
+    measured (``control`` or ``prior``), or the promotion is refused with the
+    components that are not — the same rule the landing follows. A placement
+    by eye declares what it rests on (a measured distance is a ``prior``,
+    ``sensors={"scale": "measured_distance"}``).
+
+    Writes ``Document → has_representation_model → RM``, ``RM →
+    has_linked_resource → model``, ``model → has_registration_transform →
+    transform`` (a NEW transform: an earlier one stays, moving a model is
+    provenance), ``unit → has_representation_model → RM`` for every unit the
+    document documents, and the epoch: ``epoch`` (an id, or a payload as in
+    :func:`build_photogrammetry_delta`) or, when not given,
+    :func:`present_state_epoch` on the document's acquisition date. The RM's
+    id is :func:`rm_id_for` — the one a placed landing gives. A delta to
+    apply: the graph is not touched.
+    """
+    def no(message: str) -> PhotogrammetryDelta:
+        return PhotogrammetryDelta(ok=False, message=message)
+
+    if transform is None:
+        return no("no placement was given: a representation model is a model "
+                  "placed in the world, and without a transform there is none")
+    if not transform.placed:
+        missing = [c for c, o in transform.origins.items()
+                   if o not in RegistrationTransformNode.MEASURED_ORIGINS]
+        return no(f"this placement does not place the model: "
+                  f"{', '.join(missing)} not measured (control or prior). "
+                  f"Declare what each component rests on, or leave it a document")
+    edges_all = _edges(graph)
+    if document_id is None and model_id is not None:
+        for edge in edges_all:
+            if (getattr(edge, "edge_type", None) == EDGE_LINKED_RESOURCE
+                    and getattr(edge, "edge_target", None) == model_id
+                    and getattr(_node(graph, edge.edge_source), "node_type", None) == "document"):
+                document_id = edge.edge_source
+                break
+    doc = _node(graph, document_id) if document_id else None
+    if doc is None or getattr(doc, "node_type", None) != "document":
+        return no(f"{document_id!r} is not a document of this graph")
+    if model_id is None:
+        found = [e.edge_target for e in edges_all
+                 if getattr(e, "edge_type", None) == EDGE_LINKED_RESOURCE
+                 and e.edge_source == document_id
+                 and (getattr(_node(graph, e.edge_target), "data", None) or {}
+                      ).get("resource_type") == "3d_model"]
+        if len(found) != 1:
+            return no(f"the document {document_id!r} holds {len(found)} 3D "
+                      f"models: say which one (model_id)")
+        model_id = found[0]
+    if _node(graph, model_id) is None:
+        return no(f"{model_id!r} is not a node of this graph")
+    if transform.crs and gcp_set is not None and gcp_set.crs not in (None, transform.crs):
+        return no("the control set and the placement name two different frames")
+
+    ddata = getattr(doc, "data", None) or {}
+    acquired = ddata.get("acquired") or ddata.get("absolute_time_start")
+    rm_id = rm_id_for(model_id)
+    model_node = _node(graph, model_id)
+    nodes: List[Dict[str, Any]] = []
+    edges: List[Dict[str, Any]] = []
+    notes: List[str] = []
+    if _node(graph, rm_id) is None:
+        rm = {"id": rm_id, "node_type": "representation_model",
+              "name": str(getattr(model_node, "name", "") or rm_id),
+              "description": "placed photogrammetric model",
+              "data": {"created_by": author, "created_at": at}}
+        if acquired:
+            rm["data"]["acquired"] = acquired
+        nodes.append(rm)
+    edges.append(_edge(document_id, rm_id, EDGE_HAS_RM))
+    edges.append(_edge(rm_id, model_id, EDGE_LINKED_RESOURCE))
+
+    params = (transform.rotation, transform.translation, transform.scale, transform.crs)
+    transform_id = stable_id("registration", model_id, "placed", repr(params))
+    transform.node_id = transform_id
+    nodes.append(_payload(transform, author, at))
+    edges.append(_edge(model_id, transform_id, EDGE_HAS_TRANSFORM))
+    gcp_set_id = None
+    if gcp_set is not None:
+        gcp_set_id = gcp_set.node_id
+        nodes.append(_payload(gcp_set, author, at))
+        edges.append(_edge(transform_id, gcp_set_id, EDGE_HAS_GCP_SET))
+
+    for edge in edges_all:
+        if (getattr(edge, "edge_type", None) == EDGE_HAS_DOCUMENTATION
+                and edge.edge_target == document_id):
+            edges.append(_edge(edge.edge_source, rm_id, EDGE_HAS_RM))
+
+    epoch_id = None
+    if epoch is None:
+        chosen = present_state_epoch(graph, acquired)
+        epoch_id = chosen["epoch_id"]
+        if chosen["node"] is not None:
+            node = dict(chosen["node"])
+            node["data"] = {**node["data"], "created_by": author, "created_at": at}
+            nodes.append(node)
+    else:
+        payload = _epoch_payload(epoch, author, at)
+        if isinstance(payload, str):
+            return no(payload)
+        if payload is not None:
+            nodes.append(payload)
+            epoch_id = payload["id"]
+        else:
+            epoch_id = str(epoch)
+    if epoch_id:
+        edges.append(_edge(epoch_id, rm_id, EDGE_HAS_RM))
+    else:
+        notes.append("the document has no acquisition date: the representation "
+                     "model is in no epoch yet")
 
     return PhotogrammetryDelta(
         ok=True,
-        message=(f"{count} photographs → a "
-                 f"{'georeferenced' if transform.georeferenced else 'locally scaled'} "
-                 f"model ({model_id})"),
-        delta=Delta(nodes=nodes, edges=edges, author=author, process=process),
+        message=f"{model_id} placed: a representation model of {document_id}",
+        delta=Delta(nodes=nodes, edges=edges, author=author),
         model_id=model_id, transform_id=transform_id, gcp_set_id=gcp_set_id,
-        process_id=process_id, warnings=notes)
+        warnings=notes, landing="rm", placed=True, document_id=document_id,
+        rm_id=rm_id, epoch_id=epoch_id)
 
 
 # ── readings, for the consumers ──────────────────────────────────────────────
@@ -522,11 +868,25 @@ def model_products(graph: Any, model_id: str,
     the graph remembers what produced them, so a consumer does not have to
     remember the job. ``role`` filters. Empty when the model has no recorded
     genesis or its genesis declared no product.
+
+    ``model_id`` may also be the campaign DOCUMENT or the representation
+    model that holds the model (MICRO «il modello della serie», 23 Dec 2026):
+    the products are then read through the resources it
+    ``has_linked_resource`` — the thread a projection follows after a restart,
+    without remembering the job.
     """
     out: List[Dict[str, Any]] = []
-    for edge in _edges(graph):
+    edges = _edges(graph)
+    produced = {getattr(e, "edge_target", None) for e in edges
+                if getattr(e, "edge_type", None) == EDGE_HAD_OUTPUT}
+    targets = {model_id}
+    if model_id not in produced:
+        targets = {getattr(e, "edge_target", None) for e in edges
+                   if getattr(e, "edge_type", None) == EDGE_LINKED_RESOURCE
+                   and getattr(e, "edge_source", None) == model_id} & produced
+    for edge in edges:
         if (getattr(edge, "edge_type", None) != EDGE_HAD_OUTPUT
-                or getattr(edge, "edge_target", None) != model_id):
+                or getattr(edge, "edge_target", None) not in targets):
             continue
         process_id = getattr(edge, "edge_source", None)
         process = _node(graph, process_id)
