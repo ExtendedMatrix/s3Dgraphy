@@ -46,8 +46,11 @@ Two honest consequences, both measured rather than assumed:
   datamodel order, and a mapping that wants one of them says which;
 * some CIDOC classes have **no EM type at all** (nothing in the datamodel claims
   them). Those are the `cidoc_direct` candidates: a mapping may still target them,
-  and what comes out is a generic node that exists for the RDF projection. That is
-  a declared half-measure, not a silent one.
+  and what comes out is a CidocEntityNode that carries its class as its node_type
+  (MICRO-PT65), in the em.json like any node — never a node of the RDF projection
+  only. A value is not one of these: it is a PropertyNode of a quale that
+  declares its CIDOC reading; and a column that would make an entity with no
+  class is refused (MICRO «cidoc senza tipo EM», E.D. 24 Dec 2026).
 
 ## The schema, generalised (retro-compatible)
 
@@ -479,9 +482,10 @@ def normalize_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
     For every column that names a `cidoc` class and no `node_type`, the EM type
     that implements it is filled in from the inverse index. When nothing does, the
     column is marked `cidoc_direct: true` and left without a node type: the
-    importers will make a generic node for it, and the RDF projection is where it
-    means something. Marking it is the point — a column that silently got no type
-    would look like a mapping mistake for ever.
+    importers make a CidocEntityNode of that class for it (MICRO-PT65), and a
+    column with no class of the registry is refused (MICRO «cidoc senza tipo
+    EM»). Marking it is the point — a column that silently got no type would
+    look like a mapping mistake for ever.
     """
     out = json.loads(json.dumps(mapping))          # deep copy, JSON-safe by construction
     out["source_settings"] = source_settings(mapping)
@@ -648,7 +652,15 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
     if not ids:
         errors.append("no column carries is_id: the importer would not know what "
                       "identifies a record")
-    elif len(ids) > 1:
+    else:
+        _idc = columns[ids[0]] if len(ids) == 1 else {}
+        if _idc.get("cidoc_direct") and not _idc.get("cidoc") and not _idc.get("node_type"):
+            # MICRO «cidoc senza tipo EM» (E.D. 24 Dec 2026) · a record that
+            # would be born a CIDOC entity of no class: refused, never an E1
+            errors.append(f"column {ids[0]!r}: the id is marked cidoc_direct with no "
+                          f"class — name its class with cidoc (a class of the CIDOC "
+                          f"registry); no node is made without its class")
+    if len(ids) > 1:
         errors.append(f"more than one is_id column ({', '.join(sorted(ids))}): a "
                       f"record has one identity")
 
@@ -671,11 +683,12 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
                 warnings.append(f"column {name!r}: no EM node type implements "
                                 f"{cidoc!r} — it will be {_cidoc_entity_phrase(cidoc)}")
             else:
-                # a warning, not an error: an editor saves work in progress; the
-                # mapping contract (s3dgraphy.mappings.contract) refuses it
-                warnings.append(f"column {name!r}: {cidoc!r} is neither an EM type's class "
-                                f"nor a class of the CIDOC registry — it would be a CIDOC "
-                                f"entity of crm:E1_CRM_Entity, the top of the family")
+                # MICRO «cidoc senza tipo EM» (E.D. 24 Dec 2026) · an error: the
+                # anonymous node (an E1 standing for a class nobody declares) is
+                # closed — the row is refused, as the mapping contract refuses it
+                errors.append(f"column {name!r}: {cidoc!r} is neither an EM type's class "
+                              f"nor a class of the CIDOC registry — the column is refused "
+                              f"(no node is made without its class)")
         if column.get("is_linked_entity") and _is_catalogue_period(column, index):
             warnings.append(f"column {name!r}: a period read from a catalogue is the "
                             f"record's interpretation — a CIDOC entity E4 Period, out of "
@@ -2112,8 +2125,11 @@ def _check_linked_entity(name: str, column: Dict[str, Any], columns: Dict[str, A
     if sep is not None and (not isinstance(sep, str) or not sep):
         errors.append(f"column {name!r}: separator must be a non-empty string")
     if not column.get("cidoc") and not column.get("node_type"):
-        warnings.append(f"column {name!r}: a linked entity with no class — it will be "
-                        f"{_cidoc_entity_phrase('crm:E1_CRM_Entity')}")
+        # MICRO «cidoc senza tipo EM» · refused, no more an E1 that says nothing
+        errors.append(f"column {name!r}: a linked entity with no class — name its "
+                      f"class with cidoc (a class of the CIDOC registry) or node_type; "
+                      f"no node is made without its class")
+        return
     id_col = _id_column(columns)
     if id_col is None:
         return

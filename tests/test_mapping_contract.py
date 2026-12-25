@@ -21,7 +21,9 @@ def test_a_good_mapping_holds():
     m = _mapping({
         "colore": {"node_type": "PropertyNode", "property_name": "Color"},
         "doc": {"node_type": "DocumentNode", "cidoc": "E31 Document"},
-        "cat": {"node_type": "PropertyNode", "property_name": "Definition",
+        # MICRO «cidoc senza tipo EM» (E.D. 24 Dec 2026): the CIDOC reading of a
+        # value is its quale's — Definition declares none, inventory_number P48
+        "cat": {"node_type": "PropertyNode", "property_name": "inventory_number",
                 "cidoc_property": "crm:P48_has_preferred_identifier"},
         "camp": {"cidoc": "crmsci:S13_Sample"},
     }, relations=[{"source_column": "id", "target_column": "doc",

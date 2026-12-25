@@ -872,10 +872,47 @@ a relation's ``cidoc``                      datamodels claim
 
 ``cidoc_property`` is an **opt-in** key (18 Dec 2026): the CIDOC property by
 which the record's entity holds the column's value (for example
-``crm:P48_has_preferred_identifier`` for a catalogue number). The validator and
-a mapping editor read it; the importer does not act on it yet. Mappings that do
+``crm:P48_has_preferred_identifier`` for a catalogue number). Mappings that do
 not use it are read exactly as before, and no shipped mapping was changed to
-introduce it; ``SCHEMA_VERSION`` stays ``"1"``.
+introduce it.
+
+Where a CIDOC target without an EM type lands
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. versionchanged:: 1.6
+   25 Dec 2026 (E.D., decision of 24 Dec 2026). No new key: the contract only
+   says where what the file maps lands.
+
+* **A value** (identifier, text, measure, term) is a PropertyNode of a
+  **quale that declares its CIDOC reading** in ``em_qualia_types.json``
+  (``mappings.cidoc_crm`` for the class of the value, ``unit_predicate`` or
+  ``term_unit_predicate`` for the property by which the unit holds it). The
+  RDF projection follows the quale, so a ``cidoc_property`` or a ``cidoc``
+  class on a value column must be the quale's; a column that names a CIDOC
+  reading with no ``property_name``, or with a quale that does not declare
+  it, is refused. A missing quale is **proposed** in the provider's pull
+  request; E.D. decides. ::
+
+     column 'n_catalogo_interno': property_name 'identifier' is not a quale of
+     em_qualia_types.json — the PropertyNode it makes would carry a name the
+     language does not declare; propose the quale in the provider's pull
+     request (E.D. decides)
+
+* **An entity** (actor, group, place, thing, event, document, concept) is a
+  node that carries its class: an EM type where one implements the class
+  (a person, ``E21``, is an ``AuthorNode``), otherwise a ``CidocEntityNode``
+  whose ``node_type`` is the class of the registry (``crm:E74_Group``) and
+  whose family glyph is drawn (draft). The same value in many rows is **one**
+  node, linked to each record by the edge the file declares
+  (``link_cidoc`` / ``link_edge_type``).
+* **A column that would make an entity with no class** (a linked entity, or a
+  ``cidoc_direct`` id, without ``cidoc`` or ``node_type``), or with a class the
+  registry does not declare, is refused by the contract and by
+  ``validate_mapping``; an importer reading such a mapping directly makes no
+  node and says why. Before, it made an ``E1_CRM_Entity`` that carried
+  nothing.
+* **Nothing lives in the projection only**: what the RDF projection writes,
+  the em.json carries.
 
 Every error is a sentence naming the column and the target::
 

@@ -335,9 +335,12 @@ def test_a_cidoc_class_no_em_type_implements_is_marked_not_dropped():
     column = api.mapping_normalize(mapping)["column_mappings"]["id"]
     assert column.get("cidoc_direct") is True
     assert "node_type" not in column
-    # MICRO-PT65: a class that is not in the CIDOC registry either is said as such
-    assert any("nor a class of the CIDOC registry" in w
-               for w in api.mapping_validate(mapping)["warnings"])
+    # MICRO-PT65: a class that is not in the CIDOC registry either is said as such;
+    # MICRO «cidoc senza tipo EM» (E.D. 24 Dec 2026): as an ERROR, the column is
+    # refused — no more an E1 that carries nothing
+    verdict = api.mapping_validate(mapping)
+    assert not verdict["ok"]
+    assert any("nor a class of the CIDOC registry" in e for e in verdict["errors"])
 
 
 # ── A4 · the XML importer ──────────────────────────────────────────────────

@@ -218,13 +218,26 @@ def _declared_quale(cfg: Dict[str, Any]) -> Optional[str]:
         return None
 
 
-def _cidoc_class_of(cfg: Dict[str, Any]) -> str:
+def _cidoc_class_of(cfg: Dict[str, Any]) -> Optional[str]:
     """The CIDOC class a column names (``cidoc``), in its compact name — the
-    class a CidocEntityNode is born with (MICRO-PT65). A class the registry does
-    not declare falls back to E1, the top of the family (the mapping contract
-    refuses such a column before an import gets here)."""
-    from ..nodes.cidoc_entity_node import DEFAULT_CLASS, canonical_class
-    return canonical_class(cfg.get('cidoc_resolved_from') or cfg.get('cidoc')) or DEFAULT_CLASS
+    class a CidocEntityNode is born with (MICRO-PT65). None when the column
+    names no class of the registry: MICRO «cidoc senza tipo EM» (E.D. 24 Dec
+    2026) closes the old fallback to E1, a node that carried nothing — the
+    importer refuses such a column (the mapping contract and validate_mapping
+    refuse it before an import gets here)."""
+    from ..nodes.cidoc_entity_node import canonical_class
+    return canonical_class(cfg.get('cidoc_resolved_from') or cfg.get('cidoc'))
+
+
+def _require_record_class(cfg: Dict[str, Any], column: str) -> str:
+    """The class of a record born a CIDOC entity, or ValueError in prose."""
+    cls = _cidoc_class_of(cfg)
+    if cls is None:
+        raise ValueError(
+            f"column {column!r}: the id is a CIDOC entity with no class of the "
+            f"registry ({cfg.get('cidoc')!r}) — no node is made without its class; "
+            f"name it with cidoc in the mapping file")
+    return cls
 
 
 class BaseImporter(ABC):
@@ -671,7 +684,8 @@ class BaseImporter(ABC):
                 from ..nodes.cidoc_entity_node import CidocEntityNode
                 new_node = CidocEntityNode(
                     node_id=str(uuid.uuid4()), name=target_name,
-                    cidoc_class=_cidoc_class_of(_id_cfg), description=description)
+                    cidoc_class=_require_record_class(_id_cfg, self._get_id_column() or ''),
+                    description=description)
             else:
                 # MICRO-PT67 · a record of a class that REQUIRES more than its
                 # name (LocationNodeGroup: kind) is born as a linked entity of
@@ -1019,7 +1033,7 @@ class BaseImporter(ABC):
         id_cfg = ((self.mapping or {}).get('column_mappings') or {}).get(self._get_id_column() or '', {}) or {}
         if id_cfg.get('cidoc_direct') and not id_cfg.get('node_type'):
             from ..nodes.cidoc_entity_node import CidocEntityNode
-            return CidocEntityNode, None, _cidoc_class_of(id_cfg)
+            return CidocEntityNode, None, _require_record_class(id_cfg, self._get_id_column() or '')
         nt = self._get_node_type_from_id_column()
         from ..nodes.base_node import Node as _Node
         cls = next((c for c in _Node.node_type_map.values() if getattr(c, '__name__', None) == nt), None)
@@ -1158,6 +1172,19 @@ class BaseImporter(ABC):
         if not seen:
             return out
         node_class, type_name = self._linked_entity_class(cfg)
+        if node_class is None:
+            # MICRO «cidoc senza tipo EM» (E.D. 24 Dec 2026) · an entity with no
+            # class is not made: said once per column, the values stay in the source
+            said = getattr(self, '_classless_said', None)
+            if said is None:
+                said = self._classless_said = set()
+            if col_name not in said:
+                said.add(col_name)
+                self.warnings.append(
+                    f"linked entity {col_name!r}: no class of the CIDOC registry "
+                    f"({cfg.get('cidoc')!r}) — no node is made without its class; "
+                    f"the values stay in the source")
+            return out
         # MICRO-PT77 · `link: false`: a stated entity made, not linked (the
         # value relations link it — an epoch belongs to strata, not to the record)
         unlinked = cfg.get('link') is False
@@ -1258,7 +1285,10 @@ class BaseImporter(ABC):
         node_type = cfg.get('node_type')
         if not node_type or cfg.get('cidoc_direct'):
             from ..nodes.cidoc_entity_node import CidocEntityNode
-            return CidocEntityNode, _cidoc_class_of(cfg)
+            cls = _cidoc_class_of(cfg)
+            if cls is None:                  # MICRO «cidoc senza tipo EM»: no E1
+                return None, None
+            return CidocEntityNode, cls
         cls = next((c for c in _Node.node_type_map.values()
                     if getattr(c, '__name__', None) == node_type), None)
         if cls is None:

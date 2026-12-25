@@ -248,6 +248,8 @@ class XMLImporter(BaseImporter):
                 column = normalize_mapping({"column_mappings": {"c": column}}
                                            )["column_mappings"]["c"]
             node_class, type_name = self._linked_entity_class(column)
+            if node_class is None:           # no class: nothing was made (MICRO cste)
+                return None
             cidoc_class = type_name if getattr(node_class, "__name__", "") == "CidocEntityNode" \
                 else None
             return self._find_linked_entity(value, node_class, cidoc_class)

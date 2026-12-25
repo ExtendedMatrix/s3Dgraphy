@@ -34,6 +34,14 @@ and ``excluded_columns``, the columns said on purpose not to travel, each with
 the note that says why (:mod:`.annotations`). Importers ignore both; an
 importer warns when an excluded column holds values.
 
+…and (MICRO «un valore mappato su una classe CIDOC senza tipo EM», E.D. 24 Dec
+2026) WHERE what the file maps onto CIDOC lands: a value is a PropertyNode of a
+quale that declares its CIDOC reading (a ``cidoc_property`` or a ``cidoc`` class
+on a value column must be the quale's), an entity is a node that carries its
+class (a linked entity or a ``cidoc_direct`` id with no class is refused).
+Nothing here creates a quale: a missing one is proposed in the provider's pull
+request, and E.D. decides.
+
 Every error is a sentence that names the column and the target, so a provider
 reading the CI log knows which row of the PR to fix.
 
@@ -58,9 +66,11 @@ CLASS_KEYS = ("cidoc",)
 #: the keys of a column whose value is a CIDOC-family PROPERTY. ``cidoc_property``
 #: is the opt-in addition of 18 Dec 2026: the property by which the record's
 #: entity holds the column's value (``crm:P48_has_preferred_identifier`` for a
-#: catalogue number). It is read by this validator and by an editor; the
-#: importer does not act on it yet (what such a value becomes in the graph is
-#: the open decision of the same day).
+#: catalogue number). The decision of 24 Dec 2026 (E.D.): a value is a
+#: PropertyNode of a quale that declares its CIDOC reading, and the projection
+#: follows the quale — so ``cidoc_property`` must be the property the quale
+#: declares (``unit_predicate`` / ``term_unit_predicate``), checked by
+#: :func:`_check_cidoc_landing`; the importer reads the quale, not the key.
 PROPERTY_KEYS = ("cidoc_property", "link_cidoc")
 
 #: property names the importer READS as instructions rather than writing as a
@@ -151,6 +161,126 @@ def _becomes_property_node(column: Dict[str, Any]) -> bool:
     return str(column.get("node_type") or "PropertyNode") == "PropertyNode"
 
 
+def _compact(term: Any) -> Optional[str]:
+    """The compact name of a term of the registry (``E42_Identifier`` →
+    ``crm:E42_Identifier``), else the term as written."""
+    from .. import cidoc_registry as cr
+    text = str(term or "").strip()
+    if not text:
+        return None
+    entry = cr.lookup(text)
+    return entry["compact"] if entry else text
+
+
+@lru_cache(maxsize=1)
+def qualia_cidoc() -> Dict[str, Dict[str, Any]]:
+    """quale id → ``{"class": compact class or None, "unit_properties":
+    frozenset}``: the CIDOC reading a quale DECLARES in em_qualia_types.json
+    (``mappings.cidoc_crm`` for the class of its value; ``unit_predicate`` /
+    ``term_unit_predicate`` for the property by which the unit holds it). It is
+    the reading the RDF projection follows (``rdf_exporter``: the quale's
+    class, ``unit_predicate_for``, the terms of a controlled field)."""
+    doc = json.loads((files("s3dgraphy") / "JSON_config" / "em_qualia_types.json")
+                     .read_text(encoding="utf-8"))
+    out: Dict[str, Dict[str, Any]] = {}
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            if "id" in node and "data_type" in node:
+                m = node.get("mappings") or {}
+                props = {_compact(m.get(k)) for k in ("unit_predicate", "term_unit_predicate")}
+                out[str(node["id"])] = {"class": _compact(m.get("cidoc_crm")),
+                                        "unit_properties": frozenset(p for p in props if p)}
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(doc.get("qualia_categories") or [])
+    return out
+
+
+def _check_cidoc_landing(label: str, column: Dict[str, Any]) -> List[str]:
+    """Where what a column maps onto CIDOC lands (MICRO «un valore mappato su
+    una classe CIDOC senza tipo EM», E.D. 24 Dec 2026):
+
+    * a VALUE column (it makes a PropertyNode) that names a CIDOC reading —
+      ``cidoc_property``, or a ``cidoc`` class — needs a ``property_name`` that
+      is a quale DECLARING that reading; the projection follows the quale, so a
+      reading the quale does not declare would live in the file only;
+    * a plain column naming a class no EM type implements is neither: it must
+      say whether it is a value (``property_name``) or an entity
+      (``is_linked_entity``);
+    * an ENTITY (a linked entity, an id column marked ``cidoc_direct``) with no
+      class would be a node that carries nothing: refused.
+    """
+    from .. import cidoc_registry as cr
+    errors: List[str] = []
+    cls_term = str(column.get("cidoc") or "").strip()
+    cls = _compact(cls_term) if cls_term and _class_ok(cls_term) else None
+    prop_term = str(column.get("cidoc_property") or "").strip()
+    unit_prop = _compact(prop_term) if prop_term and _property_ok(prop_term) else None
+
+    # an entity with no class
+    entity = column.get("is_linked_entity") or (column.get("is_id") and column.get("cidoc_direct"))
+    if entity and not column.get("node_type") and not cls_term:
+        errors.append(f"{label}: an entity with no class — it would be a node that "
+                      f"carries nothing (the old anonymous node, now an E1): name its "
+                      f"class with cidoc (a class of the CIDOC registry) or node_type")
+        return errors
+    if not _becomes_property_node(column):
+        return errors
+
+    prop = str(column.get("property_name") or "").strip()
+    if not prop:
+        if unit_prop:
+            errors.append(f"{label}: cidoc_property {prop_term!r} on a value with no "
+                          f"property_name — a value is a PropertyNode of a quale that "
+                          f"declares its CIDOC reading; name the quale, or propose it "
+                          f"in the provider's pull request (E.D. decides)")
+        elif cls and not column.get("node_type") and cr.lookup(cls_term) \
+                and _no_em_type(cls_term):
+            errors.append(f"{label}: cidoc {cls_term!r} is a class no EM type "
+                          f"implements, on a column that is neither a value nor an "
+                          f"entity — say property_name (a quale that declares "
+                          f"{cls}) for a value, or is_linked_entity for an entity")
+        return errors
+    if not (cls or unit_prop) or prop in RESERVED_PROPERTY_NAMES:
+        return errors
+    quale_id = known_property_names().get(prop.lower())
+    declared = qualia_cidoc().get(str(quale_id or ""))
+    if not declared or not declared["class"]:
+        errors.append(f"{label}: property_name {prop!r} declares no CIDOC class in "
+                      f"em_qualia_types.json, and the column names a CIDOC reading "
+                      f"({cls_term or prop_term}) — propose the quale's CIDOC mapping "
+                      f"in the provider's pull request (E.D. decides)")
+        return errors
+    if cls and not (cls == declared["class"]
+                    or declared["class"] in set(cr.superclasses(cls) or [])):
+        errors.append(f"{label}: cidoc {cls_term!r} is not the class quale "
+                      f"{quale_id!r} declares ({declared['class']}) — the projection "
+                      f"follows the quale")
+    if unit_prop and unit_prop not in declared["unit_properties"]:
+        if declared["unit_properties"]:
+            said = ", ".join(sorted(declared["unit_properties"]))
+            errors.append(f"{label}: cidoc_property {prop_term!r} is not the property "
+                          f"by which quale {quale_id!r} is held ({said}) — the "
+                          f"projection follows the quale")
+        else:
+            errors.append(f"{label}: quale {quale_id!r} declares no property by which "
+                          f"the unit holds it, so cidoc_property {prop_term!r} would "
+                          f"live in the file only — propose it on the quale "
+                          f"(unit_predicate) in the provider's pull request (E.D. decides)")
+    return errors
+
+
+def _no_em_type(term: str) -> bool:
+    """True when no EM type implements a class by default (cidoc_direct)."""
+    from .authoring import _candidates_of, cidoc_index, default_candidate
+    return default_candidate(_candidates_of(cidoc_index(), term)) is None
+
+
 def _epoch_companions(columns: Dict[str, Any]) -> Set[str]:
     """The START/END columns of an EpochNode column, which the importer consumes
     for the epoch's span (``base_importer._process_properties``, same rule)."""
@@ -181,12 +311,20 @@ def check_columns(columns: Dict[str, Any], where: str = "") -> List[str]:
                           f"the EM datamodel (node registry, runtime types, "
                           f"stratigraphic codes)")
         prop = column.get("property_name")
-        if prop and name not in companions and prop not in RESERVED_PROPERTY_NAMES \
-                and _becomes_property_node(column) \
-                and str(prop).lower() not in known_property_names():
+        unknown_quale = bool(
+            prop and name not in companions and prop not in RESERVED_PROPERTY_NAMES
+            and _becomes_property_node(column)
+            and str(prop).lower() not in known_property_names())
+        if unknown_quale:
             errors.append(f"{label}: property_name {prop!r} is not a quale of "
                           f"em_qualia_types.json — the PropertyNode it makes would "
-                          f"carry a name the language does not declare")
+                          f"carry a name the language does not declare; propose the "
+                          f"quale in the provider's pull request (E.D. decides)")
+        # MICRO «cidoc senza tipo EM» (E.D. 24 Dec 2026) · where what the file
+        # maps onto CIDOC lands: a value is a PropertyNode of a quale that
+        # declares its CIDOC reading, an entity is a node that carries its class
+        if not unknown_quale and name not in companions:
+            errors += _check_cidoc_landing(label, column)
         for key in CLASS_KEYS:
             value = str(column.get(key) or "").strip()
             if value and not _class_ok(value):
