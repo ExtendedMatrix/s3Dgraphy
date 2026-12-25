@@ -5,7 +5,7 @@ DTCAcquisitionNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.89, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.90, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *A DTC ACQUISITION step: the digital event by which an asset ENTERS this study from an (opaque, Tier-0) external source — a data-transfer / ingestion event, DISTINCT from the genesis DTCProcessNode.*
 
@@ -57,6 +57,8 @@ Fields
      - —
    * - ``retrieved_from``
      - em:retrievedFrom
+   * - ``date``
+     - crm:P4\_has\_time-span → crm:E52\_Time-Span <step>/time, crm:P82\_at\_some\_time\_within
 
 Edges
 -----

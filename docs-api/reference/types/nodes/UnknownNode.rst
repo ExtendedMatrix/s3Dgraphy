@@ -5,7 +5,7 @@ UnknownNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.89, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.90, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Fallback node for unrecognized types.*
 

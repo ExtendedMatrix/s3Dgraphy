@@ -21,7 +21,9 @@ Three functions, one shape:
   (``DTCProcessNode``, crmdig:D7, with its software), the device
   (``DTCDeviceNode``, crmdig:D8), the maker (``AuthorNode`` by
   ``has_author``), the placement (``RegistrationTransformNode``, only when at
-  least one component is declared) and the units (``has_linked_resource``);
+  least one component is measured — a ``prior``: nothing measured, no
+  registration, as the photogrammetric landing) and the units
+  (``has_linked_resource``);
 * :func:`model_card_of` — the inverse: the card of a model read back from
   the graph, for every tool that shows one.
 
@@ -36,10 +38,28 @@ declared ``prior`` says what it rests on, the transform's parameters stay the
 file's own frame (identity) until somebody places it. It does not land a
 campaign document or a representation model (that is the photogrammetric
 landing's decision, :func:`s3dgraphy.photogrammetry.promote_model_to_rm`
-later). It does not keep the raw values read from the file (a heading, a
-latitude): they travel in the card (``file_hints``) for the tool to show, and
-the graph keeps only what they made true (an orientation ``prior`` from a
-``compass``).
+later).
+
+**What the graph keeps of the card** (MICRO «la carta d'identità, cinque
+ritocchi», decisions of E.D., 25 Dec 2026, node datamodel 1.6.90):
+
+1. the DATE on the DTC step (``data.date``, declared on every DTC step): the
+   capture's, or the process's for a model with no capture — read by
+   :func:`s3dgraphy.attribution.acquired_of` too;
+2. the RAW VALUES read from the file — the unit of its coordinates, the
+   compass heading, latitude, longitude, altitude — on the registration
+   (``data.raw_values``), beside the origins they make true, so the
+   computation can be redone;
+3. WHERE EACH FIELD CAME FROM — ``file`` (read from the file) or
+   ``declared`` (said by whoever imports) — in ``data.field_sources``: on the
+   model's resource for the fields of the card, on the registration for the
+   placement and the unit. :func:`model_card_of` gives them back;
+4. a phone's LiDAR is a ``device.scanner``, as the laser scanner: the
+   laserscanner kind's apparatus (em_visual_rules), not a separate genus;
+5. no registration when nothing is measured: when every component said is
+   ``arbitrary`` (or none is said) the card writes no
+   ``RegistrationTransformNode`` — and so the raw values with it — as
+   :func:`s3dgraphy.photogrammetry.build_photogrammetry_delta` does.
 """
 
 from __future__ import annotations
@@ -85,6 +105,16 @@ FROM_GRAPH = "graph"      # read back from the graph (model_card_of)
 #: four components)
 FIELDS = ("made_by", "date", "method", "device", "app", "software", "unit",
           "represents") + tuple(f"placement.{c}" for c in COMPONENTS)
+#: the fields whose source is kept on the model's resource
+#: (``data.field_sources``); the others — the placement and the unit — on the
+#: registration, beside what they made true
+RESOURCE_FIELDS = ("made_by", "date", "method", "device", "app", "software",
+                   "represents")
+#: the sources the graph keeps (``to ask`` is the absence of the field;
+#: ``graph`` is a reading)
+STORED_SOURCES = (FROM_FILE, DECLARED)
+#: the raw values of a file the registration keeps (``data.raw_values``)
+RAW_KEYS = ("heading", "latitude", "longitude", "altitude")
 
 #: the three formats the reader knows, with their media types
 MEDIA_TYPES = {"glb": "model/gltf-binary", "usdz": "model/vnd.usdz+zip",
@@ -126,8 +156,8 @@ class ModelCard:
     * ``placement`` — ``{component: {"origin": …, "sensor"?: …}}`` for the
       components of :data:`COMPONENTS` that are said;
     * ``file_hints`` — the raw values read from the file (``heading``,
-      ``latitude``, ``longitude``, ``altitude``): for the tool to show, not
-      written to the graph;
+      ``latitude``, ``longitude``, ``altitude``): written, with the unit, to
+      the registration's ``raw_values`` when a registration is written;
     * ``format`` — ``glb`` · ``ply`` · ``usdz`` when read from bytes.
     """
 
@@ -526,6 +556,24 @@ def _author_payload(made_by: Dict[str, Any], graph: Any,
     return payload
 
 
+def _value_of(card: "ModelCard", f: str) -> Any:
+    if f.startswith("placement."):
+        return (card.placement.get(f.split(".", 1)[1]) or {}).get("origin")
+    return getattr(card, f, None)
+
+
+def stored_sources(card: "ModelCard", fields: Sequence[str]) -> Dict[str, str]:
+    """``{field: file | declared}`` for the fields of ``fields`` the card
+    says: ``file`` when its source says so, ``declared`` otherwise (a value
+    nobody read from the file was said by whoever imports)."""
+    out: Dict[str, str] = {}
+    for f in fields:
+        if not _value_of(card, f):
+            continue
+        out[f] = FROM_FILE if card.sources.get(f) == FROM_FILE else DECLARED
+    return out
+
+
 def build_model_card_delta(card: Any, *, checksum: str,
                            url: Optional[str] = None,
                            media_type: Optional[str] = None,
@@ -566,10 +614,17 @@ def build_model_card_delta(card: Any, *, checksum: str,
     * the maker (``author``, the graph's own when ``graph`` holds one with
       the same ORCID iD), ``has_author`` from every step written, else from
       the model;
-    * the placement, ONLY when at least one component is declared: a
-      ``RegistrationTransformNode`` with the four origins and the sensors,
-      identity parameters (the file's own frame), no CRS, and
-      ``has_registration_transform`` from the model;
+    * the placement, ONLY when at least one component is MEASURED (a
+      ``prior``): a ``RegistrationTransformNode`` with the four origins and
+      the sensors, identity parameters (the file's own frame), no CRS, the
+      raw values read from the file (``raw_values``: unit, heading,
+      latitude, longitude, altitude) and the sources of the placement and the
+      unit (``field_sources``), and ``has_registration_transform`` from the
+      model. Every component ``arbitrary``, or none said: no registration
+      (as the photogrammetric landing);
+    * where each field came from: the model's ``field_sources``
+      (``file`` | ``declared``, for the fields of :data:`RESOURCE_FIELDS` the
+      card says);
     * ``has_linked_resource`` from every unit of ``represents`` (checked
       against ``graph`` when given: an id it does not hold is refused).
 
@@ -604,6 +659,12 @@ def build_model_card_delta(card: Any, *, checksum: str,
             return no(f"{component} origin 'control' on a card: there is no "
                       f"control set behind it. Placing by control points is a "
                       f"registration (build_photogrammetry_delta, absolute mode)")
+        # the node's own rule, checked here too: with nothing measured no
+        # node is built to refuse it
+        sensor = said.get("sensor")
+        if sensor is not None and (origin != _RT.SCALE_PRIOR or sensor not in PRIOR_SENSORS):
+            return no(f"{component} sensor {sensor!r}: a sensor is said only "
+                      f"for a prior, and it is one of {PRIOR_SENSORS}")
     if graph is not None:
         for unit in card.represents:
             if graph.find_node_by_id(unit) is None:
@@ -626,6 +687,9 @@ def build_model_card_delta(card: Any, *, checksum: str,
                       "resource_type": "3d_model", "dtc_kind": "mesh", **stamp}}
     # the file's name names the resource (``name``): no ``data.filename``,
     # which the ResourceNode does not declare
+    sources = stored_sources(card, RESOURCE_FIELDS)
+    if sources:
+        model["data"]["field_sources"] = sources
     nodes.append(model)
 
     # ── the capture ──────────────────────────────────────────────────────────
@@ -713,7 +777,11 @@ def build_model_card_delta(card: Any, *, checksum: str,
     # ── the placement ────────────────────────────────────────────────────────
     transform_id = None
     origins = {c: card.placement.get(c, {}).get("origin") for c in COMPONENTS}
-    if any(origins.values()):
+    measured = any(o not in (None, _RT.SCALE_ARBITRARY) for o in origins.values())
+    if any(origins.values()) and not measured:
+        notes.append("nothing is measured (every component said is arbitrary): "
+                     "no registration is written")
+    if measured:
         from .nodes.georeferencing_node import GeoreferencingError
         sensors = {c: s["sensor"] for c, s in card.placement.items()
                    if s.get("sensor")}
@@ -731,6 +799,16 @@ def build_model_card_delta(card: Any, *, checksum: str,
         payload = t.to_dict()
         payload["node_type"] = payload.pop("type")
         payload["data"] = {**(payload.get("data") or {}), **stamp}
+        raw = {k: card.file_hints[k] for k in RAW_KEYS
+               if _number(card.file_hints.get(k)) is not None}
+        if card.unit:
+            raw = {"unit": card.unit, **raw}
+        if raw:
+            payload["data"]["raw_values"] = raw
+        place_sources = stored_sources(
+            card, tuple(f"placement.{c}" for c in COMPONENTS) + ("unit",))
+        if place_sources:
+            payload["data"]["field_sources"] = place_sources
         nodes.append(payload)
         edges.append(_edge(model_id, transform_id, EDGE_HAS_TRANSFORM))
 
@@ -795,7 +873,11 @@ def model_card_of(graph: Any, model_id: str) -> Optional[ModelCard]:
     the one IN FORCE (:func:`s3dgraphy.geometry.registration.
     registration_in_force`), its origins declared or deduced
     (:func:`s3dgraphy.photogrammetry.placement_origins_of`). Every field
-    found is ``graph``, every other ``ask``. A reading: nothing is written.
+    found is the source the graph kept for it (``field_sources``: ``file``
+    or ``declared``, on the model's resource and on the registration in
+    force), else ``graph``; every other ``ask``. The unit and the raw values
+    (``file_hints``) come from the registration's ``raw_values``. A reading:
+    nothing is written.
 
     Works on a model written by :func:`build_model_card_delta` and on one
     produced by :func:`s3dgraphy.photogrammetry.build_photogrammetry_delta`.
@@ -879,8 +961,13 @@ def model_card_of(graph: Any, model_id: str) -> Optional[ModelCard]:
     from .geometry.registration import registration_in_force
     from .photogrammetry import placement_origins_of
     t = registration_in_force(graph, model_id)
+    td: Dict[str, Any] = {}
     if t is not None:
         td = _data(t)
+        raw = td.get("raw_values") if isinstance(td.get("raw_values"), dict) else {}
+        card.unit = _text(raw.get("unit"))
+        card.file_hints = {k: float(raw[k]) for k in RAW_KEYS
+                           if _number(raw.get(k)) is not None}
         for component, origin in placement_origins_of(graph, t.node_id).items():
             if origin is None:
                 continue
@@ -892,16 +979,24 @@ def model_card_of(graph: Any, model_id: str) -> Optional[ModelCard]:
 
     media = _text(md.get("media_type")) or ""
     card.format = {v: k for k, v in MEDIA_TYPES.items()}.get(media)
+    kept: Dict[str, str] = {}
+    for holder in (md, td):
+        said = holder.get("field_sources")
+        if isinstance(said, dict):
+            kept.update({str(k): str(v) for k, v in said.items()
+                         if v in STORED_SOURCES})
     values = {"made_by": card.made_by, "date": card.date, "method": card.method,
               "device": card.device, "app": card.app, "software": card.software,
-              "unit": None, "represents": card.represents}
-    card.sources = {k: (FROM_GRAPH if v else TO_ASK) for k, v in values.items()}
-    for c in COMPONENTS:
-        card.sources[f"placement.{c}"] = FROM_GRAPH if c in card.placement else TO_ASK
+              "unit": card.unit, "represents": card.represents}
+    values.update({f"placement.{c}": card.placement.get(c) for c in COMPONENTS})
+    card.sources = {k: (kept.get(k, FROM_GRAPH) if v else TO_ASK)
+                    for k, v in values.items()}
     return card
 
 
 __all__ = ["ModelCard", "ModelCardDelta", "METHODS", "COMPONENTS", "ORIGINS",
-           "PRIOR_SENSORS", "FIELDS", "FROM_FILE", "TO_ASK", "DECLARED",
+           "PRIOR_SENSORS", "FIELDS", "RESOURCE_FIELDS", "STORED_SOURCES",
+           "RAW_KEYS", "FROM_FILE", "TO_ASK", "DECLARED",
            "FROM_GRAPH", "MEDIA_TYPES", "kind_of", "placement_from",
-           "read_model_card", "build_model_card_delta", "model_card_of"]
+           "read_model_card", "build_model_card_delta", "model_card_of",
+           "stored_sources"]

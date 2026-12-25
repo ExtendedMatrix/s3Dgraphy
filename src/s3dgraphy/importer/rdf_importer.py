@@ -1684,6 +1684,9 @@ class RDFImporter:
             if members:
                 data.setdefault("checksum", str(members))
                 data.setdefault("digest_covers", "members")
+            sources = self._json_literal(store, ref, EM.fieldSources, "field_sources")
+            if sources:
+                data["field_sources"] = sources
             # dev27: the languages of the content (dcterms:language, one per
             # tag) → data.lang, a string for one and a sorted list for more —
             # the canonical form language.set_content_languages writes
@@ -1906,6 +1909,13 @@ class RDFImporter:
             products = self._read_products(store, ref)
             if products:
                 data["products"] = products
+            # the date of the step (node datamodel 1.6.90): the crm:E52 the
+            # exporter minted under it
+            for ts in store.objects(ref, CRM["P4_has_time-span"]):
+                when = self._one_literal(store, ts, CRM.P82_at_some_time_within)
+                if when:
+                    data["date"] = str(when)
+                    break
             return data
 
         if node_type == "registration_transform":
@@ -1918,6 +1928,13 @@ class RDFImporter:
                 sensor = self._one_literal(store, ref, EM[f"{component}Sensor"])
                 if sensor:
                     data[f"{component}_sensor"] = sensor
+            # the raw values and the field sources of an identity card
+            # (MICRO «la carta d'identità, cinque ritocchi», 25 Dec 2026)
+            for key, pred in (("raw_values", EM.rawValues),
+                              ("field_sources", EM.fieldSources)):
+                value = self._json_literal(store, ref, pred, key)
+                if value:
+                    data[key] = value
             return data
 
         if node_type == "narrative":
@@ -1927,6 +1944,19 @@ class RDFImporter:
             return data
 
         return data
+
+    def _json_literal(self, store: ConjunctiveGraph, ref: Any, pred: Any,
+                      key: str) -> Any:
+        """One rdf:JSON literal, parsed (kept as text, with a warning, when it
+        is not JSON)."""
+        raw = self._one_literal(store, ref, pred)
+        if not raw:
+            return None
+        try:
+            return json.loads(raw)
+        except ValueError:
+            self.warnings.append(f"{key} of '{ref}' is not JSON — kept as text")
+            return raw
 
     def _read_products(self, store: ConjunctiveGraph, ref: Any) -> List[Dict[str, Any]]:
         """The records of an act's secondary products (``<act>/product/…``)."""

@@ -260,12 +260,23 @@ def acquisition_dates(graph, model_id: str, *, index: Optional[EdgeIndex] = None
     ``has_property`` from an acquisition is not admitted by the connections
     datamodel, so no PropertyNode is read. A
     retrieval (download, import…) says when an object arrived, not when it was
-    made: not read. ``created_at`` is the software's instant: not read."""
+    made: not read. ``created_at`` is the software's instant: not read.
+
+    A model with NO CAPTURE (node datamodel 1.6.90, MICRO «la carta
+    d'identità, cinque ritocchi», E.D. 25 Dec 2026: the date is declared on
+    every DTC step): when no capture is met, the ``data.date`` of the
+    processes met — the process that made a model somebody already had — is
+    read instead (``acquisitions`` then names the processes). ``model_id``
+    may also be the model's resource itself."""
     from .dtc.capture import is_capture
     ix = _ix(graph, index)
     seen, todo = set(), list(ix.targets(model_id, "has_linked_resource"))
+    if ix.nt(model_id) == "resource":
+        todo.append(model_id)
     years: List[float] = []
     acqs: List[str] = []
+    proc_years: List[float] = []
+    procs: List[str] = []
     while todo and len(seen) < 5000:
         nid = todo.pop()
         if nid in seen:
@@ -283,10 +294,17 @@ def acquisition_dates(graph, model_id: str, *, index: Optional[EdgeIndex] = None
                 acqs.append(nid)
             continue
         if nt == "dtc_process":
+            d = getattr(ix.node(nid), "data", None) or {}
+            y = _year_of(d.get("date"))
+            if y is not None:
+                proc_years.append(y)
+                procs.append(nid)
             todo.extend(ix.targets(nid, "dtc_had_input"))
             continue
         todo.extend(ix.sources(nid, "dtc_had_output"))
         todo.extend(ix.targets(nid, "dtc_derived_from"))
+    if not years and proc_years:
+        years, acqs = proc_years, procs
     if not years:
         return {"start": None, "end": None, "acquisitions": []}
     return {"start": min(years), "end": max(years), "acquisitions": acqs}

@@ -235,13 +235,13 @@ def test_a_card_with_nothing_but_the_file_writes_only_the_resource():
     assert run.delta.edges == []
 
 
-def test_an_arbitrary_component_alone_is_a_declaration_and_is_written():
+def test_an_arbitrary_component_alone_writes_no_registration():
+    # MICRO «cinque ritocchi» (E.D. 25 Dec 2026), point 5: nothing measured,
+    # no registration — as the photogrammetric landing (was: written)
     run = build_model_card_delta({"placement": {"position": {"origin": "arbitrary"}}},
                                  checksum=DIGEST, author=AUTHOR)
-    t = next(n for n in run.delta.nodes if n["id"] == run.transform_id)
-    assert t["data"]["position_origin"] == "arbitrary"
-    assert t["data"].get("scale_origin") is None
-    assert t["data"].get("crs") is None
+    assert run.ok and run.transform_id is None
+    assert any("nothing is measured" in w for w in run.warnings)
 
 
 def test_the_refusals():
@@ -303,9 +303,11 @@ def test_the_card_comes_back_from_the_graph():
     assert back.represents == ["US1"]
     assert back.placement == card.placement
     assert back.format == "glb"
-    assert back.sources["made_by"] == FROM_GRAPH
+    # MICRO «cinque ritocchi»: the graph keeps where each field came from and
+    # the unit (was: graph, and the unit to ask)
+    assert back.sources["made_by"] == FROM_FILE
     assert back.sources["software"] == TO_ASK
-    assert back.sources["unit"] == TO_ASK   # the unit is not kept in the graph
+    assert back.unit == "m" and back.sources["unit"] == FROM_FILE
     assert is_placed(graph, run.model_id) and is_metric(graph, run.model_id)
     # the api doors are the same functions
     assert api.model_card_of(graph, run.model_id).as_dict() == back.as_dict()

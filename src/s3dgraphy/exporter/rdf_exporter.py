@@ -2961,6 +2961,15 @@ class RDFExporter:
             # of it, each a crmdig:D1 minted UNDER the event's IRI. They carry
             # no dcterms:identifier, so a reader never takes them for nodes.
             self._emit_products(node_iri, data.get("products"), ctx)
+            # MICRO «la carta d'identità, cinque ritocchi» (25 Dec 2026): WHEN
+            # the step happened (data.date, declared on every DTC step since
+            # node datamodel 1.6.90) — a crm:E52 minted under the step
+            when = self._to_text(data.get("date"))
+            if when:
+                ts = URIRef(f"{node_iri}/time")
+                ctx.add((node_iri, CRM["P4_has_time-span"], ts))
+                ctx.add((ts, RDF.type, CRM["E52_Time-Span"]))
+                ctx.add((ts, CRM.P82_at_some_time_within, Literal(when)))
 
         elif node_type == "registration_transform":
             # MICRO fotogrammetria (23 Dec 2026): where the scale comes from,
@@ -2976,6 +2985,15 @@ class RDFExporter:
                 sensor = data.get(f"{component}_sensor")
                 if sensor:
                     ctx.add((node_iri, EM[f"{component}Sensor"], Literal(str(sensor))))
+            # the raw values of the file and where each field came from (MICRO
+            # «la carta d'identità, cinque ritocchi», 25 Dec 2026)
+            for key, pred in (("raw_values", EM.rawValues),
+                              ("field_sources", EM.fieldSources)):
+                value = data.get(key)
+                if value:
+                    ctx.add((node_iri, pred, Literal(
+                        json.dumps(value, ensure_ascii=False, sort_keys=True),
+                        datatype=RDF.JSON)))
 
     @staticmethod
     def product_iri(node_iri: URIRef, record: Dict[str, Any]) -> URIRef:
@@ -3085,6 +3103,13 @@ class RDFExporter:
             content = content.get("digest")
         if content:
             ctx.add((node_iri, EM.contentDigest, Literal(str(content))))
+        # where each field of a model's identity card came from (MICRO «la
+        # carta d'identità, cinque ritocchi», 25 Dec 2026)
+        sources = data.get("field_sources")
+        if sources:
+            ctx.add((node_iri, EM.fieldSources, Literal(
+                json.dumps(sources, ensure_ascii=False, sort_keys=True),
+                datatype=RDF.JSON)))
 
     def _emit_addresses(self, node: Any, node_iri: URIRef,
                         data: Dict[str, Any], ctx) -> None:

@@ -55,7 +55,13 @@ DTC_KINDS = get_dtc_kinds()
 class DTCNode(Node):
     """Abstract base for one STEP of a DTC chain. Concrete subclasses set ``node_type``
     and ``dtc_base`` (which vocabulary axis in ``dtc_kinds`` validates ``dtc_kind``).
-    Not instantiated directly and not in the stratigrapher palette."""
+    Not instantiated directly and not in the stratigrapher palette.
+
+    Every step may declare WHEN it happened, ``data.date`` (an ISO date or
+    instant, or a year; node datamodel 1.6.90, decision of E.D., 25 Dec
+    2026): the capture's is when the object was made, the process's when a
+    model with no capture was made (:func:`s3dgraphy.attribution.acquired_of`
+    reads both). ``created_at`` is when the node was written, not this."""
 
     node_type = None  # abstract — concrete subclasses define it
     dtc_base = None    # "input" | "process" | "output"

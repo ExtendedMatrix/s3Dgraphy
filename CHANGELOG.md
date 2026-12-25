@@ -5,6 +5,19 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The identity card of a model: five refinements** (MICRO «la carta d'identità, cinque ritocchi»,
+  decisions of E.D., 25 December 2026; node datamodel 1.6.90, em.ttl 1.6.50; 1.6.0.dev242). (1) `date` is
+  declared on every DTC step (`DTCAcquisitionNode`, `DTCProcessNode`; RDF `crm:P4_has_time-span`
+  to a minted `crm:E52_Time-Span`, read back); `attribution.acquisition_dates` / `acquired_of`
+  read the date of the process that made a model with no capture when no capture is met, and
+  accept the model's resource itself. (2) `RegistrationTransformNode.raw_values` (`em:rawValues`):
+  the unit and the compass/GNSS values read from the file. (3) `field_sources`
+  (`em:fieldSources`) on `ResourceNode` and `RegistrationTransformNode`: `file` or `declared` per
+  field of the card; `model_card_of` returns them, and the unit and `file_hints` too. (4) A
+  phone's LiDAR stays `device.scanner` (docs). (5) **Behaviour change**: `build_model_card_delta`
+  writes no registration when nothing is measured (all `arbitrary` or none said), as the
+  photogrammetric landing; a sensor on a non-prior component is refused by the card itself.
+  `tests/test_la_carta_d_identita_cinque_ritocchi.py`.
 - **What a series' model becomes in the room** (MICRO «il modello della serie», E.D. 23 December
   2026 18:55 and 20:15, with the four components of 24 December; 1.6.0.dev238).
   `build_photogrammetry_delta` now lands ONE campaign document (`node_type` `document`, the series;
