@@ -496,6 +496,7 @@ Table of Contents
    drawing-a-glyph
    file-frame
    model-card
+   repair
    s3dgraphy_integration_emtools
 
 .. toctree::

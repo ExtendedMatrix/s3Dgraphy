@@ -70,6 +70,28 @@ All notable changes to **s3dgraphy** are documented here.
   decision (21 September 2026).
 
 ### Added
+- **The repairer of em.json files** (MICRO-RIP1 «il riparatore», E.D. 25 December 2026). New
+  package `s3dgraphy.repair`, logic without interface, for EMStudio, EM Tools, Heriverse and the
+  node: `diagnose(source, *, name=None)` lists the faults of an em.json given as bytes, text or a
+  dict (stable `code`, `key`, `severity` `does_not_open` / `opens_with_losses` / `to_review`,
+  line and column or graph and id, an English sentence, the safe cure and the choices), never
+  raising; `repair(source, *, choices=None, reference=None, name=None, at=None)` returns a NEW
+  document with what was done, what was lost (by name) and the remnants (kept as they were). 36
+  fault codes: of the file (empty, zeros, zero tail, zip, BOM/UTF-16, encoding, git conflict
+  markers, control characters, cut, broken, trailing data, NaN/Infinity, duplicate keys, OneDrive
+  conflict copy), of the container (header, unknown version, newer schema, blocks of the wrong
+  kind, missing or duplicate `graph_id`, missing active graph, version id not matching) and of the
+  graph (node without id or type, duplicate or conflicting ids, unknown node/edge types, edges to
+  nowhere or without type, duplicate edges and relations, cycles in the stratigraphic order,
+  reversed epochs). Safe cures always; the others only by the caller's choice; cycles and
+  conflicting ids never by themselves. A cut file keeps every complete record; with
+  `reference=` an earlier revision gives back what came after the cut, each piece marked. The
+  act is a new project version (`was_revision_of` the old id, declared not valid, never
+  recomputed); nothing in `node.data`. A sound file comes out byte for byte; repairing twice is
+  repairing once. `python -m s3dgraphy.repair file.em.json [--out new.em.json]` (refuses the
+  original). `docs/repair.md` (API and the table of codes, with what the reader does today);
+  `tests/test_repair.py`, one fixture per fault in `tests/fixtures/repair`; copies of three real
+  files cut in 200 places each with `S3DGRAPHY_REPAIR_REAL_FILES`.
 - **The identity card of an imported model** (MICRO «la carta d'identità del modello», decision of
   E.D. 25 December 2026; 1.6.0.dev241). New module `s3dgraphy.model_card` and three doors in
   `s3dgraphy.api`: `read_model_card(raw, filename)` reads a glb (asset generator/copyright and
