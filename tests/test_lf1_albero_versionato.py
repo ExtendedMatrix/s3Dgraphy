@@ -115,3 +115,14 @@ def test_the_real_basilica_tree_is_recognised():
     rec = T.recognise(str(root))
     assert rec["mapping"]["EM"] == "06_EM" and rec["mapping"]["RB"] == "05_RB"
     assert PT.find_project_root(str(root / "06_EM" / "Basilica.em.json")) == str(root)
+
+
+def test_the_doors_in_the_api(tmp_path):
+    from s3dgraphy import api
+    assert api.em_tree_versions()["current"] == "2"
+    root = T.create(str(tmp_path), "P")["root"]
+    assert api.em_tree_distance(root)["standard"]
+    for name in ("study_places", "declare_study_places", "file_places", "propose_relinks",
+                 "apply_relinks", "room_export", "fixed_version_manifest",
+                 "verify_fixed_version", "zenodo_deposit_form"):
+        assert callable(getattr(api, name)), name

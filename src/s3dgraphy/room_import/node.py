@@ -118,6 +118,24 @@ def _headers(token: Optional[str], **extra: str) -> Dict[str, str]:
     return headers
 
 
+def fetch_asset(node: str, room: str, sha256: str, token: Optional[str], dest: str, *,
+                timeout: float = 300.0) -> int:
+    """`GET …/asset/sha256:<hex>` streamed into ``dest`` (the twin of the
+    upload, for :mod:`s3dgraphy.places.room_export`, MICRO-LF1). The bytes
+    are not verified here: the caller compares the sha256. → bytes written."""
+    req = urllib.request.Request(asset_url(node, room, sha256), method="GET",
+                                 headers=_headers(token))
+    written = 0
+    with _urlopen(req, timeout=timeout) as resp, open(dest, "wb") as out:
+        while True:
+            block = resp.read(_BLOCK)
+            if not block:
+                break
+            out.write(block)
+            written += len(block)
+    return written
+
+
 def has_asset(node: str, room: str, sha256: str, token: Optional[str], *,
               timeout: float = 30.0) -> bool:
     """`HEAD …/asset/sha256:<hex>` → True on 200, False on 404.

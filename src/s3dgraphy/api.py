@@ -3900,6 +3900,92 @@ def em_project_tree(root: str) -> Dict[str, Any]:
     return describe_tree(root)
 
 
+# ── LF1 · where the files of a study live (E.D., 26 Dec 2026) ─────────────────
+def em_tree_versions() -> Dict[str, Any]:
+    """The versions of the standard tree (data, not code) and the current
+    one. See :mod:`s3dgraphy.places.tree`."""
+    from .places.tree import versions_data
+    return versions_data()
+
+
+def em_tree_distance(root: str, version: Optional[str] = None) -> Dict[str, Any]:
+    """How far a folder is from a version of the tree (numbered forms such as
+    ``06_EM`` recognised). See :func:`s3dgraphy.places.tree.distance`."""
+    from .places.tree import distance
+    return distance(root, version)
+
+
+def study_places(study: Any, **kwargs) -> Dict[str, Any]:
+    """The places of a study and their roles (work, other, archive,
+    reference), declared in ``header.places`` or deduced and said so. See
+    :func:`s3dgraphy.places.roles.study_places`."""
+    from .places.roles import study_places as _sp
+    return _sp(study, **kwargs)
+
+
+def declare_study_places(container: Any, places: Sequence[Dict[str, Any]], *, work: str,
+                         exceptions: Sequence[Dict[str, Any]] = ()) -> Dict[str, Any]:
+    """Write ``header.places``: one place of work, the other places, the
+    exceptions per resource. See :func:`s3dgraphy.places.roles.declare`."""
+    from .places.roles import declare
+    return declare(container, places, work=work, exceptions=exceptions)
+
+
+def file_places(study: Any, **kwargs) -> Dict[str, Any]:
+    """In how many places each file is (by fingerprint), how verified, and
+    whether it is safe (two places, one off the computer); the study's line
+    first says how many files are in one place only. See
+    :func:`s3dgraphy.places.count.file_places`."""
+    from .places.count import file_places as _fp
+    return _fp(study, **kwargs)
+
+
+def propose_relinks(study: Any, em_json: str, **kwargs) -> Dict[str, Any]:
+    """First the fingerprint, then the path: changed, moved, renamed, rebase
+    proposals for a study read from ``em_json``'s folder. Proposes only. See
+    :func:`s3dgraphy.places.relink.propose`."""
+    from .places.relink import propose
+    return propose(study, em_json, **kwargs)
+
+
+def apply_relinks(study: Any, proposals: Sequence[Dict[str, Any]], accept: Sequence[str], *,
+                  confirmed: bool) -> List[str]:
+    """Write only the relinks a person accepted (by resource id). See
+    :func:`s3dgraphy.places.relink.apply`."""
+    from .places.relink import apply
+    return apply(study, proposals, accept, confirmed=confirmed)
+
+
+def room_export(node: str, room: str, dest: str, **kwargs) -> Dict[str, Any]:
+    """A room → a folder in the standard tree (``mode="keep"`` or
+    ``"standalone"``), verified by fingerprint, resumable, the embargo
+    respected. The twin of :func:`room_import`. See
+    :mod:`s3dgraphy.places.room_export`."""
+    from .places.room_export import room_export as _re
+    return _re(node, room, dest, **kwargs)
+
+
+def fixed_version_manifest(container: Any, *, em_json: str, **kwargs) -> Dict[str, Any]:
+    """The list of a fixed version: every cited file with its sha256, md5,
+    size and places. See :func:`s3dgraphy.places.manifest.fixed_version`."""
+    from .places.manifest import fixed_version
+    return fixed_version(container, em_json=em_json, **kwargs)
+
+
+def verify_fixed_version(manifest: Dict[str, Any], root: str, **kwargs) -> Dict[str, Any]:
+    """Check a folder against the list of a fixed version. See
+    :func:`s3dgraphy.places.manifest.verify`."""
+    from .places.manifest import verify
+    return verify(manifest, root, **kwargs)
+
+
+def zenodo_deposit_form(manifest: Dict[str, Any], **kwargs) -> Dict[str, Any]:
+    """The form of a Zenodo deposit for a fixed version (no network call).
+    See :func:`s3dgraphy.places.manifest.zenodo_deposit`."""
+    from .places.manifest import zenodo_deposit
+    return zenodo_deposit(manifest, **kwargs)
+
+
 # ── resource layer (R0: stable-ID resolver seam) ──────────────────────────────
 # Resources are LinkNodes (E73). Their stable, storage-agnostic ID is the node
 # UUID; the ``url`` is the *current locator*, not the identity. A pluggable

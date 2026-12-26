@@ -4,6 +4,35 @@ All notable changes to **s3dgraphy** are documented here.
 
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
+### Added
+- **Where the files of a study live** (MICRO-LF1 «i luoghi dei file», decisions of E.D., 26 December
+  2026, 11:31, 11:52 and 11:55; no datamodel change; new package `s3dgraphy.places`, docs
+  `docs/places.md`). (1) **The standard tree has a version**: the versions are data
+  (`JSON_config/em_project_tree_versions.json`: `1` of 4 Oct, `2` with `GIS/`, today's), each with
+  `moved` from the one before; a study declares `header.project_tree.version` (nothing written:
+  today's); `places.tree` recognises a folder (numbered forms `06_EM`, `05_RB`, `07_SB`), says its
+  distance from a version, translates paths across versions, creates a tree of a version;
+  `project_tree.find_project_root` and `search_bases` find a numbered project. (2) **The roles of
+  the places** (work, one per study; other; archive; reference) declared once in `header.places`
+  with the exception per resource, or deduced and said so (`places.roles.study_places`);
+  `residency_detail` says what a written `residency` means at each address (disk, room store,
+  synced cloud, bucket, archive, elsewhere) without rewriting it. (3) **In how many places each
+  file is** (`places.count.file_places`): per fingerprint, the places, when and how verified (bytes,
+  size, present, declared); one volume is one place (identified by its UUID, not its path); an
+  OneDrive folder is disk + cloud, said synced; a placeholder is never read and counts only in the
+  cloud; remakeable versions set aside; *safe* = two places, one off the computer; the study's line
+  first says how many files are in one place only. (4) **First the fingerprint, then the path**
+  (`places.relink`): changed, moved, renamed, rebase proposals, applied only by id with a yes (the
+  copies of Templu Mare in `old_versions/`: 0 of 882 paths found, 882 one folder up). (5) **From a
+  room to a folder** (`places.room_export`, the twin of `room_import`): `keep` or `standalone`,
+  standard tree, relative paths, verified by sha256, resumable, never overwriting, the embargo
+  respected and named; `header.places.origin` for a standalone study. (6) **The list of a fixed
+  version** (`places.manifest`): every cited file with sha256, md5, size and places, `verify`,
+  `SHA256SUMS`, and the form of a Zenodo deposit (no network call). `api`: `em_tree_versions`,
+  `em_tree_distance`, `study_places`, `declare_study_places`, `file_places`, `propose_relinks`,
+  `apply_relinks`, `room_export`, `fixed_version_manifest`, `verify_fixed_version`,
+  `zenodo_deposit_form`. `tests/test_lf1_*.py`.
+
 ### Changed
 - **Withdrawing a placement, and the unit of the file** (MICRO «ritirare una collocazione e tenere
   l'unità del file», decisions of E.D., 25 December 2026; node datamodel 1.6.91, em.ttl 1.6.51;

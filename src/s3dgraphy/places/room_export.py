@@ -79,19 +79,13 @@ def default_document(node: str, room: str, token: Optional[str]) -> Dict[str, An
 
 
 def default_download(node: str, room: str, token: Optional[str]) -> Callable[[str, str], None]:
-    """``GET …/asset/sha256:<hex>`` streamed into a file."""
-    import urllib.request
+    """``GET …/asset/sha256:<hex>`` streamed into a file
+    (:func:`s3dgraphy.room_import.node.fetch_asset`: the network stays in the
+    module that talks to the node)."""
     from ..room_import import node as nodeio
 
     def get(hexd: str, dest: str) -> None:
-        req = urllib.request.Request(nodeio.asset_url(node, room, hexd), method="GET",
-                                     headers=nodeio._headers(token))
-        with nodeio._urlopen(req, timeout=300) as resp, open(dest, "wb") as out:
-            while True:
-                block = resp.read(1 << 20)
-                if not block:
-                    break
-                out.write(block)
+        nodeio.fetch_asset(node, room, hexd, token, dest)
     return get
 
 
