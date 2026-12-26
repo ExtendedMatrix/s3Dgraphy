@@ -1665,6 +1665,8 @@ class RDFImporter:
             # a resource that says nothing must come back saying nothing.
             for key, pred in (("checksum", EM.checksum),
                               ("scope", EM.resourceScope),
+                              # MICRO-RIP4: the site it comes from
+                              ("origin_site", EM.originSite),
                               ("residency", EM.residency),
                               # dev29 (A4): how the bytes are packed and what
                               # the digest covers

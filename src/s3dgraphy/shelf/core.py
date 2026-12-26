@@ -103,8 +103,8 @@ def _entry(node: Any) -> Dict[str, Any]:
     # UI badge shows what to act on (effective), while "did anybody actually say
     # this?" is what tells a curated entry from an inherited assumption. Folding
     # them into one field would quietly turn every legacy resource into a claim.
-    for key in ("checksum", "scope", "residency", "media_type", "size",
-                "access"):
+    for key in ("checksum", "scope", "origin_site", "residency", "media_type",
+                "size", "access"):
         if d.get(key):
             entry[key] = d[key]
     # THE ROLE, and it is reported RAW: no `effective_role` beside it, unlike the
@@ -150,6 +150,7 @@ def add_to_shelf(shelf: Any, locator: str, *, resource_id: Optional[str] = None,
                  origin: Optional[Dict[str, Any]] = None,
                  checksum: Optional[str] = None,
                  scope: Optional[str] = None,
+                 origin_site: Optional[str] = None,
                  residency: Optional[str] = None,
                  role: Optional[str] = None,
                  media_type: Optional[str] = None,
@@ -167,6 +168,9 @@ def add_to_shelf(shelf: Any, locator: str, *, resource_id: Optional[str] = None,
     ``scope``, …) preserved for downstream tier badges. ``scope`` /
     ``residency`` / ``role`` are the shelf's own axes (see ResourceNode) and are
     written only when given — absent means UNSTATED, never a default.
+    ``origin_site`` (MICRO-RIP4) is the NAME of the site the resource comes
+    from, beside ``scope`` (typically ``other-HDT``): written only when given,
+    a site nobody named stays unnamed.
 
     ``role`` is **orthogonal** to ``scope`` and ``residency``: it says what the
     resource is FOR in the argument (a comparandum, or a source inside this
@@ -178,6 +182,8 @@ def add_to_shelf(shelf: Any, locator: str, *, resource_id: Optional[str] = None,
     a resource that never said its size must not start claiming zero."""
     from ..resources.files import add_resource
     rid = resource_id or str(uuid.uuid4())
+    if origin_site is not None:
+        origin_site = str(origin_site).strip() or None
     # dedup by CONTENT first: the same bytes under another id are not a second
     # resource. Checked before the id so a re-drag from another folder lands on
     # the entry that is already curated instead of beside it.
@@ -196,7 +202,7 @@ def add_to_shelf(shelf: Any, locator: str, *, resource_id: Optional[str] = None,
             if role is not None:
                 twin.set_role(role) if hasattr(twin, "set_role") else d.__setitem__("role", role)
             for key, value in (("media_type", media_type), ("size", size),
-                               ("access", access)):
+                               ("access", access), ("origin_site", origin_site)):
                 if value is not None:
                     d[key] = value
             return _entry(twin)
@@ -224,7 +230,7 @@ def add_to_shelf(shelf: Any, locator: str, *, resource_id: Optional[str] = None,
     if role is not None:
         node.set_role(role) if hasattr(node, "set_role") else d.__setitem__("role", role)
     for key, value in (("media_type", media_type), ("size", size),
-                       ("access", access)):
+                       ("access", access), ("origin_site", origin_site)):
         if value is not None:
             d[key] = value
     return _entry(node)

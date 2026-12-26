@@ -140,3 +140,29 @@ force first, else the latest that says a unit.
 **For a tool applying a correction.** The delta of a correction carries the
 model's resource again, with `unit` and `field_sources`: when the resource is
 already in the graph, apply those fields to it (update, not skip).
+
+## The site a model comes from
+
+*MICRO-RIP4, point 3 (E.D., 26 December 2026), from the proposal of EMStudio
+MICRO-PT123.* A resource says which **fence** it comes from with `scope`
+(`own-study`, `own-HDT`, `other-HDT`, RDF `em:resourceScope`); `other-HDT`
+says only that the site is another. Its **name** is a declared property of
+`ResourceNode` since nodes 1.6.92:
+
+| field | em.json | RDF | what |
+| --- | --- | --- | --- |
+| `origin_site` | `data.origin_site` | `em:originSite` (plain literal) | the name of the site of the Heritage Digital Twin the resource comes from, as that place names it (e.g. `Sarmizegetusa`) |
+
+- Written **only when known**: a resource whose site nobody knows has no
+  `origin_site` (an interface says «another site»), and the own site is not
+  written. No default, on export and on import alike.
+- Checked against CIDOC (`s3dgraphy.cidoc_registry`), HDT-O and the language:
+  none has a literal for the name of a site. The CIDOC form would be
+  `crm:P67_refers_to` a `crm:E27_Site` `crm:P1_is_identified_by` a
+  `crm:E41_Appellation`, which needs a site entity the resource does not
+  carry; until sites are entities of their own the name is the plain literal
+  `em:originSite` (em.ttl 1.6.52, open to Felicetti's confirmation).
+- `shelf.core.add_to_shelf(…, scope="other-HDT", origin_site="Sarmizegetusa")`
+  writes it (trimmed; an empty name writes nothing) and the shelf entry lists
+  it beside `scope`; `dtc.corpus.mirror_resource` copies it into the DTC
+  corpus; the RDF exporter emits it and the reader reads it back.

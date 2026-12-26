@@ -5,7 +5,7 @@ SeriesOfNonStructuralVirtualStratigraphicUnit
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.91, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.92, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Series of non-structural Virtual Stratigraphic Units.*
 

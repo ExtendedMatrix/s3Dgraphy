@@ -2725,6 +2725,11 @@ class RDFExporter:
             scope = data.get("scope")
             if scope:
                 ctx.add((node_iri, EM.resourceScope, Literal(str(scope))))
+            # MICRO-RIP4 · the name of the site it comes from, beside the fence
+            # (only when known: not known stays not known)
+            origin_site = data.get("origin_site")
+            if isinstance(origin_site, str) and origin_site.strip():
+                ctx.add((node_iri, EM.originSite, Literal(origin_site.strip())))
             residency = data.get("residency")
             if residency:
                 ctx.add((node_iri, EM.residency, Literal(str(residency))))

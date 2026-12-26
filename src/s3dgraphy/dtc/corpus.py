@@ -242,7 +242,7 @@ def mirror_resource(corpus: Any, resource: Any) -> Any:
 
     existing = next((n for n in _nodes(corpus)
                      if n.node_id == getattr(resource, "node_id", None)), None)
-    keep = ("url", "url_type", "checksum", "residency", "scope", "media_type",
+    keep = ("url", "url_type", "checksum", "residency", "scope", "origin_site", "media_type",
             "size", "resource_use")
     source = _data(resource)
     if existing is None:

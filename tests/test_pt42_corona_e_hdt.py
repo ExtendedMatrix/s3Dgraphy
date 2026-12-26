@@ -273,7 +273,7 @@ def test_coherence_a_valuation_without_target_and_a_declaration_without_valuatio
 
 def test_the_datamodel_declares_hc10_and_hc12_from_hdto_v11():
     dm = _json("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.91"  #   1.6.82 MICRO-PT77;   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4);   1.6.77 MICRO-DM4 (the sample's symbol); 1.6.76 MICRO-DM2 (sample from a find); 1.6.75 MICRO-DM1 (SampleNode);1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once); 1.6.73 MICRO-PT50
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.92"  #   1.6.82 MICRO-PT77;   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4);   1.6.77 MICRO-DM4 (the sample's symbol); 1.6.76 MICRO-DM2 (sample from a find); 1.6.75 MICRO-DM1 (SampleNode);1.6.74 MICRO-PT54 (the class of a work by its scale, D1 written once); 1.6.73 MICRO-PT50
     hv = dm["hdto_nodes"]["HeritageValuationNode"]
     hd = dm["hdto_nodes"]["HeritageDeclarationEventNode"]
     assert hv["mapping"]["cidoc"] == "hdto:HC10_Heritage_Valuation"
@@ -406,6 +406,6 @@ def test_the_ontologies_declare_the_terms():
                  "HP14_values", "HP16_initiated", "HP17_terminated", "HP26_studied_specifically"):
         assert f"\nhdto:{term}\n" in hdto, term
     em = (CONFIG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.51"' in em
+    assert 'owl:versionInfo "1.6.52"' in em
     for c in ("ValuationByResearcher", "ValuationByCommunity", "ValuationByInstitution"):
         assert f"\nem:{c}\n    a crm:E55_Type" in em, c

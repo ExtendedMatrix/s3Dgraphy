@@ -70,6 +70,16 @@ All notable changes to **s3dgraphy** are documented here.
   decision (21 September 2026).
 
 ### Added
+- **The name of the site a resource comes from** (MICRO-RIP4 point 3, E.D. 26 December 2026,
+  proposed by EMStudio MICRO-PT123). `ResourceNode.properties.origin_site` (`data.origin_site`,
+  RDF `em:originSite`, a plain literal): the name beside the fence `scope: other-HDT`, written only
+  when known (not known stays not known, the own site never written). CIDOC has no literal for a
+  site's name (its form needs an `E27_Site` entity with an `E41_Appellation`): said in the note
+  and in em.ttl. The RDF exporter emits it and the reader reads it back;
+  `shelf.core.add_to_shelf(origin_site=…)` and the shelf entry carry it, `dtc.corpus.mirror_resource`
+  copies it. Nodes 1.6.92, em.ttl 1.6.52 (CRMem); mappings re-stamped, version pins moved, node
+  registry, docs-api and the generated report refreshed. docs/model-card.md;
+  tests/test_rip4_sito_di_provenienza.py.
 - **One guardian of cycles in time for everybody** (MICRO-RIP4 point 5, E.D. 26 December 2026).
   `s3dgraphy.temporal.no_cycle` — `would_close_cycle(graph, source, target, edge_type)`,
   `check_relations(graph, relations)` (several relations of one gesture, in order),
