@@ -70,6 +70,16 @@ All notable changes to **s3dgraphy** are documented here.
   decision (21 September 2026).
 
 ### Added
+- **One guardian of cycles in time for everybody** (MICRO-RIP4 point 5, E.D. 26 December 2026).
+  `s3dgraphy.temporal.no_cycle` — `would_close_cycle(graph, source, target, edge_type)`,
+  `check_relations(graph, relations)` (several relations of one gesture, in order),
+  `CycleIndex` (`knots()`, `same_knot()`), `CycleRefusal` (`kind` order / same / self, `newer`,
+  `older`, the `road`, the `direct` relation, `sentence()`, `as_dict()`): pure, it writes nothing
+  and blocks no importer; for whoever writes with a gesture. The relations are the datamodel's
+  (`ordering_edges()`, `same_time_edges()` + `has_same_time`), epochs left out, a knot already in
+  the data left alone. The twin of EMStudio's `no-cycle.ts` (MICRO-PT124):
+  `tests/fixtures/no-cycle-parity.json` (written by `make_no_cycle_parity.py`) holds the answers
+  both give — 989 of 989 alike. docs/no-cycle.md; tests/test_rip4_guardiano_dei_cicli.py.
 - **A repaired file says it, and the version lost in the cut** (MICRO-RIP4 points 1–2, E.D. 26
   December 2026). Every repair that changes an em.json appends one short entry to
   `header.repairs` — `at`, `tool` (`s3dgraphy.repair`), `version` (the library's), `ways`
