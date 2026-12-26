@@ -480,3 +480,29 @@ def test_a_measure_changed_after_the_drawing_is_said_and_nothing_is_redrawn():
     from s3dgraphy.property_source import read_property
     read_property(g, r.measure_extractors["thickness"], p.node_id)
     assert pr.proxy_measure_changes(g) == []
+
+
+# ── point 8 · the areal ─────────────────────────────────────────────────────
+
+def test_the_areals_offset_is_a_parameter_and_wins_over_the_old_attribute():
+    g = _graph_with_author()
+    case = base.CASES["areal"]
+    r = proxy_from_points(g, "us1", [], new_id=_ids(), parameters={"offset": 0.003},
+                          **{k: v for k, v in case.items() if k != "points"})
+    rec = pr.proxy_recipe(g, "us1")
+    assert rec["parameters"]["offset"] == {"value": 0.003, "origin": "declared", "from": "parameter"}
+    # the attributes the caller gave stay on the extractor, as before (nothing rewritten)
+    assert rec["whole"]["attributes"]["offset_m"] == 0.002 and rec["whole"]["attributes"]["source_rm"] == "RM1"
+    assert rec["defaults"] == [] and rec["ready"]
+    assert r.region_ids == [rec["whole"]["region_id"]]
+
+
+def test_area_and_perimeter_are_in_the_region_where_em_tools_reads_them():
+    """EM Tools' bridge empkg.areale_from_graph (community_packages/core.py,
+    chain_places) reads the region's data.coords, data.area, data.perimeter
+    and its is_on_resource — never the extractor's attributes."""
+    g, r = base.run(proxy_from_points, base.CASES["areal"])
+    (rid,) = r.region_ids
+    rd = g.find_node_by_id(rid).data
+    assert rd["geometry_kind"] == "surface" and len(rd["coords"]) == 4
+    assert rd["area"] == pytest.approx(4.0) and rd["perimeter"] == pytest.approx(8.0)
