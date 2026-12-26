@@ -1,0 +1,5513 @@
+{
+ "about": "MICRO-MIS1 (9): the cases s3dgraphy.geometry.proxy_recipe and EMStudio answer alike — points 3 (measure_conflicts), 5 (measure_cycle, proxy_measure_cycles), 6 (proxy_recipe), 7 (proxy_measure_changes). Each case: the graph as em.json, the function asked and its arguments besides the graph, the answer. Written by make_proxy_measures_parity.py.",
+ "cases": [
+  {
+   "name": "3 · a different measure: the three ways",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "ada",
+       "node_type": "author",
+       "name": "Ada",
+       "description": "Rossi",
+       "data": {
+        "orcid": "noorcid",
+        "name": "Ada",
+        "surname": "nosurname",
+        "verified": false
+       }
+      },
+      {
+       "id": "th",
+       "node_type": "property",
+       "name": "thickness",
+       "description": "60",
+       "data": {
+        "unit": "cm",
+        "value": 60,
+        "property_type": "thickness"
+       }
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "extractor",
+       "name": "D.01.2",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 4.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "node_type": "annotation_region",
+       "name": "D.01.2 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          4.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "extractor",
+       "name": "D.01.3",
+       "description": "quota 492,13",
+       "data": {
+        "point_type": "head",
+        "x": 2.0,
+        "y": 0.0,
+        "z": 2.5,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "node_type": "annotation_region",
+       "name": "D.01.3 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          2.0,
+          2.5,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n3",
+       "node_type": "combiner",
+       "name": "C.1",
+       "description": "Combiner for proxy 'USM1' — aggregates the 3 measurement-point extractors.",
+       "data": {
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "n4",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n5",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "us1_hp_th",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "th"
+      },
+      {
+       "id": "th_author",
+       "edge_type": "has_author",
+       "source": "th",
+       "target": "ada"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "2207fd37-750e-5779-9203-36f3a64b6845",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "bce4964f-fef9-5803-99d7-577a7cd65370"
+      },
+      {
+       "id": "fc411863-3428-5133-8f54-ead3790d9792",
+       "edge_type": "is_on_resource",
+       "source": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "target": "d1"
+      },
+      {
+       "id": "n1_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "d1"
+      },
+      {
+       "id": "91256db3-b301-575a-96aa-2604e1f7d3cc",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea"
+      },
+      {
+       "id": "825c475d-4ac8-5aab-963c-b43c7509b607",
+       "edge_type": "is_on_resource",
+       "source": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "target": "d1"
+      },
+      {
+       "id": "n2_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "d1"
+      },
+      {
+       "id": "257a8579-d75d-56ae-895f-2dae277b2b35",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12"
+      },
+      {
+       "id": "4108c8aa-dc77-50c6-8d01-ff1350bfce74",
+       "edge_type": "is_on_resource",
+       "source": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "target": "d1"
+      },
+      {
+       "id": "n3_combines_n0",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n0"
+      },
+      {
+       "id": "n3_combines_n1",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n1"
+      },
+      {
+       "id": "n3_combines_n2",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n2"
+      },
+      {
+       "id": "us1_has_property_n4",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n4"
+      },
+      {
+       "id": "n4_has_data_provenance_n3",
+       "edge_type": "has_data_provenance",
+       "source": "n4",
+       "target": "n3"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n5",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n5"
+      },
+      {
+       "id": "n4_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n4",
+       "target": "n5"
+      },
+      {
+       "id": "n3_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n3",
+       "target": "n5"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n5"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n5"
+      },
+      {
+       "id": "n2_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n2",
+       "target": "n5"
+      }
+     ]
+    }
+   },
+   "ask": "measure_conflicts",
+   "args": {
+    "unit_id": "us1",
+    "measures": [
+     {
+      "quale": "thickness",
+      "value": 0.55,
+      "unit": "m"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "quale": "thickness",
+     "property_id": "th",
+     "unit_value": 60.0,
+     "unit_unit": "cm",
+     "drawing_value": 0.55,
+     "drawing_unit": "m",
+     "ways": [
+      "use_unit",
+      "correct",
+      "drawing_only"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "3 · 60 cm are 0.60 m: no conflict",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "ada",
+       "node_type": "author",
+       "name": "Ada",
+       "description": "Rossi",
+       "data": {
+        "orcid": "noorcid",
+        "name": "Ada",
+        "surname": "nosurname",
+        "verified": false
+       }
+      },
+      {
+       "id": "th",
+       "node_type": "property",
+       "name": "thickness",
+       "description": "60",
+       "data": {
+        "unit": "cm",
+        "value": 60,
+        "property_type": "thickness"
+       }
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "extractor",
+       "name": "D.01.2",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 4.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "node_type": "annotation_region",
+       "name": "D.01.2 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          4.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "extractor",
+       "name": "D.01.3",
+       "description": "quota 492,13",
+       "data": {
+        "point_type": "head",
+        "x": 2.0,
+        "y": 0.0,
+        "z": 2.5,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "node_type": "annotation_region",
+       "name": "D.01.3 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          2.0,
+          2.5,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n3",
+       "node_type": "combiner",
+       "name": "C.1",
+       "description": "Combiner for proxy 'USM1' — aggregates the 3 measurement-point extractors.",
+       "data": {
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "n4",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n5",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "us1_hp_th",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "th"
+      },
+      {
+       "id": "th_author",
+       "edge_type": "has_author",
+       "source": "th",
+       "target": "ada"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "2207fd37-750e-5779-9203-36f3a64b6845",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "bce4964f-fef9-5803-99d7-577a7cd65370"
+      },
+      {
+       "id": "fc411863-3428-5133-8f54-ead3790d9792",
+       "edge_type": "is_on_resource",
+       "source": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "target": "d1"
+      },
+      {
+       "id": "n1_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "d1"
+      },
+      {
+       "id": "91256db3-b301-575a-96aa-2604e1f7d3cc",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea"
+      },
+      {
+       "id": "825c475d-4ac8-5aab-963c-b43c7509b607",
+       "edge_type": "is_on_resource",
+       "source": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "target": "d1"
+      },
+      {
+       "id": "n2_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "d1"
+      },
+      {
+       "id": "257a8579-d75d-56ae-895f-2dae277b2b35",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12"
+      },
+      {
+       "id": "4108c8aa-dc77-50c6-8d01-ff1350bfce74",
+       "edge_type": "is_on_resource",
+       "source": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "target": "d1"
+      },
+      {
+       "id": "n3_combines_n0",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n0"
+      },
+      {
+       "id": "n3_combines_n1",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n1"
+      },
+      {
+       "id": "n3_combines_n2",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n2"
+      },
+      {
+       "id": "us1_has_property_n4",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n4"
+      },
+      {
+       "id": "n4_has_data_provenance_n3",
+       "edge_type": "has_data_provenance",
+       "source": "n4",
+       "target": "n3"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n5",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n5"
+      },
+      {
+       "id": "n4_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n4",
+       "target": "n5"
+      },
+      {
+       "id": "n3_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n3",
+       "target": "n5"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n5"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n5"
+      },
+      {
+       "id": "n2_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n2",
+       "target": "n5"
+      }
+     ]
+    }
+   },
+   "ask": "measure_conflicts",
+   "args": {
+    "unit_id": "us1",
+    "measures": [
+     {
+      "quale": "thickness",
+      "value": 0.6,
+      "unit": "m"
+     }
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "3 · a measure the unit has not: no conflict",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "ada",
+       "node_type": "author",
+       "name": "Ada",
+       "description": "Rossi",
+       "data": {
+        "orcid": "noorcid",
+        "name": "Ada",
+        "surname": "nosurname",
+        "verified": false
+       }
+      },
+      {
+       "id": "th",
+       "node_type": "property",
+       "name": "thickness",
+       "description": "60",
+       "data": {
+        "unit": "cm",
+        "value": 60,
+        "property_type": "thickness"
+       }
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "extractor",
+       "name": "D.01.2",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 4.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "node_type": "annotation_region",
+       "name": "D.01.2 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          4.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "extractor",
+       "name": "D.01.3",
+       "description": "quota 492,13",
+       "data": {
+        "point_type": "head",
+        "x": 2.0,
+        "y": 0.0,
+        "z": 2.5,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "node_type": "annotation_region",
+       "name": "D.01.3 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          2.0,
+          2.5,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n3",
+       "node_type": "combiner",
+       "name": "C.1",
+       "description": "Combiner for proxy 'USM1' — aggregates the 3 measurement-point extractors.",
+       "data": {
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "n4",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n5",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "us1_hp_th",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "th"
+      },
+      {
+       "id": "th_author",
+       "edge_type": "has_author",
+       "source": "th",
+       "target": "ada"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "2207fd37-750e-5779-9203-36f3a64b6845",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "bce4964f-fef9-5803-99d7-577a7cd65370"
+      },
+      {
+       "id": "fc411863-3428-5133-8f54-ead3790d9792",
+       "edge_type": "is_on_resource",
+       "source": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "target": "d1"
+      },
+      {
+       "id": "n1_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "d1"
+      },
+      {
+       "id": "91256db3-b301-575a-96aa-2604e1f7d3cc",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea"
+      },
+      {
+       "id": "825c475d-4ac8-5aab-963c-b43c7509b607",
+       "edge_type": "is_on_resource",
+       "source": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "target": "d1"
+      },
+      {
+       "id": "n2_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "d1"
+      },
+      {
+       "id": "257a8579-d75d-56ae-895f-2dae277b2b35",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12"
+      },
+      {
+       "id": "4108c8aa-dc77-50c6-8d01-ff1350bfce74",
+       "edge_type": "is_on_resource",
+       "source": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "target": "d1"
+      },
+      {
+       "id": "n3_combines_n0",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n0"
+      },
+      {
+       "id": "n3_combines_n1",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n1"
+      },
+      {
+       "id": "n3_combines_n2",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n2"
+      },
+      {
+       "id": "us1_has_property_n4",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n4"
+      },
+      {
+       "id": "n4_has_data_provenance_n3",
+       "edge_type": "has_data_provenance",
+       "source": "n4",
+       "target": "n3"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n5",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n5"
+      },
+      {
+       "id": "n4_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n4",
+       "target": "n5"
+      },
+      {
+       "id": "n3_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n3",
+       "target": "n5"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n5"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n5"
+      },
+      {
+       "id": "n2_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n2",
+       "target": "n5"
+      }
+     ]
+    }
+   },
+   "ask": "measure_conflicts",
+   "args": {
+    "unit_id": "us1",
+    "measures": [
+     {
+      "quale": "height",
+      "value": 2.5,
+      "unit": "m"
+     }
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "5 · the path of a measure drawn from the proxy",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "ada",
+       "node_type": "author",
+       "name": "Ada",
+       "description": "Rossi",
+       "data": {
+        "orcid": "noorcid",
+        "name": "Ada",
+        "surname": "nosurname",
+        "verified": false
+       }
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "extractor",
+       "name": "D.01.2",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 4.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "node_type": "annotation_region",
+       "name": "D.01.2 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          4.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "extractor",
+       "name": "D.01.3",
+       "description": "quota 492,13",
+       "data": {
+        "point_type": "head",
+        "x": 2.0,
+        "y": 0.0,
+        "z": 2.5,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "node_type": "annotation_region",
+       "name": "D.01.3 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          2.0,
+          2.5,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n3",
+       "node_type": "combiner",
+       "name": "C.1",
+       "description": "Combiner for proxy 'USM1' — aggregates the 3 measurement-point extractors.",
+       "data": {
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "n4",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n5",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      },
+      {
+       "id": "th",
+       "node_type": "property",
+       "name": "thickness",
+       "description": "0.6",
+       "data": {
+        "unit": "m",
+        "value": 0.6,
+        "property_type": "thickness"
+       }
+      },
+      {
+       "id": "on_proxy",
+       "node_type": "extractor",
+       "name": "USM1.proxy.1",
+       "description": "the thickness read on the proxy"
+      },
+      {
+       "id": "reads_th",
+       "node_type": "extractor",
+       "name": "USM1.thickness"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "2207fd37-750e-5779-9203-36f3a64b6845",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "bce4964f-fef9-5803-99d7-577a7cd65370"
+      },
+      {
+       "id": "fc411863-3428-5133-8f54-ead3790d9792",
+       "edge_type": "is_on_resource",
+       "source": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "target": "d1"
+      },
+      {
+       "id": "n1_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "d1"
+      },
+      {
+       "id": "91256db3-b301-575a-96aa-2604e1f7d3cc",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea"
+      },
+      {
+       "id": "825c475d-4ac8-5aab-963c-b43c7509b607",
+       "edge_type": "is_on_resource",
+       "source": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "target": "d1"
+      },
+      {
+       "id": "n2_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "d1"
+      },
+      {
+       "id": "257a8579-d75d-56ae-895f-2dae277b2b35",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12"
+      },
+      {
+       "id": "4108c8aa-dc77-50c6-8d01-ff1350bfce74",
+       "edge_type": "is_on_resource",
+       "source": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "target": "d1"
+      },
+      {
+       "id": "n3_combines_n0",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n0"
+      },
+      {
+       "id": "n3_combines_n1",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n1"
+      },
+      {
+       "id": "n3_combines_n2",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n2"
+      },
+      {
+       "id": "us1_has_property_n4",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n4"
+      },
+      {
+       "id": "n4_has_data_provenance_n3",
+       "edge_type": "has_data_provenance",
+       "source": "n4",
+       "target": "n3"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n5",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n5"
+      },
+      {
+       "id": "n4_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n4",
+       "target": "n5"
+      },
+      {
+       "id": "n3_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n3",
+       "target": "n5"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n5"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n5"
+      },
+      {
+       "id": "n2_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n2",
+       "target": "n5"
+      },
+      {
+       "id": "us1_hp_th",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "th"
+      },
+      {
+       "id": "op_ef_pg",
+       "edge_type": "extracted_from",
+       "source": "on_proxy",
+       "target": "n4"
+      },
+      {
+       "id": "th_hdp_op",
+       "edge_type": "has_data_provenance",
+       "source": "th",
+       "target": "on_proxy"
+      },
+      {
+       "id": "rt_ef_th",
+       "edge_type": "extracted_from",
+       "source": "reads_th",
+       "target": "th"
+      },
+      {
+       "id": "c_combines_rt",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "reads_th"
+      }
+     ]
+    }
+   },
+   "ask": "measure_cycle",
+   "args": {
+    "unit_id": "us1",
+    "start_id": "th"
+   },
+   "expect": [
+    "th",
+    "on_proxy",
+    "n4"
+   ]
+  },
+  {
+   "name": "5 · a graph whose proxy combines a measure drawn from it",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "ada",
+       "node_type": "author",
+       "name": "Ada",
+       "description": "Rossi",
+       "data": {
+        "orcid": "noorcid",
+        "name": "Ada",
+        "surname": "nosurname",
+        "verified": false
+       }
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "extractor",
+       "name": "D.01.2",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 4.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "node_type": "annotation_region",
+       "name": "D.01.2 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          4.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "extractor",
+       "name": "D.01.3",
+       "description": "quota 492,13",
+       "data": {
+        "point_type": "head",
+        "x": 2.0,
+        "y": 0.0,
+        "z": 2.5,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "node_type": "annotation_region",
+       "name": "D.01.3 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          2.0,
+          2.5,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n3",
+       "node_type": "combiner",
+       "name": "C.1",
+       "description": "Combiner for proxy 'USM1' — aggregates the 3 measurement-point extractors.",
+       "data": {
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "n4",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n5",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      },
+      {
+       "id": "th",
+       "node_type": "property",
+       "name": "thickness",
+       "description": "0.6",
+       "data": {
+        "unit": "m",
+        "value": 0.6,
+        "property_type": "thickness"
+       }
+      },
+      {
+       "id": "on_proxy",
+       "node_type": "extractor",
+       "name": "USM1.proxy.1",
+       "description": "the thickness read on the proxy"
+      },
+      {
+       "id": "reads_th",
+       "node_type": "extractor",
+       "name": "USM1.thickness"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "2207fd37-750e-5779-9203-36f3a64b6845",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "bce4964f-fef9-5803-99d7-577a7cd65370"
+      },
+      {
+       "id": "fc411863-3428-5133-8f54-ead3790d9792",
+       "edge_type": "is_on_resource",
+       "source": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "target": "d1"
+      },
+      {
+       "id": "n1_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "d1"
+      },
+      {
+       "id": "91256db3-b301-575a-96aa-2604e1f7d3cc",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea"
+      },
+      {
+       "id": "825c475d-4ac8-5aab-963c-b43c7509b607",
+       "edge_type": "is_on_resource",
+       "source": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "target": "d1"
+      },
+      {
+       "id": "n2_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "d1"
+      },
+      {
+       "id": "257a8579-d75d-56ae-895f-2dae277b2b35",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12"
+      },
+      {
+       "id": "4108c8aa-dc77-50c6-8d01-ff1350bfce74",
+       "edge_type": "is_on_resource",
+       "source": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "target": "d1"
+      },
+      {
+       "id": "n3_combines_n0",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n0"
+      },
+      {
+       "id": "n3_combines_n1",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n1"
+      },
+      {
+       "id": "n3_combines_n2",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n2"
+      },
+      {
+       "id": "us1_has_property_n4",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n4"
+      },
+      {
+       "id": "n4_has_data_provenance_n3",
+       "edge_type": "has_data_provenance",
+       "source": "n4",
+       "target": "n3"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n5",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n5"
+      },
+      {
+       "id": "n4_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n4",
+       "target": "n5"
+      },
+      {
+       "id": "n3_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n3",
+       "target": "n5"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n5"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n5"
+      },
+      {
+       "id": "n2_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n2",
+       "target": "n5"
+      },
+      {
+       "id": "us1_hp_th",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "th"
+      },
+      {
+       "id": "op_ef_pg",
+       "edge_type": "extracted_from",
+       "source": "on_proxy",
+       "target": "n4"
+      },
+      {
+       "id": "th_hdp_op",
+       "edge_type": "has_data_provenance",
+       "source": "th",
+       "target": "on_proxy"
+      },
+      {
+       "id": "rt_ef_th",
+       "edge_type": "extracted_from",
+       "source": "reads_th",
+       "target": "th"
+      },
+      {
+       "id": "c_combines_rt",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "reads_th"
+      }
+     ]
+    }
+   },
+   "ask": "proxy_measure_cycles",
+   "args": {},
+   "expect": [
+    {
+     "code": "proxy_measure_cycle",
+     "unit": "us1",
+     "unit_name": "USM1",
+     "quale": "thickness",
+     "property": "th",
+     "extractor": "reads_th",
+     "path": [
+      "th",
+      "on_proxy",
+      "n4"
+     ],
+     "names": [
+      "thickness",
+      "USM1.proxy.1",
+      "Proxy Geometry"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "6 · a wall on its axis without thickness",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "ada",
+       "node_type": "author",
+       "name": "Ada",
+       "description": "Rossi",
+       "data": {
+        "orcid": "noorcid",
+        "name": "Ada",
+        "surname": "nosurname",
+        "verified": false
+       }
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "extractor",
+       "name": "D.01.2",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 4.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "node_type": "annotation_region",
+       "name": "D.01.2 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          4.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "extractor",
+       "name": "D.01.3",
+       "description": "quota 492,13",
+       "data": {
+        "point_type": "head",
+        "x": 2.0,
+        "y": 0.0,
+        "z": 2.5,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "node_type": "annotation_region",
+       "name": "D.01.3 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          2.0,
+          2.5,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n3",
+       "node_type": "combiner",
+       "name": "C.1",
+       "description": "Combiner for proxy 'USM1' — aggregates the 3 measurement-point extractors.",
+       "data": {
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "n4",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n5",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "2207fd37-750e-5779-9203-36f3a64b6845",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "bce4964f-fef9-5803-99d7-577a7cd65370"
+      },
+      {
+       "id": "fc411863-3428-5133-8f54-ead3790d9792",
+       "edge_type": "is_on_resource",
+       "source": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "target": "d1"
+      },
+      {
+       "id": "n1_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "d1"
+      },
+      {
+       "id": "91256db3-b301-575a-96aa-2604e1f7d3cc",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea"
+      },
+      {
+       "id": "825c475d-4ac8-5aab-963c-b43c7509b607",
+       "edge_type": "is_on_resource",
+       "source": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "target": "d1"
+      },
+      {
+       "id": "n2_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "d1"
+      },
+      {
+       "id": "257a8579-d75d-56ae-895f-2dae277b2b35",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12"
+      },
+      {
+       "id": "4108c8aa-dc77-50c6-8d01-ff1350bfce74",
+       "edge_type": "is_on_resource",
+       "source": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "target": "d1"
+      },
+      {
+       "id": "n3_combines_n0",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n0"
+      },
+      {
+       "id": "n3_combines_n1",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n1"
+      },
+      {
+       "id": "n3_combines_n2",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n2"
+      },
+      {
+       "id": "us1_has_property_n4",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n4"
+      },
+      {
+       "id": "n4_has_data_provenance_n3",
+       "edge_type": "has_data_provenance",
+       "source": "n4",
+       "target": "n3"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n5",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n5"
+      },
+      {
+       "id": "n4_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n4",
+       "target": "n5"
+      },
+      {
+       "id": "n3_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n3",
+       "target": "n5"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n5"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n5"
+      },
+      {
+       "id": "n2_is_in_paradata_nodegroup_n5",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n2",
+       "target": "n5"
+      }
+     ]
+    }
+   },
+   "ask": "proxy_recipe",
+   "args": {
+    "unit_id": "us1"
+   },
+   "expect": {
+    "unit": "us1",
+    "unit_name": "USM1",
+    "proxy_property": "n4",
+    "combiner": "n3",
+    "tool": "wall",
+    "purpose": "wall_from_plan",
+    "points": [
+     {
+      "extractor_id": "n0",
+      "name": "D.01.1",
+      "role": "axis",
+      "order": 0,
+      "document_id": "d1",
+      "blender": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "region_id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n1",
+      "name": "D.01.2",
+      "role": "axis",
+      "order": 1,
+      "document_id": "d1",
+      "blender": [
+       4.0,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       4.0,
+       0.0,
+       0.0
+      ],
+      "region_id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n2",
+      "name": "D.01.3",
+      "role": "head",
+      "order": 2,
+      "document_id": "d1",
+      "blender": [
+       2.0,
+       0.0,
+       2.5
+      ],
+      "coords": [
+       2.0,
+       2.5,
+       0.0
+      ],
+      "region_id": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     }
+    ],
+    "whole": null,
+    "measures": {},
+    "parameters": {},
+    "missing": [
+     {
+      "what": "thickness",
+      "why": "a wall drawn on its axis needs its thickness"
+     }
+    ],
+    "defaults": [
+     "head_reading",
+     "pivot"
+    ],
+    "ready": false
+   }
+  },
+  {
+   "name": "6 · a wall with its thickness, its choices and a head not annotated",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "ada",
+       "node_type": "author",
+       "name": "Ada",
+       "description": "Rossi",
+       "data": {
+        "orcid": "noorcid",
+        "name": "Ada",
+        "surname": "nosurname",
+        "verified": false
+       }
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "extractor",
+       "name": "D.01.2",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 4.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "node_type": "annotation_region",
+       "name": "D.01.2 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          4.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "extractor",
+       "name": "D.01.3",
+       "description": "The 1 head point(s) of the proxy 'USM1', kept without annotation",
+       "data": {
+        "point_type": "head",
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "node_type": "annotation_region",
+       "name": "D.01.3 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          2.0,
+          2.5,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n3",
+       "node_type": "combiner",
+       "name": "C.1",
+       "description": "Combiner for proxy 'USM1' — aggregates the 3 measurement-point extractors.",
+       "data": {
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "n4",
+       "node_type": "property",
+       "name": "thickness",
+       "description": "60.0",
+       "data": {
+        "unit": "cm",
+        "value": 60.0,
+        "property_type": "thickness"
+       }
+      },
+      {
+       "id": "n5",
+       "node_type": "extractor",
+       "name": "USM1.thickness",
+       "description": "Reads the thickness of USM1 for its proxy",
+       "data": {
+        "read_value": 60.0,
+        "read_at": "2026-12-26T15:00:00Z",
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "n3.proxy_construction.param.pivot",
+       "node_type": "property",
+       "name": "pivot",
+       "description": "center",
+       "data": {
+        "property_type": "computation_parameter",
+        "value": "center",
+        "family": "proxy_construction",
+        "key": "pivot",
+        "order": 0,
+        "origin": "declared"
+       }
+      },
+      {
+       "id": "n3.proxy_construction.param.head_reading",
+       "node_type": "property",
+       "name": "head_reading",
+       "description": "surface",
+       "data": {
+        "property_type": "computation_parameter",
+        "value": "surface",
+        "family": "proxy_construction",
+        "key": "head_reading",
+        "order": 1,
+        "origin": "default"
+       }
+      },
+      {
+       "id": "n6",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n7",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "2207fd37-750e-5779-9203-36f3a64b6845",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "bce4964f-fef9-5803-99d7-577a7cd65370"
+      },
+      {
+       "id": "fc411863-3428-5133-8f54-ead3790d9792",
+       "edge_type": "is_on_resource",
+       "source": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "target": "d1"
+      },
+      {
+       "id": "n1_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "d1"
+      },
+      {
+       "id": "91256db3-b301-575a-96aa-2604e1f7d3cc",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea"
+      },
+      {
+       "id": "825c475d-4ac8-5aab-963c-b43c7509b607",
+       "edge_type": "is_on_resource",
+       "source": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "target": "d1"
+      },
+      {
+       "id": "n2_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "d1"
+      },
+      {
+       "id": "257a8579-d75d-56ae-895f-2dae277b2b35",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12"
+      },
+      {
+       "id": "4108c8aa-dc77-50c6-8d01-ff1350bfce74",
+       "edge_type": "is_on_resource",
+       "source": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "target": "d1"
+      },
+      {
+       "id": "n3_combines_n0",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n0"
+      },
+      {
+       "id": "n3_combines_n1",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n1"
+      },
+      {
+       "id": "n3_combines_n2",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n2"
+      },
+      {
+       "id": "us1_has_property_n4",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n4"
+      },
+      {
+       "id": "n4_has_author_ada",
+       "edge_type": "has_author",
+       "source": "n4",
+       "target": "ada"
+      },
+      {
+       "id": "c7cba4c4-110a-5243-beb6-e8542fbb980c",
+       "edge_type": "extracted_from",
+       "source": "n5",
+       "target": "n4"
+      },
+      {
+       "id": "n3_combines_n5",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n5"
+      },
+      {
+       "id": "n3.proxy_construction.param.pivot__has_data_provenance__n3",
+       "edge_type": "has_data_provenance",
+       "source": "n3.proxy_construction.param.pivot",
+       "target": "n3"
+      },
+      {
+       "id": "n3.proxy_construction.param.head_reading__has_data_provenance__n3",
+       "edge_type": "has_data_provenance",
+       "source": "n3.proxy_construction.param.head_reading",
+       "target": "n3"
+      },
+      {
+       "id": "us1_has_property_n6",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n6"
+      },
+      {
+       "id": "n6_has_data_provenance_n3",
+       "edge_type": "has_data_provenance",
+       "source": "n6",
+       "target": "n3"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n7",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n7"
+      },
+      {
+       "id": "n6_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n6",
+       "target": "n7"
+      },
+      {
+       "id": "n3_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n3",
+       "target": "n7"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n7"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n7"
+      },
+      {
+       "id": "n2_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n2",
+       "target": "n7"
+      },
+      {
+       "id": "n4_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n4",
+       "target": "n7"
+      },
+      {
+       "id": "n5_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n5",
+       "target": "n7"
+      }
+     ]
+    }
+   },
+   "ask": "proxy_recipe",
+   "args": {
+    "unit_id": "us1"
+   },
+   "expect": {
+    "unit": "us1",
+    "unit_name": "USM1",
+    "proxy_property": "n6",
+    "combiner": "n3",
+    "tool": "wall",
+    "purpose": "wall_from_plan",
+    "points": [
+     {
+      "extractor_id": "n0",
+      "name": "D.01.1",
+      "role": "axis",
+      "order": 0,
+      "document_id": "d1",
+      "blender": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "region_id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n1",
+      "name": "D.01.2",
+      "role": "axis",
+      "order": 1,
+      "document_id": "d1",
+      "blender": [
+       4.0,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       4.0,
+       0.0,
+       0.0
+      ],
+      "region_id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n2",
+      "name": "D.01.3",
+      "role": "head",
+      "order": 2,
+      "document_id": "d1",
+      "blender": [
+       2.0,
+       0.0,
+       2.5
+      ],
+      "coords": [
+       2.0,
+       2.5,
+       0.0
+      ],
+      "region_id": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+      "on_id": "d1",
+      "annotated": false,
+      "cited": false
+     }
+    ],
+    "whole": null,
+    "measures": {
+     "thickness": {
+      "value": 60.0,
+      "unit": "cm",
+      "property_id": "n4",
+      "extractor_id": "n5",
+      "read_value": 60.0,
+      "read_at": "2026-12-26T15:00:00Z",
+      "changed": false
+     }
+    },
+    "parameters": {
+     "pivot": {
+      "value": "center",
+      "origin": "declared",
+      "from": "parameter"
+     },
+     "head_reading": {
+      "value": "surface",
+      "origin": "default",
+      "from": "parameter"
+     }
+    },
+    "missing": [],
+    "defaults": [],
+    "ready": true
+   }
+  },
+  {
+   "name": "6 · the seven-point box",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "Extractor for Alignment Start point",
+       "data": {
+        "point_type": "Alignment Start",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "proxy_box_creator"
+       }
+      },
+      {
+       "id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "extractor",
+       "name": "D.01.2",
+       "description": "Extractor for Alignment End point",
+       "data": {
+        "point_type": "Alignment End",
+        "x": 4.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "proxy_box_creator"
+       }
+      },
+      {
+       "id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "node_type": "annotation_region",
+       "name": "D.01.2 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          4.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "extractor",
+       "name": "D.01.3",
+       "description": "Extractor for Thickness point",
+       "data": {
+        "point_type": "Thickness",
+        "x": 0.0,
+        "y": 0.6,
+        "z": 0.0,
+        "purpose": "proxy_box_creator"
+       }
+      },
+      {
+       "id": "c5ca0293-aa9b-51f8-9ed4-58ed2c628c27",
+       "node_type": "annotation_region",
+       "name": "D.01.3 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          -0.6
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n3",
+       "node_type": "extractor",
+       "name": "D.01.4",
+       "description": "Extractor for Quota Min point",
+       "data": {
+        "point_type": "Quota Min",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "proxy_box_creator"
+       }
+      },
+      {
+       "id": "n4",
+       "node_type": "extractor",
+       "name": "D.01.5",
+       "description": "Extractor for Quota Max point",
+       "data": {
+        "point_type": "Quota Max",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 2.0,
+        "purpose": "proxy_box_creator"
+       }
+      },
+      {
+       "id": "a640e51b-ff90-51f0-b257-ef48c9101607",
+       "node_type": "annotation_region",
+       "name": "D.01.5 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          2.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n5",
+       "node_type": "extractor",
+       "name": "D.01.6",
+       "description": "Extractor for Length Start point",
+       "data": {
+        "point_type": "Length Start",
+        "x": 0.5,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "proxy_box_creator"
+       }
+      },
+      {
+       "id": "2d1c74a0-7129-525a-8f51-871b3f17d5d7",
+       "node_type": "annotation_region",
+       "name": "D.01.6 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.5,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n6",
+       "node_type": "extractor",
+       "name": "D.01.7",
+       "description": "Extractor for Length End point",
+       "data": {
+        "point_type": "Length End",
+        "x": 3.5,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "proxy_box_creator"
+       }
+      },
+      {
+       "id": "e1335c87-cfb3-51f7-b7aa-f6225ac9b5ee",
+       "node_type": "annotation_region",
+       "name": "D.01.7 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          3.5,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n7",
+       "node_type": "combiner",
+       "name": "C.1",
+       "description": "Combiner for proxy 'USM1' — aggregates the 7 measurement-point extractors.",
+       "data": {
+        "purpose": "proxy_box_creator"
+       }
+      },
+      {
+       "id": "n8",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n9",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "2207fd37-750e-5779-9203-36f3a64b6845",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "bce4964f-fef9-5803-99d7-577a7cd65370"
+      },
+      {
+       "id": "fc411863-3428-5133-8f54-ead3790d9792",
+       "edge_type": "is_on_resource",
+       "source": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "target": "d1"
+      },
+      {
+       "id": "n1_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "d1"
+      },
+      {
+       "id": "91256db3-b301-575a-96aa-2604e1f7d3cc",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea"
+      },
+      {
+       "id": "825c475d-4ac8-5aab-963c-b43c7509b607",
+       "edge_type": "is_on_resource",
+       "source": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "target": "d1"
+      },
+      {
+       "id": "n2_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "d1"
+      },
+      {
+       "id": "c1b7dabe-d98a-58f8-b65a-95c7df9a6935",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "c5ca0293-aa9b-51f8-9ed4-58ed2c628c27"
+      },
+      {
+       "id": "dc872aa0-828f-5112-9669-81268ab37713",
+       "edge_type": "is_on_resource",
+       "source": "c5ca0293-aa9b-51f8-9ed4-58ed2c628c27",
+       "target": "d1"
+      },
+      {
+       "id": "n3_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n3",
+       "target": "d1"
+      },
+      {
+       "id": "645a69ac-01da-5f0d-8246-3253d57f0166",
+       "edge_type": "extracted_from",
+       "source": "n3",
+       "target": "bce4964f-fef9-5803-99d7-577a7cd65370"
+      },
+      {
+       "id": "n4_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n4",
+       "target": "d1"
+      },
+      {
+       "id": "8ed84d81-dc53-519a-8de7-e63a0fb32d7b",
+       "edge_type": "extracted_from",
+       "source": "n4",
+       "target": "a640e51b-ff90-51f0-b257-ef48c9101607"
+      },
+      {
+       "id": "b81e207f-5bdc-588e-8338-9903d1e2ee14",
+       "edge_type": "is_on_resource",
+       "source": "a640e51b-ff90-51f0-b257-ef48c9101607",
+       "target": "d1"
+      },
+      {
+       "id": "n5_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n5",
+       "target": "d1"
+      },
+      {
+       "id": "00fac31e-10b1-5f0d-bd70-e1f564182620",
+       "edge_type": "extracted_from",
+       "source": "n5",
+       "target": "2d1c74a0-7129-525a-8f51-871b3f17d5d7"
+      },
+      {
+       "id": "7fa63bf5-b585-5204-ab5d-d403817130b3",
+       "edge_type": "is_on_resource",
+       "source": "2d1c74a0-7129-525a-8f51-871b3f17d5d7",
+       "target": "d1"
+      },
+      {
+       "id": "n6_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n6",
+       "target": "d1"
+      },
+      {
+       "id": "a2fdeff6-e162-581c-9fab-67bb786e71b4",
+       "edge_type": "extracted_from",
+       "source": "n6",
+       "target": "e1335c87-cfb3-51f7-b7aa-f6225ac9b5ee"
+      },
+      {
+       "id": "ec58b1d2-e4f6-52aa-aa83-e1f2f5df937f",
+       "edge_type": "is_on_resource",
+       "source": "e1335c87-cfb3-51f7-b7aa-f6225ac9b5ee",
+       "target": "d1"
+      },
+      {
+       "id": "n7_combines_n0",
+       "edge_type": "combines",
+       "source": "n7",
+       "target": "n0"
+      },
+      {
+       "id": "n7_combines_n1",
+       "edge_type": "combines",
+       "source": "n7",
+       "target": "n1"
+      },
+      {
+       "id": "n7_combines_n2",
+       "edge_type": "combines",
+       "source": "n7",
+       "target": "n2"
+      },
+      {
+       "id": "n7_combines_n3",
+       "edge_type": "combines",
+       "source": "n7",
+       "target": "n3"
+      },
+      {
+       "id": "n7_combines_n4",
+       "edge_type": "combines",
+       "source": "n7",
+       "target": "n4"
+      },
+      {
+       "id": "n7_combines_n5",
+       "edge_type": "combines",
+       "source": "n7",
+       "target": "n5"
+      },
+      {
+       "id": "n7_combines_n6",
+       "edge_type": "combines",
+       "source": "n7",
+       "target": "n6"
+      },
+      {
+       "id": "us1_has_property_n8",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n8"
+      },
+      {
+       "id": "n8_has_data_provenance_n7",
+       "edge_type": "has_data_provenance",
+       "source": "n8",
+       "target": "n7"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n9",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n9"
+      },
+      {
+       "id": "n8_is_in_paradata_nodegroup_n9",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n8",
+       "target": "n9"
+      },
+      {
+       "id": "n7_is_in_paradata_nodegroup_n9",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n7",
+       "target": "n9"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n9",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n9"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n9",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n9"
+      },
+      {
+       "id": "n2_is_in_paradata_nodegroup_n9",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n2",
+       "target": "n9"
+      },
+      {
+       "id": "n3_is_in_paradata_nodegroup_n9",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n3",
+       "target": "n9"
+      },
+      {
+       "id": "n4_is_in_paradata_nodegroup_n9",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n4",
+       "target": "n9"
+      },
+      {
+       "id": "n5_is_in_paradata_nodegroup_n9",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n5",
+       "target": "n9"
+      },
+      {
+       "id": "n6_is_in_paradata_nodegroup_n9",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n6",
+       "target": "n9"
+      }
+     ]
+    }
+   },
+   "ask": "proxy_recipe",
+   "args": {
+    "unit_id": "us1"
+   },
+   "expect": {
+    "unit": "us1",
+    "unit_name": "USM1",
+    "proxy_property": "n8",
+    "combiner": "n7",
+    "tool": "box",
+    "purpose": "proxy_box_creator",
+    "points": [
+     {
+      "extractor_id": "n0",
+      "name": "D.01.1",
+      "role": "Alignment Start",
+      "order": 0,
+      "document_id": "d1",
+      "blender": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "region_id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n1",
+      "name": "D.01.2",
+      "role": "Alignment End",
+      "order": 1,
+      "document_id": "d1",
+      "blender": [
+       4.0,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       4.0,
+       0.0,
+       0.0
+      ],
+      "region_id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n2",
+      "name": "D.01.3",
+      "role": "Thickness",
+      "order": 2,
+      "document_id": "d1",
+      "blender": [
+       0.0,
+       0.6,
+       0.0
+      ],
+      "coords": [
+       0.0,
+       0.0,
+       -0.6
+      ],
+      "region_id": "c5ca0293-aa9b-51f8-9ed4-58ed2c628c27",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n3",
+      "name": "D.01.4",
+      "role": "Quota Min",
+      "order": 3,
+      "document_id": "d1",
+      "blender": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "region_id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n4",
+      "name": "D.01.5",
+      "role": "Quota Max",
+      "order": 4,
+      "document_id": "d1",
+      "blender": [
+       0.0,
+       0.0,
+       2.0
+      ],
+      "coords": [
+       0.0,
+       2.0,
+       0.0
+      ],
+      "region_id": "a640e51b-ff90-51f0-b257-ef48c9101607",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n5",
+      "name": "D.01.6",
+      "role": "Length Start",
+      "order": 5,
+      "document_id": "d1",
+      "blender": [
+       0.5,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       0.5,
+       0.0,
+       0.0
+      ],
+      "region_id": "2d1c74a0-7129-525a-8f51-871b3f17d5d7",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n6",
+      "name": "D.01.7",
+      "role": "Length End",
+      "order": 6,
+      "document_id": "d1",
+      "blender": [
+       3.5,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       3.5,
+       0.0,
+       0.0
+      ],
+      "region_id": "e1335c87-cfb3-51f7-b7aa-f6225ac9b5ee",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     }
+    ],
+    "whole": null,
+    "measures": {},
+    "parameters": {},
+    "missing": [],
+    "defaults": [
+     "pivot"
+    ],
+    "ready": true
+   }
+  },
+  {
+   "name": "6 · an elevation kept without annotation, its depth a default",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "ada",
+       "node_type": "author",
+       "name": "Ada",
+       "description": "Rossi",
+       "data": {
+        "orcid": "noorcid",
+        "name": "Ada",
+        "surname": "nosurname",
+        "verified": false
+       }
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "The 4 face point(s) of the proxy 'USM1', kept without annotation",
+       "data": {
+        "point_type": "face",
+        "purpose": "from_elevation"
+       }
+      },
+      {
+       "id": "a9d445de-b38b-565d-880c-7c361596be33",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · polyline",
+       "data": {
+        "geometry_kind": "polyline",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          2.0,
+          0.0,
+          0.0
+         ],
+         [
+          2.0,
+          2.0,
+          0.0
+         ],
+         [
+          0.0,
+          2.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 4,
+        "length": 6.0,
+        "unit": "m",
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "combiner",
+       "name": "C.1",
+       "description": "Combiner for proxy 'USM1' — aggregates the 1 measurement-point extractors.",
+       "data": {
+        "purpose": "from_elevation"
+       }
+      },
+      {
+       "id": "n1.proxy_construction.param.depth",
+       "node_type": "property",
+       "name": "depth",
+       "description": "0.5",
+       "data": {
+        "property_type": "computation_parameter",
+        "value": 0.5,
+        "family": "proxy_construction",
+        "key": "depth",
+        "order": 0,
+        "origin": "default"
+       }
+      },
+      {
+       "id": "n1.proxy_construction.param.view_side",
+       "node_type": "property",
+       "name": "view_side",
+       "data": {
+        "property_type": "computation_parameter",
+        "value": [
+         0.0,
+         0.0,
+         1.0
+        ],
+        "family": "proxy_construction",
+        "key": "view_side",
+        "order": 1,
+        "origin": "declared"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n3",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "39302a0d-a9e1-594d-bdef-4205498cf28f",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "a9d445de-b38b-565d-880c-7c361596be33"
+      },
+      {
+       "id": "15a73092-1e72-5410-b3ef-98b603475bd7",
+       "edge_type": "is_on_resource",
+       "source": "a9d445de-b38b-565d-880c-7c361596be33",
+       "target": "d1"
+      },
+      {
+       "id": "n1_combines_n0",
+       "edge_type": "combines",
+       "source": "n1",
+       "target": "n0"
+      },
+      {
+       "id": "n1.proxy_construction.param.depth__has_data_provenance__n1",
+       "edge_type": "has_data_provenance",
+       "source": "n1.proxy_construction.param.depth",
+       "target": "n1"
+      },
+      {
+       "id": "n1.proxy_construction.param.view_side__has_data_provenance__n1",
+       "edge_type": "has_data_provenance",
+       "source": "n1.proxy_construction.param.view_side",
+       "target": "n1"
+      },
+      {
+       "id": "us1_has_property_n2",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n2"
+      },
+      {
+       "id": "n2_has_data_provenance_n1",
+       "edge_type": "has_data_provenance",
+       "source": "n2",
+       "target": "n1"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n3",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n3"
+      },
+      {
+       "id": "n2_is_in_paradata_nodegroup_n3",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n2",
+       "target": "n3"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n3",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n3"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n3",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n3"
+      }
+     ]
+    }
+   },
+   "ask": "proxy_recipe",
+   "args": {
+    "unit_id": "us1"
+   },
+   "expect": {
+    "unit": "us1",
+    "unit_name": "USM1",
+    "proxy_property": "n2",
+    "combiner": "n1",
+    "tool": "elevation",
+    "purpose": "from_elevation",
+    "points": [
+     {
+      "extractor_id": "n0",
+      "name": "D.01.1",
+      "role": "face",
+      "order": 0,
+      "document_id": "d1",
+      "blender": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "region_id": "a9d445de-b38b-565d-880c-7c361596be33",
+      "on_id": "d1",
+      "annotated": false,
+      "cited": false
+     },
+     {
+      "extractor_id": "n0",
+      "name": "D.01.1",
+      "role": "face",
+      "order": 1,
+      "document_id": "d1",
+      "blender": [
+       2.0,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       2.0,
+       0.0,
+       0.0
+      ],
+      "region_id": "a9d445de-b38b-565d-880c-7c361596be33",
+      "on_id": "d1",
+      "annotated": false,
+      "cited": false
+     },
+     {
+      "extractor_id": "n0",
+      "name": "D.01.1",
+      "role": "face",
+      "order": 2,
+      "document_id": "d1",
+      "blender": [
+       2.0,
+       0.0,
+       2.0
+      ],
+      "coords": [
+       2.0,
+       2.0,
+       0.0
+      ],
+      "region_id": "a9d445de-b38b-565d-880c-7c361596be33",
+      "on_id": "d1",
+      "annotated": false,
+      "cited": false
+     },
+     {
+      "extractor_id": "n0",
+      "name": "D.01.1",
+      "role": "face",
+      "order": 3,
+      "document_id": "d1",
+      "blender": [
+       0.0,
+       0.0,
+       2.0
+      ],
+      "coords": [
+       0.0,
+       2.0,
+       0.0
+      ],
+      "region_id": "a9d445de-b38b-565d-880c-7c361596be33",
+      "on_id": "d1",
+      "annotated": false,
+      "cited": false
+     }
+    ],
+    "whole": null,
+    "measures": {},
+    "parameters": {
+     "depth": {
+      "value": 0.5,
+      "origin": "default",
+      "from": "parameter"
+     },
+     "view_side": {
+      "value": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "origin": "declared",
+      "from": "parameter"
+     }
+    },
+    "missing": [],
+    "defaults": [
+     "pivot"
+    ],
+    "ready": true
+   }
+  },
+  {
+   "name": "6 · an elevation without depth nor side",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "Extractor for face point",
+       "data": {
+        "point_type": "face",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "from_elevation"
+       }
+      },
+      {
+       "id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "extractor",
+       "name": "D.01.2",
+       "description": "Extractor for face point",
+       "data": {
+        "point_type": "face",
+        "x": 2.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "from_elevation"
+       }
+      },
+      {
+       "id": "c9d8f5a1-5d97-5131-9f31-0d37da220668",
+       "node_type": "annotation_region",
+       "name": "D.01.2 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          2.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "extractor",
+       "name": "D.01.3",
+       "description": "Extractor for face point",
+       "data": {
+        "point_type": "face",
+        "x": 2.0,
+        "y": 0.0,
+        "z": 2.0,
+        "purpose": "from_elevation"
+       }
+      },
+      {
+       "id": "454e3790-81ec-5dfb-bbad-d93765b62738",
+       "node_type": "annotation_region",
+       "name": "D.01.3 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          2.0,
+          2.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n3",
+       "node_type": "extractor",
+       "name": "D.01.4",
+       "description": "Extractor for face point",
+       "data": {
+        "point_type": "face",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 2.0,
+        "purpose": "from_elevation"
+       }
+      },
+      {
+       "id": "a640e51b-ff90-51f0-b257-ef48c9101607",
+       "node_type": "annotation_region",
+       "name": "D.01.4 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          2.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n4",
+       "node_type": "extractor",
+       "name": "D.02.1",
+       "description": "The proxy 'USM1' as a whole, drawn on D.02",
+       "data": {
+        "point_type": "proxy",
+        "purpose": "from_elevation"
+       }
+      },
+      {
+       "id": "n5",
+       "node_type": "combiner",
+       "name": "C.1",
+       "description": "Combiner for proxy 'USM1' — aggregates the 5 measurement-point extractors.",
+       "data": {
+        "purpose": "from_elevation"
+       }
+      },
+      {
+       "id": "n6",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n7",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "2207fd37-750e-5779-9203-36f3a64b6845",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "bce4964f-fef9-5803-99d7-577a7cd65370"
+      },
+      {
+       "id": "fc411863-3428-5133-8f54-ead3790d9792",
+       "edge_type": "is_on_resource",
+       "source": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "target": "d1"
+      },
+      {
+       "id": "n1_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "d1"
+      },
+      {
+       "id": "cd04ace2-089f-50f5-a336-877802398476",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "c9d8f5a1-5d97-5131-9f31-0d37da220668"
+      },
+      {
+       "id": "555da68c-9d74-5618-916f-138bb2af250b",
+       "edge_type": "is_on_resource",
+       "source": "c9d8f5a1-5d97-5131-9f31-0d37da220668",
+       "target": "d1"
+      },
+      {
+       "id": "n2_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "d1"
+      },
+      {
+       "id": "e6fbcb13-afb2-56d1-9f2b-74d2e1300e6f",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "454e3790-81ec-5dfb-bbad-d93765b62738"
+      },
+      {
+       "id": "57ab87d4-d206-5568-9759-281a81fe527c",
+       "edge_type": "is_on_resource",
+       "source": "454e3790-81ec-5dfb-bbad-d93765b62738",
+       "target": "d1"
+      },
+      {
+       "id": "n3_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n3",
+       "target": "d1"
+      },
+      {
+       "id": "a1ea1077-7a93-5ec9-9465-d9a5ff262a59",
+       "edge_type": "extracted_from",
+       "source": "n3",
+       "target": "a640e51b-ff90-51f0-b257-ef48c9101607"
+      },
+      {
+       "id": "b81e207f-5bdc-588e-8338-9903d1e2ee14",
+       "edge_type": "is_on_resource",
+       "source": "a640e51b-ff90-51f0-b257-ef48c9101607",
+       "target": "d1"
+      },
+      {
+       "id": "n4_extracted_from_d2",
+       "edge_type": "extracted_from",
+       "source": "n4",
+       "target": "d2"
+      },
+      {
+       "id": "n5_combines_n0",
+       "edge_type": "combines",
+       "source": "n5",
+       "target": "n0"
+      },
+      {
+       "id": "n5_combines_n1",
+       "edge_type": "combines",
+       "source": "n5",
+       "target": "n1"
+      },
+      {
+       "id": "n5_combines_n2",
+       "edge_type": "combines",
+       "source": "n5",
+       "target": "n2"
+      },
+      {
+       "id": "n5_combines_n3",
+       "edge_type": "combines",
+       "source": "n5",
+       "target": "n3"
+      },
+      {
+       "id": "n5_combines_n4",
+       "edge_type": "combines",
+       "source": "n5",
+       "target": "n4"
+      },
+      {
+       "id": "us1_has_property_n6",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n6"
+      },
+      {
+       "id": "n6_has_data_provenance_n5",
+       "edge_type": "has_data_provenance",
+       "source": "n6",
+       "target": "n5"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n7",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n7"
+      },
+      {
+       "id": "n6_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n6",
+       "target": "n7"
+      },
+      {
+       "id": "n5_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n5",
+       "target": "n7"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n7"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n7"
+      },
+      {
+       "id": "n2_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n2",
+       "target": "n7"
+      },
+      {
+       "id": "n3_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n3",
+       "target": "n7"
+      },
+      {
+       "id": "n4_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n4",
+       "target": "n7"
+      }
+     ]
+    }
+   },
+   "ask": "proxy_recipe",
+   "args": {
+    "unit_id": "us1"
+   },
+   "expect": {
+    "unit": "us1",
+    "unit_name": "USM1",
+    "proxy_property": "n6",
+    "combiner": "n5",
+    "tool": "elevation",
+    "purpose": "from_elevation",
+    "points": [
+     {
+      "extractor_id": "n0",
+      "name": "D.01.1",
+      "role": "face",
+      "order": 0,
+      "document_id": "d1",
+      "blender": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "region_id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n1",
+      "name": "D.01.2",
+      "role": "face",
+      "order": 1,
+      "document_id": "d1",
+      "blender": [
+       2.0,
+       0.0,
+       0.0
+      ],
+      "coords": [
+       2.0,
+       0.0,
+       0.0
+      ],
+      "region_id": "c9d8f5a1-5d97-5131-9f31-0d37da220668",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n2",
+      "name": "D.01.3",
+      "role": "face",
+      "order": 2,
+      "document_id": "d1",
+      "blender": [
+       2.0,
+       0.0,
+       2.0
+      ],
+      "coords": [
+       2.0,
+       2.0,
+       0.0
+      ],
+      "region_id": "454e3790-81ec-5dfb-bbad-d93765b62738",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     },
+     {
+      "extractor_id": "n3",
+      "name": "D.01.4",
+      "role": "face",
+      "order": 3,
+      "document_id": "d1",
+      "blender": [
+       0.0,
+       0.0,
+       2.0
+      ],
+      "coords": [
+       0.0,
+       2.0,
+       0.0
+      ],
+      "region_id": "a640e51b-ff90-51f0-b257-ef48c9101607",
+      "on_id": "d1",
+      "annotated": true,
+      "cited": false
+     }
+    ],
+    "whole": {
+     "extractor_id": "n4",
+     "name": "D.02.1",
+     "role": "proxy",
+     "document_id": "d2",
+     "region_id": null,
+     "on_id": null,
+     "geometry_kind": null,
+     "coords": null,
+     "rings": null,
+     "area": null,
+     "perimeter": null,
+     "attributes": {}
+    },
+    "measures": {},
+    "parameters": {},
+    "missing": [
+     {
+      "what": "depth",
+      "why": "no depth point, no depth or thickness"
+     },
+     {
+      "what": "view_side",
+      "why": "the side the face was seen from decides where the depth goes"
+     }
+    ],
+    "defaults": [
+     "pivot"
+    ],
+    "ready": false
+   }
+  },
+  {
+   "name": "6 · an areal of before: its offset on the extractor",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "The proxy 'USM1' as a whole, drawn on D.01",
+       "data": {
+        "point_type": "surface",
+        "purpose": "3D drawing on surface",
+        "source_rm": "RM1",
+        "area_m2": 4.0,
+        "offset_m": 0.002
+       }
+      },
+      {
+       "id": "e6e7bf8b-d726-5540-b20d-595d0f7bb091",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · surface",
+       "data": {
+        "geometry_kind": "surface",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ],
+         [
+          2.0,
+          0.0,
+          0.0
+         ],
+         [
+          2.0,
+          0.0,
+          -2.0
+         ],
+         [
+          0.0,
+          0.0,
+          -2.0
+         ]
+        ],
+        "vertex_count": 4,
+        "area": 4.0,
+        "perimeter": 8.0,
+        "unit": "m",
+        "area_unit": "m2",
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "2009c0f2-a7e1-5881-ba0a-88d4d61a4400",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "e6e7bf8b-d726-5540-b20d-595d0f7bb091"
+      },
+      {
+       "id": "a42e27b3-5b74-5dec-bb82-47626fd9fa0e",
+       "edge_type": "is_on_resource",
+       "source": "e6e7bf8b-d726-5540-b20d-595d0f7bb091",
+       "target": "d1"
+      },
+      {
+       "id": "us1_has_property_n1",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n1"
+      },
+      {
+       "id": "n1_has_data_provenance_n0",
+       "edge_type": "has_data_provenance",
+       "source": "n1",
+       "target": "n0"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n2",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n2"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n2",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n2"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n2",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n2"
+      }
+     ]
+    }
+   },
+   "ask": "proxy_recipe",
+   "args": {
+    "unit_id": "us1"
+   },
+   "expect": {
+    "unit": "us1",
+    "unit_name": "USM1",
+    "proxy_property": "n1",
+    "combiner": null,
+    "tool": "areal",
+    "purpose": "3D drawing on surface",
+    "points": [],
+    "whole": {
+     "extractor_id": "n0",
+     "name": "D.01.1",
+     "role": "surface",
+     "document_id": "d1",
+     "region_id": "e6e7bf8b-d726-5540-b20d-595d0f7bb091",
+     "on_id": "d1",
+     "geometry_kind": "surface",
+     "coords": [
+      [
+       0.0,
+       0.0,
+       0.0
+      ],
+      [
+       2.0,
+       0.0,
+       0.0
+      ],
+      [
+       2.0,
+       0.0,
+       -2.0
+      ],
+      [
+       0.0,
+       0.0,
+       -2.0
+      ]
+     ],
+     "rings": null,
+     "area": 4.0,
+     "perimeter": 8.0,
+     "attributes": {
+      "source_rm": "RM1",
+      "area_m2": 4.0,
+      "offset_m": 0.002
+     }
+    },
+    "measures": {},
+    "parameters": {
+     "offset": {
+      "value": 0.002,
+      "origin": null,
+      "from": "extractor attribute"
+     }
+    },
+    "missing": [],
+    "defaults": [],
+    "ready": true
+   }
+  },
+  {
+   "name": "7 · the measure as it was drawn",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "ada",
+       "node_type": "author",
+       "name": "Ada",
+       "description": "Rossi",
+       "data": {
+        "orcid": "noorcid",
+        "name": "Ada",
+        "surname": "nosurname",
+        "verified": false
+       }
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "extractor",
+       "name": "D.01.2",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 4.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "node_type": "annotation_region",
+       "name": "D.01.2 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          4.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "extractor",
+       "name": "D.01.3",
+       "description": "quota 492,13",
+       "data": {
+        "point_type": "head",
+        "x": 2.0,
+        "y": 0.0,
+        "z": 2.5,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "node_type": "annotation_region",
+       "name": "D.01.3 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          2.0,
+          2.5,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n3",
+       "node_type": "combiner",
+       "name": "C.1",
+       "description": "Combiner for proxy 'USM1' — aggregates the 3 measurement-point extractors.",
+       "data": {
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "n4",
+       "node_type": "property",
+       "name": "thickness",
+       "description": "60.0",
+       "data": {
+        "unit": "cm",
+        "value": 60.0,
+        "property_type": "thickness"
+       }
+      },
+      {
+       "id": "n5",
+       "node_type": "extractor",
+       "name": "USM1.thickness",
+       "description": "Reads the thickness of USM1 for its proxy",
+       "data": {
+        "read_value": 60.0,
+        "read_at": "2026-12-26T15:00:00Z",
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "n6",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n7",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "2207fd37-750e-5779-9203-36f3a64b6845",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "bce4964f-fef9-5803-99d7-577a7cd65370"
+      },
+      {
+       "id": "fc411863-3428-5133-8f54-ead3790d9792",
+       "edge_type": "is_on_resource",
+       "source": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "target": "d1"
+      },
+      {
+       "id": "n1_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "d1"
+      },
+      {
+       "id": "91256db3-b301-575a-96aa-2604e1f7d3cc",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea"
+      },
+      {
+       "id": "825c475d-4ac8-5aab-963c-b43c7509b607",
+       "edge_type": "is_on_resource",
+       "source": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "target": "d1"
+      },
+      {
+       "id": "n2_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "d1"
+      },
+      {
+       "id": "257a8579-d75d-56ae-895f-2dae277b2b35",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12"
+      },
+      {
+       "id": "4108c8aa-dc77-50c6-8d01-ff1350bfce74",
+       "edge_type": "is_on_resource",
+       "source": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "target": "d1"
+      },
+      {
+       "id": "n3_combines_n0",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n0"
+      },
+      {
+       "id": "n3_combines_n1",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n1"
+      },
+      {
+       "id": "n3_combines_n2",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n2"
+      },
+      {
+       "id": "us1_has_property_n4",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n4"
+      },
+      {
+       "id": "n4_has_author_ada",
+       "edge_type": "has_author",
+       "source": "n4",
+       "target": "ada"
+      },
+      {
+       "id": "c7cba4c4-110a-5243-beb6-e8542fbb980c",
+       "edge_type": "extracted_from",
+       "source": "n5",
+       "target": "n4"
+      },
+      {
+       "id": "n3_combines_n5",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n5"
+      },
+      {
+       "id": "us1_has_property_n6",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n6"
+      },
+      {
+       "id": "n6_has_data_provenance_n3",
+       "edge_type": "has_data_provenance",
+       "source": "n6",
+       "target": "n3"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n7",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n7"
+      },
+      {
+       "id": "n6_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n6",
+       "target": "n7"
+      },
+      {
+       "id": "n3_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n3",
+       "target": "n7"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n7"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n7"
+      },
+      {
+       "id": "n2_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n2",
+       "target": "n7"
+      },
+      {
+       "id": "n4_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n4",
+       "target": "n7"
+      },
+      {
+       "id": "n5_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n5",
+       "target": "n7"
+      }
+     ]
+    }
+   },
+   "ask": "proxy_measure_changes",
+   "args": {},
+   "expect": []
+  },
+  {
+   "name": "7 · the measure changed after the drawing",
+   "graph": {
+    "header": {
+     "format": "em.json",
+     "version": "1.1",
+     "schema_version": 3,
+     "generator": {
+      "tool": "s3dgraphy",
+      "version": "1.6.0.dev245"
+     },
+     "datamodel_versions": {
+      "nodes": "1.6.94",
+      "connections": "1.6.85",
+      "qualia": "1.6.38"
+     },
+     "ontology_versions": {
+      "CIDOC-CRM": "7.1.3",
+      "CRMarchaeo": "2.1.1",
+      "CRMsci": "3.2",
+      "CRMdig": "5.0",
+      "CRMgeo": "2.0.1",
+      "CRMinf": "1.2.1",
+      "HDT-O": "1.1",
+      "PROV-O": "W3C Recommendation 2013-04-30",
+      "DLN": "2.0",
+      "CRMem": "1.6.53"
+     }
+    },
+    "graph": {
+     "graph_id": "mis1",
+     "nodes": [
+      {
+       "id": "geo_mis1",
+       "node_type": "geo_position",
+       "name": "geo_position",
+       "data": {
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "shift_z": 0.0,
+        "rotation": 0.0,
+        "rotation_reference": "grid"
+       }
+      },
+      {
+       "id": "us1",
+       "node_type": "StratigraphicNode",
+       "name": "USM1",
+       "description": "US"
+      },
+      {
+       "id": "d1",
+       "node_type": "document",
+       "name": "D.01"
+      },
+      {
+       "id": "d2",
+       "node_type": "document",
+       "name": "D.02"
+      },
+      {
+       "id": "spot",
+       "node_type": "extractor",
+       "name": "D.02.7",
+       "description": "a spot height"
+      },
+      {
+       "id": "ada",
+       "node_type": "author",
+       "name": "Ada",
+       "description": "Rossi",
+       "data": {
+        "orcid": "noorcid",
+        "name": "Ada",
+        "surname": "nosurname",
+        "verified": false
+       }
+      },
+      {
+       "id": "n0",
+       "node_type": "extractor",
+       "name": "D.01.1",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "node_type": "annotation_region",
+       "name": "D.01.1 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          0.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n1",
+       "node_type": "extractor",
+       "name": "D.01.2",
+       "description": "Extractor for axis point",
+       "data": {
+        "point_type": "axis",
+        "x": 4.0,
+        "y": 0.0,
+        "z": 0.0,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "node_type": "annotation_region",
+       "name": "D.01.2 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          4.0,
+          0.0,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n2",
+       "node_type": "extractor",
+       "name": "D.01.3",
+       "description": "quota 492,13",
+       "data": {
+        "point_type": "head",
+        "x": 2.0,
+        "y": 0.0,
+        "z": 2.5,
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "node_type": "annotation_region",
+       "name": "D.01.3 · point",
+       "data": {
+        "geometry_kind": "point",
+        "coords": [
+         [
+          2.0,
+          2.5,
+          0.0
+         ]
+        ],
+        "vertex_count": 1,
+        "crs": "local",
+        "resource_id": "d1"
+       }
+      },
+      {
+       "id": "n3",
+       "node_type": "combiner",
+       "name": "C.1",
+       "description": "Combiner for proxy 'USM1' — aggregates the 3 measurement-point extractors.",
+       "data": {
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "n4",
+       "node_type": "property",
+       "name": "thickness",
+       "description": "70",
+       "data": {
+        "unit": "cm",
+        "value": 70,
+        "property_type": "thickness"
+       }
+      },
+      {
+       "id": "n5",
+       "node_type": "extractor",
+       "name": "USM1.thickness",
+       "description": "Reads the thickness of USM1 for its proxy",
+       "data": {
+        "read_value": 60.0,
+        "read_at": "2026-12-26T15:00:00Z",
+        "purpose": "wall_from_plan"
+       }
+      },
+      {
+       "id": "n6",
+       "node_type": "property",
+       "name": "Proxy Geometry",
+       "description": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+       "data": {
+        "value": "Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.",
+        "property_type": "proxy_geometry"
+       }
+      },
+      {
+       "id": "n7",
+       "node_type": "ParadataNodeGroup",
+       "name": "USM1_PD",
+       "description": "Paradata node group for USM1"
+      }
+     ],
+     "edges": [
+      {
+       "id": "spot_ef_d2",
+       "edge_type": "extracted_from",
+       "source": "spot",
+       "target": "d2"
+      },
+      {
+       "id": "n0_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "d1"
+      },
+      {
+       "id": "2207fd37-750e-5779-9203-36f3a64b6845",
+       "edge_type": "extracted_from",
+       "source": "n0",
+       "target": "bce4964f-fef9-5803-99d7-577a7cd65370"
+      },
+      {
+       "id": "fc411863-3428-5133-8f54-ead3790d9792",
+       "edge_type": "is_on_resource",
+       "source": "bce4964f-fef9-5803-99d7-577a7cd65370",
+       "target": "d1"
+      },
+      {
+       "id": "n1_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "d1"
+      },
+      {
+       "id": "91256db3-b301-575a-96aa-2604e1f7d3cc",
+       "edge_type": "extracted_from",
+       "source": "n1",
+       "target": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea"
+      },
+      {
+       "id": "825c475d-4ac8-5aab-963c-b43c7509b607",
+       "edge_type": "is_on_resource",
+       "source": "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+       "target": "d1"
+      },
+      {
+       "id": "n2_extracted_from_d1",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "d1"
+      },
+      {
+       "id": "257a8579-d75d-56ae-895f-2dae277b2b35",
+       "edge_type": "extracted_from",
+       "source": "n2",
+       "target": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12"
+      },
+      {
+       "id": "4108c8aa-dc77-50c6-8d01-ff1350bfce74",
+       "edge_type": "is_on_resource",
+       "source": "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+       "target": "d1"
+      },
+      {
+       "id": "n3_combines_n0",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n0"
+      },
+      {
+       "id": "n3_combines_n1",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n1"
+      },
+      {
+       "id": "n3_combines_n2",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n2"
+      },
+      {
+       "id": "us1_has_property_n4",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n4"
+      },
+      {
+       "id": "n4_has_author_ada",
+       "edge_type": "has_author",
+       "source": "n4",
+       "target": "ada"
+      },
+      {
+       "id": "c7cba4c4-110a-5243-beb6-e8542fbb980c",
+       "edge_type": "extracted_from",
+       "source": "n5",
+       "target": "n4"
+      },
+      {
+       "id": "n3_combines_n5",
+       "edge_type": "combines",
+       "source": "n3",
+       "target": "n5"
+      },
+      {
+       "id": "us1_has_property_n6",
+       "edge_type": "has_property",
+       "source": "us1",
+       "target": "n6"
+      },
+      {
+       "id": "n6_has_data_provenance_n3",
+       "edge_type": "has_data_provenance",
+       "source": "n6",
+       "target": "n3"
+      },
+      {
+       "id": "us1_has_paradata_nodegroup_n7",
+       "edge_type": "has_paradata_nodegroup",
+       "source": "us1",
+       "target": "n7"
+      },
+      {
+       "id": "n6_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n6",
+       "target": "n7"
+      },
+      {
+       "id": "n3_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n3",
+       "target": "n7"
+      },
+      {
+       "id": "n0_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n0",
+       "target": "n7"
+      },
+      {
+       "id": "n1_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n1",
+       "target": "n7"
+      },
+      {
+       "id": "n2_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n2",
+       "target": "n7"
+      },
+      {
+       "id": "n4_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n4",
+       "target": "n7"
+      },
+      {
+       "id": "n5_is_in_paradata_nodegroup_n7",
+       "edge_type": "is_in_paradata_nodegroup",
+       "source": "n5",
+       "target": "n7"
+      }
+     ]
+    }
+   },
+   "ask": "proxy_measure_changes",
+   "args": {},
+   "expect": [
+    {
+     "code": "proxy_measure_changed",
+     "unit": "us1",
+     "unit_name": "USM1",
+     "quale": "thickness",
+     "property_id": "n4",
+     "extractor_id": "n5",
+     "used": 60.0,
+     "current": 70.0,
+     "current_unit": "cm"
+    }
+   ]
+  }
+ ]
+}

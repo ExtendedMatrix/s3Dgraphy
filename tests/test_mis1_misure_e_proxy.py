@@ -506,3 +506,83 @@ def test_area_and_perimeter_are_in_the_region_where_em_tools_reads_them():
     rd = g.find_node_by_id(rid).data
     assert rd["geometry_kind"] == "surface" and len(rd["coords"]) == 4
     assert rd["area"] == pytest.approx(4.0) and rd["perimeter"] == pytest.approx(8.0)
+
+
+# ── point 9 · there and back, and the cases shared with EMStudio ─────────────
+
+import make_proxy_measures_parity as parity  # noqa: E402
+
+PARITY = json.loads((pathlib.Path(__file__).resolve().parent / "fixtures" / "proxy-measures-parity.json")
+                    .read_text(encoding="utf-8"))
+
+
+def test_the_parity_file_is_what_its_script_writes():
+    assert parity.strip_volatile(PARITY) == parity.strip_volatile(parity.build())
+
+
+@pytest.mark.parametrize("row", PARITY["cases"], ids=[r["name"] for r in PARITY["cases"]])
+def test_the_shared_cases_answer_as_written(row):
+    from s3dgraphy.importer.emjson_importer import parse_emjson
+    graph, _w = parse_emjson(json.loads(json.dumps(row["graph"])))
+    assert parity.answer(graph, row["ask"], row["args"]) == row["expect"]
+
+
+def _rich():
+    g = _graph_with_author()
+    pts = [dict(p) for p in base.CASES["wall_axis"]["points"]]
+    pts[2]["annotated"] = False
+    proxy_from_points(
+        g, "us1", pts, purpose="wall_from_plan", new_id=_ids(), read_at="2026-12-26T15:00:00Z",
+        measures=[{"quale": "thickness", "value": 60, "unit": "cm", "source": {"kind": "author", "author_id": "ada"}}],
+        parameters={"pivot": "center", "head_reading": {"value": "surface", "origin": "default"}})
+    return g
+
+
+def test_the_recipe_survives_emjson():
+    from s3dgraphy.exporter.emjson_exporter import build_emjson
+    from s3dgraphy.importer.emjson_importer import parse_emjson
+    g = _rich()
+    back, _w = parse_emjson(json.loads(json.dumps(build_emjson(g))))
+    want = json.loads(json.dumps(pr.proxy_recipe(g, "us1")))
+    assert json.loads(json.dumps(pr.proxy_recipe(back, "us1"))) == want and want["ready"]
+
+
+def test_rdf_keeps_the_chain_and_loses_what_it_has_no_term_for():
+    """RDF keeps every node and edge of the chain, the values and the places;
+    it has no term (yet) for an extractor's point_type, purpose, x/y/z, for
+    read_value / read_at, a property's data.unit, a parameter's family, key
+    and origin — the same as for every proxy since PX1. Frozen here: the
+    report of MICRO-MIS1 asks E.D. whether to mint them."""
+    from s3dgraphy import api
+    from s3dgraphy.importer.rdf_importer import RDFImporter
+    g = _rich()
+    back = RDFImporter().parse(api.project_ttl(g))[0]
+    edges = lambda G: sorted((e.edge_source, e.edge_type, e.edge_target) for e in G.edges)  # noqa: E731
+    assert {n.node_id for n in back.nodes} >= {n.node_id for n in g.nodes}
+    assert set(edges(g)) <= set(edges(back))
+    rec = pr.proxy_recipe(back, "us1")
+    assert [p["coords"] for p in rec["points"]] == [p["coords"] for p in pr.proxy_recipe(g, "us1")["points"]]
+    assert rec["measures"]["thickness"]["value"] == 60.0
+    # the known losses
+    assert rec["tool"] is None and {p["role"] for p in rec["points"]} == {"point"}
+    assert rec["measures"]["thickness"]["read_value"] is None and rec["parameters"] == {}
+
+
+def test_graphml_keeps_the_measure_and_its_reader_not_the_places_nor_the_parameters():
+    import contextlib
+    import io
+    import tempfile
+    import warnings
+    from s3dgraphy.exporter.graphml import GraphMLExporter
+    from s3dgraphy.graph import Graph
+    from s3dgraphy.importer.import_graphml import GraphMLImporter
+    g = _rich()
+    path = pathlib.Path(tempfile.mkdtemp()) / "mis1.graphml"
+    with warnings.catch_warnings(), contextlib.redirect_stdout(io.StringIO()):
+        warnings.simplefilter("ignore")
+        GraphMLExporter(g).export(str(path))
+        back = GraphMLImporter(str(path), Graph(graph_id="mis1")).parse()
+    names = {n.name for n in back.nodes}
+    assert {"thickness", "USM1.thickness", "Proxy Geometry", "C.1"} <= names
+    assert not any(n.node_type == "annotation_region" for n in back.nodes)
+    assert "pivot" not in names

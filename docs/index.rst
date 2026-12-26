@@ -499,6 +499,7 @@ Table of Contents
    repair
    no-cycle
    surface-rings
+   proxy-measures
    s3dgraphy_integration_emtools
 
 .. toctree::

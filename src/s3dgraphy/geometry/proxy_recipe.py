@@ -709,8 +709,16 @@ WHOLE_ROLES = ("proxy", "surface")
 
 
 def _attrs(node: Any) -> Dict[str, Any]:
+    """An extractor's attributes: em.json writes them in ``data`` and reads
+    them back there (EM Tools' reader looks in both, attributes first)."""
+    out: Dict[str, Any] = {}
+    d = getattr(node, "data", None)
+    if isinstance(d, dict):
+        out.update({k: v for k, v in d.items() if k not in ("read_value", "read_at", "author")})
     a = getattr(node, "attributes", None)
-    return a if isinstance(a, dict) else {}
+    if isinstance(a, dict):
+        out.update(a)
+    return out
 
 
 def _region(graph: Any, xid: str) -> Optional[Any]:

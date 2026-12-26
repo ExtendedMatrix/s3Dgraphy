@@ -86,6 +86,31 @@ All notable changes to **s3dgraphy** are documented here.
   decision (21 September 2026).
 
 ### Added
+- **The measures are the object's, the proxy combines them** (MICRO-MIS1, decisions of E.D.,
+  26 December 2026, 14:00 and 14:10; node datamodel 1.6.94, connections 1.6.85,
+  em_qualia_types 1.6.38, translations 1.45; no node, edge or quale added; after 1.6.0.dev245, no version bump: the release is E.D.'s).
+  `computation_parameter` declares its families and the new `proxy_construction` (the
+  drawing choices of a proxy: `head_reading`, `pivot`, `view_side`, `offset`; `height`,
+  `thickness`, `depth` only when they are not measures of the object); `extracted_from`
+  gains `proxy_measure_note`; CombinerNode's description (nine languages) says what a proxy's
+  combiner combines. `proxy_from_points(…, measures=, parameters=, decisions=, read_at=)`:
+  a measure is written on the unit when missing (source: a property, extractors already in
+  the graph, a document, a person by `has_author`) and read for the proxy by one extractor
+  `<unit>.<quale>` (`extracted_from` the property, `read_value`/`read_at`), combined by the
+  combiner; a different value already written (compared in metres) writes NOTHING and
+  returns `written=False` with `conflicts` and the three ways `use_unit`, `correct`,
+  `drawing_only`; parameters are `computation_parameter` of the combiner; a point
+  `"annotated": False` is kept in one extractor per role, its place a polyline. Without
+  them the graph is dev245's (`tests/fixtures/proxy-points-dev245.json`). New module
+  `s3dgraphy.geometry.proxy_recipe`: `proxy_recipe` (tool, points with role and order,
+  measures, parameters with origin, missing, defaults), `proxy_measure_changes`,
+  `measure_conflicts`, `box_measures` + `write_measure` (the seven-point box proposes
+  length, thickness, height with their extractors; the proxy keeps combining the points),
+  `measure_cycle` / `proxy_measure_cycles` (refused when writing, a `[proxy_measure_cycle]`
+  warning of `api.validate`); `api` wrappers of the same names. em.json round trip whole;
+  RDF and GraphML lose the extractors' attributes and the parameters' data (no em: term
+  yet; frozen in the tests). Cases shared with EMStudio: `tests/fixtures/proxy-measures-parity.json`.
+  `docs/proxy-measures.md`; `tests/test_mis1_misure_e_proxy.py`.
 - **A surface with more than one ring** (MICRO-RIP5, E.D. 26 December 2026, on the first question
   of EMStudio MICRO-PT126; node datamodel 1.6.93, em.ttl 1.6.53; 1.6.0.dev245). An
   `AnnotationRegionNode` of `geometry_kind: "surface"` may carry `data.rings`, every ring of an
