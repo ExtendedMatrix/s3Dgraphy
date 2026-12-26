@@ -40,7 +40,7 @@ def _existence():
 
 def test_the_rule_is_declared_and_the_version_moves():
     meta = _qualia()["metadata"]
-    assert meta["version"] == "1.6.37"
+    assert meta["version"] == "1.6.38"
     assert "expected_for" in meta["expected_for_rule"]
     assert "MICRO-PT104" in meta["changelog"]
 

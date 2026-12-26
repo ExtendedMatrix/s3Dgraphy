@@ -5,7 +5,7 @@ CombinerNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.93, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.94, connections 1.6.85) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node that represents the act of combining MULTIPLE extracted beliefs into a single conclusion.*
 
@@ -28,9 +28,9 @@ CombinerNode
 Description
 -----------
 
-Node that represents the act of combining MULTIPLE extracted beliefs into a single conclusion. The 'X and Y therefore Z' step in the EM paradata chain: combiner takes multiple ExtractorNode inputs and produces a synthesized assertion. Distinct from ExtractorNode (single-source belief adoption).
+Node that represents the act of combining MULTIPLE extracted beliefs into a single conclusion. The 'X and Y therefore Z' step in the EM paradata chain: combiner takes multiple ExtractorNode inputs and produces a synthesized assertion. Distinct from ExtractorNode (single-source belief adoption). A COMBINER OF A PROXY (MICRO-MIS1, E.D. 26 Dec 2026: «le misure sono dell'oggetto, il proxy le combina») combines the extractors of the points clicked and, for every measure of the unit that is known, an extractor that reads that measure from the unit's property (extracted\_from the PropertyNode); its drawing choices are its computation\_parameter of the family proxy\_construction.
 
-*Italiano*: Nodo che rappresenta l'atto di combinare PIÙ convinzioni estratte in un'unica conclusione. È il passaggio «X e Y, quindi Z» nella catena dei paradati di EM: il combinatore riceve più ExtractorNode in ingresso e produce un'asserzione di sintesi. Distinto da ExtractorNode (adozione di una convinzione da una singola fonte).
+*Italiano*: Nodo che rappresenta l'atto di combinare PIÙ convinzioni estratte in un'unica conclusione. È il passaggio «X e Y, quindi Z» nella catena dei paradati di EM: il combinatore riceve più ExtractorNode in ingresso e produce un'asserzione di sintesi. Distinto da ExtractorNode (adozione di una convinzione da una singola fonte). UN COMBINATORE DI UN PROXY (MICRO-MIS1, E.D. 26 dic 2026: «le misure sono dell'oggetto, il proxy le combina») combina gli estrattori dei punti cliccati e, per ogni misura nota dell'unità, un estrattore che legge quella misura dalla proprietà dell'unità (extracted\_from la PropertyNode); le sue scelte di disegno sono i suoi computation\_parameter della famiglia proxy\_construction.
 
 Fields
 ------
