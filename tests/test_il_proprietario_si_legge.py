@@ -23,14 +23,16 @@ due affermazioni sullo stesso fatto, e una delle due ha torto.
 ## COSA NON È VIETATO — ed è una misura, non una concessione
 
 `zalmoxes-laran` è anche il profilo di una PERSONA, e due repository che NON si
-sono spostati. Misurato con `curl` il 22 settembre 2026:
+sono spostati. Misurato con `curl` il 22 settembre 2026 (`<vecchio>` è quel
+profilo: scritto per esteso davanti a un repository traslocato, questa stessa
+tabella era rossa — MICRO-RIP4):
 
-    zalmoxes-laran/s3Dgraphy         301 → ExtendedMatrix/s3Dgraphy
-    zalmoxes-laran/EMStudio          301 → ExtendedMatrix/EMStudio
-    zalmoxes-laran/EMStudio-doc      301 → ExtendedMatrix/EMStudio-doc
-    zalmoxes-laran/EM-blender-tools  200   ← non si è spostato
-    zalmoxes-laran/ExtendedMatrix    200   ← nemmeno (è la SPECIFICA del
-                                             linguaggio, non l'organizzazione)
+    <vecchio>/s3Dgraphy         301 → ExtendedMatrix/s3Dgraphy
+    <vecchio>/EMStudio          301 → ExtendedMatrix/EMStudio
+    <vecchio>/EMStudio-doc      301 → ExtendedMatrix/EMStudio-doc
+    <vecchio>/EM-blender-tools  200   ← non si è spostato
+    <vecchio>/ExtendedMatrix    200   ← nemmeno (è la SPECIFICA del
+                                        linguaggio, non l'organizzazione)
 
 Quindi il divieto è su `<vecchio>/<repo-traslocato>`, non sulla stringa nuda.
 Vietarla tutta renderebbe rossa una firma d'autore corretta, e un recinto che

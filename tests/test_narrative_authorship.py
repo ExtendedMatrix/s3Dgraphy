@@ -33,6 +33,35 @@ from s3dgraphy.nodes.stratigraphic_node import StratigraphicUnit
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "PortaMarina-lite.em.json"
 
 
+#: MICRO-RIP4 · the fixture was written by dev13 (Aug 2026) and read since
+#: through the load-time migrations of later versions (the header's format
+#: stamps, rotation_reference on the geo positions, the retired ``symbol``
+#: and ``y_pos``, a description read from its property): a byte-equal
+#: re-export of the OLD file can no longer hold, and is not what this test
+#: defends. What it defends: every narrative node, and every edge that
+#: touches one, comes back exactly as written, and the re-export is a fixed
+#: point (exporting what it reads gives the same document again).
+_STAMPS = ("generator", "datamodel_versions", "ontology_versions",
+           "schema_version", "version")
+
+
+def _narrative_part(doc):
+    sec = doc["graph"]
+    ids = {n["id"] for n in sec["nodes"] if n.get("node_type") == "narrative"}
+    nodes = sorted((n for n in sec["nodes"] if n["id"] in ids), key=lambda n: n["id"])
+    edges = sorted((e for e in sec.get("edges", [])
+                    if e.get("source") in ids or e.get("target") in ids),
+                   key=lambda e: json.dumps(e, sort_keys=True))
+    return ids, nodes, edges
+
+
+def _without_stamps(doc):
+    doc = json.loads(json.dumps(doc))
+    for k in _STAMPS:
+        doc.get("header", {}).pop(k, None)
+    return doc
+
+
 def _narrative(graph):
     return next(n for n in graph.nodes if n.node_type == "narrative")
 
@@ -259,8 +288,13 @@ def test_the_fixture_carries_the_whole_author_layer():
 def test_the_fixture_re_exports_identically():
     graph, _w = load_emjson_file(str(FIXTURE))
     on_disk = json.loads(FIXTURE.read_text())
-    assert (json.dumps(graph_to_emjson(graph), sort_keys=True)
-            == json.dumps(on_disk, sort_keys=True))
+    out = graph_to_emjson(graph)
+    ids, nodes, edges = _narrative_part(on_disk)
+    assert ids, "the fixture has no narrative"
+    assert _narrative_part(out) == (ids, nodes, edges)
+    again, _ = load_emjson(json.loads(json.dumps(out)))
+    assert (json.dumps(_without_stamps(graph_to_emjson(again)), sort_keys=True)
+            == json.dumps(_without_stamps(out), sort_keys=True))
 
 
 # ── RDF projection ────────────────────────────────────────────────────────────

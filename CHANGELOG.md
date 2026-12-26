@@ -57,6 +57,22 @@ All notable changes to **s3dgraphy** are documented here.
   `tests/test_il_modello_della_serie.py`; four older tests follow the rule.
 
 ### Fixed
+- **The fourteen red tests of the suite** (MICRO-RIP4 point 4, E.D. 26 December 2026), red since
+  dev243 or earlier; the whole suite is green. Tests left behind, aligned: the four `sync/*` (the
+  place chain gives the saggio/area its own LocationNodeGroup since 11 October, so the struttura
+  and ambient checks look at the groups of their dimension; the pyArchInit mapping lost
+  `create_empty` on 18 June, so only columns with a value make a PropertyNode, and the test now
+  also checks the others make none); `test_graph_removal` parity (the header's format stamps are
+  not compared); `test_lossless_roundtrip` ×2 (a continuity node is keyed by the unit it closes —
+  every BR is named «continuity_node» — the diamonds the GraphML export materialises are
+  tolerated on the GraphML leg, and so is the importer's `derived` mark on a has_property reached
+  through a `_PD` group); `test_narrative_*` ×2 (a fixture of dev13 read through later migrations:
+  the narrative nodes and their edges come back exactly, and the re-export is a fixed point);
+  `test_wheel_drift` (the stale wheel declares the source's version, which is the trap). Defects,
+  corrected: `test_il_proprietario_si_legge` named the old owner in front of moved repositories in
+  its own docstring, and `test_release` in its fake site page. Three `il_proprietario` tests
+  depend on the place the suite runs in: in a copy whose `origin` is not a GitHub URL (a local
+  clone) they fail with «remote non riconosciuto».
 - **The dead IRIs the CIDOC registry found** (MICRO «gli IRI morti del registro», 25 December
   2026). `cidoc_registry.audit_datamodel()` on HEAD finds no dead IRI: the two the registry session
   listed on 18 December (`SP10_Declarative_Time-Span`, `S4_Observation`) were repaired in node

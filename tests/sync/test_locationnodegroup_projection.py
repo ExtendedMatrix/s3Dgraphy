@@ -64,8 +64,12 @@ def test_struttura_emits_locationnodegroup_kind_functional(
     _populate_dim(prepared_db, sito, dim, "Basilica")
     proj = GraphProjector()
     graph = proj.populate_graph(db_path=prepared_db, sito=sito, groups=[dim])
+    # MICRO-RIP4: only the groups of the dimension asked — since 11 Oct 2026
+    # (07106a3d) the place chain also gives the saggio/area its own
+    # LocationNodeGroup (kind study, loc::area::…), whatever `groups` says
     locs = [n for n in graph.nodes
-            if type(n).__name__ == "LocationNodeGroup"]
+            if type(n).__name__ == "LocationNodeGroup"
+            and n.attributes.get("group_kind") == dim]
     assert len(locs) >= 1
     assert all(loc.kind == expected_kind for loc in locs)
 

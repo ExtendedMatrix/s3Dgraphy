@@ -205,10 +205,24 @@ def _fixture():
     return {"doc": doc, "cases": cases}
 
 
+#: The format stamps of the header: they move with every datamodel bump and
+#: say nothing about the rule of removal (MICRO-RIP4: comparing them left this
+#: test red from the first bump after the fixture was written, dev92).
+_STAMPS = ("generator", "datamodel_versions", "ontology_versions", "schema_version")
+
+
+def _without_stamps(fx):
+    fx = json.loads(json.dumps(fx))
+    for k in _STAMPS:
+        fx.get("doc", {}).get("header", {}).pop(k, None)
+    return fx
+
+
 def test_the_parity_fixture_is_current():
     """Regenerate with S3D_WRITE_FIXTURES=1 when the rule changes on purpose
-    (and then EMStudio's mirror must change with it)."""
+    (and then EMStudio's mirror must change with it). The header's format
+    stamps are not compared."""
     now = json.loads(json.dumps(_fixture()))
     if os.environ.get("S3D_WRITE_FIXTURES"):
         FIXTURE.write_text(json.dumps(now, indent=1, ensure_ascii=False) + "\n")
-    assert json.loads(FIXTURE.read_text()) == now
+    assert _without_stamps(json.loads(FIXTURE.read_text())) == _without_stamps(now)

@@ -151,7 +151,10 @@ def test_check_fails_for_a_stale_bundle_and_passes_for_an_aligned_one(tmp_path,
     code = dict(wd.source_files((".py",)))
     dropped = sorted(code)[0]
     code.pop(dropped)
-    stale = make_wheel(tmp_path, code)
+    # the trap is a wheel that declares the SOURCE's version: built with the
+    # fixed default (dev14), this test was red from the first version after
+    # dev14 on (MICRO-RIP4)
+    stale = make_wheel(tmp_path, code, version=wd.source_version())
 
     assert wd.report(check=True, wheel=str(stale)) == 1
     out = capsys.readouterr().out

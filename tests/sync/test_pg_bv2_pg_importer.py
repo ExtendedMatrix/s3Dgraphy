@@ -84,17 +84,28 @@ def test_pg_importer_builds_strat_node_from_mock_row():
         f"StratigraphicNode named '1' missing — got {node_names}"
     )
 
-    # Each PropertyNode-typed column from the mapping should produce a
-    # node whose name is the property_name (e.g. 'Interpretation').
+    # Each PropertyNode-typed column of the mapping THAT HAS A VALUE in the
+    # row produces a node whose name is the property_name (e.g.
+    # 'Interpretation'); a column without a value produces none. MICRO-RIP4:
+    # the mapping lost its `create_empty` flags on 18 Jun 2026 (d816f412) —
+    # an absent value is not an empty property — and this test kept asking
+    # for every column.
     from s3dgraphy.sync.pyarchinit_pg_importer import (
         _load_mapping,
     )
     mapping = _load_mapping("pyarchinit_us_mapping")
-    prop_names_expected = {
-        spec["property_name"]
-        for spec in mapping["column_mappings"].values()
+    prop_specs = {
+        col: spec for col, spec in mapping["column_mappings"].items()
         if spec.get("node_type") == "PropertyNode"
     }
+    prop_names_expected = {
+        spec["property_name"] for col, spec in prop_specs.items()
+        if fake_row.get(col) is not None or spec.get("create_empty")
+    }
+    prop_names_absent = {
+        spec["property_name"] for spec in prop_specs.values()
+    } - prop_names_expected
+    assert prop_names_expected == {"Interpretation"}
     found_prop_names = {
         getattr(n, "name", None)
         for n in graph.nodes
@@ -104,6 +115,8 @@ def test_pg_importer_builds_strat_node_from_mock_row():
         f"missing PropertyNodes: expected ⊇ {prop_names_expected}, "
         f"got {found_prop_names}"
     )
+    assert not (prop_names_absent & found_prop_names), (
+        "a column without a value made a PropertyNode")
 
 
 # ---------------------------------------------------------------------

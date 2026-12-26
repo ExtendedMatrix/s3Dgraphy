@@ -239,9 +239,23 @@ def _node_key(node) -> Tuple[str, str]:
     return (node.node_type, node.name)
 
 
+def _continuity_key(graph, node) -> Tuple[str, str]:
+    """A continuity node (BR) is named «continuity_node» by EM convention,
+    every one of them: its identity is the unit it closes (the target of its
+    ``is_after``). MICRO-RIP4: keyed by name alone, two units with a bounded
+    life made two equal keys and this check raised before comparing."""
+    closed = sorted(
+        getattr(next((m for m in graph.nodes if m.node_id == e.edge_target), None),
+                "name", e.edge_target)
+        for e in graph.edges
+        if e.edge_source == node.node_id and e.edge_type == "is_after")
+    return (node.node_type, f"{node.name}→{'+'.join(map(str, closed))}")
+
+
 def _index_nodes(graph) -> Dict[Tuple[str, str], object]:
     """Index nodes by ``(node_type, name)``; raise on collisions because
     duplicate keys would make the round-trip comparison meaningless.
+    A continuity node (BR) is keyed by the unit it closes.
 
     GeoPositionNode is auto-added by Graph.__init__ and may differ on
     each side (each Graph constructs its own); we filter it out.
@@ -250,7 +264,8 @@ def _index_nodes(graph) -> Dict[Tuple[str, str], object]:
     for n in graph.nodes:
         if n.node_type == "geo_position":
             continue
-        key = _node_key(n)
+        key = (_continuity_key(graph, n) if n.node_type == "BR"
+               else _node_key(n))
         assert key not in index, f"duplicate node key in graph: {key!r}"
         index[key] = n
     return index
@@ -437,6 +452,12 @@ _GRAPHML_AUTO_NODE_TYPES = frozenset({
     # are GraphML-format bookkeeping; the JSON / XLSX representations
     # don't have them. We tolerate their presence in the "after" side.
     "ParadataNodeGroup",
+    # The continuity diamond (BR) the exporter materialises for a unit with a
+    # bounded life (transforms.materialize_continuity) is how GraphML says
+    # that life, and the importer reads it back as a BR node
+    # (test_continuity_diamond_roundtrip); the in-memory graph says it with
+    # has_first_epoch + survive_in_epoch edges, which are compared below.
+    "BR",
 })
 _GRAPHML_AUTO_NODE_NAMES = frozenset({"stratigraphic_definition"})
 
@@ -626,14 +647,23 @@ def _assert_graph_equivalent(g_before, g_after,
         assert not extra, f"unexpected new edges after round-trip: {extra}"
 
     # 8. Edge-attribute fidelity — for edges that exist in both.
+    # GraphML puts a unit's properties inside its ``<Unit>_PD`` group, and
+    # the importer materialises «unit → group → property» as a direct
+    # has_property marked ``derived`` / ``derived_from`` (the group): the
+    # mark is the importer's (Graph.connect_paradatagroup_propertynode_to_
+    # stratigraphic, 1 Aug 2026, after this test), recomputed at every
+    # import, and not compared on the GraphML leg (MICRO-RIP4).
+    _derived_mark = {"derived", "derived_from"} if mode == "graphml" else set()
+
+    def _edge_attrs(e):
+        return tuple(sorted((k, v) for k, v in (e.attributes or {}).items()
+                            if k not in _derived_mark))
+
     for key, edges_a_list in edges_a_no_derived.items():
         if key not in edges_b_no_derived:
             continue
-        attrs_a = sorted(
-            tuple(sorted((e.attributes or {}).items())) for e in edges_a_list)
-        attrs_b = sorted(
-            tuple(sorted((e.attributes or {}).items()))
-            for e in edges_b_no_derived[key])
+        attrs_a = sorted(_edge_attrs(e) for e in edges_a_list)
+        attrs_b = sorted(_edge_attrs(e) for e in edges_b_no_derived[key])
         assert attrs_a == attrs_b, (
             f"edge attribute drift on {key!r}: {attrs_a} vs {attrs_b}")
 

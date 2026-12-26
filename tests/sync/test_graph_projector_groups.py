@@ -68,8 +68,12 @@ def test_groups_arg_materializes_locationnodegroup_for_struttura(
 
     graph = GraphProjector().populate_graph(
         mini_volterra, sito=sito, groups=["struttura"])
+    # MICRO-RIP4: the struttura groups only — since 11 Oct 2026 (07106a3d)
+    # the place chain also gives the saggio/area its LocationNodeGroup
+    # (kind study, loc::area::…), whatever `groups` says
     groups = [n for n in graph.nodes
-              if type(n).__name__ == "LocationNodeGroup"]
+              if type(n).__name__ == "LocationNodeGroup"
+              and n.attributes.get("group_kind") == "struttura"]
     assert len(groups) >= 1
     # struttura → kind="functional" per spec mapping table
     assert all(getattr(g, "kind", None) == "functional" for g in groups)

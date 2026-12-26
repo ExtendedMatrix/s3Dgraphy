@@ -76,7 +76,7 @@ if a[:2] == ["workflow", "run"]:
             st = subprocess.run(["git", "-C", os.path.join(os.environ["EM_RELEASE_PARENT"], "EMStudio"), "tag",
                                  "-l", "v*", "--sort=-creatordate"], capture_output=True, text=True).stdout.split()
             open(os.path.join(os.environ["FAKE_STATE"], "site.html"), "w").write(
-                f'<a href="https://github.com/zalmoxes-laran/EMStudio/releases/download/{st[0]}/EMStudio.dmg">')
+                f'<a href="https://github.com/ExtendedMatrix/EMStudio/releases/download/{st[0]}/EMStudio.dmg">')
         sys.exit(0)
     tag = [x.split("=", 1)[1] for x in a if x.startswith("version_tag=")][0]
     repo = here()
@@ -355,7 +355,7 @@ class World:
         (self.state / "dev-stack").mkdir()
         (self.state / "dev-stack" / ".env.dev").write_text("RUSTFS_ACCESS_KEY=rustfsadmin\n")
         (self.state / "site.html").write_text(
-            '<a href="https://github.com/zalmoxes-laran/EMStudio/releases/download/v1.6.0-dev.0/EMStudio.dmg">')
+            '<a href="https://github.com/ExtendedMatrix/EMStudio/releases/download/v1.6.0-dev.0/EMStudio.dmg">')
 
         self.repo("s3Dgraphy", {
             "pyproject.toml": f'[project]\nname = "s3dgraphy"\nversion = "1.6.0.dev27"\ndependencies = [\n'
