@@ -1,0 +1,45 @@
+{
+  "about": "The versions of the EM standard folder tree (MICRO-LF1 point 1, E.D. 26 Dec 2026: «l'albero standard ha una versione»). Versions are DATA: a new one is a new entry here, never code. A study declares which one it follows in its em.json header (header.project_tree.version); without a declaration it follows `current`. Each version says, in `moved`, where the folders of the version BEFORE it went (old relative folder -> new relative folder), so a file that declares an old version is still found. `numbered` says how the numbered forms of a top folder are recognised (06_EM, 05_RB, 07_SB of the Basilica Iulia): a prefix of digits (and an optional letter) before the canonical name.",
+  "current": "2",
+  "numbered": {
+    "pattern": "^(?P<number>\\d{1,3}[a-z]?)[ _.-]+(?P<name>.+)$",
+    "case_insensitive": true
+  },
+  "versions": [
+    {
+      "id": "1",
+      "date": "2026-10-04",
+      "source": "C1, decision of E.D. 4 Oct 2026 (the tree of EM_CaseStudies/01_EM_Tempio Grande)",
+      "previous": null,
+      "moved": {},
+      "dirs": [
+        {"rel": "EM", "what": "the Extended Matrix: the em.json (and its GraphML)"},
+        {"rel": "EM/DosCo", "what": "the documents of the dossier (D.01, D.02.03 …)"},
+        {"rel": "EM/proxies", "what": "the 3D proxies of the units (<unit>.glb)"},
+        {"rel": "RB", "what": "reality-based: the survey (LOD0, LOD1 …, textures, tiles)"},
+        {"rel": "SB", "what": "source-based: models made from sources (libraries, assets)"},
+        {"rel": "RM", "what": "representation models (and their tiles, .3tz)"}
+      ],
+      "files": ["README.md", "LICENCE.md"],
+      "variants_dir": null
+    },
+    {
+      "id": "2",
+      "date": "2026-10-27",
+      "source": "V4, decision of E.D. 27 Oct 2026 (MICRO-ARCHIVIO-2): GIS/ for the external layers, versions/ for the optimised variants of a part",
+      "previous": "1",
+      "moved": {},
+      "dirs": [
+        {"rel": "EM", "what": "the Extended Matrix: the em.json (and its GraphML)"},
+        {"rel": "EM/DosCo", "what": "the documents of the dossier (D.01, D.02.03 …)"},
+        {"rel": "EM/proxies", "what": "the 3D proxies of the units (<unit>.glb)"},
+        {"rel": "RB", "what": "reality-based: the survey (LOD0, LOD1 …, textures, tiles)"},
+        {"rel": "SB", "what": "source-based: models made from sources (libraries, assets)"},
+        {"rel": "RM", "what": "representation models (and their tiles, .3tz)"},
+        {"rel": "GIS", "what": "the external layers of the em.json (shapefiles, GeoPackage, GeoJSON, georeferenced rasters)"}
+      ],
+      "files": ["README.md", "LICENCE.md"],
+      "variants_dir": "versions"
+    }
+  ]
+}

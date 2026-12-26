@@ -96,6 +96,12 @@ def search_bases(root: str) -> List[str]:
     root = os.path.abspath(os.path.expanduser(root))
     order = ("EM", "EM/DosCo", "EM/proxies", "RM", "RB", "SB", "GIS")
     out = [os.path.join(root, *rel.split("/")) for rel in order]
+    if not os.path.isdir(out[0]):
+        # LF1 · a numbered tree (06_EM, 05_RB … of the Basilica): the same
+        # folders under their real names
+        from .places.tree import recognise
+        mapping = recognise(root)["mapping"]
+        out = [os.path.join(root, *(mapping.get(rel) or rel).split("/")) for rel in order]
     out.append(root)
     return [p for p in out if os.path.isdir(p)]
 
@@ -103,17 +109,27 @@ def search_bases(root: str) -> List[str]:
 def find_project_root(path: str) -> Optional[str]:
     """The project an em.json, a .blend or a folder belongs to: the nearest
     folder (the path itself or one above it) that has an ``EM/`` folder, or
-    whose own name is ``EM`` (then its parent). None when there is none."""
+    whose own name is ``EM`` (then its parent). A numbered ``EM`` (``06_EM``)
+    counts the same (LF1). None when there is none."""
     if not path:
         return None
     here = os.path.abspath(os.path.expanduser(path))
     if os.path.isfile(here):
         here = os.path.dirname(here)
+    from .places.tree import is_em_folder_name
     for _ in range(8):
         if os.path.basename(here) == "EM" and os.path.isdir(here):
             return os.path.dirname(here)
         if os.path.isdir(os.path.join(here, "EM")):
             return here
+        # LF1 · the numbered form of the tree: 06_EM (the Basilica Iulia)
+        if is_em_folder_name(os.path.basename(here)) and os.path.isdir(here):
+            return os.path.dirname(here)
+        try:
+            if any(is_em_folder_name(e.name) for e in os.scandir(here) if e.is_dir()):
+                return here
+        except OSError:
+            pass
         parent = os.path.dirname(here)
         if parent == here:
             break
@@ -372,21 +388,25 @@ its own (documents of third parties keep theirs).
 
 
 def create_project(parent: str, name: str, *, licence: str = "CC BY 4.0",
-                   existing_ok: bool = False) -> Dict[str, Any]:
+                   existing_ok: bool = False,
+                   dirs: Optional[Tuple[Tuple[str, str], ...]] = None) -> Dict[str, Any]:
     """«New EM project…»: the standard tree under ``parent/name``, with a
     README.md and a LICENCE.md. An existing folder is never touched unless
     ``existing_ok`` — and then only what is missing is ADDED, nothing is
-    overwritten. → ``{root, made: [...], kept: [...]}``."""
+    overwritten. ``dirs`` are the folders of another version of the tree
+    (:func:`s3dgraphy.places.tree.create`); by default today's. → ``{root,
+    made: [...], kept: [...]}``."""
+    dirs = tuple(dirs) if dirs else STANDARD_DIRS
     root = os.path.join(os.path.abspath(os.path.expanduser(parent)), name)
     if os.path.exists(root) and not existing_ok:
         raise FileExistsError(f"{root} exists: an existing project is not touched "
                               f"(use «Reorder by the EM standard…» for it)")
     made, kept = [], []
-    for rel, _what in STANDARD_DIRS:
+    for rel, _what in dirs:
         full = os.path.join(root, *rel.split("/"))
         (kept if os.path.isdir(full) else made).append(rel + "/")
         os.makedirs(full, exist_ok=True)
-    rows = "\n".join(f"| `{rel}/` | {what} |" for rel, what in STANDARD_DIRS)
+    rows = "\n".join(f"| `{rel}/` | {what} |" for rel, what in dirs)
     for fname, text in (("README.md", README_TEMPLATE.format(name=name, rows=rows)),
                         ("LICENCE.md", LICENCE_TEMPLATE.format(licence=licence))):
         full = os.path.join(root, fname)
