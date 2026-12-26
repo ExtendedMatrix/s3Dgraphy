@@ -5,7 +5,7 @@ AnnotationRegionNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.92, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.93, connections 1.6.84) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *The PLACE A READING LOOKED AT, in the source it read (geometry\_kind): a region of one image or page in NORMALISED image coordinates [0,1] (region2d, the default: shape\_kind rect\|polygon, rect [x,y,w,h] or points [[x,y], ...], page index), a passage of a text (passage: start, end, text — character offsets plus the quoted words), or a point, a line or an open polyline on a 3D model (point\|line\|poly…*
 
@@ -62,7 +62,7 @@ Fields
    * - ``text``
      - oa:hasSelector -> oa:TextQuoteSelector (oa:exact), at <region>/quote
    * - ``coords``
-     - geo:hasGeometry -> geo:Geometry at <region>/geometry, geo:asWKT '<CRS IRI> POINT Z (x y z)' \| 'MULTIPOINT Z (...)' \| 'LINESTRING Z (...)'^^geo:wktLiteral (GeoSPARQL 1.1); the CRS IRI is em:LocalSceneFrame for crs 'local', http://www.opengis.net/def/crs/EPSG/0/<n> for 'EPSG:<n>'
+     - geo:hasGeometry -> geo:Geometry at <region>/geometry, geo:asWKT '<CRS IRI> POINT Z (x y z)' \| 'MULTIPOINT Z (...)' \| 'LINESTRING Z (...)' \| 'POLYGON Z ((...))' \| 1.6.93 'MULTIPOLYGON Z (((...), ...), ...)' for a surface of several rings'^^geo:wktLiteral (GeoSPARQL 1.1); the CRS IRI is em:LocalSceneFrame for crs 'local', http://www.opengis.net/def/crs/EPSG/0/<n> for 'EPSG:<n>'
    * - ``vertex_count``
      - em:vertexCount
    * - ``length``
@@ -77,6 +77,8 @@ Fields
      - 1.6.50 · surface: crm:P43\_has\_dimension -> crm:E54\_Dimension at <region>/perimeter (P2\_has\_type 'perimeter', P91\_has\_unit the unit)
    * - ``area_unit``
      - 1.6.50 · the unit of the area: the unit squared (m2)
+   * - ``rings``
+     - 1.6.93 (MICRO-RIP5) · surface of several rings: data.rings = [[[x, y, z], ...], ...], islands counter-clockwise and holes clockwise around the normal of the largest ring; data.coords is rings[0]; absent for a surface of one ring. RDF: the same geo:asWKT of <region>/geometry, as '<CRS IRI> MULTIPOLYGON Z (((island), (hole), ...), ((island), ...))', every ring closed, in the order of data.rings (no em: term: GeoSPARQL has the shape)
 
 Edges
 -----

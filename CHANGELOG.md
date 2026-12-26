@@ -86,6 +86,28 @@ All notable changes to **s3dgraphy** are documented here.
   decision (21 September 2026).
 
 ### Added
+- **A surface with more than one ring** (MICRO-RIP5, E.D. 26 December 2026, on the first question
+  of EMStudio MICRO-PT126; node datamodel 1.6.93, em.ttl 1.6.53; 1.6.0.dev245). An
+  `AnnotationRegionNode` of `geometry_kind: "surface"` may carry `data.rings`, every ring of an
+  areal joined from several pieces: islands counter-clockwise and holes clockwise around the
+  surface's normal (the vector area of the largest ring, always an island). `data.coords` stays
+  the first ring, the largest, so today's readers keep reading an area; a surface of one ring is
+  written exactly as before, without `rings` (same data, same region id). The rings are put in
+  WKT's order (islands from the largest, each followed by its holes); only the order is set, never
+  a vertex nor a winding. The area is the islands' less the holes', the perimeter and
+  `vertex_count` every ring's. Refused with a sentence, never mended: a degenerate ring, two rings
+  that cross (within the new `coords.ring_cross_tolerance`, 0.01 m along the normal: further apart
+  they are two layers), a hole in no island; `ring_problems(rings)` says it before writing. WKT
+  `MULTIPOLYGON Z` (a `POLYGON Z` with holes is read too; `wkt_to_rings`), glTF one `LINE_LOOP`
+  per ring, the `.glb` above the threshold one primitive per ring, RDF and em.json there and back.
+  `check_rings`, `ring_roles`, `rings_area`, `rings_perimeter`, `rings_to_polygons`,
+  `surface_rings`; `place_reading(…, {"geometry_kind": "surface", "rings": […]})`; `measure()`
+  gives `ring_count`. No em: term (GeoSPARQL has the shape). **Behaviour change** of the em.json
+  reader (and of the RDF reader, which uses it): a node its constructor refuses is kept as a
+  generic node that keeps its type and all its data, with the warning, as a node of an unknown
+  type already was; until dev244 its constructor fields were dropped and the next save lost them.
+  Mappings re-stamped, version pins moved, node registry, docs-api and the generated report
+  refreshed. docs/surface-rings.md; tests/test_rip5_piu_contorni.py.
 - **The name of the site a resource comes from** (MICRO-RIP4 point 3, E.D. 26 December 2026,
   proposed by EMStudio MICRO-PT123). `ResourceNode.properties.origin_site` (`data.origin_site`,
   RDF `em:originSite`, a plain literal): the name beside the fence `scope: other-HDT`, written only

@@ -498,6 +498,7 @@ Table of Contents
    model-card
    repair
    no-cycle
+   surface-rings
    s3dgraphy_integration_emtools
 
 .. toctree::
