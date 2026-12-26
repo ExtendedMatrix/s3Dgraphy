@@ -2449,13 +2449,18 @@ class RDFImporter:
         the exporter's 3D-reading branch (see geometry/wkt.py). Absent when the
         vertices are a .glb resource (above the threshold)."""
         from ..exporter.rdf_exporter import GEO
-        from ..geometry.wkt import WktError, wkt_to_coords
+        from ..geometry.wkt import WktError, wkt_to_coords, wkt_to_rings
         for geom in store.objects(ref, GEO.hasGeometry):
             wkt = self._one_literal(store, geom, GEO.asWKT)
             if wkt is None:
                 continue
             try:
-                crs, _shape, coords = wkt_to_coords(wkt)
+                crs, shape, coords = wkt_to_coords(wkt)
+                if shape == "MULTIPOLYGON" or (shape == "POLYGON" and str(wkt).count("(") > 2):
+                    # 1.6.93 (MICRO-RIP5): a surface of several rings
+                    crs, _shape, rings = wkt_to_rings(wkt)
+                    if len(rings) > 1:
+                        return {"coords": rings[0], "rings": rings, "crs": crs}
             except WktError as exc:
                 self.warnings.append(f"node '{node_id}': geometry not readable ({exc})")
                 return {}

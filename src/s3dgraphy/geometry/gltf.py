@@ -15,7 +15,9 @@ told about:
     point      → mode 0  POINTS
     line       → mode 3  LINE_STRIP  (two vertices; mode 1 LINES is read too)
     polyline   → mode 3  LINE_STRIP  (an OPEN chain)
-    surface    → mode 2  LINE_LOOP   (a CLOSED ring, node datamodel 1.6.50)
+    surface    → mode 2  LINE_LOOP   (a CLOSED ring, node datamodel 1.6.50;
+                                      one LINE_LOOP per ring when the surface
+                                      has several, 1.6.93, MICRO-RIP5)
     convex     → mode 4  TRIANGLES   (one primitive per hull: its convex hull,
                                       triangulated here, outward-facing)
 
@@ -266,8 +268,16 @@ def geometry_to_gltf(node: Any) -> bytes:
             raise ReadingGlbError(
                 f"'{name}' has no coords: its vertices are in a .glb resource, "
                 f"which is already the glTF")
-        from ..nodes.annotation_region_node import AnnotationRegionError, check_coords
+        from ..nodes.annotation_region_node import (AnnotationRegionError, check_coords,
+                                                     check_rings)
+        rings = data.get("rings") or getattr(node, "rings", None)
         try:
+            if kind == "surface" and rings and len(rings) > 1:
+                # 1.6.93 (MICRO-RIP5): one closed line per ring, in the
+                # node's order (the first is coords)
+                loops = [(LINE_LOOP, r) for r in check_rings(rings)]
+                return _glb(loops, name=name, extras={"geometry_kind": kind},
+                            node_extras={READING_KIND_EXTRA: kind})
             pts = check_coords(kind, coords)
         except AnnotationRegionError as exc:
             raise ReadingGlbError(str(exc))
@@ -425,8 +435,10 @@ def _node_kind(doc: Dict[str, Any]) -> Optional[str]:
 def gltf_to_geometry(data: bytes, kind: Optional[str] = None) -> Dict[str, Any]:
     """A .glb → what the node's data holds, for `kind`.
 
-    * ``point`` / ``line`` / ``polyline`` → ``{"geometry_kind", "coords"}``
-      from the first primitive of that kind's modes. A polyline (or a line)
+    * ``point`` / ``line`` / ``polyline`` / ``surface`` → ``{"geometry_kind",
+      "coords"}`` from the first primitive of that kind's modes; a surface of
+      several LINE_LOOPs also gives ``rings`` (all of them, in the node's
+      order; ``coords`` is the first — node datamodel 1.6.93, MICRO-RIP5). A polyline (or a line)
       that comes as ``LINES`` pairs — Blender's export of an edges-only mesh —
       is stitched into one ordered chain (:func:`stitch_lines`); when the pairs
       are not one open chain the result is ``{"geometry_kind", "pieces",
@@ -459,6 +471,21 @@ def gltf_to_geometry(data: bytes, kind: Optional[str] = None) -> Dict[str, Any]:
         raise ReadingGlbError(f"kind must be one of {list(READ_MODES)}, got {kind!r}")
     prims = [p for mesh in doc.get("meshes") or [] for p in mesh.get("primitives") or []]
     wanted = READ_MODES[kind]
+    if kind == "surface":
+        loops = [_positions(doc, binary, p) for p in prims
+                 if p.get("mode", TRIANGLES) == LINE_LOOP]
+        if len(loops) > 1:
+            # 1.6.93 (MICRO-RIP5): several closed lines are the rings of one
+            # surface, judged as the node judges them
+            from ..nodes.annotation_region_node import AnnotationRegionError, check_rings
+            try:
+                rings = check_rings(loops)
+            except AnnotationRegionError as exc:
+                raise ReadingGlbError(str(exc))
+            out = {"geometry_kind": kind, "coords": rings[0], "rings": rings}
+            if warnings:
+                out["warnings"] = warnings
+            return out
     if kind != "convex":
         for prim in prims:
             mode = prim.get("mode", TRIANGLES)

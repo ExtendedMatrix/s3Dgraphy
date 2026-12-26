@@ -86,10 +86,29 @@ def _triple(p) -> str:
     return " ".join(_num(v) for v in p)
 
 
-def coords_to_wkt(kind: str, coords: List[List[float]], crs: Optional[str] = None) -> str:
+def coords_to_wkt(kind: str, coords: List[List[float]], crs: Optional[str] = None,
+                  rings: Optional[List[List[List[float]]]] = None) -> str:
     """``POINT Z`` (one point), ``MULTIPOINT Z`` (several), ``LINESTRING Z``
     (a line or a polyline), ``POLYGON Z`` (a surface: one ring, closed),
-    prefixed with the CRS IRI."""
+    prefixed with the CRS IRI.
+
+    A surface of several ``rings`` (node datamodel 1.6.93, MICRO-RIP5) is a
+    ``MULTIPOLYGON Z``: one polygon per island, its holes after it, every ring
+    closed, in the order of the node's rings (``check_rings``' order, which is
+    WKT's own: so the literal reads back as the same list)."""
+    if kind == "surface" and rings and len(rings) > 1:
+        from ..nodes.annotation_region_node import (AnnotationRegionError, check_rings,
+                                                     rings_to_polygons)
+        try:
+            ordered = check_rings(rings)
+        except AnnotationRegionError as exc:
+            raise WktError(str(exc))
+        polys = rings_to_polygons(ordered)
+        body = "MULTIPOLYGON Z (" + ", ".join(
+            "(" + ", ".join("(" + ", ".join(_triple(p) for p in list(r) + [r[0]]) + ")"
+                            for r in poly) + ")"
+            for poly in polys) + ")"
+        return f"<{crs_iri(crs)}> {body}"
     if not coords:
         raise WktError("no coordinates")
     if kind == "point":
@@ -119,22 +138,54 @@ def _parse_triples(text: str) -> List[List[float]]:
 def wkt_to_coords(literal: str) -> Tuple[str, str, List[List[float]]]:
     """The inverse of :func:`coords_to_wkt`: ``(crs, shape, coords)`` with
     ``shape`` one of ``POINT`` / ``MULTIPOINT`` / ``LINESTRING`` / ``POLYGON``
-    (a surface's ring, given back OPEN: the repeated first vertex dropped)."""
+    (a surface's ring, given back OPEN: the repeated first vertex dropped).
+    A surface of several rings (``MULTIPOLYGON Z``, or a ``POLYGON Z`` with
+    holes) gives its FIRST ring, the node's ``coords``: :func:`wkt_to_rings`
+    gives them all."""
     m = _WKT_RE.match(literal or "")
     if not m:
         raise WktError(f"not a WKT literal: {literal!r}")
     iri, shape, z, body = m.group(1), m.group(2).upper(), m.group(3), m.group(4)
-    if shape not in ("POINT", "MULTIPOINT", "LINESTRING", "POLYGON") or not z:
-        raise WktError(f"only POINT Z, MULTIPOINT Z, LINESTRING Z and POLYGON Z are read, got {shape}")
+    if shape not in ("POINT", "MULTIPOINT", "LINESTRING", "POLYGON", "MULTIPOLYGON") or not z:
+        raise WktError(f"only POINT Z, MULTIPOINT Z, LINESTRING Z, POLYGON Z and "
+                       f"MULTIPOLYGON Z are read, got {shape}")
+    inner = body.strip()
+    if shape == "MULTIPOLYGON" or (shape == "POLYGON" and "(" in inner[1:-1]):
+        # 1.6.93 (MICRO-RIP5): a surface of several rings; its coords are the
+        # first ring (wkt_to_rings gives them all)
+        crs, _shape, rings = wkt_to_rings(literal)
+        return crs, shape, rings[0]
     if shape == "POLYGON":
-        inner = body.strip()
-        if not (inner.startswith("(") and inner.endswith(")")) or "(" in inner[1:-1]:
-            raise WktError("a surface is ONE ring: POLYGON Z ((x y z, …))")
+        if not (inner.startswith("(") and inner.endswith(")")):
+            raise WktError("a surface is a ring: POLYGON Z ((x y z, …))")
         ring = _parse_triples(inner[1:-1])
         if len(ring) > 1 and ring[0] == ring[-1]:
             ring = ring[:-1]
         return crs_of_iri(iri), shape, ring
     return crs_of_iri(iri), shape, _parse_triples(body)
+
+
+def wkt_to_rings(literal: str) -> Tuple[str, str, List[List[List[float]]]]:
+    """A surface's literal → ``(crs, shape, rings)``: ``POLYGON Z`` (one ring,
+    or a ring with holes) or ``MULTIPOLYGON Z`` (node datamodel 1.6.93,
+    MICRO-RIP5), every ring given back OPEN, in the order written — the inverse
+    of :func:`coords_to_wkt` with ``rings``. ``rings[0]`` is the node's
+    ``coords``. The rings are not judged here: the node does that
+    (``check_rings``)."""
+    m = _POLY_RE.match(literal or "")
+    if not m or not m.group(3):
+        raise WktError(f"a surface is POLYGON Z or MULTIPOLYGON Z, got {literal!r}")
+    _crs, shape, polys = wkt_to_polygons(literal)
+    rings: List[List[List[float]]] = []
+    for poly in polys:
+        for ring in poly:
+            ring = [list(p) for p in ring]
+            if len(ring) > 1 and ring[0] == ring[-1]:
+                ring = ring[:-1]
+            rings.append(ring)
+    if not rings:
+        raise WktError("a surface with no ring")
+    return _crs, shape, rings
 
 
 # ── a place in the world: absolute_position (MICRO-PT23) ─────────────────

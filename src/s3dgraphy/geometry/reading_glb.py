@@ -8,7 +8,8 @@ nothing is encoded in a way somebody has to be told about:
     line      → mode 1  LINES       (exactly two vertices: one segment)
     polyline  → mode 3  LINE_STRIP  (an OPEN chain; LINE_LOOP, mode 2, would close it)
     surface   → mode 2  LINE_LOOP   (a CLOSED ring: the area's outline, node
-                                     datamodel 1.6.50)
+                                     datamodel 1.6.50; one primitive per ring
+                                     when it has several, 1.6.93, MICRO-RIP5)
 
 ATON and Blender read these as they are.
 
@@ -69,28 +70,37 @@ def _pad(data: bytes, fill: bytes) -> bytes:
 
 
 def glb_bytes(kind: str, vertices: Sequence[Sequence[float]], *,
-              name: str = "reading") -> bytes:
-    """The GLB for one reading: one node, one mesh, one primitive."""
-    pts = _check(kind, vertices)
-    flat = [v for p in pts for v in p]
-    binary = struct.pack(f"<{len(flat)}f", *flat)
-    # min/max are REQUIRED on a POSITION accessor; computed on the float32
-    # values actually stored, so a validator's own check agrees with them.
-    stored = struct.unpack(f"<{len(flat)}f", binary)
-    cols = [stored[i::3] for i in range(3)]
+              name: str = "reading",
+              rings: Sequence[Sequence[Sequence[float]]] = None) -> bytes:
+    """The GLB for one reading: one node, one mesh, one primitive — one per
+    ring for a surface of several ``rings`` (1.6.93, MICRO-RIP5; then
+    `vertices` is not read: the first ring is the node's coords)."""
+    parts = ([_check(kind, r) for r in rings] if kind == "surface" and rings
+             and len(rings) > 1 else [_check(kind, vertices)])
+    binary = b""
+    prims, accessors, views = [], [], []
+    for pts in parts:
+        flat = [v for p in pts for v in p]
+        chunk = struct.pack(f"<{len(flat)}f", *flat)
+        # min/max are REQUIRED on a POSITION accessor; computed on the float32
+        # values actually stored, so a validator's own check agrees with them.
+        stored = struct.unpack(f"<{len(flat)}f", chunk)
+        cols = [stored[i::3] for i in range(3)]
+        views.append({"buffer": 0, "byteOffset": len(binary), "byteLength": len(chunk),
+                      "target": _ARRAY_BUFFER})
+        accessors.append({"bufferView": len(views) - 1, "componentType": _FLOAT,
+                          "count": len(pts), "type": "VEC3",
+                          "min": [min(c) for c in cols], "max": [max(c) for c in cols]})
+        prims.append({"attributes": {"POSITION": len(accessors) - 1}, "mode": MODES[kind]})
+        binary += chunk
     doc: Dict[str, Any] = {
         "asset": {"version": "2.0", "generator": "s3dgraphy reading_glb"},
         "scene": 0,
         "scenes": [{"nodes": [0]}],
         "nodes": [{"mesh": 0, "name": name}],
-        "meshes": [{"name": name,
-                    "primitives": [{"attributes": {"POSITION": 0},
-                                    "mode": MODES[kind]}]}],
-        "accessors": [{"bufferView": 0, "componentType": _FLOAT, "count": len(pts),
-                       "type": "VEC3", "min": [min(c) for c in cols],
-                       "max": [max(c) for c in cols]}],
-        "bufferViews": [{"buffer": 0, "byteOffset": 0, "byteLength": len(binary),
-                         "target": _ARRAY_BUFFER}],
+        "meshes": [{"name": name, "primitives": prims}],
+        "accessors": accessors,
+        "bufferViews": views,
         "buffers": [{"byteLength": len(binary)}],
         "extras": {"s3dgraphy": {"geometry_kind": kind}},
     }
@@ -105,7 +115,9 @@ def glb_bytes(kind: str, vertices: Sequence[Sequence[float]], *,
 def parse_glb(data: bytes) -> Dict[str, Any]:
     """GLB bytes → ``{"geometry_kind", "vertices"}``. The inverse of
     :func:`glb_bytes`; also reads any GLB whose first primitive is POINTS,
-    LINES, LINE_LOOP or LINE_STRIP with a float VEC3 POSITION."""
+    LINES, LINE_LOOP or LINE_STRIP with a float VEC3 POSITION. A surface of
+    several LINE_LOOP primitives also gives ``rings`` (every loop, in the
+    file's order); ``vertices`` is then the first (1.6.93, MICRO-RIP5)."""
     if len(data) < 20:
         raise ReadingGlbError("not a GLB: too short")
     magic, version, total = struct.unpack_from("<III", data, 0)
@@ -134,18 +146,35 @@ def parse_glb(data: bytes) -> Dict[str, Any]:
             f"primitive mode {mode} is not a reading's (0 POINTS, 1 LINES, 2 LINE_LOOP, 3 LINE_STRIP)")
     if acc.get("componentType") != _FLOAT or acc.get("type") != "VEC3":
         raise ReadingGlbError("POSITION is not a float VEC3")
-    count = int(acc["count"])
-    start = int(view.get("byteOffset", 0)) + int(acc.get("byteOffset", 0))
-    stride = int(view.get("byteStride") or 12)
-    vertices = [list(struct.unpack_from("<3f", binary, start + i * stride))
+    def read(acc, view):
+        count = int(acc["count"])
+        start = int(view.get("byteOffset", 0)) + int(acc.get("byteOffset", 0))
+        stride = int(view.get("byteStride") or 12)
+        return [list(struct.unpack_from("<3f", binary, start + i * stride))
                 for i in range(count)]
-    return {"geometry_kind": _KINDS[mode], "vertices": vertices}
+
+    vertices = read(acc, view)
+    out: Dict[str, Any] = {"geometry_kind": _KINDS[mode], "vertices": vertices}
+    if mode == MODES["surface"]:
+        rings = [vertices]
+        for other in doc["meshes"][0]["primitives"][1:]:
+            if other.get("mode", 4) != mode:
+                continue
+            try:
+                oacc = doc["accessors"][other["attributes"]["POSITION"]]
+                rings.append(read(oacc, doc["bufferViews"][oacc["bufferView"]]))
+            except (KeyError, IndexError, TypeError) as exc:
+                raise ReadingGlbError(f"a ring without a readable POSITION ({exc})")
+        if len(rings) > 1:
+            out["rings"] = rings
+    return out
 
 
 def write_glb(path: str, kind: str, vertices: Sequence[Sequence[float]], *,
-              name: str = "reading") -> str:
+              name: str = "reading",
+              rings: Sequence[Sequence[Sequence[float]]] = None) -> str:
     """Write the reading's GLB at `path` (folders made as needed)."""
-    data = glb_bytes(kind, vertices, name=name)
+    data = glb_bytes(kind, vertices, name=name, rings=rings)
     folder = os.path.dirname(os.path.abspath(path))
     os.makedirs(folder, exist_ok=True)
     with open(path, "wb") as fh:

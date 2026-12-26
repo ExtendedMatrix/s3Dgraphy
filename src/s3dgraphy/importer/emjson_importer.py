@@ -200,16 +200,25 @@ def _instantiate(node_type: str, payload: Dict[str, Any],
             kwargs[pname] = _NEUTRAL_DEFAULTS[pname]
         else:
             kwargs[pname] = None
+    refused = False
     try:
         node = cls(**kwargs)
-    except Exception as exc:  # pragma: no cover — defensive
+    except Exception as exc:
+        # MICRO-RIP5 (26 Dec 2026): a node its constructor REFUSES (a surface
+        # whose rings cross, say) is kept as a generic node that keeps its type
+        # and ALL its data, as a node of an unknown type is (em.json 1.1, §3):
+        # the reader says why, and writing the file back loses nothing. Until
+        # dev244 it became a base Node whose constructor fields were dropped,
+        # so the next save lost the geometry without a word.
         warnings.append(
             f"constructor failed for '{payload.get('id')}' "
-            f"({node_type}): {exc}; degraded to base Node"
+            f"({node_type}): {exc}; kept as a generic node with its type and "
+            f"data, not judged"
         )
         node = Node(payload["id"], payload.get("name", payload["id"]),
                     payload.get("description", ""))
-    if cls is Node and node_type and node_type != "Node":
+        refused = True
+    if (cls is Node or refused) and node_type and node_type != "Node":
         # em.json 1.1, §3 (MICRO specifica em.json, 24 Oct 2026): a node of a
         # type this datamodel does not know is kept as a generic node AND keeps
         # its type, so that writing the file back does not turn a newer tool's
@@ -226,7 +235,8 @@ def _instantiate(node_type: str, payload: Dict[str, Any],
 
     # Restore remaining data keys: known attributes as attributes, the rest
     # into node.data (creating it when the class has none).
-    consumed = set(kwargs) | {"id", "name", "description"}
+    consumed = ({"id", "name", "description"} if refused
+                else set(kwargs) | {"id", "name", "description"})
     leftover = {k: v for k, v in data.items() if k not in consumed}
     if leftover:
         if not isinstance(getattr(node, "data", None), dict):

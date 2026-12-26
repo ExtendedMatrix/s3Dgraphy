@@ -2874,8 +2874,12 @@ class RDFExporter:
                     geom = URIRef(str(node_iri) + "/geometry")
                     ctx.add((node_iri, GEO.hasGeometry, geom))
                     ctx.add((geom, RDF.type, GEO.Geometry))
+                    # 1.6.93 (MICRO-RIP5): a surface of several rings leaves
+                    # as one MULTIPOLYGON Z literal
+                    rings = getattr(node, "rings", None) or data.get("rings")
                     ctx.add((geom, GEO.asWKT, Literal(
-                        coords_to_wkt(geometry_kind, coords, getattr(node, "crs", None)),
+                        coords_to_wkt(geometry_kind, coords, getattr(node, "crs", None),
+                                      rings=rings if geometry_kind == "surface" else None),
                         datatype=GEO.wktLiteral)))
                 vc = getattr(node, "vertex_count", None)
                 if vc is not None:
