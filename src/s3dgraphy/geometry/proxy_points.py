@@ -101,6 +101,17 @@ class ProxyPointsResult:
     warnings: List[str] = field(default_factory=list)
     #: MICRO-PT14 · the extractors already in the graph the combiner combines (snapped to)
     cited_extractors: List[str] = field(default_factory=list)
+    #: MICRO-MIS1 · False when a measure conflicts with the unit's: NOTHING was written
+    written: bool = True
+    #: MICRO-MIS1 · the conflicts, each with its three ways (``use_unit``, ``correct``, ``drawing_only``)
+    conflicts: List[Dict[str, Any]] = field(default_factory=list)
+    #: MICRO-MIS1 · quale → the unit's property of the measure / the extractor that reads it for the proxy
+    measure_properties: Dict[str, str] = field(default_factory=dict)
+    measure_extractors: Dict[str, str] = field(default_factory=dict)
+    #: MICRO-MIS1 · the computation_parameter of the family proxy_construction on the combiner
+    parameter_ids: List[str] = field(default_factory=list)
+    #: MICRO-MIS1 · the provenance a correction detached from the unit's property (left in the graph)
+    detached: List[str] = field(default_factory=list)
 
     def as_dict(self) -> Dict[str, Any]:
         return {
@@ -110,6 +121,10 @@ class ProxyPointsResult:
             "documents": list(self.documents), "property_created": self.property_created,
             "group_created": self.group_created, "warnings": list(self.warnings),
             "cited_extractors": list(self.cited_extractors),
+            "written": self.written, "conflicts": [dict(c) for c in self.conflicts],
+            "measure_properties": dict(self.measure_properties),
+            "measure_extractors": dict(self.measure_extractors),
+            "parameter_ids": list(self.parameter_ids), "detached": list(self.detached),
         }
 
 
@@ -187,6 +202,10 @@ def proxy_from_points(
     document_extractor_description: Optional[str] = None,
     document_reading: Optional[Dict[str, Any]] = None,
     cited_extractors: Sequence[str] = (),
+    measures: Sequence[Dict[str, Any]] = (),
+    parameters: Optional[Dict[str, Any]] = None,
+    decisions: Optional[Dict[str, str]] = None,
+    read_at: Optional[str] = None,
 ) -> ProxyPointsResult:
     """Write the paradata of a proxy drawn from `points` on the unit `unit_id`.
 
@@ -222,6 +241,56 @@ def proxy_from_points(
     proxy's geometry, and nothing else. NO ATTRIBUTION: their properties,
     their units and their paradata groups are left as they are (the unit is
     tied to them later, by a person, through a property).
+
+    MICRO-MIS1 (E.D. 26 Dec 2026, «le misure sono dell'oggetto, il proxy le
+    combina») — three more arguments; without them the graph written is the
+    same as before:
+
+    ``measures``: ``[{"quale", "value", "unit", "source"}]`` — a MEASURE of the
+    object (``height``, ``thickness``, ``depth``, ``length``), its value and unit
+    (``m`` by default; ``cm``, ``mm``, ``ft``) and where it comes from:
+    ``{"kind": "property", "property_id"}`` (a property the unit already has),
+    ``{"kind": "points", "extractor_ids": [...]}`` (extractors already in the
+    graph — a spot height; never the proxy's own points: the proxy combines
+    the points, not the measure that derives from them, see
+    :func:`s3dgraphy.geometry.proxy_recipe.write_measure`),
+    ``{"kind": "document", "document_id", "name"?, "description"?}`` (one
+    extractor ``extracted_from`` it) or ``{"kind": "author", "author_id"}``
+    (a person who declares it: ``has_author``). The property is written on the
+    unit when it has none of that quale, then ONE extractor (``<unit>.<quale>``)
+    reads it (``extracted_from`` the property, ``data.read_value`` /
+    ``read_at``) and the combiner combines it.
+
+    A measure already written with another value is NEVER overwritten: when
+    the unit has it (compared in metres: 60 cm = 0.60 m), nothing at all is
+    written and the result has ``written`` False and ``conflicts``, each with
+    the three ways of the design note. The caller passes the choice back in
+    ``decisions`` (``{quale: way}``): ``use_unit`` (the proxy reads the unit's
+    value: redraw with it), ``correct`` (the unit's property takes the new
+    value and the new source; its former provenance is detached, left in the
+    graph and listed in ``detached``), ``drawing_only`` (the value stays a
+    parameter of the combiner, origin ``declared``; the unit is untouched).
+
+    A measure whose provenance passes through the proxy of the same unit is
+    refused with its path (no cycle).
+
+    ``parameters``: ``{key: value | {"value", "origin", "note"}}`` — the
+    drawing choices, ``computation_parameter`` of the family
+    ``proxy_construction`` on the combiner (keys of em_qualia_types 1.6.38:
+    ``head_reading``, ``pivot``, ``view_side``, ``offset``, and ``height``,
+    ``thickness``, ``depth`` only when they are not measures of the object;
+    origin ``declared`` · ``remembered`` · ``calibrated`` · ``default``,
+    ``declared`` when a bare value is given).
+
+    A point with ``"annotated": False`` is KEPT without an extractor of its
+    own (rule 8 of the design note): the points of one role on one document
+    become ONE extractor (``point_type`` the role) whose place is a
+    ``polyline`` (a ``point`` for one) of their ``coords`` in click order —
+    so the shape can be made again (:func:`s3dgraphy.geometry.proxy_recipe.proxy_recipe`).
+    Such a point needs ``coords``.
+
+    With measures or parameters the combiner is always written (it is what
+    combines and carries them), also for a proxy of the document alone.
 
     Raises ``ValueError`` before writing anything when the unit is not a
     stratigraphic unit, there is no point, no document and no cited
@@ -275,16 +344,31 @@ def proxy_from_points(
                 ok = False
             if not ok:
                 raise ValueError(f"proxy from points: point {k} has coords that are not [x, y, z]")
+    for k, p in enumerate(pts):
+        if p.get("annotated") is False and p.get("coords") is None:
+            raise ValueError(f"proxy from points: point {k} is kept without annotation and has no coords")
     warnings: List[str] = []
     unit_name = getattr(unit, "name", "") or unit_id
     name = proxy_name or unit_name
+
+    # ── MICRO-MIS1 · the measures and the parameters, judged before writing ──
+    from . import proxy_recipe as _pr
+    plan = _pr._plan_measures(graph, unit_id, measures or (), decisions or {}, cited)
+    if plan["conflicts"]:
+        return ProxyPointsResult(property_id="", combiner_id=None, combiner_name=None, group_id="",
+                                 written=False, conflicts=plan["conflicts"])
+    params = _pr._normalise_parameters(parameters or {}, plan)
 
     # ── the extractors, one per point, each extracted from its document ──────
     extractor_ids: List[str] = []
     region_ids: List[str] = []
     documents: List[str] = []
     per_doc: Dict[str, int] = {}
+    kept: Dict[tuple, List[Dict[str, Any]]] = {}
     for p in pts:
+        if p.get("annotated") is False:
+            kept.setdefault((str(p.get("point_type") or "point"), str(p["document_id"])), []).append(p)
+            continue
         doc_id = str(p["document_id"])
         if doc_id not in documents:
             documents.append(doc_id)
@@ -326,6 +410,34 @@ def proxy_from_points(
             if rid:
                 region_ids.append(rid)
 
+    # ── MICRO-MIS1 · the points kept without annotation: one extractor per role and document ─
+    for (point_type, doc_id), group_pts in kept.items():
+        from ..annotation.reading import place_reading
+        if doc_id not in documents:
+            documents.append(doc_id)
+        per_doc[doc_id] = per_doc.get(doc_id, 0) + 1
+        doc_name = getattr(graph.find_node_by_id(doc_id), "name", "") or doc_id
+        ext_id = make()
+        ext = ExtractorNode(node_id=ext_id, name=f"{doc_name}.{per_doc[doc_id]}",
+                            description=f"The {len(group_pts)} {point_type} point(s) of the proxy {name!r}, "
+                                        f"kept without annotation")
+        ext.attributes["point_type"] = point_type
+        ext.attributes["purpose"] = purpose
+        if author:
+            ext.data["author"] = author
+        graph.add_node(ext)
+        _edge(graph, ext_id, doc_id, "extracted_from", warnings)
+        extractor_ids.append(ext_id)
+        verts = [[float(c) for c in q["coords"]] for q in group_pts]
+        on = str(group_pts[0].get("on_id") or doc_id)
+        if graph.find_node_by_id(on) is None:
+            on = doc_id
+        geo = {"geometry_kind": "point" if len(verts) == 1 else "polyline", "vertices": verts}
+        placed = place_reading(graph, ext_id, on, geo, author=author)
+        rid = getattr(placed, "region_id", None)
+        if rid:
+            region_ids.append(rid)
+
     # ── MICRO-PX1c · the proxy as a whole, extracted from its document ───────
     if document_id and str(document_id) not in documents:
         doc_id = str(document_id)
@@ -362,7 +474,7 @@ def proxy_from_points(
     # ── the combiner (only the proxy's document, no point: the property reaches it directly) ─
     combiner_id: Optional[str] = None
     combiner_name: Optional[str] = None
-    if pts or cited or len(extractor_ids) > 1:
+    if pts or cited or len(extractor_ids) > 1 or plan["items"] or params:
         combiner_id = make()
         combiner_name = next_combiner_name(graph)
         combiner = CombinerNode(node_id=combiner_id, name=combiner_name,
@@ -381,6 +493,15 @@ def proxy_from_points(
                 _edge(graph, combiner_id, ext_id, "combines", warnings)
         if cited:
             combiner.data["cited_extractors"] = list(cited)
+
+    # ── MICRO-MIS1 · the measures of the unit, read by the combiner ──────────
+    measured = _pr._write_measures(graph, unit, plan, combiner_id, purpose=purpose, author=author,
+                                   make=make, warnings=warnings, read_at=read_at, edge=_edge)
+    parameter_ids: List[str] = []
+    if params and combiner_id:
+        from ..readings import write_descriptor, descriptor_ids
+        write_descriptor(graph, combiner_id, _pr.PROXY_FAMILY, params)
+        parameter_ids = descriptor_ids(graph, combiner_id, _pr.PROXY_FAMILY)
 
     # ── the property (reused when the unit has one) ──────────────────────────
     prop = proxy_geometry_property(graph, unit_id)
@@ -409,7 +530,8 @@ def proxy_from_points(
             if e.edge_source == unit_id and e.edge_type == "is_in_activity":
                 _edge(graph, group.node_id, e.edge_target, "is_in_activity", warnings)
                 break
-    for child in [prop.node_id, *([combiner_id] if combiner_id else []), *extractor_ids]:
+    for child in [prop.node_id, *([combiner_id] if combiner_id else []), *extractor_ids,
+                  *measured["group_members"]]:
         _edge(graph, child, group.node_id, "is_in_paradata_nodegroup", warnings)
 
     return ProxyPointsResult(property_id=prop.node_id, combiner_id=combiner_id,
@@ -417,4 +539,7 @@ def proxy_from_points(
                              extractor_ids=extractor_ids, region_ids=region_ids,
                              documents=documents, property_created=created,
                              group_created=group_created, warnings=warnings,
-                             cited_extractors=cited)
+                             cited_extractors=cited,
+                             measure_properties=measured["properties"],
+                             measure_extractors=measured["extractors"],
+                             parameter_ids=parameter_ids, detached=measured["detached"])

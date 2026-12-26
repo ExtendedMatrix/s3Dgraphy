@@ -225,6 +225,9 @@ def validate(graph: Graph) -> Dict[str, Any]:
     # removed, the reasoning comes back to itself, two owners nobody declared
     from .property_source import diagnose, message
     warnings.extend(message(r) for r in diagnose(graph))
+    # MICRO-MIS1: a measure a proxy combines whose provenance passes through it
+    from .geometry.proxy_recipe import cycle_message, proxy_measure_cycles
+    warnings.extend(cycle_message(graph, r) for r in proxy_measure_cycles(graph))
     warnings.extend(_dtc_warnings(graph))
     warnings.extend(_license_warnings(graph))
     warnings.extend(_camera_gps_warnings(graph))
@@ -2318,7 +2321,11 @@ def proxy_from_points(graph: Graph, unit_id: str, points: List[Dict[str, Any]], 
                       document_extractor_name: Optional[str] = None,
                       document_extractor_description: Optional[str] = None,
                       document_reading: Optional[Dict[str, Any]] = None,
-                      cited_extractors: Optional[List[str]] = None):
+                      cited_extractors: Optional[List[str]] = None,
+                      measures: Optional[List[Dict[str, Any]]] = None,
+                      parameters: Optional[Dict[str, Any]] = None,
+                      decisions: Optional[Dict[str, str]] = None,
+                      read_at: Optional[str] = None):
     """The paradata of a proxy drawn from clicked points — ONE chain for EM
     Tools' Proxy Box Creator and EMStudio's «Wall from plan» (MICRO-PX1): one
     extractor per point (``extracted_from`` the document it fell on; point_type,
@@ -2332,7 +2339,12 @@ def proxy_from_points(graph: Graph, unit_id: str, points: List[Dict[str, Any]], 
     the place of its reading (an areal's contour, ``surface``). MICRO-PT14:
     ``cited_extractors`` the extractors already in the graph a drawing tool
     snapped to — combined by the combiner, not written again, no
-    attribution. Returns a
+    attribution. MICRO-MIS1: ``measures`` (the unit's measures the proxy
+    combines, written on the unit when missing, never over a different value:
+    ``written`` False and ``conflicts`` with three ways, the choice back in
+    ``decisions``), ``parameters`` (the drawing choices, family
+    proxy_construction) and points ``"annotated": False`` kept in one
+    extractor per role. Returns a
     :class:`s3dgraphy.geometry.proxy_points.ProxyPointsResult`. See
     :mod:`s3dgraphy.geometry.proxy_points`."""
     from .geometry.proxy_points import proxy_from_points as _make
@@ -2342,7 +2354,49 @@ def proxy_from_points(graph: Graph, unit_id: str, points: List[Dict[str, Any]], 
                 combiner_description=combiner_description, author=author,
                 document_id=document_id, document_extractor_name=document_extractor_name,
                 document_extractor_description=document_extractor_description,
-                document_reading=document_reading, cited_extractors=list(cited_extractors or ()))
+                document_reading=document_reading, cited_extractors=list(cited_extractors or ()),
+                measures=list(measures or ()), parameters=parameters, decisions=decisions,
+                read_at=read_at)
+    _born(graph, before)
+    return out
+
+
+def proxy_recipe(graph: Graph, unit_id: str) -> Dict[str, Any]:
+    """The recipe of the proxy of a unit (MICRO-MIS1): tool, points with their
+    role and order, measures, parameters with their origin, what is missing to
+    make it again. Read-only. See :func:`s3dgraphy.geometry.proxy_recipe.proxy_recipe`."""
+    from .geometry.proxy_recipe import proxy_recipe as _recipe
+    return _recipe(graph, unit_id)
+
+
+def proxy_measure_changes(graph: Graph, unit_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    """The measures a proxy read whose value changed since it was drawn
+    (MICRO-MIS1). Read-only. See :mod:`s3dgraphy.geometry.proxy_recipe`."""
+    from .geometry.proxy_recipe import proxy_measure_changes as _changes
+    return _changes(graph, unit_id)
+
+
+def proxy_measure_conflicts(graph: Graph, unit_id: str, measures: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """The measures that differ from the unit's, with the three ways
+    (MICRO-MIS1). Read-only."""
+    from .geometry.proxy_recipe import measure_conflicts as _conflicts
+    return _conflicts(graph, unit_id, measures)
+
+
+def box_measures(graph: Graph, unit_id: str) -> Dict[str, Any]:
+    """The seven-point box's proposal of length, thickness and height, each
+    with the extractors it comes from (MICRO-MIS1). Read-only."""
+    from .geometry.proxy_recipe import box_measures as _box
+    return _box(graph, unit_id)
+
+
+def write_measure(graph: Graph, unit_id: str, measure: Dict[str, Any], *,
+                  decision: Optional[str] = None, author: Optional[str] = None) -> Dict[str, Any]:
+    """Write one measure on a unit with its source, never over a different
+    value (MICRO-MIS1). See :func:`s3dgraphy.geometry.proxy_recipe.write_measure`."""
+    from .geometry.proxy_recipe import write_measure as _write
+    before = _ids(graph)
+    out = _write(graph, unit_id, measure, decision=decision, author=author)
     _born(graph, before)
     return out
 
