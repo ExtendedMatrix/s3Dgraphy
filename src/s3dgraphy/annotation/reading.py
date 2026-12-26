@@ -43,9 +43,13 @@ from ..nodes.annotation_region_node import (
     area_unit,
     chain_length,
     check_coords,
+    check_rings,
     inline_max_vertices,
     ring_area,
     ring_perimeter,
+    rings_area,
+    rings_perimeter,
+    surface_rings,
 )
 from .paradata import AnnotationParadataResult, _ensure_edge, _stable_id
 
@@ -115,12 +119,17 @@ def reading_glb_url(region_id: str) -> str:
 
 
 def _region_key(on_id: Optional[str], kind: str, geometry: Dict[str, Any],
-                probe: AnnotationRegionNode, vertices) -> str:
+                probe: AnnotationRegionNode, vertices, rings=None) -> str:
     if kind == "region2d":
         return f"region|{on_id or ''}|{probe.page}|{probe.selector()}"
     if kind == "passage":
         return f"passage|{on_id or ''}|{probe.selector()}|{probe.text}"
     coords = ";".join(",".join(f"{float(v):.6f}" for v in p) for p in vertices)
+    if rings and len(rings) > 1:
+        # 1.6.93: the other rings are part of the place (a surface of one ring
+        # keeps the key it always had)
+        coords += "|" + "|".join(";".join(",".join(f"{float(v):.6f}" for v in p)
+                                          for p in r) for r in rings[1:])
     return f"{kind}|{on_id or ''}|{coords}"
 
 
@@ -153,7 +162,11 @@ def place_reading(graph: Graph, extractor_id: str, on_id: Optional[str],
             ``point`` / ``line`` / ``polyline`` / ``surface``: ``vertices`` =
             ``[[x,y,z], …]`` in the model's glTF frame (a single ``p`` is
             accepted for a point; a surface's ring is closed by definition).
-            They become the region's ``data.coords``.
+            They become the region's ``data.coords``. A surface of several
+            rings gives ``rings`` = ``[[[x,y,z], …], …]`` instead (islands
+            counter-clockwise, holes clockwise around the normal of the
+            largest; node datamodel 1.6.93, MICRO-RIP5): they become
+            ``data.rings``, the first one ``data.coords``.
         project_root: the project folder a .glb is written under — only for
             a 3D reading of more than ``coords.inline_max_vertices`` vertices.
             Without it the resource is made and the file is NOT written — the
@@ -184,6 +197,26 @@ def place_reading(graph: Graph, extractor_id: str, on_id: Optional[str],
     elif kind == "passage":
         kwargs.update(start=geometry.get("start"), end=geometry.get("end"),
                       text=geometry.get("text"))
+    rings: List[List[List[float]]] = []
+    if kind in AREA_KINDS and geometry.get("rings"):
+        # 1.6.93 (MICRO-RIP5): judged and ordered as the node does
+        rings = check_rings(geometry.get("rings"))
+        if len(rings) == 1:
+            # one ring is a surface as before, written without rings
+            geometry = {**geometry, "vertices": rings[0]}
+            rings = []
+    if kind in ("region2d", "passage"):
+        pass
+    elif rings:
+        vertices = rings[0]
+        total = sum(len(r) for r in rings)
+        if total <= inline_max_vertices():
+            kwargs["rings"] = rings              # the node computes count, area, perimeter
+        else:
+            kwargs["vertex_count"] = total
+            kwargs["area"] = rings_area(rings)
+            kwargs["perimeter"] = rings_perimeter(rings)
+            kwargs["crs"] = "local"
     else:
         vertices = _vertices(geometry, kind)
         if kind in AREA_KINDS:
@@ -200,7 +233,7 @@ def place_reading(graph: Graph, extractor_id: str, on_id: Optional[str],
             kwargs["crs"] = "local"
     probe = AnnotationRegionNode("__probe__", "__probe__", **kwargs)
 
-    region_id = _stable_id(_region_key(on_id, kind, geometry, probe, vertices))
+    region_id = _stable_id(_region_key(on_id, kind, geometry, probe, vertices, rings))
     result = ReadingPlaceResult(extractor_id=extractor_id, region_id=region_id,
                                 on_id=on_id, geometry_kind=kind)
     # `_ensure_edge` speaks AnnotationParadataResult; borrow one and copy back.
@@ -222,8 +255,9 @@ def place_reading(graph: Graph, extractor_id: str, on_id: Optional[str],
         graph.add_node(node)
         result.created = True
 
-    if kind in GLB_KINDS and "coords" not in kwargs:
-        _attach_glb_resource(graph, result, sink, vertices, project_root, author)
+    if kind in GLB_KINDS and "coords" not in kwargs and "rings" not in kwargs:
+        _attach_glb_resource(graph, result, sink, vertices, project_root, author,
+                             rings=rings)
 
     if extractor is not None:
         for edge in list(graph.edges):
@@ -261,11 +295,13 @@ def reading_resource_id(region_id: str) -> str:
 
 
 def write_reading_glb(project_root: str, region_id: str, kind: str,
-                      vertices: Sequence[Sequence[float]]) -> str:
-    """Write ``<project_root>/readings/<region_id>.glb``; returns the path."""
+                      vertices: Sequence[Sequence[float]],
+                      rings: Optional[Sequence[Sequence[Sequence[float]]]] = None) -> str:
+    """Write ``<project_root>/readings/<region_id>.glb``; returns the path. A
+    surface of several ``rings``: one closed line per ring (1.6.93)."""
     from ..geometry.reading_glb import write_glb
     path = os.path.join(project_root, *reading_glb_url(region_id).split("/"))
-    return write_glb(path, kind, vertices, name=region_id)
+    return write_glb(path, kind, vertices, name=region_id, rings=rings)
 
 
 def attach_reading_resource(graph: Graph, region_id: str, url: str, *,
@@ -289,7 +325,8 @@ def attach_reading_resource(graph: Graph, region_id: str, url: str, *,
     return {"resource_id": resource_id, "edge_id": edge_id, "created": created}
 
 
-def _attach_glb_resource(graph, result, sink, vertices, project_root, author) -> None:
+def _attach_glb_resource(graph, result, sink, vertices, project_root, author,
+                         rings=None) -> None:
     """More vertices than ``coords.inline_max_vertices``: they go to a .glb the
     region reaches as a RESOURCE (``has_linked_resource``), like a proxy's shape
     or an RM — and the caller is told, because the node no longer shows them."""
@@ -298,13 +335,15 @@ def _attach_glb_resource(graph, result, sink, vertices, project_root, author) ->
     result.resource_id, result.glb_url = linked["resource_id"], url
     result.edge_ids.append(linked["edge_id"])
     result.created = result.created or linked["created"]
+    count = sum(len(r) for r in rings) if rings else len(vertices)
     result.warnings.append(
-        f"reading: {len(vertices)} vertices exceed coords.inline_max_vertices "
+        f"reading: {count} vertices exceed coords.inline_max_vertices "
         f"({inline_max_vertices()}); the geometry is in {url}, a resource, not in "
         f"the node")
     if project_root:
         result.glb_path = write_reading_glb(project_root, result.region_id,
-                                            result.geometry_kind, vertices)
+                                            result.geometry_kind, vertices,
+                                            rings=rings or None)
     else:
         result.warnings.append(
             f"reading: no project_root, so {url} was NOT written; the resource points "
@@ -483,8 +522,9 @@ def measure(graph: Graph, region_id: str, *,
     coords = data.get("coords")
     if kind in GLB_KINDS and coords:
         # the vertices are the node's: count and length are read FROM them,
-        # never from a cached number that could disagree
-        out["vertex_count"] = len(coords)
+        # never from a cached number that could disagree (every ring's, 1.6.93)
+        out["vertex_count"] = sum(len(r) for r in surface_rings(data)) \
+            if kind in AREA_KINDS else len(coords)
         out["crs"] = data.get("crs") or "local"
         if kind in MEASURE_KINDS:
             length = chain_length([[float(v) for v in p] for p in coords])
@@ -496,8 +536,10 @@ def measure(graph: Graph, region_id: str, *,
         number = float(length)
     elif kind in AREA_KINDS:
         if coords:
-            ring = [[float(v) for v in p] for p in coords]
-            area, perimeter = ring_area(ring), ring_perimeter(ring)
+            rings_all = surface_rings(data)
+            area, perimeter = rings_area(rings_all), rings_perimeter(rings_all)
+            if len(rings_all) > 1:
+                out["ring_count"] = len(rings_all)
         else:
             area, perimeter = data.get("area"), data.get("perimeter")
         out.update(area=area, perimeter=perimeter, unit=stored_unit or "m",
@@ -584,12 +626,18 @@ def _measure_glb(graph, region_id, kind, data, project_root) -> Dict[str, Any]:
         out["agrees"] = False
         return out
     verts = read["vertices"]
-    out["vertex_count"] = len(verts)
+    file_rings = read.get("rings") or [verts]
+    out["vertex_count"] = sum(len(r) for r in file_rings)
     agrees = read["geometry_kind"] == kind and (
-        data.get("vertex_count") in (None, len(verts)))
+        data.get("vertex_count") in (None, out["vertex_count"]))
     if kind in AREA_KINDS:
-        ring = [[float(v) for v in p] for p in verts]
-        out["area"] = ring_area(ring)
+        try:
+            ring_list = check_rings(file_rings)
+        except AnnotationRegionError as exc:
+            out["error"] = str(exc)
+            out["agrees"] = False
+            return out
+        out["area"] = rings_area(ring_list)
         cached = data.get("area")
         if cached is not None:
             agrees = agrees and abs(out["area"] - float(cached)) <= 1e-4 * max(1.0, out["area"])

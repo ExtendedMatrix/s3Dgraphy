@@ -41,7 +41,10 @@ so they are the same node, told apart by ``geometry_kind``:
   ``polyline``  an open chain of points: an articulated measure;
   ``surface``   a closed ring of ≥ 3 points: an area (node datamodel 1.6.50,
                 MICRO-PL07, D-3 — the Areale of EM Tools, a package's «infill
-                surface»: a primitive for everybody, so in the core).
+                surface»: a primitive for everybody, so in the core). Since
+                1.6.93 (MICRO-RIP5) it may have SEVERAL rings, ``data.rings``:
+                islands (counter-clockwise around the surface's normal) and
+                holes (clockwise); ``coords`` stays the first, largest ring.
 
 For the two document kinds the selector lives in the node's data, as it always
 did. **For the 3D kinds the coordinates live in the node too** (E.D.
@@ -70,7 +73,7 @@ import functools
 import json
 import math
 import os
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from .base_node import Node
 
@@ -112,6 +115,7 @@ SPATIAL_KINDS = GLB_KINDS
 #: Used when the datamodel cannot be read (it always can, in a built package).
 _INLINE_MAX_FALLBACK = 500
 _STITCH_TOLERANCE_FALLBACK = 1e-6
+_RING_CROSS_TOLERANCE_FALLBACK = 0.01
 #: The kinds that measure a length.
 MEASURE_KINDS = ("line", "polyline")
 #: The kinds that measure an area (and a perimeter): a CLOSED ring, the last
@@ -207,16 +211,11 @@ def ring_perimeter(coords: List[List[float]]) -> float:
     return chain_length(coords) + math.dist(coords[-1], coords[0])
 
 
-def ring_area(coords: List[List[float]]) -> float:
-    """The area of a closed ring in 3D: half the norm of its VECTOR AREA
-    (Newell). Exact for a plane polygon, whatever its orientation in space; for
-    a ring that is not plane (drawn on a curved surface) it is the area of its
-    projection on the plane that fits it best — the area the ring encloses, not
-    the area of the mesh under it, which only the model knows (a reading is a
-    sign on the model, not a cut of it)."""
+def ring_vector_area(coords: List[List[float]]) -> List[float]:
+    """The VECTOR AREA of a closed ring (Newell): a vector normal to the plane
+    that fits the ring best, as long as the area it encloses, pointing the way
+    from which the ring is seen counter-clockwise (right-hand rule)."""
     n = len(coords)
-    if n < 3:
-        return 0.0
     sx = sy = sz = 0.0
     for i in range(n):
         x1, y1, z1 = coords[i]
@@ -224,7 +223,302 @@ def ring_area(coords: List[List[float]]) -> float:
         sx += (y1 - y2) * (z1 + z2)
         sy += (z1 - z2) * (x1 + x2)
         sz += (x1 - x2) * (y1 + y2)
-    return 0.5 * math.sqrt(sx * sx + sy * sy + sz * sz)
+    return [0.5 * sx, 0.5 * sy, 0.5 * sz]
+
+
+def ring_area(coords: List[List[float]]) -> float:
+    """The area of a closed ring in 3D: half the norm of its VECTOR AREA
+    (Newell). Exact for a plane polygon, whatever its orientation in space; for
+    a ring that is not plane (drawn on a curved surface) it is the area of its
+    projection on the plane that fits it best — the area the ring encloses, not
+    the area of the mesh under it, which only the model knows (a reading is a
+    sign on the model, not a cut of it)."""
+    if len(coords) < 3:
+        return 0.0
+    return math.sqrt(sum(c * c for c in ring_vector_area(coords)))
+
+
+# ── a surface with several rings (node datamodel 1.6.93, MICRO-RIP5) ────────
+#
+# E.D. 26 Dec 2026 (on MICRO-PT126's first question): an areal joined from
+# several pieces has several islands, and may have holes. ``data.rings`` holds
+# them all; ``data.coords`` stays the FIRST ring, the largest, so a reader of
+# before keeps reading an area (the largest island's ring). A surface of one
+# ring is written exactly as before, without ``rings``.
+#
+# The role of a ring is in its WINDING, so nothing else needs writing: around
+# the surface's normal an island turns counter-clockwise and a hole clockwise.
+# The library has no model, so «the surface's normal» is the vector area of the
+# largest ring — which is an island by definition (a hole lies inside an island,
+# and is smaller): whoever writes winds the largest ring counter-clockwise
+# around the normal of the facing it was drawn on, and every other ring by its
+# role. A degenerate ring, two rings that cross, a hole that lies in no island
+# are REFUSED, with a sentence that says which: never mended in silence.
+
+
+@functools.lru_cache(maxsize=1)
+def ring_cross_tolerance() -> float:
+    """How far apart along the surface's normal two crossing sides may be and
+    still CROSS (metres): further apart, they are two layers, one in front of
+    the other (EMStudio keeps a footprint 10 cm in front as another layer).
+    DATA — ``AnnotationRegionNode.coords.ring_cross_tolerance`` in the node
+    datamodel, the twin of EMStudio's ``SURF_TOL.overlapDepth``."""
+    try:
+        return float(_coords_spec()["ring_cross_tolerance"])
+    except (KeyError, TypeError, ValueError):   # pragma: no cover
+        return _RING_CROSS_TOLERANCE_FALLBACK
+
+
+def _unit(v: List[float]) -> Optional[List[float]]:
+    norm = math.sqrt(sum(c * c for c in v))
+    return [c / norm for c in v] if norm > 0 else None
+
+
+def _dot3(a, b) -> float:
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+
+
+def _plane_basis(normal: List[float]):
+    """Two unit vectors spanning the plane normal to `normal` (right-handed:
+    u × v = normal, so counter-clockwise in (u, v) is counter-clockwise around
+    the normal)."""
+    nx, ny, nz = normal
+    helper = [1.0, 0.0, 0.0] if abs(nx) < 0.9 else [0.0, 1.0, 0.0]
+    u = _unit([helper[1] * nz - helper[2] * ny,
+               helper[2] * nx - helper[0] * nz,
+               helper[0] * ny - helper[1] * nx])
+    v = [ny * u[2] - nz * u[1], nz * u[0] - nx * u[2], nx * u[1] - ny * u[0]]
+    return u, v
+
+
+def _inside(pt, poly) -> bool:
+    """Even-odd point in polygon, 2D."""
+    x, y = pt
+    inside = False
+    n = len(poly)
+    for i in range(n):
+        x1, y1 = poly[i]
+        x2, y2 = poly[(i + 1) % n]
+        if (y1 > y) != (y2 > y):
+            xc = x1 + (y - y1) * (x2 - x1) / (y2 - y1)
+            if xc > x:
+                inside = not inside
+    return inside
+
+
+def _orient(a, b, c) -> float:
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+
+def _first_crossing(ra, rb, pa, pb, normal, tol_depth, eps) -> Optional[Tuple[int, int, float]]:
+    """The first pair of sides (i of ring a, j of ring b) that CROSS: their
+    projections on the surface's plane cut each other inside both sides (a
+    shared vertex, a touch, is not a crossing) and, there, the two sides are
+    nearer than `tol_depth` along the normal. ``(i, j, depth)`` or None."""
+    na, nb = len(ra), len(rb)
+    for i in range(na):
+        a1, a2 = pa[i], pa[(i + 1) % na]
+        ax0, ax1 = min(a1[0], a2[0]) - eps, max(a1[0], a2[0]) + eps
+        ay0, ay1 = min(a1[1], a2[1]) - eps, max(a1[1], a2[1]) + eps
+        for j in range(nb):
+            b1, b2 = pb[j], pb[(j + 1) % nb]
+            if max(b1[0], b2[0]) < ax0 or min(b1[0], b2[0]) > ax1 \
+                    or max(b1[1], b2[1]) < ay0 or min(b1[1], b2[1]) > ay1:
+                continue
+            d1, d2 = _orient(a1, a2, b1), _orient(a1, a2, b2)
+            d3, d4 = _orient(b1, b2, a1), _orient(b1, b2, a2)
+            scale_a = math.dist(a1, a2) or 1.0
+            scale_b = math.dist(b1, b2) or 1.0
+            # strictly on both sides, beyond the tolerance (a touch is not a cut)
+            if not ((d1 > eps * scale_a and d2 < -eps * scale_a)
+                    or (d1 < -eps * scale_a and d2 > eps * scale_a)):
+                continue
+            if not ((d3 > eps * scale_b and d4 < -eps * scale_b)
+                    or (d3 < -eps * scale_b and d4 > eps * scale_b)):
+                continue
+            t = d3 / (d3 - d4)
+            w = d1 / (d1 - d2)
+            p = [ra[i][k] + t * (ra[(i + 1) % na][k] - ra[i][k]) for k in range(3)]
+            q = [rb[j][k] + w * (rb[(j + 1) % nb][k] - rb[j][k]) for k in range(3)]
+            depth = abs(_dot3([p[k] - q[k] for k in range(3)], normal))
+            if depth <= tol_depth:
+                return i, j, depth
+    return None
+
+
+def _analyse_rings(rings: List[List[List[float]]]) -> Dict[str, Any]:
+    """The rings of a surface read once: their vector areas, the normal, the
+    role of each (``outer`` / ``hole``), the island each hole is in, and the
+    problems (sentences; empty when the rings are a surface)."""
+    tol = stitch_tolerance()
+    problems: List[str] = []
+    vec = [ring_vector_area(r) for r in rings]
+    mag = [math.sqrt(_dot3(v, v)) for v in vec]
+    per = [ring_perimeter(r) for r in rings]
+    for k, r in enumerate(rings):
+        distinct = []
+        for p in r:
+            if not any(math.dist(p, q) <= tol for q in distinct):
+                distinct.append(p)
+        if len(distinct) < 3:
+            problems.append(f"ring {k} is degenerate: {len(distinct)} distinct "
+                            f"vertices (a ring needs at least 3)")
+        elif mag[k] <= tol * max(per[k], tol):
+            problems.append(f"ring {k} is degenerate: it encloses no area "
+                            f"(its vertices are on one line)")
+    ref = max(range(len(rings)), key=lambda k: mag[k])
+    normal = _unit(vec[ref])
+    out: Dict[str, Any] = {"vector": vec, "area": mag, "perimeter": per,
+                           "normal": normal, "roles": [], "parent": [],
+                           "problems": problems}
+    if normal is None or problems:
+        return out
+    roles = []
+    for k in range(len(rings)):
+        along = _dot3(vec[k], normal)
+        if abs(along) <= tol * max(per[k], tol) or abs(along) < 1e-3 * mag[k]:
+            problems.append(f"ring {k} turns neither way around the surface's "
+                            f"normal: its winding cannot say island or hole")
+            roles.append(None)
+        else:
+            roles.append("outer" if along > 0 else "hole")
+    out["roles"] = roles
+    if problems:
+        return out
+    u, v = _plane_basis(normal)
+    flat = [[[_dot3(p, u), _dot3(p, v)] for p in r] for r in rings]
+    size = max(max(per), tol)
+    eps = 1e-9 * size
+    depth_tol = ring_cross_tolerance()
+    for a in range(len(rings)):
+        for b in range(a + 1, len(rings)):
+            hit = _first_crossing(rings[a], rings[b], flat[a], flat[b], normal, depth_tol, eps)
+            if hit is not None:
+                i, j, depth = hit
+                problems.append(f"rings {a} and {b} cross (side {i} of ring {a} cuts "
+                                f"side {j} of ring {b}, {depth:.4f} m apart along "
+                                f"the normal)")
+    if problems:
+        return out
+    parent: List[Optional[int]] = []
+    for k in range(len(rings)):
+        if roles[k] != "hole":
+            parent.append(None)
+            continue
+        holders = [o for o in range(len(rings)) if roles[o] == "outer"
+                   and mag[o] > mag[k] and _inside(flat[k][0], flat[o])]
+        if not holders:
+            problems.append(f"ring {k} is a hole (clockwise) that lies in no island")
+            parent.append(None)
+        else:
+            parent.append(min(holders, key=lambda o: mag[o]))
+    out["parent"] = parent
+    return out
+
+
+def check_rings(rings: Any) -> List[List[List[float]]]:
+    """The rings of a surface, read and put in their ORDER, or raise.
+
+    Each ring as :func:`check_coords` reads a surface's (``[[x, y, z], …]``,
+    at least 3 vertices, a ring written closed is opened). Then, for two rings
+    or more: none degenerate, none crossing another, every hole (clockwise
+    around the normal of the largest ring) inside an island. The order is the
+    one WKT writes, so a round trip gives the same list: the islands from the
+    largest, each followed by its holes from the largest. Only the order is
+    touched — never a vertex, never a winding.
+
+    Raises:
+        AnnotationRegionError: a list that is not rings, or rings that are not
+            one surface (the sentence says which ring and why).
+    """
+    if not isinstance(rings, (list, tuple)) or not rings:
+        raise AnnotationRegionError(f"surface rings must be [[[x, y, z], …], …], got {rings!r}")
+    out: List[List[List[float]]] = []
+    for k, r in enumerate(rings):
+        try:
+            out.append(check_coords("surface", r))
+        except AnnotationRegionError as exc:
+            raise AnnotationRegionError(f"ring {k}: {exc}")
+    if len(out) == 1:
+        return out
+    info = _analyse_rings(out)
+    if info["problems"]:
+        raise AnnotationRegionError("the rings are not one surface: "
+                                    + "; ".join(info["problems"]))
+    mag, roles, parent = info["area"], info["roles"], info["parent"]
+    outers = sorted((k for k in range(len(out)) if roles[k] == "outer"),
+                    key=lambda k: (-mag[k], k))
+    ordered: List[List[List[float]]] = []
+    for o in outers:
+        ordered.append(out[o])
+        holes = sorted((k for k in range(len(out)) if parent[k] == o),
+                       key=lambda k: (-mag[k], k))
+        ordered.extend(out[h] for h in holes)
+    return ordered
+
+
+def ring_problems(rings: Any) -> List[str]:
+    """What is wrong with these rings as ONE surface — the sentences
+    :func:`check_rings` raises with — or ``[]``. For a writer that wants to say
+    it before it writes (EMStudio's Join)."""
+    try:
+        check_rings(rings)
+    except AnnotationRegionError as exc:
+        text = str(exc)
+        prefix = "the rings are not one surface: "
+        return text[len(prefix):].split("; ") if text.startswith(prefix) else [text]
+    return []
+
+
+def ring_roles(rings: List[List[List[float]]]) -> List[str]:
+    """``"outer"`` / ``"hole"`` for each ring of a surface (already checked):
+    an island turns counter-clockwise around the normal of the largest ring, a
+    hole clockwise. One ring: ``["outer"]``."""
+    if len(rings) < 2:
+        return ["outer"] * len(rings)
+    return list(_analyse_rings([[list(map(float, p)) for p in r] for r in rings])["roles"])
+
+
+def rings_area(rings: List[List[List[float]]]) -> float:
+    """The area of a surface of several rings: its islands' areas less its
+    holes' (each ring's :func:`ring_area`). One ring: that ring's area."""
+    if len(rings) < 2:
+        return ring_area(rings[0]) if rings else 0.0
+    info = _analyse_rings([[list(map(float, p)) for p in r] for r in rings])
+    return sum(a if role == "outer" else -a
+               for a, role in zip(info["area"], info["roles"]))
+
+
+def rings_perimeter(rings: List[List[List[float]]]) -> float:
+    """The perimeter of a surface of several rings: every ring's, holes too
+    (a hole's border is border)."""
+    return sum(ring_perimeter(r) for r in rings)
+
+
+def rings_to_polygons(rings: List[List[List[float]]]) -> List[List[List[List[float]]]]:
+    """Rings in :func:`check_rings`' order → polygons, each its island and the
+    holes in it (``[[outer, hole, …], …]``): WKT's MULTIPOLYGON."""
+    roles = ring_roles(rings)
+    polys: List[List[List[List[float]]]] = []
+    for ring, role in zip(rings, roles):
+        if role == "outer" or not polys:
+            polys.append([ring])
+        else:
+            polys[-1].append(ring)
+    return polys
+
+
+def surface_rings(data: Any) -> List[List[List[float]]]:
+    """All the rings of a surface's data: ``data.rings`` when it has several,
+    else ``[data.coords]``; ``[]`` when the vertices are not inline. For every
+    reader that wants the whole surface and not only its first ring."""
+    if not isinstance(data, dict):
+        data = getattr(data, "data", None) or {}
+    rings = data.get("rings")
+    if isinstance(rings, (list, tuple)) and len(rings) > 1:
+        return [[[float(v) for v in p] for p in r] for r in rings]
+    coords = data.get("coords")
+    return [[[float(v) for v in p] for p in coords]] if coords else []
 
 
 def area_unit(unit: Optional[str]) -> str:
@@ -276,6 +570,13 @@ class AnnotationRegionNode(Node):
         area (float): ``surface`` — the area the closed ring encloses
             (:func:`ring_area`), in ``area_unit`` (``unit`` squared).
         perimeter (float): ``surface`` — the ring's perimeter, in ``unit``.
+        rings (list): ``surface`` of several rings (node datamodel 1.6.93,
+            MICRO-RIP5) — ``[[[x, y, z], …], …]``, islands counter-clockwise
+            and holes clockwise around the normal of the largest ring, in
+            :func:`check_rings`' order; ``coords`` is ``rings[0]``. Empty for
+            a surface of one ring, which is written as before. The area is the
+            islands' less the holes', the perimeter every ring's, the
+            ``vertex_count`` every ring's vertices.
         unit (str): of the length and the perimeter; ``"m"``.
         crs (str): the frame of the coordinates and of the length; ``"local"``.
 
@@ -314,7 +615,8 @@ class AnnotationRegionNode(Node):
                  crs: Optional[str] = None,
                  coords: Optional[List[List[float]]] = None,
                  area: Optional[float] = None,
-                 perimeter: Optional[float] = None):
+                 perimeter: Optional[float] = None,
+                 rings: Optional[List[List[List[float]]]] = None):
         super().__init__(node_id=node_id, name=name, description=description)
 
         kind = geometry_kind or "region2d"
@@ -337,7 +639,11 @@ class AnnotationRegionNode(Node):
         self.unit: Optional[str] = None
         self.crs: Optional[str] = None
         self.coords: List[List[float]] = []
+        self.rings: List[List[List[float]]] = []
 
+        if rings and kind not in AREA_KINDS:
+            raise AnnotationRegionError(
+                f"a {kind} has no rings; rings belong to {list(AREA_KINDS)}")
         if kind == "region2d":
             self._init_region2d(shape_kind, rect, points, page)
         elif kind == "passage":
@@ -345,7 +651,8 @@ class AnnotationRegionNode(Node):
         elif kind in VOLUME_KINDS:
             pass           # the hulls and spheres are the SemanticShape's
         else:
-            self._init_glb_kind(vertex_count, length, unit, crs, coords, area, perimeter)
+            self._init_glb_kind(vertex_count, length, unit, crs, coords, area, perimeter,
+                                rings)
 
         self.data: Dict[str, Any] = {"geometry_kind": self.geometry_kind}
         if kind == "region2d":
@@ -362,6 +669,8 @@ class AnnotationRegionNode(Node):
         else:
             if self.coords:
                 self.data["coords"] = self.coords
+            if self.rings:
+                self.data["rings"] = self.rings
             if self.vertex_count is not None:
                 self.data["vertex_count"] = self.vertex_count
             if self.length is not None:
@@ -393,8 +702,30 @@ class AnnotationRegionNode(Node):
         self.text = text or ""
 
     def _init_glb_kind(self, vertex_count, length, unit, crs, coords=None,
-                       area=None, perimeter=None) -> None:
+                       area=None, perimeter=None, rings=None) -> None:
         kind = self.geometry_kind
+        if rings:
+            # 1.6.93 (MICRO-RIP5): several rings; one ring is coords, as before
+            ordered = check_rings(rings)
+            if coords and check_coords(kind, coords) != ordered[0]:
+                raise AnnotationRegionError(
+                    "a surface's coords is the first ring of its rings (the largest "
+                    "island); they disagree")
+            coords = ordered[0]
+            if len(ordered) > 1:
+                self.rings = ordered
+                total = sum(len(r) for r in ordered)
+                if vertex_count is not None and vertex_count != total:
+                    raise AnnotationRegionError(
+                        f"{kind}: vertex_count {vertex_count} but {total} vertices "
+                        f"in its {len(ordered)} rings")
+                self.coords = ordered[0]
+                self.vertex_count = total
+                self.area = rings_area(ordered)
+                self.perimeter = rings_perimeter(ordered)
+                self.unit = unit or DEFAULT_UNIT
+                self.crs = crs or DEFAULT_CRS
+                return
         if coords:
             self.coords = check_coords(kind, coords)
             if vertex_count is not None and vertex_count != len(self.coords):

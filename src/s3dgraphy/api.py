@@ -2205,9 +2205,10 @@ def place_reading(graph: Graph, extractor_id: str, on_id: Optional[str],
                   geometry: Dict[str, Any], *, project_root: Optional[str] = None,
                   author: Optional[str] = None, name: Optional[str] = None):
     """Where a reading looked, as a node (`AnnotationRegionNode`,
-    ``geometry_kind`` region2d | passage | point | line | polyline):
+    ``geometry_kind`` region2d | passage | point | line | polyline | surface):
     ``extractor ─extracted_from→ region ─is_on_resource→ on``; for the 3D kinds
-    the vertices are the region's ``data.coords`` — above
+    the vertices are the region's ``data.coords`` (a surface of several rings:
+    ``geometry["rings"]`` → ``data.rings``, node datamodel 1.6.93) — above
     ``coords.inline_max_vertices`` (node datamodel, 500) a ``readings/<region
     id>.glb`` resource (``has_linked_resource``), with a warning. See
     :mod:`s3dgraphy.annotation.reading`."""
@@ -2242,7 +2243,8 @@ def geometry_to_gltf(node: Any) -> bytes:
 
 def gltf_to_geometry(data: bytes, kind: Optional[str] = None) -> Dict[str, Any]:
     """A .glb back to what the node's data holds: ``{"geometry_kind", "coords"}``
-    for ``kind`` point / line / polyline, ``{"convexshapes", "spheres"}`` for
+    for ``kind`` point / line / polyline / surface (plus ``rings`` for a surface
+    of several LINE_LOOPs), ``{"convexshapes", "spheres"}`` for
     ``"convex"``. `kind` None: read from the file (``em_reading_kind`` in a
     node's extras — Blender's export of the custom property). A polyline back
     from Blender as ``LINES`` pairs is stitched into one ordered chain; pairs
