@@ -91,7 +91,8 @@ still has; those before it were read, so their absence is the newer version's.
 Where both versions can be read and differ, the damaged one wins: it is the
 more recent. A file of which nothing can be read (empty, zeros) becomes the
 reference, as it was. The `version` block is never taken from the reference:
-it describes another revision.
+it describes another revision; but when the cut took the damaged file's own
+block, the count goes on from the reference's (see the trace).
 
 **The trace.** The act is recorded with what the model already has: the
 project's version (`container.ProjectVersion`). When the repaired content is
@@ -99,9 +100,53 @@ not the content the file's version signed, the new document is a new version
 — `number + 1`, `id` the digest of the repaired content, `was_revision_of` the
 old id, `modified_at` the instant of the repair (`at`, now by default). The
 old id is not recomputed: it is listed in `invalid_signatures`. A file with no
-version block gets none. Nothing is written in `node.data`; a node a choice
-changed that carries `validated_by` is listed in `invalid_signatures` too.
+version block gets none: no «version 1» is opened for a file that has had
+others. Nothing is written in `node.data`; a node a choice changed that
+carries `validated_by` is listed in `invalid_signatures` too.
 The new file keeps the indentation and the escaping of the original.
+
+**The version lost in the cut** (MICRO-RIP4). The `version` block is at the
+end of the file, so a cut file almost always loses it. With a good copy
+beside it that has a version, the repaired document takes the copy's number
+and goes on: `number` = the copy's + 1, `was_revision_of` = the copy's id
+(an `Action` `repair.version` with `source == "reference"`). It is a true
+genealogy that skips the versions between the two, if there were any, and
+the action says so. Without a copy, or with a copy without a version, the
+loss is said (`Loss` `repair.version`) and the next save starts the count
+again.
+
+**A repaired file says it** (MICRO-RIP4). Every repair that changes the file
+appends one short entry to `header.repairs`, also in a file without a
+`version` block:
+
+```json
+"repairs": [
+  {"at": "2026-12-26T09:00:00Z", "tool": "s3dgraphy.repair",
+   "version": "1.6.0.dev243", "ways": ["safe", "reference"],
+   "lost": 1, "recovered": 12, "set_aside": 1,
+   "note": "Repaired with s3dgraphy 1.6.0.dev243 (safe cures, a good copy): 1 piece lost, 12 recovered from the good copy, 1 set aside."}
+]
+```
+
+- `ways` — `safe` (a safe cure was applied or something was set aside),
+  `choices` (a cure the caller chose), `reference` (parts taken from a good
+  copy), in this order;
+- `lost` — the entries of `RepairResult.lost`; `recovered` — the parts taken
+  from the good copy (`Action.source == "reference"`, the version aside);
+  `set_aside` — the remnants;
+- no person's name: the repairer does not know who ran it, and the note is
+  about the file.
+
+Not `header.note` (a person's free note, which a tool must not overwrite) nor
+`header.derived_from` (where the content came from, which a repair does not
+change): both stay as they were. The header is not content
+(`container.content_digest` does not read it), so the note makes no version
+and repairing a repaired file that needs nothing adds nothing. The container
+keeps every header key it does not own, so `parse_container` /
+`build_container` (and `load_container_file` / `save_container_file`) keep the
+note, also for a legacy single-graph file. A container whose header was
+missing or empty gets the reader's default (`format` em.json, `version` 1.0)
+to hold it. `repair.cure.repair_note(result, at=…)` builds the entry.
 
 ## Command line
 

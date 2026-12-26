@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import io
+import copy
 import json
 import os
 import subprocess
@@ -281,8 +282,11 @@ def test_an_empty_file_with_a_reference_is_the_reference():
     ref = raw("sound-container.em.json")
     for name in ("file-empty.em.json", "file-zeros.em.json"):
         r = repair(raw(name), reference=ref, at=AT)
-        assert r.document == json.loads(ref)
+        doc = copy.deepcopy(r.document)
+        note = doc["header"].pop("repairs")
+        assert doc == json.loads(ref)
         assert r.actions[-1].source == "reference"
+        assert note[-1]["ways"] == ["reference"] and note[-1]["recovered"] == 1
 
 
 # ── the trace ────────────────────────────────────────────────────────────────

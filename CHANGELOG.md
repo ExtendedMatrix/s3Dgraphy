@@ -70,6 +70,17 @@ All notable changes to **s3dgraphy** are documented here.
   decision (21 September 2026).
 
 ### Added
+- **A repaired file says it, and the version lost in the cut** (MICRO-RIP4 points 1–2, E.D. 26
+  December 2026). Every repair that changes an em.json appends one short entry to
+  `header.repairs` — `at`, `tool` (`s3dgraphy.repair`), `version` (the library's), `ways`
+  (`safe` / `choices` / `reference`), `lost`, `recovered` (from the good copy), `set_aside` and
+  one English sentence, no person's name — also in a file without a `version` block (no
+  «version 1» is opened for it). `header.note` and `header.derived_from` are left as they were.
+  The header is not content, so the note makes no version; the container keeps it through
+  `parse_container`/`build_container`. With a good copy beside a cut file, the lost `version`
+  block is replaced by the copy's number + 1 with `was_revision_of` = the copy's id (an action
+  with `source == "reference"`); without one the loss is said as before.
+  `repair.cure.repair_note`. docs/repair.md; tests/test_rip4_traccia_della_riparazione.py.
 - **The repairer of em.json files** (MICRO-RIP1 «il riparatore», E.D. 25 December 2026). New
   package `s3dgraphy.repair`, logic without interface, for EMStudio, EM Tools, Heriverse and the
   node: `diagnose(source, *, name=None)` lists the faults of an em.json given as bytes, text or a

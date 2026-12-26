@@ -19,7 +19,11 @@ The trace of the act is the project's own history (:mod:`s3dgraphy.container`,
 ``version``): when the repaired content differs from the content the file's
 version signed, the result is a NEW version (``number + 1``) whose
 ``was_revision_of`` is the old id. The old id is never recomputed: it is
-declared not valid (``RepairResult.invalid_signatures``). Nothing is written in
+declared not valid (``RepairResult.invalid_signatures``). When the cut took
+the version block and a good copy has one, the count goes on from the copy's
+number and ``was_revision_of`` is the copy's id (MICRO-RIP4). Every repair
+that changes the file also appends a short note to ``header.repairs``
+(:func:`repair_note`), with or without a version block. Nothing is written in
 ``node.data``.
 """
 
@@ -88,6 +92,7 @@ def _repair(source, choices, reference, name, at) -> RepairResult:
     res.remnants.extend(rd.remnants)
     doc = copy.deepcopy(rd.doc) if isinstance(rd.doc, dict) else None
     changed = rd.changed
+    ref = None
 
     if reference is not None and not rd.blocked:
         ref = repair(reference).document
@@ -126,7 +131,11 @@ def _repair(source, choices, reference, name, at) -> RepairResult:
 
     res.lost.extend(rd.deferred_lost)
     res.remnants.extend(rd.deferred_remnants)
-    _trace(doc, rd, res, at)
+    if at is None:
+        from ..editorial import now_iso
+        at = now_iso()
+    _trace(doc, rd, res, at, ref)
+    _note(doc, res, at)
     res.document = doc
     res.changed = True
     res.data = _serialise(doc, rd)
@@ -241,11 +250,28 @@ def _fill(dam: Any, ref: Any, path, truncated, actions: List[Action]) -> None:
 # ── the trace ────────────────────────────────────────────────────────────────
 
 def _trace(doc: Dict[str, Any], rd: Reading, res: RepairResult,
-           at: Optional[str]) -> None:
+           at: str, ref: Optional[Dict[str, Any]] = None) -> None:
     from ..container import VERSION_KEY, content_digest
     old = doc.get(VERSION_KEY)
     if not isinstance(old, dict):
         if rd.truncated and () in rd.truncated:
+            # MICRO-RIP4 (2): with a good copy beside it, the count goes on from
+            # the copy's number and the genealogy points at the copy's id — a
+            # true one, that skips the versions between the two
+            got = ref.get(VERSION_KEY) if isinstance(ref, dict) else None
+            number = got.get("number") if isinstance(got, dict) else None
+            if (isinstance(number, int) and not isinstance(number, bool)
+                    and got.get("id")):
+                new = {"number": number + 1, "id": content_digest(doc),
+                       "was_revision_of": got["id"], "modified_at": at}
+                doc[VERSION_KEY] = new
+                res.actions.append(Action("repair.version",
+                    f"The version block came after the cut: the repaired document is "
+                    f"version {number + 1} ({new['id']}), a revision of the reference "
+                    f"(version {number}, {got['id']}); the versions between the two, "
+                    f"if any, are not counted.", Where(path=(VERSION_KEY,)),
+                    source="reference"))
+                return
             res.lost.append(Loss("repair.version",
                 "the version block of the project (it came after the cut): the next "
                 "save starts the count again", Where(path=(VERSION_KEY,))))
@@ -261,9 +287,6 @@ def _trace(doc: Dict[str, Any], rd: Reading, res: RepairResult,
             f"the version id of version {number} no longer matches the content "
             f"(the repaired document is not that version)", Where(path=(VERSION_KEY, "id")),
             old.get("id")))
-    if at is None:
-        from ..editorial import now_iso
-        at = now_iso()
     new = {"number": number + 1, "id": digest}
     if old.get("id"):
         new["was_revision_of"] = old["id"]
@@ -272,3 +295,61 @@ def _trace(doc: Dict[str, Any], rd: Reading, res: RepairResult,
     res.actions.append(Action("repair.version",
         f"The repaired document is version {number + 1} ({digest}), a revision of "
         f"{old.get('id') or 'version ' + str(number)}.", Where(path=(VERSION_KEY,))))
+
+
+# ── the note in the header (MICRO-RIP4, 1) ───────────────────────────────────
+
+#: Where a repaired file says it was repaired: ``header.repairs``, a list (a
+#: file repaired twice says it twice), one short entry per repair. Not
+#: ``header.note`` (a person's free note, which a tool must not overwrite) nor
+#: ``header.derived_from`` (where the content came from, which a repair does
+#: not change). The header is not content (``container.content_digest`` does
+#: not read it), so the note makes no version; the container keeps every
+#: header key it does not own, so the importer and the exporter keep it.
+REPAIRS_KEY = "repairs"
+
+
+def repair_note(res: RepairResult, *, at: str) -> Dict[str, Any]:
+    """The entry ``header.repairs`` gets for this repair: when, which repairer,
+    which ways (``safe``, ``choices``, ``reference``), how many pieces were
+    lost, recovered from the reference and set aside, and one English sentence.
+    No person's name: the repairer does not know who ran it, and the note is
+    about the file."""
+    from .. import __version__
+    acts = [a for a in res.actions if a.code != "repair.version"]
+    chosen = [a for a in acts if a.choice is not None]
+    from_ref = [a for a in res.actions if a.source == "reference"
+                and a.code != "repair.version"]
+    ways: List[str] = []
+    if any(a.choice is None and a.source == "file" for a in acts) or res.remnants:
+        ways.append("safe")
+    if chosen:
+        ways.append("choices")
+    if from_ref:
+        ways.append("reference")
+    lost, back, aside = len(res.lost), len(from_ref), len(res.remnants)
+    said = {"safe": "safe cures",
+            "choices": f"{len(chosen)} choice{'s' if len(chosen) != 1 else ''}",
+            "reference": "a good copy"}
+    how = ", ".join(said[w] for w in ways) or "nothing but the version"
+    sentence = (f"Repaired with s3dgraphy {__version__} ({how}): "
+                f"{lost} piece{'s' if lost != 1 else ''} lost, "
+                f"{back} recovered from the good copy, {aside} set aside.")
+    return {"at": at, "tool": "s3dgraphy.repair", "version": str(__version__),
+            "ways": ways, "lost": lost, "recovered": back, "set_aside": aside,
+            "note": sentence}
+
+
+def _note(doc: Dict[str, Any], res: RepairResult, at: str) -> None:
+    header = doc.get("header")
+    if (header is None or header == {}) and isinstance(doc.get("graphs"), dict):
+        # a container without a header (or with an empty one) opens with the
+        # reader's default header: written out, so the note has a place — a
+        # header that says something must say em.json, and this one says
+        # nothing the reader does not already assume
+        header = doc["header"] = {"format": "em.json", "version": "1.0"}
+    if not isinstance(header, dict):
+        return      # a header that is not an object: no place to say it
+    entry = repair_note(res, at=at)
+    prev = header.get(REPAIRS_KEY)
+    header[REPAIRS_KEY] = (list(prev) if isinstance(prev, list) else []) + [entry]

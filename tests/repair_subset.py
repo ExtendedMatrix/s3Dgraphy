@@ -13,19 +13,30 @@ def _same_scalar(a: Any, b: Any) -> bool:
     return type(a) is type(b) and a == b
 
 
+#: The repair's own trace: the version block and the note in the header
+#: (MICRO-RIP4). A header the original did not have, written only to hold the
+#: note, is the reader's default (``format`` em.json, ``version`` 1.0).
+TRACE_PATHS = (("header", "repairs"),)
+
+
 def is_part_of(res: Any, orig: Any, path=(), why: Optional[List[str]] = None,
                skip_root=("version",)) -> bool:
     """True when every value of ``res`` is in ``orig`` at the same place.
     Lists of records (dicts with an ``id``) are matched by id; other lists by
-    position. The root keys in ``skip_root`` (the version, the repair's own
-    trace) are not compared."""
+    position. The root keys in ``skip_root`` (the version) and the paths in
+    :data:`TRACE_PATHS` (the note of the repair) are not compared."""
     why = why if why is not None else []
     if isinstance(res, dict):
         if not isinstance(orig, dict):
             why.append(f"{path}: dict vs {type(orig).__name__}")
             return False
+        if path == () and "header" in res and "header" not in orig and isinstance(
+                res["header"], dict) and set(res["header"]) <= {"format", "version", "repairs"}:
+            res = {k: v for k, v in res.items() if k != "header"}
         for k, v in res.items():
             if path == () and k in skip_root:
+                continue
+            if path + (k,) in TRACE_PATHS:
                 continue
             if k not in orig:
                 why.append(f"{path + (k,)}: not in the original")
