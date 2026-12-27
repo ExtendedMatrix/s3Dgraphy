@@ -224,10 +224,12 @@ def test_the_photogrammetry_package_is_semantics_only():
         # — a reading of the epoch and a second delta builder, the promotion;
         # still nothing that runs
         "present_state_epoch", "promote_model_to_rm", "rm_id_for",
-        "PRESENT_STATE"])
+        "PRESENT_STATE",
+        # MICRO-COL1 (27 Dec 2026): the one judge of the Space — a reading
+        "space_admission", "study_system"])
     files = sorted(p.name for p in
                    (SRC / "photogrammetry").iterdir() if p.suffix == ".py")
-    assert files == ["__init__.py", "delta.py"]
+    assert files == ["__init__.py", "admission.py", "delta.py"]
 
 
 def test_the_api_surface_offers_the_meaning_and_not_a_runner():

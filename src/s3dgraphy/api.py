@@ -1946,18 +1946,45 @@ def promote_model_to_rm(graph, *, transform, document_id: Optional[str] = None,
     """A photogrammetric model that landed as a DOCUMENT (not placed) becomes
     a representation model, with the placement of whoever places it (MICRO
     «il modello della serie», E.D. 23 Dec 2026). The ``transform`` (see
-    :func:`registration_transform`) must place: its four components measured
-    (control or prior), or the promotion is refused naming the ones that are
-    not. ``document_id`` is the campaign document (the model is found from
+    :func:`registration_transform`) is judged by :func:`space_admission`
+    (MICRO-COL1): in a georeferenced study its four components measured
+    (control or prior); in a study that is not georeferenced the scale and
+    the levelling measured, the orientation and the position measured or
+    declared arbitrary (a local system). Refused otherwise, naming the
+    components and the system. ``document_id`` is the campaign document (the model is found from
     it), ``epoch`` an EpochNode id or a payload for a new one — left out, the
     epoch covering the document's acquisition date, or a new «Stato attuale».
     Returns ``{ok, message, delta, model_id, rm_id, transform_id, epoch_id,
-    document_id, …}`` — a delta to apply, the graph is not touched. See
+    document_id, placed, admission, …}`` — ``placed`` true only for four
+    measured components, ``admission`` the judge's answer — a delta to apply, the graph is not touched. See
     :func:`s3dgraphy.photogrammetry.promote_model_to_rm`."""
     from .photogrammetry import promote_model_to_rm as _promote
     return _promote(graph, transform=transform, document_id=document_id,
                     model_id=model_id, author=author, at=at, epoch=epoch,
                     gcp_set=gcp_set).as_dict()
+
+
+def space_admission(graph, model_id: Optional[str] = None, *,
+                    transform=None) -> Dict[str, Any]:
+    """May this model enter the Space? The one judge (MICRO-COL1, E.D. 26-27
+    Dec 2026). With ``transform``: a new placement about to be written,
+    judged by the study as it is now. Without: the placement in force of
+    ``model_id`` (a 3D resource or a representation model).
+
+    Georeferenced study (:func:`georeference_state` ``declared``): four
+    components measured. Otherwise a local system: scale and levelling
+    measured, orientation and position measured or declared ``arbitrary``.
+    No registration transform at all → ``unsaid`` (not judged: the RMs placed
+    in Blender keep being shown). A local placement read in a study that is
+    georeferenced now is ``admitted`` with the signal
+    ``local_in_georeferenced_study``: signalled, never hidden by itself.
+
+    ``{verdict: admitted|refused|unsaid, system: georeferenced|local, state,
+    epsg, placement: placed|local|None, origins, missing [{component, origin,
+    why}], signals [{code}], transform_id, message}``. Read-only.
+    :func:`is_placed` and :func:`is_metric` keep their meaning."""
+    from .photogrammetry.admission import space_admission as _judge
+    return _judge(graph, model_id, transform=transform)
 
 
 def present_state_epoch(graph, acquired) -> Dict[str, Any]:

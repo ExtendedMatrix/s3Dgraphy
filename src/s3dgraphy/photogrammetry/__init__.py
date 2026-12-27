@@ -20,7 +20,10 @@ from .delta import (EDGE_DERIVED_FROM, EDGE_HAD_INPUT, EDGE_HAD_OUTPUT,
                     present_state_epoch, promote_model_to_rm, rm_id_for,
                     scale_origin_of)
 
+from .admission import space_admission, study_system
+
 __all__ = [
+    "space_admission", "study_system",
     "build_photogrammetry_delta", "ProducedModel", "ProducedOutput",
     "PhotogrammetryDelta", "MODES", "PROCESS_KIND", "MODEL_KIND",
     "PRODUCT_ROLES", "SCALE_ORIGINS", "PLACEMENT_COMPONENTS", "PRIOR_SENSORS",

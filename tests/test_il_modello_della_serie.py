@@ -305,11 +305,21 @@ def test_promote_finds_the_model_from_the_document_alone():
 
 
 def test_promote_refuses_a_placement_that_does_not_place():
+    # MICRO-COL1: this room is not georeferenced, so an ARBITRARY orientation
+    # is a local system (admitted, see test_col1_sistema_locale.py); an
+    # undeclared one, or an arbitrary levelling, is still refused
     landed = _build(mode="local", origins=ARBITRARY)
     run = promote_model_to_rm(_graph(landed), document_id=landed.document_id,
-                              transform=_placed(orientation_origin="arbitrary"),
+                              transform=RegistrationTransformNode(
+                                  "placed", scale=0.48, scale_origin="prior",
+                                  levelling_origin="prior",
+                                  position_origin="prior"),
                               author=AUTHOR)
     assert not run.ok and "orientation" in run.message
+    run = promote_model_to_rm(_graph(landed), document_id=landed.document_id,
+                              transform=_placed(levelling_origin="arbitrary"),
+                              author=AUTHOR)
+    assert not run.ok and "levelling" in run.message
     run = promote_model_to_rm(_graph(landed), document_id=landed.document_id,
                               transform=None, author=AUTHOR)
     assert not run.ok

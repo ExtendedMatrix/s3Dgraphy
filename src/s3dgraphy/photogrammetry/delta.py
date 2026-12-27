@@ -199,6 +199,9 @@ class PhotogrammetryDelta:
     document_id: Optional[str] = None
     rm_id: Optional[str] = None
     epoch_id: Optional[str] = None
+    #: MICRO-COL1 · the judge's answer on the placement (``space_admission``):
+    #: set by :func:`promote_model_to_rm`, ``None`` elsewhere
+    admission: Optional[Dict[str, Any]] = None
 
     def as_dict(self) -> Dict[str, Any]:
         return {"ok": self.ok, "message": self.message,
@@ -207,7 +210,7 @@ class PhotogrammetryDelta:
                 "process_id": self.process_id, "warnings": list(self.warnings),
                 "landing": self.landing, "placed": self.placed,
                 "document_id": self.document_id, "rm_id": self.rm_id,
-                "epoch_id": self.epoch_id}
+                "epoch_id": self.epoch_id, "admission": self.admission}
 
 
 def build_photogrammetry_delta(*,
@@ -727,11 +730,18 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
 
     ``document_id`` is the campaign document the model is a file of; the model
     (``model_id``) is found from it when not given — its one 3D resource. The
-    ``transform`` is the placement, and it must PLACE: all four components
-    measured (``control`` or ``prior``), or the promotion is refused with the
-    components that are not — the same rule the landing follows. A placement
-    by eye declares what it rests on (a measured distance is a ``prior``,
-    ``sensors={"scale": "measured_distance"}``).
+    ``transform`` is the placement, and the one judge decides
+    (:func:`s3dgraphy.photogrammetry.admission.space_admission`, MICRO-COL1):
+    in a georeferenced study all four components measured (``control`` or
+    ``prior``); in a study that is not georeferenced the scale and the
+    levelling measured, the orientation and the position measured or
+    DECLARED ``arbitrary`` — a local system, legitimate (E.D., 26 Dec 2026).
+    Otherwise the promotion is refused, naming the components and the system.
+    A placement by hand declares what it rests on (a measured distance is a
+    ``prior``, ``sensors={"scale": "measured_distance"}``). An RM admitted in
+    a local system is not «placed» (``placed`` false in the answer,
+    :func:`is_placed` false): it is in a local system; ``admission`` carries
+    the judge's answer.
 
     Writes ``Document → has_representation_model → RM``, ``RM →
     has_linked_resource → model``, ``model → has_registration_transform →
@@ -741,7 +751,10 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
     :func:`build_photogrammetry_delta`) or, when not given,
     :func:`present_state_epoch` on the document's acquisition date. The RM's
     id is :func:`rm_id_for` — the one a placed landing gives. A delta to
-    apply: the graph is not touched.
+    apply: the graph is not touched. The transform's id is made from its
+    numbers AND its origins and sensors: the same placement written twice (by
+    EMStudio and by the node) is the same node and the same RM, and a second
+    application changes nothing.
     """
     def no(message: str) -> PhotogrammetryDelta:
         return PhotogrammetryDelta(ok=False, message=message)
@@ -749,12 +762,14 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
     if transform is None:
         return no("no placement was given: a representation model is a model "
                   "placed in the world, and without a transform there is none")
-    if not transform.placed:
-        missing = [c for c, o in transform.origins.items()
-                   if o not in RegistrationTransformNode.MEASURED_ORIGINS]
-        return no(f"this placement does not place the model: "
-                  f"{', '.join(missing)} not measured (control or prior). "
-                  f"Declare what each component rests on, or leave it a document")
+    from .admission import space_admission
+    admission = space_admission(graph, transform=transform)
+    if admission["verdict"] != "admitted":
+        out = no(f"this placement does not let the model into the Space: "
+                 f"{admission['message']}. Declare what each component rests "
+                 f"on, or leave it a document")
+        out.admission = admission
+        return out
     edges_all = _edges(graph)
     if document_id is None and model_id is not None:
         for edge in edges_all:
@@ -791,7 +806,9 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
     if _node(graph, rm_id) is None:
         rm = {"id": rm_id, "node_type": "representation_model",
               "name": str(getattr(model_node, "name", "") or rm_id),
-              "description": "placed photogrammetric model",
+              "description": ("placed photogrammetric model"
+                              if admission["placement"] == "placed" else
+                              "photogrammetric model in a local system"),
               "data": {"created_by": author, "created_at": at}}
         if acquired:
             rm["data"]["acquired"] = acquired
@@ -799,8 +816,14 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
     edges.append(_edge(document_id, rm_id, EDGE_HAS_RM))
     edges.append(_edge(rm_id, model_id, EDGE_LINKED_RESOURCE))
 
+    # the id says WHAT is stated — the numbers and where each component comes
+    # from — so the same placement written twice (by EMStudio and by the
+    # node) is one node, and a placement with the same numbers but other
+    # origins is another statement, not an overwrite (MICRO-COL1 point 4)
     params = (transform.rotation, transform.translation, transform.scale, transform.crs)
-    transform_id = stable_id("registration", model_id, "placed", repr(params))
+    stated = tuple(sorted(transform.origins.items(), key=lambda kv: kv[0]))
+    transform_id = stable_id("registration", model_id, "placed", repr(params),
+                             repr(stated), repr(sorted(transform.sensors.items())))
     transform.node_id = transform_id
     nodes.append(_payload(transform, author, at))
     edges.append(_edge(model_id, transform_id, EDGE_HAS_TRANSFORM))
@@ -840,11 +863,15 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
 
     return PhotogrammetryDelta(
         ok=True,
-        message=f"{model_id} placed: a representation model of {document_id}",
+        message=(f"{model_id} placed: a representation model of {document_id}"
+                 if admission["placement"] == "placed" else
+                 f"{model_id} in a local system: a representation model of "
+                 f"{document_id}"),
         delta=Delta(nodes=nodes, edges=edges, author=author),
         model_id=model_id, transform_id=transform_id, gcp_set_id=gcp_set_id,
-        warnings=notes, landing="rm", placed=True, document_id=document_id,
-        rm_id=rm_id, epoch_id=epoch_id)
+        warnings=notes, landing="rm",
+        placed=admission["placement"] == "placed", document_id=document_id,
+        rm_id=rm_id, epoch_id=epoch_id, admission=admission)
 
 
 # ── readings, for the consumers ──────────────────────────────────────────────
