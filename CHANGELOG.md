@@ -5,6 +5,42 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The RM is of an epoch, the unit is visible in a model; and four touches before dev248**
+  (MICRO-COL3, decisions of E.D., 27 December 2026, 13:00 and 13:40; node datamodel 1.6.97,
+  connections 1.6.86, em.ttl (CRMem) 1.6.56, translations 1.46, **no new field, no new edge, no
+  new em: term, no IRI renamed**; docs `docs/local-system.md`, `docs/proxy-measures.md`).
+  (1) **«RM si lega solo alla sua epoca e l'US è visibile in un modello, microrilievo incluso»**:
+  `RepresentationModelNode` is defined as the representation model of an epoch (EN and the eight
+  translations), `has_representation_model` says epoch → RM (always this direction) and document
+  → RM (only where the model comes from), `has_first_epoch` notes that RM → epoch is the old form;
+  em.ttl comments of `em:RepresentationModel` / `em:StratigraphicRepresentation` follow. **This
+  supersedes point 1 of MICRO-COL2**: `StratigraphicNode` as a source of `has_representation_model`
+  moves to `read_only_sources` (read in older files, created by no tool, an `info` in
+  `api.validate`); `promote_model_to_rm`, `build_photogrammetry_delta` and
+  `epoch_scope.plan_model_kind` (a change of kind to RM binds the unit to the model's resource,
+  else to its document) no longer write `unit → RM`; the units keep `has_documentation` and
+  `has_linked_resource`, nothing is removed. New `s3dgraphy.visible_in`: `units_visible_in(graph,
+  model)` and `models_showing(graph, unit)` — one reading uniting the annotation on the model,
+  `has_linked_resource` from a unit, `has_documentation` to a document of the model and the old
+  `unit → RM`, each unit once with its `via`; `photogrammetry.delta.series_units` is absorbed
+  (kept for callers); the model card's `represents` (the name kept, the meaning «visible in»)
+  reads it and keeps what it read before. (2) **One id for the same placement**: a placed landing
+  gives its transform `photogrammetry.delta.placement_id` (numbers, origins, sensors), the id
+  `promote_model_to_rm` gives: a placed landing and a promotion with the same placement are one
+  transform; a landing not placed keeps its old id; transforms already written keep theirs.
+  (3) **Measures from points to the millimetre**: a measure whose source is `points` is written
+  rounded to the millimetre in its unit (`proxy_recipe.round_to_mm`, half up) and compared with
+  the unit's at the millimetre; the box proposes to the millimetre; the points stay exact; a
+  measure a person declared is never rounded. (4) **The box says the difference**:
+  `api.proxy_measure_differences` (`box_points_differ`) when the unit's measure is kept and the
+  points say another one — the box is not stretched — distinct from `proxy_measure_changed`.
+  (5) **Born again in the second of its removal**: in `crdt.apply_op_to_section`, an `add_node`
+  of a tombstoned stable id later than the tomb (at the millisecond) gives the fields it brings
+  without a clock of their own the op's clock, so an old client's re-creation comes back as the
+  room reads it; the tie rule stays (the birth must be later; same clock, the removal stands);
+  the op itself is not rewritten. Shared cases `tests/fixtures/crdt-parity-rebirth.json` (by
+  `make_crdt_rebirth_parity.py`, ops in the order given). `tests/test_col3_rm_epoca_e_us_visibile.py`;
+  the COL2, COL1, il_modello_della_serie and photogrammetry_delta tests say no unit → RM.
 - **The model of the series binds every unit, and the three points have a name** (MICRO-COL2,
   decisions of E.D., 27 December 2026, 10:26, «sì a tutte»; node datamodel 1.6.96, em.ttl (CRMem)
   1.6.55, **no new field, no new em: term**; docs `docs/local-system.md`). (1) **The series**:

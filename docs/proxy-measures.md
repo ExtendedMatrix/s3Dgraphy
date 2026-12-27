@@ -154,6 +154,21 @@ extractors it is born from. `api.write_measure(graph, unit, proposal)` writes on
 unit with a combiner of those extractors, never over a different value. The proxy keeps
 combining the points.
 
+**To the millimetre** (MICRO-COL3). A measure *computed from points* (a proposal of the
+box, a depth taken from a clicked point: a source of kind `points`) is written rounded to
+the millimetre in its own unit — 0.60437 m is written 0.604 m, 60.437 cm is written 60.4 cm
+(`proxy_recipe.round_to_mm`, half up as JavaScript's `Math.round`) — and compared with the
+unit's measure at the millimetre: 0.6001 m from the points and 0.6004 m on the unit are the
+same measure. The points stay exact. A measure a person declared (a source of kind `author`,
+`document` or `property`) is never rounded, and is compared as before.
+
+**When the points say otherwise** (MICRO-COL3). If the unit's measure is kept (`use_unit`)
+and the points say another one, the box is not stretched — the points are what is seen — but
+the difference is read: `api.proxy_measure_differences(graph[, unit])` lists `{code:
+"box_points_differ", unit, quale, property_id, unit_value, unit_unit, points_value,
+points_unit, extractor_ids, roles}`. It is not `proxy_measure_changed`: nothing changed after
+the drawing, the two disagree from the start.
+
 ### No cycle
 
 A measure whose provenance passes through the proxy of the same unit (a thickness read

@@ -129,20 +129,34 @@ docstring); in a local system the RM is described as "photogrammetric model
 in a local system", the answer has `placed: false` and `admission.placement:
 "local"`.
 
-**Every unit of the series** gets `unit -has_representation_model-> RM`
-(MICRO-COL2, `s3dgraphy.photogrammetry.delta.series_units`): the units the
-document documents (`unit -has_documentation-> document`, the shape a
-landing writes) and the stratigraphic units linked to the model itself
-(`unit -has_linked_resource-> model`, the series as StratiField writes it,
-the one EMStudio reads). Each unit once; a unit named by an edge and absent
-from the graph is not written. A landing already placed
-(`build_photogrammetry_delta`) gives the same RM with the same edges on the
-RM side. The epoch is written `epoch -has_representation_model-> RM`; the
-form of older files, `RM -has_first_epoch-> epoch`, is still read.
+**The RM is the model of an epoch; a unit is visible in a model** (MICRO-COL3,
+E.D. 27 Dec 2026, which supersedes the series binding of MICRO-COL2). The
+promotion and a placed landing write `document -has_representation_model->
+RM` (which document the model comes from) and `epoch -has_representation_model->
+RM` (the RM is the model of that epoch; the form of older files, `RM
+-has_first_epoch-> epoch`, is still read). **No unit is bound to the RM**: the
+units of the series keep what they had — `unit -has_documentation->
+document` (the shape a landing writes) and, where it is, `unit
+-has_linked_resource-> model` (the series as StratiField writes it) — and
+nothing is removed. `unit -has_representation_model-> RM` is read in older
+files only (connections 1.6.86, `read_only_sources`; `api.validate` says it
+as an `info`).
+
+The one reading of «which units does this model show» is
+`s3dgraphy.visible_in.units_visible_in(graph, model_id)` (and its inverse,
+`models_showing(graph, unit_id)`): each unit once, each with where it is
+known from — `annotation` (a region `is_on_resource` the model, an
+extractor, a property of the unit), `linked_resource`, `documentation` (a
+document that carries the model), `representation_model` (the old form). A
+model can show units without being an RM, and be the RM of an epoch with no
+unit annotated on it. The model card's `represents` reads it (the name is
+kept; it means «visible in»).
 
 **The same placement written twice is one.** The RM's id is `rm_id_for(model)`
-and the transform's id is made from its numbers *and* its origins and
-sensors: when EMStudio and the node both write the same placement, the
+and the transform's id (`photogrammetry.delta.placement_id`) is made from
+its numbers *and* its origins and sensors — by the promotion and, since
+MICRO-COL3, by a landing already placed: when EMStudio and the node, or a
+placed landing and a promotion, write the same placement, the
 second application finds every node already there and changes nothing — the
 same RM, the same transform with its first birth stamp, the older
 placements intact. The same numbers with other origins are another
