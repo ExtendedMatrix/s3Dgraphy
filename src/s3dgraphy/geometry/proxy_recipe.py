@@ -714,7 +714,7 @@ def _attrs(node: Any) -> Dict[str, Any]:
     out: Dict[str, Any] = {}
     d = getattr(node, "data", None)
     if isinstance(d, dict):
-        out.update({k: v for k, v in d.items() if k not in ("read_value", "read_at", "author")})
+        out.update({k: v for k, v in d.items() if k not in ("read_value", "read_unit", "read_at", "author")})
     a = getattr(node, "attributes", None)
     if isinstance(a, dict):
         out.update(a)
@@ -765,7 +765,11 @@ def proxy_recipe(graph: Any, unit_id: str) -> Dict[str, Any]:
     * ``whole``: the extractor of the proxy as a whole (an areal's contour:
       ``geometry_kind``, ``coords``, ``rings``, ``area``, ``perimeter``);
     * ``measures``: ``{quale: {value, unit, property_id, extractor_id,
-      read_value, read_at, changed}}`` — what the proxy read from the unit;
+      read_value, read_unit, read_at, changed, compared}}`` — what the proxy
+      read from the unit; ``compared`` ``quantity`` (the reading has its unit,
+      ``read_unit``, 1.6.95: 60 cm read and 0.60 m today are not a change) or
+      ``unit_not_read`` (a reading written before 1.6.95: the number read is
+      taken in the property's unit of today, as before);
     * ``parameters``: ``{key: {value, origin, note?, from}}`` — ``from``
       ``parameter`` (family proxy_construction) or ``extractor attribute``
       (an areal's ``offset_m`` of the files before MICRO-MIS1, read as it is);
@@ -810,11 +814,13 @@ def proxy_recipe(graph: Any, unit_id: str) -> Dict[str, Any]:
             v, u = property_measure(p)
             data = getattr(x, "data", None) or {}
             used = data.get("read_value")
+            ru = data.get("read_unit")
             out["measures"][q] = {
                 "value": v if v is not None else getattr(p, "value", None), "unit": u or "m",
                 "property_id": p.node_id, "extractor_id": xid, "read_value": used,
-                "read_at": data.get("read_at"),
-                "changed": used is not None and not same_measure(used, u, v if v is not None else p.value, u)}
+                "read_unit": ru, "read_at": data.get("read_at"),
+                "changed": used is not None and not same_measure(used, ru or u, v if v is not None else p.value, u),
+                "compared": "quantity" if ru else "unit_not_read"}
             continue
         role = str(a.get("point_type") or "")
         region = _region(graph, xid)
@@ -943,9 +949,13 @@ def proxy_measure_changes(graph: Any, unit_id: Optional[str] = None) -> List[Dic
     it — the value the extractor that reads it remembers (``data.read_value``,
     :func:`s3dgraphy.property_source.read_property`). ``{code:
     "proxy_measure_changed", unit, unit_name, quale, property_id,
-    extractor_id, used, current, current_unit}``. The proxy is NOT redrawn
-    here (rule 6): the tool proposes it. A bare ``read_value`` is read in the
-    property's unit of today. Read-only."""
+    extractor_id, used, used_unit, current, current_unit, compared}``. The
+    proxy is NOT redrawn here (rule 6): the tool proposes it. QUANTITIES are
+    compared, not numbers (MICRO-MIS2): ``read_value`` in ``read_unit`` (1.6.95)
+    against the value of today in its unit — 60 cm → 0.60 m is not a change,
+    60 cm → 60 m is. A reading without ``read_unit`` (written before 1.6.95)
+    is read in the property's unit of today, as before, and says so
+    (``compared: "unit_not_read"``). Read-only."""
     units = [unit_id] if unit_id else units_with_proxy(graph)
     out = []
     for uid in units:
@@ -954,5 +964,6 @@ def proxy_measure_changes(graph: Any, unit_id: Optional[str] = None) -> List[Dic
             if m["changed"]:
                 out.append({"code": "proxy_measure_changed", "unit": uid, "unit_name": rec["unit_name"],
                             "quale": q, "property_id": m["property_id"], "extractor_id": m["extractor_id"],
-                            "used": m["read_value"], "current": m["value"], "current_unit": m["unit"]})
+                            "used": m["read_value"], "used_unit": m["read_unit"],
+                            "current": m["value"], "current_unit": m["unit"], "compared": m["compared"]})
     return out

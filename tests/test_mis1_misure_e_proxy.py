@@ -27,7 +27,7 @@ def _quale(q, qid):
 # ── point 1 · the datamodel ──────────────────────────────────────────────────
 
 def test_versions_moved():
-    assert _json("s3Dgraphy_node_datamodel.json")["s3Dgraphy_data_model_version"] == "1.6.94"
+    assert _json("s3Dgraphy_node_datamodel.json")["s3Dgraphy_data_model_version"] == "1.6.95"
     assert _json("s3Dgraphy_connections_datamodel.json")["s3Dgraphy_connections_model_version"] == "1.6.85"
     assert _json("em_qualia_types.json")["metadata"]["version"] == "1.6.38"
     assert _json("datamodel_translations.json")["version"] == "1.45"
@@ -474,7 +474,8 @@ def test_a_measure_changed_after_the_drawing_is_said_and_nothing_is_redrawn():
     (ch,) = pr.proxy_measure_changes(g, "us1")
     assert ch == {"code": "proxy_measure_changed", "unit": "us1", "unit_name": "USM1", "quale": "thickness",
                   "property_id": p.node_id, "extractor_id": r.measure_extractors["thickness"],
-                  "used": 60.0, "current": 70.0, "current_unit": "cm"}
+                  "used": 60.0, "used_unit": "cm", "current": 70.0, "current_unit": "cm",
+                  "compared": "quantity"}   # MICRO-MIS2: the unit read, and how it was compared
     assert base.snapshot(g) == before
     # read again (a person confirms): no more change
     from s3dgraphy.property_source import read_property

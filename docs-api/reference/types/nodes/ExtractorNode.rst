@@ -5,7 +5,7 @@ ExtractorNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.94, connections 1.6.85) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.95, connections 1.6.85) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node that represents the act of extracting information / adopting a belief FROM a single source (DocumentNode).*
 
@@ -59,6 +59,12 @@ Fields
      - —
    * - ``refers_to``
      - object
+   * - ``read_value``
+     - —
+   * - ``read_unit``
+     - —
+   * - ``read_at``
+     - —
    * - ``name``
      - P1\_is\_identified\_by
    * - ``description``

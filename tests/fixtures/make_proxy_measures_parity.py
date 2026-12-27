@@ -101,6 +101,23 @@ def cases():
     r = _wall(g2, measures=[{"quale": "thickness", "value": 60, "unit": "cm", "source": by_author}])
     g2.find_node_by_id(r.measure_properties["thickness"]).value = 70
     out.append(("7 · the measure changed after the drawing", g2, "proxy_measure_changes", {}))
+
+    # MICRO-MIS2 · the unit of the value read (read_unit, node datamodel 1.6.95)
+    def _drawn_then(value, unit, *, legacy=False):
+        g3 = _graph()
+        r3 = _wall(g3, measures=[{"quale": "thickness", "value": 60, "unit": "cm", "source": by_author}])
+        prop = g3.find_node_by_id(r3.measure_properties["thickness"])
+        prop.value = value
+        prop.data["unit"] = unit
+        if legacy:   # an extractor written before 1.6.95: no read_unit
+            g3.find_node_by_id(r3.measure_extractors["thickness"]).data.pop("read_unit", None)
+        return g3
+    out.append(("7 · MIS2 · only the unit changed: 60 cm then 0.60 m is not a change",
+                _drawn_then(0.6, "m"), "proxy_measure_changes", {}))
+    out.append(("7 · MIS2 · 60 cm then 60 m is a change", _drawn_then(60, "m"), "proxy_measure_changes", {}))
+    out.append(("7 · MIS2 · a reading before 1.6.95 (no read_unit): the 60 read is taken in the unit of today (60 m against 0.60 m), as before, and said",
+                _drawn_then(0.6, "m", legacy=True), "proxy_measure_changes", {}))
+    out.append(("6 · MIS2 · the recipe says the unit read", _drawn_then(0.6, "m"), "proxy_recipe", {"unit_id": "us1"}))
     return out
 
 
@@ -120,7 +137,7 @@ def build():
         rows.append({"name": name, "graph": doc, "ask": ask, "args": args, "expect": answer(back, ask, args)})
     return {"about": "MICRO-MIS1 (9): the cases s3dgraphy.geometry.proxy_recipe and EMStudio answer alike "
                      "— points 3 (measure_conflicts), 5 (measure_cycle, proxy_measure_cycles), 6 (proxy_recipe), "
-                     "7 (proxy_measure_changes). Each case: the graph as em.json, the function asked and its "
+                     "7 (proxy_measure_changes); MICRO-MIS2: the unit of the value read (read_unit). Each case: the graph as em.json, the function asked and its "
                      "arguments besides the graph, the answer. Written by make_proxy_measures_parity.py.",
             "cases": rows}
 

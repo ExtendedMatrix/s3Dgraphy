@@ -37,10 +37,17 @@ An extractor that reads a property keeps in its ``data`` what it read, flat
 like the passage a region quotes (``data.text``)::
 
     read_value   the master's value when the reading was made
+    read_unit    the unit that value was in, when the property has one
+                 (1.6.95, MICRO-MIS2): part of the act of reading, not a
+                 statement about the thing read
     read_at      when
 
 so a later change of the master is seen (``source_changed``) — the principle of
-the dtcstamp applied to reasoning. It is the extractor's data, not an instance:
+the dtcstamp applied to reasoning. The comparison is of QUANTITIES
+(:func:`s3dgraphy.quantities.same_quantity`): 60 cm read, 0.60 m today is the
+same reading; 60 cm read, 60 m today is a change. An extractor written before
+1.6.95 has no ``read_unit``: its value is compared as it was (as text), and the
+diagnostic says so (``compared: "unit_not_read"``). It is the extractor's data, not an instance:
 it stays in em.json.
 
 A stored instance (the form of the afternoon of 9 Oct 2026)
@@ -73,6 +80,7 @@ from .ownership import (HAS_PROPERTY, INHERITED_KEY, is_inherited_edge,
 
 READ_VALUE = "read_value"
 READ_AT = "read_at"
+READ_UNIT = "read_unit"
 #: the sign of a STORED instance (9 Oct 2026, afternoon) — read, never written:
 #: :func:`fold_stored_instances` folds it onto its master
 LEGACY_INSTANCE_OF = "instance_of"
@@ -280,8 +288,40 @@ def read_property(graph, extractor_id: str, property_id: str, *,
     edge = _ensure_edge(graph, extractor_id, EXTRACTED_FROM, property_id)
     data = _ensure_data(ext)
     data[READ_VALUE] = prop.value
+    unit = property_unit(prop)
+    if unit:
+        data[READ_UNIT] = unit
+    else:
+        data.pop(READ_UNIT, None)
     data[READ_AT] = at or _now()
     return edge
+
+
+def property_unit(prop) -> Optional[str]:
+    """The unit of a property's value: ``data.measure.value_unit``, else
+    ``data.unit``, else the unit written after the number («0,60 m»); None
+    for a property without one."""
+    from .quantities import unit_in_text
+    data = _data(prop)
+    m = data.get("measure") if isinstance(data.get("measure"), dict) else {}
+    u = m.get("value_unit") or data.get("unit") or unit_in_text(getattr(prop, "value", None))
+    return (str(u).strip() or None) if u else None
+
+
+def same_reading(extractor_data: Dict[str, Any], prop) -> Tuple[bool, str]:
+    """Is what an extractor read (its ``data``) still the property's value?
+    ``(same, compared)``: ``compared`` is ``"quantity"`` when the reading has
+    its unit (``read_unit``, 1.6.95) — magnitudes compared, 60 cm = 0.60 m;
+    ``"value"`` for a property without a unit (as text, as always);
+    ``"unit_not_read"`` for a property with a unit read by an extractor
+    written before 1.6.95, without ``read_unit``: compared as before (as
+    text), and said."""
+    from .quantities import same_quantity
+    read = extractor_data.get(READ_VALUE)
+    if extractor_data.get(READ_UNIT):
+        return (same_quantity(read, extractor_data[READ_UNIT], prop.value, property_unit(prop)),
+                "quantity")
+    return _same(read, prop.value), ("unit_not_read" if property_unit(prop) else "value")
 
 
 def fold_stored_instances(graph) -> Dict[str, Any]:
@@ -626,8 +666,11 @@ def source_changed(graph) -> List[Dict[str, Any]]:
     (``data.read_value``) and the property's value is no longer that one.
 
     ``{code: "source_changed", node, node_name, master, unit, unit_name,
-    property_name, read, current}`` — ``master`` the property read, ``unit``
-    its unit. Removed nodes are not asked (a trace has no reading to check);
+    property_name, read, read_unit, current, current_unit, compared}`` —
+    ``master`` the property read, ``unit`` its unit (the US, not the measure
+    unit: that is ``read_unit`` / ``current_unit``); ``compared`` says how
+    (:func:`same_reading`: ``quantity``, ``value``, or ``unit_not_read`` for
+    a reading of a property with a unit written before 1.6.95). Removed nodes are not asked (a trace has no reading to check);
     a removed property is :func:`source_removed`'s. The cure is a person
     reading again (:func:`read_property`).
     """
@@ -642,14 +685,16 @@ def source_changed(graph) -> List[Dict[str, Any]]:
             master = graph.find_node_by_id(e.edge_target)
             if _kind(master) != "property" or is_removed(master):
                 continue
-            if _same(data[READ_VALUE], master.value):
+            same, compared = same_reading(data, master)
+            if same:
                 continue
             unit = owner_unit_of(graph, master.node_id)
             out.append({"code": "source_changed", "node": ext.node_id,
                         "node_name": ext.name, "master": master.node_id,
                         "unit": unit, "unit_name": _name(graph, unit) if unit else None,
                         "property_name": master.name, "read": data[READ_VALUE],
-                        "current": master.value})
+                        "read_unit": data.get(READ_UNIT), "current": master.value,
+                        "current_unit": property_unit(master), "compared": compared})
     return out
 
 
@@ -801,8 +846,14 @@ def message(record: Dict[str, Any]) -> str:
     """The English sentence of a diagnostic record (the validator's)."""
     code = record.get("code")
     if code == "source_changed":
+        def _q(v, u):
+            return f"{v} {u}" if u and not (isinstance(v, str) and v.strip().endswith(str(u))) else f"{v}"
+        tail = (" (read before 1.6.95, without its unit: compared as written)"
+                if record.get("compared") == "unit_not_read" else "")
         return (f"the source has changed: extractor '{record['node_name']}' read '{record['property_name']}' of "
-                f"'{record['unit_name']}' as '{record['read']}', it is now '{record['current']}'")
+                f"'{record['unit_name']}' as '{_q(record['read'], record.get('read_unit'))}', it is now "
+                f"'{_q(record['current'], record.get('current_unit') if record.get('read_unit') else None)}'"
+                + tail)
     if code == "source_removed":
         return (f"source removed: '{record['node_name']}' leans on {record['source_kind']} "
                 f"'{record['source_name']}'"
@@ -879,7 +930,7 @@ def duplicate_per_owner(graph, property_id: str) -> Dict[str, Any]:
     EMStudio's ``duplicateForEachOwner``: combiners and extractors are
     DUPLICATED all the way down, and a copied extractor reads the SAME master
     — the document, the region, the unit or the property the original reads,
-    with the original's reading (``read_value``/``read_at``); nothing is
+    with the original's reading (``read_value``/``read_unit``/``read_at``); nothing is
     instantiated, the view draws the master in the new owner's group
     (:func:`s3dgraphy.paradata_view.view_instances`). A membership of the
     property in the other owner's group moves to the copy with its chain.
