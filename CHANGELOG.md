@@ -5,6 +5,24 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The model of the series binds every unit, and the three points have a name** (MICRO-COL2,
+  decisions of E.D., 27 December 2026, 10:26, «sì a tutte»; node datamodel 1.6.96, em.ttl (CRMem)
+  1.6.55, **no new field, no new em: term**; docs `docs/local-system.md`). (1) **The series**:
+  `promote_model_to_rm` binds every unit of the series to the RM, read by the new
+  `photogrammetry.delta.series_units` — the units the document documents (`has_documentation`, as
+  before) and the stratigraphic units linked to the model itself (`unit -has_linked_resource->
+  model`, StratiField's series, the one EMStudio reads as `p.units`); each once, absent units not
+  written. A placed landing gives the same RM-side edges. (2) **The epoch**: `epoch
+  -has_representation_model-> RM` confirmed as the form written; `resources.graph_compose.epochs_of`
+  now also reads `RM -has_first_epoch-> epoch` of older files, as `epoch_scope` and the blend folder
+  already did. (3) **`three_point_level`**, a new key of `PRIOR_SENSORS`: three points of a
+  horizontal plane picked on the model give its levelling (IT «messa in piano da tre punti»); EN and
+  IT definitions in the datamodel note of `levelling_sensor`. It measures the levelling only
+  (`RegistrationTransformNode.SENSOR_COMPONENTS`): said on another component it is kept and the
+  judge adds the signal `sensor_not_for_component`. The SKOS concept for em-placement is in the
+  report, to be carried to the vocabularies (`test_gli_stati_della_collocazione.AWAITING_VOCABULARY`
+  until then). (4) `tests/test_col2_serie_e_tre_punti.py`: promote twice = the same graph, a series
+  of three units, the StratiField series, the three points.
 - **When a model may enter the Space: the local system** (MICRO-COL1, decision of E.D., 26 December
   2026, 23:05, confirmed 27 December, 00:12; no datamodel change; docs `docs/local-system.md`).
   (1) **One judge**, `s3dgraphy.photogrammetry.space_admission` / `api.space_admission` (and

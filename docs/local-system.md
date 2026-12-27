@@ -19,6 +19,10 @@ Server's.*
 - **A placement by hand is a measure** (`prior`) when whoever made it
   declares what it rests on (a measured distance, the gravity of an IMU, a
   compass, a GNSS, a LiDAR: `sensors`).
+- **Three points of a horizontal plane level a model** (MICRO-COL2): picked
+  on the model (a floor, a paving, the top of a wall known to be level),
+  they are a `prior` of the levelling with the sensor `three_point_level`
+  (Italian: «messa in piano da tre punti»).
 - **"I don't know" is not "arbitrary".** An undeclared component is never
   accepted, in either system: a local frame is a statement.
 
@@ -94,6 +98,21 @@ declaring its scale is "scale not known", even if it had one before, and is
 links** (the document, the units, the epoch, its model). Placing it again
 with the components that are needed brings it back.
 
+### The three points, and a sensor on the wrong component
+
+`three_point_level` (MICRO-COL2, decision of E.D., 27 December 2026) is a
+sensor of a `prior`: three points of a horizontal plane picked on the model
+give its levelling — the plane through them is the horizontal, its normal
+the vertical. In Italian, «messa in piano da tre punti». The judge takes it
+as measured, like every prior.
+
+It measures the levelling only (`RegistrationTransformNode.SENSOR_COMPONENTS`).
+Said on another component it is not refused: the prior stays a prior, the
+answer does not change, and the judge adds the signal
+`sensor_not_for_component` (`component`, `sensor`, `measures`) and a sentence
+to its message. The other sensors (a LiDAR, the gravity of an IMU, a compass,
+a GNSS, a measured distance) are never signalled.
+
 ## Placed is not local
 
 `is_placed` and `is_metric` keep their meaning: *placed* is four measured
@@ -109,6 +128,17 @@ answer in `admission`. Admitted, it writes the RM and its links (see the
 docstring); in a local system the RM is described as "photogrammetric model
 in a local system", the answer has `placed: false` and `admission.placement:
 "local"`.
+
+**Every unit of the series** gets `unit -has_representation_model-> RM`
+(MICRO-COL2, `s3dgraphy.photogrammetry.delta.series_units`): the units the
+document documents (`unit -has_documentation-> document`, the shape a
+landing writes) and the stratigraphic units linked to the model itself
+(`unit -has_linked_resource-> model`, the series as StratiField writes it,
+the one EMStudio reads). Each unit once; a unit named by an edge and absent
+from the graph is not written. A landing already placed
+(`build_photogrammetry_delta`) gives the same RM with the same edges on the
+RM side. The epoch is written `epoch -has_representation_model-> RM`; the
+form of older files, `RM -has_first_epoch-> epoch`, is still read.
 
 **The same placement written twice is one.** The RM's id is `rm_id_for(model)`
 and the transform's id is made from its numbers *and* its origins and
