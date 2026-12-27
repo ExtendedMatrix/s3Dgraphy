@@ -20,7 +20,8 @@ each unit once, each with where it is known from (``via``):
     a region ``is_on_resource`` the model (or its RM, or its document) is
     read by an extractor (``extracted_from``) that a property of the unit
     rests on (``has_data_provenance``, directly or through a combiner that
-    ``combines`` it) — the unit is seen THERE;
+    ``combines`` it) — the unit is seen THERE. ANY property counts, not the
+    geometry only (see below);
 ``linked_resource``
     ``unit ─has_linked_resource→ model`` — the series as StratiField writes
     it (the shortcut a landing no longer writes);
@@ -32,6 +33,12 @@ each unit once, each with where it is known from (``via``):
     ``unit ─has_representation_model→ RM`` of the model — the OLD form, read
     in older files and written by no tool since MICRO-COL3 (connections
     1.6.86, ``read_only_sources``).
+
+**«Visible» includes the measure** (decision of E.D., 27 December 2026,
+MICRO-COL4): a unit MEASURED on a model — a thickness, a height read on it —
+is visible in that model, also when no areal of it was drawn there. The row's
+``properties`` says which properties were read on the model, so whoever wants
+only the units with a drawn geometry can filter.
 
 Only stratigraphic units (:class:`StratigraphicNode`, finds included) are
 units here: a document, an extractor, a shape or an RM link resources too.
@@ -134,7 +141,11 @@ def units_visible_in(graph: Any, model_id: str) -> List[Dict[str, Any]]:
     the model (``annotation``), ``documents`` the documents of the model that
     document it (``documentation``), ``rms`` the RMs it points at in the old
     form (``representation_model``). In the order the units are first met:
-    annotation, linked resource, documentation, old form. Read-only."""
+    annotation, linked resource, documentation, old form. Read-only.
+
+    A unit measured on the model is visible in it, with or without an areal
+    (decision of E.D., 27 December 2026): any property read on the model
+    counts, and ``properties`` says which."""
     ix = _Index(graph)
     if model_id not in ix.nodes:
         return []
