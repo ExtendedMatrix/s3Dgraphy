@@ -5,6 +5,32 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The unit of the value read, and what was lost in RDF** (MICRO-MIS2, decisions of E.D., 26
+  December 2026, 22:44, «Confermo le sei proposte»; node datamodel 1.6.95, em.ttl (CRMem) 1.6.54,
+  **no em: term**; docs `docs/rdf-reading-act.md`, `docs/proxy-measures.md`). (1) **`read_unit`**:
+  `property_source.read_property` writes on the extractor the unit of the value it read
+  (`data.read_unit`) beside `read_value` and `read_at`, for every property with a unit; the three are
+  declared on `ExtractorNode` — part of the act of reading, not a statement about the thing read. New
+  `s3dgraphy.quantities.same_quantity`: `source_changed` and `proxy_measure_changes` compare
+  quantities, not numbers (60 cm → 0.60 m is no change, 60 cm → 60 m is); their records gain
+  `read_unit`/`current_unit`/`compared` (proxy: `used_unit`, `compared`); a reading written before
+  1.6.95 is compared as before and says so (`compared: "unit_not_read"`). Four cases added to the
+  ones shared with EMStudio (`tests/fixtures/proxy-measures-parity.json`). (2) **The old source
+  after a correction** stays detached in the graph (documented); `property_source.unused_detached` /
+  `api.unused_detached` say which detached nodes no longer serve anybody, so a tool can propose to
+  remove them — never removed by itself. (3) **RDF**: the role of a point (`crm:P2_has_type`), the
+  tool (`crm:P32_used_general_technique`), the point in the scene (`crm:P67_refers_to` an `E53_Place`
+  defined by a WKT POINT Z in `em:LocalSceneFrame`), the value read and its unit (CRMinf I17
+  propositions of the extractor's belief, `crm:P90_has_value` / `crm:P91_has_unit`), when
+  (`crm:P4_has_time-span`), a property's unit (`crm:P91_has_unit`, now read back), a parameter's
+  family (the `E29_Design_or_Procedure` its combiner `crm:P33_used_specific_technique`), order (its
+  `rdf:Seq`), key (its label), origin (an `E13_Attribute_Assignment` typed by `crm:P2_has_type`) and
+  typed value, an areal extractor's tool attributes (an `rdf:JSON` note of its procedure) —
+  `s3dgraphy.exporter.rdf_reading_act`, both directions. Every term verified in the ontology files
+  with its domain and range. (4) **There and back**: the recipe of the wall, the elevation, the box
+  and the areal and an interpolation's descriptor go em.json → RDF → em.json and come back whole;
+  the RDF files written before are read as before (`tests/fixtures/mis2-rdf-before.json`), plus the
+  unit they already carried. `tests/test_mis2_unita_e_rdf.py`.
 - **Where the files of a study live** (MICRO-LF1 «i luoghi dei file», decisions of E.D., 26 December
   2026, 11:31, 11:52 and 11:55; no datamodel change; new package `s3dgraphy.places`, docs
   `docs/places.md`). (1) **The standard tree has a version**: the versions are data

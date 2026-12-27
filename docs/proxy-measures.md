@@ -164,11 +164,11 @@ already has one.
 ## Formats
 
 * **em.json**: everything goes and comes back (the recipe is identical).
-* **RDF**: every node and edge, the values and the places go and come back; the
-  extractors' `point_type`, `purpose`, `x/y/z`, `read_value`/`read_at`, a property's
-  `data.unit` and a parameter's family, key and origin have no em: term yet (as for every
-  proxy since PX1). The recipe read from RDF has the points in order but no roles, no tool,
-  no parameters.
+* **RDF**: everything goes and comes back since MICRO-MIS2 (the recipe is identical): the
+  extractors' `point_type`, `purpose`, `x/y/z`, `read_value`/`read_unit`/`read_at`, a
+  property's `data.unit` and a parameter's family, key, order and origin leave by CIDOC terms,
+  no em: term — see [What an extractor did, and how a computation was set, in RDF](rdf-reading-act.md).
+  Until MIS2 they were lost.
 * **GraphML**: the measure, its reader, the combiner and the proxy property go; the places
   (regions), the authors and the parameters do not.
 
