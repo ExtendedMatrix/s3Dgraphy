@@ -44,7 +44,7 @@ import json
 import os
 import re
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 try:
     from rdflib import ConjunctiveGraph, Literal, Namespace, URIRef
@@ -2501,7 +2501,11 @@ class RDFExporter:
 
         from ..geometry.transform import TRANSFORM_NODE_TYPES
         if node_type in TRANSFORM_NODE_TYPES and isinstance(data.get("transform"), dict):
-            self._emit_transform(node_iri, data["transform"], ctx)
+            from ..geometry.proxy import is_pose_only
+            g = getattr(self, "_current_graph", None)
+            self._emit_transform(
+                node_iri, data["transform"], ctx,
+                keep_identity=lambda: g is not None and is_pose_only(g, node.node_id))
 
         if node_type == "narrative":
             # EM Narrative (DP-79) — the PROJECTION side of the two-tier model.
@@ -3061,16 +3065,19 @@ class RDFExporter:
                          ("scale", "scale"), ("pivot", "pivot"))
 
     @classmethod
-    def _emit_transform(cls, node_iri: URIRef, raw: Dict[str, Any], ctx) -> None:
+    def _emit_transform(cls, node_iri: URIRef, raw: Dict[str, Any], ctx,
+                        *, keep_identity: Callable[[], bool] = lambda: False) -> None:
         """The ``data.transform`` of an RM or a shape, in the new form (an old
         one is read first): nothing is emitted for the identity without a
-        pivot — absent means «where the file puts it»."""
+        pivot — absent means «where the file puts it». ``keep_identity``: a
+        shape that carries ONLY a pose (MICRO-COL5) says it also when it is the
+        identity, or it would come back as an empty shape."""
         from ..geometry.transform import is_identity, read_transform
         try:
             t, _old = read_transform(raw)
         except ValueError:
             return
-        if is_identity(t) and "pivot" not in t:
+        if is_identity(t) and "pivot" not in t and not keep_identity():
             return
         for key, local in cls.TRANSFORM_VECTORS:
             if key in t:

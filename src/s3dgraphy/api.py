@@ -424,7 +424,8 @@ def end_of_unit(graph: Graph, br_id: str) -> Optional[Dict[str, Any]]:
 def epoch_instances(graph: Graph, node_id: str) -> List[Dict[str, Any]]:
     """The instances of one object across the epochs — the ``changed_from``
     chain — oldest first, each with its epochs, its conservation state, the
-    placements of its models and the instance whose geometry it is drawn with.
+    position (the pose on its proxy, a find's on its model) and the instance
+    whose geometry it is drawn with.
     See :func:`s3dgraphy.spatiotemporal.epoch_instances`."""
     from .spatiotemporal import epoch_instances as _instances
     return _instances(graph, node_id)

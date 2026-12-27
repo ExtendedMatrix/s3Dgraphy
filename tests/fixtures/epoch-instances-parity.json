@@ -1,0 +1,2943 @@
+{
+ "about": "MICRO-COL5 (1e): the instance chains s3dgraphy.spatiotemporal.epoch_instances and EMStudio epoch-instances.ts read alike. The first placement with a transform is the position in force. Written by make_epoch_instances_parity.py.",
+ "cases": [
+  {
+   "name": "US → US b: the pose on the proxy of the new unit, one geometry",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b",
+      "node_type": "US",
+      "name": "US12b",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_geo",
+      "node_type": "property",
+      "name": "US12_geo",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12_shape"
+      }
+     },
+     {
+      "id": "US12_shape",
+      "node_type": "semantic_shape",
+      "name": "US12_shape",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_glb",
+      "node_type": "resource",
+      "name": "US12_glb",
+      "description": "",
+      "data": {
+       "url": "proxies/US12.glb",
+       "url_type": "proxy_model"
+      }
+     },
+     {
+      "id": "US12b_pose",
+      "node_type": "property",
+      "name": "US12b_pose",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12b_posed"
+      }
+     },
+     {
+      "id": "US12b_posed",
+      "node_type": "semantic_shape",
+      "name": "US12b_posed",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         90.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         0.7071067812,
+         0.0,
+         0.0,
+         0.7071067812
+        ]
+       }
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US12_has_first_epoch_roman",
+      "source": "US12",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_has_first_epoch_late",
+      "source": "US12b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_changed_from_US12",
+      "source": "US12b",
+      "target": "US12",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "US12_has_property_US12_geo",
+      "source": "US12",
+      "target": "US12_geo",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12_geo_has_semantic_shape_US12_shape",
+      "source": "US12_geo",
+      "target": "US12_shape",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "US12_shape_has_linked_resource_US12_glb",
+      "source": "US12_shape",
+      "target": "US12_glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US12b_has_property_US12b_pose",
+      "source": "US12b",
+      "target": "US12b_pose",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12b_pose_has_semantic_shape_US12b_posed",
+      "source": "US12b_pose",
+      "target": "US12b_posed",
+      "edge_type": "has_semantic_shape"
+     }
+    ]
+   },
+   "ask": "US12b",
+   "expect": [
+    {
+     "id": "US12",
+     "name": "US12",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "US12_geo",
+     "geometry_from": "US12"
+    },
+    {
+     "id": "US12b",
+     "name": "US12b",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [
+      {
+       "model": "US12b_posed",
+       "node_type": "semantic_shape",
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         90.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         0.7071067812,
+         0.0,
+         0.0,
+         0.7071067812
+        ]
+       }
+      }
+     ],
+     "geometry": null,
+     "geometry_from": "US12"
+    }
+   ],
+   "has_proxy": {
+    "US12": true,
+    "US12b": true
+   },
+   "units_without_3d": {
+    "with": [
+     "US12",
+     "US12b"
+    ],
+    "empty": [],
+    "none": [],
+    "without": []
+   }
+  },
+  {
+   "name": "the same chain asked from the original",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b",
+      "node_type": "US",
+      "name": "US12b",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_geo",
+      "node_type": "property",
+      "name": "US12_geo",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12_shape"
+      }
+     },
+     {
+      "id": "US12_shape",
+      "node_type": "semantic_shape",
+      "name": "US12_shape",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_glb",
+      "node_type": "resource",
+      "name": "US12_glb",
+      "description": "",
+      "data": {
+       "url": "proxies/US12.glb",
+       "url_type": "proxy_model"
+      }
+     },
+     {
+      "id": "US12b_pose",
+      "node_type": "property",
+      "name": "US12b_pose",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12b_posed"
+      }
+     },
+     {
+      "id": "US12b_posed",
+      "node_type": "semantic_shape",
+      "name": "US12b_posed",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         90.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         0.7071067812,
+         0.0,
+         0.0,
+         0.7071067812
+        ]
+       }
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US12_has_first_epoch_roman",
+      "source": "US12",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_has_first_epoch_late",
+      "source": "US12b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_changed_from_US12",
+      "source": "US12b",
+      "target": "US12",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "US12_has_property_US12_geo",
+      "source": "US12",
+      "target": "US12_geo",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12_geo_has_semantic_shape_US12_shape",
+      "source": "US12_geo",
+      "target": "US12_shape",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "US12_shape_has_linked_resource_US12_glb",
+      "source": "US12_shape",
+      "target": "US12_glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US12b_has_property_US12b_pose",
+      "source": "US12b",
+      "target": "US12b_pose",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12b_pose_has_semantic_shape_US12b_posed",
+      "source": "US12b_pose",
+      "target": "US12b_posed",
+      "edge_type": "has_semantic_shape"
+     }
+    ]
+   },
+   "ask": "US12",
+   "expect": [
+    {
+     "id": "US12",
+     "name": "US12",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "US12_geo",
+     "geometry_from": "US12"
+    },
+    {
+     "id": "US12b",
+     "name": "US12b",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [
+      {
+       "model": "US12b_posed",
+       "node_type": "semantic_shape",
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         90.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         0.7071067812,
+         0.0,
+         0.0,
+         0.7071067812
+        ]
+       }
+      }
+     ],
+     "geometry": null,
+     "geometry_from": "US12"
+    }
+   ],
+   "has_proxy": {
+    "US12": true,
+    "US12b": true
+   },
+   "units_without_3d": {
+    "with": [
+     "US12",
+     "US12b"
+    ],
+    "empty": [],
+    "none": [],
+    "without": []
+   }
+  },
+  {
+   "name": "the source's own transform stays its own",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b",
+      "node_type": "US",
+      "name": "US12b",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_geo",
+      "node_type": "property",
+      "name": "US12_geo",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12_shape"
+      }
+     },
+     {
+      "id": "US12_shape",
+      "node_type": "semantic_shape",
+      "name": "US12_shape",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         1.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     },
+     {
+      "id": "US12_glb",
+      "node_type": "resource",
+      "name": "US12_glb",
+      "description": "",
+      "data": {
+       "url": "proxies/US12.glb",
+       "url_type": "proxy_model"
+      }
+     },
+     {
+      "id": "US12b_pose",
+      "node_type": "property",
+      "name": "US12b_pose",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12b_posed"
+      }
+     },
+     {
+      "id": "US12b_posed",
+      "node_type": "semantic_shape",
+      "name": "US12b_posed",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US12_has_first_epoch_roman",
+      "source": "US12",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_has_first_epoch_late",
+      "source": "US12b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_changed_from_US12",
+      "source": "US12b",
+      "target": "US12",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "US12_has_property_US12_geo",
+      "source": "US12",
+      "target": "US12_geo",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12_geo_has_semantic_shape_US12_shape",
+      "source": "US12_geo",
+      "target": "US12_shape",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "US12_shape_has_linked_resource_US12_glb",
+      "source": "US12_shape",
+      "target": "US12_glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US12b_has_property_US12b_pose",
+      "source": "US12b",
+      "target": "US12b_pose",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12b_pose_has_semantic_shape_US12b_posed",
+      "source": "US12b_pose",
+      "target": "US12b_posed",
+      "edge_type": "has_semantic_shape"
+     }
+    ]
+   },
+   "ask": "US12b",
+   "expect": [
+    {
+     "id": "US12",
+     "name": "US12",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "US12_geo",
+     "geometry_from": "US12"
+    },
+    {
+     "id": "US12b",
+     "name": "US12b",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [
+      {
+       "model": "US12b_posed",
+       "node_type": "semantic_shape",
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ],
+     "geometry": null,
+     "geometry_from": "US12"
+    }
+   ],
+   "has_proxy": {
+    "US12": true,
+    "US12b": true
+   },
+   "units_without_3d": {
+    "with": [
+     "US12",
+     "US12b"
+    ],
+    "empty": [],
+    "none": [],
+    "without": []
+   }
+  },
+  {
+   "name": "a pose that is the identity is a pose",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b",
+      "node_type": "US",
+      "name": "US12b",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_geo",
+      "node_type": "property",
+      "name": "US12_geo",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12_shape"
+      }
+     },
+     {
+      "id": "US12_shape",
+      "node_type": "semantic_shape",
+      "name": "US12_shape",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_glb",
+      "node_type": "resource",
+      "name": "US12_glb",
+      "description": "",
+      "data": {
+       "url": "proxies/US12.glb",
+       "url_type": "proxy_model"
+      }
+     },
+     {
+      "id": "US12b_pose",
+      "node_type": "property",
+      "name": "US12b_pose",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12b_posed"
+      }
+     },
+     {
+      "id": "US12b_posed",
+      "node_type": "semantic_shape",
+      "name": "US12b_posed",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         0.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US12_has_first_epoch_roman",
+      "source": "US12",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_has_first_epoch_late",
+      "source": "US12b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_changed_from_US12",
+      "source": "US12b",
+      "target": "US12",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "US12_has_property_US12_geo",
+      "source": "US12",
+      "target": "US12_geo",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12_geo_has_semantic_shape_US12_shape",
+      "source": "US12_geo",
+      "target": "US12_shape",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "US12_shape_has_linked_resource_US12_glb",
+      "source": "US12_shape",
+      "target": "US12_glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US12b_has_property_US12b_pose",
+      "source": "US12b",
+      "target": "US12b_pose",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12b_pose_has_semantic_shape_US12b_posed",
+      "source": "US12b_pose",
+      "target": "US12b_posed",
+      "edge_type": "has_semantic_shape"
+     }
+    ]
+   },
+   "ask": "US12b",
+   "expect": [
+    {
+     "id": "US12",
+     "name": "US12",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "US12_geo",
+     "geometry_from": "US12"
+    },
+    {
+     "id": "US12b",
+     "name": "US12b",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [
+      {
+       "model": "US12b_posed",
+       "node_type": "semantic_shape",
+       "transform": {
+        "position": [
+         0.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ],
+     "geometry": null,
+     "geometry_from": "US12"
+    }
+   ],
+   "has_proxy": {
+    "US12": true,
+    "US12b": true
+   },
+   "units_without_3d": {
+    "with": [
+     "US12",
+     "US12b"
+    ],
+    "empty": [],
+    "none": [],
+    "without": []
+   }
+  },
+  {
+   "name": "an older file: the pose on an RM bound to the unit",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b",
+      "node_type": "US",
+      "name": "US12b",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_geo",
+      "node_type": "property",
+      "name": "US12_geo",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12_shape"
+      }
+     },
+     {
+      "id": "US12_shape",
+      "node_type": "semantic_shape",
+      "name": "US12_shape",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_glb",
+      "node_type": "resource",
+      "name": "US12_glb",
+      "description": "",
+      "data": {
+       "url": "proxies/US12.glb",
+       "url_type": "proxy_model"
+      }
+     },
+     {
+      "id": "US12b_rm",
+      "node_type": "representation_model",
+      "name": "US12b_rm",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US12_has_first_epoch_roman",
+      "source": "US12",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_has_first_epoch_late",
+      "source": "US12b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_changed_from_US12",
+      "source": "US12b",
+      "target": "US12",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "US12_has_property_US12_geo",
+      "source": "US12",
+      "target": "US12_geo",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12_geo_has_semantic_shape_US12_shape",
+      "source": "US12_geo",
+      "target": "US12_shape",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "US12_shape_has_linked_resource_US12_glb",
+      "source": "US12_shape",
+      "target": "US12_glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US12b_has_representation_model_US12b_rm",
+      "source": "US12b",
+      "target": "US12b_rm",
+      "edge_type": "has_representation_model"
+     }
+    ]
+   },
+   "ask": "US12b",
+   "expect": [
+    {
+     "id": "US12",
+     "name": "US12",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "US12_geo",
+     "geometry_from": "US12"
+    },
+    {
+     "id": "US12b",
+     "name": "US12b",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [
+      {
+       "model": "US12b_rm",
+       "node_type": "representation_model",
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ],
+     "geometry": null,
+     "geometry_from": "US12"
+    }
+   ],
+   "has_proxy": {
+    "US12": true,
+    "US12b": false
+   },
+   "units_without_3d": {
+    "with": [
+     "US12"
+    ],
+    "empty": [],
+    "none": [
+     "US12b"
+    ],
+    "without": [
+     "US12b"
+    ]
+   }
+  },
+  {
+   "name": "both forms: the pose on the proxy comes first",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b",
+      "node_type": "US",
+      "name": "US12b",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_geo",
+      "node_type": "property",
+      "name": "US12_geo",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12_shape"
+      }
+     },
+     {
+      "id": "US12_shape",
+      "node_type": "semantic_shape",
+      "name": "US12_shape",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_glb",
+      "node_type": "resource",
+      "name": "US12_glb",
+      "description": "",
+      "data": {
+       "url": "proxies/US12.glb",
+       "url_type": "proxy_model"
+      }
+     },
+     {
+      "id": "US12b_rm",
+      "node_type": "representation_model",
+      "name": "US12b_rm",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         9.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     },
+     {
+      "id": "US12b_pose",
+      "node_type": "property",
+      "name": "US12b_pose",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12b_posed"
+      }
+     },
+     {
+      "id": "US12b_posed",
+      "node_type": "semantic_shape",
+      "name": "US12b_posed",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US12_has_first_epoch_roman",
+      "source": "US12",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_has_first_epoch_late",
+      "source": "US12b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_changed_from_US12",
+      "source": "US12b",
+      "target": "US12",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "US12_has_property_US12_geo",
+      "source": "US12",
+      "target": "US12_geo",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12_geo_has_semantic_shape_US12_shape",
+      "source": "US12_geo",
+      "target": "US12_shape",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "US12_shape_has_linked_resource_US12_glb",
+      "source": "US12_shape",
+      "target": "US12_glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US12b_has_representation_model_US12b_rm",
+      "source": "US12b",
+      "target": "US12b_rm",
+      "edge_type": "has_representation_model"
+     },
+     {
+      "id": "US12b_has_property_US12b_pose",
+      "source": "US12b",
+      "target": "US12b_pose",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12b_pose_has_semantic_shape_US12b_posed",
+      "source": "US12b_pose",
+      "target": "US12b_posed",
+      "edge_type": "has_semantic_shape"
+     }
+    ]
+   },
+   "ask": "US12b",
+   "expect": [
+    {
+     "id": "US12",
+     "name": "US12",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "US12_geo",
+     "geometry_from": "US12"
+    },
+    {
+     "id": "US12b",
+     "name": "US12b",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [
+      {
+       "model": "US12b_posed",
+       "node_type": "semantic_shape",
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      },
+      {
+       "model": "US12b_rm",
+       "node_type": "representation_model",
+       "transform": {
+        "position": [
+         9.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ],
+     "geometry": null,
+     "geometry_from": "US12"
+    }
+   ],
+   "has_proxy": {
+    "US12": true,
+    "US12b": true
+   },
+   "units_without_3d": {
+    "with": [
+     "US12",
+     "US12b"
+    ],
+    "empty": [],
+    "none": [],
+    "without": []
+   }
+  },
+  {
+   "name": "the geometry on the moved unit, the pose on the original",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b",
+      "node_type": "US",
+      "name": "US12b",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b_geo",
+      "node_type": "property",
+      "name": "US12b_geo",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12b_shape"
+      }
+     },
+     {
+      "id": "US12b_shape",
+      "node_type": "semantic_shape",
+      "name": "US12b_shape",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b_glb",
+      "node_type": "resource",
+      "name": "US12b_glb",
+      "description": "",
+      "data": {
+       "url": "proxies/US12b.glb",
+       "url_type": "proxy_model"
+      }
+     },
+     {
+      "id": "US12_pose",
+      "node_type": "property",
+      "name": "US12_pose",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12_posed"
+      }
+     },
+     {
+      "id": "US12_posed",
+      "node_type": "semantic_shape",
+      "name": "US12_posed",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         -5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US12_has_first_epoch_roman",
+      "source": "US12",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_has_first_epoch_late",
+      "source": "US12b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_changed_from_US12",
+      "source": "US12b",
+      "target": "US12",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "US12b_has_property_US12b_geo",
+      "source": "US12b",
+      "target": "US12b_geo",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12b_geo_has_semantic_shape_US12b_shape",
+      "source": "US12b_geo",
+      "target": "US12b_shape",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "US12b_shape_has_linked_resource_US12b_glb",
+      "source": "US12b_shape",
+      "target": "US12b_glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US12_has_property_US12_pose",
+      "source": "US12",
+      "target": "US12_pose",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12_pose_has_semantic_shape_US12_posed",
+      "source": "US12_pose",
+      "target": "US12_posed",
+      "edge_type": "has_semantic_shape"
+     }
+    ]
+   },
+   "ask": "US12",
+   "expect": [
+    {
+     "id": "US12",
+     "name": "US12",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "conservation_state": null,
+     "placements": [
+      {
+       "model": "US12_posed",
+       "node_type": "semantic_shape",
+       "transform": {
+        "position": [
+         -5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ],
+     "geometry": null,
+     "geometry_from": "US12b"
+    },
+    {
+     "id": "US12b",
+     "name": "US12b",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "US12b_geo",
+     "geometry_from": "US12b"
+    }
+   ],
+   "has_proxy": {
+    "US12": true,
+    "US12b": true
+   },
+   "units_without_3d": {
+    "with": [
+     "US12",
+     "US12b"
+    ],
+    "empty": [],
+    "none": [],
+    "without": []
+   }
+  },
+  {
+   "name": "a pose and no geometry in the chain: nothing to draw",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b",
+      "node_type": "US",
+      "name": "US12b",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b_pose",
+      "node_type": "property",
+      "name": "US12b_pose",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12b_posed"
+      }
+     },
+     {
+      "id": "US12b_posed",
+      "node_type": "semantic_shape",
+      "name": "US12b_posed",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US12_has_first_epoch_roman",
+      "source": "US12",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_has_first_epoch_late",
+      "source": "US12b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_changed_from_US12",
+      "source": "US12b",
+      "target": "US12",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "US12b_has_property_US12b_pose",
+      "source": "US12b",
+      "target": "US12b_pose",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12b_pose_has_semantic_shape_US12b_posed",
+      "source": "US12b_pose",
+      "target": "US12b_posed",
+      "edge_type": "has_semantic_shape"
+     }
+    ]
+   },
+   "ask": "US12b",
+   "expect": [
+    {
+     "id": "US12",
+     "name": "US12",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": null,
+     "geometry_from": null
+    },
+    {
+     "id": "US12b",
+     "name": "US12b",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [
+      {
+       "model": "US12b_posed",
+       "node_type": "semantic_shape",
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ],
+     "geometry": null,
+     "geometry_from": null
+    }
+   ],
+   "has_proxy": {
+    "US12": false,
+    "US12b": false
+   },
+   "units_without_3d": {
+    "with": [],
+    "empty": [
+     "US12b"
+    ],
+    "none": [
+     "US12"
+    ],
+    "without": [
+     "US12b",
+     "US12"
+    ]
+   }
+  },
+  {
+   "name": "a pose and, later, a geometry of its own: the pose no longer counts",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b",
+      "node_type": "US",
+      "name": "US12b",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_geo",
+      "node_type": "property",
+      "name": "US12_geo",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12_shape"
+      }
+     },
+     {
+      "id": "US12_shape",
+      "node_type": "semantic_shape",
+      "name": "US12_shape",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_glb",
+      "node_type": "resource",
+      "name": "US12_glb",
+      "description": "",
+      "data": {
+       "url": "proxies/US12.glb",
+       "url_type": "proxy_model"
+      }
+     },
+     {
+      "id": "US12b_pose",
+      "node_type": "property",
+      "name": "US12b_pose",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12b_posed"
+      }
+     },
+     {
+      "id": "US12b_posed",
+      "node_type": "semantic_shape",
+      "name": "US12b_posed",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         5.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     },
+     {
+      "id": "US12b_geo",
+      "node_type": "property",
+      "name": "US12b_geo",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12b_shape"
+      }
+     },
+     {
+      "id": "US12b_shape",
+      "node_type": "semantic_shape",
+      "name": "US12b_shape",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b_glb",
+      "node_type": "resource",
+      "name": "US12b_glb",
+      "description": "",
+      "data": {
+       "url": "proxies/US12b.glb",
+       "url_type": "proxy_model"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US12_has_first_epoch_roman",
+      "source": "US12",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_has_first_epoch_late",
+      "source": "US12b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_changed_from_US12",
+      "source": "US12b",
+      "target": "US12",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "US12_has_property_US12_geo",
+      "source": "US12",
+      "target": "US12_geo",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12_geo_has_semantic_shape_US12_shape",
+      "source": "US12_geo",
+      "target": "US12_shape",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "US12_shape_has_linked_resource_US12_glb",
+      "source": "US12_shape",
+      "target": "US12_glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US12b_has_property_US12b_pose",
+      "source": "US12b",
+      "target": "US12b_pose",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12b_pose_has_semantic_shape_US12b_posed",
+      "source": "US12b_pose",
+      "target": "US12b_posed",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "US12b_has_property_US12b_geo",
+      "source": "US12b",
+      "target": "US12b_geo",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12b_geo_has_semantic_shape_US12b_shape",
+      "source": "US12b_geo",
+      "target": "US12b_shape",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "US12b_shape_has_linked_resource_US12b_glb",
+      "source": "US12b_shape",
+      "target": "US12b_glb",
+      "edge_type": "has_linked_resource"
+     }
+    ]
+   },
+   "ask": "US12b",
+   "expect": [
+    {
+     "id": "US12",
+     "name": "US12",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "US12_geo",
+     "geometry_from": "US12"
+    },
+    {
+     "id": "US12b",
+     "name": "US12b",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "US12b_geo",
+     "geometry_from": "US12b"
+    }
+   ],
+   "has_proxy": {
+    "US12": true,
+    "US12b": true
+   },
+   "units_without_3d": {
+    "with": [
+     "US12",
+     "US12b"
+    ],
+    "empty": [],
+    "none": [],
+    "without": []
+   }
+  },
+  {
+   "name": "a shape with neither geometry nor pose is an empty geometry, as before",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b",
+      "node_type": "US",
+      "name": "US12b",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_geo",
+      "node_type": "property",
+      "name": "US12_geo",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12_shape"
+      }
+     },
+     {
+      "id": "US12_shape",
+      "node_type": "semantic_shape",
+      "name": "US12_shape",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_glb",
+      "node_type": "resource",
+      "name": "US12_glb",
+      "description": "",
+      "data": {
+       "url": "proxies/US12.glb",
+       "url_type": "proxy_model"
+      }
+     },
+     {
+      "id": "US12b_pose",
+      "node_type": "property",
+      "name": "US12b_pose",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US12b_posed"
+      }
+     },
+     {
+      "id": "US12b_posed",
+      "node_type": "semantic_shape",
+      "name": "US12b_posed",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US12_has_first_epoch_roman",
+      "source": "US12",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_has_first_epoch_late",
+      "source": "US12b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_changed_from_US12",
+      "source": "US12b",
+      "target": "US12",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "US12_has_property_US12_geo",
+      "source": "US12",
+      "target": "US12_geo",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12_geo_has_semantic_shape_US12_shape",
+      "source": "US12_geo",
+      "target": "US12_shape",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "US12_shape_has_linked_resource_US12_glb",
+      "source": "US12_shape",
+      "target": "US12_glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US12b_has_property_US12b_pose",
+      "source": "US12b",
+      "target": "US12b_pose",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12b_pose_has_semantic_shape_US12b_posed",
+      "source": "US12b_pose",
+      "target": "US12b_posed",
+      "edge_type": "has_semantic_shape"
+     }
+    ]
+   },
+   "ask": "US12b",
+   "expect": [
+    {
+     "id": "US12",
+     "name": "US12",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "US12_geo",
+     "geometry_from": "US12"
+    },
+    {
+     "id": "US12b",
+     "name": "US12b",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "US12b_pose",
+     "geometry_from": "US12b"
+    }
+   ],
+   "has_proxy": {
+    "US12": true,
+    "US12b": true
+   },
+   "units_without_3d": {
+    "with": [
+     "US12"
+    ],
+    "empty": [
+     "US12b"
+    ],
+    "none": [],
+    "without": [
+     "US12b"
+    ]
+   }
+  },
+  {
+   "name": "a chain of finds: the position on the find's model",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "VSF7",
+      "node_type": "VSF",
+      "name": "VSF7",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RSF7b",
+      "node_type": "RSF",
+      "name": "RSF7b",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SF7c",
+      "node_type": "SF",
+      "name": "SF7c",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SF7c_geo",
+      "node_type": "property",
+      "name": "SF7c_geo",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "SF7c_shape"
+      }
+     },
+     {
+      "id": "SF7c_shape",
+      "node_type": "semantic_shape",
+      "name": "SF7c_shape",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SF7c_glb",
+      "node_type": "resource",
+      "name": "SF7c_glb",
+      "description": "",
+      "data": {
+       "url": "proxies/SF7c.glb",
+       "url_type": "proxy_model"
+      }
+     },
+     {
+      "id": "VSF7_rm",
+      "node_type": "representation_model_sf",
+      "name": "VSF7_rm",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         1.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     },
+     {
+      "id": "RSF7b_rm",
+      "node_type": "representation_model_sf",
+      "name": "RSF7b_rm",
+      "description": "",
+      "data": {
+       "transform": {
+        "position": [
+         2.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1,
+         1,
+         1
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "VSF7_has_first_epoch_roman",
+      "source": "VSF7",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "RSF7b_has_first_epoch_late",
+      "source": "RSF7b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "SF7c_has_first_epoch_today",
+      "source": "SF7c",
+      "target": "today",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "RSF7b_changed_from_VSF7",
+      "source": "RSF7b",
+      "target": "VSF7",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "SF7c_changed_from_RSF7b",
+      "source": "SF7c",
+      "target": "RSF7b",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "SF7c_has_property_SF7c_geo",
+      "source": "SF7c",
+      "target": "SF7c_geo",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "SF7c_geo_has_semantic_shape_SF7c_shape",
+      "source": "SF7c_geo",
+      "target": "SF7c_shape",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "SF7c_shape_has_linked_resource_SF7c_glb",
+      "source": "SF7c_shape",
+      "target": "SF7c_glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "VSF7_has_representation_model_sf_VSF7_rm",
+      "source": "VSF7",
+      "target": "VSF7_rm",
+      "edge_type": "has_representation_model_sf"
+     },
+     {
+      "id": "RSF7b_has_representation_model_sf_RSF7b_rm",
+      "source": "RSF7b",
+      "target": "RSF7b_rm",
+      "edge_type": "has_representation_model_sf"
+     }
+    ]
+   },
+   "ask": "SF7c",
+   "expect": [
+    {
+     "id": "VSF7",
+     "name": "VSF7",
+     "node_type": "VSF",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "conservation_state": null,
+     "placements": [
+      {
+       "model": "VSF7_rm",
+       "node_type": "representation_model_sf",
+       "transform": {
+        "position": [
+         1.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ],
+     "geometry": null,
+     "geometry_from": "SF7c"
+    },
+    {
+     "id": "RSF7b",
+     "name": "RSF7b",
+     "node_type": "RSF",
+     "first_epoch": "late",
+     "epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [
+      {
+       "model": "RSF7b_rm",
+       "node_type": "representation_model_sf",
+       "transform": {
+        "position": [
+         2.0,
+         2.0,
+         0.0
+        ],
+        "rotation": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "rotation_order": "XYZ",
+        "angle_unit": "deg",
+        "scale": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "up_axis": "Z",
+        "quaternion": [
+         1.0,
+         0.0,
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ],
+     "geometry": null,
+     "geometry_from": "SF7c"
+    },
+    {
+     "id": "SF7c",
+     "name": "SF7c",
+     "node_type": "SF",
+     "first_epoch": "today",
+     "epochs": [
+      "today"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "SF7c_geo",
+     "geometry_from": "SF7c"
+    }
+   ],
+   "has_proxy": {
+    "VSF7": false,
+    "RSF7b": false,
+    "SF7c": true
+   },
+   "units_without_3d": {
+    "with": [
+     "SF7c"
+    ],
+    "empty": [],
+    "none": [
+     "VSF7",
+     "RSF7b"
+    ],
+    "without": [
+     "VSF7",
+     "RSF7b"
+    ]
+   }
+  },
+  {
+   "name": "a unit outside any chain",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1_geo",
+      "node_type": "property",
+      "name": "US1_geo",
+      "description": "",
+      "data": {
+       "property_type": "geometry",
+       "value": "US1_shape"
+      }
+     },
+     {
+      "id": "US1_shape",
+      "node_type": "semantic_shape",
+      "name": "US1_shape",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1_glb",
+      "node_type": "resource",
+      "name": "US1_glb",
+      "description": "",
+      "data": {
+       "url": "proxies/US1.glb",
+       "url_type": "proxy_model"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_has_property_US1_geo",
+      "source": "US1",
+      "target": "US1_geo",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US1_geo_has_semantic_shape_US1_shape",
+      "source": "US1_geo",
+      "target": "US1_shape",
+      "edge_type": "has_semantic_shape"
+     },
+     {
+      "id": "US1_shape_has_linked_resource_US1_glb",
+      "source": "US1_shape",
+      "target": "US1_glb",
+      "edge_type": "has_linked_resource"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": [
+    {
+     "id": "US1",
+     "name": "US1",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": "US1_geo",
+     "geometry_from": "US1"
+    }
+   ],
+   "has_proxy": {
+    "US1": true
+   },
+   "units_without_3d": {
+    "with": [
+     "US1"
+    ],
+    "empty": [],
+    "none": [],
+    "without": []
+   }
+  }
+ ]
+}

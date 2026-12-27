@@ -169,8 +169,14 @@ def is_unit(node: Any) -> bool:
 
 def has_proxy(graph: Any, unit_id: str, index: Optional[_Index] = None) -> bool:
     """The unit is DRAWN: its geometry property reaches a semantic shape (or,
-    in a file older than 1.6.2 not migrated, the unit reaches one itself)."""
+    in a file older than 1.6.2 not migrated, the unit reaches one itself).
+
+    A shape that carries only a POSE (MICRO-COL5: the instance of a moved
+    unit) is no geometry of its own: the unit is drawn when an instance of
+    its ``changed_from`` chain has the geometry, there drawn at this pose."""
+    from .geometry.proxy import is_pose_only
     ix = index or _Index(graph)
+    posed = False
     for sid in ix.targets(unit_id, "has_semantic_shape"):
         if ix.node(sid) is not None:
             return True
@@ -178,8 +184,16 @@ def has_proxy(graph: Any, unit_id: str, index: Optional[_Index] = None) -> bool:
         p = ix.node(pid)
         if p is None or _prop_type(p) != "geometry":
             continue
-        if any(ix.node(s) is not None for s in ix.targets(pid, "has_semantic_shape")):
-            return True
+        for sid in ix.targets(pid, "has_semantic_shape"):
+            if ix.node(sid) is None:
+                continue
+            if not is_pose_only(graph, sid, edges=ix.out.get(sid, ())):
+                return True
+            posed = True
+    if posed:
+        from .spatiotemporal import geometry_source
+        source = geometry_source(graph, unit_id)
+        return source not in (None, unit_id) and has_proxy(graph, source, ix)
     return False
 
 

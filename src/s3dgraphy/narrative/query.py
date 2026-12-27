@@ -355,16 +355,26 @@ def unexplained_reconstructions(graph: Any) -> List[Dict[str, Any]]:
     """3D that nobody wrote about.
 
     A representation model with a scene and no narrative citing it — nor citing
-    the unit it represents. The second half matters: a reconstruction is
+    what it represents or a unit VISIBLE in it. The second half matters: a reconstruction is
     explained when the *unit* it stands for is explained, and an author writing
     "the colonnade was restored in 1450" has explained the model of that
     colonnade without naming the file.
 
+    MICRO-COL5 (E.D., 27 Dec 2026): an RM is of an epoch and a unit is visible
+    in a model, so the units are those of
+    :func:`s3dgraphy.visible_in.units_visible_in` — annotated on the model or
+    measured on it, linked to it, documented by its document —, together with
+    the ends of the ``unit → RM`` family of the older files. ``represents``
+    lists them all.
+
     This is the query that turns a folder of models into a to-do list, and it is
     only possible because the text and the geometry are in one graph.
     """
+    from ..visible_in import _Index as _VisibleIndex, units_visible_in_rm
+
     index = _index(graph)
     cited = _cited_ids(graph)
+    visible: Optional[Any] = None
 
     # model → the units it represents (either direction of the relation)
     represents: Dict[str, Set[str]] = {}
@@ -381,6 +391,10 @@ def unexplained_reconstructions(graph: Any) -> List[Dict[str, Any]]:
             continue
         if not _has_scene(node, index, graph):
             continue
+        if visible is None:
+            visible = _VisibleIndex(graph)
+        represents.setdefault(node.node_id, set()).update(
+            units_visible_in_rm(graph, node.node_id, index=visible))
         touching = set(cited.get(node.node_id, set()))
         for unit in represents.get(node.node_id, set()):
             touching |= cited.get(unit, set())

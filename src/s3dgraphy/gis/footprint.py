@@ -386,7 +386,10 @@ def footprints(graph) -> List[Dict[str, Any]]:
 def proxy_geometry_property(graph, unit_id: str) -> Optional[str]:
     """The id of the unit's ``geometry`` property (the proxy, quale
     ``geometry``), or None: the property a footprint computed from the proxy
-    is ``extracted_from``."""
+    is ``extracted_from``. A property that is a geometry comes before one that
+    is only the pose of an instance (MICRO-COL5)."""
+    from ..spatiotemporal import _poses_of
+    found: List[Any] = []
     by_id = {n.node_id: n for n in getattr(graph, "nodes", []) or []}
     for e in getattr(graph, "edges", []) or []:
         if e.edge_type != "has_property" or e.edge_source != unit_id:
@@ -394,8 +397,10 @@ def proxy_geometry_property(graph, unit_id: str) -> Optional[str]:
         p = by_id.get(e.edge_target)
         if p is not None and ((getattr(p, "data", None) or {}).get("property_type")
                               or getattr(p, "property_type", None) or p.name) == "geometry":
-            return p.node_id
-    return None
+            found.append(p)
+    if len(found) > 1:
+        found = _poses_of(graph, found)[0] or found
+    return found[0].node_id if found else None
 
 
 def top_outline(vertices: Iterable[Sequence[float]], tolerance: float = 0.02) -> List[List[float]]:

@@ -289,7 +289,23 @@ def _props_of(graph: Any, node_id: str, quale: str) -> List[Any]:
     return out
 
 
-#: the edges from a unit to the models that stand for it in 3D
+def _poses_of(graph: Any, geometry_props: List[Any]) -> Tuple[List[Any], List[str]]:
+    """``(the geometry properties that ARE a geometry, the shapes that are a
+    pose alone)`` — see :func:`s3dgraphy.geometry.proxy.is_pose_only`."""
+    from .geometry.proxy import is_pose_only
+    geoms, poses = [], []
+    for p in geometry_props:
+        shapes = [e.edge_target for e in graph.edges
+                  if e.edge_source == p.node_id and e.edge_type == "has_semantic_shape"]
+        only = [s for s in shapes if is_pose_only(graph, s)]
+        poses += only
+        if not shapes or len(only) < len(shapes):
+            geoms.append(p)
+    return geoms, poses
+
+
+#: the edges from a unit to the models that stand for it in 3D (the first is
+#: read in older files only: since MICRO-COL3 an RM is of an epoch)
 _RM_EDGES = ("has_representation_model", "has_representation_model_sf")
 
 
@@ -302,18 +318,32 @@ def epoch_instances(graph: Any, node_id: str) -> List[Dict[str, Any]]:
     an INSTANCE CHAIN — one unit per epoch (an SF today, a USD of the collapse,
     a US or a VSF in its Roman place) linked by ``changed_from``, the dotted
     line of the GraphML — and each instance is a unit with what a unit has: its
-    epochs, its representation models with their own ``transform`` (the
-    position for that epoch), its ``conservation_state`` property. A unit that
+    epochs, its own POSITION for that epoch, its ``conservation_state`` property. A unit that
     merely SURVIVES unchanged into later epochs is one node with
     ``survive_in_epoch`` and has one position. This reader adds no data: it
     walks the chain and puts each instance in one record, oldest first, so a
     client (EMStudio, EM Tools, Heriverse) places the object epoch by epoch.
 
+    WHERE THE POSITION IS (MICRO-COL5, E.D. 27 Dec 2026): an RM is of an epoch,
+    not of a unit, so the pose of a moved unit is on ITS PROXY — its
+    ``geometry`` property ─has_semantic_shape→ a SemanticShape that carries
+    only ``data.transform`` (:func:`s3dgraphy.geometry.proxy.is_pose_only`).
+    That property is a pose, not a geometry: ``geometry`` stays None and
+    ``geometry_from`` says whose geometry is drawn there; the pose applies to
+    that geometry as its file gives it, in place of the source instance's own
+    transform. A unit that has since been given a geometry of its own stands
+    where that geometry is: the pose is not among its placements. A find (SF, VSF, RSF, serVSF) has it on its model
+    (``has_representation_model_sf``). ``unit ─has_representation_model→ RM``
+    with a transform is the form of the older files: read, never written.
+
     Each record: ``{id, name, node_type, first_epoch, epochs, conservation_state,
-    placements, geometry, geometry_from}`` — ``placements`` the instance's
-    models (``{model, node_type, transform}``, the transform as stored, None
-    when the model has none); ``geometry`` the id of its own ``geometry``
-    property (the proxy) or None; ``geometry_from`` the instance whose geometry
+    placements, geometry, geometry_from}`` — ``placements`` where it stands
+    (``{model, node_type, transform}``, the transform as stored, None when the
+    model has none): ``model`` is the id of the node that holds it, the find's
+    model, the SemanticShape of the pose (``node_type`` ``semantic_shape``) or
+    the RM of an older file, in this order when there is a pose, so the first
+    with a transform is the one in force; ``geometry`` the id of its own
+    ``geometry`` property (the proxy) or None; ``geometry_from`` the instance whose geometry
     it is drawn with: its own, else the nearest in the chain that has one — the
     proxy's geometry is ONE, the position is per instance.
 
@@ -345,7 +375,8 @@ def epoch_instances(graph: Any, node_id: str) -> List[Dict[str, Any]]:
         node = graph.find_node_by_id(nid)
         first, epochs = lanes(nid)
         states = _props_of(graph, nid, "conservation_state")
-        geoms = _props_of(graph, nid, "geometry")
+        # a pose is for the geometry of another instance
+        geoms, poses = _poses_of(graph, _props_of(graph, nid, "geometry"))
         placements = []
         for e in graph.edges:
             if e.edge_source == nid and e.edge_type in _RM_EDGES:
@@ -354,6 +385,13 @@ def epoch_instances(graph: Any, node_id: str) -> List[Dict[str, Any]]:
                 placements.append({"model": e.edge_target,
                                    "node_type": getattr(rm, "node_type", None),
                                    "transform": raw if isinstance(raw, dict) else None})
+        if poses and not geoms:
+            # the find's model, then the pose, then the RM of an older file
+            finds = [p for p in placements if p["node_type"] == "representation_model_sf"]
+            placements = finds + [
+                {"model": s, "node_type": "semantic_shape",
+                 "transform": graph.find_node_by_id(s).data["transform"]}
+                for s in dict.fromkeys(poses)] + [p for p in placements if p not in finds]
         records.append({
             "id": nid,
             "name": getattr(node, "name", nid),
@@ -374,6 +412,14 @@ def epoch_instances(graph: Any, node_id: str) -> List[Dict[str, Any]]:
         by_distance = sorted((abs(j - i), j) for j, o in enumerate(records) if o["geometry"])
         r["geometry_from"] = records[by_distance[0][1]]["id"] if by_distance else None
     return records
+
+
+def geometry_source(graph: Any, unit_id: str) -> Optional[str]:
+    """The unit whose geometry draws ``unit_id`` (``geometry_from`` of its
+    record in :func:`epoch_instances`): itself, another instance of its
+    chain, or None."""
+    return next((r["geometry_from"] for r in epoch_instances(graph, unit_id)
+                 if r["id"] == unit_id), None)
 
 
 def time_label(quale_id: str, owner: Any, lang: str = "en") -> Optional[str]:

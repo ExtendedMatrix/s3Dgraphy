@@ -149,7 +149,33 @@ def units_visible_in(graph: Any, model_id: str) -> List[Dict[str, Any]]:
     ix = _Index(graph)
     if model_id not in ix.nodes:
         return []
-    rms = _rms_of(ix, model_id)
+    return _visible(ix, model_id, _rms_of(ix, model_id))
+
+
+def units_visible_in_rm(graph: Any, rm_id: str, *, index: Optional[_Index] = None
+                        ) -> List[str]:
+    """The ids of the units visible in the model of the representation model
+    ``rm_id`` (of an epoch, or of a special find): those of :func:`units_visible_in` for each resource it holds,
+    and those bound to the RM itself — an RM may keep its file in its own
+    ``url``, with no resource (MICRO-COL5, the Narrative). Each once.
+    ``index`` for a caller that asks about many RMs. Read-only."""
+    ix = index or _Index(graph)
+    if not (ix.is_rm(rm_id) or ix.type(rm_id) == "representation_model_sf"):
+        return []
+    rows = _visible(ix, rm_id, [rm_id])
+    for model in _models_of(ix, rm_id):
+        rows += _visible(ix, model, _rms_of(ix, model))
+    return list(dict.fromkeys(r["unit"] for r in rows))
+
+
+def _models_of(ix: _Index, rm_id: str) -> List[str]:
+    """The resources a representation model holds."""
+    return [t for t in ix.targets(rm_id, _LINKED)
+            if not ix.is_document(t) and not ix.is_rm(t)]
+
+
+def _visible(ix: _Index, model_id: str, rms: List[str]) -> List[Dict[str, Any]]:
+    """The rows of :func:`units_visible_in`, for a model and its RMs."""
     docs = _documents_of(ix, model_id, rms)
     rows: Dict[str, Dict[str, Any]] = {}
 
@@ -201,8 +227,7 @@ def models_showing(graph: Any, unit_id: str) -> List[Dict[str, Any]]:
 
     def model_of_place(place: str) -> List[str]:
         if ix.is_rm(place):
-            return [t for t in ix.targets(place, _LINKED)
-                    if not ix.is_document(t) and not ix.is_rm(t)]
+            return _models_of(ix, place)
         if ix.is_document(place):
             # a document holds its photographs too: only its 3D models
             return [t for t in ix.targets(place, _LINKED)
@@ -235,4 +260,4 @@ def models_showing(graph: Any, unit_id: str) -> List[Dict[str, Any]]:
     return out
 
 
-__all__ = ["VIA", "units_visible_in", "models_showing"]
+__all__ = ["VIA", "units_visible_in", "units_visible_in_rm", "models_showing"]

@@ -63,6 +63,36 @@ def linked_proxy_resources(graph: Graph, shape_id: str) -> List[Any]:
     return out
 
 
+def is_pose_only(graph: Graph, shape_id: str, *, edges: Optional[Sequence[Any]] = None) -> bool:
+    """The SemanticShape carries a POSE and no geometry (MICRO-COL5, E.D.
+    27 Dec 2026): ``data.transform`` and nothing else — no convex shape, no
+    sphere, no legacy url, no resource linked.
+
+    It is the position of an INSTANCE: a unit moved (US12b ``changed_from``
+    US12) has its own place, while the geometry stays ONE and is read along
+    the chain (``geometry_from`` of
+    :func:`s3dgraphy.spatiotemporal.epoch_instances`). A shape with neither a
+    geometry nor a transform is an empty shape, not a pose: False, as for an
+    unknown id. A removed link or resource does not count. ``edges``: the
+    edges that leave the shape, when the caller has them indexed."""
+    from ..dissemination import is_removed_edge, is_removed_node
+    shape = graph.find_node_by_id(shape_id)
+    if shape is None or getattr(shape, "node_type", None) != "semantic_shape":
+        return False
+    data = getattr(shape, "data", None) or {}
+    if not isinstance(data.get("transform"), dict) or not data["transform"]:
+        return False
+    if any(data.get(k) or getattr(shape, k, None) for k in ("convexshapes", "spheres", "url")):
+        return False
+    for edge in (graph.edges if edges is None else edges):
+        if edge.edge_source == shape_id and edge.edge_type == _EDGE_HAS_LINKED_RESOURCE \
+                and not is_removed_edge(edge):
+            node = graph.find_node_by_id(edge.edge_target)
+            if node is not None and not is_removed_node(node):
+                return False
+    return True
+
+
 def link_proxy_resource(graph: Graph, shape_id: str, url: str, *,
                         author: Optional[str] = None,
                         name: Optional[str] = None) -> Dict[str, Any]:

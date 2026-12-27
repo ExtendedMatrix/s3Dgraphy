@@ -329,8 +329,11 @@ def proxy_instances(graph) -> List[Dict[str, Any]]:
     ``master`` the SemanticShape; ``beside`` the geometry property it hangs
     from; ``group`` the paradata group it is drawn in (None when the unit has
     none: ``place`` is then the unit); ``files`` its ``proxy_model``
-    resources; ``empty`` when the shape carries neither a file nor hulls.
+    resources; ``empty`` when the shape carries neither a file nor hulls — a
+    shape with only a pose (MICRO-COL5) is empty only when no instance of its
+    unit's chain has the geometry to draw there.
     """
+    from .geometry.proxy import is_pose_only
     from .ownership import original_owner
     spec = dict(threed_rule().get("proxy") or {})
     owner_edge = spec.get("owner_edge") or "has_property"
@@ -338,6 +341,7 @@ def proxy_instances(graph) -> List[Dict[str, Any]]:
     shape_edge = spec.get("shape_edge") or "has_semantic_shape"
     out: List[Dict[str, Any]] = []
     seen = set()
+    drawn: Optional[set] = None
     for unit in _units(graph):
         for pid in _out(graph, unit.node_id, owner_edge):
             prop = graph.find_node_by_id(pid)
@@ -355,6 +359,11 @@ def proxy_instances(graph) -> List[Dict[str, Any]]:
                 payload = _proxy_payload(graph, shape, spec)
                 group = _place(graph, unit.node_id, pid, spec)
                 place = group or unit.node_id
+                empty = not payload["files"] and not payload["hulls"]
+                if empty and is_pose_only(graph, sid):
+                    if drawn is None:
+                        drawn = set(units_without_3d(graph)["with"])
+                    empty = unit.node_id not in drawn
                 out.append({
                     "id": threed_instance_id(sid, place), "kind": spec.get("kind") or "proxy",
                     "master": sid, "node_type": getattr(shape, "node_type", None),
@@ -363,7 +372,7 @@ def proxy_instances(graph) -> List[Dict[str, Any]]:
                     "owner_name": getattr(unit, "name", unit.node_id),
                     "beside": pid, "group": group, "place": place,
                     "files": payload["files"],
-                    "empty": not payload["files"] and not payload["hulls"],
+                    "empty": empty,
                     "removed": _removed(shape)})
     return out
 
@@ -433,7 +442,9 @@ def units_without_3d(graph) -> Dict[str, List[str]]:
 
         {"with": [...], "empty": [...], "none": [...], "without": [...]}
 
-    ``with`` a geometry property whose shape carries a file or hulls;
+    ``with`` a geometry property whose shape carries a file or hulls, or a
+    pose alone (MICRO-COL5) when an instance of the unit's ``changed_from``
+    chain has the geometry;
     ``empty`` a geometry property and nothing in it (no shape, or a shape
     with neither file nor hulls); ``none`` no geometry property at all;
     ``without`` = ``empty`` + ``none``, the units a proxy can be given to.
@@ -443,7 +454,10 @@ def units_without_3d(graph) -> Dict[str, List[str]]:
     owner_edge = spec.get("owner_edge") or "has_property"
     ptype = spec.get("property_type") or "geometry"
     shape_edge = spec.get("shape_edge") or "has_semantic_shape"
+    from .geometry.proxy import is_pose_only
     res: Dict[str, List[str]] = {"with": [], "empty": [], "none": [], "without": []}
+    full_of: Dict[str, bool] = {}
+    posed: List[str] = []
     for unit in _units(graph):
         props = [graph.find_node_by_id(p) for p in _out(graph, unit.node_id, owner_edge)]
         props = [p for p in props if p is not None and not _removed(p) and _property_type(p) == ptype]
@@ -459,6 +473,15 @@ def units_without_3d(graph) -> Dict[str, List[str]]:
                 pay = _proxy_payload(graph, shape, spec)
                 if pay["files"] or pay["hulls"]:
                     full = True
-        res["with" if full else "empty"].append(unit.node_id)
+                elif is_pose_only(graph, sid) and unit.node_id not in posed:
+                    posed.append(unit.node_id)
+        full_of[unit.node_id] = full
+    if posed:
+        from .spatiotemporal import geometry_source
+        own = dict(full_of)
+        for uid in posed:
+            full_of[uid] = own[uid] or own.get(geometry_source(graph, uid) or "", False)
+    for uid, full in full_of.items():
+        res["with" if full else "empty"].append(uid)
     res["without"] = res["empty"] + res["none"]
     return res

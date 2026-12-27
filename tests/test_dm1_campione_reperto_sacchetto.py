@@ -54,7 +54,7 @@ def _site() -> Graph:
 
 def test_the_sample_is_a_node_type_of_its_own_mapped_on_s13():
     dm = _load("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.98"  #   1.6.82 MICRO-PT77;   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4); 1.6.77 MICRO-DM4 (the sample's symbol)
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.99"  #   1.6.82 MICRO-PT77;   1.6.81 MICRO-PT75 (HC3, HC4);   1.6.79 MICRO-PT72;   1.6.78 MICRO-PT65 (the CIDOC entity, origin of a work, E73 once, SP10/S4); 1.6.77 MICRO-DM4 (the sample's symbol)
     s = dm["sample_nodes"]["SampleNode"]
     assert s["parent"] == "Node"
     assert s["mapping"]["cidoc"] == "crmsci:S13_Sample"
@@ -86,7 +86,7 @@ def test_the_glyph_of_the_sample_is_the_hdto_plate_with_a_test_tube():
 
 def test_sampled_from_goes_from_the_sample_to_the_unit_or_the_cut():
     cd = _load("s3Dgraphy_connections_datamodel.json")
-    assert cd["s3Dgraphy_connections_model_version"] == "1.6.86"
+    assert cd["s3Dgraphy_connections_model_version"] == "1.6.87"
     e = cd["edge_types"]["sampled_from"]
     assert e["allowed_connections"]["source"] == ["SampleNode"]
     # the find (SF, RSF) joins since 1.6.72 (MICRO-DM2): tests/test_dm2_campione_da_reperto.py
@@ -114,7 +114,7 @@ def test_em_ttl_declares_the_shortcut():
 
 def test_the_qualia_of_the_sample_and_of_the_finds_are_registered():
     q = _load("em_qualia_types.json")
-    assert q["metadata"]["version"] == "1.6.38"
+    assert q["metadata"]["version"] == "1.6.39"
     by_id = {t["id"]: t for c in q["qualia_categories"]
              for s in c["subcategories"].values() for t in s["qualia"]}
     for quale in ("planned_analysis", "sampling_group", "control_sample",
