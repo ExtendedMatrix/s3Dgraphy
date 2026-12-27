@@ -367,9 +367,9 @@ VOCAB = Path(s3dgraphy.__file__).resolve().parents[3] / "vocabularies"
 
 
 #: keys s3Dgraphy writes whose SKOS concept is not in em-placement yet: the
-#: entry is ready in the report of MICRO-COL2 (three_point_level), to be
-#: carried to the vocabularies — strike a key off once it is there
-AWAITING_VOCABULARY = {"three_point_level"}
+#: entry is ready in a report, to be carried to the vocabularies — strike a key
+#: off once it is there (three_point_level, MICRO-COL2, was carried on 27 Dec 2026)
+AWAITING_VOCABULARY: set = set()
 
 
 @pytest.mark.skipif(not (VOCAB / "skos" / "placement.ttl").exists(),
