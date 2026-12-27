@@ -181,8 +181,10 @@ class GCPSetNode(Node):
             # each camera is its own observation: where the photograph was
             # taken from
             return len(self.points) >= self.MINIMUM_POINTS
-        seen = [p for p in self.points if p.get("observations")
-                or (p.get("local") and not p.get("excluded"))]
+        # an excluded point is kept in the set and left out of the fit, however
+        # many photographs it was seen on (MICRO-CAP1: a disabled marker)
+        seen = [p for p in self.points if not p.get("excluded")
+                and (p.get("observations") or p.get("local"))]
         return len(seen) >= self.MINIMUM_POINTS
 
     def add_observation(self, point_id: str, image: str, pixel: Any) -> Dict[str, Any]:
@@ -218,7 +220,8 @@ class GCPSetNode(Node):
         First line is the CRS (a proj string or ``EPSG:xxxx``); each following
         line is ``x y z pixel_x pixel_y image_name [gcp_label]``. Generated from
         the same payload the graph holds, so the file an engine saw and the
-        record a reader sees cannot drift.
+        record a reader sees cannot drift. An ``excluded`` point is not
+        written: the engine must not be registered on it.
         """
         header = crs or self.crs
         if not header:
@@ -228,6 +231,8 @@ class GCPSetNode(Node):
                 "the engine should treat it as absolute")
         lines = [header]
         for point in self.points:
+            if point.get("excluded"):
+                continue
             x, y, z = point["world"]
             for obs in point["observations"]:
                 px, py = obs["pixel"]
