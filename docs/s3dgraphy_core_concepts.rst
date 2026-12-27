@@ -634,6 +634,27 @@ The chain is traversed transitively: if A ``changed_from`` B and B ``changed_fro
 then A, B, and C form a single instance chain representing the complete biography of
 a physical object through time (each arc from the newer instance to the older one: in the Matrix the arrow goes down).
 
+**Where the position of an instance is** (MICRO-COL5, decision of E.D., 27 Dec 2026;
+connections 1.6.87). A unit that has another position in an epoch is another unit, tied to
+the original by the dotted line: no other edge, type or field is needed. Its position is
+the pose on its proxy: its ``geometry`` property reaches a ``SemanticShape`` that carries
+**only** ``data.transform``. The geometry stays one, the property of one instance::
+
+    US12b --changed_from--> US12
+    US12  --has_property--> Property(geometry) --has_semantic_shape--> SemanticShape --has_linked_resource--> the .glb
+    US12b --has_property--> Property(geometry) --has_semantic_shape--> SemanticShape(data.transform)
+
+``api.epoch_instances`` gives the pose among the ``placements`` of US12b, leaves its
+``geometry`` empty and says in ``geometry_from`` whose geometry is drawn there. The pose
+applies to that geometry as its file gives it, in place of the transform US12's own shape
+may have. A unit later given a geometry of its own stands where that geometry is. A shape
+with only a pose is neither an empty geometry nor a missing proxy
+(``s3dgraphy.geometry.proxy.is_pose_only``): the unit counts as drawn when an instance of
+its chain has the geometry. The finds (SF, VSF, RSF, serVSF) keep their position on their
+model, ``has_representation_model_sf``. No representation model is bound to a unit for its
+position: an RM is the model of an epoch. ``unit → has_representation_model → RM`` with a
+transform is read in older files and not rewritten.
+
 **Naming convention** (recommended but not enforced):
 
 ``{TYPE}{ID}-{LETTER}`` where the letter tells the instances apart: it is not

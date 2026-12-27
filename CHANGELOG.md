@@ -5,6 +5,23 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **A unit that moved is another unit, and the Narrative reads «visible in»** (MICRO-COL5, decisions
+  of E.D., 27 December 2026, 18:21; connections 1.6.87, node datamodel 1.6.99, qualia 1.6.39,
+  translations 1.47, **no new edge, node type or field**; docs `docs/s3dgraphy_core_concepts.rst`,
+  Instance Chains). (1) The position of a moved unit (US12b `changed_from` US12) is on its proxy: its
+  `geometry` property reaches a SemanticShape with only `data.transform`; the geometry stays one.
+  New `geometry.proxy.is_pose_only` and `spatiotemporal.geometry_source`. `epoch_instances` gives the
+  pose among the `placements` (`node_type` `semantic_shape`), before the RM of an older file, and does
+  not take it for a geometry; the old `unit → RM` with a transform is read, not rewritten; the finds
+  keep `has_representation_model_sf`. `proxy_status`, `units_without_3d` and `threed_instances` count
+  the unit as drawn when an instance of its chain has the geometry; `gis.footprint` prefers a geometry
+  to a pose; the RDF writes a pose alone also when it is the identity. `changed_from` no longer says
+  «its representation models with their own transform» (EN and the eight translations). Shared cases
+  `tests/fixtures/epoch-instances-parity.json` (by `make_epoch_instances_parity.py`). **Changed**: a
+  shape with a transform and nothing else used to be read as the unit's geometry. (2)
+  `api.unexplained_reconstructions`: a unit visible in a model has a model — annotated on it, measured
+  on it, linked to it, documented by its document; the old edge still counts, and `represents` lists
+  them all. New `visible_in.units_visible_in_rm`. `tests/test_col5_istanze_spostate.py`.
 - **The control points of a Metashape project are kept** (MICRO-CAP1, decision of E.D., 27 December
   2026: the control points are a resource, like a 3D model or a point cloud; **no new node, edge,
   field or em: term**; docs `docs/control-points.md`). `metashape_to_dtc` writes the markers that have
