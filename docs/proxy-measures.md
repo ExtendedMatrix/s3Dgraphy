@@ -84,7 +84,8 @@ lost when a person does not want an extractor per click.
 rec = api.proxy_recipe(graph, "usm12")
 rec["tool"]        # "wall" (box, elevation, areal — by the purpose)
 rec["points"]      # role, order, document, blender [x, y, z], coords, annotated
-rec["measures"]    # {"thickness": {value, unit, property_id, extractor_id, read_value, changed}}
+rec["measures"]    # {"thickness": {value, unit, property_id, extractor_id, read_value, read_unit,
+                   #                read_at, changed, compared}}
 rec["parameters"]  # {"pivot": {value, origin, from: "parameter"}}
 rec["missing"]     # [] — or e.g. a wall on its axis without thickness
 rec["defaults"]    # choices not recorded: the tool will use its default
@@ -102,6 +103,48 @@ files written before is read from the extractor's `offset_m`, said as `from:
 `api.proxy_measure_changes(graph)` lists the measures whose value today is not the
 `read_value` of the extractor that read them. Nothing is redrawn: the tool proposes it,
 the person decides. Reading again (`property_source.read_property`) confirms.
+
+**The unit of the value read** (MICRO-MIS2, node datamodel 1.6.95). The extractor that
+reads a property keeps `data.read_value`, `data.read_unit` — the unit that value was in,
+for every property that has one — and `data.read_at`. They are part of the *act of
+reading*, not a statement about the thing read, so they stay on the extractor. The
+comparison is of **quantities**, not numbers (`s3dgraphy.quantities.same_quantity`):
+
+| read | today | change? |
+|---|---|---|
+| 60 cm | 0.60 m | no |
+| 60 cm | 60 m | yes |
+| 60 (no `read_unit`, written before 1.6.95) | 0.60 m | yes — the 60 is taken in the unit of today, as before, and the record says `compared: "unit_not_read"` |
+
+Each change record carries `used`, `used_unit`, `current`, `current_unit` and `compared`
+(`quantity` or `unit_not_read`). The same rule holds for every property read as a source:
+`property_source.source_changed` gives `read`, `read_unit`, `current`, `current_unit`,
+`compared` (`quantity`, `value` for a property without a unit, `unit_not_read`).
+
+### Correcting a measure: the old source stays
+
+The way `correct` gives the unit's property the new value and the new source. The former
+provenance is **detached**: the edges `has_data_provenance` and `has_author` from the
+property go; the nodes (the old extractor, its region, the person who had declared the
+value) stay in the graph and are listed in `r.detached`. Nothing of the history is thrown
+away by itself.
+
+`api.unused_detached(graph, r.detached)` says which of them no longer serve anybody, so
+a tool can propose to remove them (never by itself):
+
+```python
+out = api.unused_detached(graph, r.detached)
+out["unused"]      # [{id, name, node_type, via}] — nobody leans on them any more,
+                   # with the old extractor's region (via = the detached node it came from)
+out["still_used"]  # [{id, name, node_type, by: [ids]}] — e.g. the same person declares
+                   # another measure, or another extractor reads the old one
+out["missing"]     # ids not in the graph
+```
+
+The walk goes down the old chain only (the extractors a combiner combines, the region an
+extractor reads), never to a document, a unit, a property or a person that was not
+detached: those are sources in their own right. Group membership is not a use. Without
+ids, every extractor and combiner of the graph is judged (a wider net).
 
 ### The seven-point box
 

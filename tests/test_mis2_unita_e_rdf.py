@@ -165,3 +165,66 @@ def test_the_cases_shared_with_emstudio_include_the_unit_read():
     assert by["7 · MIS2 · only the unit changed: 60 cm then 0.60 m is not a change"]["expect"] == []
     (legacy,) = [c for c in doc["cases"] if "before 1.6.95" in c["name"]]
     assert legacy["expect"][0]["compared"] == "unit_not_read"
+
+
+# ── point 2 · the old source after a correction ─────────────────────────────
+
+def _with_old_source(g):
+    """a thickness of 60 cm read on D.02 by an extractor with its region, and
+    declared by Ada; D.02 and Ada are used elsewhere too"""
+    from s3dgraphy.annotation.reading import place_reading
+    p = _thickness(g)
+    g.add_node(ExtractorNode("old_x", "D.02.1", "the thickness read on the plan"))
+    g.add_edge("ox_ef_d2", "old_x", "d2", "extracted_from")
+    place_reading(g, "old_x", "d2", {"geometry_kind": "point", "vertices": [[1.0, 0.0, 0.0]]})
+    g.add_edge("th_hdp_ox", p.node_id, "old_x", "has_data_provenance")
+    g.add_edge("th_author", p.node_id, "ada", "has_author")
+    return p
+
+
+def test_a_correction_detaches_the_old_source_and_says_who_no_longer_needs_it():
+    from s3dgraphy import api
+    g = _graph()
+    p = _with_old_source(g)
+    r = _wall(g, measures=[{"quale": "thickness", "value": 0.55, "unit": "m",
+                            "source": {"kind": "document", "document_id": "d1"}}],
+              decisions={"thickness": "correct"})
+    assert r.written and set(r.detached) == {"old_x", "ada"}
+    # the old nodes stay in the graph, detached
+    assert g.find_node_by_id("old_x") is not None and g.find_node_by_id("ada") is not None
+    assert not [e for e in g.edges if e.edge_source == p.node_id and e.edge_target in ("old_x", "ada")]
+    region = next(e.edge_target for e in g.edges if e.edge_source == "old_x" and e.edge_type == "extracted_from"
+                  and g.find_node_by_id(e.edge_target).node_type == "annotation_region")
+    before = base.snapshot(g)
+    out = api.unused_detached(g, r.detached)
+    assert base.snapshot(g) == before                      # never removed here
+    assert {(u["id"], u["via"]) for u in out["unused"]} == {("old_x", "old_x"), ("ada", "ada"), (region, "old_x")}
+    assert "d2" not in {u["id"] for u in out["unused"]}   # a document is a source in its own right
+    assert out["still_used"] == [] and out["missing"] == []
+
+
+def test_a_detached_node_somebody_else_leans_on_is_still_used():
+    g = _graph()
+    _with_old_source(g)
+    g.add_node(PropertyNode("h", "height", value=2.5, property_type="height", data={"unit": "m"}))
+    g.add_edge("h_author", "h", "ada", "has_author")              # Ada declares the height too
+    g.add_node(ExtractorNode("R9", "USM9.thickness", ""))
+    g.add_edge("r9_ef_ox", "R9", "old_x", "extracted_from")        # somebody reads the old extractor
+    r = _wall(g, measures=[{"quale": "thickness", "value": 0.55, "unit": "m",
+                            "source": {"kind": "document", "document_id": "d1"}}],
+              decisions={"thickness": "correct"})
+    from s3dgraphy.property_source import unused_detached
+    out = unused_detached(g, r.detached + ["nobody"])
+    by = {s["id"]: s["by"] for s in out["still_used"]}
+    assert by == {"old_x": ["R9"], "ada": ["h"]} and out["unused"] == [] and out["missing"] == ["nobody"]
+
+
+def test_without_ids_every_extractor_and_combiner_nobody_uses_is_proposed():
+    from s3dgraphy.property_source import unused_detached
+    g = _graph()
+    _wall(g, measures=[{"quale": "thickness", "value": 60, "unit": "cm", "source": BY_ADA}])
+    # a drawn proxy uses all its chain; the base graph's spot reading is used by nobody
+    assert [u["id"] for u in unused_detached(g)["unused"]] == ["spot"]
+    g.add_node(ExtractorNode("lone", "D.01.9", "a reading nobody uses"))
+    g.add_edge("lone_ef_d1", "lone", "d1", "extracted_from")
+    assert sorted(u["id"] for u in unused_detached(g)["unused"]) == ["lone", "spot"]

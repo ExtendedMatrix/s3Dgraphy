@@ -659,6 +659,92 @@ def remove_cascade(graph, node_id: str) -> Dict[str, Any]:
             "edges_removed": before - len(graph.edges)}
 
 
+# ── the old source after a correction (MICRO-MIS2 point 2) ───────────────────
+
+#: the edges that do NOT make their source a user of their target: a node's
+#: membership of a group, and the mark of the sheet it is drawn on
+_NOT_A_USE = frozenset({IN_GROUP, HAS_GROUP})
+
+
+def unused_detached(graph, ids: Optional[Iterable[str]] = None) -> Dict[str, Any]:
+    """Which DETACHED nodes no longer serve anybody — so a tool can PROPOSE to
+    remove them; nothing is removed here (E.D. 26 Dec 2026, MICRO-MIS2: «mai
+    da sola»).
+
+    A correction of a measure (``proxy_from_points`` / ``write_measure`` with
+    ``decision="correct"``) gives the property its new value and source and
+    DETACHES the old provenance: the edges ``has_data_provenance`` and
+    ``has_author`` from the property go, the nodes stay in the graph and are
+    listed in ``detached`` — the history is not thrown away by itself.
+
+    ``ids``: the nodes to judge (a ``detached`` list); None judges every
+    extractor and combiner of the graph (a wider net: an extractor nobody
+    combines nor reads is proposed too). From each one the walk goes DOWN its
+    own old chain — the extractors a combiner combines, the region an
+    extractor reads — never to a document, a unit, a property or a person
+    (those are sources in their own right; a person is judged only when named
+    in ``ids``). A node is UNUSED when no live node outside the unused set
+    leans on it: an edge towards it from such a node (``has_data_provenance``,
+    ``combines``, ``extracted_from``, ``has_author`` …), group membership
+    excepted. Removed nodes (traces) are not proposed.
+
+    → ``{unused: [{id, name, node_type, via}], still_used: [{id, name,
+    node_type, by: [ids]}], missing: [ids]}`` — ``via`` the detached node the
+    walk came from (itself for one in ``ids``)."""
+    if ids is None:
+        roots = [n.node_id for n in graph.nodes
+                 if _kind(n) in ("extractor", "combiner") and not is_removed(n)]
+    else:
+        roots = list(dict.fromkeys(ids))
+    missing = [i for i in roots if graph.find_node_by_id(i) is None]
+    via: Dict[str, str] = {}
+    todo = [i for i in roots if i not in missing]
+    for i in todo:
+        via.setdefault(i, i)
+    while todo:
+        nid = todo.pop()
+        node = graph.find_node_by_id(nid)
+        kind = _kind(node)
+        down: List[str] = []
+        if kind == "combiner":
+            down = [e.edge_target for e in _edges(graph, source=nid, edge_type=COMBINES) if _is_live_edge(e)]
+        elif kind == "extractor":
+            down = [e.edge_target for e in _edges(graph, source=nid, edge_type=EXTRACTED_FROM)
+                    if _is_live_edge(e)
+                    and getattr(graph.find_node_by_id(e.edge_target), "node_type", None) == "annotation_region"]
+        for d in down:
+            if d not in via and graph.find_node_by_id(d) is not None:
+                via[d] = via[nid]
+                todo.append(d)
+    cand = {i for i in via if not is_removed(graph.find_node_by_id(i))}
+
+    def users(nid):
+        return sorted({e.edge_source for e in graph.edges
+                       if e.edge_target == nid and e.edge_source != nid
+                       and e.edge_type not in _NOT_A_USE and _is_live_edge(e)
+                       and not is_removed(graph.find_node_by_id(e.edge_source))})
+
+    changed = True
+    while changed:
+        changed = False
+        for nid in sorted(cand):
+            if any(u not in cand for u in users(nid)):
+                cand.discard(nid)
+                changed = True
+    order = list(via)
+    unused, still = [], []
+    for nid in order:
+        node = graph.find_node_by_id(nid)
+        if is_removed(node):
+            continue
+        rec = {"id": nid, "name": getattr(node, "name", None), "node_type": getattr(node, "node_type", None)}
+        if nid in cand:
+            unused.append(dict(rec, via=via[nid]))
+        elif nid in roots:
+            still.append(dict(rec, by=[u for u in users(nid) if u not in cand]))
+    return {"unused": unused, "still_used": still, "missing": missing}
+
+
 # ── diagnostics ──────────────────────────────────────────────────────────────
 
 def source_changed(graph) -> List[Dict[str, Any]]:

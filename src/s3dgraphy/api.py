@@ -2401,6 +2401,14 @@ def write_measure(graph: Graph, unit_id: str, measure: Dict[str, Any], *,
     return out
 
 
+def unused_detached(graph: Graph, ids: Optional[Sequence[str]] = None) -> Dict[str, Any]:
+    """Which detached nodes (the ``detached`` of a correction) no longer serve
+    anybody, so a tool can PROPOSE to remove them — never removed here
+    (MICRO-MIS2). Read-only. See :func:`s3dgraphy.property_source.unused_detached`."""
+    from .property_source import unused_detached as _unused
+    return _unused(graph, ids)
+
+
 # ── project → TTL / RDF ────────────────────────────────────────────────────────
 def project_ttl(graph: Graph, *, base_uri: Optional[str] = None,
                 fmt: str = "turtle", mode: str = "round_trip",
