@@ -265,7 +265,8 @@ def test_the_chain_one_acquisition_per_sensor_one_act_per_operation(tmp_path):
 
     assert sorted(a["members"] for a in out["acquisitions"]) == [2, 3]
     acq = [n for n in graph.nodes if n.node_type == "dtc_acquisition"]
-    assert {n.data["dtc_kind"] for n in acq} == {"photo"}
+    # the project's one marker, disabled, is kept too (MICRO-CAP1, 27 Dec 2026)
+    assert sorted(n.data["dtc_kind"] for n in acq) == ["local_import", "photo", "photo"]
     assert len(out["processes"]) == 6
     procs = {p["operation"]: graph.find_node_by_id(p["id"]) for p in out["processes"]}
     soft = procs["BuildModel"].data["software"]
@@ -299,7 +300,8 @@ def test_the_chain_one_acquisition_per_sensor_one_act_per_operation(tmp_path):
     transforms = [n for n in graph.nodes if n.node_type == "registration_transform"]
     assert len(transforms) == 2 and all(t.data["crs"] == "EPSG:7791" for t in transforms)
     assert transforms[0].data["scale"] == pytest.approx(1.9175159480232311)
-    gcps = [n for n in graph.nodes if n.node_type == "gcp_set"]
+    rests_on = {e.edge_target for e in graph.edges if e.edge_type == "has_gcp_set"}
+    gcps = [n for n in graph.nodes if n.node_id in rests_on]
     assert len(gcps) == 1
     assert gcps[0].data["control"] == "camera_positions"
     assert gcps[0].data["accuracy_m"] == 10.0
@@ -324,7 +326,8 @@ def test_without_three_camera_positions_the_placement_stays_local(tmp_path):
     graph = Graph("g")
     out = metashape_to_dtc(project, graph)
     assert {p["mode"] for p in out["placements"]} == {"local"}
-    assert not [n for n in graph.nodes if n.node_type == "gcp_set"]
+    # the placement rests on nothing (the disabled marker is kept beside it)
+    assert not [e for e in graph.edges if e.edge_type == "has_gcp_set"]
     assert any("placement is written local" in w for w in out["warnings"])
     # MICRO fotogrammetria (23 Dec 2026): a local chunk says nothing about its
     # scale — read as «I don't know», never as metric

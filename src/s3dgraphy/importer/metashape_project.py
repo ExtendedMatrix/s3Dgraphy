@@ -1075,6 +1075,11 @@ def metashape_to_dtc(project: MetashapeProject, graph: Any, *, chunk: Any = None
     * the **outputs** as resources ``psx:<uuid5>`` with their counts
       (``primitives``), ``tier: master``, ``packaging: datablock`` — the master
       inside the project, as 3DSC for Metashape names it;
+    * the **control points** (MICRO-CAP1, E.D. 27 Dec 2026: «i punti di
+      controllo sono una risorsa»): the markers of the chunk that have
+      coordinates, as ONE resource more beside the assets
+      (:func:`_control_points`), with their CRS, whatever the placement says.
+      A chunk with no marker writes nothing;
     * the **placement** of each mesh with ``build_photogrammetry_delta``:
       ``absolute`` with a CRS and at least three enabled markers, ``local``
       otherwise; with no reference at all, nothing — the graph stays «not
@@ -1088,7 +1093,9 @@ def metashape_to_dtc(project: MetashapeProject, graph: Any, *, chunk: Any = None
     copied chunk would otherwise write the same alignment twice).
 
     Returns what was added, with the ids: ``{chunk, acquisitions, resources,
-    processes, placements, georeference, warnings}``.
+    processes, control_points, placements, georeference, warnings}``
+    (``control_points`` is None when the chunk has no marker with coordinates,
+    else ``{resource, gcp_set, points, enabled, crs, revision_of}``).
     """
     from ..dtc.ingest import bucket_acquisition, declare_derivation
     from ..resources.files import add_resource
@@ -1107,7 +1114,7 @@ def metashape_to_dtc(project: MetashapeProject, graph: Any, *, chunk: Any = None
     software = {"name": project.software_name or SOFTWARE_FALLBACK}
     out: Dict[str, Any] = {"chunk": {"id": target.id, "label": target.label},
                            "acquisitions": [], "resources": [], "processes": [],
-                           "placements": [], "georeference": None,
+                           "control_points": None, "placements": [], "georeference": None,
                            "warnings": warnings}
 
     # ── the photographs, one acquisition per sensor ──────────────────────────
@@ -1277,8 +1284,10 @@ def metashape_to_dtc(project: MetashapeProject, graph: Any, *, chunk: Any = None
                                  "output": output, "inputs": res["inputs"],
                                  "date": op.date})
 
-    # ── the placement ────────────────────────────────────────────────────────
-    _placements(project, target, graph, nodes_by_asset, digests, author, at, out)
+    # ── the control points, then the placement that rests on them ────────────
+    control = _control_points(project, target, graph, author, at, out)
+    _placements(project, target, graph, nodes_by_asset, digests, author, at, out,
+                control)
     try:
         from ..api import georeference_state
         out["georeference"] = georeference_state(graph)
@@ -1536,9 +1545,187 @@ def _photo_resource(graph, photo: Photo, digests: bool, add_resource, find,
     return rid
 
 
+def _control_points(project: MetashapeProject, chunk: Chunk, graph: Any,
+                    author: Optional[str], at: Optional[str],
+                    out: Dict[str, Any]) -> Any:
+    """The markers of the chunk, KEPT (MICRO-CAP1, E.D. 27 Dec 2026). They were
+    read to decide the placement and then dropped: whoever opened the model
+    knew it was georeferenced and not on what.
+
+    The shape is the one a survey's control set already has
+    (``api.gcp_set_from_survey``), nothing new in the datamodel::
+
+        GCPSetNode ─has_linked_resource→ ResourceNode (the control points)
+        dtc_acquisition (local_import) ─dtc_had_output→ ResourceNode
+
+    * the RESOURCE is the network as a thing of the project, beside the point
+      cloud and the mesh: its ``psx://`` address, ``dtc_kind: points``, how
+      many points, the CRS in its ``frame`` and the digest of the list;
+    * the SET holds the points, once: ``id`` is the marker's LABEL (the name
+      the surveyor wrote; Metashape's own id only when there is no label),
+      ``world`` its coordinates as the project declares them, the
+      ``observations`` on the photographs, and ``excluded`` for a marker that
+      is not enabled — kept, and left out of the placement.
+
+    **The CRS is the project's** (``reference``): its EPSG code, or its name
+    with the WKT in ``frame.note``. A local system has no code and an
+    undeclared one is said to be undeclared: never invented.
+
+    **The network read again**: the ids are made from the digest of the list,
+    so the same points are the same resource, and a list that changed is a NEW
+    resource which ``dtc_derived_from`` and ``was_revision_of`` the one before.
+    The old resource, its set and the placements resting on it stay.
+
+    Returns the :class:`GCPSetNode` the placement is decided on, or None."""
+    from ..dtc.ingest import _ensure_edge, bucket_acquisition
+    from ..geometry.frame import make_frame
+    from ..nodes.georeferencing_node import GCPSetNode
+    from ..resources.files import add_resource
+    warnings = out["warnings"]
+    if not chunk.markers:
+        return None
+    placed = [m for m in chunk.markers if m.reference]
+    bare = [m.label or m.id for m in chunk.markers if not m.reference]
+    if not placed:
+        warnings.append(f"{len(bare)} marker(s) with no coordinates in the project: "
+                        f"they tie photographs together and control nothing; no "
+                        f"control points written")
+        return None
+    names = [m.label or m.id for m in placed]
+    twice = sorted({n for n in names if names.count(n) > 1})
+    if twice:
+        warnings.append("markers with the same label: " + ", ".join(
+            f"«{n}» (Metashape ids " + ", ".join(m.id for m in placed
+                                                 if (m.label or m.id) == n) + ")"
+            for n in twice) + " — all kept, but the label does not tell them apart")
+
+    # ── in which system ──────────────────────────────────────────────────────
+    frame = None
+    if not chunk.crs_wkt:
+        crs, said = None, ("reference system NOT DECLARED by the project: these "
+                           "coordinates cannot be placed anywhere until somebody "
+                           "says it")
+        warnings.append(f"the {len(placed)} control point(s) have coordinates but the "
+                        f"project declares no reference system: written as not declared")
+    elif chunk.crs_kind == "local":
+        crs, said = None, (f"reference system: «{chunk.crs_name}», a local system of "
+                           f"the project (no CRS code)")
+    else:
+        crs = f"EPSG:{chunk.crs_epsg}" if chunk.crs_epsg else (chunk.crs_name or None)
+        said = "reference system: " + (f"{crs} «{chunk.crs_name}»" if chunk.crs_epsg
+                                       else f"«{chunk.crs_name}», with no EPSG code")
+        frame = make_frame(crs or chunk.crs_wkt, [0.0, 0.0, 0.0],
+                           note="" if chunk.crs_epsg else chunk.crs_wkt)
+
+    points = []
+    for m in placed:
+        point: Dict[str, Any] = {
+            "id": m.label or m.id, "world": list(m.reference),
+            "observations": [{"image": p["image"], "pixel": p["pixel"]}
+                             for p in m.projections]}
+        if not m.enabled:
+            point["excluded"] = True
+        points.append(point)
+    enabled = sum(1 for m in placed if m.enabled)
+    base = asset_locator(project, chunk, "markers", chunk.id)
+    sheet = f"{len(placed)} control point(s) of the project, {enabled} enabled; {said}"
+    if bare:
+        sheet += f". Without coordinates in the project: {', '.join(bare)}"
+    control = GCPSetNode("gcp", name=f"Markers · {chunk.label}", points=points,
+                         crs=crs, description=sheet)
+    digest = _points_digest(control.points, crs, chunk.crs_wkt, bare)
+    version = f"{base}@{digest.split(':', 1)[1][:12]}"
+    rid = asset_id(version)
+    control.node_id = "gcp:" + str(uuid.uuid5(uuid.NAMESPACE_URL, version))
+
+    # a set written before 27 Dec 2026 (the enabled markers only, no resource):
+    # when it says the same points it IS this set, and gains what it lacked
+    older = _find_node(graph, "gcp:" + str(uuid.uuid5(uuid.NAMESPACE_URL, base)))
+    if older is not None and (older.data or {}).get("crs") == crs and \
+            [p for p in older.data.get("points") or [] if not p.get("excluded")] == \
+            [p for p in control.points if not p.get("excluded")]:
+        control.node_id = older.node_id
+        older.points = older.data["points"] = control.points
+        if not (older.description or "").strip():
+            older.description = sheet
+
+    previous = None
+    if _find_node(graph, rid) is None:
+        previous = _last_version(graph, base)
+        data: Dict[str, Any] = {"locator": version, "dtc_kind": "points",
+                                "content_digest": digest}
+        if frame:
+            data["frame"] = frame
+        add_resource(graph, name=f"{chunk.label} · control points", resource_id=rid,
+                     tier="master", packaging="datablock",
+                     primitives={"points": len(placed)}, data=data,
+                     description=sheet + ". content_digest is the sha256 of the list of "
+                                         "the points: compared, not verified by "
+                                         "downloading")
+        act = bucket_acquisition(
+            graph, [rid], dtc_kind="local_import", author=author, at=at,
+            acquisition_id="psx-op:" + str(uuid.uuid5(uuid.NAMESPACE_URL,
+                                                      f"{version}|ImportMarkers")),
+            name=f"Import of the control points · {chunk.label}",
+            metadata={"source_project": os.path.basename(project.path),
+                      "software": [{"name": project.software_name or SOFTWARE_FALLBACK,
+                                    **({"version": project.software_version}
+                                       if project.software_version else {})}]})
+        warnings.extend(act["warnings"])
+        event = _find_node(graph, act["acquisition_id"])
+        event.description = (
+            f"the markers read from the project {os.path.basename(project.path)}"
+            + (f", saved {project.saved}" if project.saved else ""))
+        if previous:
+            for edge_type in ("dtc_derived_from", "was_revision_of"):
+                _ensure_edge(graph, rid, previous, edge_type, warnings)
+            warnings.append(f"the control points changed since the last reading: a new "
+                            f"version ({rid}), derived from {previous}, which stays")
+    if _find_node(graph, control.node_id) is None:
+        for key, value in (("created_by", author), ("created_at", at)):
+            if value:
+                control.data[key] = value
+        graph.add_node(control)
+    _ensure_edge(graph, control.node_id, rid, "has_linked_resource", warnings)
+
+    counts = {"points": len(placed), "enabled": enabled}
+    out["resources"].append({"id": rid, "type": "markers", "key": chunk.id,
+                             "locator": version, "counts": counts})
+    out["control_points"] = {"resource": rid, "gcp_set": control.node_id, **counts,
+                             "crs": crs, "revision_of": previous}
+    return control
+
+
+def _points_digest(points: Sequence[Dict[str, Any]], crs: Optional[str],
+                   wkt: Optional[str], bare: Sequence[str]) -> str:
+    """``sha256:…`` of the network as the project declares it: the points, the
+    system they are in, the names without coordinates. The order in which the
+    project lists the markers does not count."""
+    import json
+    rows = sorted(json.dumps(p, sort_keys=True, ensure_ascii=False) for p in points)
+    text = json.dumps({"crs": crs, "wkt": None if (crs or "").startswith("EPSG:") else wkt,
+                       "points": rows, "without_coordinates": sorted(bare)},
+                      sort_keys=True, ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _last_version(graph: Any, base: str) -> Optional[str]:
+    """The control points of this chunk already in the graph that no other
+    version revises (the last added, were there two)."""
+    from ..dtc.ingest import _alive_edges, _alive_nodes
+    revised = {e.edge_target for e in _alive_edges(graph)
+               if e.edge_type == "was_revision_of"}
+    found = [n.node_id for n in _alive_nodes(graph)
+             if getattr(n, "node_type", None) == "resource"
+             and str((getattr(n, "data", None) or {}).get("locator") or "")
+             .startswith(base + "@") and n.node_id not in revised]
+    return found[-1] if found else None
+
+
 def _placements(project: MetashapeProject, chunk: Chunk, graph: Any,
                 nodes_by_asset: Dict[Tuple[str, str], str], digests: bool,
-                author: Optional[str], at: Optional[str], out: Dict[str, Any]) -> None:
+                author: Optional[str], at: Optional[str], out: Dict[str, Any],
+                control: Any = None) -> None:
     from ..nodes.georeferencing_node import GCPSetNode, RegistrationTransformNode
     from ..photogrammetry import ProducedModel, build_photogrammetry_delta
     warnings = out["warnings"]
@@ -1554,14 +1741,8 @@ def _placements(project: MetashapeProject, chunk: Chunk, graph: Any,
     gcp = None
     crs = f"EPSG:{chunk.crs_epsg}" if chunk.crs_epsg else None
     if chunk.crs_kind != "local" and enabled:
-        points = [{"id": m.label or m.id, "world": list(m.reference),
-                   "observations": [{"image": p["image"], "pixel": p["pixel"]}
-                                    for p in m.projections]} for m in enabled]
-        gcp = GCPSetNode("gcp:" + str(uuid.uuid5(uuid.NAMESPACE_URL,
-                                                 asset_locator(project, chunk, "markers",
-                                                               chunk.id))),
-                         name=f"Markers · {chunk.label}", points=points,
-                         crs=crs or chunk.crs_name)
+        # the set keeps every marker; only the enabled ones are counted
+        gcp = control
         if gcp.solvable and gcp.crs:
             mode = "absolute"
         else:
@@ -1691,12 +1872,28 @@ def _apply_placement(graph: Any, delta: Any, model_id: str) -> None:
     for edge in delta.delta.edges:
         if edge["edge_type"] not in ("has_registration_transform", "has_gcp_set"):
             continue
+        if edge["edge_type"] == "has_gcp_set" and _rests_on_markers(graph, edge["source"]):
+            # the same placement read again with the network changed: it was
+            # solved on the points it already names, and goes on saying so
+            continue
         exists = any(getattr(e, "edge_source", None) == edge["source"]
                      and getattr(e, "edge_target", None) == edge["target"]
                      and getattr(e, "edge_type", None) == edge["edge_type"]
                      for e in graph.edges)
         if not exists:
             graph.add_edge(edge["id"], edge["source"], edge["target"], edge["edge_type"])
+
+
+def _rests_on_markers(graph: Any, transform_id: str) -> bool:
+    """Whether a transform already names a set of ground control points."""
+    from ..nodes.georeferencing_node import GCPSetNode
+    for e in graph.edges:
+        if e.edge_type == "has_gcp_set" and e.edge_source == transform_id:
+            node = _find_node(graph, e.edge_target)
+            if node is not None and (node.data or {}).get("control") \
+                    != GCPSetNode.CAMERA_POSITIONS:
+                return True
+    return False
 
 
 # ══════════════════════════════════════════════════════════════════════════════

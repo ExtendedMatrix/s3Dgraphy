@@ -317,7 +317,10 @@ def test_d7_san_pietro_canon_photographs_are_the_night_directory(tmp_path):
     assert not [n for n in g.nodes if n.node_type == "resource"
                 and str(n.name).startswith("IMG_")]
     assert {p["mode"] for p in out["placements"]} == {"absolute"}
-    gcp = [n for n in g.nodes if n.node_type == "gcp_set"]
+    # what the placements rest on; the project's one marker, disabled, is kept
+    # beside it (MICRO-CAP1, 27 Dec 2026)
+    rests_on = {e.edge_target for e in g.edges if e.edge_type == "has_gcp_set"}
+    gcp = [n for n in g.nodes if n.node_id in rests_on]
     assert len(gcp) == 1 and gcp[0].data["control"] == "camera_positions"
     assert len(gcp[0].data["points"]) == 69 and gcp[0].data["accuracy_m"] == 10.0
 
