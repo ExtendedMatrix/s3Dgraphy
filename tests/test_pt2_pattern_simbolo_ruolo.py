@@ -95,10 +95,10 @@ def test_the_role_lives_where_the_scale_lives():
     # …but OPEN, unlike the scale
     assert role["open"] is True and "open" not in scale
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.53"' in ttl  # 1.6.37: em:ValuationByResearcher, em:ValuationByCommunity, em:ValuationByInstitution (MICRO-PT42, 12 Dec); 1.6.36: em:FunctionalScaleSettlement, em:ComparisonRole* (MICRO-PT10, 7 Dec); 1.6.35 MICRO-PT8; 1.6.34: em:FunctionalScaleRegion (MICRO-PT6, 7 Dec); 1.6.33 MICRO-PT3
+    assert 'owl:versionInfo "1.6.54"' in ttl  # 1.6.37: em:ValuationByResearcher, em:ValuationByCommunity, em:ValuationByInstitution (MICRO-PT42, 12 Dec); 1.6.36: em:FunctionalScaleSettlement, em:ComparisonRole* (MICRO-PT10, 7 Dec); 1.6.35 MICRO-PT8; 1.6.34: em:FunctionalScaleRegion (MICRO-PT6, 7 Dec); 1.6.33 MICRO-PT3
     for c in ("em:PatternRoleExemplar", "em:PatternRoleType"):
         assert f"{c}\n    a crm:E55_Type" in ttl
-    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.53"
+    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.54"
     # no new class
     reg = _json("node_registry.generated.json")
     assert not any("Pattern" in k for k in reg["node_types"])

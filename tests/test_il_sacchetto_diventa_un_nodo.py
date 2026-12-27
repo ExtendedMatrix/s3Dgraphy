@@ -131,7 +131,7 @@ def test_em_ttl_declares_the_two_shortcuts_on_e18():
         assert (prop, rdflib.RDF.type, rdflib.OWL.ObjectProperty) in g
         assert (prop, rdflib.RDFS.domain, CRM.E18_Physical_Thing) in g
         assert (prop, rdflib.RDFS.range, CRM.E18_Physical_Thing) in g
-    assert "1.6.53" in {str(o) for o in g.objects(None, rdflib.OWL.versionInfo)}
+    assert "1.6.54" in {str(o) for o in g.objects(None, rdflib.OWL.versionInfo)}
 
 
 def test_the_counts_are_the_bags_and_the_old_quale_is_superseded():

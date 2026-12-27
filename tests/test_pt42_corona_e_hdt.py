@@ -406,6 +406,6 @@ def test_the_ontologies_declare_the_terms():
                  "HP14_values", "HP16_initiated", "HP17_terminated", "HP26_studied_specifically"):
         assert f"\nhdto:{term}\n" in hdto, term
     em = (CONFIG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.53"' in em
+    assert 'owl:versionInfo "1.6.54"' in em
     for c in ("ValuationByResearcher", "ValuationByCommunity", "ValuationByInstitution"):
         assert f"\nem:{c}\n    a crm:E55_Type" in em, c

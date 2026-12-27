@@ -37,7 +37,7 @@ def test_the_datamodel_declares_it_with_its_mapping():
     assert "other-HDT" in p["note"] and "E27_Site" in p["note"]
     assert "v1.6.92 (26 Dec 2026, MICRO-RIP4" in dm["description"]  # cumulative since 1.6.93
     assert "Before: v1.6.91" in dm["description"]
-    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.53"
+    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.54"
 
 
 def _em_ttl():
@@ -52,7 +52,7 @@ def test_em_ttl_declares_em_origin_site():
     term = URIRef(ns + "originSite")
     assert (term, RDF.type, OWL.DatatypeProperty) in g
     onto = next(g.subjects(RDF.type, OWL.Ontology))
-    assert str(next(g.objects(onto, OWL.versionInfo))) == "1.6.53"
+    assert str(next(g.objects(onto, OWL.versionInfo))) == "1.6.54"
 
 
 def _resource(site=None, scope="other-HDT"):

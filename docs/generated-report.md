@@ -23,7 +23,7 @@ Every figure on this page is read off the datamodels and the installed package a
 | HDT-O | 1.1 |
 | PROV-O | W3C Recommendation 2013-04-30 |
 | DLN | 2.0 |
-| CRMem | 1.6.53 |
+| CRMem | 1.6.54 |
 
 ## Node types
 
@@ -63,7 +63,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 
 | What | Count |
 | --- | --- |
-| public API callables | 365 |
+| public API callables | 366 |
 | test modules in tests/ | 387 |
 | test modules in tests/*/ | 85 |
 

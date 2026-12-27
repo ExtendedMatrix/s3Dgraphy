@@ -516,5 +516,6 @@ def test_rdf_round_trip_keeps_the_reading_of_the_master():
     # and the view draws it again, with its badge
     assert [(r["master"], r["owner"]) for r in api.view_instances(g2, "PD_USV_40")] == \
         [("P12", "US_12")]
-    # no em: term for the value read (not in this MICRO): it stays in em.json
-    assert "read_value" not in (g2.find_node_by_id("E40").data or {})
+    # the value read comes back since MICRO-MIS2 (a CRMinf proposition of the
+    # extractor's belief, no em: term); before, it stayed in em.json only
+    assert g2.find_node_by_id("E40").data["read_value"] == "quercia"

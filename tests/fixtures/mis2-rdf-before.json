@@ -1,0 +1,1272 @@
+{
+ "about": "MICRO-MIS2 point 4: Turtle written by s3dgraphy before MIS2 (c6cc3e1f) and what its reader read; today's reader must read the same. Written by make_mis2_rdf_before.py.",
+ "cases": {
+  "wall": {
+   "ttl": "@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .\n@prefix crmarchaeo: <http://www.cidoc-crm.org/extensions/crmarchaeo/> .\n@prefix crminf: <http://www.cidoc-crm.org/extensions/crminf/> .\n@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix em: <https://w3id.org/em/ontology#> .\n@prefix geo: <http://www.opengis.net/ont/geosparql#> .\n@prefix hdto: <http://ontology.culturalheritagecloud.eu/hdto/> .\n@prefix prov: <http://www.w3.org/ns/prov#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix s3d: <https://w3id.org/extendedmatrix/s3dgraphy#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\n<https://w3id.org/em/id/graph/mis1> a hdto:HC16_Heritage_Proposition_Set,\n        crm:E73_Information_Object,\n        prov:Bundle,\n        em:EMGraph .\n\n<https://w3id.org/em/id/graph/mis1/node/geo_mis1> a crm:E53_Place,\n        em:GeoPositionNode ;\n    rdfs:label \"geo_position\" ;\n    dcterms:identifier \"geo_mis1\" ;\n    em:rotation 0e+00 ;\n    em:shift_x 0e+00 ;\n    em:shift_y 0e+00 ;\n    em:shift_z 0e+00 .\n\n<https://w3id.org/em/id/graph/mis1/node/n3.proxy_construction.param.head_reading> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"head_reading\" ;\n    dcterms:description \"surface\" ;\n    dcterms:identifier \"n3.proxy_construction.param.head_reading\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/mis1/node/n3> ;\n    crm:P90_has_value \"surface\" ;\n    em:hasQualiaType \"computation_parameter\" .\n\n<https://w3id.org/em/id/graph/mis1/node/n3.proxy_construction.param.pivot> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"pivot\" ;\n    dcterms:description \"center\" ;\n    dcterms:identifier \"n3.proxy_construction.param.pivot\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/mis1/node/n3> ;\n    crm:P90_has_value \"center\" ;\n    em:hasQualiaType \"computation_parameter\" .\n\n<https://w3id.org/em/id/graph/mis1/node/spot> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.02.7\" ;\n    dcterms:description \"a spot height\" ;\n    dcterms:identifier \"spot\" ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/d2> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/spot/belief> .\n\n<http://qudt.org/vocab/unit/CentiM> a crm:E58_Measurement_Unit ;\n    rdfs:label \"cm\" .\n\n<https://w3id.org/em/id/graph/mis1/node/6dcc6256-1da9-542f-bf4b-54f8e8b44fea> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.2 · point\" ;\n    dcterms:identifier \"6dcc6256-1da9-542f-bf4b-54f8e8b44fea\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/6dcc6256-1da9-542f-bf4b-54f8e8b44fea/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/6dcc6256-1da9-542f-bf4b-54f8e8b44fea/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (4 0 0)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.1 · point\" ;\n    dcterms:identifier \"bce4964f-fef9-5803-99d7-577a7cd65370\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (0 0 0)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/cb4c6c79-9bed-5086-ad4b-ffb83d9bde12> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.3 · point\" ;\n    dcterms:identifier \"cb4c6c79-9bed-5086-ad4b-ffb83d9bde12\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/cb4c6c79-9bed-5086-ad4b-ffb83d9bde12/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/cb4c6c79-9bed-5086-ad4b-ffb83d9bde12/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (2 2.5 0)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/d2> a crm:E31_Document ;\n    rdfs:label \"D.02\" ;\n    dcterms:identifier \"d2\" .\n\n<https://w3id.org/em/id/graph/mis1/node/n0> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.1\" ;\n    dcterms:description \"Extractor for axis point\" ;\n    dcterms:identifier \"n0\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n0/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n0/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n1> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.2\" ;\n    dcterms:description \"Extractor for axis point\" ;\n    dcterms:identifier \"n1\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/6dcc6256-1da9-542f-bf4b-54f8e8b44fea>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n1/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n1/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n2> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.3\" ;\n    dcterms:description \"The 1 head point(s) of the proxy 'USM1', kept without annotation\" ;\n    dcterms:identifier \"n2\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/cb4c6c79-9bed-5086-ad4b-ffb83d9bde12>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n2/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n2/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n3.proxy_construction.param.head_reading/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range \"surface\" ;\n    crminf:J32_has_property_type s3d:qualia_computation_parameter .\n\n<https://w3id.org/em/id/graph/mis1/node/n3.proxy_construction.param.pivot/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range \"center\" ;\n    crminf:J32_has_property_type s3d:qualia_computation_parameter .\n\n<https://w3id.org/em/id/graph/mis1/node/n3/belief> a crminf:I2_Belief ;\n    crminf:J4_that <https://w3id.org/em/id/graph/mis1/node/n3.proxy_construction.param.head_reading/proposition>,\n        <https://w3id.org/em/id/graph/mis1/node/n3.proxy_construction.param.pivot/proposition>,\n        <https://w3id.org/em/id/graph/mis1/node/n6/proposition/us1> .\n\n<https://w3id.org/em/id/graph/mis1/node/n4/type> a crm:E55_Type ;\n    rdfs:label \"thickness\" .\n\n<https://w3id.org/em/id/graph/mis1/node/n5> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"USM1.thickness\" ;\n    dcterms:description \"Reads the thickness of USM1 for its proxy\" ;\n    dcterms:identifier \"n5\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/n4> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n5/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n5/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n6> a crm:E1_CRM_Entity,\n        em:Qualia ;\n    rdfs:label \"Proxy Geometry\" ;\n    dcterms:description \"Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.\" ;\n    dcterms:identifier \"n6\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/mis1/node/n3> ;\n    crm:P90_has_value \"Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.\" ;\n    em:hasQualiaType \"proxy_geometry\" .\n\n<https://w3id.org/em/id/graph/mis1/node/n6/proposition/us1> a crminf:I17_One-Proposition_Set ;\n    crminf:J30_has_domain <https://w3id.org/em/id/graph/mis1/node/us1> ;\n    crminf:J31_has_range \"Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.\" ;\n    crminf:J32_has_property_type s3d:qualia_proxy_geometry .\n\n<https://w3id.org/em/id/graph/mis1/node/spot/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/us1> a crmarchaeo:A8_Stratigraphic_Unit ;\n    rdfs:label \"USM1\" ;\n    dcterms:description \"US\" ;\n    dcterms:identifier \"us1\" ;\n    crm:P129i_is_subject_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P43_has_dimension <https://w3id.org/em/id/graph/mis1/node/n4> ;\n    em:hasQualia <https://w3id.org/em/id/graph/mis1/node/n4>,\n        <https://w3id.org/em/id/graph/mis1/node/n6> .\n\ns3d:qualia_proxy_geometry a crm:E55_Type .\n\n<https://w3id.org/em/id/graph/mis1/node/ada> a crm:E21_Person,\n        prov:Person,\n        em:Author,\n        em:HumanAuthor ;\n    rdfs:label \"Ada\" ;\n    dcterms:description \"Rossi\" ;\n    dcterms:identifier \"ada\" .\n\ns3d:qualia_computation_parameter a crm:E55_Type .\n\n<https://w3id.org/em/id/graph/mis1/node/n3> a crminf:I5_Inference_Making,\n        em:Combiner ;\n    rdfs:label \"C.1\" ;\n    dcterms:description \"Combiner for proxy 'USM1' — aggregates the 3 measurement-point extractors.\" ;\n    dcterms:identifier \"n3\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P16_used_specific_object <https://w3id.org/em/id/graph/mis1/node/n0>,\n        <https://w3id.org/em/id/graph/mis1/node/n1>,\n        <https://w3id.org/em/id/graph/mis1/node/n2>,\n        <https://w3id.org/em/id/graph/mis1/node/n5> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n3/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n4> a crm:E1_CRM_Entity,\n        crm:E54_Dimension ;\n    rdfs:label \"thickness\" ;\n    dcterms:description \"60.0\" ;\n    dcterms:identifier \"n4\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P2_has_type <https://w3id.org/em/id/graph/mis1/node/n4/type> ;\n    crm:P90_has_value 6e+01 ;\n    crm:P91_has_unit <http://qudt.org/vocab/unit/CentiM> ;\n    prov:wasAttributedTo <https://w3id.org/em/id/graph/mis1/node/ada> ;\n    em:hasAuthor <https://w3id.org/em/id/graph/mis1/node/ada> ;\n    em:hasQualiaType \"thickness\" .\n\n<https://w3id.org/em/id/graph/mis1/node/n7> a crm:E89_Propositional_Object,\n        em:NodeGroup,\n        em:ParadataNodeGroup ;\n    rdfs:label \"USM1_PD\" ;\n    dcterms:description \"Paradata node group for USM1\" ;\n    dcterms:identifier \"n7\" .\n\n<https://w3id.org/em/id/graph/mis1/node/d1> a crm:E31_Document ;\n    rdfs:label \"D.01\" ;\n    dcterms:identifier \"d1\" .\n\n",
+   "read": {
+    "nodes": {
+     "6dcc6256-1da9-542f-bf4b-54f8e8b44fea": {
+      "type": "annotation_region",
+      "name": "D.01.2 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         4.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "ada": {
+      "type": "author",
+      "name": "Ada",
+      "data": {
+       "orcid": "noorcid",
+       "name": "Ada",
+       "surname": "nosurname",
+       "verified": false
+      }
+     },
+     "bce4964f-fef9-5803-99d7-577a7cd65370": {
+      "type": "annotation_region",
+      "name": "D.01.1 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12": {
+      "type": "annotation_region",
+      "name": "D.01.3 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         2.0,
+         2.5,
+         0.0
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "d1": {
+      "type": "document",
+      "name": "D.01",
+      "data": {}
+     },
+     "d2": {
+      "type": "document",
+      "name": "D.02",
+      "data": {}
+     },
+     "geo_mis1": {
+      "type": "geo_position",
+      "name": "geo_position",
+      "data": {
+       "shift_x": 0.0,
+       "shift_y": 0.0,
+       "shift_z": 0.0,
+       "rotation": 0.0,
+       "rotation_reference": "grid"
+      }
+     },
+     "n0": {
+      "type": "extractor",
+      "name": "D.01.1",
+      "data": {}
+     },
+     "n1": {
+      "type": "extractor",
+      "name": "D.01.2",
+      "data": {}
+     },
+     "n2": {
+      "type": "extractor",
+      "name": "D.01.3",
+      "data": {}
+     },
+     "n3": {
+      "type": "combiner",
+      "name": "C.1",
+      "data": {}
+     },
+     "n3.proxy_construction.param.head_reading": {
+      "type": "property",
+      "name": "head_reading",
+      "data": {}
+     },
+     "n3.proxy_construction.param.pivot": {
+      "type": "property",
+      "name": "pivot",
+      "data": {}
+     },
+     "n4": {
+      "type": "property",
+      "name": "thickness",
+      "data": {}
+     },
+     "n5": {
+      "type": "extractor",
+      "name": "USM1.thickness",
+      "data": {}
+     },
+     "n6": {
+      "type": "property",
+      "name": "Proxy Geometry",
+      "data": {}
+     },
+     "n7": {
+      "type": "ParadataNodeGroup",
+      "name": "USM1_PD",
+      "data": {}
+     },
+     "spot": {
+      "type": "extractor",
+      "name": "D.02.7",
+      "data": {}
+     },
+     "us1": {
+      "type": "StratigraphicNode",
+      "name": "USM1",
+      "data": {}
+     }
+    },
+    "edges": [
+     [
+      "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "bce4964f-fef9-5803-99d7-577a7cd65370",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "n0",
+      "extracted_from",
+      "bce4964f-fef9-5803-99d7-577a7cd65370"
+     ],
+     [
+      "n0",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n0",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "n1",
+      "extracted_from",
+      "6dcc6256-1da9-542f-bf4b-54f8e8b44fea"
+     ],
+     [
+      "n1",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n1",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "n2",
+      "extracted_from",
+      "cb4c6c79-9bed-5086-ad4b-ffb83d9bde12"
+     ],
+     [
+      "n2",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n2",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "n3",
+      "combines",
+      "n0"
+     ],
+     [
+      "n3",
+      "combines",
+      "n1"
+     ],
+     [
+      "n3",
+      "combines",
+      "n2"
+     ],
+     [
+      "n3",
+      "combines",
+      "n5"
+     ],
+     [
+      "n3",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "n3.proxy_construction.param.head_reading",
+      "has_data_provenance",
+      "n3"
+     ],
+     [
+      "n3.proxy_construction.param.pivot",
+      "has_data_provenance",
+      "n3"
+     ],
+     [
+      "n4",
+      "has_author",
+      "ada"
+     ],
+     [
+      "n4",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "n5",
+      "extracted_from",
+      "n4"
+     ],
+     [
+      "n5",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "n6",
+      "has_data_provenance",
+      "n3"
+     ],
+     [
+      "n6",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "spot",
+      "extracted_from",
+      "d2"
+     ],
+     [
+      "us1",
+      "has_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "us1",
+      "has_property",
+      "n4"
+     ],
+     [
+      "us1",
+      "has_property",
+      "n6"
+     ]
+    ],
+    "warnings": []
+   }
+  },
+  "elevation": {
+   "ttl": "@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .\n@prefix crmarchaeo: <http://www.cidoc-crm.org/extensions/crmarchaeo/> .\n@prefix crminf: <http://www.cidoc-crm.org/extensions/crminf/> .\n@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix em: <https://w3id.org/em/ontology#> .\n@prefix geo: <http://www.opengis.net/ont/geosparql#> .\n@prefix hdto: <http://ontology.culturalheritagecloud.eu/hdto/> .\n@prefix prov: <http://www.w3.org/ns/prov#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix s3d: <https://w3id.org/extendedmatrix/s3dgraphy#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\n<https://w3id.org/em/id/graph/mis1> a hdto:HC16_Heritage_Proposition_Set,\n        crm:E73_Information_Object,\n        prov:Bundle,\n        em:EMGraph .\n\n<https://w3id.org/em/id/graph/mis1/node/geo_mis1> a crm:E53_Place,\n        em:GeoPositionNode ;\n    rdfs:label \"geo_position\" ;\n    dcterms:identifier \"geo_mis1\" ;\n    em:rotation 0e+00 ;\n    em:shift_x 0e+00 ;\n    em:shift_y 0e+00 ;\n    em:shift_z 0e+00 .\n\n<https://w3id.org/em/id/graph/mis1/node/n5.proxy_construction.param.depth> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"depth\" ;\n    dcterms:description \"0.5\" ;\n    dcterms:identifier \"n5.proxy_construction.param.depth\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/mis1/node/n5> ;\n    crm:P90_has_value 5e-01 ;\n    em:hasQualiaType \"computation_parameter\" .\n\n<https://w3id.org/em/id/graph/mis1/node/n5.proxy_construction.param.view_side> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"view_side\" ;\n    dcterms:identifier \"n5.proxy_construction.param.view_side\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/mis1/node/n5> ;\n    crm:P90_has_value \"[0.0, 0.0, 1.0]\" ;\n    em:hasQualiaType \"computation_parameter\" .\n\n<https://w3id.org/em/id/graph/mis1/node/spot> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.02.7\" ;\n    dcterms:description \"a spot height\" ;\n    dcterms:identifier \"spot\" ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/d2> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/spot/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/454e3790-81ec-5dfb-bbad-d93765b62738> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.3 · point\" ;\n    dcterms:identifier \"454e3790-81ec-5dfb-bbad-d93765b62738\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/454e3790-81ec-5dfb-bbad-d93765b62738/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/454e3790-81ec-5dfb-bbad-d93765b62738/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (2 2 0)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/a640e51b-ff90-51f0-b257-ef48c9101607> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.4 · point\" ;\n    dcterms:identifier \"a640e51b-ff90-51f0-b257-ef48c9101607\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/a640e51b-ff90-51f0-b257-ef48c9101607/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/a640e51b-ff90-51f0-b257-ef48c9101607/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (0 2 0)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.1 · point\" ;\n    dcterms:identifier \"bce4964f-fef9-5803-99d7-577a7cd65370\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (0 0 0)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/c9d8f5a1-5d97-5131-9f31-0d37da220668> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.2 · point\" ;\n    dcterms:identifier \"c9d8f5a1-5d97-5131-9f31-0d37da220668\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/c9d8f5a1-5d97-5131-9f31-0d37da220668/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/c9d8f5a1-5d97-5131-9f31-0d37da220668/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (2 0 0)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/n0> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.1\" ;\n    dcterms:description \"Extractor for face point\" ;\n    dcterms:identifier \"n0\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n0/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n0/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n1> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.2\" ;\n    dcterms:description \"Extractor for face point\" ;\n    dcterms:identifier \"n1\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/c9d8f5a1-5d97-5131-9f31-0d37da220668>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n1/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n1/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n2> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.3\" ;\n    dcterms:description \"Extractor for face point\" ;\n    dcterms:identifier \"n2\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/454e3790-81ec-5dfb-bbad-d93765b62738>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n2/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n2/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n3> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.4\" ;\n    dcterms:description \"Extractor for face point\" ;\n    dcterms:identifier \"n3\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/a640e51b-ff90-51f0-b257-ef48c9101607>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n3/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n3/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n4> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.02.1\" ;\n    dcterms:description \"The proxy 'USM1' as a whole, drawn on D.02\" ;\n    dcterms:identifier \"n4\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/d2> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n4/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n4/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n5.proxy_construction.param.depth/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range 5e-01 ;\n    crminf:J32_has_property_type s3d:qualia_computation_parameter .\n\n<https://w3id.org/em/id/graph/mis1/node/n5.proxy_construction.param.view_side/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range \"[0.0, 0.0, 1.0]\" ;\n    crminf:J32_has_property_type s3d:qualia_computation_parameter .\n\n<https://w3id.org/em/id/graph/mis1/node/n5/belief> a crminf:I2_Belief ;\n    crminf:J4_that <https://w3id.org/em/id/graph/mis1/node/n5.proxy_construction.param.depth/proposition>,\n        <https://w3id.org/em/id/graph/mis1/node/n5.proxy_construction.param.view_side/proposition>,\n        <https://w3id.org/em/id/graph/mis1/node/n6/proposition/us1> .\n\n<https://w3id.org/em/id/graph/mis1/node/n6> a crm:E1_CRM_Entity,\n        em:Qualia ;\n    rdfs:label \"Proxy Geometry\" ;\n    dcterms:description \"Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.\" ;\n    dcterms:identifier \"n6\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/mis1/node/n5> ;\n    crm:P90_has_value \"Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.\" ;\n    em:hasQualiaType \"proxy_geometry\" .\n\n<https://w3id.org/em/id/graph/mis1/node/n6/proposition/us1> a crminf:I17_One-Proposition_Set ;\n    crminf:J30_has_domain <https://w3id.org/em/id/graph/mis1/node/us1> ;\n    crminf:J31_has_range \"Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.\" ;\n    crminf:J32_has_property_type s3d:qualia_proxy_geometry .\n\n<https://w3id.org/em/id/graph/mis1/node/spot/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/us1> a crmarchaeo:A8_Stratigraphic_Unit ;\n    rdfs:label \"USM1\" ;\n    dcterms:description \"US\" ;\n    dcterms:identifier \"us1\" ;\n    crm:P129i_is_subject_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    em:hasQualia <https://w3id.org/em/id/graph/mis1/node/n6> .\n\ns3d:qualia_proxy_geometry a crm:E55_Type .\n\n<https://w3id.org/em/id/graph/mis1/node/d2> a crm:E31_Document ;\n    rdfs:label \"D.02\" ;\n    dcterms:identifier \"d2\" .\n\ns3d:qualia_computation_parameter a crm:E55_Type .\n\n<https://w3id.org/em/id/graph/mis1/node/n5> a crminf:I5_Inference_Making,\n        em:Combiner ;\n    rdfs:label \"C.1\" ;\n    dcterms:description \"Combiner for proxy 'USM1' — aggregates the 5 measurement-point extractors.\" ;\n    dcterms:identifier \"n5\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P16_used_specific_object <https://w3id.org/em/id/graph/mis1/node/n0>,\n        <https://w3id.org/em/id/graph/mis1/node/n1>,\n        <https://w3id.org/em/id/graph/mis1/node/n2>,\n        <https://w3id.org/em/id/graph/mis1/node/n3>,\n        <https://w3id.org/em/id/graph/mis1/node/n4> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n5/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n7> a crm:E89_Propositional_Object,\n        em:NodeGroup,\n        em:ParadataNodeGroup ;\n    rdfs:label \"USM1_PD\" ;\n    dcterms:description \"Paradata node group for USM1\" ;\n    dcterms:identifier \"n7\" .\n\n<https://w3id.org/em/id/graph/mis1/node/d1> a crm:E31_Document ;\n    rdfs:label \"D.01\" ;\n    dcterms:identifier \"d1\" .\n\n",
+   "read": {
+    "nodes": {
+     "454e3790-81ec-5dfb-bbad-d93765b62738": {
+      "type": "annotation_region",
+      "name": "D.01.3 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         2.0,
+         2.0,
+         0.0
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "a640e51b-ff90-51f0-b257-ef48c9101607": {
+      "type": "annotation_region",
+      "name": "D.01.4 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         0.0,
+         2.0,
+         0.0
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "bce4964f-fef9-5803-99d7-577a7cd65370": {
+      "type": "annotation_region",
+      "name": "D.01.1 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "c9d8f5a1-5d97-5131-9f31-0d37da220668": {
+      "type": "annotation_region",
+      "name": "D.01.2 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         2.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "d1": {
+      "type": "document",
+      "name": "D.01",
+      "data": {}
+     },
+     "d2": {
+      "type": "document",
+      "name": "D.02",
+      "data": {}
+     },
+     "geo_mis1": {
+      "type": "geo_position",
+      "name": "geo_position",
+      "data": {
+       "shift_x": 0.0,
+       "shift_y": 0.0,
+       "shift_z": 0.0,
+       "rotation": 0.0,
+       "rotation_reference": "grid"
+      }
+     },
+     "n0": {
+      "type": "extractor",
+      "name": "D.01.1",
+      "data": {}
+     },
+     "n1": {
+      "type": "extractor",
+      "name": "D.01.2",
+      "data": {}
+     },
+     "n2": {
+      "type": "extractor",
+      "name": "D.01.3",
+      "data": {}
+     },
+     "n3": {
+      "type": "extractor",
+      "name": "D.01.4",
+      "data": {}
+     },
+     "n4": {
+      "type": "extractor",
+      "name": "D.02.1",
+      "data": {}
+     },
+     "n5": {
+      "type": "combiner",
+      "name": "C.1",
+      "data": {}
+     },
+     "n5.proxy_construction.param.depth": {
+      "type": "property",
+      "name": "depth",
+      "data": {}
+     },
+     "n5.proxy_construction.param.view_side": {
+      "type": "property",
+      "name": "view_side",
+      "data": {}
+     },
+     "n6": {
+      "type": "property",
+      "name": "Proxy Geometry",
+      "data": {}
+     },
+     "n7": {
+      "type": "ParadataNodeGroup",
+      "name": "USM1_PD",
+      "data": {}
+     },
+     "spot": {
+      "type": "extractor",
+      "name": "D.02.7",
+      "data": {}
+     },
+     "us1": {
+      "type": "StratigraphicNode",
+      "name": "USM1",
+      "data": {}
+     }
+    },
+    "edges": [
+     [
+      "454e3790-81ec-5dfb-bbad-d93765b62738",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "a640e51b-ff90-51f0-b257-ef48c9101607",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "bce4964f-fef9-5803-99d7-577a7cd65370",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "c9d8f5a1-5d97-5131-9f31-0d37da220668",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "n0",
+      "extracted_from",
+      "bce4964f-fef9-5803-99d7-577a7cd65370"
+     ],
+     [
+      "n0",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n0",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "n1",
+      "extracted_from",
+      "c9d8f5a1-5d97-5131-9f31-0d37da220668"
+     ],
+     [
+      "n1",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n1",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "n2",
+      "extracted_from",
+      "454e3790-81ec-5dfb-bbad-d93765b62738"
+     ],
+     [
+      "n2",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n2",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "n3",
+      "extracted_from",
+      "a640e51b-ff90-51f0-b257-ef48c9101607"
+     ],
+     [
+      "n3",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n3",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "n4",
+      "extracted_from",
+      "d2"
+     ],
+     [
+      "n4",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "n5",
+      "combines",
+      "n0"
+     ],
+     [
+      "n5",
+      "combines",
+      "n1"
+     ],
+     [
+      "n5",
+      "combines",
+      "n2"
+     ],
+     [
+      "n5",
+      "combines",
+      "n3"
+     ],
+     [
+      "n5",
+      "combines",
+      "n4"
+     ],
+     [
+      "n5",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "n5.proxy_construction.param.depth",
+      "has_data_provenance",
+      "n5"
+     ],
+     [
+      "n5.proxy_construction.param.view_side",
+      "has_data_provenance",
+      "n5"
+     ],
+     [
+      "n6",
+      "has_data_provenance",
+      "n5"
+     ],
+     [
+      "n6",
+      "is_in_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "spot",
+      "extracted_from",
+      "d2"
+     ],
+     [
+      "us1",
+      "has_paradata_nodegroup",
+      "n7"
+     ],
+     [
+      "us1",
+      "has_property",
+      "n6"
+     ]
+    ],
+    "warnings": []
+   }
+  },
+  "box": {
+   "ttl": "@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .\n@prefix crmarchaeo: <http://www.cidoc-crm.org/extensions/crmarchaeo/> .\n@prefix crminf: <http://www.cidoc-crm.org/extensions/crminf/> .\n@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix em: <https://w3id.org/em/ontology#> .\n@prefix geo: <http://www.opengis.net/ont/geosparql#> .\n@prefix hdto: <http://ontology.culturalheritagecloud.eu/hdto/> .\n@prefix prov: <http://www.w3.org/ns/prov#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix s3d: <https://w3id.org/extendedmatrix/s3dgraphy#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\n<https://w3id.org/em/id/graph/mis1> a hdto:HC16_Heritage_Proposition_Set,\n        crm:E73_Information_Object,\n        prov:Bundle,\n        em:EMGraph .\n\n<https://w3id.org/em/id/graph/mis1/node/geo_mis1> a crm:E53_Place,\n        em:GeoPositionNode ;\n    rdfs:label \"geo_position\" ;\n    dcterms:identifier \"geo_mis1\" ;\n    em:rotation 0e+00 ;\n    em:shift_x 0e+00 ;\n    em:shift_y 0e+00 ;\n    em:shift_z 0e+00 .\n\n<https://w3id.org/em/id/graph/mis1/node/spot> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.02.7\" ;\n    dcterms:description \"a spot height\" ;\n    dcterms:identifier \"spot\" ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/d2> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/spot/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/2d1c74a0-7129-525a-8f51-871b3f17d5d7> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.6 · point\" ;\n    dcterms:identifier \"2d1c74a0-7129-525a-8f51-871b3f17d5d7\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/2d1c74a0-7129-525a-8f51-871b3f17d5d7/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/2d1c74a0-7129-525a-8f51-871b3f17d5d7/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (0.5 0 0)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/6dcc6256-1da9-542f-bf4b-54f8e8b44fea> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.2 · point\" ;\n    dcterms:identifier \"6dcc6256-1da9-542f-bf4b-54f8e8b44fea\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/6dcc6256-1da9-542f-bf4b-54f8e8b44fea/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/6dcc6256-1da9-542f-bf4b-54f8e8b44fea/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (4 0 0)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/a640e51b-ff90-51f0-b257-ef48c9101607> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.5 · point\" ;\n    dcterms:identifier \"a640e51b-ff90-51f0-b257-ef48c9101607\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/a640e51b-ff90-51f0-b257-ef48c9101607/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/a640e51b-ff90-51f0-b257-ef48c9101607/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (0 2 0)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (0 0 0)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/c5ca0293-aa9b-51f8-9ed4-58ed2c628c27> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.3 · point\" ;\n    dcterms:identifier \"c5ca0293-aa9b-51f8-9ed4-58ed2c628c27\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/c5ca0293-aa9b-51f8-9ed4-58ed2c628c27/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/c5ca0293-aa9b-51f8-9ed4-58ed2c628c27/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (0 0 -0.6)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/d2> a crm:E31_Document ;\n    rdfs:label \"D.02\" ;\n    dcterms:identifier \"d2\" .\n\n<https://w3id.org/em/id/graph/mis1/node/e1335c87-cfb3-51f7-b7aa-f6225ac9b5ee> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.7 · point\" ;\n    dcterms:identifier \"e1335c87-cfb3-51f7-b7aa-f6225ac9b5ee\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/e1335c87-cfb3-51f7-b7aa-f6225ac9b5ee/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/e1335c87-cfb3-51f7-b7aa-f6225ac9b5ee/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POINT Z (3.5 0 0)\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/n0> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.1\" ;\n    dcterms:description \"Extractor for Alignment Start point\" ;\n    dcterms:identifier \"n0\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n9> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n0/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n0/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n1> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.2\" ;\n    dcterms:description \"Extractor for Alignment End point\" ;\n    dcterms:identifier \"n1\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n9> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/6dcc6256-1da9-542f-bf4b-54f8e8b44fea>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n1/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n1/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n2> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.3\" ;\n    dcterms:description \"Extractor for Thickness point\" ;\n    dcterms:identifier \"n2\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n9> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/c5ca0293-aa9b-51f8-9ed4-58ed2c628c27>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n2/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n2/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n3> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.4\" ;\n    dcterms:description \"Extractor for Quota Min point\" ;\n    dcterms:identifier \"n3\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n9> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n3/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n3/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n4> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.5\" ;\n    dcterms:description \"Extractor for Quota Max point\" ;\n    dcterms:identifier \"n4\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n9> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/a640e51b-ff90-51f0-b257-ef48c9101607>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n4/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n4/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n5> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.6\" ;\n    dcterms:description \"Extractor for Length Start point\" ;\n    dcterms:identifier \"n5\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n9> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/2d1c74a0-7129-525a-8f51-871b3f17d5d7>,\n        <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n5/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n5/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n6> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.7\" ;\n    dcterms:description \"Extractor for Length End point\" ;\n    dcterms:identifier \"n6\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n9> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/d1>,\n        <https://w3id.org/em/id/graph/mis1/node/e1335c87-cfb3-51f7-b7aa-f6225ac9b5ee> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n6/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n6/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/n7> a crminf:I5_Inference_Making,\n        em:Combiner ;\n    rdfs:label \"C.1\" ;\n    dcterms:description \"Combiner for proxy 'USM1' — aggregates the 7 measurement-point extractors.\" ;\n    dcterms:identifier \"n7\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n9> ;\n    crm:P16_used_specific_object <https://w3id.org/em/id/graph/mis1/node/n0>,\n        <https://w3id.org/em/id/graph/mis1/node/n1>,\n        <https://w3id.org/em/id/graph/mis1/node/n2>,\n        <https://w3id.org/em/id/graph/mis1/node/n3>,\n        <https://w3id.org/em/id/graph/mis1/node/n4>,\n        <https://w3id.org/em/id/graph/mis1/node/n5>,\n        <https://w3id.org/em/id/graph/mis1/node/n6> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n7/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n7/belief> a crminf:I2_Belief ;\n    crminf:J4_that <https://w3id.org/em/id/graph/mis1/node/n8/proposition/us1> .\n\n<https://w3id.org/em/id/graph/mis1/node/n8> a crm:E1_CRM_Entity,\n        em:Qualia ;\n    rdfs:label \"Proxy Geometry\" ;\n    dcterms:description \"Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.\" ;\n    dcterms:identifier \"n8\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n9> ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/mis1/node/n7> ;\n    crm:P90_has_value \"Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.\" ;\n    em:hasQualiaType \"proxy_geometry\" .\n\n<https://w3id.org/em/id/graph/mis1/node/n8/proposition/us1> a crminf:I17_One-Proposition_Set ;\n    crminf:J30_has_domain <https://w3id.org/em/id/graph/mis1/node/us1> ;\n    crminf:J31_has_range \"Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.\" ;\n    crminf:J32_has_property_type s3d:qualia_proxy_geometry .\n\n<https://w3id.org/em/id/graph/mis1/node/spot/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/us1> a crmarchaeo:A8_Stratigraphic_Unit ;\n    rdfs:label \"USM1\" ;\n    dcterms:description \"US\" ;\n    dcterms:identifier \"us1\" ;\n    crm:P129i_is_subject_of <https://w3id.org/em/id/graph/mis1/node/n9> ;\n    em:hasQualia <https://w3id.org/em/id/graph/mis1/node/n8> .\n\ns3d:qualia_proxy_geometry a crm:E55_Type .\n\n<https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.1 · point\" ;\n    dcterms:identifier \"bce4964f-fef9-5803-99d7-577a7cd65370\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"point\" ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/bce4964f-fef9-5803-99d7-577a7cd65370/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"1\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/n9> a crm:E89_Propositional_Object,\n        em:NodeGroup,\n        em:ParadataNodeGroup ;\n    rdfs:label \"USM1_PD\" ;\n    dcterms:description \"Paradata node group for USM1\" ;\n    dcterms:identifier \"n9\" .\n\n<https://w3id.org/em/id/graph/mis1/node/d1> a crm:E31_Document ;\n    rdfs:label \"D.01\" ;\n    dcterms:identifier \"d1\" .\n\n",
+   "read": {
+    "nodes": {
+     "2d1c74a0-7129-525a-8f51-871b3f17d5d7": {
+      "type": "annotation_region",
+      "name": "D.01.6 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         0.5,
+         0.0,
+         0.0
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "6dcc6256-1da9-542f-bf4b-54f8e8b44fea": {
+      "type": "annotation_region",
+      "name": "D.01.2 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         4.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "a640e51b-ff90-51f0-b257-ef48c9101607": {
+      "type": "annotation_region",
+      "name": "D.01.5 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         0.0,
+         2.0,
+         0.0
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "bce4964f-fef9-5803-99d7-577a7cd65370": {
+      "type": "annotation_region",
+      "name": "D.01.1 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         0.0,
+         0.0,
+         0.0
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "c5ca0293-aa9b-51f8-9ed4-58ed2c628c27": {
+      "type": "annotation_region",
+      "name": "D.01.3 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         0.0,
+         0.0,
+         -0.6
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "d1": {
+      "type": "document",
+      "name": "D.01",
+      "data": {}
+     },
+     "d2": {
+      "type": "document",
+      "name": "D.02",
+      "data": {}
+     },
+     "e1335c87-cfb3-51f7-b7aa-f6225ac9b5ee": {
+      "type": "annotation_region",
+      "name": "D.01.7 · point",
+      "data": {
+       "geometry_kind": "point",
+       "coords": [
+        [
+         3.5,
+         0.0,
+         0.0
+        ]
+       ],
+       "vertex_count": 1,
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "geo_mis1": {
+      "type": "geo_position",
+      "name": "geo_position",
+      "data": {
+       "shift_x": 0.0,
+       "shift_y": 0.0,
+       "shift_z": 0.0,
+       "rotation": 0.0,
+       "rotation_reference": "grid"
+      }
+     },
+     "n0": {
+      "type": "extractor",
+      "name": "D.01.1",
+      "data": {}
+     },
+     "n1": {
+      "type": "extractor",
+      "name": "D.01.2",
+      "data": {}
+     },
+     "n2": {
+      "type": "extractor",
+      "name": "D.01.3",
+      "data": {}
+     },
+     "n3": {
+      "type": "extractor",
+      "name": "D.01.4",
+      "data": {}
+     },
+     "n4": {
+      "type": "extractor",
+      "name": "D.01.5",
+      "data": {}
+     },
+     "n5": {
+      "type": "extractor",
+      "name": "D.01.6",
+      "data": {}
+     },
+     "n6": {
+      "type": "extractor",
+      "name": "D.01.7",
+      "data": {}
+     },
+     "n7": {
+      "type": "combiner",
+      "name": "C.1",
+      "data": {}
+     },
+     "n8": {
+      "type": "property",
+      "name": "Proxy Geometry",
+      "data": {}
+     },
+     "n9": {
+      "type": "ParadataNodeGroup",
+      "name": "USM1_PD",
+      "data": {}
+     },
+     "spot": {
+      "type": "extractor",
+      "name": "D.02.7",
+      "data": {}
+     },
+     "us1": {
+      "type": "StratigraphicNode",
+      "name": "USM1",
+      "data": {}
+     }
+    },
+    "edges": [
+     [
+      "2d1c74a0-7129-525a-8f51-871b3f17d5d7",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "6dcc6256-1da9-542f-bf4b-54f8e8b44fea",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "a640e51b-ff90-51f0-b257-ef48c9101607",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "bce4964f-fef9-5803-99d7-577a7cd65370",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "c5ca0293-aa9b-51f8-9ed4-58ed2c628c27",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "e1335c87-cfb3-51f7-b7aa-f6225ac9b5ee",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "n0",
+      "extracted_from",
+      "bce4964f-fef9-5803-99d7-577a7cd65370"
+     ],
+     [
+      "n0",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n0",
+      "is_in_paradata_nodegroup",
+      "n9"
+     ],
+     [
+      "n1",
+      "extracted_from",
+      "6dcc6256-1da9-542f-bf4b-54f8e8b44fea"
+     ],
+     [
+      "n1",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n1",
+      "is_in_paradata_nodegroup",
+      "n9"
+     ],
+     [
+      "n2",
+      "extracted_from",
+      "c5ca0293-aa9b-51f8-9ed4-58ed2c628c27"
+     ],
+     [
+      "n2",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n2",
+      "is_in_paradata_nodegroup",
+      "n9"
+     ],
+     [
+      "n3",
+      "extracted_from",
+      "bce4964f-fef9-5803-99d7-577a7cd65370"
+     ],
+     [
+      "n3",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n3",
+      "is_in_paradata_nodegroup",
+      "n9"
+     ],
+     [
+      "n4",
+      "extracted_from",
+      "a640e51b-ff90-51f0-b257-ef48c9101607"
+     ],
+     [
+      "n4",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n4",
+      "is_in_paradata_nodegroup",
+      "n9"
+     ],
+     [
+      "n5",
+      "extracted_from",
+      "2d1c74a0-7129-525a-8f51-871b3f17d5d7"
+     ],
+     [
+      "n5",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n5",
+      "is_in_paradata_nodegroup",
+      "n9"
+     ],
+     [
+      "n6",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n6",
+      "extracted_from",
+      "e1335c87-cfb3-51f7-b7aa-f6225ac9b5ee"
+     ],
+     [
+      "n6",
+      "is_in_paradata_nodegroup",
+      "n9"
+     ],
+     [
+      "n7",
+      "combines",
+      "n0"
+     ],
+     [
+      "n7",
+      "combines",
+      "n1"
+     ],
+     [
+      "n7",
+      "combines",
+      "n2"
+     ],
+     [
+      "n7",
+      "combines",
+      "n3"
+     ],
+     [
+      "n7",
+      "combines",
+      "n4"
+     ],
+     [
+      "n7",
+      "combines",
+      "n5"
+     ],
+     [
+      "n7",
+      "combines",
+      "n6"
+     ],
+     [
+      "n7",
+      "is_in_paradata_nodegroup",
+      "n9"
+     ],
+     [
+      "n8",
+      "has_data_provenance",
+      "n7"
+     ],
+     [
+      "n8",
+      "is_in_paradata_nodegroup",
+      "n9"
+     ],
+     [
+      "spot",
+      "extracted_from",
+      "d2"
+     ],
+     [
+      "us1",
+      "has_paradata_nodegroup",
+      "n9"
+     ],
+     [
+      "us1",
+      "has_property",
+      "n8"
+     ]
+    ],
+    "warnings": []
+   }
+  },
+  "areal": {
+   "ttl": "@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .\n@prefix crmarchaeo: <http://www.cidoc-crm.org/extensions/crmarchaeo/> .\n@prefix crminf: <http://www.cidoc-crm.org/extensions/crminf/> .\n@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix em: <https://w3id.org/em/ontology#> .\n@prefix geo: <http://www.opengis.net/ont/geosparql#> .\n@prefix hdto: <http://ontology.culturalheritagecloud.eu/hdto/> .\n@prefix prov: <http://www.w3.org/ns/prov#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix s3d: <https://w3id.org/extendedmatrix/s3dgraphy#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\n<https://w3id.org/em/id/graph/mis1> a hdto:HC16_Heritage_Proposition_Set,\n        crm:E73_Information_Object,\n        prov:Bundle,\n        em:EMGraph .\n\n<https://w3id.org/em/id/graph/mis1/node/geo_mis1> a crm:E53_Place,\n        em:GeoPositionNode ;\n    rdfs:label \"geo_position\" ;\n    dcterms:identifier \"geo_mis1\" ;\n    em:rotation 0e+00 ;\n    em:shift_x 0e+00 ;\n    em:shift_y 0e+00 ;\n    em:shift_z 0e+00 .\n\n<https://w3id.org/em/id/graph/mis1/node/spot> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.02.7\" ;\n    dcterms:description \"a spot height\" ;\n    dcterms:identifier \"spot\" ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/d2> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/spot/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/d2> a crm:E31_Document ;\n    rdfs:label \"D.02\" ;\n    dcterms:identifier \"d2\" .\n\n<https://w3id.org/em/id/graph/mis1/node/e6e7bf8b-d726-5540-b20d-595d0f7bb091> a crm:E36_Visual_Item,\n        em:AnnotationRegion ;\n    rdfs:label \"D.01.1 · surface\" ;\n    dcterms:identifier \"e6e7bf8b-d726-5540-b20d-595d0f7bb091\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    crm:P2_has_type \"surface\" ;\n    crm:P43_has_dimension <https://w3id.org/em/id/graph/mis1/node/e6e7bf8b-d726-5540-b20d-595d0f7bb091/area>,\n        <https://w3id.org/em/id/graph/mis1/node/e6e7bf8b-d726-5540-b20d-595d0f7bb091/perimeter> ;\n    geo:hasGeometry <https://w3id.org/em/id/graph/mis1/node/e6e7bf8b-d726-5540-b20d-595d0f7bb091/geometry> ;\n    em:isOnResource <https://w3id.org/em/id/graph/mis1/node/d1> ;\n    em:vertexCount \"4\"^^xsd:nonNegativeInteger .\n\n<https://w3id.org/em/id/graph/mis1/node/e6e7bf8b-d726-5540-b20d-595d0f7bb091/area> a crm:E54_Dimension ;\n    crm:P2_has_type \"area\" ;\n    crm:P90_has_value 4e+00 ;\n    crm:P91_has_unit <http://qudt.org/vocab/unit/M2> ;\n    em:crs \"local\" .\n\n<https://w3id.org/em/id/graph/mis1/node/e6e7bf8b-d726-5540-b20d-595d0f7bb091/geometry> a geo:Geometry ;\n    geo:asWKT \"<https://w3id.org/em/ontology#LocalSceneFrame> POLYGON Z ((0 0 0, 2 0 0, 2 0 -2, 0 0 -2, 0 0 0))\"^^geo:wktLiteral .\n\n<https://w3id.org/em/id/graph/mis1/node/e6e7bf8b-d726-5540-b20d-595d0f7bb091/perimeter> a crm:E54_Dimension ;\n    crm:P2_has_type \"perimeter\" ;\n    crm:P90_has_value 8e+00 ;\n    crm:P91_has_unit <http://qudt.org/vocab/unit/M> ;\n    em:crs \"local\" .\n\n<https://w3id.org/em/id/graph/mis1/node/n0> a crminf:I7_Belief_Adoption,\n        em:Extractor ;\n    rdfs:label \"D.01.1\" ;\n    dcterms:description \"The proxy 'USM1' as a whole, drawn on D.01\" ;\n    dcterms:identifier \"n0\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n2> ;\n    crm:P67_refers_to <https://w3id.org/em/id/graph/mis1/node/d1>,\n        <https://w3id.org/em/id/graph/mis1/node/e6e7bf8b-d726-5540-b20d-595d0f7bb091> ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/mis1/node/n0/belief> .\n\n<https://w3id.org/em/id/graph/mis1/node/n0/belief> a crminf:I2_Belief ;\n    crminf:J4_that <https://w3id.org/em/id/graph/mis1/node/n1/proposition/us1> .\n\n<https://w3id.org/em/id/graph/mis1/node/n1> a crm:E1_CRM_Entity,\n        em:Qualia ;\n    rdfs:label \"Proxy Geometry\" ;\n    dcterms:description \"Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.\" ;\n    dcterms:identifier \"n1\" ;\n    crm:P106i_forms_part_of <https://w3id.org/em/id/graph/mis1/node/n2> ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/mis1/node/n0> ;\n    crm:P90_has_value \"Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.\" ;\n    em:hasQualiaType \"proxy_geometry\" .\n\n<https://w3id.org/em/id/graph/mis1/node/n1/proposition/us1> a crminf:I17_One-Proposition_Set ;\n    crminf:J30_has_domain <https://w3id.org/em/id/graph/mis1/node/us1> ;\n    crminf:J31_has_range \"Coarse 3D volume of the unit (proxy) declared from measurement points on the Representation Model.\" ;\n    crminf:J32_has_property_type s3d:qualia_proxy_geometry .\n\n<https://w3id.org/em/id/graph/mis1/node/spot/belief> a crminf:I2_Belief .\n\n<https://w3id.org/em/id/graph/mis1/node/us1> a crmarchaeo:A8_Stratigraphic_Unit ;\n    rdfs:label \"USM1\" ;\n    dcterms:description \"US\" ;\n    dcterms:identifier \"us1\" ;\n    crm:P129i_is_subject_of <https://w3id.org/em/id/graph/mis1/node/n2> ;\n    em:hasQualia <https://w3id.org/em/id/graph/mis1/node/n1> .\n\ns3d:qualia_proxy_geometry a crm:E55_Type .\n\n<https://w3id.org/em/id/graph/mis1/node/d1> a crm:E31_Document ;\n    rdfs:label \"D.01\" ;\n    dcterms:identifier \"d1\" .\n\n<https://w3id.org/em/id/graph/mis1/node/n2> a crm:E89_Propositional_Object,\n        em:NodeGroup,\n        em:ParadataNodeGroup ;\n    rdfs:label \"USM1_PD\" ;\n    dcterms:description \"Paradata node group for USM1\" ;\n    dcterms:identifier \"n2\" .\n\n",
+   "read": {
+    "nodes": {
+     "d1": {
+      "type": "document",
+      "name": "D.01",
+      "data": {}
+     },
+     "d2": {
+      "type": "document",
+      "name": "D.02",
+      "data": {}
+     },
+     "e6e7bf8b-d726-5540-b20d-595d0f7bb091": {
+      "type": "annotation_region",
+      "name": "D.01.1 · surface",
+      "data": {
+       "geometry_kind": "surface",
+       "coords": [
+        [
+         0.0,
+         0.0,
+         0.0
+        ],
+        [
+         2.0,
+         0.0,
+         0.0
+        ],
+        [
+         2.0,
+         0.0,
+         -2.0
+        ],
+        [
+         0.0,
+         0.0,
+         -2.0
+        ]
+       ],
+       "vertex_count": 4,
+       "area": 4.0,
+       "perimeter": 8.0,
+       "unit": "m",
+       "area_unit": "m2",
+       "crs": "local",
+       "resource_id": "d1"
+      }
+     },
+     "geo_mis1": {
+      "type": "geo_position",
+      "name": "geo_position",
+      "data": {
+       "shift_x": 0.0,
+       "shift_y": 0.0,
+       "shift_z": 0.0,
+       "rotation": 0.0,
+       "rotation_reference": "grid"
+      }
+     },
+     "n0": {
+      "type": "extractor",
+      "name": "D.01.1",
+      "data": {}
+     },
+     "n1": {
+      "type": "property",
+      "name": "Proxy Geometry",
+      "data": {}
+     },
+     "n2": {
+      "type": "ParadataNodeGroup",
+      "name": "USM1_PD",
+      "data": {}
+     },
+     "spot": {
+      "type": "extractor",
+      "name": "D.02.7",
+      "data": {}
+     },
+     "us1": {
+      "type": "StratigraphicNode",
+      "name": "USM1",
+      "data": {}
+     }
+    },
+    "edges": [
+     [
+      "e6e7bf8b-d726-5540-b20d-595d0f7bb091",
+      "is_on_resource",
+      "d1"
+     ],
+     [
+      "n0",
+      "extracted_from",
+      "d1"
+     ],
+     [
+      "n0",
+      "extracted_from",
+      "e6e7bf8b-d726-5540-b20d-595d0f7bb091"
+     ],
+     [
+      "n0",
+      "is_in_paradata_nodegroup",
+      "n2"
+     ],
+     [
+      "n1",
+      "has_data_provenance",
+      "n0"
+     ],
+     [
+      "n1",
+      "is_in_paradata_nodegroup",
+      "n2"
+     ],
+     [
+      "spot",
+      "extracted_from",
+      "d2"
+     ],
+     [
+      "us1",
+      "has_paradata_nodegroup",
+      "n2"
+     ],
+     [
+      "us1",
+      "has_property",
+      "n1"
+     ]
+    ],
+    "warnings": []
+   }
+  },
+  "interpolation": {
+   "ttl": "@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .\n@prefix crminf: <http://www.cidoc-crm.org/extensions/crminf/> .\n@prefix dcterms: <http://purl.org/dc/terms/> .\n@prefix em: <https://w3id.org/em/ontology#> .\n@prefix hdto: <http://ontology.culturalheritagecloud.eu/hdto/> .\n@prefix prov: <http://www.w3.org/ns/prov#> .\n@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n@prefix s3d: <https://w3id.org/extendedmatrix/s3dgraphy#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n\n<https://w3id.org/em/id/graph/pt18> a hdto:HC16_Heritage_Proposition_Set,\n        crm:E73_Information_Object,\n        prov:Bundle,\n        em:EMGraph .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.checks> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"checks\" ;\n    dcterms:identifier \"c1.interpolation.checks\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/pt18/node/c1> ;\n    crm:P90_has_value \"['a', 'b']\" ;\n    em:hasQualiaType \"computation_descriptor\" .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.crs> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"crs\" ;\n    dcterms:description \"EPSG:3004\" ;\n    dcterms:identifier \"c1.interpolation.crs\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/pt18/node/c1> ;\n    crm:P90_has_value \"EPSG:3004\" ;\n    em:hasQualiaType \"computation_descriptor\" .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.grid> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"grid\" ;\n    dcterms:identifier \"c1.interpolation.grid\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/pt18/node/c1> ;\n    crm:P90_has_value \"{'cell': 11.5, 'nx': 10}\" ;\n    em:hasQualiaType \"computation_descriptor\" .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.method> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"method\" ;\n    dcterms:description \"spline_tension\" ;\n    dcterms:identifier \"c1.interpolation.method\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/pt18/node/c1> ;\n    crm:P90_has_value \"spline_tension\" ;\n    em:hasQualiaType \"computation_descriptor\" .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.param.normalise> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"normalise\" ;\n    dcterms:description \"True\" ;\n    dcterms:identifier \"c1.interpolation.param.normalise\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/pt18/node/c1> ;\n    crm:P90_has_value true ;\n    em:hasQualiaType \"computation_parameter\" .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.param.power> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"power\" ;\n    dcterms:description \"2\" ;\n    dcterms:identifier \"c1.interpolation.param.power\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/pt18/node/c1> ;\n    crm:P90_has_value 2 ;\n    em:hasQualiaType \"computation_parameter\" .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.param.smoothing> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"smoothing\" ;\n    dcterms:description \"0\" ;\n    dcterms:identifier \"c1.interpolation.param.smoothing\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/pt18/node/c1> ;\n    crm:P90_has_value 0 ;\n    em:hasQualiaType \"computation_parameter\" .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.param.tension> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"tension\" ;\n    dcterms:description \"0.4\" ;\n    dcterms:identifier \"c1.interpolation.param.tension\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/pt18/node/c1> ;\n    crm:P90_has_value 4e-01 ;\n    em:hasQualiaType \"computation_parameter\" .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.software> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"software\" ;\n    dcterms:identifier \"c1.interpolation.software\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/pt18/node/c1> ;\n    crm:P90_has_value \"{'name': 'x', 'version': '1'}\" ;\n    em:hasQualiaType \"computation_descriptor\" .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.tool> a crm:E1_CRM_Entity,\n        crm:E29_Design_or_Procedure ;\n    rdfs:label \"tool\" ;\n    dcterms:description \"s3dgraphy\" ;\n    dcterms:identifier \"c1.interpolation.tool\" ;\n    crm:P70i_is_documented_in <https://w3id.org/em/id/graph/pt18/node/c1> ;\n    crm:P90_has_value \"s3dgraphy\" ;\n    em:hasQualiaType \"computation_descriptor\" .\n\n<https://w3id.org/em/id/graph/pt18/node/geo_pt18> a crm:E53_Place,\n        em:GeoPositionNode ;\n    rdfs:label \"geo_position\" ;\n    dcterms:identifier \"geo_pt18\" ;\n    em:rotation 0e+00 ;\n    em:shift_x 0e+00 ;\n    em:shift_y 0e+00 ;\n    em:shift_z 0e+00 .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.checks/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range \"['a', 'b']\" ;\n    crminf:J32_has_property_type s3d:qualia_computation_descriptor .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.crs/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range \"EPSG:3004\" ;\n    crminf:J32_has_property_type s3d:qualia_computation_descriptor .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.grid/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range \"{'cell': 11.5, 'nx': 10}\" ;\n    crminf:J32_has_property_type s3d:qualia_computation_descriptor .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.method/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range \"spline_tension\" ;\n    crminf:J32_has_property_type s3d:qualia_computation_descriptor .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.param.normalise/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range true ;\n    crminf:J32_has_property_type s3d:qualia_computation_parameter .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.param.power/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range 2 ;\n    crminf:J32_has_property_type s3d:qualia_computation_parameter .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.param.smoothing/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range 0 ;\n    crminf:J32_has_property_type s3d:qualia_computation_parameter .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.param.tension/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range 4e-01 ;\n    crminf:J32_has_property_type s3d:qualia_computation_parameter .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.software/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range \"{'name': 'x', 'version': '1'}\" ;\n    crminf:J32_has_property_type s3d:qualia_computation_descriptor .\n\n<https://w3id.org/em/id/graph/pt18/node/c1.interpolation.tool/proposition> a crminf:I17_One-Proposition_Set ;\n    crminf:J31_has_range \"s3dgraphy\" ;\n    crminf:J32_has_property_type s3d:qualia_computation_descriptor .\n\n<https://w3id.org/em/id/graph/pt18/node/c1/belief> a crminf:I2_Belief ;\n    crminf:J4_that <https://w3id.org/em/id/graph/pt18/node/c1.interpolation.checks/proposition>,\n        <https://w3id.org/em/id/graph/pt18/node/c1.interpolation.crs/proposition>,\n        <https://w3id.org/em/id/graph/pt18/node/c1.interpolation.grid/proposition>,\n        <https://w3id.org/em/id/graph/pt18/node/c1.interpolation.method/proposition>,\n        <https://w3id.org/em/id/graph/pt18/node/c1.interpolation.param.normalise/proposition>,\n        <https://w3id.org/em/id/graph/pt18/node/c1.interpolation.param.power/proposition>,\n        <https://w3id.org/em/id/graph/pt18/node/c1.interpolation.param.smoothing/proposition>,\n        <https://w3id.org/em/id/graph/pt18/node/c1.interpolation.param.tension/proposition>,\n        <https://w3id.org/em/id/graph/pt18/node/c1.interpolation.software/proposition>,\n        <https://w3id.org/em/id/graph/pt18/node/c1.interpolation.tool/proposition> .\n\ns3d:qualia_computation_parameter a crm:E55_Type .\n\ns3d:qualia_computation_descriptor a crm:E55_Type .\n\n<https://w3id.org/em/id/graph/pt18/node/c1> a crminf:I5_Inference_Making,\n        em:Combiner ;\n    rdfs:label \"C.interp\" ;\n    dcterms:description \"an interpolation\" ;\n    dcterms:identifier \"c1\" ;\n    crminf:J2_concluded_that <https://w3id.org/em/id/graph/pt18/node/c1/belief> .\n\n",
+   "read": {
+    "nodes": {
+     "c1": {
+      "type": "combiner",
+      "name": "C.interp",
+      "data": {}
+     },
+     "c1.interpolation.checks": {
+      "type": "property",
+      "name": "checks",
+      "data": {}
+     },
+     "c1.interpolation.crs": {
+      "type": "property",
+      "name": "crs",
+      "data": {}
+     },
+     "c1.interpolation.grid": {
+      "type": "property",
+      "name": "grid",
+      "data": {}
+     },
+     "c1.interpolation.method": {
+      "type": "property",
+      "name": "method",
+      "data": {}
+     },
+     "c1.interpolation.param.normalise": {
+      "type": "property",
+      "name": "normalise",
+      "data": {}
+     },
+     "c1.interpolation.param.power": {
+      "type": "property",
+      "name": "power",
+      "data": {}
+     },
+     "c1.interpolation.param.smoothing": {
+      "type": "property",
+      "name": "smoothing",
+      "data": {}
+     },
+     "c1.interpolation.param.tension": {
+      "type": "property",
+      "name": "tension",
+      "data": {}
+     },
+     "c1.interpolation.software": {
+      "type": "property",
+      "name": "software",
+      "data": {}
+     },
+     "c1.interpolation.tool": {
+      "type": "property",
+      "name": "tool",
+      "data": {}
+     },
+     "geo_pt18": {
+      "type": "geo_position",
+      "name": "geo_position",
+      "data": {
+       "shift_x": 0.0,
+       "shift_y": 0.0,
+       "shift_z": 0.0,
+       "rotation": 0.0,
+       "rotation_reference": "grid"
+      }
+     }
+    },
+    "edges": [
+     [
+      "c1.interpolation.checks",
+      "has_data_provenance",
+      "c1"
+     ],
+     [
+      "c1.interpolation.crs",
+      "has_data_provenance",
+      "c1"
+     ],
+     [
+      "c1.interpolation.grid",
+      "has_data_provenance",
+      "c1"
+     ],
+     [
+      "c1.interpolation.method",
+      "has_data_provenance",
+      "c1"
+     ],
+     [
+      "c1.interpolation.param.normalise",
+      "has_data_provenance",
+      "c1"
+     ],
+     [
+      "c1.interpolation.param.power",
+      "has_data_provenance",
+      "c1"
+     ],
+     [
+      "c1.interpolation.param.smoothing",
+      "has_data_provenance",
+      "c1"
+     ],
+     [
+      "c1.interpolation.param.tension",
+      "has_data_provenance",
+      "c1"
+     ],
+     [
+      "c1.interpolation.software",
+      "has_data_provenance",
+      "c1"
+     ],
+     [
+      "c1.interpolation.tool",
+      "has_data_provenance",
+      "c1"
+     ]
+    ],
+    "warnings": []
+   }
+  }
+ }
+}

@@ -107,9 +107,9 @@ def test_region_is_the_widest_scale_there_and_back():
     assert sc["labels"]["region"] == "region"
     assert sc["rdf"]["concepts"]["region"] == "em:FunctionalScaleRegion"
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.53"' in ttl
+    assert 'owl:versionInfo "1.6.54"' in ttl
     assert "em:FunctionalScaleRegion\n    a crm:E55_Type" in ttl
-    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.53"
+    assert dm["referenced_ontology_versions"]["CRMem"]["version"] == "1.6.54"
     assert FunctionalUnitNodeGroup("p", "Provincia", scale="region").scale == "region"
 
 

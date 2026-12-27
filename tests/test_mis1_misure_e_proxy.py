@@ -548,12 +548,13 @@ def test_the_recipe_survives_emjson():
     assert json.loads(json.dumps(pr.proxy_recipe(back, "us1"))) == want and want["ready"]
 
 
-def test_rdf_keeps_the_chain_and_loses_what_it_has_no_term_for():
+def test_rdf_keeps_the_chain_and_now_what_had_no_term():
     """RDF keeps every node and edge of the chain, the values and the places;
-    it has no term (yet) for an extractor's point_type, purpose, x/y/z, for
-    read_value / read_at, a property's data.unit, a parameter's family, key
-    and origin — the same as for every proxy since PX1. Frozen here: the
-    report of MICRO-MIS1 asks E.D. whether to mint them."""
+    since MICRO-MIS2 also an extractor's point_type, purpose, x/y/z,
+    read_value / read_unit / read_at, a property's data.unit, a parameter's
+    family, key, order and origin — by CIDOC terms, no em: term
+    (s3dgraphy.exporter.rdf_reading_act). Until MIS2 they were lost (frozen
+    here as losses by MIS1)."""
     from s3dgraphy import api
     from s3dgraphy.importer.rdf_importer import RDFImporter
     g = _rich()
@@ -564,9 +565,10 @@ def test_rdf_keeps_the_chain_and_loses_what_it_has_no_term_for():
     rec = pr.proxy_recipe(back, "us1")
     assert [p["coords"] for p in rec["points"]] == [p["coords"] for p in pr.proxy_recipe(g, "us1")["points"]]
     assert rec["measures"]["thickness"]["value"] == 60.0
-    # the known losses
-    assert rec["tool"] is None and {p["role"] for p in rec["points"]} == {"point"}
-    assert rec["measures"]["thickness"]["read_value"] is None and rec["parameters"] == {}
+    # what MIS1 measured as lost comes back (MICRO-MIS2)
+    assert json.loads(json.dumps(rec)) == json.loads(json.dumps(pr.proxy_recipe(g, "us1")))
+    assert rec["tool"] == "wall" and {p["role"] for p in rec["points"]} == {"axis", "head"}
+    assert rec["measures"]["thickness"]["read_value"] == 60.0 and set(rec["parameters"]) == {"pivot", "head_reading"}
 
 
 def test_graphml_keeps_the_measure_and_its_reader_not_the_places_nor_the_parameters():

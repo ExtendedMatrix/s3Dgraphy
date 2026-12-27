@@ -1522,6 +1522,14 @@ class RDFImporter:
                                            "data.value")
             if value is not None:
                 data["value"] = value
+            # MICRO-MIS2 · a parameter's family, key, order, origin and typed
+            # value; a measure's unit (crm:P91_has_unit, written since PT75)
+            from ..exporter.rdf_reading_act import read_parameter, unit_label
+            data.update(read_parameter(store, ref, ptype))
+            if "unit" not in data:
+                unit = unit_label(store, ref)
+                if unit:
+                    data["unit"] = unit
             # MICRO-PT79 · a quale that is a CONDITION STATE (conservation_state,
             # qualia 1.6.30) left its term as crm:P2_has_type: it comes back
             # as the term (data.concept), so a second export says it again
@@ -1878,6 +1886,14 @@ class RDFImporter:
             source = self._one_literal(store, ref, CRMINF.J7_is_based_on_evidence_from)
             if source:
                 data["source"] = source
+            # MICRO-MIS2 · role, technique, the place in the scene, the reading
+            from ..exporter.rdf_reading_act import read_extractor
+            data.update(read_extractor(store, ref))
+            return data
+
+        if node_type == "combiner":
+            from ..exporter.rdf_reading_act import read_technique
+            data.update(read_technique(store, ref))
             return data
 
         if node_type in ("dtc_process", "dtc_acquisition"):

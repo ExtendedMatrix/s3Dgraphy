@@ -228,3 +228,214 @@ def test_without_ids_every_extractor_and_combiner_nobody_uses_is_proposed():
     g.add_node(ExtractorNode("lone", "D.01.9", "a reading nobody uses"))
     g.add_edge("lone_ef_d1", "lone", "d1", "extracted_from")
     assert sorted(u["id"] for u in unused_detached(g)["unused"]) == ["lone", "spot"]
+
+
+# ── point 3 · RDF: the CIDOC road of what was lost ──────────────────────────
+
+ONTO = pathlib.Path(__file__).resolve().parents[1] / "src/s3dgraphy/JSON_config/ontologies"
+
+#: every term the table uses, with the domain and range the files declare
+TABLE = {
+    "P2_has_type": ("E1_CRM_Entity", "E55_Type"),
+    "P32_used_general_technique": ("E7_Activity", "E55_Type"),
+    "P33_used_specific_technique": ("E7_Activity", "E29_Design_or_Procedure"),
+    "P67_refers_to": ("E89_Propositional_Object", "E1_CRM_Entity"),
+    "P168_place_is_defined_by": ("E53_Place", "Literal"),
+    "P90_has_value": ("E54_Dimension", "Literal"),
+    "P91_has_unit": ("E54_Dimension", "E58_Measurement_Unit"),
+    "P4_has_time-span": ("E2_Temporal_Entity", "E52_Time-Span"),
+    "P82_at_some_time_within": ("E52_Time-Span", "Literal"),
+    "P127_has_broader_term": ("E55_Type", "E55_Type"),
+    "P69_has_association_with": ("E29_Design_or_Procedure", "E29_Design_or_Procedure"),
+    "P140_assigned_attribute_to": ("E13_Attribute_Assignment", "E1_CRM_Entity"),
+    "P177_assigned_property_of_type": ("E13_Attribute_Assignment", "E55_Type"),
+    "P3_has_note": ("E1_CRM_Entity", "Literal"),
+    "J4_that": ("I2_Belief", "I4_Proposition_Set"),
+    "J30_has_domain": ("I17_One-Proposition_Set", "E1_CRM_Entity"),
+    "J31_has_range": ("I17_One-Proposition_Set", "E1_CRM_Entity"),
+    "J32_has_property_type": ("I17_One-Proposition_Set", "E55_Type"),
+}
+
+
+def _onto():
+    rdflib = pytest.importorskip("rdflib")
+    g = rdflib.Graph()
+    for f in ("CIDOC_CRM_v7.1.3.rdfs", "CRMinf_v1.2.1.rdf"):
+        g.parse(str(ONTO / f), format="xml")
+    return rdflib, g
+
+
+def test_every_term_of_the_table_is_in_the_ontology_files_with_its_domain_and_range():
+    rdflib, g = _onto()
+    from rdflib.namespace import RDFS
+    local = lambda u: str(u).rsplit("/", 1)[-1].rsplit("#", 1)[-1]  # noqa: E731
+    for term, (dom, rng) in TABLE.items():
+        subj = [s for s in set(g.subjects()) if isinstance(s, rdflib.URIRef) and local(s) == term]
+        assert subj, term
+        assert [local(o) for o in g.objects(subj[0], RDFS.domain)] == [dom], term
+        assert [local(o) for o in g.objects(subj[0], RDFS.range)] == [rng], term
+    # the classes the extractor and the combiner are: activities and temporal entities
+    def supers(name):
+        s = next(x for x in set(g.subjects()) if local(x) == name)
+        out, todo = set(), [s]
+        while todo:
+            for o in g.objects(todo.pop(), RDFS.subClassOf):
+                if local(o) not in out:
+                    out.add(local(o))
+                    todo.append(o)
+        return out
+    assert {"E7_Activity", "E2_Temporal_Entity"} <= supers("I7_Belief_Adoption")
+    assert {"E7_Activity", "E2_Temporal_Entity"} <= supers("I5_Inference_Making")
+    assert "I4_Proposition_Set" in supers("I17_One-Proposition_Set")
+
+
+def test_no_em_term_is_minted():
+    ttl = (pathlib.Path(__file__).resolve().parents[1] / "src/s3dgraphy/JSON_config/em.ttl").read_text(encoding="utf-8")
+    assert 'owl:versionInfo "1.6.54"' in ttl and "v1.6.54 (2026-12-27, MICRO-MIS2" in ttl
+    src = (pathlib.Path(__file__).resolve().parents[1] / "src/s3dgraphy/exporter/rdf_reading_act.py").read_text(
+        encoding="utf-8")
+    import re
+    assert not re.search(r"EM\[|EM\.(?!LocalSceneFrame)", src)    # only em:LocalSceneFrame, which exists
+
+
+def _rich():
+    g = _graph()
+    pts = [dict(p) for p in base.CASES["wall_axis"]["points"]]
+    pts[2]["annotated"] = False
+    _wall(g, points=pts, measures=[{"quale": "thickness", "value": 60, "unit": "cm", "source": BY_ADA}],
+          parameters={"pivot": "center", "head_reading": {"value": "surface", "origin": "default"}})
+    return g
+
+
+def test_the_triples_of_the_reading_the_role_the_place_the_tool_the_procedure():
+    rdflib = pytest.importorskip("rdflib")
+    from s3dgraphy import api
+    from s3dgraphy.exporter.rdf_reading_act import CRM, CRMINF, S3D
+    store = rdflib.Graph().parse(data=api.project_ttl(_rich()), format="turtle")
+    node = lambda nid: rdflib.URIRef(f"https://w3id.org/em/id/graph/mis1/node/{nid}")  # noqa: E731
+    lab = lambda t: str(store.value(t, rdflib.RDFS.label))  # noqa: E731
+    # n0: the first axis point
+    (role,) = store.objects(node("n0"), CRM.P2_has_type)
+    assert lab(role) == "axis" and (role, CRM.P127_has_broader_term, S3D.point_role) in store
+    (tech,) = store.objects(node("n0"), CRM.P32_used_general_technique)
+    assert lab(tech) == "wall_from_plan"
+    place = rdflib.URIRef(f"{node('n1')}/scene_point")
+    assert (node("n1"), CRM.P67_refers_to, place) in store
+    assert str(store.value(place, CRM.P168_place_is_defined_by)).endswith("POINT Z (4.0 0.0 0.0)")
+    # n5 reads the thickness: value, unit, time
+    rv, ru = rdflib.URIRef(f"{node('n5')}/read_value"), rdflib.URIRef(f"{node('n5')}/read_unit")
+    assert {(rdflib.URIRef(f"{node('n5')}/belief"), CRMINF.J4_that, x) in store for x in (rv, ru)} == {True}
+    assert store.value(rv, CRMINF.J30_has_domain) == node("n4")
+    assert store.value(rv, CRMINF.J32_has_property_type) == CRM.P90_has_value
+    assert store.value(rv, CRMINF.J31_has_range).toPython() == 60.0
+    assert lab(store.value(ru, CRMINF.J31_has_range)) == "cm"
+    assert str(store.value(store.value(node("n5"), CRM["P4_has_time-span"]), CRM.P82_at_some_time_within)) == AT
+    # the combiner's procedure of the family proxy_construction, its parameters in order, their origin
+    proc = store.value(node("n3"), CRM.P33_used_specific_technique)
+    assert lab(store.value(proc, CRM.P2_has_type)) == "proxy_construction"
+    assert store.value(proc, rdflib.RDF["_1"]) == node("n3.proxy_construction.param.pivot")
+    assert store.value(proc, rdflib.RDF["_2"]) == node("n3.proxy_construction.param.head_reading")
+    a = rdflib.URIRef(f"{node('n3.proxy_construction.param.head_reading')}/assignment")
+    assert lab(store.value(a, CRM.P2_has_type)) == "default"
+    # minted resources are never nodes
+    from rdflib.namespace import DCTERMS
+    for minted in (place, rv, ru, proc, a):
+        assert store.value(minted, DCTERMS.identifier) is None
+
+
+# ── point 4 · there and back ────────────────────────────────────────────────
+
+def _em(g):
+    from s3dgraphy.exporter.emjson_exporter import build_emjson
+    from s3dgraphy.importer.emjson_importer import parse_emjson
+    return parse_emjson(json.loads(json.dumps(build_emjson(g), default=str)))[0]
+
+
+def _there_and_back(g):
+    """em.json → RDF → em.json: (the graph read from em.json, the graph back)"""
+    pytest.importorskip("rdflib")
+    from s3dgraphy import api
+    from s3dgraphy.importer.rdf_importer import RDFImporter
+    g1 = _em(g)
+    imp = RDFImporter()
+    g2 = imp.parse(api.project_ttl(g1))[0]
+    assert not [w for w in imp.warnings if "matches no edge type" in w]
+    return g1, _em(g2)
+
+
+def _recipe(g):
+    return json.loads(json.dumps(pr.proxy_recipe(g, "us1"), default=str))
+
+
+@pytest.mark.parametrize("tool", ["wall", "elevation", "box", "areal"])
+def test_the_recipe_of_every_tool_comes_back_whole_from_rdf(tool):
+    g = _graph()
+    if tool == "wall":
+        g = _rich()
+    else:
+        case = dict(base.CASES[tool])
+        extra = {"elevation": {"parameters": {"depth": {"value": 0.5, "origin": "default"}, "view_side": [0, 0, 1]}},
+                 "box": {"parameters": {"pivot": "bottom"}},
+                 "areal": {"parameters": {"offset": 0.003}}}[tool]
+        proxy_from_points(g, "us1", case.pop("points"), new_id=_ids(), **case, **extra)
+    g1, g3 = _there_and_back(g)
+    want = _recipe(g1)
+    assert _recipe(g3) == want and want["tool"] == {"wall": "wall", "elevation": "elevation", "box": "box",
+                                                     "areal": "areal"}[tool]
+    if tool == "wall":
+        m = want["measures"]["thickness"]
+        assert (m["read_value"], m["read_unit"], m["read_at"], m["unit"]) == (60.0, "cm", AT, "cm")
+        assert {p["role"] for p in want["points"]} == {"axis", "head"}
+        assert want["parameters"]["head_reading"] == {"value": "surface", "origin": "default", "from": "parameter"}
+    if tool == "elevation":
+        assert want["parameters"]["view_side"]["value"] == [0, 0, 1]
+    if tool == "areal":
+        assert want["whole"]["attributes"] == {"source_rm": "RM1", "area_m2": 4.0, "offset_m": 0.002}
+    # the extractors' and the parameters' data come back as they were
+    for n in g1.nodes:
+        if n.node_type in ("extractor", "combiner") or getattr(n, "property_type", None) == "computation_parameter":
+            back = g3.find_node_by_id(n.node_id)
+            want_d = {k: v for k, v in (n.data or {}).items() if k not in base.STAMPS}
+            got_d = {k: v for k, v in (back.data or {}).items() if k not in base.STAMPS}
+            assert {k: got_d.get(k) for k in want_d} == want_d, n.node_id
+
+
+def test_an_interpolation_comes_back_whole_from_rdf():
+    import make_mis2_rdf_before as before
+    from s3dgraphy import readings
+    from s3dgraphy.graph import Graph
+    from s3dgraphy.nodes.combiner_node import CombinerNode
+    g = Graph(graph_id="pt18")
+    g.add_node(CombinerNode("c1", "C.interp", "an interpolation"))
+    readings.write_descriptor(g, "c1", "interpolation", before.INTERPOLATION)
+    g1, g3 = _there_and_back(g)
+    want = readings.read_descriptor(g1, "c1", "interpolation")
+    assert readings.read_descriptor(g3, "c1", "interpolation") == want
+    assert want["params"] == {"tension": 0.4, "smoothing": 0, "normalise": True, "power": 2}
+    assert want["params_origin"]["tension"] == {"origin": "calibrated", "note": "leave-one-out",
+                                                "calibration": {"rmse": 0.12}}
+    assert want["grid"] == {"cell": 11.5, "nx": 10} and want["checks"] == ["a", "b"]
+    for n in g1.nodes:
+        if getattr(n, "property_type", None) in ("computation_parameter", "computation_descriptor"):
+            back = g3.find_node_by_id(n.node_id)
+            for k in ("family", "key", "order", "origin", "note", "calibration", "value"):
+                assert (back.data or {}).get(k) == (n.data or {}).get(k), (n.node_id, k)
+
+
+def test_the_rdf_files_of_before_are_read_as_before():
+    """Turtle written by the library before MIS2 (c6cc3e1f): today's reader
+    reads the same nodes, data and edges — and, from the crm:P91_has_unit the
+    file of before already carried, the measure's unit."""
+    pytest.importorskip("rdflib")
+    import make_mis2_rdf_before as before
+    doc = json.loads((HERE / "fixtures" / "mis2-rdf-before.json").read_text(encoding="utf-8"))
+    assert set(doc["cases"]) == {"wall", "elevation", "box", "areal", "interpolation"}
+    for name, row in doc["cases"].items():
+        now, was = before.read(row["ttl"]), row["read"]
+        assert now["edges"] == was["edges"] and now["warnings"] == was["warnings"], name
+        assert set(now["nodes"]) == set(was["nodes"]), name
+        for nid, a in was["nodes"].items():
+            b = now["nodes"][nid]
+            added = {k: v for k, v in b["data"].items() if k not in a["data"]}
+            assert {k: b["data"].get(k) for k in a["data"]} == a["data"], (name, nid)
+            assert added == ({"unit": "cm"} if (name, nid) == ("wall", "n4") else {}), (name, nid, added)

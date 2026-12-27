@@ -60,11 +60,11 @@ Fields
    * - ``refers_to``
      - object
    * - ``read_value``
-     - —
+     - <x>/belief crminf:J4\_that <x>/read\_value, a crminf:I17\_One-Proposition\_Set: J30\_has\_domain the property read, J32\_has\_property\_type crm:P90\_has\_value, J31\_has\_range the value (typed literal)
    * - ``read_unit``
-     - —
+     - <x>/belief crminf:J4\_that <x>/read\_unit, a crminf:I17\_One-Proposition\_Set: J30\_has\_domain the property read, J32\_has\_property\_type crm:P91\_has\_unit, J31\_has\_range the crm:E58\_Measurement\_Unit (QUDT IRI, else s3d:unit\_<u>, labelled)
    * - ``read_at``
-     - —
+     - <x> crm:P4\_has\_time-span <x>/read\_at, a crm:E52\_Time-Span, crm:P82\_at\_some\_time\_within the ISO time
    * - ``name``
      - P1\_is\_identified\_by
    * - ``description``

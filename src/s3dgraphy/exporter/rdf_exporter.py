@@ -2575,12 +2575,21 @@ class RDFExporter:
             raw_value = getattr(node, "value", None)
             if raw_value is None or (isinstance(raw_value, str) and not raw_value.strip()):
                 raw_value = getattr(node, "description", None)
-            if raw_value is not None and (not isinstance(raw_value, str) or raw_value.strip()):
+            ptype_raw = getattr(node, "property_type", None)
+            from .rdf_reading_act import PARAM_QUALIA, emit_parameter, typed_literal
+            if ptype_raw in PARAM_QUALIA and getattr(node, "value", None) is not None:
+                # MICRO-MIS2 · a parameter's value keeps its type (a number, a
+                # boolean, an object as rdf:JSON): the descriptor of a
+                # computation comes back as it was
+                ctx.add((node_iri, CRM.P90_has_value, typed_literal(node.value)))
+            elif raw_value is not None and (not isinstance(raw_value, str) or raw_value.strip()):
                 # prose qualia (narrative_content) carry their language; a code
                 # (inventory_number) or a number never does
                 ctx.add((node_iri, CRM.P90_has_value,
                          self._text_literal(node, "value", raw_value)
                          if isinstance(raw_value, str) else Literal(raw_value)))
+            if ptype_raw in PARAM_QUALIA:
+                emit_parameter(node, node_iri, ctx)
 
             # Qualia type identifier — same key resolution as _compute_primary_iri:
             # property_type if non-default, otherwise the NodeLabel (name).
@@ -2924,9 +2933,19 @@ class RDFExporter:
             if source:
                 ctx.add((node_iri, CRMINF.J7_is_based_on_evidence_from, Literal(source)))
             self._emit_belief_skeleton(node_iri, ctx)
+            # MICRO-MIS2 · the point's role, the technique, the place read in
+            # the scene and the reading of a property — CIDOC terms, no em:
+            from .rdf_reading_act import emit_extractor
+            emit_extractor(self._current_graph, node, node_iri,
+                           lambda nid: self._node_iri(graph_id, nid), ctx)
 
         elif node_type == "combiner":
             self._emit_belief_skeleton(node_iri, ctx)
+            # MICRO-MIS2 · the technique, and per family the procedure its
+            # parameters set (rdf:Seq in their order) and its description
+            from .rdf_reading_act import emit_combiner
+            emit_combiner(self._current_graph, node, node_iri,
+                          lambda nid: self._node_iri(graph_id, nid), ctx)
 
         # Same family of gap: DTCAcquisitionNode (crmdig:D12 ⊂ D7) carries the
         # same `dtc_kind` fact and had no branch, so an acquisition's kind was
