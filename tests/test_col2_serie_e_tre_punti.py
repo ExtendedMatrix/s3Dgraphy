@@ -1,13 +1,13 @@
 """MICRO-COL2 — the model of the series binds every unit, and the three points
 have a name (decisions of E.D., 27 Dec 2026, 10:26, «sì a tutte»).
 
-1. the series: when the model of a document that is the series of several
-   units becomes an RM, every unit of the series gets ``unit
-   -has_representation_model-> RM`` — the units the document documents
-   (``has_documentation``, the landing's shape) and the stratigraphic units
-   linked to the model itself (``has_linked_resource``, StratiField's
-   series, the one EMStudio reads as ``p.units``); a placed landing gives
-   the same RM-side graph;
+1. the series: SUPERSEDED by MICRO-COL3 (E.D. 27 Dec 2026, 13:00: «RM si
+   lega solo alla sua epoca e l'US è visibile in un modello»). The series is
+   still read the two ways (``has_documentation``, the landing's shape, and
+   ``has_linked_resource`` from a stratigraphic unit, StratiField's series),
+   but no unit is bound to the RM any more: the tests below say so, and
+   tests/test_col3_rm_epoca_e_us_visibile.py reads the units visible in the
+   model; a placed landing gives the same RM-side graph;
 2. the epoch: ``epoch -has_representation_model-> RM`` is the form written;
    ``RM -has_first_epoch-> epoch`` of older files is still read;
 3. the three points: ``three_point_level`` is a sensor of a prior, the
@@ -101,22 +101,22 @@ def _triples(run):
 
 # ── 1 · the series ───────────────────────────────────────────────────────────
 
-def test_a_series_of_three_units_binds_every_unit_to_the_rm():
+def test_a_series_of_three_units_is_read_and_no_unit_is_bound_to_the_rm():
     landed = _land(ARBITRARY)
     assert landed.landing == "document"
     g = _room_of(landed)
     run = promote_model_to_rm(g, document_id=landed.document_id, transform=_t(),
                               author=AUTHOR, at=AT, epoch="EP.now")
     assert run.ok, run.message
-    for unit in UNITS:
-        assert (unit, "has_representation_model", run.rm_id) in _triples(run)
+    for unit in UNITS:   # MICRO-COL3: a unit is visible in the model
+        assert (unit, "has_representation_model", run.rm_id) not in _triples(run)
     assert series_units(g, landed.document_id, landed.model_id) == UNITS
 
 
 def test_a_placed_landing_and_a_promotion_give_the_same_rm_side():
     """The same placement: landing already placed, or landing as a document
     and promoted — the same RM, and on the RM side the same edges (the
-    document, the three units, the model, the epoch)."""
+    document, the model, the epoch — no unit since MICRO-COL3)."""
     placed = _land({c: "prior" for c in RegistrationTransformNode.COMPONENTS})
     assert placed.landing == "rm"
     landed = _land(ARBITRARY)
@@ -152,16 +152,16 @@ def test_the_stratifield_series_is_read_as_emstudio_reads_it():
     assert run.ok, run.message
     got = {e[0] for e in _triples(run) if e[1] == "has_representation_model"
            and e[2] == run.rm_id}
-    assert got == {"DOC", "US1", "US2", "EP.x"}
+    assert got == {"DOC", "EP.x"}      # MICRO-COL3: no unit → RM
 
 
-def test_a_unit_both_documented_and_linked_is_bound_once():
+def test_a_unit_both_documented_and_linked_is_not_bound_to_the_rm():
     g = _stratifield_room()
     g.add_edge("e_doc", "US1", "DOC", "has_documentation")
     run = promote_model_to_rm(g, document_id="DOC", model_id="MODEL",
                               transform=_t(), author=AUTHOR, at=AT, epoch="EP.x")
     edges = [(e["source"], e["edge_type"], e["target"]) for e in run.delta.edges]
-    assert edges.count(("US1", "has_representation_model", run.rm_id)) == 1
+    assert edges.count(("US1", "has_representation_model", run.rm_id)) == 0   # MICRO-COL3
 
 
 # ── 4 · promote twice = the same graph ──────────────────────────────────────

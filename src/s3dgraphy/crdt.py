@@ -1283,6 +1283,27 @@ def apply_op_to_section(section: Dict[str, Any], op: Dict[str, Any], *,
                                 else LANGUAGE_NONE)
             nodes.append(payload)
             return OpResult(True, "added", node_id, language=language)
+        # MICRO-COL3 point 5 (PT136, question 3): a STABLE id born again after
+        # its removal (rm_id_for, the placement's id). The tombstone is at the
+        # millisecond, the stamps the payload carries at the second: a birth
+        # in the same second as the removal read as older than it and stayed
+        # dead here while it lived on the screen that made it. The birth is
+        # compared with the tomb at the SAME precision — the op's clock — so
+        # the fields this op brings without a clock of their own take it
+        # (a newer EMStudio clocks them itself, `bornAfter`: nothing to add).
+        # The tie rule is the one of every resurrection here: the birth must
+        # be LATER than the tomb (`clock_order > 0`); the same clock, the
+        # removal stands.
+        mark = tombstone(existing)
+        if mark is not None and clock.stamped and clock_order(clock, mark) > 0:
+            # on copies: the op is a message, and it is not rewritten here
+            pdata = dict(payload.get("data")) if isinstance(payload.get("data"), dict) else {}
+            own = dict(pdata.get(FIELD_CLOCKS_KEY)) if isinstance(pdata.get(FIELD_CLOCKS_KEY), dict) else {}
+            pdata[FIELD_CLOCKS_KEY] = own
+            payload["data"] = pdata
+            for name in content_fields(payload):
+                if name not in own:
+                    set_field_clock(payload, name, clock)
         # already there: the same id is the same node, so this is a merge, not a
         # duplicate — which is exactly what makes `add` idempotent in an OR-Set
         outcome = merge_payloads(existing, payload)

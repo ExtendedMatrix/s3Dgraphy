@@ -55,8 +55,11 @@ EDGE_DERIVED_FROM = "dtc_derived_from"
 EDGE_LINKED_RESOURCE = "has_linked_resource"
 #: unit → document (P70i): the campaign documents the units of the series
 EDGE_HAS_DOCUMENTATION = "has_documentation"
-#: epoch / unit / document → RM (P138i): read in the connections datamodel,
-#: FROM the represented (or the publishing document, or the epoch) TO the RM
+#: epoch / document → RM (P138i): ``epoch → RM`` says the RM is the model of
+#: that epoch, ``document → RM`` from which document the model comes. A unit
+#: is VISIBLE in a model, it is not what an RM represents (MICRO-COL3, E.D.
+#: 27 Dec 2026): ``unit → RM`` is read in older files and written by no tool
+#: (connections 1.6.86, ``read_only_sources``; :mod:`s3dgraphy.visible_in`)
 EDGE_HAS_RM = "has_representation_model"
 
 #: the process axis of the DTC vocabulary (em_visual_rules.json → dtc_kinds)
@@ -295,11 +298,18 @@ def build_photogrammetry_delta(*,
     measured, :attr:`RegistrationTransformNode.placed`):
 
     * placed → a representation model (``landing="rm"``):
-      ``Document → has_representation_model → RM``, ``unit →
-      has_representation_model → RM``, ``RM → has_linked_resource → model``,
-      the placement on the model, and ``epoch`` (an existing EpochNode's id,
-      or a payload ``{name, start_time, end_time?, id?}`` for a new one, see
-      :func:`present_state_epoch`) ``→ has_representation_model → RM``;
+      ``Document → has_representation_model → RM``, ``RM →
+      has_linked_resource → model``, the placement on the model, and
+      ``epoch`` (an existing EpochNode's id, or a payload ``{name,
+      start_time, end_time?, id?}`` for a new one, see
+      :func:`present_state_epoch`) ``→ has_representation_model → RM``.
+      The units stay bound to the document (``has_documentation``): they are
+      VISIBLE in the model, not what the RM represents — no ``unit →
+      has_representation_model → RM`` (MICRO-COL3, E.D. 27 Dec 2026;
+      :func:`s3dgraphy.visible_in.units_visible_in` reads them). The
+      placement's id is :func:`placement_id` — the one
+      :func:`promote_model_to_rm` gives the same placement (MICRO-COL3
+      point 2);
     * not placed → the model stays a document (``landing="document"``): the
       glb is a file of the campaign document, no RM, no epoch, and no
       transform states a placement that is not there — a transform is written
@@ -308,7 +318,7 @@ def build_photogrammetry_delta(*,
 
     The D7 is identical in both branches. The old ``unit →
     has_linked_resource → model`` shortcut is no longer written: the unit
-    reaches the model through the document (and the RM).
+    reaches the model through the document.
 
     The author is NOT defaulted. A writing act without one is refused by
     :func:`s3dgraphy.contract.core.invoke`, and the delta carries whatever it was
@@ -503,7 +513,12 @@ def build_photogrammetry_delta(*,
     transform_id = None
     gcp_set_id = None
     if keep_transform:
-        transform_id = stable_id("registration", model_id, mode)
+        # placed: the id of WHAT is stated, as promote_model_to_rm makes it
+        # (MICRO-COL3 point 2) — a placed landing and a promotion with the
+        # same placement are one transform. Not placed (a LiDAR scale only):
+        # the id it always had. Transforms already written keep theirs.
+        transform_id = (placement_id(model_id, transform) if placed
+                        else stable_id("registration", model_id, mode))
         transform.node_id = transform_id
         nodes.append(_payload(transform, author, at))
         edges.append(_edge(model_id, transform_id, EDGE_HAS_TRANSFORM))
@@ -575,8 +590,6 @@ def build_photogrammetry_delta(*,
         nodes.append(rm)
         edges.append(_edge(document_id, rm_id, EDGE_HAS_RM))
         edges.append(_edge(rm_id, model_id, EDGE_LINKED_RESOURCE))
-        for unit in units:
-            edges.append(_edge(unit, rm_id, EDGE_HAS_RM))
         epoch_node = _epoch_payload(epoch, author, at)
         if isinstance(epoch_node, str):
             return PhotogrammetryDelta(ok=False, message=epoch_node)
@@ -617,6 +630,18 @@ def build_photogrammetry_delta(*,
         process_id=process_id, warnings=notes,
         landing="rm" if placed else "document", placed=placed,
         document_id=document_id, rm_id=rm_id, epoch_id=epoch_id)
+
+
+def placement_id(model_id: str, transform: RegistrationTransformNode) -> str:
+    """The id of a placement of ``model_id``: what is STATED — the numbers,
+    where each component comes from, the sensors — so the same placement
+    written twice (a placed landing and a promotion, EMStudio and the node)
+    is one node, and the same numbers with other origins another statement,
+    not an overwrite (MICRO-COL1 point 4; MICRO-COL3 point 2)."""
+    params = (transform.rotation, transform.translation, transform.scale, transform.crs)
+    stated = tuple(sorted(transform.origins.items(), key=lambda kv: kv[0]))
+    return stable_id("registration", model_id, "placed", repr(params),
+                     repr(stated), repr(sorted(transform.sensors.items())))
 
 
 def rm_id_for(model_id: str) -> str:
@@ -746,17 +771,22 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
     Writes ``Document → has_representation_model → RM``, ``RM →
     has_linked_resource → model``, ``model → has_registration_transform →
     transform`` (a NEW transform: an earlier one stays, moving a model is
-    provenance), ``unit → has_representation_model → RM`` for every unit of
-    the series (:func:`series_units`: those the document documents, and —
-    MICRO-COL2 — the stratigraphic units linked to the model itself, the
-    series as StratiField writes it), and the epoch: ``epoch`` (an id, or a payload as in
+    provenance), and the epoch: ``epoch`` (an id, or a payload as in
     :func:`build_photogrammetry_delta`) or, when not given,
     :func:`present_state_epoch` on the document's acquisition date. The RM's
     id is :func:`rm_id_for` — the one a placed landing gives. A delta to
-    apply: the graph is not touched. The transform's id is made from its
-    numbers AND its origins and sensors: the same placement written twice (by
-    EMStudio and by the node) is the same node and the same RM, and a second
-    application changes nothing.
+    apply: the graph is not touched. The transform's id is
+    :func:`placement_id`, made from its numbers AND its origins and sensors:
+    the same placement written twice (by EMStudio and by the node, or by a
+    placed landing and a promotion) is the same node and the same RM, and a
+    second application changes nothing.
+
+    No unit is bound to the RM (MICRO-COL3, E.D. 27 Dec 2026: «RM si lega
+    solo alla sua epoca e l'US è visibile in un modello»; this undoes the
+    series binding of MICRO-COL2). The units of the series keep what they
+    had — ``unit → has_documentation → document`` and, where it is,
+    ``unit → has_linked_resource → model`` — and nothing is removed:
+    :func:`s3dgraphy.visible_in.units_visible_in` reads them.
     """
     def no(message: str) -> PhotogrammetryDelta:
         return PhotogrammetryDelta(ok=False, message=message)
@@ -822,10 +852,7 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
     # from — so the same placement written twice (by EMStudio and by the
     # node) is one node, and a placement with the same numbers but other
     # origins is another statement, not an overwrite (MICRO-COL1 point 4)
-    params = (transform.rotation, transform.translation, transform.scale, transform.crs)
-    stated = tuple(sorted(transform.origins.items(), key=lambda kv: kv[0]))
-    transform_id = stable_id("registration", model_id, "placed", repr(params),
-                             repr(stated), repr(sorted(transform.sensors.items())))
+    transform_id = placement_id(model_id, transform)
     transform.node_id = transform_id
     nodes.append(_payload(transform, author, at))
     edges.append(_edge(model_id, transform_id, EDGE_HAS_TRANSFORM))
@@ -834,9 +861,6 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
         gcp_set_id = gcp_set.node_id
         nodes.append(_payload(gcp_set, author, at))
         edges.append(_edge(transform_id, gcp_set_id, EDGE_HAS_GCP_SET))
-
-    for unit in series_units(graph, document_id, model_id):
-        edges.append(_edge(unit, rm_id, EDGE_HAS_RM))
 
     epoch_id = None
     if epoch is None:
@@ -878,9 +902,11 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
 
 def series_units(graph: Any, document_id: Optional[str],
                  model_id: Optional[str] = None) -> List[str]:
-    """The units of the series a model belongs to — those that get ``unit →
-    has_representation_model → RM`` when it becomes a representation model
-    (MICRO-COL2, E.D. 27 Dec 2026).
+    """The units of the series a model belongs to (MICRO-COL2, E.D. 27 Dec
+    2026). Since MICRO-COL3 nothing is WRITTEN from it — a unit is visible
+    in a model, it is not bound to its RM — and the reading is absorbed by
+    :func:`s3dgraphy.visible_in.units_visible_in` (which adds the
+    annotations and the old ``unit → RM``); kept for its callers.
 
     Two readings, one series:
 

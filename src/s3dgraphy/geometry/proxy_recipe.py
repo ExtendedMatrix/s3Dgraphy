@@ -33,10 +33,19 @@ This module is the GRAMMAR around it (the writing is in
   missing to make it again;
 * :func:`proxy_measure_changes` — a measure read by the proxy whose value is
   no longer the one used to draw it (``data.read_value`` of the extractor that
-  reads it, :func:`s3dgraphy.property_source.read_property`).
+  reads it, :func:`s3dgraphy.property_source.read_property`);
+* :func:`proxy_measure_differences` — a seven-point box whose points say
+  another measure than the one the unit keeps (MICRO-COL3): the box is not
+  stretched, the difference is read.
+
+A measure COMPUTED from points is written to the millimetre in its unit
+(:func:`round_to_mm`) and compared with the unit's at the millimetre; the
+points stay exact, and a measure a person declared is never rounded
+(MICRO-COL3 point 3).
 """
 from __future__ import annotations
 
+import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 #: the family of computation_parameter that holds a proxy's drawing choices
@@ -50,6 +59,10 @@ WAYS = ("use_unit", "correct", "drawing_only")
 UNIT_METRES = {"m": 1.0, "cm": 0.01, "mm": 0.001, "km": 1000.0, "ft": 0.3048}
 #: two measures are the same below this, in metres (a tenth of a millimetre)
 SAME_TOLERANCE = 1e-4
+#: a measure COMPUTED from points is written to the millimetre (MICRO-COL3
+#: point 3, E.D. 27 Dec 2026): the points stay exact, the measure does not
+#: claim more than a hand on a model can give
+POINTS_PRECISION_M = 0.001
 
 
 def _families() -> Dict[str, Any]:
@@ -116,11 +129,48 @@ def property_measure(prop: Any) -> Tuple[Optional[float], Optional[str]]:
     return _property_value(prop)
 
 
-def same_measure(a: Any, a_unit: Optional[str], b: Any, b_unit: Optional[str]) -> bool:
+def _half_up(x: float) -> float:
+    """Rounded half up, as JavaScript's ``Math.round`` — one rounding for
+    s3Dgraphy and EMStudio."""
+    return math.floor(x + 0.5)
+
+
+def mm_digits(unit: Optional[str]) -> int:
+    """The decimals that give the millimetre in ``unit`` (m 3, cm 1, mm 0,
+    km 6, ft 3); a unit that is not a length: 3."""
+    f = UNIT_METRES.get((unit or "m").strip())
+    if not f:
+        return 3
+    return max(0, math.ceil(math.log10(f / POINTS_PRECISION_M) - 1e-9))
+
+
+def round_to_mm(value: Any, unit: Optional[str]) -> Optional[float]:
+    """A measure computed from points, to the millimetre in its own unit
+    (0.60437 m → 0.604 m, 60.437 cm → 60.4 cm). Never for a measure a person
+    declared (MICRO-COL3 point 3)."""
+    n = _num(value)
+    if n is None:
+        return None
+    k = 10 ** mm_digits(unit)
+    return _half_up(n * k) / k
+
+
+def same_measure(a: Any, a_unit: Optional[str], b: Any, b_unit: Optional[str], *,
+                 to_mm: bool = False) -> bool:
+    """Do two measures say the same quantity? Below :data:`SAME_TOLERANCE`;
+    with ``to_mm`` (one of them computed from points, MICRO-COL3) at the
+    millimetre: both rounded to it, in metres."""
     ma, mb = to_metres(a, a_unit), to_metres(b, b_unit)
     if ma is None or mb is None:
         return str(a).strip() == str(b).strip() and (a_unit or "m") == (b_unit or "m")
+    if to_mm:
+        return _half_up(ma / POINTS_PRECISION_M) == _half_up(mb / POINTS_PRECISION_M)
     return abs(ma - mb) <= SAME_TOLERANCE
+
+
+def _from_points(m: Dict[str, Any]) -> bool:
+    src = m.get("source")
+    return isinstance(src, dict) and src.get("kind") == "points"
 
 
 # ── the graph around a unit ──────────────────────────────────────────────────
@@ -260,9 +310,13 @@ def measure_conflicts(graph: Any, unit_id: str, measures: Sequence[Dict[str, Any
         uv, uu = property_measure(prop)
         if uv is None:
             uv = getattr(prop, "value", None)
-        if not same_measure(uv, uu, m.get("value"), m.get("unit")):
+        value = m.get("value")
+        if _from_points(m):
+            # computed from points: to the millimetre, and compared so
+            value = round_to_mm(value, m.get("unit") or "m")
+        if not same_measure(uv, uu, value, m.get("unit"), to_mm=_from_points(m)):
             out.append({"quale": q, "property_id": prop.node_id, "unit_value": uv,
-                        "unit_unit": uu or "m", "drawing_value": m.get("value"),
+                        "unit_unit": uu or "m", "drawing_value": value,
                         "drawing_unit": m.get("unit") or "m", "ways": list(WAYS)})
     return out
 
@@ -331,6 +385,10 @@ def _plan_measures(graph: Any, unit_id: str, measures: Sequence[Dict[str, Any]],
                 unit = pu or "m"
         if _num(value) is None:
             raise ValueError(f"proxy measure {q}: no number for its value ({value!r})")
+        if src["kind"] == "points":
+            # MICRO-COL3 point 3: computed from points → to the millimetre in
+            # its unit; a measure a person declared is never rounded
+            value = round_to_mm(value, unit)
         way = decisions.get(q)
         if way is not None and way not in WAYS:
             raise ValueError(f"proxy measure {q}: the way {way!r} is not one of {WAYS}")
@@ -340,7 +398,7 @@ def _plan_measures(graph: Any, unit_id: str, measures: Sequence[Dict[str, Any]],
             uv, uu = property_measure(existing)
             if uv is None:
                 uv = getattr(existing, "value", None)
-            if same_measure(uv, uu, value, unit):
+            if same_measure(uv, uu, value, unit, to_mm=src["kind"] == "points"):
                 mode = "reuse"
             elif way is None:
                 mode = "conflict"
@@ -636,7 +694,7 @@ def box_measures(graph: Any, unit_id: str) -> Dict[str, Any]:
     proposals = []
     for q in ("length", "thickness", "height"):
         ids = list(dict.fromkeys(by_role[r]["extractor_id"] for r in BOX_SOURCES[q]))
-        prop = {"quale": q, "value": round(dims[q], 6), "unit": "m",
+        prop = {"quale": q, "value": round_to_mm(dims[q], "m"), "unit": "m",
                 "source": {"kind": "points", "extractor_ids": ids}, "roles": list(BOX_SOURCES[q])}
         c = measure_conflicts(graph, unit_id, [prop])
         if c:
@@ -966,4 +1024,40 @@ def proxy_measure_changes(graph: Any, unit_id: Optional[str] = None) -> List[Dic
                             "quale": q, "property_id": m["property_id"], "extractor_id": m["extractor_id"],
                             "used": m["read_value"], "used_unit": m["read_unit"],
                             "current": m["value"], "current_unit": m["unit"], "compared": m["compared"]})
+    return out
+
+
+# ── the box and the measure it was told to keep (MICRO-COL3 point 4) ─────────
+
+def proxy_measure_differences(graph: Any, unit_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    """The seven-point boxes whose POINTS say another measure than the one the
+    unit keeps (E.D., 27 Dec 2026: «non si allunga, i punti sono ciò che si
+    vede»). The box stays as its points draw it; the difference is read here:
+    ``{code: "box_points_differ", unit, unit_name, quale, property_id,
+    unit_value, unit_unit, points_value, points_unit, extractor_ids, roles}``
+    — ``points_value`` computed from the points (:func:`box_measures`), to the
+    millimetre, and compared at the millimetre (MICRO-COL3 point 3).
+
+    Distinct from :func:`proxy_measure_changes` (``proxy_measure_changed``:
+    the measure the proxy READ changed after it was drawn): here nothing
+    changed after — the unit's measure and the points disagree from the
+    start, and somebody chose to keep the unit's. A box with a missing point
+    or a degenerate shape says nothing here. Read-only."""
+    units = [unit_id] if unit_id else units_with_proxy(graph)
+    out: List[Dict[str, Any]] = []
+    for uid in units:
+        rec = proxy_recipe(graph, uid)
+        if rec["tool"] != "box":
+            continue
+        box = box_measures(graph, uid)
+        for p in box.get("proposals") or []:
+            c = p.get("conflict")
+            if not c:
+                continue
+            out.append({"code": "box_points_differ", "unit": uid, "unit_name": rec["unit_name"],
+                        "quale": p["quale"], "property_id": c["property_id"],
+                        "unit_value": c["unit_value"], "unit_unit": c["unit_unit"],
+                        "points_value": p["value"], "points_unit": p["unit"],
+                        "extractor_ids": list(p["source"]["extractor_ids"]),
+                        "roles": list(p["roles"])})
     return out

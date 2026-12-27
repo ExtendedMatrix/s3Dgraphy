@@ -186,7 +186,9 @@ def test_placed_again_without_the_scale_leaves_the_view_not_the_graph():
     links = {(e.edge_source, e.edge_type, e.edge_target) for e in g.edges}
     assert ("doc", "has_representation_model", run.rm_id) in links
     assert (run.rm_id, "has_linked_resource", "glb") in links
-    assert ("US42", "has_representation_model", run.rm_id) in links
+    # MICRO-COL3: the unit stays on the document (visible in the model)
+    assert ("US42", "has_documentation", "doc") in links
+    assert ("US42", "has_representation_model", run.rm_id) not in links
 
 
 # ── 3 · an RM with no registration is not judged: the real files ─────────────

@@ -516,7 +516,10 @@ def read_only_edge_hints(graph) -> List[dict]:
     Connections 1.6.51 (E.D., 28 Oct 2026): ``has_documentation`` from a
     PropertyNode to a DocumentNode is read from old files (BUGFIX-CONN3) and
     created by no tool — in EM the chain is explicit, property → extractor
-    (``has_data_provenance``) → document (``extracted_from``). A SUGGESTION,
+    (``has_data_provenance``) → document (``extracted_from``). Connections
+    1.6.86 (MICRO-COL3, E.D. 27 Dec 2026): ``has_representation_model`` from
+    a stratigraphic unit to an RM, the same way — a unit is visible in a
+    model, the RM is the model of an epoch. A SUGGESTION,
     never an issue: ``api.validate`` lists it under ``info``. The file is not
     touched. One record per edge:
     ``{edge, edge_type, source, source_name, target, target_name}``.

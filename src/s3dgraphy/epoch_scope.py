@@ -438,9 +438,15 @@ def plan_model_kind(graph, rm_id: str, kind: str, *, document_id: Optional[str] 
 
     * who publishes it: a Document → ``has_representation_model`` (RM) or
       ``has_representation_model_doc`` (RMDoc, RMSF);
-    * whom it represents: a unit → ``has_representation_model`` (RM), a
-      special find → ``has_representation_model_sf`` (RMSF); an RMDoc
-      represents no unit (such an edge is dropped and said);
+    * whom it represents: a special find → ``has_representation_model_sf``
+      (RMSF); an RMDoc represents no unit (such an edge is dropped and
+      said); an RM is the model of an EPOCH and represents no unit either
+      (MICRO-COL3, E.D. 27 Dec 2026): a unit that pointed at the model is
+      VISIBLE in it, so it is bound to the model's resource (``unit →
+      has_linked_resource → resource``), else to the document that publishes
+      it (``unit → has_documentation → document``), else dropped and said —
+      never ``unit → has_representation_model → RM`` (connections 1.6.86,
+      read only);
     * its epochs: an epoch → ``has_representation_model`` → RM; an RMDoc or an
       RMSF ``has_first_epoch`` (the first) / ``survive_in_epoch`` (the rest).
 
@@ -492,9 +498,25 @@ def plan_model_kind(graph, rm_id: str, kind: str, *, document_id: Optional[str] 
             rec["add"].append(_edge(d, rm_id, et))
         else:
             rec["dropped"].append({"edge": _edge(d, rm_id, et), "reason": "not-allowed"})
+    resources = [e.edge_target for e in graph.edges
+                 if e.edge_source == rm_id and e.edge_type == "has_linked_resource"]
     for u in units:
         et = RM_EDGE if kind == "RM" else RMSF_EDGE
-        if kind == "RMDoc":
+        if kind == "RM":
+            bound = False
+            for r in resources:
+                if connection_allowed(_node(graph, u), _node(graph, r), "has_linked_resource"):
+                    rec["add"].append(_edge(u, r, "has_linked_resource"))
+                    bound = True
+            if not bound:
+                for d in docs:
+                    if connection_allowed(_node(graph, u), _node(graph, d), "has_documentation"):
+                        rec["add"].append(_edge(u, d, "has_documentation"))
+                        bound = True
+            if not bound:
+                rec["dropped"].append({"edge": _edge(u, rm_id, RM_EDGE),
+                                       "reason": "rm-represents-no-unit"})
+        elif kind == "RMDoc":
             rec["dropped"].append({"edge": _edge(u, rm_id, RM_EDGE), "reason": "rmdoc-represents-no-unit"})
         elif connection_allowed(_node(graph, u), cls, et):
             rec["add"].append(_edge(u, rm_id, et))

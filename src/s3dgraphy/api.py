@@ -150,7 +150,9 @@ def validate(graph: Graph) -> Dict[str, Any]:
     an extractor reading from a unit that has no property of the name it
     feeds (connections 1.6.24, :func:`diagnostics.extraction_source_hints`);
     a property documented without an extractor (connections 1.6.51,
-    :func:`diagnostics.read_only_edge_hints`); a document named outside the
+    :func:`diagnostics.read_only_edge_hints`); a unit pointing at a
+    representation model, the old form (connections 1.6.86, same reading);
+    a document named outside the
     D.nn series (:func:`diagnostics.document_series_hints`). A unit
     without a number is a WARNING (``[unnumbered]``, MICRO-LG11,
     :func:`diagnostics.unnumbered_hints`).
@@ -197,6 +199,16 @@ def validate(graph: Graph) -> Dict[str, Any]:
     # chain goes through the extractor
     from .diagnostics import read_only_edge_hints
     for r in read_only_edge_hints(graph):
+        if r["edge_type"] == "has_representation_model":
+            # connections 1.6.86 (MICRO-COL3): a unit is visible in a model,
+            # it is not what an RM represents — the old form, read
+            info.append(
+                f"unit '{r['source_name']}' ({r['source']}) points at the "
+                f"representation model '{r['target_name']}' ({r['target']}) "
+                f"({r['edge_type']}, the old form): a representation model is "
+                f"the model of an epoch, and a unit is visible in a model — "
+                f"bind it to the model or to its document?")
+            continue
         info.append(
             f"property '{r['source_name']}' ({r['source']}) is documented in "
             f"'{r['target_name']}' ({r['target']}) without an extractor "
@@ -2401,6 +2413,15 @@ def proxy_measure_changes(graph: Graph, unit_id: Optional[str] = None) -> List[D
     (MICRO-MIS1). Read-only. See :mod:`s3dgraphy.geometry.proxy_recipe`."""
     from .geometry.proxy_recipe import proxy_measure_changes as _changes
     return _changes(graph, unit_id)
+
+
+def proxy_measure_differences(graph: Graph, unit_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    """The seven-point boxes whose points say another measure than the one
+    the unit keeps — the box is not stretched, the difference is read
+    (MICRO-COL3), distinct from :func:`proxy_measure_changes`. Read-only.
+    See :func:`s3dgraphy.geometry.proxy_recipe.proxy_measure_differences`."""
+    from .geometry.proxy_recipe import proxy_measure_differences as _diff
+    return _diff(graph, unit_id)
 
 
 def proxy_measure_conflicts(graph: Graph, unit_id: str, measures: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

@@ -174,8 +174,10 @@ class ModelCard:
       model's resource (``data.unit``: a property of the file, with or
       without a registration). A unit is not a measured scale: the scale's
       origin says that;
-    * ``represents`` — node ids of the units (or the context) the model
-      represents;
+    * ``represents`` — node ids of the units VISIBLE in the model (or the
+      context that links it); the name is kept for compatibility — since
+      MICRO-COL3 (E.D. 27 Dec 2026) a unit is visible in a model, it is not
+      what an RM represents (:func:`s3dgraphy.visible_in.units_visible_in`);
     * ``placement`` — ``{component: {"origin": …, "sensor"?: …}}`` for the
       components of :data:`COMPONENTS` that are said;
     * ``file_hints`` — the raw values read from the file (``heading``,
@@ -1030,10 +1032,15 @@ def model_card_of(graph: Any, model_id: str) -> Optional[ModelCard]:
     alone → ``existing``), the date (the capture's ``data.date``, else the
     process's), the capture app (the capture's software), the processing
     software (the process's), the device (``dtc_happened_on_device``), the
-    maker (``has_author`` from a step, else from the model). ``represents``:
-    the nodes that link the model (``has_linked_resource``) and are not a
-    document nor a representation model, plus the units that reach it
-    through one (as the photogrammetric landing writes it). The placement is
+    maker (``has_author`` from a step, else from the model). ``represents``
+    (the name kept, the meaning «visible in», MICRO-COL3): the units visible
+    in the model as :func:`s3dgraphy.visible_in.units_visible_in` reads them
+    (an annotation on the model, ``has_linked_resource`` from a unit,
+    ``has_documentation`` to a document of the model, the old ``unit → RM``),
+    then what the card read before and that reading does not hold — another
+    node linking the model (``has_linked_resource``, not a document nor a
+    representation model) and a non-stratigraphic node a document of the
+    model documents (a sample, a bag) — so nothing it said is lost. The placement is
     the one IN FORCE (:func:`s3dgraphy.geometry.registration.
     registration_in_force`), its origins declared or deduced
     (:func:`s3dgraphy.photogrammetry.placement_origins_of`). Every field
@@ -1114,7 +1121,11 @@ def model_card_of(graph: Any, model_id: str) -> Optional[ModelCard]:
                 card.made_by["orcid"] = orcid
             break
 
-    represents: List[str] = []
+    # MICRO-COL3: the units VISIBLE in the model, one reading for everybody
+    from .visible_in import units_visible_in
+    represents: List[str] = [r["unit"] for r in units_visible_in(graph, model_id)]
+    # …and what the card read before that the reading leaves out (another
+    # holder of the model, a sample or a bag the document documents)
     for sid in sources_of(model_id, EDGE_LINKED_RESOURCE):
         holder = _node(graph, sid)
         nt = getattr(holder, "node_type", None)

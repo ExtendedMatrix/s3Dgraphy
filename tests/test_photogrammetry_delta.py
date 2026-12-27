@@ -71,10 +71,12 @@ def test_absolute_mode_writes_the_placement_and_the_evidence():
     edges = {(e["source"], e["edge_type"], e["target"]) for e in run.delta.edges}
     assert (run.model_id, "has_registration_transform", run.transform_id) in edges
     assert (run.transform_id, "has_gcp_set", run.gcp_set_id) in edges
-    # placed (control on all four): the unit has the model as its RM — the
-    # old unit → has_linked_resource → model shortcut is gone (MICRO «il
-    # modello della serie», 23 Dec 2026)
-    assert ("US12", "has_representation_model", run.rm_id) in edges
+    # placed (control on all four): the model is an RM, the unit stays on the
+    # campaign document — it is visible in the model, not bound to the RM
+    # (MICRO-COL3, 27 Dec 2026); the old unit → has_linked_resource → model
+    # shortcut is gone (MICRO «il modello della serie», 23 Dec 2026)
+    assert ("US12", "has_representation_model", run.rm_id) not in edges
+    assert ("US12", "has_documentation", run.document_id) in edges
     assert (run.rm_id, "has_linked_resource", run.model_id) in edges
     assert ("US12", "has_linked_resource", run.model_id) not in edges
 

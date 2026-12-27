@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.45",
+ "version": "1.46",
  "languages": [
   "en",
   "it",
@@ -1438,7 +1438,7 @@
   },
   "RepresentationModelNode": {
    "description": {
-    "en": "3D representation (model or spatialized image) of a stratigraphic node — real or virtual. Always linked to the represented node via crm:P138_represents.",
+    "en": "Representation model of an epoch: a 3D model (or a spatialized image) of the place as it was in one epoch, bound by the epoch (epoch → has_representation_model → RM, crm:P138i_has_representation); the document it comes from points at it too. Stratigraphic units are VISIBLE in a model, they are not what the RM represents: their bond goes to the model or to its document, and where they are seen is said by the annotation.",
     "validated_it": false,
     "validated_el": false,
     "validated_he": false,
@@ -1447,14 +1447,14 @@
     "validated_ro": false,
     "validated_fr": false,
     "validated_de": false,
-    "it": "Rappresentazione 3D (modello o immagine spazializzata) di un nodo stratigrafico — reale o virtuale. Sempre collegata al nodo rappresentato tramite crm:P138_represents.",
-    "el": "Τρισδιάστατη (3D) αναπαράσταση (μοντέλο ή χωροθετημένη εικόνα) ενός στρωματογραφικού κόμβου — πραγματικού ή εικονικού. Συνδέεται πάντοτε με τον αναπαριστώμενο κόμβο μέσω crm:P138_represents.",
-    "he": "ייצוג תלת־ממדי (מודל או תמונה ממוקמת במרחב) של צומת סטרטיגרפי — ממשי או וירטואלי. תמיד מקושר לצומת המיוצג באמצעות crm:P138_represents.",
-    "es": "Representación 3D (modelo o imagen espacializada) de un nodo estratigráfico — real o virtual. Siempre vinculada al nodo representado mediante crm:P138_represents.",
-    "pl": "Reprezentacja 3D (model lub uprzestrzenniony obraz) węzła stratygraficznego — rzeczywistego lub wirtualnego. Zawsze powiązana z reprezentowanym węzłem przez crm:P138_represents.",
-    "ro": "Reprezentare 3D (model sau imagine spațializată) a unui nod stratigrafic — real sau virtual. Întotdeauna legată de nodul reprezentat prin crm:P138_represents.",
-    "fr": "Représentation 3D (modèle ou image spatialisée) d'un nœud stratigraphique — réel ou virtuel. Toujours liée au nœud représenté via crm:P138_represents.",
-    "de": "3D-Repräsentation (Modell oder verräumlichtes Bild) eines stratigraphischen Knotens — real oder virtuell. Stets über crm:P138_represents mit dem repräsentierten Knoten verknüpft."
+    "it": "Modello di rappresentazione di un'epoca: un modello 3D (o un'immagine spazializzata) del luogo com'era in un'epoca, legato dall'epoca (epoca → has_representation_model → RM, crm:P138i_has_representation); vi punta anche il documento da cui viene. Le unità stratigrafiche sono VISIBILI in un modello, non sono ciò che l'RM rappresenta: il loro legame va al modello o al suo documento, e dove si vedono lo dice l'annotazione.",
+    "el": "Μοντέλο αναπαράστασης μιας εποχής: ένα τρισδιάστατο μοντέλο (ή μια χωροθετημένη εικόνα) του τόπου όπως ήταν σε μία εποχή, συνδεδεμένο από την εποχή (εποχή → has_representation_model → RM, crm:P138i_has_representation)· σε αυτό παραπέμπει και το έγγραφο από το οποίο προέρχεται. Οι στρωματογραφικές μονάδες είναι ΟΡΑΤΕΣ σε ένα μοντέλο, δεν είναι αυτό που αναπαριστά το RM: ο δεσμός τους πηγαίνει στο μοντέλο ή στο έγγραφό του, και το πού φαίνονται το λέει η επισημείωση.",
+    "he": "מודל ייצוג של תקופה: מודל תלת־ממדי (או תמונה ממוקמת במרחב) של המקום כפי שהיה בתקופה אחת, הקשור מן התקופה (תקופה → has_representation_model → RM, crm:P138i_has_representation); גם המסמך שממנו הוא בא מצביע עליו. היחידות הסטרטיגרפיות נראות במודל, הן אינן מה שה־RM מייצג: הקשר שלהן הולך אל המודל או אל המסמך שלו, והיכן הן נראות אומרת ההערה (האנוטציה).",
+    "es": "Modelo de representación de una época: un modelo 3D (o una imagen espacializada) del lugar tal como era en una época, vinculado desde la época (época → has_representation_model → RM, crm:P138i_has_representation); también apunta a él el documento del que procede. Las unidades estratigráficas son VISIBLES en un modelo, no son lo que el RM representa: su vínculo va al modelo o a su documento, y dónde se ven lo dice la anotación.",
+    "pl": "Model reprezentacji epoki: model 3D (lub uprzestrzenniony obraz) miejsca takiego, jakie było w jednej epoce, powiązany przez epokę (epoka → has_representation_model → RM, crm:P138i_has_representation); wskazuje na niego także dokument, z którego pochodzi. Jednostki stratygraficzne są WIDOCZNE w modelu, nie są tym, co RM reprezentuje: ich powiązanie prowadzi do modelu lub do jego dokumentu, a gdzie są widoczne, mówi adnotacja.",
+    "ro": "Model de reprezentare al unei epoci: un model 3D (sau o imagine spațializată) al locului așa cum era într-o epocă, legat de epocă (epocă → has_representation_model → RM, crm:P138i_has_representation); spre el trimite și documentul din care provine. Unitățile stratigrafice sunt VIZIBILE într-un model, nu sunt ceea ce reprezintă RM-ul: legătura lor merge la model sau la documentul său, iar unde se văd o spune adnotarea.",
+    "fr": "Modèle de représentation d'une époque : un modèle 3D (ou une image spatialisée) du lieu tel qu'il était à une époque, lié depuis l'époque (époque → has_representation_model → RM, crm:P138i_has_representation) ; le document dont il provient pointe aussi vers lui. Les unités stratigraphiques sont VISIBLES dans un modèle, elles ne sont pas ce que le RM représente : leur lien va au modèle ou à son document, et où elles se voient, c'est l'annotation qui le dit.",
+    "de": "Repräsentationsmodell einer Epoche: ein 3D-Modell (oder ein verräumlichtes Bild) des Ortes, wie er in einer Epoche war, von der Epoche aus verknüpft (Epoche → has_representation_model → RM, crm:P138i_has_representation); auch das Dokument, aus dem es stammt, verweist darauf. Stratigraphische Einheiten sind in einem Modell SICHTBAR, sie sind nicht das, was das RM repräsentiert: ihre Verbindung führt zum Modell oder zu seinem Dokument, und wo sie zu sehen sind, sagt die Annotation."
    },
    "label": {
     "en": "Representation Model",

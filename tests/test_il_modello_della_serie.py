@@ -199,7 +199,8 @@ def test_a_placed_model_becomes_an_rm_of_the_units_the_document_and_the_epoch():
     assert (run.model_id, "has_registration_transform", run.transform_id) in edges
     assert ("EP.now", "has_representation_model", run.rm_id) in edges
     for unit in ("US42", "US43"):
-        assert (unit, "has_representation_model", run.rm_id) in edges
+        # MICRO-COL3: a unit is visible in the model, not bound to its RM
+        assert (unit, "has_representation_model", run.rm_id) not in edges
         assert (unit, "has_documentation", run.document_id) in edges
     assert run.epoch_id == "EP.now"
     rm = next(n for n in run.delta.nodes if n["id"] == run.rm_id)
@@ -286,8 +287,8 @@ def test_promote_turns_the_document_model_into_an_rm_with_the_placement_given():
     assert (landed.document_id, "has_representation_model", run.rm_id) in edges
     assert (run.rm_id, "has_linked_resource", landed.model_id) in edges
     assert (landed.model_id, "has_registration_transform", run.transform_id) in edges
-    for unit in ("US42", "US43"):
-        assert (unit, "has_representation_model", run.rm_id) in edges
+    for unit in ("US42", "US43"):   # MICRO-COL3: no unit → RM
+        assert (unit, "has_representation_model", run.rm_id) not in edges
     # no epoch covers 2026 in this room: «stato attuale» is born with the RM
     assert run.epoch_id and (run.epoch_id, "has_representation_model", run.rm_id) in edges
     # the same RM id the landing would have given a placed model

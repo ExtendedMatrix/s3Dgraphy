@@ -5,9 +5,9 @@ RepresentationModelNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.96, connections 1.6.85) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.97, connections 1.6.86) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
-*3D representation (model or spatialized image) of a stratigraphic node — real or virtual.*
+*Representation model of an epoch: a 3D model (or a spatialized image) of the place as it was in one epoch, bound by the epoch (epoch → has\_representation\_model → RM, crm:P138i\_has\_representation); the document it comes from points at it too.*
 
 .. list-table::
    :widths: 25 75
@@ -28,9 +28,9 @@ RepresentationModelNode
 Description
 -----------
 
-3D representation (model or spatialized image) of a stratigraphic node — real or virtual. Always linked to the represented node via crm:P138\_represents.
+Representation model of an epoch: a 3D model (or a spatialized image) of the place as it was in one epoch, bound by the epoch (epoch → has\_representation\_model → RM, crm:P138i\_has\_representation); the document it comes from points at it too. Stratigraphic units are VISIBLE in a model, they are not what the RM represents: their bond goes to the model or to its document, and where they are seen is said by the annotation.
 
-*Italiano*: Rappresentazione 3D (modello o immagine spazializzata) di un nodo stratigrafico — reale o virtuale. Sempre collegata al nodo rappresentato tramite crm:P138\_represents.
+*Italiano*: Modello di rappresentazione di un'epoca: un modello 3D (o un'immagine spazializzata) del luogo com'era in un'epoca, legato dall'epoca (epoca → has\_representation\_model → RM, crm:P138i\_has\_representation); vi punta anche il documento da cui viene. Le unità stratigrafiche sono VISIBILI in un modello, non sono ciò che l'RM rappresenta: il loro legame va al modello o al suo documento, e dove si vedono lo dice l'annotazione.
 
 Fields
 ------
