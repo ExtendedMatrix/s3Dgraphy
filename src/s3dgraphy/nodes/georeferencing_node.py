@@ -272,8 +272,11 @@ class RegistrationTransformNode(Node):
     absent = «I don't know». ``scale_origin`` is the scale component, as it was.
     A ``prior`` may say WHICH sensor, ``<component>_sensor``, one of
     :attr:`PRIOR_SENSORS` (a LiDAR, the gravity of an IMU, a compass, a GNSS, a
-    measured distance) — the detail is optional, and it is refused on anything
-    but a prior. A LiDAR scan is in scale and nothing else: ``scale_origin
+    measured distance, three points of a horizontal plane picked on the model
+    for the levelling) — the detail is optional, and it is refused on anything
+    but a prior. A sensor that measures only some components
+    (:attr:`SENSOR_COMPONENTS`: ``three_point_level`` is the levelling's) said
+    on another one is kept, and the judge signals it. A LiDAR scan is in scale and nothing else: ``scale_origin
     prior`` (sensor ``lidar``), the other three ``arbitrary`` or unsaid. A
     placement whose four origins are all measured (control or prior) PLACES the
     model (:attr:`placed`, :func:`s3dgraphy.photogrammetry.is_placed`) — which
@@ -315,8 +318,18 @@ class RegistrationTransformNode(Node):
     ORIGINS = SCALE_ORIGINS
     #: the origins that are a measure, of any component
     MEASURED_ORIGINS = METRIC_SCALE_ORIGINS
-    #: what a ``prior`` may say it comes from (keys of em-placement)
-    PRIOR_SENSORS = ("lidar", "imu_gravity", "compass", "gnss", "measured_distance")
+    #: what a ``prior`` may say it comes from (keys of em-placement).
+    #: ``three_point_level`` (MICRO-COL2, E.D. 27 Dec 2026): three points of a
+    #: horizontal plane picked on the model give its levelling («messa in
+    #: piano»)
+    PRIOR_SENSORS = ("lidar", "imu_gravity", "compass", "gnss", "measured_distance",
+                     "three_point_level")
+    #: the sensors that measure only SOME components (MICRO-COL2): said on
+    #: another component the sensor is kept and the prior is still a prior,
+    #: but the judge signals it (``sensor_not_for_component``,
+    #: :func:`s3dgraphy.photogrammetry.admission.space_admission`). A sensor
+    #: not listed here may detail any component.
+    SENSOR_COMPONENTS = {"three_point_level": ("levelling",)}
 
     def __init__(self, node_id: str, name: str = "Registration",
                  rotation: Optional[List[List[float]]] = None,

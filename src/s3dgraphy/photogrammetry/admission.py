@@ -38,6 +38,11 @@ model in force, a placement the local rule admits in a georeferenced study is
 (the one :func:`promote_model_to_rm` is about to write) is judged by the
 study's rule as it is now.
 
+A sensor said on a component it does not measure (``three_point_level``,
+the levelling's, on the scale — MICRO-COL2) changes nothing in the answer:
+the prior is still a prior, and the answer carries the signal
+``sensor_not_for_component``.
+
 A reading: nothing is written. The terms of the origins are em-placement's
 (:class:`s3dgraphy.nodes.georeferencing_node.RegistrationTransformNode`).
 """
@@ -65,6 +70,7 @@ LOCAL_DECLARABLE = ("orientation", "position")
 _MEASURED = RegistrationTransformNode.MEASURED_ORIGINS
 _ARBITRARY = RegistrationTransformNode.SCALE_ARBITRARY
 _COMPONENTS = RegistrationTransformNode.COMPONENTS
+_SENSOR_COMPONENTS = RegistrationTransformNode.SENSOR_COMPONENTS
 
 _WHY = {
     ("scale", LOCAL): "a model with no measured scale is in no system",
@@ -95,6 +101,30 @@ def _origins_of(graph: Any, transform: Any) -> Dict[str, Optional[str]]:
     if node_id and _node(graph, node_id) is not None:
         return placement_origins_of(graph, node_id)
     return dict(transform.origins)
+
+
+def _sensors_of(transform: Any) -> Dict[str, str]:
+    """The sensor said for each prior: the node's, else its ``data``."""
+    said = getattr(transform, "sensors", None)
+    if isinstance(said, dict):
+        return dict(said)
+    data = getattr(transform, "data", None) or {}
+    return {c: str(data[f"{c}_sensor"]) for c in _COMPONENTS
+            if data.get(f"{c}_sensor")}
+
+
+def _sensor_signals(transform: Any) -> List[Dict[str, Any]]:
+    """A sensor said on a component it does not measure (MICRO-COL2:
+    ``three_point_level`` is the levelling's): the prior stays a prior, the
+    answer does not change, and it is signalled."""
+    out: List[Dict[str, Any]] = []
+    for component, sensor in sorted(_sensors_of(transform).items()):
+        allowed = _SENSOR_COMPONENTS.get(sensor)
+        if allowed is not None and component not in allowed:
+            out.append({"code": "sensor_not_for_component",
+                        "component": component, "sensor": sensor,
+                        "measures": list(allowed)})
+    return out
 
 
 def _missing(origins: Dict[str, Optional[str]], system: str) -> List[Dict[str, Any]]:
@@ -196,10 +226,16 @@ def space_admission(graph: Any, model_id: Optional[str] = None, *,
                        missing=_missing(origins, GEOREFERENCED))
     if system["state"] == "legacy_default":
         out["signals"].append({"code": "legacy_default_frame"})
+    off = _sensor_signals(transform)
+    out["signals"].extend(off)
     out["message"] = _sentence(out["verdict"], system, out["missing"],
                                out["placement"],
                                [s for s in out["signals"]
                                 if s["code"] == "local_in_georeferenced_study"])
+    for s in off:
+        out["message"] += (f". The {s['component']} says it rests on "
+                           f"{s['sensor']}, which measures the "
+                           f"{' and the '.join(s['measures'])}: signalled")
     return out
 
 

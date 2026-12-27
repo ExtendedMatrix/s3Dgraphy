@@ -746,8 +746,10 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
     Writes ``Document → has_representation_model → RM``, ``RM →
     has_linked_resource → model``, ``model → has_registration_transform →
     transform`` (a NEW transform: an earlier one stays, moving a model is
-    provenance), ``unit → has_representation_model → RM`` for every unit the
-    document documents, and the epoch: ``epoch`` (an id, or a payload as in
+    provenance), ``unit → has_representation_model → RM`` for every unit of
+    the series (:func:`series_units`: those the document documents, and —
+    MICRO-COL2 — the stratigraphic units linked to the model itself, the
+    series as StratiField writes it), and the epoch: ``epoch`` (an id, or a payload as in
     :func:`build_photogrammetry_delta`) or, when not given,
     :func:`present_state_epoch` on the document's acquisition date. The RM's
     id is :func:`rm_id_for` — the one a placed landing gives. A delta to
@@ -833,10 +835,8 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
         nodes.append(_payload(gcp_set, author, at))
         edges.append(_edge(transform_id, gcp_set_id, EDGE_HAS_GCP_SET))
 
-    for edge in edges_all:
-        if (getattr(edge, "edge_type", None) == EDGE_HAS_DOCUMENTATION
-                and edge.edge_target == document_id):
-            edges.append(_edge(edge.edge_source, rm_id, EDGE_HAS_RM))
+    for unit in series_units(graph, document_id, model_id):
+        edges.append(_edge(unit, rm_id, EDGE_HAS_RM))
 
     epoch_id = None
     if epoch is None:
@@ -875,6 +875,43 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
 
 
 # ── readings, for the consumers ──────────────────────────────────────────────
+
+def series_units(graph: Any, document_id: Optional[str],
+                 model_id: Optional[str] = None) -> List[str]:
+    """The units of the series a model belongs to — those that get ``unit →
+    has_representation_model → RM`` when it becomes a representation model
+    (MICRO-COL2, E.D. 27 Dec 2026).
+
+    Two readings, one series:
+
+    * ``unit → has_documentation → document`` — the shape a landing writes
+      (:func:`build_photogrammetry_delta`, its ``subject``/``subjects``): any
+      source, as the promotion always read it;
+    * ``unit → has_linked_resource → model`` — the series as StratiField
+      writes it (a resource linked to its units, no document in between, the
+      shortcut a landing no longer writes): only a stratigraphic unit,
+      because a document, an extractor, a shape or an RM link resources too.
+
+    In edge order, each once; a unit named by an edge and absent from the
+    graph is not written (said, never invented). A reading.
+    """
+    from ..nodes.stratigraphic_node import StratigraphicNode
+    out: List[str] = []
+    for edge in _edges(graph):
+        kind = getattr(edge, "edge_type", None)
+        source = getattr(edge, "edge_source", None)
+        target = getattr(edge, "edge_target", None)
+        if document_id and kind == EDGE_HAS_DOCUMENTATION and target == document_id:
+            pass
+        elif (model_id and kind == EDGE_LINKED_RESOURCE and target == model_id
+              and isinstance(_node(graph, source), StratigraphicNode)):
+            pass
+        else:
+            continue
+        if source not in out and _node(graph, source) is not None:
+            out.append(source)
+    return out
+
 
 def _edges(graph: Any) -> List[Any]:
     return list(getattr(graph, "edges", None) or [])

@@ -101,11 +101,19 @@ def work_profile(key: str) -> Dict[str, Any]:
 
 def epochs_of(graph, rm_id: str) -> List[Dict[str, str]]:
     """The epochs of a model: ``EpochNode -has_representation_model-> RM``
-    (and its ``_doc``/``_sf`` kin), in edge order."""
+    (and its ``_doc``/``_sf`` kin), in edge order. The form of older files,
+    ``RM -has_first_epoch-> EpochNode``, is read too (MICRO-COL2, E.D. 27 Dec
+    2026: the canonical form is the epoch's, the old one is still read, as
+    :mod:`s3dgraphy.epoch_scope` and the blend folder read it)."""
     out, seen = [], set()
     for e in graph.edges:
+        other = None
         if e.edge_target == rm_id and str(e.edge_type).startswith("has_representation_model"):
-            n = _node(graph, e.edge_source)
+            other = e.edge_source
+        elif e.edge_source == rm_id and e.edge_type == "has_first_epoch":
+            other = e.edge_target
+        if other is not None:
+            n = _node(graph, other)
             if n is not None and "epoch" in str(getattr(n, "node_type", "")).lower() \
                     and n.node_id not in seen:
                 seen.add(n.node_id)

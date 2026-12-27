@@ -99,7 +99,8 @@ def test_the_components_are_four_and_the_origins_the_scale_ones():
     assert PLACEMENT_COMPONENTS == ("scale", "levelling", "orientation", "position")
     assert RegistrationTransformNode.COMPONENTS == PLACEMENT_COMPONENTS
     assert RegistrationTransformNode.ORIGINS == SCALE_ORIGINS == ("control", "prior", "arbitrary")
-    assert PRIOR_SENSORS == ("lidar", "imu_gravity", "compass", "gnss", "measured_distance")
+    assert PRIOR_SENSORS == ("lidar", "imu_gravity", "compass", "gnss", "measured_distance",
+                             "three_point_level")
 
 
 def test_each_component_declares_its_origin_or_says_nothing():
@@ -365,6 +366,12 @@ def test_the_datamodel_declares_the_four_origins_and_their_sensors():
 VOCAB = Path(s3dgraphy.__file__).resolve().parents[3] / "vocabularies"
 
 
+#: keys s3Dgraphy writes whose SKOS concept is not in em-placement yet: the
+#: entry is ready in the report of MICRO-COL2 (three_point_level), to be
+#: carried to the vocabularies — strike a key off once it is there
+AWAITING_VOCABULARY = {"three_point_level"}
+
+
 @pytest.mark.skipif(not (VOCAB / "skos" / "placement.ttl").exists(),
                     reason="the vocabularies repository is not beside this one")
 def test_the_skos_module_holds_the_keys_the_graph_writes():
@@ -374,7 +381,10 @@ def test_the_skos_module_holds_the_keys_the_graph_writes():
     notations = {str(o) for o in g.objects(None, SKOS.notation)}
     assert set(PLACEMENT_COMPONENTS) <= notations
     assert set(SCALE_ORIGINS) <= notations
-    assert set(PRIOR_SENSORS) <= notations
+    assert set(PRIOR_SENSORS) - AWAITING_VOCABULARY <= notations
+    # a key carried there is struck off here: the list only shrinks
+    assert not (AWAITING_VOCABULARY & notations), \
+        f"{AWAITING_VOCABULARY & notations} is in em-placement now: strike it off"
     for c in g.subjects(SKOS.notation, None):
         langs = {o.language for o in g.objects(c, SKOS.prefLabel)}
         assert {"it", "en"} <= langs
