@@ -5,6 +5,21 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The control points of a Metashape project are kept** (MICRO-CAP1, decision of E.D., 27 December
+  2026: the control points are a resource, like a 3D model or a point cloud; **no new node, edge,
+  field or em: term**; docs `docs/control-points.md`). `metashape_to_dtc` writes the markers that have
+  coordinates as one resource more (`dtc_kind: points`, the project's CRS in `data.frame`, a
+  `content_digest` of the list), born from an act of `local_import`, and a `GCPSetNode` linked to it
+  by `has_linked_resource`, the shape of `api.gcp_set_from_survey`: the marker's label is the name of
+  the point, a marker that is not enabled is `excluded`, the observations stay. Written also when the
+  placement is local, when there is no model and when the project declares no CRS (said, not
+  invented). A network that changed is a new resource, `dtc_derived_from` and `was_revision_of` the
+  one before. The verdict (absolute / local) is the same; a project with no marker gives the same
+  graph. New key `control_points` in what `metashape_to_dtc` returns, and an entry of type `markers`
+  in `resources`. **Changed**: the id of the set of markers comes from the digest of the list (a set
+  written before, saying the same points, is recognised and completed, not doubled);
+  `GCPSetNode.solvable` and `gcp_list` leave out an `excluded` point also when it has observations.
+  `tests/test_cap1_i_capisaldi.py`.
 - **The RM is of an epoch, the unit is visible in a model; and four touches before dev248**
   (MICRO-COL3, decisions of E.D., 27 December 2026, 13:00 and 13:40; node datamodel 1.6.97,
   connections 1.6.86, em.ttl (CRMem) 1.6.56, translations 1.46, **no new field, no new edge, no

@@ -495,6 +495,7 @@ Table of Contents
    s3dgraphy_json_config
    drawing-a-glyph
    file-frame
+   control-points
    model-card
    repair
    no-cycle
