@@ -501,6 +501,7 @@ Table of Contents
    surface-rings
    proxy-measures
    rdf-reading-act
+   local-system
    s3dgraphy_integration_emtools
 
 .. toctree::

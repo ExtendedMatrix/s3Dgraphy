@@ -5,6 +5,26 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **When a model may enter the Space: the local system** (MICRO-COL1, decision of E.D., 26 December
+  2026, 23:05, confirmed 27 December, 00:12; no datamodel change; docs `docs/local-system.md`).
+  (1) **One judge**, `s3dgraphy.photogrammetry.space_admission` / `api.space_admission` (and
+  `study_system`): in a georeferenced study (`georeference_state` `declared`) all four components
+  measured; in a study that is not georeferenced a **local system** — scale and levelling measured,
+  orientation and position measured or **declared** `arbitrary` (undeclared is not enough). Answers
+  `admitted` (`placement`: `placed` or `local`), `refused` (the missing components with their
+  reason, the system named) or `unsaid`. A local placement read in a study georeferenced since is
+  admitted with the signal `local_in_georeferenced_study`: signalled, never hidden by itself.
+  (2) **`promote_model_to_rm` asks the judge**: a local system is admitted (RM described "in a local
+  system", `placed: false`, `admission` in the answer), a refusal names the components and the
+  system. `is_placed` / `is_metric` keep their meaning. **Changed:** in a study that is not
+  georeferenced, an arbitrary orientation or position no longer refuses the promotion.
+  (3) **An RM with no registration transform is not judged** (`unsaid`): the RMs placed in Blender
+  keep being shown — proved on copies of Templu Mare v17 (98 RMs) and the Basilica (2).
+  (4) **The same placement written twice is one**: the transform's id now includes its origins and
+  sensors besides its numbers, so EMStudio and the node writing the same placement give the same RM
+  and the same transform, and the second application changes nothing; the same numbers with other
+  origins are another node, not an overwrite. (5) 58 cases shared with EMStudio and StratiGraph
+  Server, `tests/fixtures/space-admission-parity.json`; `tests/test_col1_sistema_locale.py`.
 - **The unit of the value read, and what was lost in RDF** (MICRO-MIS2, decisions of E.D., 26
   December 2026, 22:44, «Confermo le sei proposte»; node datamodel 1.6.95, em.ttl (CRMem) 1.6.54,
   **no em: term**; docs `docs/rdf-reading-act.md`, `docs/proxy-measures.md`). (1) **`read_unit`**:
