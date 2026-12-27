@@ -485,10 +485,11 @@ Representation Relations
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 **has_representation_model**
-   3D model of stratigraphic unit
+   The representation model (RM) of an epoch; from a document, only which
+   document the model comes from
    
    - CIDOC-CRM: ``P138i_has_representation``
-   - Source: StratigraphicNode, EpochNode
+   - Source: EpochNode, DocumentNode (StratigraphicNode: read in older files only)
    - Target: RepresentationModelNode
 
 **has_representation_model_doc**

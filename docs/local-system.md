@@ -152,6 +152,17 @@ model can show units without being an RM, and be the RM of an epoch with no
 unit annotated on it. The model card's `represents` reads it (the name is
 kept; it means «visible in»).
 
+**«Visible» includes the measure** (decision of E.D., 27 December 2026): a unit
+measured on a model — a thickness taken on it — is visible in that model, also
+when no areal of the unit was drawn there. Every property read on the model
+counts (`annotation`), and the row's `properties` says which ones, so a reader
+who wants only the drawn units can filter.
+
+In the ontology the class of the RM is `em:StratigraphicRepresentation`, with the
+label «Epoch Representation Model» since 27 December 2026 (em.ttl 1.6.57; before:
+«Stratigraphic Representation Model»). The IRI did not change: graphs already
+published keep working.
+
 **The same placement written twice is one.** The RM's id is `rm_id_for(model)`
 and the transform's id (`photogrammetry.delta.placement_id`) is made from
 its numbers *and* its origins and sensors — by the promotion and, since

@@ -149,6 +149,15 @@ All notable changes to **s3dgraphy** are documented here.
   `zenodo_deposit_form`. `tests/test_lf1_*.py`.
 
 ### Changed
+- **The label of the RM in the ontology: «Epoch Representation Model»** (MICRO-COL4, decisions of
+  E.D., 27 December 2026, 16:50; em.ttl (CRMem) 1.6.57, node datamodel 1.6.98, which carries the
+  CRMem version; **no new term, no IRI renamed**). `rdfs:label` of `em:StratigraphicRepresentation`
+  was «Stratigraphic Representation Model»; the IRI is the same, so published graphs keep working,
+  and the comment says so. `has_representation_model` is described as epoch → RM also in
+  `docs/s3dgraphy_json_config.rst` and `docs/s3dgraphy_core_concepts.rst`. **«Visible» includes the
+  measure**: a unit measured on a model, also with no areal, is visible in it. `units_visible_in`
+  already did so: it is now said as a decision in its docstring and in `docs/local-system.md`, with
+  tests; no behaviour changes. `tests/test_col4_il_nome_dell_rm.py`.
 - **Withdrawing a placement, and the unit of the file** (MICRO «ritirare una collocazione e tenere
   l'unità del file», decisions of E.D., 25 December 2026; node datamodel 1.6.91, em.ttl 1.6.51;
   1.6.0.dev243). (1) A correction of the identity card that measures nothing (every component

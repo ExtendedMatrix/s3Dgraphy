@@ -481,7 +481,9 @@ Representation Relationships
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 **has_representation_model**
-   Links a stratigraphic node to its 3D model.
+   Links an epoch to its representation model (RM), and a document to the RM that
+   comes from it. A stratigraphic unit is not linked to an RM: it is *visible in* a
+   model (see :doc:`local-system`).
 
 **has_visual_reference**
    Links a node to a visual reference (added in datamodel v1.5.4).
