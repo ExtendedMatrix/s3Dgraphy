@@ -106,7 +106,10 @@ These are the core archaeological units:
    epoch without physical change.
 
 **StratigraphicEventNode**
-   Represents a destruction event (negative SU, prefixed with ``-``).
+   What happens in the sequence (SE): an earthquake, a fire, a demolition, a collapse, the
+   start of a building site. An act, not matter: it has no stratigraphic life. Its dates date
+   the passage from the older unit to the newer (see *A stratigraphic event dates the
+   passage*). The cut that a destruction leaves is another node, the negative unit (USN).
 
 Paradata Nodes
 ~~~~~~~~~~~~~~
@@ -678,6 +681,45 @@ rules it had. The chronology (rule ``successor``), the epochs of a unit, the lif
 provenance and the cleaning of the redundant lanes all read this one rule. The shared cases
 are in ``tests/fixtures/unit-successor-parity.json``.
 
+**A stratigraphic event dates the passage** (MICRO-COL7, decisions of E.D., 28 Dec 2026;
+node datamodel 1.6.101). A ceiling (VSF1), its fall (SE1), the collapse layer (USM1)::
+
+    USM1 --is_after--> SE1 --is_after--> VSF1
+    USM1 --changed_from--> VSF1
+
+``changed_from`` says that the matter is the same, the event says when. With readable dates
+on SE1 (its own ``absolute_time_start`` / ``absolute_time_end``; one alone counts for both):
+
+- VSF1 ends when SE1 begins, USM1 is born when SE1 ends. ``end_kind`` is ``event``,
+  ``end_origin`` the SE; ``end_event``, ``start_event`` and ``start_value`` hold the event and
+  the birth; the chronology rule is ``event``. Between the two dates neither is there:
+  ``api.unit_state(graph, unit, year)`` answers ``in_progress``, «in corso: <name of the SE>».
+- An event ABOVE a unit does not destroy it: an earthquake is above many units that stand.
+  A unit ends with the event only through ``changed_from``, or through a continuity (BR)
+  linked to that SE by any edge; a date written on the BR wins. In every other case the event
+  is a terminus: what is above begins no earlier than its end, what is below keeps its life.
+- The date of an event that falls before the older unit begins, outside the epoch the newer is
+  born in or outside the epoch of the BR is not used, and a warning says so
+  (``event_outside_epoch``); so for an event that ends before it begins. A start written on the
+  newer unit is kept (``event_and_own_start``). Nothing is corrected.
+- An event without dates changes nothing; its epoch is not a date.
+
+In RDF an event that produces a unit this way, dated or not, is also a
+``crmarchaeo:A4_Stratigraphic_Genesis`` with ``crmarchaeo:AP7_produced`` the newer unit; the
+older one takes ``AP8_disturbed`` when it is an A8, else ``crmsci:O18_altered``. The shared
+cases are in ``tests/fixtures/event-passage-parity.json``.
+
+**The simulation of an event** is a document (DocumentNode): the event reads its dynamics from
+it, the ceiling the height it was laid at, by the ordinary chain unit → property → extractor →
+document. The bodies that move are the shape of the event, ``SE --has_semantic_shape-->
+SemanticShape`` with the animated ``.glb``: proxies, not a representation model. An object with
+the name of a find (SF) is that fragment, any other a hypothesised piece that never becomes a
+node: ``api.simulation_pieces(graph, event, glb)`` returns the pieces found, hypothesised and
+still, the finds of the collapse layer that are missing, and the duration. The act is a DTC
+process of kind ``simulation``, with engine, version, gravity, friction, seed, step, number of
+pieces and duration; the ``.blend`` and the Alembic (``.abc``) are masters, the ``.glb`` the
+distribution. The fragments stay SF inside the collapse layer, never RSF.
+
 **Naming convention** (recommended but not enforced):
 
 ``{TYPE}{ID}-{LETTER}`` where the letter tells the instances apart: it is not
@@ -909,6 +951,9 @@ The result is a pair of computed attributes on each node:
 **Example:** If ``USV132`` is stratigraphically *after* ``VSF141``, and ``VSF141``
 has ``absolute_time_start = 180``, then ``USV132``'s ``CALCUL_START_T`` will be at
 least 180, because it cannot have been created before the unit it sits on top of.
+
+**A dated stratigraphic event** (SE) keeps its own dates: it pushes its END as TPQ on what is
+above it, and no TAQ of its own on what is below (MICRO-COL7).
 
 This chronology data is used by EM-tools to:
 

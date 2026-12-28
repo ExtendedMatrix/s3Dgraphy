@@ -5,6 +5,26 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The stratigraphic event dates the passage, and its simulation has a home** (MICRO-COL7, decisions
+  of E.D., 28 December 2026, 08:40, 08:52 and 09:26; node datamodel 1.6.101, `em.ttl` 1.6.58, visual
+  rules 1.6.77, translations 1.49, document types 2.6, **no new edge, node type or field**; docs
+  `docs/s3dgraphy_core_concepts.rst`, Instance Chains). (1) With N `is_after` SE `is_after` O and dates
+  on the SE, O ends when the event begins and N is born when it ends, if N `changed_from` O or a BR of
+  O is linked to the SE; an event above a unit ends nothing by itself. `unit_life` gains `end_kind`
+  `event`, `end_event`, `start_event`, `start_value`; new `unit_life.passages`, `birth_event`,
+  `event_dates`, `closed_units` and `unit_state` (`api.unit_state`: «in corso: <SE>»); chronology rule
+  `event`; warnings `event_outside_epoch`, `event_ends_before_it_begins`, `event_and_own_start`,
+  `event_and_continuity`. Shared cases `tests/fixtures/event-passage-parity.json`. **Fixed**: the
+  chronology ignored the dates written on an SE and gave it the TPQ of what is below. (2) RDF: an event
+  that produces a unit is also an A4 with `AP7_produced`; the older takes `AP8_disturbed` or
+  `O18_altered` by the range in the CIDOC registry; the importer does not read them back as edges.
+  (3) The simulation is a document, no longer «a 3D simulation (em:RepresentationModel)» (EN and the
+  eight translations); the moving bodies are the semantic shape of the event, animated;
+  `api.simulation_pieces` reads the names in the `.glb`; DTC process kind `simulation`; media type of
+  Alembic (`.abc`). **Changed**: `migrate_legacy_proxies` leaves the shape of an SE on the SE; an SE is
+  no longer listed among the units visible in a model. (4) **Changed**: the glyph of the SE is an
+  hourglass, `node_styles.SE.style.shape` `hourglass` (was `triangle`), solid line, aspect 0.75.
+  `tests/test_col7_levento_stratigrafico.py`.
 - **The newer unit closes the older** (MICRO-COL6, decisions of E.D., 28 December 2026, 08:33;
   connections 1.6.88, node datamodel 1.6.100, translations 1.48, **no new edge, node type or field**;
   docs `docs/s3dgraphy_core_concepts.rst`, Instance Chains). (1) When B `changed_from` A, A lives until
