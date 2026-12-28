@@ -44,13 +44,24 @@ Only stratigraphic units (:class:`StratigraphicNode`, finds included) are
 units here: a document, an extractor, a shape or an RM link resources too.
 A unit named by an edge and absent from the graph is not listed (said, never
 invented). Removed edges and nodes (a tombstone) do not count. Read-only.
+
+**A photograph is not a model** (MICRO-COL9, E.D., 28 December 2026): a unit
+links its photographs with the same ``has_linked_resource``.
+:func:`models_showing` names 3D models only, and :func:`is_model` says what one
+is, once for every client.
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Dict, List, Optional
 
 #: the ways, in the order they are reported
 VIA = ("annotation", "linked_resource", "documentation", "representation_model")
+
+#: the files a scene draws: a mesh, a point cloud, a tileset, a splat
+_MODEL_FILE = re.compile(
+    r"\.(glb|gltf|obj|ply|fbx|stl|dae|blend|3tz|b3dm|pnts|spz|splat|ksplat|sog|las|laz|e57)\Z"
+    r"|(^|/)tileset\.json\Z|^blend://", re.IGNORECASE)
 
 _LINKED = "has_linked_resource"
 _DOCUMENTATION = "has_documentation"
@@ -101,6 +112,30 @@ class _Index:
     def is_document(self, nid: str) -> bool:
         from .nodes.document_node import DocumentNode
         return isinstance(self.nodes.get(nid), DocumentNode)
+
+
+def _is_3d(ix: _Index, nid: str) -> bool:
+    """Does the graph say it is a 3D model: its type, or an RM that holds it."""
+    data = getattr(ix.nodes.get(nid), "data", None) or {}
+    return ("3d_model" in (data.get("resource_type"), data.get("url_type"))
+            or any(ix.is_rm(s) for s in ix.sources(nid, _LINKED)))
+
+
+def is_model(graph: Any, node_id: str, *, index: Optional[_Index] = None) -> bool:
+    """Is this node a 3D model: a representation model, a resource an RM holds,
+    one that says it (``resource_type`` or ``url_type`` ``3d_model``), or whose
+    address or name does (``.glb``, ``tileset.json``…)? A photograph is not.
+    Read-only."""
+    ix = index or _Index(graph)
+    node = ix.nodes.get(node_id)
+    if node is None:
+        return False
+    if ix.is_rm(node_id) or _is_3d(ix, node_id):
+        return True
+    data = getattr(node, "data", None) or {}
+    return any(_MODEL_FILE.search(re.split(r"[?#]", str(x or ""), maxsplit=1)[0])
+               for x in (data.get("url"), data.get("path"), data.get("resolved_path"),
+                         getattr(node, "name", None)))
 
 
 def _rms_of(ix: _Index, model_id: str) -> List[str]:
@@ -222,20 +257,19 @@ def _visible(ix: _Index, model_id: str, rms: List[str]) -> List[Dict[str, Any]]:
     return list(rows.values())
 
 
-def models_showing(graph: Any, unit_id: str) -> List[Dict[str, Any]]:
+def models_showing(graph: Any, unit_id: str, *, index: Optional[_Index] = None
+                   ) -> List[Dict[str, Any]]:
     """The inverse: the 3D models (resources) the unit ``unit_id`` is visible
     in, each once, ``[{model, name, via: [...]}]`` with the same ``via`` as
     :func:`units_visible_in`. A model is a resource some RM or document holds
-    with ``has_linked_resource``, or that the unit itself links. Read-only."""
-    ix = _Index(graph)
+    with ``has_linked_resource``, or that the unit itself links, and that is a
+    3D model (:func:`is_model`): a photograph the unit links, or one it is
+    outlined on, is not listed (MICRO-COL9). ``index`` for a caller that asks
+    about many units. Read-only."""
+    ix = index or _Index(graph)
     if not ix.is_unit(unit_id):
         return []
     candidates: List[str] = []
-
-    def is_3d(nid: str) -> bool:
-        data = getattr(ix.nodes.get(nid), "data", None) or {}
-        return ("3d_model" in (data.get("resource_type"), data.get("url_type"))
-                or any(ix.is_rm(s) for s in ix.sources(nid, _LINKED)))
 
     def model_of_place(place: str) -> List[str]:
         if ix.is_rm(place):
@@ -243,7 +277,7 @@ def models_showing(graph: Any, unit_id: str) -> List[Dict[str, Any]]:
         if ix.is_document(place):
             # a document holds its photographs too: only its 3D models
             return [t for t in ix.targets(place, _LINKED)
-                    if not ix.is_document(t) and not ix.is_rm(t) and is_3d(t)]
+                    if not ix.is_document(t) and not ix.is_rm(t) and _is_3d(ix, t)]
         return [place]
 
     for prop in ix.targets(unit_id, _PROPERTY):
@@ -264,7 +298,9 @@ def models_showing(graph: Any, unit_id: str) -> List[Dict[str, Any]]:
             candidates += model_of_place(rm)
     out: List[Dict[str, Any]] = []
     for model in dict.fromkeys(candidates):
-        rows = [r for r in units_visible_in(graph, model) if r["unit"] == unit_id]
+        if not is_model(graph, model, index=ix):
+            continue
+        rows = [r for r in _visible(ix, model, _rms_of(ix, model)) if r["unit"] == unit_id]
         if rows:
             out.append({"model": model,
                         "name": str(getattr(ix.nodes.get(model), "name", "") or model),
@@ -273,4 +309,4 @@ def models_showing(graph: Any, unit_id: str) -> List[Dict[str, Any]]:
 
 
 __all__ = ["VIA", "units_visible_in", "units_visible_in_rm", "documents_of_rm",
-           "models_showing"]
+           "is_model", "models_showing"]

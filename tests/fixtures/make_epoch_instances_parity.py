@@ -65,6 +65,15 @@ def moved(new, old):
     return ([], [E(new, "changed_from", old)])
 
 
+def lanes(unit, *epochs):
+    """The survivals written on a unit."""
+    return ([], [E(unit, "survive_in_epoch", e) for e in epochs])
+
+
+def continuity(unit, epoch):
+    return ([N(f"{unit}_br", "BR")], [E(f"{unit}_br", "is_after", unit), E(f"{unit}_br", "has_first_epoch", epoch)])
+
+
 def cases():
     pair = units(("US12", "US", "roman"), ("US12b", "US", "late"))
     chain = moved("US12b", "US12")
@@ -92,6 +101,19 @@ def cases():
          [finds, moved("RSF7b", "VSF7"), moved("SF7c", "RSF7b"), proxy("SF7c"),
           model("VSF7", xf(1), sf=True), model("RSF7b", xf(2), sf=True)]),
         ("a unit outside any chain", "US1", [units(("US1", "US", "roman")), proxy("US1")]),
+        # MICRO-COL9: ``epochs`` are lived (unit_life), ``written_epochs`` written
+        ("the moved unit no longer lives in the epochs still written on it", "US12",
+         [pair, chain, lanes("US12", "late", "today")]),
+        ("born in one epoch: the old one is there only", "US12",
+         [units(("US12", "US", "late"), ("US12b", "US", "late")), chain, lanes("US12", "today")]),
+        ("a virtual unit lives in its epoch: the survival written is not lived", "USV1",
+         [units(("USV1", "USVs", "roman")), lanes("USV1", "late")]),
+        ("closed by a continuity: the epochs between are lived", "US1",
+         [units(("US1", "US", "roman")), continuity("US1", "late"), lanes("US1", "today")]),
+        ("no birth epoch: what is written is its only word", "US1",
+         [([N("US1", "US")], []), lanes("US1", "late")]),
+        ("a survival in an epoch without dates is written, not lived", "US1",
+         [units(("US1", "US", "roman")), ([N("undated", "EpochNode")], []), lanes("US1", "undated", "today")]),
     ]
 
 
@@ -111,6 +133,7 @@ def build():
                     "units_without_3d": without})
     return {"about": "MICRO-COL5 (1e): the instance chains s3dgraphy.spatiotemporal.epoch_instances and EMStudio "
                      "epoch-instances.ts read alike. The first placement with a transform is the position in force. "
+                     "MICRO-COL9: epochs are the ones the unit lives in, written_epochs the ones written on it. "
                      "Written by make_epoch_instances_parity.py.", "cases": out}
 
 

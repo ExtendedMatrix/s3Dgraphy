@@ -195,7 +195,7 @@ def test_a_real_unit_without_continuity_is_still_existing_never_unknown():
     assert life["status"] == "still_existing"
     assert life["epochs"] == ["II", "PA", "XX", "E13", "E15"]
     assert life["redundant"] == ["PA"] and life["contradicting"] == []
-    assert "still existing" in life["why"] and "II A.D." in life["why"]
+    assert "ancora esistente" in life["why"] and "II A.D." in life["why"]
     # MICRO-LG3: the end is OPEN — it reaches today, not the limit of XX
     assert (life["end_value"], life["end_kind"]) == (None, "open")
     e = resolve_provenance(g, "SU1", END)

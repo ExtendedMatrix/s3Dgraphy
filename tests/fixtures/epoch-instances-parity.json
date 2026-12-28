@@ -1,5 +1,5 @@
 {
- "about": "MICRO-COL5 (1e): the instance chains s3dgraphy.spatiotemporal.epoch_instances and EMStudio epoch-instances.ts read alike. The first placement with a transform is the position in force. Written by make_epoch_instances_parity.py.",
+ "about": "MICRO-COL5 (1e): the instance chains s3dgraphy.spatiotemporal.epoch_instances and EMStudio epoch-instances.ts read alike. The first placement with a transform is the position in force. MICRO-COL9: epochs are the ones the unit lives in, written_epochs the ones written on it. Written by make_epoch_instances_parity.py.",
  "cases": [
   {
    "name": "US → US b: the pose on the proxy of the new unit, one geometry",
@@ -184,6 +184,9 @@
      "epochs": [
       "roman"
      ],
+     "written_epochs": [
+      "roman"
+     ],
      "conservation_state": null,
      "placements": [],
      "geometry": "US12_geo",
@@ -195,6 +198,10 @@
      "node_type": "US",
      "first_epoch": "late",
      "epochs": [
+      "late",
+      "today"
+     ],
+     "written_epochs": [
       "late"
      ],
      "conservation_state": null,
@@ -431,6 +438,9 @@
      "epochs": [
       "roman"
      ],
+     "written_epochs": [
+      "roman"
+     ],
      "conservation_state": null,
      "placements": [],
      "geometry": "US12_geo",
@@ -442,6 +452,10 @@
      "node_type": "US",
      "first_epoch": "late",
      "epochs": [
+      "late",
+      "today"
+     ],
+     "written_epochs": [
       "late"
      ],
      "conservation_state": null,
@@ -705,6 +719,9 @@
      "epochs": [
       "roman"
      ],
+     "written_epochs": [
+      "roman"
+     ],
      "conservation_state": null,
      "placements": [],
      "geometry": "US12_geo",
@@ -716,6 +733,10 @@
      "node_type": "US",
      "first_epoch": "late",
      "epochs": [
+      "late",
+      "today"
+     ],
+     "written_epochs": [
       "late"
      ],
      "conservation_state": null,
@@ -952,6 +973,9 @@
      "epochs": [
       "roman"
      ],
+     "written_epochs": [
+      "roman"
+     ],
      "conservation_state": null,
      "placements": [],
      "geometry": "US12_geo",
@@ -963,6 +987,10 @@
      "node_type": "US",
      "first_epoch": "late",
      "epochs": [
+      "late",
+      "today"
+     ],
+     "written_epochs": [
       "late"
      ],
      "conservation_state": null,
@@ -1183,6 +1211,9 @@
      "epochs": [
       "roman"
      ],
+     "written_epochs": [
+      "roman"
+     ],
      "conservation_state": null,
      "placements": [],
      "geometry": "US12_geo",
@@ -1194,6 +1225,10 @@
      "node_type": "US",
      "first_epoch": "late",
      "epochs": [
+      "late",
+      "today"
+     ],
+     "written_epochs": [
       "late"
      ],
      "conservation_state": null,
@@ -1473,6 +1508,9 @@
      "epochs": [
       "roman"
      ],
+     "written_epochs": [
+      "roman"
+     ],
      "conservation_state": null,
      "placements": [],
      "geometry": "US12_geo",
@@ -1484,6 +1522,10 @@
      "node_type": "US",
      "first_epoch": "late",
      "epochs": [
+      "late",
+      "today"
+     ],
+     "written_epochs": [
       "late"
      ],
      "conservation_state": null,
@@ -1750,6 +1792,9 @@
      "epochs": [
       "roman"
      ],
+     "written_epochs": [
+      "roman"
+     ],
      "conservation_state": null,
      "placements": [
       {
@@ -1792,6 +1837,10 @@
      "node_type": "US",
      "first_epoch": "late",
      "epochs": [
+      "late",
+      "today"
+     ],
+     "written_epochs": [
       "late"
      ],
      "conservation_state": null,
@@ -1952,6 +2001,9 @@
      "epochs": [
       "roman"
      ],
+     "written_epochs": [
+      "roman"
+     ],
      "conservation_state": null,
      "placements": [],
      "geometry": null,
@@ -1963,6 +2015,10 @@
      "node_type": "US",
      "first_epoch": "late",
      "epochs": [
+      "late",
+      "today"
+     ],
+     "written_epochs": [
       "late"
      ],
      "conservation_state": null,
@@ -2248,6 +2304,9 @@
      "epochs": [
       "roman"
      ],
+     "written_epochs": [
+      "roman"
+     ],
      "conservation_state": null,
      "placements": [],
      "geometry": "US12_geo",
@@ -2259,6 +2318,10 @@
      "node_type": "US",
      "first_epoch": "late",
      "epochs": [
+      "late",
+      "today"
+     ],
+     "written_epochs": [
       "late"
      ],
      "conservation_state": null,
@@ -2437,6 +2500,9 @@
      "epochs": [
       "roman"
      ],
+     "written_epochs": [
+      "roman"
+     ],
      "conservation_state": null,
      "placements": [],
      "geometry": "US12_geo",
@@ -2448,6 +2514,10 @@
      "node_type": "US",
      "first_epoch": "late",
      "epochs": [
+      "late",
+      "today"
+     ],
+     "written_epochs": [
       "late"
      ],
      "conservation_state": null,
@@ -2699,6 +2769,9 @@
      "epochs": [
       "roman"
      ],
+     "written_epochs": [
+      "roman"
+     ],
      "conservation_state": null,
      "placements": [
       {
@@ -2743,6 +2816,9 @@
      "epochs": [
       "late"
      ],
+     "written_epochs": [
+      "late"
+     ],
      "conservation_state": null,
      "placements": [
       {
@@ -2785,6 +2861,9 @@
      "node_type": "SF",
      "first_epoch": "today",
      "epochs": [
+      "today"
+     ],
+     "written_epochs": [
       "today"
      ],
      "conservation_state": null,
@@ -2919,6 +2998,11 @@
      "node_type": "US",
      "first_epoch": "roman",
      "epochs": [
+      "roman",
+      "late",
+      "today"
+     ],
+     "written_epochs": [
       "roman"
      ],
      "conservation_state": null,
@@ -2937,6 +3021,678 @@
     "empty": [],
     "none": [],
     "without": []
+   }
+  },
+  {
+   "name": "the moved unit no longer lives in the epochs still written on it",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b",
+      "node_type": "US",
+      "name": "US12b",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US12_has_first_epoch_roman",
+      "source": "US12",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_has_first_epoch_late",
+      "source": "US12b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_changed_from_US12",
+      "source": "US12b",
+      "target": "US12",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "US12_survive_in_epoch_late",
+      "source": "US12",
+      "target": "late",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US12_survive_in_epoch_today",
+      "source": "US12",
+      "target": "today",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US12",
+   "expect": [
+    {
+     "id": "US12",
+     "name": "US12",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "written_epochs": [
+      "roman",
+      "late",
+      "today"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": null,
+     "geometry_from": null
+    },
+    {
+     "id": "US12b",
+     "name": "US12b",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late",
+      "today"
+     ],
+     "written_epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": null,
+     "geometry_from": null
+    }
+   ],
+   "has_proxy": {
+    "US12": false,
+    "US12b": false
+   },
+   "units_without_3d": {
+    "with": [],
+    "empty": [],
+    "none": [
+     "US12",
+     "US12b"
+    ],
+    "without": [
+     "US12",
+     "US12b"
+    ]
+   }
+  },
+  {
+   "name": "born in one epoch: the old one is there only",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12b",
+      "node_type": "US",
+      "name": "US12b",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US12_has_first_epoch_late",
+      "source": "US12",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_has_first_epoch_late",
+      "source": "US12b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12b_changed_from_US12",
+      "source": "US12b",
+      "target": "US12",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "US12_survive_in_epoch_today",
+      "source": "US12",
+      "target": "today",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US12",
+   "expect": [
+    {
+     "id": "US12",
+     "name": "US12",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late"
+     ],
+     "written_epochs": [
+      "late",
+      "today"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": null,
+     "geometry_from": null
+    },
+    {
+     "id": "US12b",
+     "name": "US12b",
+     "node_type": "US",
+     "first_epoch": "late",
+     "epochs": [
+      "late",
+      "today"
+     ],
+     "written_epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": null,
+     "geometry_from": null
+    }
+   ],
+   "has_proxy": {
+    "US12": false,
+    "US12b": false
+   },
+   "units_without_3d": {
+    "with": [],
+    "empty": [],
+    "none": [
+     "US12",
+     "US12b"
+    ],
+    "without": [
+     "US12",
+     "US12b"
+    ]
+   }
+  },
+  {
+   "name": "a virtual unit lives in its epoch: the survival written is not lived",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "USV1",
+      "node_type": "USVs",
+      "name": "USV1",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "USV1_has_first_epoch_roman",
+      "source": "USV1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "USV1_survive_in_epoch_late",
+      "source": "USV1",
+      "target": "late",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "USV1",
+   "expect": [
+    {
+     "id": "USV1",
+     "name": "USV1",
+     "node_type": "USVs",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman"
+     ],
+     "written_epochs": [
+      "roman",
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": null,
+     "geometry_from": null
+    }
+   ],
+   "has_proxy": {
+    "USV1": false
+   },
+   "units_without_3d": {
+    "with": [],
+    "empty": [],
+    "none": [
+     "USV1"
+    ],
+    "without": [
+     "USV1"
+    ]
+   }
+  },
+  {
+   "name": "closed by a continuity: the epochs between are lived",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1_br",
+      "node_type": "BR",
+      "name": "US1_br",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_br_is_after_US1",
+      "source": "US1_br",
+      "target": "US1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "US1_br_has_first_epoch_late",
+      "source": "US1_br",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_today",
+      "source": "US1",
+      "target": "today",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": [
+    {
+     "id": "US1",
+     "name": "US1",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman",
+      "late"
+     ],
+     "written_epochs": [
+      "roman",
+      "today"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": null,
+     "geometry_from": null
+    }
+   ],
+   "has_proxy": {
+    "US1": false
+   },
+   "units_without_3d": {
+    "with": [],
+    "empty": [],
+    "none": [
+     "US1"
+    ],
+    "without": [
+     "US1"
+    ]
+   }
+  },
+  {
+   "name": "no birth epoch: what is written is its only word",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_survive_in_epoch_late",
+      "source": "US1",
+      "target": "late",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": [
+    {
+     "id": "US1",
+     "name": "US1",
+     "node_type": "US",
+     "first_epoch": null,
+     "epochs": [
+      "late"
+     ],
+     "written_epochs": [
+      "late"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": null,
+     "geometry_from": null
+    }
+   ],
+   "has_proxy": {
+    "US1": false
+   },
+   "units_without_3d": {
+    "with": [],
+    "empty": [],
+    "none": [
+     "US1"
+    ],
+    "without": [
+     "US1"
+    ]
+   }
+  },
+  {
+   "name": "a survival in an epoch without dates is written, not lived",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "undated",
+      "node_type": "EpochNode",
+      "name": "undated",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_undated",
+      "source": "US1",
+      "target": "undated",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_today",
+      "source": "US1",
+      "target": "today",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": [
+    {
+     "id": "US1",
+     "name": "US1",
+     "node_type": "US",
+     "first_epoch": "roman",
+     "epochs": [
+      "roman",
+      "late",
+      "today"
+     ],
+     "written_epochs": [
+      "roman",
+      "undated",
+      "today"
+     ],
+     "conservation_state": null,
+     "placements": [],
+     "geometry": null,
+     "geometry_from": null
+    }
+   ],
+   "has_proxy": {
+    "US1": false
+   },
+   "units_without_3d": {
+    "with": [],
+    "empty": [],
+    "none": [
+     "US1"
+    ],
+    "without": [
+     "US1"
+    ]
    }
   }
  ]

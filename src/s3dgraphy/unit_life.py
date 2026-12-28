@@ -811,7 +811,7 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
         # of the latest epoch the graph holds
         out.update(status="still_existing", end_value=None, end_origin=None,
                    end_chain=[unit_id], end_kind="open", end_limit_of=None,
-                   why=f"viva da {name(birth)}, nessun continuity → still existing, fino a oggi")
+                   why=f"viva da {name(birth)}, nessun continuity → ancora esistente, fino a oggi")
     else:
         ev = ends.get(birth)
         out.update(status="birth_only", end_value=ev, end_origin=birth,

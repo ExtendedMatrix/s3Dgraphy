@@ -309,7 +309,7 @@ def _poses_of(graph: Any, geometry_props: List[Any]) -> Tuple[List[Any], List[st
 _RM_EDGES = ("has_representation_model", "has_representation_model_sf")
 
 
-def epoch_instances(graph: Any, node_id: str) -> List[Dict[str, Any]]:
+def epoch_instances(graph: Any, node_id: str, *, index: Any = None) -> List[Dict[str, Any]]:
     """The INSTANCES of one object across the epochs (MICRO special find e fine
     dell'unità, part 4, E.D. 23 Oct 2026: «lo stesso SF si istanzia più volte
     nel tempo, con coordinate e stato di conservazione diversi per epoca»).
@@ -336,8 +336,19 @@ def epoch_instances(graph: Any, node_id: str) -> List[Dict[str, Any]]:
     (``has_representation_model_sf``). ``unit ─has_representation_model→ RM``
     with a transform is the form of the older files: read, never written.
 
-    Each record: ``{id, name, node_type, first_epoch, epochs, conservation_state,
-    placements, geometry, geometry_from}`` — ``placements`` where it stands
+    WHICH EPOCHS (MICRO-COL9, E.D. 28 Dec 2026): ``epochs`` are those the unit
+    LIVES in, computed by :func:`s3dgraphy.unit_life.unit_life`, oldest first,
+    mothers included — a unit is there until the one that ``changed_from`` it,
+    or a continuity, takes it away. ``written_epochs`` are those written on it
+    (``has_first_epoch``, then ``survive_in_epoch``), as the edges give them:
+    where the two differ there is something to clean, or to read (the
+    ``redundant`` and ``contradicting`` of ``unit_life``). The edges are not
+    touched. A unit with no birth epoch, and a node that has no life of its own
+    (a functional unit, a site), have only what is written: the two are equal.
+
+    Each record: ``{id, name, node_type, first_epoch, epochs, written_epochs,
+    conservation_state, placements, geometry, geometry_from}`` — ``placements``
+    where it stands
     (``{model, node_type, transform}``, the transform as stored, None when the
     model has none): ``model`` is the id of the node that holds it, the find's
     model, the SemanticShape of the pose (``node_type`` ``semantic_shape``) or
@@ -347,7 +358,23 @@ def epoch_instances(graph: Any, node_id: str) -> List[Dict[str, Any]]:
     it is drawn with: its own, else the nearest in the chain that has one — the
     proxy's geometry is ONE, the position is per instance.
 
-    ``[]`` for an unknown id; a unit outside any chain is a chain of one."""
+    ``[]`` for an unknown id; a unit outside any chain is a chain of one.
+    ``index`` (a ``resolvers.provenance.EdgeIndex`` of this graph) for a caller
+    that asks about many units."""
+    from .nodes.stratigraphic_node import StratigraphicNode
+    from .resolvers.provenance import _ix
+    from .unit_life import unit_life
+    records = _chain(graph, node_id)
+    ix = _ix(graph, index)
+    for r in records:
+        if r["first_epoch"] and r["node_type"] not in ("BR", "SE") \
+                and isinstance(ix.node(r["id"]), StratigraphicNode):
+            r["epochs"] = list(unit_life(graph, r["id"], index=ix)["epochs"]) or r["epochs"]
+    return records
+
+
+def _chain(graph: Any, node_id: str) -> List[Dict[str, Any]]:
+    """The records of :func:`epoch_instances` with the epochs as written."""
     if graph.find_node_by_id(node_id) is None:
         return []
     links: Dict[str, List[str]] = {}
@@ -398,6 +425,7 @@ def epoch_instances(graph: Any, node_id: str) -> List[Dict[str, Any]]:
             "node_type": getattr(node, "node_type", None),
             "first_epoch": first,
             "epochs": epochs,
+            "written_epochs": list(epochs),
             "conservation_state": (getattr(states[0], "value", None) if states else None),
             "placements": placements,
             "geometry": geoms[0].node_id if geoms else None,
@@ -418,7 +446,7 @@ def geometry_source(graph: Any, unit_id: str) -> Optional[str]:
     """The unit whose geometry draws ``unit_id`` (``geometry_from`` of its
     record in :func:`epoch_instances`): itself, another instance of its
     chain, or None."""
-    return next((r["geometry_from"] for r in epoch_instances(graph, unit_id)
+    return next((r["geometry_from"] for r in _chain(graph, unit_id)
                  if r["id"] == unit_id), None)
 
 

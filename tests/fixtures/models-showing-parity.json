@@ -1,0 +1,1545 @@
+{
+ "about": "MICRO-COL9: the models a unit is visible in, as s3dgraphy.visible_in.models_showing and EMStudio's «Visible in» read them. Written by make_models_showing_parity.py.",
+ "cases": [
+  {
+   "name": "a photograph the unit links is not a model",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "DOC",
+      "node_type": "document",
+      "name": "DOC",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "said",
+      "node_type": "resource",
+      "name": "said",
+      "description": "",
+      "data": {
+       "url": "https://example.org/viewer/12",
+       "resource_type": "3d_model"
+      }
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "models/wall.GLB?v=2#a"
+      }
+     },
+     {
+      "id": "held",
+      "node_type": "resource",
+      "name": "held",
+      "description": "",
+      "data": {
+       "url": "models/12"
+      }
+     },
+     {
+      "id": "tiles",
+      "node_type": "resource",
+      "name": "tiles",
+      "description": "",
+      "data": {
+       "url": "tiles/trench/tileset.json"
+      }
+     },
+     {
+      "id": "blend",
+      "node_type": "resource",
+      "name": "blend",
+      "description": "",
+      "data": {
+       "url": "blend://scene/wall"
+      }
+     },
+     {
+      "id": "named",
+      "node_type": "resource",
+      "name": "wall.obj",
+      "description": "",
+      "data": {
+       "url": "files/77"
+      }
+     },
+     {
+      "id": "photo",
+      "node_type": "resource",
+      "name": "photo",
+      "description": "",
+      "data": {
+       "url": "photos/wall.jpg",
+       "resource_type": "image"
+      }
+     },
+     {
+      "id": "bare",
+      "node_type": "resource",
+      "name": "bare",
+      "description": "",
+      "data": {
+       "url": "files/78"
+      }
+     },
+     {
+      "id": "fake",
+      "node_type": "resource",
+      "name": "fake",
+      "description": "",
+      "data": {
+       "url": "photos/wall.glb.jpg"
+      }
+     },
+     {
+      "id": "json",
+      "node_type": "resource",
+      "name": "json",
+      "description": "",
+      "data": {
+       "url": "data/my_tileset.json"
+      }
+     },
+     {
+      "id": "region",
+      "node_type": "annotation_region",
+      "name": "region",
+      "description": "",
+      "data": {
+       "geometry_kind": "polygon"
+      }
+     },
+     {
+      "id": "D.1",
+      "node_type": "extractor",
+      "name": "D.1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "height",
+      "node_type": "property",
+      "name": "height",
+      "description": "",
+      "data": {
+       "property_type": "height"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_linked_resource_photo",
+      "source": "US1",
+      "target": "photo",
+      "edge_type": "has_linked_resource"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": [],
+   "is_model": {
+    "said": true,
+    "glb": true,
+    "held": false,
+    "tiles": true,
+    "blend": true,
+    "named": true,
+    "photo": false,
+    "bare": false,
+    "fake": false,
+    "json": false
+   }
+  },
+  {
+   "name": "a photograph and a model: the model only",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "DOC",
+      "node_type": "document",
+      "name": "DOC",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "said",
+      "node_type": "resource",
+      "name": "said",
+      "description": "",
+      "data": {
+       "url": "https://example.org/viewer/12",
+       "resource_type": "3d_model"
+      }
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "models/wall.GLB?v=2#a"
+      }
+     },
+     {
+      "id": "held",
+      "node_type": "resource",
+      "name": "held",
+      "description": "",
+      "data": {
+       "url": "models/12"
+      }
+     },
+     {
+      "id": "tiles",
+      "node_type": "resource",
+      "name": "tiles",
+      "description": "",
+      "data": {
+       "url": "tiles/trench/tileset.json"
+      }
+     },
+     {
+      "id": "blend",
+      "node_type": "resource",
+      "name": "blend",
+      "description": "",
+      "data": {
+       "url": "blend://scene/wall"
+      }
+     },
+     {
+      "id": "named",
+      "node_type": "resource",
+      "name": "wall.obj",
+      "description": "",
+      "data": {
+       "url": "files/77"
+      }
+     },
+     {
+      "id": "photo",
+      "node_type": "resource",
+      "name": "photo",
+      "description": "",
+      "data": {
+       "url": "photos/wall.jpg",
+       "resource_type": "image"
+      }
+     },
+     {
+      "id": "bare",
+      "node_type": "resource",
+      "name": "bare",
+      "description": "",
+      "data": {
+       "url": "files/78"
+      }
+     },
+     {
+      "id": "fake",
+      "node_type": "resource",
+      "name": "fake",
+      "description": "",
+      "data": {
+       "url": "photos/wall.glb.jpg"
+      }
+     },
+     {
+      "id": "json",
+      "node_type": "resource",
+      "name": "json",
+      "description": "",
+      "data": {
+       "url": "data/my_tileset.json"
+      }
+     },
+     {
+      "id": "region",
+      "node_type": "annotation_region",
+      "name": "region",
+      "description": "",
+      "data": {
+       "geometry_kind": "polygon"
+      }
+     },
+     {
+      "id": "D.1",
+      "node_type": "extractor",
+      "name": "D.1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "height",
+      "node_type": "property",
+      "name": "height",
+      "description": "",
+      "data": {
+       "property_type": "height"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_linked_resource_photo",
+      "source": "US1",
+      "target": "photo",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_linked_resource_said",
+      "source": "US1",
+      "target": "said",
+      "edge_type": "has_linked_resource"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": [
+    {
+     "model": "said",
+     "name": "said",
+     "via": [
+      "linked_resource"
+     ]
+    }
+   ],
+   "is_model": {
+    "said": true,
+    "glb": true,
+    "held": false,
+    "tiles": true,
+    "blend": true,
+    "named": true,
+    "photo": false,
+    "bare": false,
+    "fake": false,
+    "json": false
+   }
+  },
+  {
+   "name": "everything linked: a model by its type, its RM, its address or its name",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "DOC",
+      "node_type": "document",
+      "name": "DOC",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "said",
+      "node_type": "resource",
+      "name": "said",
+      "description": "",
+      "data": {
+       "url": "https://example.org/viewer/12",
+       "resource_type": "3d_model"
+      }
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "models/wall.GLB?v=2#a"
+      }
+     },
+     {
+      "id": "held",
+      "node_type": "resource",
+      "name": "held",
+      "description": "",
+      "data": {
+       "url": "models/12"
+      }
+     },
+     {
+      "id": "tiles",
+      "node_type": "resource",
+      "name": "tiles",
+      "description": "",
+      "data": {
+       "url": "tiles/trench/tileset.json"
+      }
+     },
+     {
+      "id": "blend",
+      "node_type": "resource",
+      "name": "blend",
+      "description": "",
+      "data": {
+       "url": "blend://scene/wall"
+      }
+     },
+     {
+      "id": "named",
+      "node_type": "resource",
+      "name": "wall.obj",
+      "description": "",
+      "data": {
+       "url": "files/77"
+      }
+     },
+     {
+      "id": "photo",
+      "node_type": "resource",
+      "name": "photo",
+      "description": "",
+      "data": {
+       "url": "photos/wall.jpg",
+       "resource_type": "image"
+      }
+     },
+     {
+      "id": "bare",
+      "node_type": "resource",
+      "name": "bare",
+      "description": "",
+      "data": {
+       "url": "files/78"
+      }
+     },
+     {
+      "id": "fake",
+      "node_type": "resource",
+      "name": "fake",
+      "description": "",
+      "data": {
+       "url": "photos/wall.glb.jpg"
+      }
+     },
+     {
+      "id": "json",
+      "node_type": "resource",
+      "name": "json",
+      "description": "",
+      "data": {
+       "url": "data/my_tileset.json"
+      }
+     },
+     {
+      "id": "region",
+      "node_type": "annotation_region",
+      "name": "region",
+      "description": "",
+      "data": {
+       "geometry_kind": "polygon"
+      }
+     },
+     {
+      "id": "D.1",
+      "node_type": "extractor",
+      "name": "D.1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "height",
+      "node_type": "property",
+      "name": "height",
+      "description": "",
+      "data": {
+       "property_type": "height"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_linked_resource_said",
+      "source": "US1",
+      "target": "said",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_linked_resource_glb",
+      "source": "US1",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_linked_resource_held",
+      "source": "US1",
+      "target": "held",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_linked_resource_tiles",
+      "source": "US1",
+      "target": "tiles",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_linked_resource_blend",
+      "source": "US1",
+      "target": "blend",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_linked_resource_named",
+      "source": "US1",
+      "target": "named",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_linked_resource_photo",
+      "source": "US1",
+      "target": "photo",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_linked_resource_bare",
+      "source": "US1",
+      "target": "bare",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_linked_resource_fake",
+      "source": "US1",
+      "target": "fake",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_linked_resource_json",
+      "source": "US1",
+      "target": "json",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "RM_has_linked_resource_held",
+      "source": "RM",
+      "target": "held",
+      "edge_type": "has_linked_resource"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": [
+    {
+     "model": "said",
+     "name": "said",
+     "via": [
+      "linked_resource"
+     ]
+    },
+    {
+     "model": "glb",
+     "name": "glb",
+     "via": [
+      "linked_resource"
+     ]
+    },
+    {
+     "model": "held",
+     "name": "held",
+     "via": [
+      "linked_resource"
+     ]
+    },
+    {
+     "model": "tiles",
+     "name": "tiles",
+     "via": [
+      "linked_resource"
+     ]
+    },
+    {
+     "model": "blend",
+     "name": "blend",
+     "via": [
+      "linked_resource"
+     ]
+    },
+    {
+     "model": "named",
+     "name": "wall.obj",
+     "via": [
+      "linked_resource"
+     ]
+    }
+   ],
+   "is_model": {
+    "said": true,
+    "glb": true,
+    "held": true,
+    "tiles": true,
+    "blend": true,
+    "named": true,
+    "photo": false,
+    "bare": false,
+    "fake": false,
+    "json": false
+   }
+  },
+  {
+   "name": "the unit is outlined on a photograph",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "DOC",
+      "node_type": "document",
+      "name": "DOC",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "said",
+      "node_type": "resource",
+      "name": "said",
+      "description": "",
+      "data": {
+       "url": "https://example.org/viewer/12",
+       "resource_type": "3d_model"
+      }
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "models/wall.GLB?v=2#a"
+      }
+     },
+     {
+      "id": "held",
+      "node_type": "resource",
+      "name": "held",
+      "description": "",
+      "data": {
+       "url": "models/12"
+      }
+     },
+     {
+      "id": "tiles",
+      "node_type": "resource",
+      "name": "tiles",
+      "description": "",
+      "data": {
+       "url": "tiles/trench/tileset.json"
+      }
+     },
+     {
+      "id": "blend",
+      "node_type": "resource",
+      "name": "blend",
+      "description": "",
+      "data": {
+       "url": "blend://scene/wall"
+      }
+     },
+     {
+      "id": "named",
+      "node_type": "resource",
+      "name": "wall.obj",
+      "description": "",
+      "data": {
+       "url": "files/77"
+      }
+     },
+     {
+      "id": "photo",
+      "node_type": "resource",
+      "name": "photo",
+      "description": "",
+      "data": {
+       "url": "photos/wall.jpg",
+       "resource_type": "image"
+      }
+     },
+     {
+      "id": "bare",
+      "node_type": "resource",
+      "name": "bare",
+      "description": "",
+      "data": {
+       "url": "files/78"
+      }
+     },
+     {
+      "id": "fake",
+      "node_type": "resource",
+      "name": "fake",
+      "description": "",
+      "data": {
+       "url": "photos/wall.glb.jpg"
+      }
+     },
+     {
+      "id": "json",
+      "node_type": "resource",
+      "name": "json",
+      "description": "",
+      "data": {
+       "url": "data/my_tileset.json"
+      }
+     },
+     {
+      "id": "region",
+      "node_type": "annotation_region",
+      "name": "region",
+      "description": "",
+      "data": {
+       "geometry_kind": "polygon"
+      }
+     },
+     {
+      "id": "D.1",
+      "node_type": "extractor",
+      "name": "D.1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "height",
+      "node_type": "property",
+      "name": "height",
+      "description": "",
+      "data": {
+       "property_type": "height"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_property_height",
+      "source": "US1",
+      "target": "height",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "height_has_data_provenance_D.1",
+      "source": "height",
+      "target": "D.1",
+      "edge_type": "has_data_provenance"
+     },
+     {
+      "id": "D.1_extracted_from_region",
+      "source": "D.1",
+      "target": "region",
+      "edge_type": "extracted_from"
+     },
+     {
+      "id": "region_is_on_resource_photo",
+      "source": "region",
+      "target": "photo",
+      "edge_type": "is_on_resource"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": [],
+   "is_model": {
+    "said": true,
+    "glb": true,
+    "held": false,
+    "tiles": true,
+    "blend": true,
+    "named": true,
+    "photo": false,
+    "bare": false,
+    "fake": false,
+    "json": false
+   }
+  },
+  {
+   "name": "the unit is measured on a model",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "DOC",
+      "node_type": "document",
+      "name": "DOC",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "said",
+      "node_type": "resource",
+      "name": "said",
+      "description": "",
+      "data": {
+       "url": "https://example.org/viewer/12",
+       "resource_type": "3d_model"
+      }
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "models/wall.GLB?v=2#a"
+      }
+     },
+     {
+      "id": "held",
+      "node_type": "resource",
+      "name": "held",
+      "description": "",
+      "data": {
+       "url": "models/12"
+      }
+     },
+     {
+      "id": "tiles",
+      "node_type": "resource",
+      "name": "tiles",
+      "description": "",
+      "data": {
+       "url": "tiles/trench/tileset.json"
+      }
+     },
+     {
+      "id": "blend",
+      "node_type": "resource",
+      "name": "blend",
+      "description": "",
+      "data": {
+       "url": "blend://scene/wall"
+      }
+     },
+     {
+      "id": "named",
+      "node_type": "resource",
+      "name": "wall.obj",
+      "description": "",
+      "data": {
+       "url": "files/77"
+      }
+     },
+     {
+      "id": "photo",
+      "node_type": "resource",
+      "name": "photo",
+      "description": "",
+      "data": {
+       "url": "photos/wall.jpg",
+       "resource_type": "image"
+      }
+     },
+     {
+      "id": "bare",
+      "node_type": "resource",
+      "name": "bare",
+      "description": "",
+      "data": {
+       "url": "files/78"
+      }
+     },
+     {
+      "id": "fake",
+      "node_type": "resource",
+      "name": "fake",
+      "description": "",
+      "data": {
+       "url": "photos/wall.glb.jpg"
+      }
+     },
+     {
+      "id": "json",
+      "node_type": "resource",
+      "name": "json",
+      "description": "",
+      "data": {
+       "url": "data/my_tileset.json"
+      }
+     },
+     {
+      "id": "region",
+      "node_type": "annotation_region",
+      "name": "region",
+      "description": "",
+      "data": {
+       "geometry_kind": "polygon"
+      }
+     },
+     {
+      "id": "D.1",
+      "node_type": "extractor",
+      "name": "D.1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "height",
+      "node_type": "property",
+      "name": "height",
+      "description": "",
+      "data": {
+       "property_type": "height"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_property_height",
+      "source": "US1",
+      "target": "height",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "height_has_data_provenance_D.1",
+      "source": "height",
+      "target": "D.1",
+      "edge_type": "has_data_provenance"
+     },
+     {
+      "id": "D.1_extracted_from_region",
+      "source": "D.1",
+      "target": "region",
+      "edge_type": "extracted_from"
+     },
+     {
+      "id": "region_is_on_resource_glb",
+      "source": "region",
+      "target": "glb",
+      "edge_type": "is_on_resource"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": [
+    {
+     "model": "glb",
+     "name": "glb",
+     "via": [
+      "annotation"
+     ]
+    }
+   ],
+   "is_model": {
+    "said": true,
+    "glb": true,
+    "held": false,
+    "tiles": true,
+    "blend": true,
+    "named": true,
+    "photo": false,
+    "bare": false,
+    "fake": false,
+    "json": false
+   }
+  },
+  {
+   "name": "the document holds a photograph and a model",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "DOC",
+      "node_type": "document",
+      "name": "DOC",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "said",
+      "node_type": "resource",
+      "name": "said",
+      "description": "",
+      "data": {
+       "url": "https://example.org/viewer/12",
+       "resource_type": "3d_model"
+      }
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "models/wall.GLB?v=2#a"
+      }
+     },
+     {
+      "id": "held",
+      "node_type": "resource",
+      "name": "held",
+      "description": "",
+      "data": {
+       "url": "models/12"
+      }
+     },
+     {
+      "id": "tiles",
+      "node_type": "resource",
+      "name": "tiles",
+      "description": "",
+      "data": {
+       "url": "tiles/trench/tileset.json"
+      }
+     },
+     {
+      "id": "blend",
+      "node_type": "resource",
+      "name": "blend",
+      "description": "",
+      "data": {
+       "url": "blend://scene/wall"
+      }
+     },
+     {
+      "id": "named",
+      "node_type": "resource",
+      "name": "wall.obj",
+      "description": "",
+      "data": {
+       "url": "files/77"
+      }
+     },
+     {
+      "id": "photo",
+      "node_type": "resource",
+      "name": "photo",
+      "description": "",
+      "data": {
+       "url": "photos/wall.jpg",
+       "resource_type": "image"
+      }
+     },
+     {
+      "id": "bare",
+      "node_type": "resource",
+      "name": "bare",
+      "description": "",
+      "data": {
+       "url": "files/78"
+      }
+     },
+     {
+      "id": "fake",
+      "node_type": "resource",
+      "name": "fake",
+      "description": "",
+      "data": {
+       "url": "photos/wall.glb.jpg"
+      }
+     },
+     {
+      "id": "json",
+      "node_type": "resource",
+      "name": "json",
+      "description": "",
+      "data": {
+       "url": "data/my_tileset.json"
+      }
+     },
+     {
+      "id": "region",
+      "node_type": "annotation_region",
+      "name": "region",
+      "description": "",
+      "data": {
+       "geometry_kind": "polygon"
+      }
+     },
+     {
+      "id": "D.1",
+      "node_type": "extractor",
+      "name": "D.1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "height",
+      "node_type": "property",
+      "name": "height",
+      "description": "",
+      "data": {
+       "property_type": "height"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_documentation_DOC",
+      "source": "US1",
+      "target": "DOC",
+      "edge_type": "has_documentation"
+     },
+     {
+      "id": "DOC_has_linked_resource_photo",
+      "source": "DOC",
+      "target": "photo",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "DOC_has_linked_resource_said",
+      "source": "DOC",
+      "target": "said",
+      "edge_type": "has_linked_resource"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": [
+    {
+     "model": "said",
+     "name": "said",
+     "via": [
+      "documentation"
+     ]
+    }
+   ],
+   "is_model": {
+    "said": true,
+    "glb": true,
+    "held": false,
+    "tiles": true,
+    "blend": true,
+    "named": true,
+    "photo": false,
+    "bare": false,
+    "fake": false,
+    "json": false
+   }
+  },
+  {
+   "name": "an older file: the unit bound to the RM",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "DOC",
+      "node_type": "document",
+      "name": "DOC",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "said",
+      "node_type": "resource",
+      "name": "said",
+      "description": "",
+      "data": {
+       "url": "https://example.org/viewer/12",
+       "resource_type": "3d_model"
+      }
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "models/wall.GLB?v=2#a"
+      }
+     },
+     {
+      "id": "held",
+      "node_type": "resource",
+      "name": "held",
+      "description": "",
+      "data": {
+       "url": "models/12"
+      }
+     },
+     {
+      "id": "tiles",
+      "node_type": "resource",
+      "name": "tiles",
+      "description": "",
+      "data": {
+       "url": "tiles/trench/tileset.json"
+      }
+     },
+     {
+      "id": "blend",
+      "node_type": "resource",
+      "name": "blend",
+      "description": "",
+      "data": {
+       "url": "blend://scene/wall"
+      }
+     },
+     {
+      "id": "named",
+      "node_type": "resource",
+      "name": "wall.obj",
+      "description": "",
+      "data": {
+       "url": "files/77"
+      }
+     },
+     {
+      "id": "photo",
+      "node_type": "resource",
+      "name": "photo",
+      "description": "",
+      "data": {
+       "url": "photos/wall.jpg",
+       "resource_type": "image"
+      }
+     },
+     {
+      "id": "bare",
+      "node_type": "resource",
+      "name": "bare",
+      "description": "",
+      "data": {
+       "url": "files/78"
+      }
+     },
+     {
+      "id": "fake",
+      "node_type": "resource",
+      "name": "fake",
+      "description": "",
+      "data": {
+       "url": "photos/wall.glb.jpg"
+      }
+     },
+     {
+      "id": "json",
+      "node_type": "resource",
+      "name": "json",
+      "description": "",
+      "data": {
+       "url": "data/my_tileset.json"
+      }
+     },
+     {
+      "id": "region",
+      "node_type": "annotation_region",
+      "name": "region",
+      "description": "",
+      "data": {
+       "geometry_kind": "polygon"
+      }
+     },
+     {
+      "id": "D.1",
+      "node_type": "extractor",
+      "name": "D.1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "height",
+      "node_type": "property",
+      "name": "height",
+      "description": "",
+      "data": {
+       "property_type": "height"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_representation_model_RM",
+      "source": "US1",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     },
+     {
+      "id": "RM_has_linked_resource_held",
+      "source": "RM",
+      "target": "held",
+      "edge_type": "has_linked_resource"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": [
+    {
+     "model": "held",
+     "name": "held",
+     "via": [
+      "representation_model"
+     ]
+    }
+   ],
+   "is_model": {
+    "said": true,
+    "glb": true,
+    "held": true,
+    "tiles": true,
+    "blend": true,
+    "named": true,
+    "photo": false,
+    "bare": false,
+    "fake": false,
+    "json": false
+   }
+  },
+  {
+   "name": "nothing linked",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "DOC",
+      "node_type": "document",
+      "name": "DOC",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "said",
+      "node_type": "resource",
+      "name": "said",
+      "description": "",
+      "data": {
+       "url": "https://example.org/viewer/12",
+       "resource_type": "3d_model"
+      }
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "models/wall.GLB?v=2#a"
+      }
+     },
+     {
+      "id": "held",
+      "node_type": "resource",
+      "name": "held",
+      "description": "",
+      "data": {
+       "url": "models/12"
+      }
+     },
+     {
+      "id": "tiles",
+      "node_type": "resource",
+      "name": "tiles",
+      "description": "",
+      "data": {
+       "url": "tiles/trench/tileset.json"
+      }
+     },
+     {
+      "id": "blend",
+      "node_type": "resource",
+      "name": "blend",
+      "description": "",
+      "data": {
+       "url": "blend://scene/wall"
+      }
+     },
+     {
+      "id": "named",
+      "node_type": "resource",
+      "name": "wall.obj",
+      "description": "",
+      "data": {
+       "url": "files/77"
+      }
+     },
+     {
+      "id": "photo",
+      "node_type": "resource",
+      "name": "photo",
+      "description": "",
+      "data": {
+       "url": "photos/wall.jpg",
+       "resource_type": "image"
+      }
+     },
+     {
+      "id": "bare",
+      "node_type": "resource",
+      "name": "bare",
+      "description": "",
+      "data": {
+       "url": "files/78"
+      }
+     },
+     {
+      "id": "fake",
+      "node_type": "resource",
+      "name": "fake",
+      "description": "",
+      "data": {
+       "url": "photos/wall.glb.jpg"
+      }
+     },
+     {
+      "id": "json",
+      "node_type": "resource",
+      "name": "json",
+      "description": "",
+      "data": {
+       "url": "data/my_tileset.json"
+      }
+     },
+     {
+      "id": "region",
+      "node_type": "annotation_region",
+      "name": "region",
+      "description": "",
+      "data": {
+       "geometry_kind": "polygon"
+      }
+     },
+     {
+      "id": "D.1",
+      "node_type": "extractor",
+      "name": "D.1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "height",
+      "node_type": "property",
+      "name": "height",
+      "description": "",
+      "data": {
+       "property_type": "height"
+      }
+     }
+    ],
+    "edges": []
+   },
+   "ask": "US1",
+   "expect": [],
+   "is_model": {
+    "said": true,
+    "glb": true,
+    "held": false,
+    "tiles": true,
+    "blend": true,
+    "named": true,
+    "photo": false,
+    "bare": false,
+    "fake": false,
+    "json": false
+   }
+  }
+ ]
+}
