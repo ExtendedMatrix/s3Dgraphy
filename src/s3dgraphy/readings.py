@@ -194,6 +194,7 @@ def _put(graph: Any, pid: str, quale: str, value: Any, *, name: Optional[str] = 
                          data={"property_type": quale, "value": value, **extra})
         graph.add_node(p)
     else:
+        p.data.pop("range", None)            # one value replaces it (MICRO-COL10)
         p.value = value
         p.data["value"] = value
         p.data["property_type"] = quale

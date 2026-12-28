@@ -10,6 +10,7 @@ from lxml import etree as ET
 from typing import Optional
 from .node_registry import NodeRegistry, S3DgraphyPaletteWarning
 from .utils import IDManager, calculate_node_width, generate_uuid
+from ...value_range import range_of, shown_value
 
 
 class NodeGenerator:
@@ -279,6 +280,13 @@ class NodeGenerator:
         # units are appended whenever the description IS the bare value.
         description = getattr(node, 'description', '') or ''
         value = getattr(node, 'value', '') or ''
+        rng = range_of(node)
+        if rng:
+            # MICRO-COL10: the text of the range, and the description under it
+            # when it says something of its own
+            shown = str(shown_value(node, unit=True))
+            own = description if description != str(value) else ''
+            description, value = f"{shown}\n{own}" if own else shown, ''
         units = ''
         attrs = getattr(node, 'attributes', None) or {}
         if isinstance(attrs, dict):

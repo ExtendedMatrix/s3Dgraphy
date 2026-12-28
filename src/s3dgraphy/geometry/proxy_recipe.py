@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
+from ..value_range import drop_range, range_of, shown_value
 
 #: the family of computation_parameter that holds a proxy's drawing choices
 #: (em_qualia_types 1.6.38)
@@ -309,7 +310,7 @@ def measure_conflicts(graph: Any, unit_id: str, measures: Sequence[Dict[str, Any
             continue
         uv, uu = property_measure(prop)
         if uv is None:
-            uv = getattr(prop, "value", None)
+            uv = shown_value(prop)
         value = m.get("value")
         if _from_points(m):
             # computed from points: to the millimetre, and compared so
@@ -357,6 +358,14 @@ def _check_source(graph: Any, q: str, src: Dict[str, Any], own: Sequence[str]) -
                      f"(got {kind!r})")
 
 
+def _one_number(prop: Any, quale: str) -> None:
+    """A proxy is drawn from one number: a property that holds a range
+    (``data.range``, MICRO-COL10) is refused, and said — never its middle."""
+    if range_of(prop) and property_measure(prop)[0] is None:
+        raise ValueError(f"proxy measure {quale}: the unit's {quale} is a range "
+                         f"({shown_value(prop, unit=True)}), the proxy needs one number")
+
+
 def _plan_measures(graph: Any, unit_id: str, measures: Sequence[Dict[str, Any]],
                    decisions: Dict[str, str], own: Sequence[str]) -> Dict[str, Any]:
     """Judge the measures BEFORE anything is written: raises on what cannot be
@@ -383,6 +392,7 @@ def _plan_measures(graph: Any, unit_id: str, measures: Sequence[Dict[str, Any]],
             if value is None:
                 value, pu = property_measure(p)
                 unit = pu or "m"
+                _one_number(p, q)
         if _num(value) is None:
             raise ValueError(f"proxy measure {q}: no number for its value ({value!r})")
         if src["kind"] == "points":
@@ -393,11 +403,13 @@ def _plan_measures(graph: Any, unit_id: str, measures: Sequence[Dict[str, Any]],
         if way is not None and way not in WAYS:
             raise ValueError(f"proxy measure {q}: the way {way!r} is not one of {WAYS}")
         existing = unit_measure_property(graph, unit_id, q)
+        if existing is not None and way == "use_unit":
+            _one_number(existing, q)
         mode = "new"
         if existing is not None:
             uv, uu = property_measure(existing)
             if uv is None:
-                uv = getattr(existing, "value", None)
+                uv = shown_value(existing)
             if same_measure(uv, uu, value, unit, to_mm=src["kind"] == "points"):
                 mode = "reuse"
             elif way is None:
@@ -430,7 +442,7 @@ def _plan_measures(graph: Any, unit_id: str, measures: Sequence[Dict[str, Any]],
             existing = graph.find_node_by_id(it["property_id"])
             uv, uu = property_measure(existing)
             conflicts.append({"quale": it["quale"], "property_id": it["property_id"],
-                              "unit_value": uv if uv is not None else getattr(existing, "value", None),
+                              "unit_value": uv if uv is not None else shown_value(existing),
                               "unit_unit": uu or "m", "drawing_value": it["value"],
                               "drawing_unit": it["unit"], "ways": list(WAYS)})
     return {"items": items, "conflicts": conflicts, "drawing_only": drawing_only}
@@ -559,6 +571,7 @@ def _correct(graph: Any, prop: Any, value: float, unit_of: str) -> List[str]:
         if e.edge_source == prop.node_id and e.edge_type in ("has_data_provenance", "has_author"):
             detached.append(e.edge_target)
             graph.remove_edge(e.edge_id)
+    drop_range(prop)
     prop.value = value
     if isinstance(getattr(prop, "data", None), dict):
         prop.data["unit"] = unit_of
@@ -874,10 +887,10 @@ def proxy_recipe(graph: Any, unit_id: str) -> Dict[str, Any]:
             used = data.get("read_value")
             ru = data.get("read_unit")
             out["measures"][q] = {
-                "value": v if v is not None else getattr(p, "value", None), "unit": u or "m",
+                "value": v if v is not None else shown_value(p), "unit": u or "m",
                 "property_id": p.node_id, "extractor_id": xid, "read_value": used,
                 "read_unit": ru, "read_at": data.get("read_at"),
-                "changed": used is not None and not same_measure(used, ru or u, v if v is not None else p.value, u),
+                "changed": used is not None and not same_measure(used, ru or u, v if v is not None else shown_value(p), u),
                 "compared": "quantity" if ru else "unit_not_read"}
             continue
         role = str(a.get("point_type") or "")

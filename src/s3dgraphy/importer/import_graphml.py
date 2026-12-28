@@ -1475,6 +1475,13 @@ class GraphMLImporter:
             if node is None:
                 skipped_missing += 1
                 continue
+            if entry.get("range"):
+                # MICRO-COL10: the text read from the node is the range's
+                node.data["range"] = entry["range"]
+                if entry.get("unit"):
+                    node.data["unit"] = entry["unit"]
+                node.value = None
+                node.description = entry.get("description") or ""
             if "value" in entry:
                 node.value = entry["value"]
             if "property_type" in entry:

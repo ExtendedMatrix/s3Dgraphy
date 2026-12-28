@@ -544,6 +544,9 @@ class ParadataStore:
         node_id = str(getattr(node, "node_id", "") or "")
         display_name = str(getattr(node, "name", "") or type_name)
         description = str(getattr(node, "description", "") or "")
+        if not description and getattr(node, "node_type", None) == "property":
+            from ..value_range import shown_value
+            description = str(shown_value(node, unit=True) or "")
         url = ""
         if type_name == "LicenseNode":
             url = str(getattr(node, "url", "") or "")

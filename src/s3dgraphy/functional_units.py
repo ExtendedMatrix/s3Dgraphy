@@ -38,6 +38,7 @@ from .nodes.group_node import FUNCTIONAL_SCALES, PATTERN_ROLES, FunctionalUnitNo
 from .nodes.stratigraphic_node import (ContinuityNode, DocumentaryStratigraphicUnit,
                                        StratigraphicEventNode, StratigraphicNode,
                                        UnknownNode, VirtualStratigraphicUnit)
+from .value_range import range_of, shown_value
 
 MEMBER_EDGE = "is_in_functional_unit"
 CHANGE_EDGE = "changed_from"
@@ -357,7 +358,7 @@ def uses(graph: Any, fu_id: str) -> List[Dict[str, Any]]:
         if p is None or "use" not in (getattr(p, "property_type", None), getattr(p, "name", None)):
             continue
         data = getattr(p, "data", None) or {}
-        out.append({"property_id": pid, "value": getattr(p, "value", None),
+        out.append({"property_id": pid, "value": shown_value(p, unit=True) if range_of(p) else getattr(p, "value", None),
                     "valid_from": data.get("valid_from"), "valid_to": data.get("valid_to")})
     out.sort(key=lambda u: (u["valid_from"] is None, u["valid_from"] or 0))
     return out

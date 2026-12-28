@@ -50,7 +50,7 @@ del globals()["graph"]
 
 #: the API's own version — what a plugin's ``em_api_min``/``em_api_max`` are read
 #: against (SPEC-plugin §14.7), distinct from s3Dgraphy's and EMStudio's
-API_VERSION = "1.3.0"   # 1.1 (W14, MICRO-PL17): em.ext, em.plugins, document-saved; 1.2 (G-5, MICRO-GEO02): em.stamp, ctx.stamp; 1.3 (MICRO-AI3, MICRO-PT101): em.ai, the permission «models»
+API_VERSION = "1.4.0"   # 1.1 (W14, MICRO-PL17): em.ext, em.plugins, document-saved; 1.2 (G-5, MICRO-GEO02): em.stamp, ctx.stamp; 1.3 (MICRO-AI3, MICRO-PT101): em.ai, the permission «models»; 1.4 (MICRO-COL10): PropertyView.range
 
 vocab = Vocab()
 profiles = Profiles()

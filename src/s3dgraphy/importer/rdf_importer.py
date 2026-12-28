@@ -1527,6 +1527,16 @@ class RDFImporter:
                                            "data.value")
             if value is not None:
                 data["value"] = value
+            # MICRO-COL10 · the two limits of a range (P90a, P90b)
+            from ..exporter.rdf_reading_act import literal_value
+            limits = {}
+            for side, pred in (("min", CRM.P90a_has_lower_value_limit),
+                               ("max", CRM.P90b_has_upper_value_limit)):
+                found = sorted((o for o in store.objects(ref, pred) if isinstance(o, Literal)), key=str)
+                if found:
+                    limits[side] = literal_value(found[0])
+            if limits:
+                data["range"] = limits
             # MICRO-MIS2 · a parameter's family, key, order, origin and typed
             # value; a measure's unit (crm:P91_has_unit, written since PT75)
             from ..exporter.rdf_reading_act import read_parameter, unit_label

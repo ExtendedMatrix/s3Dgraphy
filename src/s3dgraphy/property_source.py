@@ -180,7 +180,8 @@ def _kind(node) -> str:
 
 
 def _value(node) -> Any:
-    return getattr(node, "value", None)
+    from .value_range import range_of, shown_value
+    return shown_value(node) if range_of(node) else getattr(node, "value", None)
 
 
 def _same(a: Any, b: Any) -> bool:
@@ -288,7 +289,10 @@ def read_property(graph, extractor_id: str, property_id: str, *,
             f"it cannot read it as a source")
     edge = _ensure_edge(graph, extractor_id, EXTRACTED_FROM, property_id)
     data = _ensure_data(ext)
-    data[READ_VALUE] = prop.value
+    from .value_range import own_value, range_of
+    rng = range_of(prop)
+    # a property that holds a range is read as its limits (MICRO-COL10)
+    data[READ_VALUE] = rng if rng and own_value(prop) is None else prop.value
     unit = property_unit(prop)
     if unit:
         data[READ_UNIT] = unit
@@ -318,7 +322,12 @@ def same_reading(extractor_data: Dict[str, Any], prop) -> Tuple[bool, str]:
     written before 1.6.95, without ``read_unit``: compared as before (as
     text), and said."""
     from .quantities import same_quantity
+    from .value_range import own_value, range_of, same_range
     read = extractor_data.get(READ_VALUE)
+    rng = range_of(prop) if own_value(prop) is None else None
+    if rng or isinstance(read, dict) and set(read) <= {"min", "max"}:
+        # limits against limits, each a quantity; a value against a range is a change
+        return same_range(read, extractor_data.get(READ_UNIT), rng, property_unit(prop)), "quantity"
     if extractor_data.get(READ_UNIT):
         return (same_quantity(read, extractor_data[READ_UNIT], prop.value, property_unit(prop)),
                 "quantity")
@@ -784,7 +793,7 @@ def source_changed(graph) -> List[Dict[str, Any]]:
                         "node_name": ext.name, "master": master.node_id,
                         "unit": unit, "unit_name": _name(graph, unit) if unit else None,
                         "property_name": master.name, "read": data[READ_VALUE],
-                        "read_unit": data.get(READ_UNIT), "current": master.value,
+                        "read_unit": data.get(READ_UNIT), "current": _value(master),
                         "current_unit": property_unit(master), "compared": compared})
     return out
 
@@ -938,6 +947,9 @@ def message(record: Dict[str, Any]) -> str:
     code = record.get("code")
     if code == "source_changed":
         def _q(v, u):
+            if isinstance(v, dict):
+                from .value_range import range_text
+                return range_text(v, u, lang="en") or str(v)
             return f"{v} {u}" if u and not (isinstance(v, str) and v.strip().endswith(str(u))) else f"{v}"
         tail = (" (read before 1.6.95, without its unit: compared as written)"
                 if record.get("compared") == "unit_not_read" else "")

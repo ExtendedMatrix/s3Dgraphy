@@ -29,6 +29,7 @@ from ..nodes.group_node import ActivityNodeGroup
 from ..nodes.narrative_node import (Block, Chapter, NarrativeError,
                                     NarrativeNode)
 from ..nodes.stratigraphic_node import StratigraphicNode
+from ..value_range import range_of, shown_value
 
 #: The style contract handed to the model. Not decoration: these are the rules
 #: that keep a generated paragraph admissible in an archaeological record, and
@@ -94,7 +95,7 @@ def _evidence_brief(graph, unit_id: str) -> List[Dict[str, Any]]:
             continue  # a property nobody justified proves nothing
         out.append({
             "property": _node_brief(prop),
-            "value": str(getattr(prop, "value", "") or ""),
+            "value": str((shown_value(prop, unit=True) if range_of(prop) else getattr(prop, "value", "")) or ""),
             "provenance": chain,
         })
     return out

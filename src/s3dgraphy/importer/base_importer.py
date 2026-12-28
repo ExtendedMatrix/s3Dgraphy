@@ -12,6 +12,7 @@ from ..nodes.property_node import PropertyNode
 from ..edges import Edge
 from ..utils.utils import apply_legacy_kind, get_stratigraphic_node_class
 from typing import Dict, Any, Optional
+from ..value_range import drop_range
 
 # Configurazione logging opzionale per debug
 logger = logging.getLogger(__name__)
@@ -1439,6 +1440,7 @@ class BaseImporter(ABC):
         
         if existing_prop:
             if self.overwrite:
+                drop_range(existing_prop)
                 existing_prop.value = prop_value
                 self.warnings.append(f"Updated existing property: {prop_id}")
         else:

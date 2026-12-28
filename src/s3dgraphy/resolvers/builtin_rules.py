@@ -45,7 +45,7 @@ def _node_temporal_property_found(graph, node, property_type):
             continue
 
         raw = prop.value
-        if (raw is None or raw == "") and prop.description:
+        if (raw is None or raw == "") and prop.description and not (prop.data or {}).get("range"):
             # GraphML-style storage in description
             try:
                 float(prop.description)

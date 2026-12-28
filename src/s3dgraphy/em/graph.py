@@ -73,14 +73,24 @@ class PropertyView:
 
     @property
     def value(self) -> Any:
-        """The value (a copy): the node's ``value``, else its description.
+        """The value (a copy): the node's ``value``, else its description. A
+        property that holds a range gives its text («2.70–3.20»), never one
+        number of the two: the limits are :attr:`range`.
 
         Example:
             >>> em.graph.node("US1").property("material").value
             'brick'
         """
-        v = getattr(self._n, "value", None)
+        from ..value_range import range_of, shown_value
+        v = shown_value(self._n) if range_of(self._n) else getattr(self._n, "value", None)
         return _frozen(v if v not in (None, "") else getattr(self._n, "description", None))
+
+    @property
+    def range(self) -> Optional[Dict[str, Any]]:
+        """The limits the value lies between (``{"min": 2.7, "max": 3.2}``, or
+        one of the two), in :attr:`unit`; None for a property with one value."""
+        from ..value_range import range_of
+        return _frozen(range_of(self._n))
 
     @property
     def term(self) -> Optional[Dict[str, Any]]:

@@ -23,6 +23,15 @@ msgstr "Registro delle modifiche"
 msgid "*What changed in* ``em`` *between versions.* A plugin reads these numbers through ``em_api_min`` / ``em_api_max`` in its manifest; they are the API's own, distinct from s3dgraphy's and EMStudio's."
 msgstr "*Che cosa è cambiato in* ``em`` *da una versione all'altra.* Un plugin legge questi numeri attraverso ``em_api_min`` / ``em_api_max`` nel suo manifest; sono quelli dell'API, distinti da quelli di s3dgraphy e di EMStudio."
 
+msgid "1.4.0 — 28 December 2026"
+msgstr "1.4.0 — 28 dicembre 2026"
+
+msgid "``PropertyView.range``: the two limits a value lies between (``{\"min\": 2.7, \"max\": 3.2}``, or one of the two), in ``PropertyView.unit``. The ``value`` of such a property is the text of its range («2.70–3.20»), never one number."
+msgstr "``PropertyView.range``: i due limiti fra cui sta un valore (``{\"min\": 2.7, \"max\": 3.2}``, o uno solo dei due), in ``PropertyView.unit``. Il ``value`` di una proprietà così è il testo del suo intervallo («2.70–3.20»), mai un numero solo."
+
+msgid "A plugin that uses it declares ``em_api_min = \"1.4\"``."
+msgstr "Un plugin che la usa dichiara ``em_api_min = \"1.4\"``."
+
 msgid "1.3.0 — 22 December 2026"
 msgstr "1.3.0 — 22 dicembre 2026"
 

@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.50",
+ "version": "1.51",
  "languages": [
   "en",
   "it",
@@ -11874,6 +11874,32 @@
     "validated_fr": false,
     "validated_de": false,
     "it": "USARE per la domanda che motiva lo studio, come frase (può finire con «?»). NON USARE per l'orientamento disciplinare (disciplinary_focus, HP24), per il tipo di studio (study_kind) né per un riassunto dei risultati: quelli sono un tipo, una classe e il grafo stesso. Una domanda per studio; uno studio con più domande le scrive come un solo testo."
+   }
+  },
+  "range": {
+   "label": {
+    "en": "Range",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Intervallo"
+   },
+   "description": {
+    "en": "1.6.105 (MICRO-COL10, E.D. 28 Dec 2026, 13:53): the value lies BETWEEN these two limits — a hypothesis with its limits, the height a ceiling was laid at (2.70–3.20 m), in the unit the value would have (data.unit). One limit alone says «at least» or «at most». It is NOT the extent of an object: from where to where it stands is elevation_min_* and elevation_max_*, two values, which stay what they are. Written once: with a range no value is written, and the text shown is composed by the library (s3dgraphy.value_range.range_text). Who needs one number is not given the middle.",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "1.6.105 (MICRO-COL10, E.D. 28 dic 2026, 13:53): il valore sta FRA questi due limiti — un'ipotesi con i suoi limiti, l'altezza a cui era posato un soffitto (2,70–3,20 m), nell'unità di misura che avrebbe il valore (data.unit). Un limite solo dice «almeno» o «al massimo». NON è l'estensione di un oggetto: da dove a dove arriva lo dicono elevation_min_* ed elevation_max_*, due valori, che restano quello che sono. Si scrive una volta sola: con un intervallo non si scrive il valore, e il testo da mostrare lo compone la libreria (s3dgraphy.value_range.range_text). A chi serve un numero solo non si dà quello di mezzo."
    }
   }
  }

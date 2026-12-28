@@ -21,6 +21,7 @@ def _settings_of(mapping) -> Dict[str, Any]:
     return source_settings(mapping or {}) or {}
 from ..utils.utils import apply_legacy_kind, get_stratigraphic_node_class
 from ..multigraph.multigraph import multi_graph_manager
+from ..value_range import drop_range
 
 # Conservative SQLite identifier whitelist: letters, digits, underscore.
 # Used to guard table names and filter column names interpolated into
@@ -634,6 +635,7 @@ class PyArchInitImporter(BaseImporter):
                     if existing_prop:
                         # Update existing property if overwrite enabled
                         if self.overwrite:
+                            drop_range(existing_prop)
                             existing_prop.value = str(value)
                             existing_prop.description = str(value)
                             # print(f"    ↻ Updated property: {col_config['property_name']} = '{value}'")

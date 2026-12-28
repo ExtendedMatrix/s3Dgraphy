@@ -35,6 +35,7 @@ from ...notes import ABOUT, is_note
 from . import palette_resources
 from .notes_xml import note_element, note_rect, notes_payload, write_payload
 from .paradata_image_generator import ParadataImageNodeGenerator
+from ...value_range import range_of, shown_value
 
 
 # Namespace constants
@@ -966,8 +967,12 @@ class GraphMLPatcher:
 
         # Description
         description_key = self.key_map['node'].get('description')
-        if description_key and node.description:
-            self._set_data_element(node_elem, description_key, node.description)
+        text = node.description
+        if range_of(node):
+            own = text if text != str(node.value or "") else ""
+            text = "\n".join(s for s in (str(shown_value(node, unit=True)), own) if s)
+        if description_key and text:
+            self._set_data_element(node_elem, description_key, text)
 
         # EMID
         emid_key = self.key_map['node'].get('EMID')

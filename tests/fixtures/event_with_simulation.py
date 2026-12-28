@@ -72,7 +72,7 @@ def _doc():
              n("SE1_dynamics", "property", "dynamics", property_type="notes",
                value="the ceiling falls in one block and breaks on the floor"),
              n("VSF1_height", "property", "height it was laid at", property_type="height",
-               value="2.70–3.20", unit="m"),
+               range={"min": 2.70, "max": 3.20}, unit="m"),
              n("X1", "extractor", "D.01.01"), n("X2", "extractor", "D.01.02"),
              n("D1", "document", "D.01"),
              # the moving bodies: the shape of the event

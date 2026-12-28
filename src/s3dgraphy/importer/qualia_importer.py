@@ -47,6 +47,7 @@ from ..nodes.property_node import PropertyNode
 from ..nodes.extractor_node import ExtractorNode
 from ..nodes.document_node import DocumentNode
 from ..nodes.combiner_node import CombinerNode
+from ..value_range import drop_range
 
 
 class QualiaImporter:
@@ -658,6 +659,7 @@ class QualiaImporter:
                 if existing_prop:
                     if self.overwrite:
                         # Overwrite mode: update value and rebuild provenance chain
+                        drop_range(existing_prop)
                         existing_prop.value = value
                         existing_prop.description = value
                         self.overwritten_properties += 1

@@ -27,6 +27,7 @@ from .functional_units import (Interval, _intersect, _targets_of, children,
                                role_of, scale_of, sites_of_unit, transformations, uses)
 from .functional_units import horizons_of_life as FU_horizons_of_life
 from .functional_units import span_horizons as FU_span_horizons
+from .value_range import range_of, shown_value
 
 
 # The view (E.D., 22 Nov 2026, «la scrivania»): the lanes shared with the
@@ -224,6 +225,8 @@ def how_we_know(graph: Any, fu_id: str, *, chronology: Optional[Dict[str, Any]] 
         value = getattr(p, "value", None)
         if value is None and isinstance(getattr(p, "data", None), dict):
             value = p.data.get("value")
+        if range_of(p):
+            value = shown_value(p, unit=True)
         row = {"id": pid, "name": pname, "value": value, "sources": _sources_of_property(graph, pid)}
         props.append(row)
         if function is None and "primary_function" in (pname, getattr(p, "property_type", None)):

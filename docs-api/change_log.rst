@@ -7,6 +7,14 @@ Change log
 through ``em_api_min`` / ``em_api_max`` in its manifest; they are the API's
 own, distinct from s3dgraphy's and EMStudio's.
 
+1.4.0 — 28 December 2026
+------------------------
+
+* ``PropertyView.range``: the two limits a value lies between (``{"min": 2.7,
+  "max": 3.2}``, or one of the two), in ``PropertyView.unit``. The ``value`` of
+  such a property is the text of its range («2.70–3.20»), never one number.
+* A plugin that uses it declares ``em_api_min = "1.4"``.
+
 1.3.0 — 22 December 2026
 ------------------------
 

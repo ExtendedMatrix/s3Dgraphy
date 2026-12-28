@@ -29,6 +29,7 @@ from ..nodes.author_node import AuthorNode, AuthorAINode
 from ..nodes.document_node import DocumentNode
 from ..nodes.property_node import PropertyNode
 from ..edges.edge import Edge
+from ..value_range import shown_value
 
 
 # Stratigraphic edge types that define relationships between units.
@@ -1036,7 +1037,7 @@ class GraphMerger:
         """Display value for a PropertyNode — falls back to
         ``description`` when ``value`` is empty (legacy storage).
         """
-        return (pn.value or pn.description or '').strip()
+        return str(shown_value(pn) or pn.description or '').strip()
 
     def _qualia_attribution_signature(self, graph: Graph,
                                        pn: PropertyNode) -> Set[str]:

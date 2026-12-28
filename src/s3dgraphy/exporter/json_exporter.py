@@ -419,7 +419,9 @@ class JSONExporter:
         # PropertyNode — value / property_type are instance attrs, units
         # is stored under ``attributes`` by the unified xlsx importer.
         if node.node_type == "property":
-            node_data["value"] = getattr(node, "value", None)
+            from ..value_range import range_of, shown_value
+            node_data["value"] = (shown_value(node, unit=True) if range_of(node)
+                                  else getattr(node, "value", None))
             node_data["property_type"] = getattr(node, "property_type", None)
             node_data["units"] = node_data["attributes"].get("units")
 

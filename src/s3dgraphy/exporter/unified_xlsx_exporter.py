@@ -37,6 +37,7 @@ from ..nodes.extractor_node import ExtractorNode
 from ..nodes.combiner_node import CombinerNode
 from ..nodes.property_node import PropertyNode
 from ..ownership import original_owner
+from ..value_range import range_of, range_unit, shown_value
 
 
 # Only the canonical direction for each pair gets emitted. Reverse edges
@@ -356,11 +357,14 @@ class UnifiedXLSXExporter:
 
             # Pull value from value, falling back to description for
             # legacy GraphML storage.
-            value = pn.value or pn.description or ""
+            # A range (MICRO-COL10) is its text, «2.70–3.20», and its unit.
+            value = shown_value(pn) or pn.description or ""
 
             units = ""
             if hasattr(pn, "attributes") and pn.attributes:
                 units = pn.attributes.get("units") or ""
+            if not units and range_of(pn):
+                units = range_unit(pn) or ""
 
             # Skip completely empty PropertyNodes (no name, no value, no
             # attribution) — they're parser noise and would break the

@@ -462,6 +462,8 @@ class Transaction:
             g.add_edge(f"{uid}__has_property__{pid}", uid, pid, "has_property", validate=False)
         elif value is not None and concept is None:
             from ..api import set_field
+            from ..value_range import drop_range
+            drop_range(prop)
             set_field(prop, "description", value, author=self._author())
             prop.value = value
         if concept is not None:

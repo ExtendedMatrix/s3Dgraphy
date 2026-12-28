@@ -989,6 +989,11 @@ class Graph:
                 self._set_bound(st, side, *found)
                 if found[1] == "written":
                     written[node.node_id] = found[0]
+        # MICRO-COL10: a year written as a range is not a year
+        from .value_range import range_warnings
+        sink.extend(f"[chronology range] {w['message_en']}." for w in range_warnings(self)
+                    if w["rule"] == "range_where_one_number"
+                    and "absolute_time_" in str(self.find_node_by_id(w["id"]).property_type or w["name"]))
         life_ix = self._life_ix
         # MICRO-COL6: what the rule «the newer unit closes the older» could not
         # decide, and an end written after the beginning of the newer (kept)
@@ -1533,7 +1538,8 @@ class Graph:
                 # Match by property_type OR by node name
                 if prop_node.property_type == property_type or prop_node.name == property_type:
                     # Ensure value is populated (GraphML may store it in description)
-                    if (not prop_node.value or prop_node.value == "") and prop_node.description:
+                    if (not prop_node.value or prop_node.value == "") and prop_node.description \
+                            and not (prop_node.data or {}).get("range"):
                         try:
                             float(prop_node.description)
                             prop_node.value = prop_node.description

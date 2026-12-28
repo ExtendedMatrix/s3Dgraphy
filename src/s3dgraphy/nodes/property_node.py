@@ -64,6 +64,11 @@ class PropertyNode(ParadataNode):
     restano indipendenti. Se ``data`` porta già una chiave ``value`` (la
     esporta l'em.json al posto dell'attributo) la si tiene uguale a ``value``.
 
+    Un intervallo (MICRO-COL10, E.D. 28 dic 2026): ``data.range {min, max}`` al
+    posto di ``value`` dice fra quali limiti sta il valore. Il testo lo compone
+    :func:`s3dgraphy.value_range.range_text`; ``description`` resta un testo a
+    sé e non diventa ``value``.
+
     Attributes:
         value (any): Valore della proprietà.
         property_type (str): Tipo di proprietà (es. "Height", "Length", etc.).
@@ -200,8 +205,11 @@ class PropertyNode(ParadataNode):
 
     def mirror_exempt(self) -> bool:
         """The geometry property keeps ``value`` (the shape) and ``description``
-        apart."""
+        apart; so does a property that holds a range (``data.range``), which
+        has no value for its description to mirror."""
         d = self.__dict__
+        if isinstance(d.get("data"), dict) and d["data"].get("range"):
+            return True
         return (d.get("property_type") == GEOMETRY_PROPERTY
                 or d.get("name") == GEOMETRY_PROPERTY)
 

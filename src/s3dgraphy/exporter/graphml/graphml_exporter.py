@@ -978,6 +978,14 @@ class GraphMLExporter:
             value = getattr(node, "value", None)
             if value is not None and value != "":
                 entry["value"] = value
+            node_data = getattr(node, "data", None) or {}
+            if node_data.get("range"):
+                # MICRO-COL10: yEd shows the text of the range; the limits, the
+                # unit and the property's own description travel here
+                entry["range"] = node_data["range"]
+                if node_data.get("unit"):
+                    entry["unit"] = node_data["unit"]
+                entry["description"] = getattr(node, "description", "") or ""
             property_type = getattr(node, "property_type", None)
             if property_type:
                 entry["property_type"] = property_type

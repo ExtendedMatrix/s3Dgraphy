@@ -204,6 +204,10 @@ def _instantiate(node_type: str, payload: Dict[str, Any],
             kwargs[pname] = _NEUTRAL_DEFAULTS[pname]
         else:
             kwargs[pname] = None
+    if data.get("range") and node_type == "property":
+        # MICRO-COL10: known at birth, or the description would be mirrored
+        # into the value a range does not have
+        kwargs["data"] = {"range": data["range"]}
     refused = False
     try:
         node = cls(**kwargs)

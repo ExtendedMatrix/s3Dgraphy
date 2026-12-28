@@ -67,7 +67,7 @@ def test_the_datamodel_declares_the_reading_and_says_why():
     from s3dgraphy import datamodel  # noqa: F401
     path = pathlib.Path(__file__).resolve().parents[1] / "src/s3dgraphy/JSON_config/s3Dgraphy_node_datamodel.json"
     dm = json.loads(path.read_text(encoding="utf-8"))
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.104"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.105"
     props = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["ExtractorNode"]["properties"]
     for k in ("read_value", "read_unit", "read_at"):
         assert props[k]["em_json"] == f"data.{k}"

@@ -66,6 +66,7 @@ from ..nodes.property_node import PropertyNode
 from .extractors import landmark_extractor_id, landmark_pose_id
 from .paradata import AnnotationParadataResult, _ensure_edge, _stable_id
 from .reading import LENGTH_UNITS, _show_unit
+from ..value_range import drop_range
 
 _EDGE_COMBINES = "combines"
 _EDGE_HAS_DATA_PROVENANCE = "has_data_provenance"
@@ -327,9 +328,12 @@ def _position_of(graph: Graph, extractor_id: str) -> Optional[List[float]]:
 
 
 def _property_value(prop: Any) -> Tuple[Optional[float], Optional[str]]:
+    from ..value_range import own_value, range_of
     data = getattr(prop, "data", None) or {}
     m = data.get("measure") or {}
     v = m.get("value_number", getattr(prop, "value", None))
+    if range_of(prop) and "value_number" not in m:
+        v = own_value(prop)      # a range is not a number: never its middle
     unit = m.get("value_unit") or data.get("unit")
     if isinstance(v, str):
         head = v.strip().split(" ")
@@ -438,7 +442,11 @@ def _read(graph: Graph, inputs: Sequence[Dict[str, Any]]) -> Tuple[List[Any], Li
             prop = graph.find_node_by_id(inp.get("property") or "")
             num, unit = _property_value(prop) if prop is not None else (None, None)
             if num is None:
-                missing.append(inp.get("quale") or inp.get("property"))
+                from ..value_range import range_of, shown_value
+                what = inp.get("quale") or inp.get("property")
+                if prop is not None and range_of(prop):
+                    what = f"{what} (a range, {shown_value(prop, unit=True)}: one number is needed)"
+                missing.append(what)
                 continue
             values.append((num, unit))
             extractors.extend(_extractors_under(graph, inp["property"]))
@@ -565,6 +573,7 @@ def _write(graph: Graph, cid: str, spec: Dict[str, Any], result: CombinedValue,
     else:
         result.previous = previous if previous is not None else getattr(prop, "value", None)
         result.changed = result.previous != result.value
+        drop_range(prop)
         prop.value = result.value
     prop.data = dict(getattr(prop, "data", None) or {})
     prop.data["unit"] = result.unit

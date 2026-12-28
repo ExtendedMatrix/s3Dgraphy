@@ -2609,8 +2609,10 @@ class RDFExporter:
             # fall back to node.description for legacy graphml where the
             # description data field encodes the value (yEd has no separate
             # "value" socket on annotation-style PropertyNodes).
-            raw_value = getattr(node, "value", None)
-            if raw_value is None or (isinstance(raw_value, str) and not raw_value.strip()):
+            from ..value_range import own_value, range_of, range_unit
+            rng = range_of(node)
+            raw_value = getattr(node, "value", None) if rng is None else own_value(node)
+            if rng is None and (raw_value is None or (isinstance(raw_value, str) and not raw_value.strip())):
                 raw_value = getattr(node, "description", None)
             ptype_raw = getattr(node, "property_type", None)
             from .rdf_reading_act import PARAM_QUALIA, emit_parameter, typed_literal
@@ -2673,10 +2675,21 @@ class RDFExporter:
             # after the quale, P90 has value → the number, P91 has unit → the
             # E58 of data.unit (a QUDT IRI when the table knows it). In the EM
             # graph it stays a quale with its value and unit (PT72).
-            if raw_value is not None and ptype and \
-                    self.datamodel.get_qualia_crm_iri(ptype) == CRM.E54_Dimension:
+            is_dimension = bool(ptype) and \
+                self.datamodel.get_qualia_crm_iri(ptype) == CRM.E54_Dimension
+            if (raw_value is not None or rng) and is_dimension:
                 self._emit_dimension_shape(node_iri, ptype, raw_value,
-                                           data.get("unit"), ctx)
+                                           data.get("unit") or (range_unit(node) if rng else None), ctx)
+            # MICRO-COL10 · a value between two limits: P90a and P90b, on an
+            # E54 (their domain) whatever the quale is
+            if rng:
+                for side, pred in (("min", CRM.P90a_has_lower_value_limit),
+                                   ("max", CRM.P90b_has_upper_value_limit)):
+                    if side in rng:
+                        ctx.add((node_iri, pred, typed_literal(rng[side])))
+                if not is_dimension:
+                    ctx.add((node_iri, RDF.type, CRM.E54_Dimension))
+                    self._emit_unit(node_iri, range_unit(node), ctx)
 
         # BUGFIX (2026-08-11, found by the RDF round-trip): the branch tested for
         # "epoch", but EpochNode.node_type is "EpochNode" — so it NEVER fired and
@@ -3299,6 +3312,11 @@ class RDFExporter:
             number = None
         if number is not None:
             ctx.add((node_iri, CRM.P90_has_value, Literal(number, datatype=XSD.double)))
+        self._emit_unit(node_iri, unit, ctx)
+
+    @staticmethod
+    def _emit_unit(node_iri: URIRef, unit: Optional[str], ctx) -> None:
+        """The unit of a dimension: P91 → an E58, labelled as written."""
         unit = str(unit or "").strip()
         if unit:
             unit_iri = MEASURE_UNIT_IRI.get(unit) or S3D[f"unit_{_iri_local(unit)}"]

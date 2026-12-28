@@ -79,6 +79,13 @@ the epoch of the BR is set aside with a warning (``event_outside_epoch``):
 nothing is corrected. An SE without dates changes nothing. The SE itself has no
 life: it is not a unit.
 
+**The unit the event closes is there until the event** (E.D., MICRO-COL10, 28
+Dec 2026, 13:53): with a dated SE that is used, O lives in every epoch that
+begins BEFORE the event does — so also in the one the event falls in, though N
+is born there: a ceiling destroyed in 410 is seen in the epoch 300–600. An
+event that begins exactly with an epoch leaves O out of that epoch. The same by
+``changed_from`` and by a BR linked to the SE. Computed: no edge is written.
+
 The epochs are ordered by their start (the swimlane getters of the resolver); an epoch
 belongs to the life when it begins between the birth and the end epoch; a
 mother epoch (``has_sub_epoch``) belongs to it when one of its daughters does.
@@ -531,7 +538,8 @@ def _successor(graph, unit_id: str, ix: EdgeIndex):
 
 
 def _before_successor(epoch: str, succ: Dict[str, Any], starts, ends) -> bool:
-    """Is an epoch before the one the successor is born in? By its epoch; with
+    """Is an epoch before the one the successor is born in? (Where a unit an
+    event closes LIVES is :func:`_lives_in`.) By its epoch; with
     no dated epoch by its year (the epoch that holds the year is its own).
     None is, when the two are born in one epoch."""
     if succ["together"]:
@@ -545,6 +553,23 @@ def _before_successor(epoch: str, succ: Dict[str, Any], starts, ends) -> bool:
         return False
     e = ends.get(epoch)
     return s < succ["own"] and (e is None or e <= succ["own"])
+
+
+def _until_event(graph, unit_id: str, start: float, ix: EdgeIndex) -> float:
+    """The year up to which a unit closed by a dated event is there: the
+    beginning of the event, or the end written on the unit when it is earlier
+    (the unit does not end with the event then: MICRO-COL10)."""
+    from .resolvers.builtin_rules import _node_temporal_property
+    own = _node_temporal_property(graph, ix.node(unit_id), "absolute_time_end")
+    return start if own is None else min(start, float(own))
+
+
+def _lives_in(epoch: str, succ: Dict[str, Any], until: Optional[float], starts, ends) -> bool:
+    """Does the older unit live in ``epoch``, its birth apart? In the epochs
+    before the one the successor is born in and, when a dated event closes it,
+    in every epoch that begins before the event does (``until``, MICRO-COL10)."""
+    return (_before_successor(epoch, succ, starts, ends)
+            or (until is not None and epoch in starts and starts[epoch] < until))
 
 
 def _continuity_side(graph, unit_id: str, br: str, succ: Dict[str, Any], ix: EdgeIndex) -> str:
@@ -662,8 +687,11 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
         brs = [b for b in brs if side[b] == "before"]
         if brs:                       # taken away before being put back
             succ = None
+    until = None                          # MICRO-COL10: the year of the event that closes it
     if succ is not None:
         out["successor"] = succ["unit"]
+        if succ["event"] is not None:
+            until = _until_event(graph, unit_id, succ["event"]["start"], ix)
 
     def name(e):
         return _label(ix, e)
@@ -697,7 +725,7 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
         if succ is not None:
             close_by_successor("viva")
             out["contradicting"] = [d for d in declared if not out["real"]
-                                    or not _before_successor(d, succ, starts, ends)]
+                                    or not _lives_in(d, succ, until, starts, ends)]
             return out
         # no birth, but a BR linked to a dated event: the end is known
         for b in brs:
@@ -726,9 +754,11 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
     if br is not None:
         event, said = _continuity_event(graph, unit_id, br, ix)
         out["warnings"] = out["warnings"] + said
+        if event is not None and succ is None:
+            until = _until_event(graph, unit_id, event[1], ix)
 
     b0 = starts.get(birth)
-    if end_epoch is None and event is not None:
+    if event is not None and end_epoch not in starts:
         top = event[1]
     elif end_epoch is not None:
         top = starts.get(end_epoch)
@@ -742,17 +772,20 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
     undated_lanes = b0 is None or top is None
     if succ is not None:
         # every epoch from the birth to the one the successor is born in,
-        # that one left out (the birth stays, also when it is the same)
+        # that one left out (the birth stays, also when it is the same); with
+        # a dated event, to the one the event begins in (MICRO-COL10)
         pool = declared if b0 is None else [e for e, s in starts.items() if s >= b0]
         undated_lanes = b0 is None
-        epochs += [e for e in pool if e not in epochs and _before_successor(e, succ, starts, ends)]
+        epochs += [e for e in pool if e not in epochs and _lives_in(e, succ, until, starts, ends)]
     elif undated_lanes:
         epochs += [d for d in declared if d not in epochs]
     else:
         for eid, s in starts.items():
-            if b0 <= s <= top and eid not in epochs:
+            if b0 <= s and eid not in epochs and (
+                    s <= top if event is None else s < until or (s <= top and s < event[1])):
                 epochs.append(eid)
-    if end_epoch is not None and end_epoch not in epochs:
+    if end_epoch is not None and end_epoch not in epochs and (
+            event is None or end_epoch not in starts or starts[end_epoch] < event[1]):
         epochs.append(end_epoch)
     # a mother is there when a daughter is
     mothers = {}

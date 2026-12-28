@@ -66,6 +66,7 @@ from __future__ import annotations
 import ast
 import re
 from typing import Any, Dict, Iterable, List, Optional, Tuple
+from .value_range import shown_value
 
 #: The place columns of us_table that the importer maps to LocationNodeGroup.
 PLACE_COLUMNS: Tuple[str, ...] = ("area", "settore", "saggio", "ambient",
@@ -630,7 +631,7 @@ class RowReader:
                 pid = str(getattr(prop, "node_id", "") or "")
                 ptype = str(getattr(prop, "property_type", "") or "").lower()
                 if pid in ids or ptype in types:
-                    value = getattr(prop, "value", None)
+                    value = shown_value(prop)
                     if value in (None, ""):
                         value = getattr(prop, "description", None)
                     if value not in (None, ""):

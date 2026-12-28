@@ -139,7 +139,7 @@ def own_time(graph: Any, node: Any, quale: str) -> Optional[float]:
             if getattr(p, "property_type", None) != quale and getattr(p, "name", None) != quale:
                 continue
             y = _year(getattr(p, "value", None))
-            if y is None:
+            if y is None and not (getattr(p, "data", None) or {}).get("range"):   # not a year (MICRO-COL10)
                 y = _year(getattr(p, "description", None))
             if y is None:
                 y = _year((getattr(p, "attributes", None) or {}).get("value"))

@@ -131,6 +131,7 @@ from ..nodes.extractor_node import ExtractorNode
 from ..nodes.combiner_node import CombinerNode
 from ..nodes.property_node import PropertyNode
 from ..utils.utils import apply_legacy_kind, get_stratigraphic_node_class
+from ..value_range import shown_value
 
 
 # Edge types that a Claims row may declare as a relation (TARGET_ID →
@@ -833,7 +834,7 @@ class UnifiedXLSXImporter:
                     if isinstance(pn, PropertyNode) and pn.property_type == prop_type:
                         candidates.append(pn)
                 if len(candidates) > 1 and value_str:
-                    same = [pn for pn in candidates if (pn.value or "") == value_str]
+                    same = [pn for pn in candidates if str(shown_value(pn) or "") == value_str]
                     if same:
                         candidates = same
             if orig is None or len(candidates) != 1:

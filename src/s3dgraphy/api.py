@@ -240,6 +240,9 @@ def validate(graph: Graph) -> Dict[str, Any]:
     # MICRO-MIS1: a measure a proxy combines whose provenance passes through it
     from .geometry.proxy_recipe import cycle_message, proxy_measure_cycles
     warnings.extend(cycle_message(graph, r) for r in proxy_measure_cycles(graph))
+    # MICRO-COL10: a value between two limits, badly written or not usable
+    from .value_range import range_warnings as _ranges
+    warnings.extend(f"[range] {w['message_en']}" for w in _ranges(graph))
     warnings.extend(_dtc_warnings(graph))
     warnings.extend(_license_warnings(graph))
     warnings.extend(_camera_gps_warnings(graph))
@@ -1907,6 +1910,34 @@ def unit_state(graph, unit_id: str, year: float) -> Dict[str, Any]:
     :func:`s3dgraphy.unit_life.unit_state`."""
     from .unit_life import unit_state as _state
     return _state(graph, unit_id, year)
+
+
+def set_range(graph, property_id: str, *, min=None, max=None,  # noqa: A002
+              unit: Optional[str] = None) -> Dict[str, Any]:
+    """«The value is between these two»: write ``data.range`` on a property, in
+    place of its value; one limit alone says «at least» or «at most». Returns
+    the range. See :mod:`s3dgraphy.value_range`."""
+    from .value_range import set_range as _set
+    prop = graph.find_node_by_id(property_id)
+    if getattr(prop, "node_type", None) != "property":
+        raise ValueError(f"'{property_id}' is not a property of this graph")
+    return _set(prop, min=min, max=max, unit=unit)
+
+
+def range_text(rng: Dict[str, Any], unit: Optional[str] = None, *, lang: str = "it") -> str:
+    """The text of a range, one for every reader: «2,70–3,20 m», «almeno 2,70
+    m». See :func:`s3dgraphy.value_range.range_text`."""
+    from .value_range import range_text as _text
+    return _text(rng, unit, lang=lang)
+
+
+def range_warnings(graph) -> List[Dict[str, Any]]:
+    """What is wrong with the ranges of a graph (the minimum above the maximum,
+    a limit that is not a number, a value that contradicts it, a computation
+    that wants one number). Read-only, nothing corrected. See
+    :func:`s3dgraphy.value_range.range_warnings`."""
+    from .value_range import range_warnings as _warnings
+    return _warnings(graph)
 
 
 def simulation_pieces(graph, event_id: str, glb) -> Dict[str, Any]:

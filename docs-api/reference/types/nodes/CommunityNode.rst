@@ -5,7 +5,7 @@ CommunityNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.104, connections 1.6.90) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.105, connections 1.6.90) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *A group or a community (crm:E74 Group): the worshippers of a sanctuary, the population of a town, the nations of a convention.*
 

@@ -2,7 +2,7 @@
 
 What is defended:
 
-* ``em.API_VERSION`` is 1.3.0: ``em.ai`` is a public name (MICRO-AI3);
+* ``em.API_VERSION`` is 1.3.0 or later: ``em.ai`` is a public name (MICRO-AI3);
 * ``models`` is one of the closed set of ``[code.permissions]`` — «may send
   text to the language models» — and every permission has its words, EN + IT,
   for a host's trust window; a package that declares it validates;
@@ -73,8 +73,8 @@ def _plugin(perms):
     return plugins.Plugin("demo", "1.0.0", "dev", Path("."), {"code": {"permissions": perms}})
 
 
-def test_api_version_is_1_3():
-    assert em.API_VERSION == "1.3.0"
+def test_api_version_is_1_4():
+    assert em.API_VERSION == "1.4.0"            # 1.4: PropertyView.range (MICRO-COL10)
 
 
 def test_models_is_a_permission_with_its_words():

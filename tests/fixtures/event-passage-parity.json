@@ -475,7 +475,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -699,7 +700,9 @@
      "born": [
       "USM2"
      ],
-     "survive": []
+     "survive": [
+      "VSF1"
+     ]
     },
     "medieval": {
      "born": [],
@@ -851,7 +854,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -1075,7 +1079,9 @@
      "born": [
       "USM2"
      ],
-     "survive": []
+     "survive": [
+      "VSF1"
+     ]
     },
     "medieval": {
      "born": [],
@@ -1243,7 +1249,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -1467,7 +1474,9 @@
      "born": [
       "USM2"
      ],
-     "survive": []
+     "survive": [
+      "VSF1"
+     ]
     },
     "medieval": {
      "born": [],
@@ -1635,7 +1644,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -1859,7 +1869,9 @@
      "born": [
       "USM2"
      ],
-     "survive": []
+     "survive": [
+      "US1"
+     ]
     },
     "medieval": {
      "born": [],
@@ -2027,7 +2039,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -2251,7 +2264,9 @@
      "born": [
       "USM2"
      ],
-     "survive": []
+     "survive": [
+      "VSF1"
+     ]
     },
     "medieval": {
      "born": [],
@@ -3575,7 +3590,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -3880,6 +3896,7 @@
       "USM2"
      ],
      "survive": [
+      "US1",
       "US9"
      ]
     },
@@ -5648,7 +5665,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -5873,7 +5891,9 @@
       "BR1",
       "USM2"
      ],
-     "survive": []
+     "survive": [
+      "US1"
+     ]
     },
     "medieval": {
      "born": [],
@@ -8513,7 +8533,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -8737,7 +8758,9 @@
      "born": [
       "USM2"
      ],
-     "survive": []
+     "survive": [
+      "VSF1"
+     ]
     },
     "medieval": {
      "born": [],
@@ -9371,7 +9394,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -9619,7 +9643,9 @@
      "born": [
       "USM2"
      ],
-     "survive": []
+     "survive": [
+      "VSF1"
+     ]
     },
     "medieval": {
      "born": [],
@@ -9812,7 +9838,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -10123,7 +10150,9 @@
       "USM2",
       "USM3"
      ],
-     "survive": []
+     "survive": [
+      "VSF1"
+     ]
     },
     "medieval": {
      "born": [],
@@ -10318,7 +10347,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -10351,7 +10381,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -10628,7 +10659,10 @@
      "born": [
       "USM2"
      ],
-     "survive": []
+     "survive": [
+      "VSF1",
+      "VSF9"
+     ]
     },
     "medieval": {
      "born": [],
@@ -10866,7 +10900,8 @@
      "birth": "roman",
      "status": "moved",
      "epochs": [
-      "roman"
+      "roman",
+      "late"
      ],
      "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
      "continuity": null,
@@ -10899,7 +10934,8 @@
      "birth": "late",
      "status": "moved",
      "epochs": [
-      "late"
+      "late",
+      "medieval"
      ],
      "why": "viva da late, fino a SE2 (700); poi US3, che la sposta",
      "continuity": null,
@@ -11206,13 +11242,17 @@
      "born": [
       "USM2"
      ],
-     "survive": []
+     "survive": [
+      "VSF1"
+     ]
     },
     "medieval": {
      "born": [
       "US3"
      ],
-     "survive": []
+     "survive": [
+      "USM2"
+     ]
     },
     "today": {
      "born": [],
@@ -11564,6 +11604,2551 @@
      "survive": [
       "USM2"
      ]
+    },
+    "today": {
+     "born": [],
+     "survive": [
+      "USM2"
+     ]
+    },
+    "undated": {
+     "born": [],
+     "survive": []
+    }
+   },
+   "warnings": [],
+   "clean": []
+  },
+  {
+   "name": "the event begins exactly with an epoch: the older is not in it",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {
+       "start_time": 600,
+       "end_time": 1400
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "undated",
+      "node_type": "EpochNode",
+      "name": "undated",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "VSF1",
+      "node_type": "VSF",
+      "name": "VSF1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "USM2",
+      "node_type": "US",
+      "name": "USM2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1",
+      "node_type": "SE",
+      "name": "SE1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1_start",
+      "node_type": "property",
+      "name": "SE1_start",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": "300"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "VSF1_has_first_epoch_roman",
+      "source": "VSF1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "USM2_has_first_epoch_late",
+      "source": "USM2",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "SE1_has_property_SE1_start",
+      "source": "SE1",
+      "target": "SE1_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "USM2_is_after_SE1",
+      "source": "USM2",
+      "target": "SE1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "SE1_is_after_VSF1",
+      "source": "SE1",
+      "target": "VSF1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "USM2_changed_from_VSF1",
+      "source": "USM2",
+      "target": "VSF1",
+      "edge_type": "changed_from"
+     }
+    ]
+   },
+   "life": {
+    "VSF1": {
+     "real": false,
+     "birth": "roman",
+     "status": "moved",
+     "epochs": [
+      "roman"
+     ],
+     "why": "viva da roman, fino a SE1 (300); poi USM2, che la sposta",
+     "continuity": null,
+     "successor": "USM2",
+     "redundant": [],
+     "contradicting": [],
+     "end_value": 300.0,
+     "end_origin": "SE1",
+     "end_chain": [
+      "VSF1",
+      "USM2",
+      "SE1"
+     ],
+     "end_dated": true,
+     "end_kind": "event",
+     "end_limit_of": null,
+     "end_event": {
+      "id": "SE1",
+      "name": "SE1",
+      "start": 300.0,
+      "end": 300.0,
+      "label": "in corso: SE1",
+      "label_en": "in progress: SE1"
+     },
+     "start_event": null,
+     "start_value": null
+    },
+    "USM2": {
+     "real": true,
+     "birth": "late",
+     "status": "still_existing",
+     "epochs": [
+      "late",
+      "medieval",
+      "today"
+     ],
+     "why": "viva da late, nessun continuity → ancora esistente, fino a oggi",
+     "continuity": null,
+     "successor": null,
+     "redundant": [],
+     "contradicting": [],
+     "end_value": null,
+     "end_origin": null,
+     "end_chain": [
+      "USM2"
+     ],
+     "end_dated": false,
+     "end_kind": "open",
+     "end_limit_of": null,
+     "end_event": null,
+     "start_event": {
+      "id": "SE1",
+      "name": "SE1",
+      "start": 300.0,
+      "end": 300.0,
+      "label": "in corso: SE1",
+      "label_en": "in progress: SE1",
+      "older": "VSF1"
+     },
+     "start_value": 300.0
+    }
+   },
+   "chronology": {
+    "VSF1": {
+     "start": -100.0,
+     "start_rule": "epoch",
+     "start_source": "roman",
+     "start_relation": "has_first_epoch",
+     "end": 300.0,
+     "end_rule": "event",
+     "end_source": "SE1",
+     "end_relation": "is_after"
+    },
+    "USM2": {
+     "start": 300.0,
+     "start_rule": "event",
+     "start_source": "SE1",
+     "start_relation": "is_after",
+     "end": null,
+     "end_rule": null,
+     "end_source": null,
+     "end_relation": null
+    },
+    "SE1": {
+     "start": 300.0,
+     "start_rule": "written",
+     "start_source": "SE1_start",
+     "start_relation": "has_property",
+     "end": 300.0,
+     "end_rule": "written",
+     "end_source": "SE1_start",
+     "end_relation": "has_property"
+    }
+   },
+   "start": {
+    "VSF1": {
+     "value": -100.0,
+     "level": "swimlane",
+     "origin": "roman",
+     "bound": "epoch_limit",
+     "limit_of": "roman"
+    },
+    "USM2": {
+     "value": 300.0,
+     "level": "life",
+     "origin": "SE1",
+     "bound": "date",
+     "limit_of": null
+    },
+    "SE1": {
+     "value": 300.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "end": {
+    "VSF1": {
+     "value": 300.0,
+     "level": "life",
+     "origin": "SE1",
+     "bound": "date",
+     "limit_of": null
+    },
+    "USM2": {
+     "value": null,
+     "level": "life",
+     "origin": "USM2",
+     "bound": "open",
+     "limit_of": null
+    },
+    "SE1": {
+     "value": 300.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "states": {
+    "290": {
+     "VSF1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "300": {
+     "VSF1": [
+      "ended",
+      "non c'è più"
+     ],
+     "USM2": [
+      "alive",
+      "c'è"
+     ]
+    },
+    "409": {
+     "VSF1": [
+      "ended",
+      "non c'è più"
+     ],
+     "USM2": [
+      "alive",
+      "c'è"
+     ]
+    },
+    "410": {
+     "VSF1": [
+      "ended",
+      "non c'è più"
+     ],
+     "USM2": [
+      "alive",
+      "c'è"
+     ]
+    },
+    "412": {
+     "VSF1": [
+      "ended",
+      "non c'è più"
+     ],
+     "USM2": [
+      "alive",
+      "c'è"
+     ]
+    },
+    "415": {
+     "VSF1": [
+      "ended",
+      "non c'è più"
+     ],
+     "USM2": [
+      "alive",
+      "c'è"
+     ]
+    },
+    "599": {
+     "VSF1": [
+      "ended",
+      "non c'è più"
+     ],
+     "USM2": [
+      "alive",
+      "c'è"
+     ]
+    }
+   },
+   "presence": {
+    "roman": {
+     "born": [
+      "VSF1"
+     ],
+     "survive": []
+    },
+    "late": {
+     "born": [
+      "USM2"
+     ],
+     "survive": []
+    },
+    "medieval": {
+     "born": [],
+     "survive": [
+      "USM2"
+     ]
+    },
+    "today": {
+     "born": [],
+     "survive": [
+      "USM2"
+     ]
+    },
+    "undated": {
+     "born": [],
+     "survive": []
+    }
+   },
+   "warnings": [],
+   "clean": []
+  },
+  {
+   "name": "the event begins with an epoch, by a BR",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {
+       "start_time": 600,
+       "end_time": 1400
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "undated",
+      "node_type": "EpochNode",
+      "name": "undated",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1",
+      "node_type": "SE",
+      "name": "SE1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1_start",
+      "node_type": "property",
+      "name": "SE1_start",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": "300"
+      }
+     },
+     {
+      "id": "BR1",
+      "node_type": "BR",
+      "name": "BR1",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "SE1_has_property_SE1_start",
+      "source": "SE1",
+      "target": "SE1_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "BR1_has_first_epoch_late",
+      "source": "BR1",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "BR1_is_after_US1",
+      "source": "BR1",
+      "target": "US1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "BR1_is_after_SE1",
+      "source": "BR1",
+      "target": "SE1",
+      "edge_type": "is_after"
+     }
+    ]
+   },
+   "life": {
+    "US1": {
+     "real": true,
+     "birth": "roman",
+     "status": "ended",
+     "epochs": [
+      "roman"
+     ],
+     "why": "viva da roman, chiusa da un continuity legato a SE1 (300)",
+     "continuity": "BR1",
+     "successor": null,
+     "redundant": [],
+     "contradicting": [],
+     "end_value": 300.0,
+     "end_origin": "SE1",
+     "end_chain": [
+      "US1",
+      "BR1",
+      "SE1"
+     ],
+     "end_dated": true,
+     "end_kind": "event",
+     "end_limit_of": null,
+     "end_event": {
+      "id": "SE1",
+      "name": "SE1",
+      "start": 300.0,
+      "end": 300.0,
+      "label": "in corso: SE1",
+      "label_en": "in progress: SE1"
+     },
+     "start_event": null,
+     "start_value": null
+    }
+   },
+   "chronology": {
+    "US1": {
+     "start": -100.0,
+     "start_rule": "epoch",
+     "start_source": "roman",
+     "start_relation": "has_first_epoch",
+     "end": 300.0,
+     "end_rule": "event",
+     "end_source": "SE1",
+     "end_relation": "unit_life"
+    },
+    "SE1": {
+     "start": 300.0,
+     "start_rule": "written",
+     "start_source": "SE1_start",
+     "start_relation": "has_property",
+     "end": 300.0,
+     "end_rule": "written",
+     "end_source": "SE1_start",
+     "end_relation": "has_property"
+    }
+   },
+   "start": {
+    "US1": {
+     "value": -100.0,
+     "level": "swimlane",
+     "origin": "roman",
+     "bound": "epoch_limit",
+     "limit_of": "roman"
+    },
+    "SE1": {
+     "value": 300.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "end": {
+    "US1": {
+     "value": 300.0,
+     "level": "life",
+     "origin": "SE1",
+     "bound": "date",
+     "limit_of": null
+    },
+    "SE1": {
+     "value": 300.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "states": {
+    "290": {
+     "US1": [
+      "alive",
+      "c'è"
+     ]
+    },
+    "300": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ]
+    },
+    "409": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ]
+    },
+    "410": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ]
+    },
+    "412": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ]
+    },
+    "415": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ]
+    },
+    "599": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ]
+    }
+   },
+   "presence": {
+    "roman": {
+     "born": [
+      "US1"
+     ],
+     "survive": []
+    },
+    "late": {
+     "born": [
+      "BR1"
+     ],
+     "survive": []
+    },
+    "medieval": {
+     "born": [],
+     "survive": []
+    },
+    "today": {
+     "born": [],
+     "survive": []
+    },
+    "undated": {
+     "born": [],
+     "survive": []
+    }
+   },
+   "warnings": [],
+   "clean": []
+  },
+  {
+   "name": "the event begins with an epoch, by a BR without epoch",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {
+       "start_time": 600,
+       "end_time": 1400
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "undated",
+      "node_type": "EpochNode",
+      "name": "undated",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1",
+      "node_type": "SE",
+      "name": "SE1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1_start",
+      "node_type": "property",
+      "name": "SE1_start",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": "300"
+      }
+     },
+     {
+      "id": "BR1",
+      "node_type": "BR",
+      "name": "BR1",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "SE1_has_property_SE1_start",
+      "source": "SE1",
+      "target": "SE1_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "BR1_is_after_US1",
+      "source": "BR1",
+      "target": "US1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "BR1_is_after_SE1",
+      "source": "BR1",
+      "target": "SE1",
+      "edge_type": "is_after"
+     }
+    ]
+   },
+   "life": {
+    "US1": {
+     "real": true,
+     "birth": "roman",
+     "status": "ended",
+     "epochs": [
+      "roman"
+     ],
+     "why": "viva da roman, chiusa da un continuity legato a SE1 (300)",
+     "continuity": "BR1",
+     "successor": null,
+     "redundant": [],
+     "contradicting": [],
+     "end_value": 300.0,
+     "end_origin": "SE1",
+     "end_chain": [
+      "US1",
+      "BR1",
+      "SE1"
+     ],
+     "end_dated": true,
+     "end_kind": "event",
+     "end_limit_of": null,
+     "end_event": {
+      "id": "SE1",
+      "name": "SE1",
+      "start": 300.0,
+      "end": 300.0,
+      "label": "in corso: SE1",
+      "label_en": "in progress: SE1"
+     },
+     "start_event": null,
+     "start_value": null
+    }
+   },
+   "chronology": {
+    "US1": {
+     "start": -100.0,
+     "start_rule": "epoch",
+     "start_source": "roman",
+     "start_relation": "has_first_epoch",
+     "end": 300.0,
+     "end_rule": "event",
+     "end_source": "SE1",
+     "end_relation": "unit_life"
+    },
+    "SE1": {
+     "start": 300.0,
+     "start_rule": "written",
+     "start_source": "SE1_start",
+     "start_relation": "has_property",
+     "end": 300.0,
+     "end_rule": "written",
+     "end_source": "SE1_start",
+     "end_relation": "has_property"
+    }
+   },
+   "start": {
+    "US1": {
+     "value": -100.0,
+     "level": "swimlane",
+     "origin": "roman",
+     "bound": "epoch_limit",
+     "limit_of": "roman"
+    },
+    "SE1": {
+     "value": 300.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "end": {
+    "US1": {
+     "value": 300.0,
+     "level": "life",
+     "origin": "SE1",
+     "bound": "date",
+     "limit_of": null
+    },
+    "SE1": {
+     "value": 300.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "states": {
+    "290": {
+     "US1": [
+      "alive",
+      "c'è"
+     ]
+    },
+    "300": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ]
+    },
+    "409": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ]
+    },
+    "410": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ]
+    },
+    "412": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ]
+    },
+    "415": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ]
+    },
+    "599": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ]
+    }
+   },
+   "presence": {
+    "roman": {
+     "born": [
+      "US1"
+     ],
+     "survive": []
+    },
+    "late": {
+     "born": [],
+     "survive": []
+    },
+    "medieval": {
+     "born": [],
+     "survive": []
+    },
+    "today": {
+     "born": [],
+     "survive": []
+    },
+    "undated": {
+     "born": [],
+     "survive": []
+    }
+   },
+   "warnings": [],
+   "clean": []
+  },
+  {
+   "name": "a BR of its own epoch, not linked to the event: one passage, the event closes",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {
+       "start_time": 600,
+       "end_time": 1400
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "undated",
+      "node_type": "EpochNode",
+      "name": "undated",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "USM2",
+      "node_type": "US",
+      "name": "USM2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1",
+      "node_type": "SE",
+      "name": "SE1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1_start",
+      "node_type": "property",
+      "name": "SE1_start",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": "410"
+      }
+     },
+     {
+      "id": "SE1_end",
+      "node_type": "property",
+      "name": "SE1_end",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_end",
+       "value": "415"
+      }
+     },
+     {
+      "id": "BR1",
+      "node_type": "BR",
+      "name": "BR1",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "USM2_has_first_epoch_late",
+      "source": "USM2",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "SE1_has_property_SE1_start",
+      "source": "SE1",
+      "target": "SE1_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "SE1_has_property_SE1_end",
+      "source": "SE1",
+      "target": "SE1_end",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "USM2_is_after_SE1",
+      "source": "USM2",
+      "target": "SE1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "SE1_is_after_US1",
+      "source": "SE1",
+      "target": "US1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "USM2_changed_from_US1",
+      "source": "USM2",
+      "target": "US1",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "BR1_has_first_epoch_late",
+      "source": "BR1",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "BR1_is_after_US1",
+      "source": "BR1",
+      "target": "US1",
+      "edge_type": "is_after"
+     }
+    ]
+   },
+   "life": {
+    "US1": {
+     "real": true,
+     "birth": "roman",
+     "status": "moved",
+     "epochs": [
+      "roman",
+      "late"
+     ],
+     "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
+     "continuity": null,
+     "successor": "USM2",
+     "redundant": [],
+     "contradicting": [],
+     "end_value": 410.0,
+     "end_origin": "SE1",
+     "end_chain": [
+      "US1",
+      "USM2",
+      "SE1"
+     ],
+     "end_dated": true,
+     "end_kind": "event",
+     "end_limit_of": null,
+     "end_event": {
+      "id": "SE1",
+      "name": "SE1",
+      "start": 410.0,
+      "end": 415.0,
+      "label": "in corso: SE1",
+      "label_en": "in progress: SE1"
+     },
+     "start_event": null,
+     "start_value": null
+    },
+    "USM2": {
+     "real": true,
+     "birth": "late",
+     "status": "still_existing",
+     "epochs": [
+      "late",
+      "medieval",
+      "today"
+     ],
+     "why": "viva da late, nessun continuity → ancora esistente, fino a oggi",
+     "continuity": null,
+     "successor": null,
+     "redundant": [],
+     "contradicting": [],
+     "end_value": null,
+     "end_origin": null,
+     "end_chain": [
+      "USM2"
+     ],
+     "end_dated": false,
+     "end_kind": "open",
+     "end_limit_of": null,
+     "end_event": null,
+     "start_event": {
+      "id": "SE1",
+      "name": "SE1",
+      "start": 410.0,
+      "end": 415.0,
+      "label": "in corso: SE1",
+      "label_en": "in progress: SE1",
+      "older": "US1"
+     },
+     "start_value": 415.0
+    }
+   },
+   "chronology": {
+    "US1": {
+     "start": -100.0,
+     "start_rule": "epoch",
+     "start_source": "roman",
+     "start_relation": "has_first_epoch",
+     "end": 410.0,
+     "end_rule": "event",
+     "end_source": "SE1",
+     "end_relation": "is_after"
+    },
+    "USM2": {
+     "start": 415.0,
+     "start_rule": "event",
+     "start_source": "SE1",
+     "start_relation": "is_after",
+     "end": null,
+     "end_rule": null,
+     "end_source": null,
+     "end_relation": null
+    },
+    "SE1": {
+     "start": 410.0,
+     "start_rule": "written",
+     "start_source": "SE1_start",
+     "start_relation": "has_property",
+     "end": 415.0,
+     "end_rule": "written",
+     "end_source": "SE1_end",
+     "end_relation": "has_property"
+    }
+   },
+   "start": {
+    "US1": {
+     "value": -100.0,
+     "level": "swimlane",
+     "origin": "roman",
+     "bound": "epoch_limit",
+     "limit_of": "roman"
+    },
+    "USM2": {
+     "value": 415.0,
+     "level": "life",
+     "origin": "SE1",
+     "bound": "date",
+     "limit_of": null
+    },
+    "SE1": {
+     "value": 410.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "end": {
+    "US1": {
+     "value": 410.0,
+     "level": "life",
+     "origin": "SE1",
+     "bound": "date",
+     "limit_of": null
+    },
+    "USM2": {
+     "value": null,
+     "level": "life",
+     "origin": "USM2",
+     "bound": "open",
+     "limit_of": null
+    },
+    "SE1": {
+     "value": 415.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "states": {
+    "290": {
+     "US1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "300": {
+     "US1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "409": {
+     "US1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "410": {
+     "US1": [
+      "in_progress",
+      "in corso: SE1"
+     ],
+     "USM2": [
+      "in_progress",
+      "in corso: SE1"
+     ]
+    },
+    "412": {
+     "US1": [
+      "in_progress",
+      "in corso: SE1"
+     ],
+     "USM2": [
+      "in_progress",
+      "in corso: SE1"
+     ]
+    },
+    "415": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ],
+     "USM2": [
+      "alive",
+      "c'è"
+     ]
+    },
+    "599": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ],
+     "USM2": [
+      "alive",
+      "c'è"
+     ]
+    }
+   },
+   "presence": {
+    "roman": {
+     "born": [
+      "US1"
+     ],
+     "survive": []
+    },
+    "late": {
+     "born": [
+      "BR1",
+      "USM2"
+     ],
+     "survive": [
+      "US1"
+     ]
+    },
+    "medieval": {
+     "born": [],
+     "survive": [
+      "USM2"
+     ]
+    },
+    "today": {
+     "born": [],
+     "survive": [
+      "USM2"
+     ]
+    },
+    "undated": {
+     "born": [],
+     "survive": []
+    }
+   },
+   "warnings": [],
+   "clean": []
+  },
+  {
+   "name": "a survival written in the epoch of the event is implied",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {
+       "start_time": 600,
+       "end_time": 1400
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "undated",
+      "node_type": "EpochNode",
+      "name": "undated",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "USM2",
+      "node_type": "US",
+      "name": "USM2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1",
+      "node_type": "SE",
+      "name": "SE1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1_start",
+      "node_type": "property",
+      "name": "SE1_start",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": "410"
+      }
+     },
+     {
+      "id": "SE1_end",
+      "node_type": "property",
+      "name": "SE1_end",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_end",
+       "value": "415"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_late",
+      "source": "US1",
+      "target": "late",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_medieval",
+      "source": "US1",
+      "target": "medieval",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "USM2_has_first_epoch_late",
+      "source": "USM2",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "SE1_has_property_SE1_start",
+      "source": "SE1",
+      "target": "SE1_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "SE1_has_property_SE1_end",
+      "source": "SE1",
+      "target": "SE1_end",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "USM2_is_after_SE1",
+      "source": "USM2",
+      "target": "SE1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "SE1_is_after_US1",
+      "source": "SE1",
+      "target": "US1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "USM2_changed_from_US1",
+      "source": "USM2",
+      "target": "US1",
+      "edge_type": "changed_from"
+     }
+    ]
+   },
+   "life": {
+    "US1": {
+     "real": true,
+     "birth": "roman",
+     "status": "moved",
+     "epochs": [
+      "roman",
+      "late"
+     ],
+     "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
+     "continuity": null,
+     "successor": "USM2",
+     "redundant": [
+      "late"
+     ],
+     "contradicting": [
+      "medieval"
+     ],
+     "end_value": 410.0,
+     "end_origin": "SE1",
+     "end_chain": [
+      "US1",
+      "USM2",
+      "SE1"
+     ],
+     "end_dated": true,
+     "end_kind": "event",
+     "end_limit_of": null,
+     "end_event": {
+      "id": "SE1",
+      "name": "SE1",
+      "start": 410.0,
+      "end": 415.0,
+      "label": "in corso: SE1",
+      "label_en": "in progress: SE1"
+     },
+     "start_event": null,
+     "start_value": null
+    },
+    "USM2": {
+     "real": true,
+     "birth": "late",
+     "status": "still_existing",
+     "epochs": [
+      "late",
+      "medieval",
+      "today"
+     ],
+     "why": "viva da late, nessun continuity → ancora esistente, fino a oggi",
+     "continuity": null,
+     "successor": null,
+     "redundant": [],
+     "contradicting": [],
+     "end_value": null,
+     "end_origin": null,
+     "end_chain": [
+      "USM2"
+     ],
+     "end_dated": false,
+     "end_kind": "open",
+     "end_limit_of": null,
+     "end_event": null,
+     "start_event": {
+      "id": "SE1",
+      "name": "SE1",
+      "start": 410.0,
+      "end": 415.0,
+      "label": "in corso: SE1",
+      "label_en": "in progress: SE1",
+      "older": "US1"
+     },
+     "start_value": 415.0
+    }
+   },
+   "chronology": {
+    "US1": {
+     "start": -100.0,
+     "start_rule": "epoch",
+     "start_source": "roman",
+     "start_relation": "has_first_epoch",
+     "end": 410.0,
+     "end_rule": "event",
+     "end_source": "SE1",
+     "end_relation": "is_after"
+    },
+    "USM2": {
+     "start": 415.0,
+     "start_rule": "event",
+     "start_source": "SE1",
+     "start_relation": "is_after",
+     "end": null,
+     "end_rule": null,
+     "end_source": null,
+     "end_relation": null
+    },
+    "SE1": {
+     "start": 410.0,
+     "start_rule": "written",
+     "start_source": "SE1_start",
+     "start_relation": "has_property",
+     "end": 415.0,
+     "end_rule": "written",
+     "end_source": "SE1_end",
+     "end_relation": "has_property"
+    }
+   },
+   "start": {
+    "US1": {
+     "value": -100.0,
+     "level": "swimlane",
+     "origin": "roman",
+     "bound": "epoch_limit",
+     "limit_of": "roman"
+    },
+    "USM2": {
+     "value": 415.0,
+     "level": "life",
+     "origin": "SE1",
+     "bound": "date",
+     "limit_of": null
+    },
+    "SE1": {
+     "value": 410.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "end": {
+    "US1": {
+     "value": 410.0,
+     "level": "life",
+     "origin": "SE1",
+     "bound": "date",
+     "limit_of": null
+    },
+    "USM2": {
+     "value": null,
+     "level": "life",
+     "origin": "USM2",
+     "bound": "open",
+     "limit_of": null
+    },
+    "SE1": {
+     "value": 415.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "states": {
+    "290": {
+     "US1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "300": {
+     "US1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "409": {
+     "US1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "410": {
+     "US1": [
+      "in_progress",
+      "in corso: SE1"
+     ],
+     "USM2": [
+      "in_progress",
+      "in corso: SE1"
+     ]
+    },
+    "412": {
+     "US1": [
+      "in_progress",
+      "in corso: SE1"
+     ],
+     "USM2": [
+      "in_progress",
+      "in corso: SE1"
+     ]
+    },
+    "415": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ],
+     "USM2": [
+      "alive",
+      "c'è"
+     ]
+    },
+    "599": {
+     "US1": [
+      "ended",
+      "non c'è più"
+     ],
+     "USM2": [
+      "alive",
+      "c'è"
+     ]
+    }
+   },
+   "presence": {
+    "roman": {
+     "born": [
+      "US1"
+     ],
+     "survive": []
+    },
+    "late": {
+     "born": [
+      "USM2"
+     ],
+     "survive": [
+      "US1"
+     ]
+    },
+    "medieval": {
+     "born": [],
+     "survive": [
+      "USM2"
+     ]
+    },
+    "today": {
+     "born": [],
+     "survive": [
+      "USM2"
+     ]
+    },
+    "undated": {
+     "born": [],
+     "survive": []
+    }
+   },
+   "warnings": [],
+   "clean": [
+    "late"
+   ]
+  },
+  {
+   "name": "a survival written, no birth epoch, the event closes",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {
+       "start_time": 600,
+       "end_time": 1400
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "undated",
+      "node_type": "EpochNode",
+      "name": "undated",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "VSF1",
+      "node_type": "VSF",
+      "name": "VSF1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "USM2",
+      "node_type": "US",
+      "name": "USM2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1",
+      "node_type": "SE",
+      "name": "SE1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1_start",
+      "node_type": "property",
+      "name": "SE1_start",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": "410"
+      }
+     },
+     {
+      "id": "SE1_end",
+      "node_type": "property",
+      "name": "SE1_end",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_end",
+       "value": "415"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "VSF1_survive_in_epoch_roman",
+      "source": "VSF1",
+      "target": "roman",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "VSF1_survive_in_epoch_late",
+      "source": "VSF1",
+      "target": "late",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "USM2_has_first_epoch_late",
+      "source": "USM2",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "SE1_has_property_SE1_start",
+      "source": "SE1",
+      "target": "SE1_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "SE1_has_property_SE1_end",
+      "source": "SE1",
+      "target": "SE1_end",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "USM2_is_after_SE1",
+      "source": "USM2",
+      "target": "SE1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "SE1_is_after_VSF1",
+      "source": "SE1",
+      "target": "VSF1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "USM2_changed_from_VSF1",
+      "source": "USM2",
+      "target": "VSF1",
+      "edge_type": "changed_from"
+     }
+    ]
+   },
+   "life": {
+    "VSF1": {
+     "real": false,
+     "birth": null,
+     "status": "moved",
+     "epochs": [],
+     "why": "viva, fino a SE1 (410); poi USM2, che la sposta",
+     "continuity": null,
+     "successor": "USM2",
+     "redundant": [],
+     "contradicting": [
+      "roman",
+      "late"
+     ],
+     "end_value": 410.0,
+     "end_origin": "SE1",
+     "end_chain": [
+      "VSF1",
+      "USM2",
+      "SE1"
+     ],
+     "end_dated": true,
+     "end_kind": "event",
+     "end_limit_of": null,
+     "end_event": {
+      "id": "SE1",
+      "name": "SE1",
+      "start": 410.0,
+      "end": 415.0,
+      "label": "in corso: SE1",
+      "label_en": "in progress: SE1"
+     },
+     "start_event": null,
+     "start_value": null
+    },
+    "USM2": {
+     "real": true,
+     "birth": "late",
+     "status": "still_existing",
+     "epochs": [
+      "late",
+      "medieval",
+      "today"
+     ],
+     "why": "viva da late, nessun continuity → ancora esistente, fino a oggi",
+     "continuity": null,
+     "successor": null,
+     "redundant": [],
+     "contradicting": [],
+     "end_value": null,
+     "end_origin": null,
+     "end_chain": [
+      "USM2"
+     ],
+     "end_dated": false,
+     "end_kind": "open",
+     "end_limit_of": null,
+     "end_event": null,
+     "start_event": {
+      "id": "SE1",
+      "name": "SE1",
+      "start": 410.0,
+      "end": 415.0,
+      "label": "in corso: SE1",
+      "label_en": "in progress: SE1",
+      "older": "VSF1"
+     },
+     "start_value": 415.0
+    }
+   },
+   "chronology": {
+    "VSF1": {
+     "start": -100.0,
+     "start_rule": "epoch",
+     "start_source": "roman",
+     "start_relation": "survive_in_epoch",
+     "end": 410.0,
+     "end_rule": "event",
+     "end_source": "SE1",
+     "end_relation": "is_after"
+    },
+    "USM2": {
+     "start": 415.0,
+     "start_rule": "event",
+     "start_source": "SE1",
+     "start_relation": "is_after",
+     "end": null,
+     "end_rule": null,
+     "end_source": null,
+     "end_relation": null
+    },
+    "SE1": {
+     "start": 410.0,
+     "start_rule": "written",
+     "start_source": "SE1_start",
+     "start_relation": "has_property",
+     "end": 415.0,
+     "end_rule": "written",
+     "end_source": "SE1_end",
+     "end_relation": "has_property"
+    }
+   },
+   "start": {
+    "VSF1": {
+     "value": -100.0,
+     "level": "swimlane",
+     "origin": "roman",
+     "bound": "epoch_limit",
+     "limit_of": "roman"
+    },
+    "USM2": {
+     "value": 415.0,
+     "level": "life",
+     "origin": "SE1",
+     "bound": "date",
+     "limit_of": null
+    },
+    "SE1": {
+     "value": 410.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "end": {
+    "VSF1": {
+     "value": 410.0,
+     "level": "life",
+     "origin": "SE1",
+     "bound": "date",
+     "limit_of": null
+    },
+    "USM2": {
+     "value": null,
+     "level": "life",
+     "origin": "USM2",
+     "bound": "open",
+     "limit_of": null
+    },
+    "SE1": {
+     "value": 415.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "states": {
+    "290": {
+     "VSF1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "300": {
+     "VSF1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "409": {
+     "VSF1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "410": {
+     "VSF1": [
+      "in_progress",
+      "in corso: SE1"
+     ],
+     "USM2": [
+      "in_progress",
+      "in corso: SE1"
+     ]
+    },
+    "412": {
+     "VSF1": [
+      "in_progress",
+      "in corso: SE1"
+     ],
+     "USM2": [
+      "in_progress",
+      "in corso: SE1"
+     ]
+    },
+    "415": {
+     "VSF1": [
+      "ended",
+      "non c'è più"
+     ],
+     "USM2": [
+      "alive",
+      "c'è"
+     ]
+    },
+    "599": {
+     "VSF1": [
+      "ended",
+      "non c'è più"
+     ],
+     "USM2": [
+      "alive",
+      "c'è"
+     ]
+    }
+   },
+   "presence": {
+    "roman": {
+     "born": [],
+     "survive": []
+    },
+    "late": {
+     "born": [
+      "USM2"
+     ],
+     "survive": []
+    },
+    "medieval": {
+     "born": [],
+     "survive": [
+      "USM2"
+     ]
+    },
+    "today": {
+     "born": [],
+     "survive": [
+      "USM2"
+     ]
+    },
+    "undated": {
+     "born": [],
+     "survive": []
+    }
+   },
+   "warnings": [],
+   "clean": []
+  },
+  {
+   "name": "the newer is born two epochs later: every epoch up to the event",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {
+       "start_time": 600,
+       "end_time": 1400
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "undated",
+      "node_type": "EpochNode",
+      "name": "undated",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "VSF1",
+      "node_type": "VSF",
+      "name": "VSF1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "USM2",
+      "node_type": "US",
+      "name": "USM2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1",
+      "node_type": "SE",
+      "name": "SE1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1_start",
+      "node_type": "property",
+      "name": "SE1_start",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": "410"
+      }
+     },
+     {
+      "id": "SE1_end",
+      "node_type": "property",
+      "name": "SE1_end",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_end",
+       "value": "700"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "VSF1_has_first_epoch_roman",
+      "source": "VSF1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "USM2_has_first_epoch_medieval",
+      "source": "USM2",
+      "target": "medieval",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "SE1_has_property_SE1_start",
+      "source": "SE1",
+      "target": "SE1_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "SE1_has_property_SE1_end",
+      "source": "SE1",
+      "target": "SE1_end",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "USM2_is_after_SE1",
+      "source": "USM2",
+      "target": "SE1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "SE1_is_after_VSF1",
+      "source": "SE1",
+      "target": "VSF1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "USM2_changed_from_VSF1",
+      "source": "USM2",
+      "target": "VSF1",
+      "edge_type": "changed_from"
+     }
+    ]
+   },
+   "life": {
+    "VSF1": {
+     "real": false,
+     "birth": "roman",
+     "status": "moved",
+     "epochs": [
+      "roman",
+      "late"
+     ],
+     "why": "viva da roman, fino a SE1 (410); poi USM2, che la sposta",
+     "continuity": null,
+     "successor": "USM2",
+     "redundant": [],
+     "contradicting": [],
+     "end_value": 410.0,
+     "end_origin": "SE1",
+     "end_chain": [
+      "VSF1",
+      "USM2",
+      "SE1"
+     ],
+     "end_dated": true,
+     "end_kind": "event",
+     "end_limit_of": null,
+     "end_event": {
+      "id": "SE1",
+      "name": "SE1",
+      "start": 410.0,
+      "end": 700.0,
+      "label": "in corso: SE1",
+      "label_en": "in progress: SE1"
+     },
+     "start_event": null,
+     "start_value": null
+    },
+    "USM2": {
+     "real": true,
+     "birth": "medieval",
+     "status": "still_existing",
+     "epochs": [
+      "medieval",
+      "today"
+     ],
+     "why": "viva da medieval, nessun continuity → ancora esistente, fino a oggi",
+     "continuity": null,
+     "successor": null,
+     "redundant": [],
+     "contradicting": [],
+     "end_value": null,
+     "end_origin": null,
+     "end_chain": [
+      "USM2"
+     ],
+     "end_dated": false,
+     "end_kind": "open",
+     "end_limit_of": null,
+     "end_event": null,
+     "start_event": {
+      "id": "SE1",
+      "name": "SE1",
+      "start": 410.0,
+      "end": 700.0,
+      "label": "in corso: SE1",
+      "label_en": "in progress: SE1",
+      "older": "VSF1"
+     },
+     "start_value": 700.0
+    }
+   },
+   "chronology": {
+    "VSF1": {
+     "start": -100.0,
+     "start_rule": "epoch",
+     "start_source": "roman",
+     "start_relation": "has_first_epoch",
+     "end": 410.0,
+     "end_rule": "event",
+     "end_source": "SE1",
+     "end_relation": "is_after"
+    },
+    "USM2": {
+     "start": 700.0,
+     "start_rule": "event",
+     "start_source": "SE1",
+     "start_relation": "is_after",
+     "end": null,
+     "end_rule": null,
+     "end_source": null,
+     "end_relation": null
+    },
+    "SE1": {
+     "start": 410.0,
+     "start_rule": "written",
+     "start_source": "SE1_start",
+     "start_relation": "has_property",
+     "end": 700.0,
+     "end_rule": "written",
+     "end_source": "SE1_end",
+     "end_relation": "has_property"
+    }
+   },
+   "start": {
+    "VSF1": {
+     "value": -100.0,
+     "level": "swimlane",
+     "origin": "roman",
+     "bound": "epoch_limit",
+     "limit_of": "roman"
+    },
+    "USM2": {
+     "value": 700.0,
+     "level": "life",
+     "origin": "SE1",
+     "bound": "date",
+     "limit_of": null
+    },
+    "SE1": {
+     "value": 410.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "end": {
+    "VSF1": {
+     "value": 410.0,
+     "level": "life",
+     "origin": "SE1",
+     "bound": "date",
+     "limit_of": null
+    },
+    "USM2": {
+     "value": null,
+     "level": "life",
+     "origin": "USM2",
+     "bound": "open",
+     "limit_of": null
+    },
+    "SE1": {
+     "value": 700.0,
+     "level": "node",
+     "origin": "SE1",
+     "bound": null,
+     "limit_of": null
+    }
+   },
+   "states": {
+    "290": {
+     "VSF1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "300": {
+     "VSF1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "409": {
+     "VSF1": [
+      "alive",
+      "c'è"
+     ],
+     "USM2": [
+      "not_yet",
+      "non ancora"
+     ]
+    },
+    "410": {
+     "VSF1": [
+      "in_progress",
+      "in corso: SE1"
+     ],
+     "USM2": [
+      "in_progress",
+      "in corso: SE1"
+     ]
+    },
+    "412": {
+     "VSF1": [
+      "in_progress",
+      "in corso: SE1"
+     ],
+     "USM2": [
+      "in_progress",
+      "in corso: SE1"
+     ]
+    },
+    "415": {
+     "VSF1": [
+      "in_progress",
+      "in corso: SE1"
+     ],
+     "USM2": [
+      "in_progress",
+      "in corso: SE1"
+     ]
+    },
+    "599": {
+     "VSF1": [
+      "in_progress",
+      "in corso: SE1"
+     ],
+     "USM2": [
+      "in_progress",
+      "in corso: SE1"
+     ]
+    }
+   },
+   "presence": {
+    "roman": {
+     "born": [
+      "VSF1"
+     ],
+     "survive": []
+    },
+    "late": {
+     "born": [],
+     "survive": [
+      "VSF1"
+     ]
+    },
+    "medieval": {
+     "born": [
+      "USM2"
+     ],
+     "survive": []
     },
     "today": {
      "born": [],
