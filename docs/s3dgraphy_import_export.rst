@@ -64,7 +64,7 @@ The GraphML importer includes:
   - ``#D86400`` (orange) → USD container
   - ``#B19F61`` (gold) → VSF container
 
-- **Comment node skipping**: yEd annotation nodes with yellow fill colours (``#FFCC00``, ``#FFFF00``, ``#FFFF99``) are automatically detected and skipped
+- **Working notes**: yEd notes and yellow boxes (``#FFCC00``, ``#FFFF00``, ``#FFFF99``) come in as ``CommentNode`` with their text, size, place and links; a yellow node of another shape is left out, with a warning (see *Working Notes* in :doc:`s3dgraphy_core_concepts`)
 - **Attribute preservation** for all node and edge properties
 - **Warning system** for incomplete or malformed data
 - **Support for multilingual content** (name, description fields)

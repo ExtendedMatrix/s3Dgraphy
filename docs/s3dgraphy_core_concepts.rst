@@ -907,20 +907,57 @@ reported (``skipped=``). For data already exported, ``python -m s3dgraphy.rappor
 --db <pyArchInit.sqlite> --graph <origin em.json>`` reads both, read-only, and lists the
 «Copre» that were an ``is_after`` (matched by ``node_uuid``); it corrects nothing.
 
-Comment Node Skipping
----------------------
+Working Notes
+-------------
 
-yEd allows users to place annotation/comment nodes in their graphs. These are typically
-yellow rectangular nodes used for notes and are not part of the archaeological data model.
+*MICRO-COL8, decision of E.D., 28 December 2026, 10:27; nodes 1.6.102, connections 1.6.89.*
 
-During GraphML import, s3dgraphy automatically detects and skips nodes with the following
-fill colours:
+A note (``CommentNode``, ``node_type`` ``comment``, the Comment Node of the EM manual) is a text
+written on the graph while it is being made: a doubt, a check to do, a correction to discuss.
 
-- ``#FFCC00``
-- ``#FFFF00``
-- ``#FFFF99``
+- The text is the node's ``description``; ``data.state`` is ``open`` or ``resolved``, ``data.date``
+  the day it was written. The name is normally empty: a list shows the first line of the text.
+- ``is_about`` (``crm:P129_is_about``) ties it to what it speaks of: any node, epochs, groups and
+  other notes included, one or more, or none. ``has_author`` says who wrote it.
+- The position and the size of its box belong to the drawing: the layout of the em.json, the
+  geometry of the GraphML. They are never in ``data``.
 
-These nodes are silently excluded from the graph and a log message is printed.
+**A note is not a datum.** No calculation reads it: not the chronology, the life of the units, the
+visibility, the paradata, the provenance, the counts, the coherence, the numbering, the cleaning.
+``s3dgraphy.notes.without_notes(graph)`` is the graph those readers see. A new reader that goes
+through all the nodes passes by it; ``tests/test_col8_le_note.py`` finds the readers by itself, asks
+each one the same question with and without notes, and lists those that may differ.
+
+**Removing a node does not remove its notes.** In a room the removed node leaves its trace and the
+note lists it under ``removed``; ``Graph.remove_node`` leaves the note and a state warning
+(``note_detached``). A note about a node moved to another graph of the study speaks of it across
+graphs (``elsewhere``).
+
+.. code-block:: python
+
+   from s3dgraphy import api
+
+   n = api.add_note(graph, "Is it a floor or a levelling?", ["US12", "epoch_2"], author="author_1")
+   api.set_note_state(graph, n.node_id, "resolved")
+   api.notes(graph, state="open")            # the list for warnings and tables
+   api.write_notes(graph, "notes.xlsx")      # or .csv, the same columns
+
+**In a GraphML** a yEd note (``UMLNoteNode``) and a yellow box (``#FFCC00``, ``#FFFF00``,
+``#FFFF99``; rectangle or rounded rectangle, without the border of a unit) come in as open notes with
+their text, size and place. A line between the note and a node, in either direction, is ``is_about``.
+A note drawn inside a group is not a member of it: the group is only where it was drawn. A title or a
+legend in a yellow box comes in as a note as well. A yellow node of another shape is left out with
+its connections, as before 28 December 2026, and now a warning names it. The export writes the notes
+back; state, date, author and the links yEd cannot draw (an epoch is a lane) travel in the graph-level
+key ``_s3d_notes``. ``api.note_boxes(graph)`` gives size, and offset from the node beside.
+
+**Whoever publishes decides.** RDF (both modes), the Heriverse JSON and the Zenodo deposit leave the
+notes out unless ``include_notes=True``, one parameter with one default
+(``s3dgraphy.dissemination.INCLUDE_NOTES``). For a deposit, ``api.deposit_copy`` writes the em.json
+without them; until it is there the form lists the em.json under ``to_prepare``, not among the files.
+The em.json, the rooms and the GraphML, where the work goes on, always keep them.
+
+A note is not an ``AnnotationRegionNode``, which is the place on a source that a reading looked at.
 
 Chronology Calculation
 ----------------------

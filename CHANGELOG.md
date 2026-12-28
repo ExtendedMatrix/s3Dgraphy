@@ -5,6 +5,20 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **Working notes** (MICRO-COL8, decision of E.D., 28 December 2026, 10:27; node datamodel 1.6.102,
+  connections 1.6.89, `em.ttl` 1.6.59, visual rules 1.6.78, translations 1.50; docs
+  `docs/s3dgraphy_core_concepts.rst`, Working Notes). New node `CommentNode` («Note», «Nota»; search
+  alias «comment»; `em:Note`, a `crm:E33_Linguistic_Object`): text in the description, `data.state`
+  open or resolved, `data.date`; new edge `is_about` (`crm:P129_is_about`) to any node, one, more or
+  none; author with `has_author`. No calculation reads a note (`notes.without_notes`); removing a node
+  leaves its notes, with the warning `note_detached`. `api.notes`, `add_note`, `set_note_state`,
+  `attach_note`, `detach_note`, `write_notes` (xlsx, csv), `note_boxes`, `deposit_copy`. Shared cases
+  `tests/fixtures/notes-parity.json`. Draft glyph. **Changed**: the GraphML importer no longer skips
+  the yellow boxes, it reads them and the yEd notes as notes, and the exporter and the patcher write
+  them back; a yellow node of another shape is still left out, now with a warning. RDF, Heriverse and
+  the Zenodo form leave the notes out unless `include_notes=True`; with notes in the study the form
+  puts the em.json under `to_prepare` until `deposit_copy` made one without them.
+  `tests/test_col8_le_note.py`.
 - **The stratigraphic event dates the passage, and its simulation has a home** (MICRO-COL7, decisions
   of E.D., 28 December 2026, 08:40, 08:52 and 09:26; node datamodel 1.6.101, `em.ttl` 1.6.58, visual
   rules 1.6.77, translations 1.49, document types 2.6, **no new edge, node type or field**; docs

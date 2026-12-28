@@ -88,10 +88,10 @@ Key Features
    - Duplicate EMID detection and automatic resolution
    - Seamless roundtrip editing workflow
 
-**Comment Node Skipping**
-   yEd comment/note nodes (yellow fill colors ``#FFCC00``, ``#FFFF00``, ``#FFFF99``)
-   are automatically detected and skipped during GraphML import, so annotations in
-   the graph editor do not pollute the archaeological data.
+**Working Notes**
+   Notes on any node (``CommentNode``, ``is_about``), open or resolved, read from yEd notes
+   and yellow boxes. No calculation reads them, and a public export carries them only when
+   asked. See *Working Notes* in :doc:`s3dgraphy_core_concepts`.
 
 **Archaeological Standards**
    Built-in support for CIDOC-CRM mapping with extensions:

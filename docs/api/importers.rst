@@ -99,8 +99,8 @@ GraphML importer
 
 The GraphML importer reuses any ``EMID`` stored on a yEd node as the
 node's UUID (*UUID slipback*), so a node keeps its identity across
-export/edit/re-import cycles. It also skips yEd comment/note nodes
-(yellow fills), restores the physical stratigraphic relations and
+export/edit/re-import cycles. It also reads yEd notes and yellow boxes
+as working notes (``CommentNode``), restores the physical stratigraphic relations and
 structured PropertyNode metadata from the GraphML side-channels, and
 enhances placeholder edge types to their semantic form.
 
