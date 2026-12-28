@@ -5,6 +5,16 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The notes lost at import come back** (MICRO-COL11, decisions of E.D., 28 December 2026, 15:19; visual
+  rules 1.6.79; docs `docs/s3dgraphy_core_concepts.rst`, Working Notes). `api.recover_notes`,
+  `api.plan_notes_recovery` and `python -m s3dgraphy.api recover-notes STUDY.em.json SHEET.graphml
+  [-o NEW | --in-place]`: the working notes of a GraphML, and nothing else of it, added to an em.json made
+  before the importer read them. Without `-o` it only says what it would do. `is_about` is rebuilt where
+  the GraphML has the line and the node is found without doubt, else the plan says the name and why. Run
+  again it adds nothing and the study wins; a note missing while others of the file are there is
+  withheld until `--include`. `boxes` gives size and place as `note_boxes`. A file whose nodes are not in
+  the study is refused. The icon of the note is approved: `src/2D/bozze/note.svg` is now
+  `src/2D/note.svg`. `tests/test_col11_recupera_le_note.py`.
 - **A value between two limits, and the epoch of the event** (MICRO-COL10, decisions of E.D., 28 December
   2026, 13:53; node datamodel 1.6.105, translations 1.51; plugin API `em` 1.4.0; no new node, edge or term;
   docs `docs/s3dgraphy_core_concepts.rst`, PropertyNode and Instance Chains). (1) `PropertyNode.data.range`

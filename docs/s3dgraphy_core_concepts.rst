@@ -980,6 +980,31 @@ its connections, as before 28 December 2026, and now a warning names it. The exp
 back; state, date, author and the links yEd cannot draw (an epoch is a lane) travel in the graph-level
 key ``_s3d_notes``. ``api.note_boxes(graph)`` gives size, and offset from the node beside.
 
+**The notes lost before 28 December 2026** come back into a study already open (MICRO-COL11)::
+
+   python -m s3dgraphy.api recover-notes study.em.json sheet.graphml               # says what it would do
+   python -m s3dgraphy.api recover-notes study.em.json sheet.graphml -o new.em.json
+
+``api.plan_notes_recovery(doc, graphml)`` and ``api.recover_notes(doc, graphml)`` do the same on the
+em.json document. It takes the notes of the GraphML and nothing else; nodes, edges, layout and header
+stay as written, and the version of the file, if it has one, goes up by one.
+
+- A link is rebuilt only where the GraphML has the line and the node is found without doubt: by its id,
+  else by type and name when one node only has them on each side. Otherwise the note comes in without
+  that link, and ``not_linked`` gives the name looked for and why. An author the study does not have is
+  said, not added.
+- Run again it adds nothing. A note is known by its id, else by an identical text; edited, resolved or
+  attached in the study, it stays as the study has it. A note both moved and rewritten in yEd is known
+  only if yEd kept its ``EMID``.
+- When some notes of the file are in the study and others are not, the others were removed there or
+  written in yEd later. They are ``withheld``, and ``--include ID`` (or ``all``) takes them. A note
+  removed in a room, that left its trace, never comes back. If all the notes were removed and left no
+  trace, they come in again: read the plan first.
+- With fewer than one node in ten found in the study the file is refused as another study's;
+  ``--graph ID`` takes its notes all the same, and says which graph when there are several.
+- ``boxes`` in the plan (``--json``) is what ``note_boxes`` gives, with the ids of the study, also once
+  the notes are in. Nothing is written in the layout.
+
 **Whoever publishes decides.** RDF (both modes), the Heriverse JSON and the Zenodo deposit leave the
 notes out unless ``include_notes=True``, one parameter with one default
 (``s3dgraphy.dissemination.INCLUDE_NOTES``). For a deposit, ``api.deposit_copy`` writes the em.json

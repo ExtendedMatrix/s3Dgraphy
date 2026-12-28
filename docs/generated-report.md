@@ -62,8 +62,8 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 
 | What | Count |
 | --- | --- |
-| public API callables | 382 |
-| test modules in tests/ | 401 |
+| public API callables | 384 |
+| test modules in tests/ | 402 |
 | test modules in tests/*/ | 85 |
 
 ## Alignment by ontology
