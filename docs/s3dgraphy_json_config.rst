@@ -302,7 +302,8 @@ Temporal Relations
 
 **changed_from**
    Temporal transformation (one unit becoming another), from the NEW unit to the
-   ORIGINAL one: «US12b changed from US12» (connections 1.6.80)
+   ORIGINAL one: «US12b changed from US12» (connections 1.6.80). The new unit closes the
+   original one as a continuity node would (connections 1.6.88)
    
    - CIDOC-CRM: ``P123i_resulted_from``
    - Extension: ``AP4_produced_surface (was_surface_produced_by)``

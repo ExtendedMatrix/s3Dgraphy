@@ -208,7 +208,10 @@ lives in its epoch and a continuity extends it. The epochs of the life are
 computed (a new phase between birth and end is inherited without ticking it);
 a continuity is dated by its own ``absolute_time_end`` (or
 ``absolute_time_start``), else «chiusa nell'epoca X, data della fine non
-indicata».
+indicata». A newer unit that has ``changed_from`` it closes it too, as a
+continuity would, in the year the newer one begins (MICRO-COL6: status
+``moved`` / ``moved_undated``, ``end_kind == "successor"``, the record in
+``successor``, what does not hold in ``warnings``).
 
 **The limit of an epoch is not an end** (MICRO-C-CORREZIONI-ED): when a
 unit «ends» because its epoch ends, the year is the limit of the epoch —

@@ -5,6 +5,23 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The newer unit closes the older** (MICRO-COL6, decisions of E.D., 28 December 2026, 08:33;
+  connections 1.6.88, node datamodel 1.6.100, translations 1.48, **no new edge, node type or field**;
+  docs `docs/s3dgraphy_core_concepts.rst`, Instance Chains). (1) When B `changed_from` A, A lives until
+  B begins, with no BR to draw: computed by `unit_life`, never written. New statuses `moved` and
+  `moved_undated`, `end_kind` `successor`, keys `successor` and `warnings` (`changed_from_undated`,
+  `changed_from_too_early`, `continuity_after_changed_from`); chronology rule `successor`; the three
+  warnings also in `dating_warnings`. Units, finds and series; functional units unchanged. Shared
+  cases `tests/fixtures/unit-successor-parity.json`. **Changed**: a unit moved within one epoch no
+  longer lives in the later epochs, and a survival written there reads as contradicting; the GraphML
+  importer no longer writes its default survivals past the newer unit, and `materialize_continuity`
+  draws no BR on a unit the newer one closes. (2) `api.unexplained_reconstructions`: a model is
+  explained when the Narrative cites it, its document or a unit visible in it; **its epoch alone no
+  longer explains it**. New `visible_in.documents_of_rm`; shared cases
+  `tests/fixtures/unexplained-reconstructions-parity.json`. (3) `api.mapping_import_plan` and
+  `mapping_rank` count the columns on the header row the mapping recognised, so the EM tables with a
+  title above the header are covered; both return `header_row`, and `mapping_source_fields` takes it.
+  `tests/test_col6_la_nuova_chiude_la_vecchia.py`.
 - **A unit that moved is another unit, and the Narrative reads «visible in»** (MICRO-COL5, decisions
   of E.D., 27 December 2026, 18:21; connections 1.6.87, node datamodel 1.6.99, qualia 1.6.39,
   translations 1.47, **no new edge, node type or field**; docs `docs/s3dgraphy_core_concepts.rst`,

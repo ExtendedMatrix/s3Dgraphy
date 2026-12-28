@@ -545,8 +545,8 @@ When the same physical object exists in different POSITIONS across the epochs --
 position represented as a distinct stratigraphic unit -- the ``changed_from`` connector
 links these instances into a navigable **instance chain**. A unit that stays where it
 is, even when its function changes, is one node: it lives from its first epoch until an
-action takes it away (a continuity, BR), and its functions are memberships in
-functional units (connections 1.6.57).
+action takes it away (a continuity, BR, or the newer unit that has ``changed_from`` it,
+below), and its functions are memberships in functional units (connections 1.6.57).
 
 **No instance node, as a rule** (decision of E.D., 22 Nov 2026): the membership of a
 unit in a functional unit, at any scale and also through the nested functional units,
@@ -654,6 +654,29 @@ its chain has the geometry. The finds (SF, VSF, RSF, serVSF) keep their position
 model, ``has_representation_model_sf``. No representation model is bound to a unit for its
 position: an RM is the model of an epoch. ``unit → has_representation_model → RM`` with a
 transform is read in older files and not rewritten.
+
+**The newer unit closes the older** (MICRO-COL6, decision of E.D., 28 Dec 2026;
+connections 1.6.88). «The newer unit behaves as the continuity node of the older»: when
+US12b ``changed_from`` US12, US12 lives until US12b begins, and no BR has to be drawn. The
+rule is computed (:mod:`s3dgraphy.unit_life`), nothing is written in the graph:
+
+- US12 ends in the year US12b begins: its own date, else the start of its first epoch. The
+  status is ``moved``, ``end_kind`` is ``successor``, ``end_origin`` is US12b. US12 lives in
+  the epochs before the one US12b is born in, not in that one.
+- Both are born in the same epoch: US12 keeps that epoch. If US12b has no date of its own,
+  the year of the end is the limit of the epoch (``moved_undated``, ``epoch_limit``).
+- A virtual unit, which would live only in its epoch, reaches the newer one.
+- A continuity BEFORE the newer unit stands (the object was gone, and came back); one AFTER
+  it does not count, and a warning says so (``continuity_after_changed_from``).
+- From several units one: each ends with it. From one unit several: the first closes it.
+- The rule is not applied, and a warning says so, when it is not known when the newer unit
+  begins (``changed_from_undated``) or when it would begin before the older one
+  (``changed_from_too_early``). A cycle, or an arrow declared reversed, closes nothing.
+
+Units, finds and series follow it; a functional unit (FunctionalUnitNodeGroup) keeps the
+rules it had. The chronology (rule ``successor``), the epochs of a unit, the life table, the
+provenance and the cleaning of the redundant lanes all read this one rule. The shared cases
+are in ``tests/fixtures/unit-successor-parity.json``.
 
 **Naming convention** (recommended but not enforced):
 
@@ -877,8 +900,8 @@ The result is a pair of computed attributes on each node:
   date, constrained by predecessors
 - ``CALCUL_END_T`` — the **Terminus Ante Quem (TAQ)**: the latest possible end date,
   constrained by successors. **What still exists stays** (MICRO-LG5, E.D., 22 Nov
-  2026): a real unit no continuity (BR) closes and with no end written is still
-  existing and reaches today — no TAQ shortens it (the elevation USV/s that collapses
+  2026): a real unit that no continuity (BR) and no newer unit (``changed_from``)
+  closes, with no end written, is still existing and reaches today — no TAQ shortens it (the elevation USV/s that collapses
   in its epoch leaves the foundation below it); its end stays open and a
   ``[chronology still existing]`` warning says the TAQ it did not take. The TAQ still
   bounds the units that end, and goes on through a still existing unit to them.
