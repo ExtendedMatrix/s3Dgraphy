@@ -5,7 +5,7 @@ has_representation_model
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.102, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.103, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Connects an epoch with its representation model: epoch → has\_representation\_model → RM, always in this direction — the RM is the model of that epoch (1.6.86, MICRO-COL3).*
 

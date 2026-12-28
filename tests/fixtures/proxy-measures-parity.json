@@ -13,7 +13,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -27,7 +27,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -390,7 +390,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -404,7 +404,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -753,7 +753,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -767,7 +767,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -1116,7 +1116,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -1130,7 +1130,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -1506,7 +1506,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -1520,7 +1520,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -1908,7 +1908,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -1922,7 +1922,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -2327,7 +2327,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -2341,7 +2341,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -2857,7 +2857,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -2871,7 +2871,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -3562,7 +3562,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -3576,7 +3576,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -3946,7 +3946,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -3960,7 +3960,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -4479,7 +4479,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -4493,7 +4493,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -4734,7 +4734,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -4748,7 +4748,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -5124,7 +5124,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -5138,7 +5138,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -5528,7 +5528,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -5542,7 +5542,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -5918,7 +5918,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -5932,7 +5932,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -6322,7 +6322,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -6336,7 +6336,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {
@@ -6725,7 +6725,7 @@
       "version": "1.6.0.dev250"
      },
      "datamodel_versions": {
-      "nodes": "1.6.102",
+      "nodes": "1.6.103",
       "connections": "1.6.89",
       "qualia": "1.6.39"
      },
@@ -6739,7 +6739,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.59"
+      "CRMem": "1.6.60"
      }
     },
     "graph": {

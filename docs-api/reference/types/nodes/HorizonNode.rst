@@ -5,7 +5,7 @@ HorizonNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.102, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.103, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *One span of a periodization: a label, a start and an end in years (negative = BC), a colour and its order in the periodization.*
 
@@ -50,7 +50,7 @@ Fields
    * - ``end_time``
      - P82b\_end\_of\_the\_end
    * - ``color``
-     - P90\_has\_value (layout that travels with the data)
+     - crm:P90\_has\_value
    * - ``order``
      - em:order (its place in the periodization, 0 first)
    * - ``enabled``

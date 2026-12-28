@@ -5,7 +5,7 @@ PeriodizationNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.102, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.103, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *A set of horizons: one way of cutting time into named, ordered spans, shared by every graph of the project.*
 
@@ -46,7 +46,7 @@ Fields
    * - ``description``
      - P3\_has\_note
    * - ``source``
-     - P70i\_is\_documented\_in (a literal: where the periodization comes from — «EM-tools CronoFilter», a PeriodO id, a publication)
+     - crm:P70i\_is\_documented\_in
 
 Edges
 -----
