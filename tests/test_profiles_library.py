@@ -320,7 +320,7 @@ def test_the_exporter_declares_what_the_content_uses_and_keeps_what_was_declared
     doc["header"].pop("profiles")
     c, _ = parse_container(doc)
     out = build_container(c)
-    assert out["header"]["profiles"] == [{"iri": IRI, "version": "0.1.0"}]
+    assert out["header"]["profiles"] == [{"iri": IRI, "version": "0.1.0", "prefix": "stat"}]
     # a declaration of a package not installed here survives the write
     doc = _example_doc()
     doc["header"]["profiles"].append({"iri": "https://example.org/altro", "version": "2.0.0"})

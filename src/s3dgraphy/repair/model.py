@@ -98,15 +98,18 @@ class Action:
 
 @dataclass(frozen=True)
 class Loss:
-    """Something that is NOT in the repaired document, by name."""
+    """Something that is NOT in the graphs of the repaired document, by name.
+    ``kept`` (MICRO-EXT2): the file still holds it, in its ``set_aside``
+    section, outside the graphs."""
 
     code: str
     what: str
     where: Where = field(default_factory=Where)
+    kept: bool = False
 
     def as_dict(self) -> Dict[str, Any]:
         return _clean({"code": self.code, "what": self.what,
-                       "where": self.where.as_dict()})
+                       "where": self.where.as_dict(), "kept": self.kept or None})
 
 
 @dataclass(frozen=True)

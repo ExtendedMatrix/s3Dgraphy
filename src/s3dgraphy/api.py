@@ -2532,21 +2532,33 @@ def project_ttl(graph: Graph, *, base_uri: Optional[str] = None,
     ``include_notes``: the working notes (CommentNode) are left out in both
     modes unless asked (MICRO-COL8; :data:`s3dgraphy.dissemination.INCLUDE_NOTES`).
 
-    Raises :class:`MissingDependency` if rdflib is not installed."""
+    Raises :class:`MissingDependency` if rdflib is not installed. What RDF does
+    not carry is said by :func:`project_ttl_with_report`."""
+    return project_ttl_with_report(
+        graph, base_uri=base_uri, fmt=fmt, mode=mode,
+        include_unvalidated=include_unvalidated, include_notes=include_notes)[0]
+
+
+def project_ttl_with_report(graph: Graph, *, base_uri: Optional[str] = None,
+                            fmt: str = "turtle", mode: str = "round_trip",
+                            include_unvalidated: bool = False,
+                            include_notes: bool = False):
+    """:func:`project_ttl`, with the
+    :class:`~s3dgraphy.exporter.report.ExportReport` of what it does not
+    carry: ``(text, report)``."""
     try:
-        from .exporter.rdf_exporter import (
-            export_single_graph_to_rdf, DEFAULT_BASE_URI,
-        )
+        from .exporter.rdf_exporter import RDFExporter, DEFAULT_BASE_URI
     except ImportError as exc:  # rdflib missing
         raise MissingDependency(f"RDF projection needs rdflib ({exc})") from exc
     with tempfile.NamedTemporaryFile(suffix=".ttl", delete=False) as tmp:
         tmp_path = Path(tmp.name)
     try:
-        export_single_graph_to_rdf(
-            graph, str(tmp_path), format=fmt,
+        exporter = RDFExporter(
+            str(tmp_path), format=fmt,
             base_uri=base_uri or DEFAULT_BASE_URI, mode=mode,
             include_unvalidated=include_unvalidated, include_notes=include_notes)
-        return tmp_path.read_text(encoding="utf-8")
+        exporter.export_single_graph(graph)
+        return tmp_path.read_text(encoding="utf-8"), exporter.report
     finally:
         tmp_path.unlink(missing_ok=True)
 
@@ -2672,13 +2684,22 @@ def _recover_notes_cli(args: Any) -> int:
 
 # ── GraphML interop ────────────────────────────────────────────────────────────
 def graph_to_graphml(graph: Graph, *, persist_auxiliary: bool = False) -> str:
-    """Serialize a Graph to yEd GraphML (XML string)."""
+    """Serialize a Graph to yEd GraphML (XML string). What GraphML does not
+    carry is said by :func:`graph_to_graphml_with_report`."""
+    return graph_to_graphml_with_report(graph, persist_auxiliary=persist_auxiliary)[0]
+
+
+def graph_to_graphml_with_report(graph: Graph, *, persist_auxiliary: bool = False):
+    """``(xml, report)``: the GraphML and the
+    :class:`~s3dgraphy.exporter.report.ExportReport` of what it does not carry
+    (``report.sentence()``, ``report.as_dict()``; MICRO-EXT2)."""
     from .exporter.graphml.graphml_exporter import GraphMLExporter
     with tempfile.NamedTemporaryFile(suffix=".graphml", delete=False) as tmp:
         tmp_path = Path(tmp.name)
     try:
-        GraphMLExporter(graph).export(str(tmp_path), persist_auxiliary=persist_auxiliary)
-        return tmp_path.read_text(encoding="utf-8")
+        exporter = GraphMLExporter(graph)
+        exporter.export(str(tmp_path), persist_auxiliary=persist_auxiliary)
+        return tmp_path.read_text(encoding="utf-8"), exporter.report
     finally:
         tmp_path.unlink(missing_ok=True)
 
@@ -2704,12 +2725,18 @@ def emjson_to_graphml(doc: EmJson) -> str:
     """Convenience: load an em.json doc and serialize it to GraphML. The boxes
     of its working notes keep the size and the place, beside their node, that
     the document's layout gives them."""
+    return emjson_to_graphml_with_report(doc)[0]
+
+
+def emjson_to_graphml_with_report(doc: EmJson):
+    """:func:`emjson_to_graphml`, with the report of what GraphML does not
+    carry: ``(xml, report)``."""
     graph, _warnings = load_emjson(doc)
     from .notes import set_note_boxes
     section = (doc.get("graphs") or {}).get(graph.graph_id) if isinstance(doc.get("graphs"), dict) else None
     layout = (section or {}).get("layout") or doc.get("layout") or {}
     set_note_boxes(graph, layout.get("positions") or {})
-    return graph_to_graphml(graph)
+    return graph_to_graphml_with_report(graph)
 
 
 def graphml_to_emjson(graphml: "str | bytes") -> EmJson:

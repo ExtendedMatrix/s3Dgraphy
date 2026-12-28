@@ -45,6 +45,7 @@ import copy
 from dataclasses import dataclass
 from typing import Any, Dict, Iterable, Tuple
 
+from .aside import SET_ASIDE_KEY
 from .crdt import Clock, REMOVED_KEY, is_removed
 
 #: Surfaces that MUST carry tombstones. Named, so that "should this one keep
@@ -208,6 +209,11 @@ def notes_view(graph: Any, include_notes: bool = INCLUDE_NOTES) -> Tuple[Any, in
     return (without_notes(graph), n) if n else (graph, 0)
 
 
+def _records(entry: Dict[str, Any], kind: str) -> list:
+    items = entry.get(kind)
+    return [x for x in items if isinstance(x, dict)] if isinstance(items, list) else []
+
+
 def notes_out_of_emjson(doc: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
     """An em.json DOCUMENT without its working notes, for a deposit: the notes
     of every graph and of the shelf, their edges, their links and their places
@@ -222,7 +228,12 @@ def notes_out_of_emjson(doc: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
 
     for s in sections(doc):
         ids |= {n.get("id") for n in s.get("nodes") or [] if n.get("node_type") == "comment"}
-    if not ids:
+    # a note may be among what the file keeps outside its graphs (MICRO-EXT2)
+    held = doc.get(SET_ASIDE_KEY)
+    held = [e for e in (held.values() if isinstance(held, dict) else []) if isinstance(e, dict)]
+    loose = [n for e in held for n in _records(e, "nodes") if n.get("node_type") == "comment"]
+    ids |= {n["id"] for n in loose if n.get("id")}
+    if not ids and not loose:
         return doc, 0
     doc = copy.deepcopy(doc)
 
@@ -248,7 +259,23 @@ def notes_out_of_emjson(doc: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
         if isinstance(s.get("links"), list):
             s["links"] = [l for l in s["links"] if not (isinstance(l, dict) and l.get("source") in ids)]
         clean_layout(s.get("layout"))
-    return doc, len(ids)
+    section = doc.get(SET_ASIDE_KEY)
+    for gid, e in list(section.items()) if isinstance(section, dict) else []:
+        if not isinstance(e, dict):
+            continue
+        for kind in ("nodes", "edges", "links"):
+            if isinstance(e.get(kind), list):
+                e[kind] = [x for x in e[kind] if not isinstance(x, dict) or not (
+                    x.get("node_type") == "comment" or x.get("id") in ids and kind == "nodes"
+                    or x.get("source") in ids
+                    or isinstance(x.get("target"), str) and x["target"] in ids)]
+                if not e[kind]:
+                    del e[kind]
+        if not e:
+            del section[gid]
+    if section == {}:
+        del doc[SET_ASIDE_KEY]
+    return doc, len(ids) + sum(1 for n in loose if not n.get("id"))
 
 
 def publishable_view(graph: Any) -> Tuple[Any, list]:

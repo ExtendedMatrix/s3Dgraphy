@@ -29,7 +29,8 @@ LINK_KEYS = EDGE_KEYS
 GRAPH_KEYS = frozenset({"graph_id", "name", "description", "data", "nodes",
                         "edges", "links", "code", "code_proposed", "layout"})
 DOCUMENT_KEYS = frozenset({"header", "graph", "graphs", "active_graph_id",
-                           "layout", "version", "presentation", "vocabularies"})
+                           "layout", "version", "presentation", "vocabularies",
+                           "set_aside"})
 
 
 def node_type_known(node_type: Any) -> bool:
@@ -89,10 +90,27 @@ def fold(mine: Dict[str, Any], theirs: Mapping[str, Any]) -> bool:
     return _merge_declared(mine, {k: theirs[k] for k in sorted(theirs)})
 
 
+def relation_of(edge: Any) -> str:
+    """The relation an edge states: its type, or the one it was asked with when
+    the rules keep it as ``generic_connection`` (``requested_edge_type``). Two
+    refused relations between the same two nodes are two relations."""
+    from .graph import REQUESTED_EDGE_TYPE
+    if edge.edge_type != "generic_connection":
+        return edge.edge_type
+    return (getattr(edge, "attributes", None) or {}).get(REQUESTED_EDGE_TYPE) or edge.edge_type
+
+
 # ── what a reading met ──────────────────────────────────────────────────────
 
 def _count(n: int, one: str) -> str:
     return f"{n} {one}" if n == 1 else f"{n} {one}s"
+
+
+def by_type(nodes: Mapping[str, int], edges: Mapping[str, int]) -> List[str]:
+    """«2 nodes of type 'x'», «1 edge of type 'y'», in a stable order: the words
+    of a reading and of an export (:mod:`s3dgraphy.exporter.report`)."""
+    return ([f"{_count(n, 'node')} of type '{t}'" for t, n in sorted(nodes.items())]
+            + [f"{_count(n, 'edge')} of type '{t}'" for t, n in sorted(edges.items())])
 
 
 class Unknown:
@@ -104,6 +122,10 @@ class Unknown:
         #: unknown sections: top-level keys, ``graphs.<id>.<key>``, members and
         #: vocabularies
         self.sections: List[str] = []
+        #: edges of a type we know that the rules do not admit between their
+        #: two nodes, by the type asked (MICRO-EXT2): not unknown content, so
+        #: outside ``bool()``, with a sentence of their own
+        self.refused: Counter = Counter()
 
     def __bool__(self) -> bool:
         return bool(self.nodes or self.edges or self.sections)
@@ -139,8 +161,7 @@ class Unknown:
         is kept. One sentence for the whole file; None when all is known."""
         if not self:
             return None
-        parts = [f"{_count(n, 'node')} of type '{t}'" for t, n in sorted(self.nodes.items())]
-        parts += [f"{_count(n, 'edge')} of type '{t}'" for t, n in sorted(self.edges.items())]
+        parts = by_type(self.nodes, self.edges)
         if self.sections:
             parts.append(f"{_count(len(self.sections), 'section')} "
                          f"({', '.join(sorted(self.sections))})")
@@ -150,3 +171,13 @@ class Unknown:
             f"{'' if a['installed'] else ', not installed here'}" for a in authors)
         return (f"this file holds content this s3Dgraphy does not know: "
                 f"{', '.join(parts)}{by}. It is all kept, and saved back as it was")
+
+    def refused_sentence(self) -> Optional[str]:
+        """The one sentence about the relations the rules do not admit."""
+        if not self.refused:
+            return None
+        n = sum(self.refused.values())
+        return (f"{_count(n, 'edge')} of this file {'has' if n == 1 else 'have'} a type the "
+                f"connection rules do not admit between {'its' if n == 1 else 'their'} two "
+                f"nodes: {', '.join(by_type({}, self.refused))}. Kept as generic_connection "
+                f"with the type remembered: it comes back when the rules admit it")

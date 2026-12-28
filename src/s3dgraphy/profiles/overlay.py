@@ -80,8 +80,13 @@ class Profile:
         return prof
 
     def header_entry(self) -> Dict[str, str]:
-        """The declaration of this package in an em.json header."""
-        return {"iri": self.iri, "version": self.version}
+        """The declaration of this package in an em.json header. ``prefix``
+        (MICRO-EXT2): so that a reader without the package can say who wrote
+        the types it does not know."""
+        out = {"iri": self.iri, "version": self.version}
+        if self.prefix:
+            out["prefix"] = self.prefix
+        return out
 
 
 def pick_label(label: Any, lang: str = "en") -> Optional[str]:

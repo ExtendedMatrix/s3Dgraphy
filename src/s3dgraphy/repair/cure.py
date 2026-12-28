@@ -328,13 +328,17 @@ def repair_note(res: RepairResult, *, at: str) -> Dict[str, Any]:
     if from_ref:
         ways.append("reference")
     lost, back, aside = len(res.lost), len(from_ref), len(res.remnants)
+    kept = sum(1 for x in res.lost if x.kept)
+    gone = lost - kept
     said = {"safe": "safe cures",
             "choices": f"{len(chosen)} choice{'s' if len(chosen) != 1 else ''}",
             "reference": "a good copy"}
     how = ", ".join(said[w] for w in ways) or "nothing but the version"
     sentence = (f"Repaired with s3dgraphy {__version__} ({how}): "
-                f"{lost} piece{'s' if lost != 1 else ''} lost, "
-                f"{back} recovered from the good copy, {aside} set aside.")
+                f"{gone} piece{'s' if gone != 1 else ''} lost, "
+                f"{back} recovered from the good copy, {aside} set aside."
+                + (f" {kept} of them {'stay' if kept != 1 else 'stays'} in this file, "
+                   f"outside its graphs." if kept else ""))
     return {"at": at, "tool": "s3dgraphy.repair", "version": str(__version__),
             "ways": ways, "lost": lost, "recovered": back, "set_aside": aside,
             "note": sentence}

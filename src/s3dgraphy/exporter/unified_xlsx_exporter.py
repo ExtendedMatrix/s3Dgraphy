@@ -38,6 +38,7 @@ from ..nodes.combiner_node import CombinerNode
 from ..nodes.property_node import PropertyNode
 from ..ownership import original_owner
 from ..value_range import range_of, range_unit, shown_value
+from .report import ExportReport
 
 
 # Only the canonical direction for each pair gets emitted. Reverse edges
@@ -126,6 +127,15 @@ class UnifiedXLSXExporter:
         self._doc_id_by_uuid: Dict[str, str] = {}
         self._epoch_id_by_uuid: Dict[str, str] = {}
         self._unit_id_by_uuid: Dict[str, str] = {}
+        #: what the last `write` did not carry (exporter/report.py)
+        self.report = ExportReport("xlsx")
+        #: the nodes and the relations that reached a sheet
+        self._carried: Set[str] = set()
+        self._relations: Set[Tuple[str, str, str]] = set()
+
+    def _carry(self, source: str, edge_type: str, target: str) -> None:
+        self._relations.add((source, edge_type, target))
+        self._carried.update((source, target))
 
     # ------------------------------------------------------------------
     # Public entry point
@@ -135,6 +145,8 @@ class UnifiedXLSXExporter:
         from openpyxl import Workbook
         from openpyxl.styles import Font, PatternFill, Alignment
 
+        self.report = ExportReport("xlsx")
+        self._carried, self._relations = set(), set()
         wb = Workbook()
         wb.remove(wb.active)
 
@@ -171,6 +183,17 @@ class UnifiedXLSXExporter:
         documents_rows = self._build_documents_rows()
         claims_rows = self._build_claims_rows()
 
+        for ids in (self._unit_id_by_uuid, self._epoch_id_by_uuid,
+                    self._auth_id_by_uuid, self._doc_id_by_uuid):
+            self._carried.update(ids)
+        from ..dissemination import notes_view
+        said, notes = notes_view(self.graph)    # no sheet for a working note
+        self.report.choice("working_notes", notes)
+        self.report.measure(said, said.nodes, said.edges,
+                            lambda n: n.node_id in self._carried, self._has_edge)
+        if not self.include_unvalidated:
+            self.report.choice("unvalidated", len(self.excluded))
+
         for (name, headers), rows in zip(
                 sheets_spec,
                 (units_rows, epochs_rows, claims_rows, authors_rows, documents_rows)):
@@ -189,6 +212,15 @@ class UnifiedXLSXExporter:
             "authors": len(authors_rows),
             "documents": len(documents_rows),
         }
+
+    def _has_edge(self, edge) -> bool:
+        s, typ, t = edge.edge_source, edge.edge_type, edge.edge_target
+        if (s, typ, t) in self._relations:
+            return True
+        # is_overlain_by & co. come back at import from the canonical relation
+        from ..edges.connections_loader import get_connections_datamodel
+        other = get_connections_datamodel().get_reverse_name(typ) if typ in _REVERSE_RELATIONS else None
+        return other is not None and (t, other, s) in self._relations
 
     # ------------------------------------------------------------------
     # Sheet builders
@@ -275,6 +307,7 @@ class UnifiedXLSXExporter:
                     aid = self._auth_id_by_uuid.get(edge.edge_target)
                     if aid:
                         author_ids.append(aid)
+                        self._carry(node.node_id, "has_author", edge.edge_target)
             rows.append([did, filename, title, year, ", ".join(author_ids)])
         rows.sort(key=lambda r: r[0])
         return rows
@@ -295,6 +328,7 @@ class UnifiedXLSXExporter:
             if not src or not tgt:
                 continue
             rows.append(self._row(src, tgt, "belongs_to_epoch"))
+            self._carry(edge.edge_source, edge.edge_type, edge.edge_target)
 
         # 2. Stratigraphic relations (canonical direction only).
         #
@@ -319,6 +353,7 @@ class UnifiedXLSXExporter:
                    or self._epoch_id_by_uuid.get(edge.edge_target))
             if not src or not tgt:
                 continue
+            self._carry(edge.edge_source, edge.edge_type, edge.edge_target)
             row = self._row(src, tgt, edge_type)
             self._fill_attribution_from_edge(row, edge)
             key = tuple(str(v) for v in row)
@@ -377,6 +412,7 @@ class UnifiedXLSXExporter:
             )
             if not value and not has_attribution and prop_type in ("string", "definition"):
                 continue
+            self._carry(edge.edge_source, edge.edge_type, edge.edge_target)
 
             # A property with several owners (ownership.py) is ONE claim: the
             # original owner's row carries it with its chain; an inheriting
@@ -463,6 +499,7 @@ class UnifiedXLSXExporter:
             # No extractor chain; if the PN has a direct author, emit
             # a triple with empty EXTRACTOR / SOURCE.
             if direct_author is not None:
+                self._carry(pn.node_id, "has_author", direct_author.node_id)
                 self._write_triple(row, 0,
                                    extractor_text="",
                                    document_node=None,
@@ -471,6 +508,8 @@ class UnifiedXLSXExporter:
 
         # If the provenance head is a Combiner, walk to both extractors.
         head = prov_targets[0]
+        if isinstance(head, (CombinerNode, ExtractorNode)):
+            self._carry(pn.node_id, "has_data_provenance", head.node_id)
         if isinstance(head, CombinerNode):
             row[self._COL_COMBINER] = getattr(head, "description", "") or ""
             extractors = []
@@ -483,6 +522,8 @@ class UnifiedXLSXExporter:
             for i, ext in enumerate(extractors[:2]):
                 doc_node = self._extractor_document(ext)
                 author = self._first_has_author(ext.node_id)
+                self._carry(head.node_id, "combines", ext.node_id)
+                self._carry_source(ext, doc_node, author)
                 self._write_triple(row, i,
                                    extractor_text=getattr(ext, "description", "") or "",
                                    document_node=doc_node,
@@ -493,10 +534,17 @@ class UnifiedXLSXExporter:
         if isinstance(head, ExtractorNode):
             doc_node = self._extractor_document(head)
             author = self._first_has_author(head.node_id)
+            self._carry_source(head, doc_node, author)
             self._write_triple(row, 0,
                                extractor_text=getattr(head, "description", "") or "",
                                document_node=doc_node,
                                author_node=author)
+
+    def _carry_source(self, ext, document, author) -> None:
+        if document is not None:
+            self._carry(ext.node_id, "extracted_from", document.node_id)
+        if author is not None:
+            self._carry(ext.node_id, "has_author", author.node_id)
 
     def _write_triple(self, row, idx, *,
                       extractor_text, document_node, author_node) -> None:
@@ -562,7 +610,8 @@ class UnifiedXLSXExporter:
 def write_unified_xlsx(graph: Graph, path: str, *,
                        include_unvalidated: bool = False) -> Dict[str, int]:
     """One-shot export: build a :class:`UnifiedXLSXExporter` and call
-    its ``write`` method. Returns the row-count report.
+    its ``write`` method. Returns the row-count report; what was not carried
+    is on the exporter's ``report``.
     """
     return UnifiedXLSXExporter(
         graph, include_unvalidated=include_unvalidated).write(path)

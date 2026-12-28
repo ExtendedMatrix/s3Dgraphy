@@ -92,7 +92,8 @@ def test_any_node_can_be_spoken_of_and_a_note_can_stand_alone():
 #: Who may answer differently with notes in the graph, and why.
 MAY_DIFFER = {
     # the study's own file, or a copy of the study: the notes are saved
-    "files": {"container_of", "container_to_emjson", "graph_to_emjson", "graph_to_graphml", "build_container",
+    "files": {"container_of", "container_to_emjson", "graph_to_emjson", "graph_to_graphml",
+              "graph_to_graphml_with_report", "build_container",
               "build_emjson", "merge_graphs", "bump_project_version", "bump_version", "pin_project_version",
               "pin_version", "set_main_study"},
     # the lists of the notes themselves

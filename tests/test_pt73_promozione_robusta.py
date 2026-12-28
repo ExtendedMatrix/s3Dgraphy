@@ -98,13 +98,16 @@ def test_2_add_edge_towards_a_cidoc_entity_remembers_the_type_asked():
     assert e.attributes == {REQUESTED_EDGE_TYPE: "has_author"}
 
 
-def test_2_only_towards_a_cidoc_entity_and_only_an_em_type_asked():
+def test_2_only_an_em_type_asked():
     g = _base()
     g.add_node(StratigraphicUnit("u2", "US2"))
     g.add_node(AuthorNode("a1", "Anna", orcid=ANNA))
-    # a refused edge between two EM nodes: generic as always, nothing remembered
+    # a refused edge between two EM nodes remembers it too (MICRO-EXT2)
     e = g.add_edge("x", "u2", "a1", "has_first_epoch")
-    assert e.edge_type == "generic_connection" and e.attributes == {}
+    assert e.edge_type == "generic_connection"
+    assert e.attributes == {REQUESTED_EDGE_TYPE: "has_first_epoch"}
+    # a name nobody knows is a typo, not a request
+    assert g.add_edge("z", "u2", "a1", "has_frist_epoch").attributes == {}
     # a generic_connection asked as such: nothing to remember
     e = g.add_edge("y", "u1", "p1", "generic_connection")
     assert e.attributes == {}
@@ -118,7 +121,7 @@ def test_2_promote_judges_the_type_asked_and_forgets_it():
     assert e.edge_type == "has_author" and e.attributes == {} and not warnings
 
 
-def test_2_a_request_still_refused_stays_while_an_end_is_cidoc_then_goes():
+def test_2_a_request_still_refused_stays():
     g = _base("crm:E39_Actor")
     ce.ensure_entity(g, "Bruno", "crm:E21_Person", node_id="p2")
     g.add_edge("x1", "p2", "p1", "has_author")            # E21 → E39, refused
@@ -129,8 +132,8 @@ def test_2_a_request_still_refused_stays_while_an_end_is_cidoc_then_goes():
     assert w
     _, w = ce.promote(g, "p2", "author")                   # author → author: refused
     e = g.find_edge_by_id("x1")
-    assert e.edge_type == "generic_connection" and e.attributes == {}, \
-        "no CIDOC end left: nothing to judge again"
+    assert e.edge_type == "generic_connection"
+    assert e.attributes == {REQUESTED_EDGE_TYPE: "has_author"}, "MICRO-EXT2"
 
 
 def test_2_the_request_travels_in_em_json():

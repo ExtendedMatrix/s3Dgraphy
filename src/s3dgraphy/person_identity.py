@@ -328,6 +328,7 @@ def merge_into_author(graph, entity_id: str, author_id: str, *, by: Any = None,
     author's description is taken from the entity only when it has none. With
     ``by``, the author is stamped as modified (who and when)."""
     from .editorial import stamp_modified
+    from .foreign import relation_of
     from .graph import REQUESTED_EDGE_TYPE
     ent, author = graph.find_node_by_id(entity_id), graph.find_node_by_id(author_id)
     if ent is None or author is None:
@@ -344,7 +345,8 @@ def merge_into_author(graph, entity_id: str, author_id: str, *, by: Any = None,
             continue
         attrs = dict(getattr(e, "attributes", None) or {})
         asked = attrs.pop(REQUESTED_EDGE_TYPE, None) or e.edge_type
-        if any(x.edge_source == src and x.edge_target == tgt and x.edge_type == asked
+        if any(x.edge_source == src and x.edge_target == tgt
+               and asked in (x.edge_type, relation_of(x))
                for x in graph.edges):
             continue
         before = len(graph.warnings)

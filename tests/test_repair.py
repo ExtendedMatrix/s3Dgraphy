@@ -109,6 +109,7 @@ SAFE_OPENS = [
     "graph-node_without_id.em.json", "graph-node_without_type.em.json",
     "graph-duplicate_node.em.json", "graph-dangling_edge.em.json",
     "graph-edge_without_type.em.json", "graph-duplicate_edge.em.json",
+    "graph-dangling_link.em.json",
 ]
 
 

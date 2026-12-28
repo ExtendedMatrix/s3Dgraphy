@@ -11,12 +11,15 @@ it drops are the reader's own (``importer.emjson_importer``,
 
 from __future__ import annotations
 
+import copy
 import json
 import re
+import uuid
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
+from .. import aside
 from .model import (Action, Finding, InvalidSignature, Loss, Remnant, Where)
 from .reading import choice_for, finding, line_col
 
@@ -129,12 +132,15 @@ def examine(doc: Any, *, choices: Optional[Mapping[str, str]] = None,
     if not isinstance(doc, dict):
         return ex
     ctx = _Ctx(doc, choices or {}, apply, _Locator(text), ex)
+    # what the file ALREADY keeps aside, before this repair adds to it
+    held = copy.deepcopy(doc.get(aside.SET_ASIDE_KEY))
     ctx.header()
     sections = ctx.sections()
     if sections is None:
         return ex
     for path, key, sec in sections:
         ctx.graph(path, key, sec)
+    ctx.set_aside(held)
     ctx.duplicate_graph_ids(sections)
     ctx.active(sections)
     if check_version:
@@ -165,6 +171,18 @@ class _Ctx:
     def keep_aside(self, code, reason, where, value, lost_what):
         self.ex.remnants.append(Remnant(code, reason, where, value=value))
         self.ex.lost.append(Loss(code, lost_what, where))
+
+    def out_of_graph(self, code, reason, where, value, gid, kind):
+        """MICRO-EXT2 · out of the graph and still in the file. It is a remnant
+        too, so a caller that reads the remnants (the node, for the files with
+        closed rights) finds it as before."""
+        section = self.doc.setdefault(aside.SET_ASIDE_KEY, {})
+        if not isinstance(section, dict) or not isinstance(section.get(gid, {}), dict):
+            return self.keep_aside(code, reason, where, value, reason)
+        aside.put(section.setdefault(gid, {}), kind, value)
+        self.ex.remnants.append(Remnant(code, reason, where, value=value))
+        self.ex.lost.append(Loss(code, f"{reason} (out of the graph, kept in the file)",
+                                 where, kept=True))
 
     # ── header ───────────────────────────────────────────────────────────────
     def header(self) -> None:
@@ -361,13 +379,13 @@ class _Ctx:
             if nid in (None, ""):
                 self.find(finding("graph.node_without_id",
                     f"Graph {gid}: node #{i} ({n.get('name') or 'no name'}) has no id; "
-                    f"the reader skips it, and nothing can point to it.", where))
+                    f"the reader sets it aside, and nothing can point to it.", where))
                 drop_nodes[i] = "no id"
                 continue
             if not n.get("node_type"):
                 key_ = f"graph.node_without_type@{gid}:{nid}"
                 self.find(finding("graph.node_without_type",
-                    f"Graph {gid}: node {_label(n)} has no type; the reader skips it, "
+                    f"Graph {gid}: node {_label(n)} has no type; the reader sets it aside, "
                     f"and its edges with it. «untyped» keeps it as an untyped node.",
                     where, key=key_, choices=("untyped",)))
                 if self.choice("graph.node_without_type", key_) == "untyped":
@@ -400,7 +418,7 @@ class _Ctx:
             self.find(finding("graph.node_id_conflict",
                 f"Graph {gid}: {len(idx)} different nodes have the id {nid} "
                 f"({', '.join(_label(nodes[i]) for i in idx)}). The reader keeps the "
-                f"first and drops the others without a word. Which one is right is an "
+                f"first and sets the others aside. Which one is right is an "
                 f"archaeologist's decision.", where, key=key_,
                 choices=("keep_first", "keep_last")))
             picked = self.choice("graph.node_id_conflict", key_)
@@ -435,6 +453,12 @@ class _Ctx:
                     code = {"not a node": "container.wrong_block", "no id": "graph.node_without_id",
                             "no type": "graph.node_without_type"}.get(why, "graph.node_id_conflict")
                     label = _label(n) if isinstance(n, dict) else f"#{i}"
+                    if why in ("no id", "no type"):
+                        self.out_of_graph(code, f"node {label} of graph {gid} ({why})",
+                                          w, n, gid, "nodes")
+                        self.act(code, f"Graph {gid}: set aside node {label}; it stays in "
+                                 f"the file, outside the graph.", w)
+                        continue
                     self.keep_aside(code, f"node {label} of graph {gid}", w, n,
                                     f"node {label} of graph {gid} ({why})")
                     self.act(code, f"Graph {gid}: moved node {label} to the remnants.", w,
@@ -447,6 +471,180 @@ class _Ctx:
                    and (n.get("node_type") or (not self.apply and i in typed))}
         names = {str(n.get("id")): n for n in nodes if isinstance(n, dict)}
         self._edges(path, gid, sec, edges, present, names)
+        self._links(path, gid, sec, present)
+
+    def _links(self, path, gid, sec, present) -> None:
+        from ..links import normalise_link
+        links = sec.get("links")
+        if not isinstance(links, list):
+            return
+        kept = []
+        for i, raw in enumerate(links):
+            link = normalise_link(raw)
+            if link is not None and link["source"] in present:
+                kept.append(raw)
+                continue
+            lid = link["id"] if link else f"#{i}"
+            why = (f"its source {link['source']} is not a node of this graph" if link
+                   else "it is not a link (no source, type or address)")
+            where = self.loc.where(gid, link["id"] if link else None, path + ("links", i))
+            code = "graph.dangling_link"
+            self.find(finding(code, f"Graph {gid}: the link {lid} is set aside by the "
+                              f"reader: {why}.", where))
+            if self.apply:
+                self.out_of_graph(code, f"link {lid} of graph {gid}", where, raw, gid, "links")
+                self.act(code, f"Graph {gid}: set aside the link {lid}; it stays in the "
+                         f"file, outside the graph.", where)
+        if self.apply and len(kept) < len(links):
+            sec["links"] = kept
+
+    # ── what the file keeps outside its graphs (MICRO-EXT2) ──────────────────
+    def _member_sections(self) -> Dict[str, dict]:
+        graphs = self.doc.get("graphs")
+        if isinstance(graphs, dict):
+            return {str(s.get("graph_id") or k): s for k, s in graphs.items()
+                    if isinstance(s, dict)}
+        g = self.doc.get("graph")
+        return {str(g.get("graph_id") or ""): g} if isinstance(g, dict) else {}
+
+    def set_aside(self, held) -> None:
+        """List what the file ALREADY keeps aside and, for a choice, put it
+        back: never without one, also when what was missing is there again."""
+        if not isinstance(held, dict):
+            return
+        members = self._member_sections()
+        keys = {str(k): str(s.get("graph_id") or k)
+                for k, s in (self.doc.get("graphs") or {}).items()
+                if isinstance(s, dict)} if isinstance(self.doc.get("graphs"), dict) else {}
+        def ids(sec, kind):
+            return {str(x["id"]) for x in sec.get(kind) or [] if isinstance(x, dict)
+                    and x.get("id") not in (None, "")
+                    and (kind != "nodes" or x.get("node_type"))}
+        # a node first: the edges that wait for it find it there
+        for kind in aside.KINDS:
+            code = f"graph.set_aside_{kind[:-1]}"
+            for key, entry in held.items():
+                items = entry.get(kind) if isinstance(entry, dict) else None
+                if not isinstance(items, list):
+                    continue
+                gid = keys.get(key, key)
+                nodes_of = {g: ids(s, "nodes") for g, s in
+                            sorted(members.items(), key=lambda x: x[0] != gid)}
+                named: Dict[str, int] = {}
+                for item in items:
+                    iid = str((item.get("id") if isinstance(item, dict) else None) or "")
+                    named[iid] = named.get(iid, 0) + 1
+                for i, item in enumerate(items):
+                    iid = str((item.get("id") if isinstance(item, dict) else None) or "")
+                    mark = uuid.uuid5(uuid.NAMESPACE_OID, f"{gid} {_canon(item)}")
+                    at = iid if iid and named[iid] == 1 else f"{iid}#{mark.hex[:8]}"
+                    say, offers = self._proposal(kind, item, gid, members, nodes_of, ids, mark)
+                    where = self.loc.where(gid, iid or None, (aside.SET_ASIDE_KEY, key, kind, i))
+                    fkey = f"{code}@{gid}:{at}"
+                    what = self._what(kind, item, i)
+                    self.find(finding(code, f"Graph {gid}: {what} is set aside, in the file "
+                                      f"and outside the graph. {say}", where, key=fkey,
+                                      choices=(*offers, "drop")))
+                    picked = self.choice(code, fkey)
+                    if picked == "drop":
+                        self.keep_aside(code, f"{what} set aside of graph {gid}", where, item,
+                                        f"{what}, set aside of graph {gid}")
+                        self.act(code, f"Graph {gid}: dropped {what} from what is set aside.",
+                                 where, picked)
+                    elif picked in offers:
+                        to, name, value = offers[picked]
+                        sec = members[to]
+                        if not isinstance(sec.get(name), list):
+                            sec[name] = []
+                        sec[name].append(value)
+                        if name == "nodes":
+                            nodes_of[to].add(str(value["id"]))
+                        self.act(code, f"Graph {to}: {what} is back in the graph"
+                                 + {"untyped": ", untyped", "link": ", as a link between graphs",
+                                    "new_id": f", under the id {value.get('id')}"}.get(picked, "")
+                                 + ".", where, picked)
+                    else:
+                        continue
+                    self._take_out(key, kind, item)
+
+    @staticmethod
+    def _what(kind, item, i) -> str:
+        if not isinstance(item, dict):
+            return f"{kind[:-1]} #{i}"
+        if kind == "nodes":
+            return f"node {_label(item) if item.get('id') else item.get('name') or '#' + str(i)}"
+        end = item.get("target")
+        if isinstance(end, dict):
+            end = f"{end.get('graph_id')}::{end.get('node_id')}"
+        return (f"the {kind[:-1]} {item.get('id') or '#' + str(i)} ({item.get('source')} "
+                f"{item.get('edge_type')} {end})")
+
+    def _proposal(self, kind, item, gid, members, nodes_of, ids, mark):
+        """→ (the sentence, {choice: (graph, block, value)}) for one item."""
+        if not isinstance(item, dict):
+            return "It is not a record: nothing can be made of it.", {}
+        if kind == "nodes":
+            if gid not in members:
+                return f"The graph {gid} is not in this file.", {}
+            iid, typ = item.get("id"), item.get("node_type")
+            typed = {**item, "node_type": typ or "Node"}
+            if iid in (None, ""):
+                return ("It has no id: «new_id» gives it one.",
+                        {"new_id": (gid, "nodes", {**typed, "id": str(mark)})})
+            if str(iid) in nodes_of[gid]:
+                return (f"Another node of the graph has the id {iid}: «new_id» puts this one "
+                        f"beside it under a new id; the edges of {iid} stay with the other.",
+                        {"new_id": (gid, "nodes", {**typed, "id": str(mark)})})
+            if not typ:
+                return ("It has no type: «untyped» keeps it as an untyped node.",
+                        {"untyped": (gid, "nodes", typed)})
+            return ("Nothing stands in its way now: «reinstate» puts it back.",
+                    {"reinstate": (gid, "nodes", item)})
+        if kind == "links":
+            from ..links import normalise_link
+            link = normalise_link(item)
+            if link is None:
+                return "It has no source, type or address: nothing can be made of it.", {}
+            home = next((g for g, n in nodes_of.items() if link["source"] in n), None)
+            if home is None:
+                return f"Its source {link['source']} is still in no graph of this file.", {}
+            return (f"Its source is in the graph {home}: «reinstate» puts it back.",
+                    {"reinstate": (home, "links", item)})
+        s, t, typ = item.get("source"), item.get("target"), item.get("edge_type")
+        s, t = str(s if s is not None else ""), str(t if t is not None else "")
+        both = next((g for g, n in nodes_of.items() if s in n and t in n), None)
+        if both is not None:
+            value = {**item, "edge_type": typ or "generic_connection"}
+            real = str(item.get("id") or f"{s}__{value['edge_type']}__{t}")
+            if real in ids(members[both], "edges"):
+                return (f"Another edge of the graph {both} has the id {real}: «new_id» puts "
+                        f"this one beside it under a new id.",
+                        {"new_id": (both, "edges", {**value, "id": str(mark)})})
+            if not typ:
+                return ("It has no type: «untyped» keeps it as a generic connection.",
+                        {"untyped": (both, "edges", value)})
+            return (f"Its two ends are in the graph {both}: «reinstate» puts it back.",
+                    {"reinstate": (both, "edges", item)})
+        a = next((g for g, n in nodes_of.items() if s in n), None)
+        b = next((g for g, n in nodes_of.items() if t in n), None)
+        if a is not None and b is not None and typ:
+            return (f"Its ends are in two graphs, {a} and {b}: «link» makes it a link "
+                    f"between them.",
+                    {"link": (a, "links", {**item, "target": {"graph_id": b, "node_id": t}})})
+        gone = [x or "?" for x, g in ((s, a), (t, b)) if g is None]
+        return (f"{', '.join(gone)} is still in no graph of this file." if gone else
+                "Its ends are in two graphs and it has no type.", {})
+
+    def _take_out(self, key, kind, item) -> None:
+        section = self.doc[aside.SET_ASIDE_KEY]
+        entry = section[key]
+        entry[kind] = [x for x in entry[kind] if _canon(x) != _canon(item)]
+        if not entry[kind]:
+            del entry[kind]
+        if not entry:
+            del section[key]
+        if not section:
+            del self.doc[aside.SET_ASIDE_KEY]
 
     def _epoch(self, n, gid, where) -> None:
         data = n.get("data") if isinstance(n.get("data"), dict) else {}
@@ -497,14 +695,14 @@ class _Ctx:
                     why = ("it points to " + ", ".join(str(x) for x in missing)
                            + ", which is not a node of this graph")
                 self.find(finding("graph.dangling_edge",
-                    f"Graph {gid}: the edge {eid or '#' + str(i)} ({typ}) is dropped by the "
-                    f"reader: {why}.", where))
+                    f"Graph {gid}: the edge {eid or '#' + str(i)} ({typ}) is set aside by "
+                    f"the reader: {why}.", where))
                 drop[i] = ("graph.dangling_edge", None)
                 continue
             if not typ:
                 self.find(finding("graph.edge_without_type",
                     f"Graph {gid}: the edge {eid or '#' + str(i)} from {s} to {t} has no "
-                    f"type; the reader skips it.", where))
+                    f"type; the reader sets it aside.", where))
                 drop[i] = ("graph.edge_without_type", None)
                 continue
             if not _edge_type_known(typ):
@@ -530,7 +728,7 @@ class _Ctx:
             key_ = f"graph.edge_id_conflict@{gid}:{eid}"
             self.find(finding("graph.edge_id_conflict",
                 f"Graph {gid}: {len(idx)} different edges have the id {eid}; the reader "
-                f"keeps the first and refuses the others.", where, key=key_,
+                f"keeps the first and sets the others aside.", where, key=key_,
                 choices=("keep_first", "keep_last")))
             picked = self.choice("graph.edge_id_conflict", key_)
             if picked in ("keep_first", "keep_last"):
@@ -569,6 +767,11 @@ class _Ctx:
                 if code == "graph.duplicate_edge":
                     self.act(code, f"Graph {gid}: dropped an identical copy of the edge "
                              f"{label}.", w)
+                    continue
+                if code in ("graph.dangling_edge", "graph.edge_without_type"):
+                    self.out_of_graph(code, f"edge {label} of graph {gid}", w, e, gid, "edges")
+                    self.act(code, f"Graph {gid}: set aside the edge {label}; it stays in "
+                             f"the file, outside the graph.", w)
                     continue
                 self.keep_aside(code, f"edge {label} of graph {gid}", w, e,
                                 f"edge {label} of graph {gid}")

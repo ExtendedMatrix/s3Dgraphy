@@ -547,14 +547,18 @@ def state_warning_records(graph: Any) -> List[Dict[str, Any]]:
                             "extractor (has_data_provenance); an extractor "
                             "reads a property as a source only when it feeds "
                             "another one.")
-        out.append({
+        record = {
             "kind": KIND_DEGRADED_EDGE,
             "node_id": edge.edge_source,
             "edge_id": edge_id,
             "target_id": edge.edge_target,
             "candidates": candidates,
             "message": message,
-        })
+        }
+        asked = (getattr(edge, "attributes", None) or {}).get("requested_edge_type")
+        if asked:
+            record["requested"] = asked     # the type it was asked with (MICRO-EXT2)
+        out.append(record)
     return out
 
 

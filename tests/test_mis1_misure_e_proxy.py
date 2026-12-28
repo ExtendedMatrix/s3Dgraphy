@@ -28,7 +28,7 @@ def _quale(q, qid):
 
 def test_versions_moved():
     assert _json("s3Dgraphy_node_datamodel.json")["s3Dgraphy_data_model_version"] == "1.6.106"
-    assert _json("s3Dgraphy_connections_datamodel.json")["s3Dgraphy_connections_model_version"] == "1.6.90"
+    assert _json("s3Dgraphy_connections_datamodel.json")["s3Dgraphy_connections_model_version"] == "1.6.91"
     assert _json("em_qualia_types.json")["metadata"]["version"] == "1.6.39"
     assert _json("datamodel_translations.json")["version"] == "1.51"
 

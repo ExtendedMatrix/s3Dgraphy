@@ -340,17 +340,29 @@ def declare(sections: Iterable[Mapping[str, Any]], declared: Any = None,
     """``header.profiles`` for a document: what it already declared (kept, even
     when not installed here — never dropped), plus the package of every prefix
     the content uses that no declaration covers — the active one (``overlay``),
-    else the newest installed with that prefix. ``[]`` when there is none."""
+    else the newest installed with that prefix. ``[]`` when there is none.
+    An entry without ``prefix`` gets it when the package is known here
+    (MICRO-EXT2); one that says it keeps its own."""
     # the entries as the file wrote them, with any key of theirs (MICRO-EXT1)
     out = []
     for e in declared if isinstance(declared, list) else []:
         if e not in out:
             out.append(copy.deepcopy(e))
+    rows = None
+    for e in out:
+        if not isinstance(e, dict) or not e.get("iri") or e.get("prefix"):
+            continue
+        p = next((x for x in (overlay or []) if x.iri == e["iri"]), None)
+        if p is None:
+            rows = installed() if rows is None else rows
+        prefix = p.prefix if p is not None else next(
+            (r.get("prefix") for r in rows if r.get("iri") == e["iri"]), None)
+        if prefix:
+            e["prefix"] = str(prefix)
     used = prefixes_used(sections)
     if not used:
         return out
     covered = set()
-    rows = None
     for e in _declared(declared):
         p = next((x for x in (overlay or []) if x.iri == e["iri"]), None)
         if p is not None:
@@ -370,7 +382,7 @@ def declare(sections: Iterable[Mapping[str, Any]], declared: Any = None,
         if cands:
             best = semver.newest([r.get("version") for r in cands])
             r = next(r for r in cands if r.get("version") == best)
-            out.append({"iri": str(r.get("iri")), "version": str(best)})
+            out.append({"iri": str(r.get("iri")), "version": str(best), "prefix": str(prefix)})
     return out
 
 

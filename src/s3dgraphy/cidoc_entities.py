@@ -314,7 +314,7 @@ def promote(graph, node_id: str, node_type: str, **required: Any):
         del graph.warnings[before:]
         if attrs:
             # the attributes the edge carried stay with it; a still-refused
-            # request was set again by add_edge (an endpoint may still be CIDOC)
+            # request was set again by add_edge
             for k, v in attrs.items():
                 added.attributes.setdefault(k, v)
     return new, warnings

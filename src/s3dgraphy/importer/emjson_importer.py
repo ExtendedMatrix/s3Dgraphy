@@ -21,7 +21,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from .. import foreign
+from .. import aside, foreign
 from ..graph import Graph
 from ..nodes.base_node import Node
 # Importing the nodes package populates Node.node_type_map via
@@ -375,6 +375,17 @@ def parse_emjson(doc: Dict[str, Any], *,
 
     graph = Graph(graph_id=gsec["graph_id"])
     foreign.keep(graph, gsec, foreign.GRAPH_KEYS)
+    # what cannot stand in the graph and stays in the file (MICRO-EXT2)
+    was_aside = aside.entry_of(doc, gsec["graph_id"])
+    if was_aside:
+        graph.set_aside = was_aside
+
+    def set_aside(kind: str, raw: Any, what: str, why: str) -> None:
+        if not isinstance(getattr(graph, "set_aside", None), dict):
+            graph.set_aside = {}
+        aside.put(graph.set_aside, kind, raw)
+        warnings.append(f"set aside {what}, kept in the file outside the graph: {why}")
+
     if isinstance(header.get("profiles"), list) and header["profiles"]:
         # the packages the file declares travel with the graph, so that a
         # graph saved alone still says who wrote its types
@@ -407,10 +418,21 @@ def parse_emjson(doc: Dict[str, Any], *,
         auto_geo_id = f"geo_{gsec['graph_id']}"
         graph.nodes = [n for n in graph.nodes if n.node_id != auto_geo_id]
 
+    first: Dict[Any, Any] = {}
     for payload in gsec.get("nodes", []):
         if not payload.get("id") or not payload.get("node_type"):
-            warnings.append(f"skipped node without id/node_type: {payload}")
+            set_aside("nodes", payload,
+                      f"node {payload.get('id') or payload.get('name') or '?'!r}",
+                      "it has no " + ("id" if not payload.get("id") else "node_type"))
             continue
+        if payload["id"] in first:
+            # a copy says nothing more; another node under the same id was
+            # dropped without a word
+            if payload != first[payload["id"]]:
+                set_aside("nodes", payload, f"node {payload['id']!r}",
+                          "another node of this graph has the same id")
+            continue
+        first[payload["id"]] = payload
         node = _instantiate(payload["node_type"], payload, warnings, unknown)
         # schema <2 spelled the canonical-document flags "master": carry them
         # over so the in-memory graph speaks one language whatever wrote the file
@@ -429,13 +451,22 @@ def parse_emjson(doc: Dict[str, Any], *,
     member_id = str(gsec.get("graph_id") or "")
     elsewhere = ((lambda i: graph_holding(study, i, besides_id=member_id))
                  if study is not None else None)
+    seen: Dict[Any, Any] = {}
     for e in gsec.get("edges", []):
         outside = edge_outside_graph(present.__contains__,
                                      e.get("source"), e.get("target"), elsewhere)
+        if not outside:
+            gone = [str(e.get(k)) for k in ("source", "target")
+                    if str(e.get(k)) not in present]
+            if gone:
+                outside = f"{' and '.join(map(repr, gone))} not in this graph"
+            elif not e.get("edge_type"):
+                outside = "it has no edge_type"
         if outside:
-            warnings.append(f"skipped edge {e.get('id')!r}: {outside}")
+            set_aside("edges", e, f"edge {e.get('id')!r}", outside)
             continue
         edge_type, attrs = _asked_type_if_it_holds(graph, e)
+        said = len(graph.warnings)
         try:
             edge = graph.add_edge(
                 e.get("id") or f"{e['source']}__{e['edge_type']}__{e['target']}",
@@ -443,29 +474,36 @@ def parse_emjson(doc: Dict[str, Any], *,
                 keep_unknown=True,
             )
         except Exception as exc:
-            warnings.append(f"skipped edge {e.get('id')!r}: {exc}")
+            if e.get("id") in seen and seen[e["id"]] == e:
+                warnings.append(f"edge {e['id']!r} is written twice, identical: read once")
+            else:
+                set_aside("edges", e, f"edge {e.get('id')!r}", str(exc))
             continue
+        seen[e.get("id")] = e
         # schema 1+: per-edge attributes (e.g. the paradata propagation's
         # derived / derived_from). Absent on legacy files, which is fine.
         if isinstance(attrs, dict) and attrs and edge is not None:
             edge.attributes.update(attrs)
         foreign.keep(edge, e, foreign.EDGE_KEYS)
+        if foreign.relation_of(edge) != edge.edge_type:
+            unknown.refused[foreign.relation_of(edge)] += 1
+            del graph.warnings[said:]       # said once, for the file
         if not foreign.edge_type_known(edge.edge_type):
             unknown.edges[edge.edge_type] += 1
 
     # The rapporti towards other graphs of the container (s3dgraphy.links,
-    # E.D. 11 Oct 2026). A link whose source is not in this graph is dropped,
+    # E.D. 11 Oct 2026). A link whose source is not in this graph is set aside,
     # with a warning; one whose other end is missing is KEPT and said — a
     # broken reference must not make the file unopenable (as composition).
     from ..links import normalise_link
     for raw in gsec.get("links") or []:
         link = normalise_link(raw)
         if link is None:
-            warnings.append(f"skipped link {raw!r}: not a link")
+            set_aside("links", raw, "link", f"{raw!r} is not a link")
             continue
         if link["source"] not in present:
-            warnings.append(f"skipped link {link['id']!r}: its source "
-                            f"'{link['source']}' is not in this graph")
+            set_aside("links", raw, f"link {link['id']!r}",
+                      f"its source '{link['source']}' is not in this graph")
             continue
         if study is not None:
             t = link["target"]
@@ -591,8 +629,10 @@ def parse_emjson(doc: Dict[str, Any], *,
     from ..names import trim_unit_names
     trim_unit_names(graph, when="load")
 
-    if alone and unknown:
-        warnings.append(unknown.sentence(unknown.authors(header.get("profiles"))))
+    if alone:
+        warnings.extend(s for s in (
+            unknown.sentence(unknown.authors(header.get("profiles"))),
+            unknown.refused_sentence(), aside.sentence([was_aside])) if s)
     return graph, warnings
 
 

@@ -48,7 +48,7 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
-from . import foreign
+from . import aside, foreign
 from .crdt import EDGE_EXTRA_KEY
 
 #: the member id the journal uses for the shelf
@@ -172,8 +172,8 @@ class _Journal:
 
     def add_edge(self, member: str, edge: Any) -> bool:
         graph = _member(self.c, member)
-        key = (edge.edge_source, edge.edge_type, edge.edge_target)
-        if any((e.edge_source, e.edge_type, e.edge_target) == key
+        key = (edge.edge_source, foreign.relation_of(edge), edge.edge_target)
+        if any((e.edge_source, foreign.relation_of(e), e.edge_target) == key
                for e in graph.edges):
             return False
         if graph.find_edge_by_id(edge.edge_id) is not None:
@@ -201,6 +201,14 @@ class _Journal:
         self.r.journal.append(("remove_graph", gid, (graph, layout, was_active)))
         if was_active:
             self.c.active_graph_id = next(iter(self.c.graphs), None)
+
+    def set_aside(self, member: str, other: Any) -> None:
+        """What is set aside of a graph that leaves goes with ``member``
+        (MICRO-EXT2)."""
+        if aside.held(other):
+            graph = _member(self.c, member)
+            self.r.journal.append(("set_aside", member, getattr(graph, "set_aside", None)))
+            aside.fold_graphs(graph, other)
 
     def make_shelf(self) -> None:
         if self.c.shelf is None:
@@ -282,6 +290,8 @@ def undo(container: Any, result: MoveResult) -> MoveResult:
                 container.active_graph_id = member
         elif kind == "make_shelf":
             container.shelf = None
+        elif kind == "set_aside":
+            _member(container, member).set_aside = payload
     for gid, before in result.links_before.items():
         if gid in container.graphs:
             container.graphs[gid].links = copy.deepcopy(before)
@@ -595,6 +605,7 @@ def merge_graphs(container: Any, into: str, others: Iterable[str]) -> MoveResult
         for link in list(j.links(gid)):
             j.links(gid).remove(link)
             j.links(into).append(link)
+        j.set_aside(into, container.graphs[gid])
         j.remove_graph(gid)
     # links of the remaining graphs that still name a gathered graph
     for gid in list(container.graphs):

@@ -24,9 +24,10 @@ _connections_datamodel = get_connections_datamodel()
 #: no lookup can ever reach it
 _NO_ID = object()
 
-#: MICRO-PT73 · the edge attribute that keeps the type an EM edge was ASKED
-#: with, when the connection rules kept it as generic_connection because one end
-#: is a CIDOC entity. promote() reads it to judge the edge again.
+#: The edge attribute that keeps the type an edge was ASKED with, when the
+#: connection rules kept it as generic_connection: towards a CIDOC entity since
+#: MICRO-PT73, between any two nodes since MICRO-EXT2 (E.D., 28 Dec 2026). The
+#: em.json reader and promote() judge the edge again with it.
 REQUESTED_EDGE_TYPE = "requested_edge_type"
 
 
@@ -349,12 +350,15 @@ class Graph:
             validate = validate and not as_written
         if validate and not self.validate_connection(source_node.node_type, target_node.node_type, edge_type):
             self.add_warning(f"Connection '{edge_type}' not allowed between '{source_node.node_type}' (name:{source_node.name}) and '{target_node.node_type}' (name:'{target_node.name}'). Using 'generic_connection' instead.")
-            # MICRO-PT73: an EM edge towards (or from) a CIDOC entity is kept as
-            # generic_connection, but the type ASKED is remembered on the edge,
-            # so that promoting the entity can judge it again (promote()).
-            if edge_type != "generic_connection" and (
-                    _is_cidoc_entity(source_node) or _is_cidoc_entity(target_node)):
-                requested = edge_type
+            # the type ASKED is remembered on the edge (REQUESTED_EDGE_TYPE), so
+            # that a datamodel that admits it gives it back: always for a type
+            # we know; a name nobody knows is a typo, remembered only towards a
+            # CIDOC entity, as before
+            if edge_type != "generic_connection":
+                from .foreign import edge_type_known
+                if (edge_type_known(edge_type) or _is_cidoc_entity(source_node)
+                        or _is_cidoc_entity(target_node)):
+                    requested = edge_type
             edge_type = "generic_connection"
 
         if self.find_edge_by_id(edge_id):
@@ -2333,6 +2337,7 @@ class Graph:
             # Apply refinement if a rule matched
             if new_type:
                 edge.edge_type = new_type
+                edge.attributes.pop(REQUESTED_EDGE_TYPE, None)
                 # the edge is indexed under its old type
                 self._indices_dirty = True
                 refined_count += 1

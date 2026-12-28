@@ -15,8 +15,9 @@ from .canvas_generator import CanvasGenerator
 from .node_registry import NodeRegistry
 from .node_generator import NodeGenerator
 from .group_node_generator import GroupNodeGenerator
-from .edge_generator import EdgeGenerator
+from .edge_generator import EDGE_TYPE_TO_LINE_STYLE, EdgeGenerator
 from .utils import IDManager, generate_uuid
+from ..report import ExportReport
 
 #: Everything the export used to print — progress, the per-pass counts, the
 #: summary — goes here (#27): a server exporting GraphML must not find thirty
@@ -59,6 +60,8 @@ class GraphMLExporter:
         self.graph = graph
         self.node_registry = NodeRegistry()
         self.id_manager = IDManager()
+        #: what the last export did not carry (exporter/report.py)
+        self.report = ExportReport("GraphML")
 
     def export(self, output_path: str, persist_auxiliary: bool = False):
         """
@@ -80,6 +83,7 @@ class GraphMLExporter:
                 ``injected_by`` / ``_aux_overrides`` tags so the enrichment
                 layer becomes graph-native.
         """
+        self.report = ExportReport("GraphML")
         logger.debug(f"Starting GraphML export to {output_path} "
               f"({'BAKE' if persist_auxiliary else 'volatile'} mode)")
 
@@ -104,6 +108,7 @@ class GraphMLExporter:
                       f"{rev_report['kept']} kept (user re-edited), "
                       f"{rev_report['unseen']} unseen (kept)")
             strip_report = strip_injected_content(self.graph)
+            self.report.choice("auxiliary", strip_report["nodes"] + strip_report["edges"])
             if strip_report["nodes"] or strip_report["edges"]:
                 logger.debug(f"  [volatile] stripped {strip_report['nodes']} "
                       f"injected nodes and {strip_report['edges']} edges")
@@ -119,6 +124,9 @@ class GraphMLExporter:
         # graph.
         from ...dissemination import live_view
         self.graph, hidden = live_view(self.graph, surface="graphml")
+        # before the synthetic diamonds: what the caller's graph holds
+        own_nodes, own_edges = list(self.graph.nodes), list(self.graph.edges)
+        self.report.choice("removed", hidden.nodes + hidden.edges)
         if hidden.total:
             logger.debug(f"  [dissemination] left out {hidden.nodes} removed nodes, "
                   f"{hidden.edges} removed edges and {hidden.dangling} edges "
@@ -803,6 +811,7 @@ class GraphMLExporter:
               f"{same_time_count} has_same_time, {pd_count} has_paradata_nodegroup, "
               f"{internal_edge_total} internal PD edges)...")
 
+        drawn_edges = set()
         for edge in export_edges:
             edge_xml = edge_gen.generate_edge(
                 edge, edge_prefix=swimlane_id,
@@ -811,9 +820,13 @@ class GraphMLExporter:
             )
             if edge_xml is not None:
                 swimlane_graph.append(edge_xml)
+                drawn_edges.add(id(edge))
 
         # 10. Append the complete swimlane to the top-level graph
         graph_elem.append(swimlane_xml)
+
+        self._measure(own_nodes, own_edges, epoch_nodes, container_members,
+                      activity_of, activity_graph_of, paradata_groups, sl_pd_groups, drawn_edges)
 
         # 11. Add SVG resources for ExtractorNode icons, then append palette
         # PNG resources for any AuthorNode / AuthorAINode / LicenseNode /
@@ -850,6 +863,85 @@ class GraphMLExporter:
         logger.info(f"  - Total edges exported: {len(export_edges)}")
         logger.info(f"  - Internal PD edges: {internal_edge_total}")
         logger.info(f"  - ParadataGroups: {len(paradata_groups)}")
+
+    def _measure(self, own_nodes, own_edges, epoch_nodes, container_members, activity_of,
+                 activity_graph_of, paradata_groups, sl_pd_groups, drawn_edges) -> None:
+        """What the drawing and its side channels do not hold (MICRO-EXT2),
+        read off what was generated. A relation the drawing says in its own way
+        (a nesting, a row of the swimlane, the order reduced to the minimum) is
+        carried. A type with no line of its own is drawn as a plain one: it
+        leaves without its type (and yEd, or our importer, reads *is_after*)."""
+        from ...cidoc_entities import entities, is_cidoc_property_type
+        from ...nodes.stratigraphic_node import StratigraphicNode
+        nested = self.id_manager.uuid_to_nested
+
+        def own(node):          # the graph's id of a per-group copy
+            return getattr(node, 'original_emid', None) or node.node_id
+
+        cidoc = {n.node_id for n in entities(self.graph)}
+        epochs = {n.node_id for n in epoch_nodes}
+        held = set(cidoc) | epochs
+        pairs = set()           # (source, target) said inside a paradata group
+        units_with_group = {}
+        for data in paradata_groups:
+            unit = data['us_node'].node_id
+            units_with_group[unit] = True
+            pairs.update((unit, p.node_id) for p in data['property_nodes'])
+            held.update(own(n) for kind in ('document_nodes', 'paradata_image_nodes')
+                        for n in data.get(kind, []))
+            for chain in data['chains']:
+                head = chain['property'].node_id
+                if chain.get('combiner'):
+                    pairs.add((head, chain['combiner'].node_id))
+                    head = chain['combiner'].node_id
+                for info in chain['extractors']:
+                    pairs.add((head, info['extractor'].node_id))
+                    if info.get('document') is not None:
+                        pairs.add((info['extractor'].node_id, own(info['document'])))
+            pairs.update((own(a), own(b)) for a, b in data.get('paradata_image_attachments', []))
+        for data in sl_pd_groups:
+            group = data['sl_pd'].node_id
+            held.add(group)
+            pairs.add((group, data['epoch'].node_id))
+            for n in data['property_nodes'] + data['paradata_image_nodes']:
+                held.add(own(n))
+                pairs.update(((group, own(n)), (own(n), group)))
+        # the graph's own paradata group of a unit is drawn as the unit's group
+        unit_of = {}
+        for e in own_edges:
+            if e.edge_type == 'has_paradata_nodegroup' and e.edge_source in units_with_group:
+                unit_of[e.edge_target] = e.edge_source
+        by_id = {n.node_id: n for n in own_nodes}
+
+        def has_node(node):
+            nid = node.node_id
+            return nid in nested or nid in held or nid in unit_of
+
+        def has_edge(edge):
+            s, typ, t = edge.edge_source, edge.edge_type, edge.edge_target
+            if is_cidoc_property_type(typ) or s in cidoc or t in cidoc:
+                return True
+            if s not in by_id or t not in by_id or not (has_node(by_id[s]) and has_node(by_id[t])):
+                return False
+            if typ in PHYSICAL_STRATIGRAPHIC_TYPES or id(edge) in drawn_edges or (s, t) in pairs:
+                return True
+            if typ in ('has_first_epoch', 'survive_in_epoch'):
+                return t in epochs and isinstance(by_id[s], StratigraphicNode)
+            if typ == 'is_part_of':
+                return any(m.node_id == s for m in container_members.get(t, ()))
+            if typ == 'is_in_activity':
+                return t in activity_graph_of and activity_of.get(unit_of.get(s, s)) == t
+            if typ == 'has_paradata_nodegroup':
+                return unit_of.get(t) == s
+            if typ == 'is_in_paradata_nodegroup':
+                return t in unit_of
+            return False
+
+        self.report.measure(self.graph, own_nodes, own_edges, has_node, has_edge)
+        self.report.untyped_edges.update(
+            e.edge_type for e in own_edges
+            if id(e) in drawn_edges and e.edge_type not in EDGE_TYPE_TO_LINE_STYLE
+            and e.edge_type not in PHYSICAL_STRATIGRAPHIC_TYPES)
 
     def _add_notes(self, root, graph_elem, swimlane_graph, swimlane_id, activity_graph_of) -> int:
         """The notes (MICRO-COL8): a yellow box each, by the node it stood by,

@@ -383,7 +383,7 @@ def test_this_file_uses_one_version_and_a_newer_is_here(tmp_path):
     # the answer: the declaration rewritten, the rest kept in its order
     other = {"iri": "https://example.org/profile/altro", "version": "1.0.0"}
     new = X.redeclare([other, declared[0]], ID, "0.2.0")
-    assert new == [other, {"iri": IRI, "version": "0.2.0"}]
+    assert new == [other, {"iri": IRI, "version": "0.2.0", "prefix": "stat"}]
     with pytest.raises(X.ExtensionError):
         X.redeclare(declared, ID, "9.0.0")
 
@@ -411,12 +411,12 @@ def test_the_document_question_from_the_command_line_and_em(tmp_path, capsys):
     try:
         em.open(str(doc))
         assert [u["newest"] for u in em.extensions.document_updates()] == ["0.1.1"]
-        assert em.extensions.redeclare(ID, "0.1.1") == [{"iri": IRI, "version": "0.1.1"}]
+        assert em.extensions.redeclare(ID, "0.1.1") == [{"iri": IRI, "version": "0.1.1", "prefix": "stat"}]
         assert em.extensions.document_updates() == []
         # the save writes the new declaration
         out = tmp_path / "saved.em.json"
         em.save(str(out))
-        assert json.loads(out.read_text())["header"]["profiles"] == [{"iri": IRI, "version": "0.1.1"}]
+        assert json.loads(out.read_text())["header"]["profiles"] == [{"iri": IRI, "version": "0.1.1", "prefix": "stat"}]
     finally:
         em.host.uninstall()
 

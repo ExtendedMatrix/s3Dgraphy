@@ -163,6 +163,27 @@ def fixtures():
     out["graph-order_cycle.em.json"] = dump(d)
     d = sound(); d["graph"]["nodes"][4]["data"] = {"start_time": 400, "end_time": -100}
     out["graph-epoch_reversed.em.json"] = dump(d)
+    # ── what the file keeps outside its graphs (MICRO-EXT2) ──
+    d = container(); d["graphs"]["rip1"]["links"] = [
+        {"id": "l1", "edge_type": "is_after", "source": "us9",
+         "target": {"graph_id": "rip2", "node_id": "b_us1"}}]
+    out["graph-dangling_link.em.json"] = dump(d)
+    d = sound(); d["set_aside"] = {"rip1": {"nodes": [
+        {"node_type": "US", "name": "US4"}, {"id": "us5", "name": "US5"},
+        {"id": "us2", "node_type": "US", "name": "US2 (another)"},
+        {"id": "us6", "node_type": "US", "name": "US6"}]}}
+    out["graph-set_aside_node.em.json"] = dump(d)
+    d = container(); d["set_aside"] = {"rip1": {"edges": [
+        {"id": "back", "edge_type": "is_after", "source": "us1", "target": "us3"},
+        {"id": "gone", "edge_type": "is_after", "source": "us3", "target": "us9"},
+        {"id": "across", "edge_type": "is_after", "source": "us3", "target": "b_us1"},
+        {"id": "typeless", "source": "us2", "target": "us3"},
+        {"id": "e1", "edge_type": "is_after", "source": "us1", "target": "us3"}]}}
+    out["graph-set_aside_edge.em.json"] = dump(d)
+    d = container(); d["set_aside"] = {"rip1": {"links": [
+        {"id": "l1", "edge_type": "is_after", "source": "us1",
+         "target": {"graph_id": "rip2", "node_id": "b_us1"}}, "not a link"]}}
+    out["graph-set_aside_link.em.json"] = dump(d)
     return out
 
 

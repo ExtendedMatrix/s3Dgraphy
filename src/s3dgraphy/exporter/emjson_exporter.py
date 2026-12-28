@@ -33,7 +33,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .. import foreign
+from .. import aside, foreign
 from ..graph import Graph
 
 FORMAT_NAME = "em.json"
@@ -380,6 +380,10 @@ def build_emjson(graph: Graph, layout: Optional[Dict[str, Any]] = None) -> Dict[
         doc["header"]["profiles"] = list(graph.declared_profiles)
     if layout:
         doc["layout"] = layout
+    # MICRO-EXT2 · what cannot stand in the graph stays in the file
+    apart = aside.section([(graph.graph_id, aside.held(graph))])
+    if apart:
+        doc[aside.SET_ASIDE_KEY] = apart
     return doc
 
 

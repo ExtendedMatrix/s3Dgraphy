@@ -106,35 +106,44 @@ CODES: Dict[str, Code] = {
     # ── the graph ───────────────────────────────────────────────────────────
     "graph.node_without_id": Code(
         OPENS_WITH_LOSSES, "A node has no id",
-        "skips it, with a warning", "the node goes to the remnants", ()),
+        "sets it aside in the file, outside the graph, with a warning",
+        "the node goes to the file's `set_aside` section", ()),
     "graph.node_without_type": Code(
         OPENS_WITH_LOSSES, "A node has no node_type",
-        "skips it, with a warning", "the node goes to the remnants", ("untyped",)),
+        "sets it aside in the file, outside the graph, with a warning",
+        "the node goes to the file's `set_aside` section", ("untyped",)),
     "graph.duplicate_node": Code(
         TO_REVIEW, "The same node is written twice, identical",
         "opens; the copy is ignored", "drop the identical copy", ()),
     "graph.node_id_conflict": Code(
         OPENS_WITH_LOSSES, "Two different nodes have the same id",
-        "opens; the first is kept, the second dropped without a word",
+        "opens; the first is kept, the second set aside in the file, with a warning",
         "none: an archaeologist decides", ("keep_first", "keep_last")),
     "graph.unknown_node_type": Code(
         TO_REVIEW, "A node type this library does not know",
         "opens; kept as written (it may come from a newer version)", "none", ()),
     "graph.edge_without_type": Code(
         OPENS_WITH_LOSSES, "An edge has no edge_type",
-        "skips it, with a warning", "the edge goes to the remnants", ()),
+        "sets it aside in the file, outside the graph, with a warning",
+        "the edge goes to the file's `set_aside` section", ()),
     "graph.unknown_edge_type": Code(
         TO_REVIEW, "An edge type this library does not know",
         "opens; kept as written (it may come from a newer version)", "none", ()),
     "graph.dangling_edge": Code(
         OPENS_WITH_LOSSES, "An edge points to a node that is not in its graph",
-        "skips it, with a warning", "the edge goes to the remnants", ()),
+        "sets it aside in the file, outside the graph, with a warning",
+        "the edge goes to the file's `set_aside` section", ()),
+    "graph.dangling_link": Code(
+        OPENS_WITH_LOSSES, "A link between graphs starts from a node that is not in its "
+        "graph, or is not a link",
+        "sets it aside in the file, outside the graph, with a warning",
+        "the link goes to the file's `set_aside` section", ()),
     "graph.duplicate_edge": Code(
         TO_REVIEW, "The same edge is written twice, identical",
         "opens; the copy is refused, with a warning", "drop the identical copy", ()),
     "graph.edge_id_conflict": Code(
         OPENS_WITH_LOSSES, "Two different edges have the same id",
-        "opens; the second is refused, with a warning", "none",
+        "opens; the second is set aside in the file, with a warning", "none",
         ("keep_first", "keep_last")),
     "graph.duplicate_relation": Code(
         TO_REVIEW, "The same relation is written twice under two ids",
@@ -146,6 +155,19 @@ CODES: Dict[str, Code] = {
     "graph.epoch_reversed": Code(
         TO_REVIEW, "An epoch ends before it starts",
         "opens", "none", ("swap",)),
+    # ── what the file keeps outside its graphs (MICRO-EXT2) ─────────────────
+    "graph.set_aside_node": Code(
+        TO_REVIEW, "The file keeps a node set aside, outside the graph",
+        "opens; the node stays in the file, in no graph", "none: it never goes back by itself",
+        ("reinstate", "untyped", "new_id", "drop")),
+    "graph.set_aside_edge": Code(
+        TO_REVIEW, "The file keeps an edge set aside, outside the graph",
+        "opens; the edge stays in the file, in no graph", "none: it never goes back by itself",
+        ("reinstate", "untyped", "link", "new_id", "drop")),
+    "graph.set_aside_link": Code(
+        TO_REVIEW, "The file keeps a link between graphs set aside",
+        "opens; the link stays in the file, in no graph", "none: it never goes back by itself",
+        ("reinstate", "drop")),
     # ── the repairer itself ─────────────────────────────────────────────────
     "repair.reference_unreadable": Code(
         TO_REVIEW, "The reference revision cannot be read either",

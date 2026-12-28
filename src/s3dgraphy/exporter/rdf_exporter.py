@@ -54,8 +54,10 @@ except ImportError as _e:  # pragma: no cover
         "RDFExporter requires rdflib. Install with: pip install rdflib"
     ) from _e
 
+from .. import foreign
 from ..graph import Graph as S3DGraph
 from ..multigraph.multigraph import get_all_graph_ids, get_graph
+from .report import ExportReport
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1113,6 +1115,8 @@ class RDFExporter:
             "literals_tagged_study": 0,
             "literals_untagged": 0,
         }
+        #: what this exporter did not carry (exporter/report.py, MICRO-EXT2)
+        self.report = ExportReport("RDF")
         #: the working language of the graph being serialised (language.py)
         self._study_lang: Optional[str] = None
         #: node id → its TranslationNodes, in the graph being serialised
@@ -1365,6 +1369,7 @@ class RDFExporter:
             from ..dissemination import live_view
             g, hidden = live_view(g, surface="rdf:publish")
             self.stats["removed_hidden"] += hidden.total
+            self.report.choice("removed", hidden.nodes + hidden.edges)
             # What no person verified is not published (ai_validation): once,
             # here, for the same reason as the tombstones above. The round trip
             # skips this on purpose: it is a transformation, not a publication.
@@ -1373,9 +1378,13 @@ class RDFExporter:
                 g, include_unvalidated=self.include_unvalidated)
             self.excluded.extend(ai_rows)
             self.stats["ai_unvalidated"] += len(ai_rows)
+            if not self.include_unvalidated:
+                self.report.choice("unvalidated", len(ai_rows))
         from ..dissemination import notes_view
         g, left = notes_view(g, self.include_notes)
         self.stats["notes_left_out"] += left
+        self.report.choice("working_notes", left)
+        self.report.aside_of(g)
         graph_iri = self._graph_iri(g)
         # D1 · the level of each version, computed from its chain: written
         # here, where the graph leaves, never stored in it
@@ -2002,6 +2011,9 @@ class RDFExporter:
             ctx.add((node_iri, RDF.type, primary_iri))
         else:
             self.stats["nodes_unmapped"] += 1
+        if primary_iri is None or not foreign.node_type_known(node_type):
+            # the name and the description leave; the type and the data do not
+            self.report.untyped_nodes[str(node_type)] += 1
 
         # Multi-type via subclass_of, and via the value of a field
         for sc in superclasses + self.datamodel.get_value_superclasses(cls_name, node):
@@ -3739,6 +3751,7 @@ class RDFExporter:
 
         if deprecated:
             self.stats["edges_skipped_deprecated"] += 1
+            self.report.edges[str(edge_type)] += 1
             return
 
         # The END of a unit (connections 1.6.45): an is_after whose recent end
@@ -3859,6 +3872,7 @@ class RDFExporter:
                 self.stats["edges_emitted_extension_only"] = (
                     self.stats.get("edges_emitted_extension_only", 0) + 1)
             else:
+                self.report.edges[str(edge.edge_type)] += 1
                 self.stats["edges_skipped_unmappable"] = (
                     self.stats.get("edges_skipped_unmappable", 0) + 1)
         else:
@@ -3866,6 +3880,7 @@ class RDFExporter:
             # connection survives the round-trip even if unmapped.
             ctx.add((source_iri, CRM.P130_shows_features_of, target_iri))
             self.stats["edges_unmapped"] += 1
+            self.report.untyped_edges[str(edge.edge_type)] += 1
 
 
 # ─────────────────────────────────────────────────────────────────────────────

@@ -373,17 +373,20 @@ def redeclare(declared: Any, ref: str, version: str) -> List[Dict[str, str]]:
     if hit is None:
         raise ExtensionError.of("ext_not_installed", id=f"{ref} {version}")
     iri = str(hit.get("iri"))
+    entry = {"iri": iri, "version": version}
+    if hit.get("prefix"):
+        entry["prefix"] = str(hit["prefix"])
     out: List[Dict[str, str]] = []
     done = False
     for e in _profiles._declared(declared):
         if e["iri"] == iri:
             if not done:
-                out.append({"iri": iri, "version": version})
+                out.append({**e, **entry})
                 done = True
             continue
         out.append(e)
     if not done:
-        out.append({"iri": iri, "version": version})
+        out.append(entry)
     return out
 
 

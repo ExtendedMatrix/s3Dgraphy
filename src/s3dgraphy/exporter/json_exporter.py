@@ -4,6 +4,7 @@ from typing import List, Dict, Any, Optional
 from ..graph import Graph
 from .emjson_exporter import CALCULATED_KEYS
 from ..multigraph.multigraph import get_all_graph_ids, get_graph
+from .report import ExportReport
 
 class JSONExporter:
     """
@@ -22,6 +23,8 @@ class JSONExporter:
         """
         self.include_notes = bool(include_notes)
         self.output_path = output_path
+        #: what the last export did not carry (exporter/report.py)
+        self.report = ExportReport("Heriverse json")
         self.context = self._init_context()
         
     def _init_context(self) -> Dict[str, Any]:
@@ -57,13 +60,17 @@ class JSONExporter:
 
 
 
-    def export_graphs(self, graph_ids: Optional[List[str]] = None) -> None:
+    def export_graphs(self, graph_ids: Optional[List[str]] = None) -> ExportReport:
         """
         Export specified graphs to JSON. If no graph_ids provided, exports all graphs.
         
         Args:
             graph_ids (List[str], optional): List of graph IDs to export. Defaults to None.
+
+        Returns the report of what was not carried (MICRO-EXT2), kept on
+        ``self.report`` too.
         """
+        self.report = ExportReport("Heriverse json")
         if graph_ids is None:
             graph_ids = get_all_graph_ids()
                 
@@ -89,6 +96,7 @@ class JSONExporter:
                 
         with open(self.output_path, 'w', encoding='utf-8') as f:
             json.dump(export_data, f, indent=4, ensure_ascii=False)
+        return self.report
 
     def _process_graph(self, graph: Graph) -> Dict[str, Any]:
         """Process a single graph into its JSON representation."""
@@ -99,13 +107,16 @@ class JSONExporter:
         # ``has_linked_resource`` scan inside ``_process_nodes``) sees the same
         # live graph. Policy and predicate: ``s3dgraphy.dissemination``.
         from ..dissemination import live_view, notes_view, publishable_view
-        graph, _hidden = live_view(graph, surface="heriverse")
+        graph, hidden = live_view(graph, surface="heriverse")
         # MICRO-D-GIS-DOCUMENTI · and without what may only be studied: a node
         # whose licence (own or inherited from its document) is «uso di
         # studio, non pubblicabile» is absent, and the payload says why
         graph, withheld = publishable_view(graph)
         # MICRO-COL8 · the working notes, only when whoever publishes asks
-        graph, _notes = notes_view(graph, self.include_notes)
+        graph, notes = notes_view(graph, self.include_notes)
+        self.report.choice("removed", hidden.nodes + hidden.edges)
+        self.report.choice("study_only", len(withheld))
+        self.report.choice("working_notes", notes)
 
 
         #print(f"\nProcessing graph for JSON export:")
@@ -152,6 +163,14 @@ class JSONExporter:
         }
         if withheld:
             result["withheld"] = withheld
+        written = {i for name, bucket in result["nodes"].items()
+                   for i in ((k for b in bucket.values() for k in b)
+                             if name == "stratigraphic" else bucket)}
+        # every edge is written, with its type; one towards a node that is not
+        # there reaches nothing, and counts as not carried
+        self.report.measure(graph, graph.nodes, graph.edges,
+                            lambda n: n.node_id in written,
+                            lambda e: e.edge_source in written and e.edge_target in written)
         
         #print(f"\nJSON output for graph metadata:")
         #print(f"Name: {result['name']}")
@@ -492,7 +511,7 @@ class JSONExporter:
 
 
 def export_to_json(output_path: str, graph_ids: Optional[List[str]] = None,
-                   include_notes: bool = False) -> None:
+                   include_notes: bool = False) -> ExportReport:
     """
     Convenience function to export graphs to JSON.
     
@@ -500,6 +519,9 @@ def export_to_json(output_path: str, graph_ids: Optional[List[str]] = None,
         output_path (str): Path where to save the JSON file
         graph_ids (List[str], optional): List of graph IDs to export. If None, exports all graphs.
         include_notes (bool, optional): the working notes too. Defaults to False.
+
+    Returns the :class:`~s3dgraphy.exporter.report.ExportReport` of what was
+    not carried.
     """
     exporter = JSONExporter(output_path, include_notes=include_notes)
-    exporter.export_graphs(graph_ids)
+    return exporter.export_graphs(graph_ids)
