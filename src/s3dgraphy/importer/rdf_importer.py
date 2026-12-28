@@ -1770,9 +1770,12 @@ class RDFImporter:
             return data
 
         if node_type == "geo_position":
-            epsg = self._one_literal(store, ref, CRM.P2_has_type)
-            if epsg and epsg.upper().startswith("EPSG:"):
-                data["epsg"] = _as_number(epsg.split(":", 1)[1])
+            # an E55 since MICRO-CAP2; the files before carry the text
+            from ..exporter.rdf_control_points import read_crs_type
+            epsg = read_crs_type(store, ref)
+            if epsg:
+                data["epsg"] = (_as_number(epsg.split(":", 1)[1])
+                                if epsg.upper().startswith("EPSG:") else epsg)
             for axis in ("shift_x", "shift_y", "shift_z", "rotation"):
                 v = self._one_literal(store, ref, EM[axis])
                 if v is not None:
@@ -1952,6 +1955,11 @@ class RDFImporter:
                     break
             return data
 
+        if node_type == "gcp_set":
+            from ..exporter.rdf_control_points import read_control_set
+            return read_control_set(store, ref, lambda text: self.warnings.append(
+                f"node '{node_id}': {text}"))
+
         if node_type == "registration_transform":
             # the four components of a placement and the sensor of a prior
             # (MICRO «gli stati della collocazione», 24 Dec 2026)
@@ -2102,6 +2110,14 @@ class RDFImporter:
                 preds = preds - restated
                 if not preds:
                     continue
+
+            # 0a') MICRO-CAP2 · until connections 1.6.89 has_gcp_set left as a bare
+            #     crm:P130 (its declared L21 resolved to nothing): read as the
+            #     edge it was. A real generic_connection has AP11 beside it
+            if (str(CRM.P130_shows_features_of) in preds
+                    and str(CRMARCHAEO.AP11_has_physical_relation_to) not in preds
+                    and self.inverse.narrow_by_endpoints(["has_gcp_set"], src_class, tgt_class)):
+                preds = (preds - {str(CRM.P130_shows_features_of)}) | {str(PROV.wasDerivedFrom)}
 
             # 0b) a core predicate an older writer used for an edge whose core
             #     has since changed (has_sub_epoch: crm:P10_falls_within until
@@ -2515,6 +2531,7 @@ class RDFImporter:
         as the short unit it was written from, a minted `s3d:unit_<u>` as
         `<u>`; any other unit IRI is kept whole rather than guessed at.
         """
+        from ..exporter.rdf_control_points import read_crs_type
         unit_of = {str(iri): short for short, iri in MEASURE_UNIT_IRI.items()}
         out: Dict[str, Any] = {}
         for dim in store.objects(ref, CRM.P43_has_dimension):
@@ -2533,7 +2550,7 @@ class RDFImporter:
                     out["area_unit"] = unit_of.get(unit, unit)
                 elif unit:
                     out["unit"] = unit_of.get(unit, unit)
-                crs = self._one_literal(store, dim, EM.crs)
+                crs = read_crs_type(store, dim) or self._one_literal(store, dim, EM.crs)
                 if crs:
                     out["crs"] = crs
                 continue
@@ -2558,7 +2575,7 @@ class RDFImporter:
                             unit = unit[len(str(ns) + "unit_"):]
                             break
                 out["unit"] = unit
-            crs = self._one_literal(store, dim, EM.crs)
+            crs = read_crs_type(store, dim) or self._one_literal(store, dim, EM.crs)
             if crs:
                 out["crs"] = crs
             return out

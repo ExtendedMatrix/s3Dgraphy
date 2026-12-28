@@ -2836,9 +2836,10 @@ class RDFExporter:
                 ctx.add((node_iri, RDF.type, EM.VirtualSite))
 
         elif node_type == "geo_position":
-            epsg = data.get("epsg")
-            if epsg:
-                ctx.add((node_iri, CRM.P2_has_type, Literal(f"EPSG:{epsg}")))
+            # MICRO-CAP2 (E.D. 28 Dec 2026, 10:58): the EPSG code is a crm:E55
+            # with the IRI the OGC register publishes, no longer a text
+            from .rdf_control_points import emit_crs_type
+            emit_crs_type(node_iri, data.get("epsg"), ctx)
             # The shift is the anchor of the scene-local frame, and `rotation`
             # (G1) is its azimuth — clockwise degrees from north, 0 = north up.
             # Projecting the shift without the rotation would describe an
@@ -3035,6 +3036,12 @@ class RDFExporter:
                 ctx.add((node_iri, CRM["P4_has_time-span"], ts))
                 ctx.add((ts, RDF.type, CRM["E52_Time-Span"]))
                 ctx.add((ts, CRM.P82_at_some_time_within, Literal(when)))
+
+        elif node_type == "gcp_set":
+            # MICRO-CAP2 · the points, their system, who measured them if known
+            from .rdf_control_points import emit_control_set
+            emit_control_set(self._current_graph, node, node_iri,
+                             lambda nid: self._node_iri(graph_id, nid), ctx)
 
         elif node_type == "registration_transform":
             # MICRO fotogrammetria (23 Dec 2026): where the scale comes from,
@@ -3251,9 +3258,10 @@ class RDFExporter:
         on it as it stands.
 
         The unit is a QUDT unit IRI (E58 is a class; a literal would break the
-        range of P91). The frame the length was measured in (`crs`, "local"
-        for the scene frame) has no CIDOC property on a dimension, so it is
-        em:crs. The dimension is `<region>/length`, typed "length" with P2.
+        range of P91). The frame the length was measured in (`crs`) is, for an
+        EPSG code, a P2 to the E55 of the code (MICRO-CAP2; em:crs with the
+        text until then); "local", the scene frame, and any other name have no
+        CIDOC property on a dimension and stay em:crs. The dimension is `<region>/length`, typed "length" with P2.
         """
         dim = URIRef(str(node_iri) + "/" + kind)
         ctx.add((node_iri, CRM.P43_has_dimension, dim))
@@ -3267,7 +3275,11 @@ class RDFExporter:
             ctx.add((dim, CRM.P91_has_unit, unit_iri))
         crs = getattr(node, "crs", None)
         if crs:
-            ctx.add((dim, EM.crs, Literal(str(crs))))
+            from .rdf_control_points import crs_code, emit_crs_type, epsg_iri
+            if epsg_iri(crs_code(crs)) is not None:
+                emit_crs_type(dim, crs, ctx)
+            else:
+                ctx.add((dim, EM.crs, Literal(str(crs))))
 
     def _emit_dimension_shape(self, node_iri: URIRef, quale: str, value: Any,
                               unit: Optional[str], ctx) -> None:

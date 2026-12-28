@@ -5,7 +5,7 @@ has_gcp_set
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.103, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.104, connections 1.6.90) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *A RegistrationTransform was solved from a GCPSet — the evidence behind the placement.*
 
@@ -23,7 +23,7 @@ has_gcp_set
    * - Target
      - :ref:`GCPSetNode <type-GCPSetNode>`
    * - CIDOC
-     - ``L21_used_as_derivation_source · prov:wasDerivedFrom``
+     - ``crm:P67_refers_to · prov:wasDerivedFrom``
 
 Description
 -----------

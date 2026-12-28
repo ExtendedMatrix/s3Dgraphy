@@ -306,6 +306,9 @@ def test_the_edges_group_with_the_datamodels_real_counts():
     and the camera (the device), while prov:Agent ranges over things that bear
     responsibility, which a camera does not.
 
+    One moved on 2026-12-28 (MICRO-CAP2, connections 1.6.90): `has_gcp_set`,
+    from CRMdig L21 (whose domain is an event) to CIDOC-CRM P67.
+
     Counted on `canonical_count` since 2026-09-19: `allowed_edges` now also
     returns the reverse of every non-symmetric edge (`overlies` ⇄
     `is_overlain_by`), which the graph has always accepted and this layer used to
@@ -383,11 +386,11 @@ def test_the_edges_group_with_the_datamodels_real_counts():
     # unmapped 5 -> 7, totale 72 -> 74; elencati 140 -> 144.
     # 28 dic 2026, MICRO-COL8: is_about (nota → qualsiasi nodo, crm:P129),
     # inverso is_subject_of: CIDOC-CRM 38 -> 39, totale 74 -> 75; elencati 146.
-    assert canonical == {"CIDOC-CRM": 39, "CRMarchaeo": 8, "CRMdig": 6, "CRMem": 1,
+    assert canonical == {"CIDOC-CRM": 40, "CRMarchaeo": 8, "CRMdig": 5, "CRMem": 1,
                          "HDT-O": 12, "PROV-O": 2, "unmapped": 7}, canonical
     assert sum(canonical.values()) == 75, "the datamodel's own relation count"
     listed = {g["ontology"]: g["count"] for g in groups}
-    assert listed == {"CIDOC-CRM": 76, "CRMarchaeo": 15, "CRMdig": 12, "CRMem": 2,
+    assert listed == {"CIDOC-CRM": 78, "CRMarchaeo": 15, "CRMdig": 10, "CRMem": 2,
                       "HDT-O": 24, "PROV-O": 4, "unmapped": 13}, listed
     assert sum(listed.values()) == 146, "75 canonical + 2 older spellings + "\
                                         "69 reverses (8 are symmetric and "\

@@ -5,7 +5,7 @@ RepresentationModelNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.103, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.104, connections 1.6.90) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Representation model of an epoch: a 3D model (or a spatialized image) of the place as it was in one epoch, bound by the epoch (epoch → has\_representation\_model → RM, crm:P138i\_has\_representation); the document it comes from points at it too.*
 
