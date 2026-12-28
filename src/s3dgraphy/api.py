@@ -2609,6 +2609,67 @@ def note_boxes(graph: Graph) -> Dict[str, Dict[str, Any]]:
     return _boxes(graph)
 
 
+def plan_notes_recovery(doc: EmJson, graphml: "str | bytes", *, graph_id: Optional[str] = None,
+                        include: "str | Iterable[str]" = ()) -> Dict[str, Any]:
+    """What :func:`recover_notes` would do, note by note, and ``boxes``: where
+    each was drawn, beside which node of the study, as :func:`note_boxes`.
+    Writes nothing. See :func:`s3dgraphy.notes_recovery.plan`."""
+    from .notes_recovery import plan as _plan
+    return _plan(doc, graphml, graph_id=graph_id, include=include)
+
+
+def recover_notes(doc: EmJson, graphml: "str | bytes", *, graph_id: Optional[str] = None,
+                  include: "str | Iterable[str]" = (), at: Optional[str] = None
+                  ) -> Tuple[EmJson, Dict[str, Any]]:
+    """The working notes of a GraphML, and nothing else of it, added to a copy
+    of a study's em.json → ``(document, plan)``. Run again it adds nothing: the
+    study wins. See :func:`s3dgraphy.notes_recovery.recover`."""
+    from .notes_recovery import recover as _recover
+    return _recover(doc, graphml, graph_id=graph_id, include=include, at=at)
+
+
+def _recover_notes_cli(args: Any) -> int:
+    """``recover-notes``: the plan; with ``-o`` or ``--in-place``, the file."""
+    import json
+    import os
+    import sys
+    from .notes_recovery import dump_like, format_plan
+    study, sheet = Path(args.path), Path(args.graphml)
+    out = study if args.in_place else Path(args.output) if args.output else None
+    if out is not None and not args.in_place:
+        if out.exists() and study.exists() and os.path.samefile(out, study):
+            print("error: -o names the study itself (use --in-place to overwrite it)", file=sys.stderr)
+            return 1
+        if out.exists() and not args.force:
+            print(f"error: {out} already exists (use --force to overwrite)", file=sys.stderr)
+            return 1
+    if out is not None and out.exists() and sheet.exists() and os.path.samefile(out, sheet):
+        print("error: the output is the GraphML", file=sys.stderr)
+        return 1
+    try:
+        with open(study, encoding="utf-8", newline="") as f:
+            raw = f.read()
+        doc, report = recover_notes(json.loads(raw), sheet.read_bytes(), graph_id=args.graph,
+                                    include="all" if "all" in args.include else args.include)
+    except (OSError, ValueError, SyntaxError) as exc:       # SyntaxError: XML that does not parse
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    write = out is not None and bool(report["counts"].get("add"))
+    if write:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        tmp = out.with_name(out.name + ".part")
+        with open(tmp, "w", encoding="utf-8", newline="") as f:
+            f.write(dump_like(doc, raw))
+        os.replace(tmp, out)
+    if args.json:
+        print(json.dumps(dict(report, output=str(out) if write else None), ensure_ascii=False, indent=2))
+    else:
+        print(format_plan(report, done=write))
+        print("\n" + (f"wrote {out}" if write else "nothing to add: no file written" if out is not None
+                      else "nothing written: this is what would be done (-o FILE to do it)"))
+    return 0
+
+
 # ── GraphML interop ────────────────────────────────────────────────────────────
 def graph_to_graphml(graph: Graph, *, persist_auxiliary: bool = False) -> str:
     """Serialize a Graph to yEd GraphML (XML string)."""
@@ -5334,6 +5395,20 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="truncate the warning list (0 = all; default 20)")
     cv.add_argument("--force", action="store_true",
                     help="overwrite the output file if it already exists")
+    rn = sub.add_parser("recover-notes",
+                        help="the working notes of a GraphML → a study's .em.json "
+                             "(says what it would do; writes with -o)")
+    rn.add_argument("path", help="the study, .em.json")
+    rn.add_argument("graphml", help="the GraphML it was made from")
+    to = rn.add_mutually_exclusive_group()
+    to.add_argument("-o", "--output", default=None, help="write the study with the notes in this new file")
+    to.add_argument("--in-place", action="store_true", help="overwrite the study itself")
+    rn.add_argument("--force", action="store_true", help="overwrite -o if it already exists")
+    rn.add_argument("--graph", default=None, metavar="ID",
+                    help="which graph of the study (default: the one that has the nodes of the GraphML)")
+    rn.add_argument("--include", action="append", default=[], metavar="ID",
+                    help="take a withheld note all the same (repeatable; 'all' for every one)")
+    rn.add_argument("--json", action="store_true", help="the plan as JSON, with the boxes")
     nl = sub.add_parser("export-narrative-latex",
                         help="narrative → .tex + .bib (sources become bib entries)")
     nl.add_argument("path", help="input .em.json")
@@ -5415,6 +5490,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     am.add_argument("--shelf", required=True, help="shelf em.json (created if missing)")
     args = ap.parse_args(argv)
 
+    if args.op == "recover-notes":
+        return _recover_notes_cli(args)
     if args.op in ("open", "validate", "project-ttl", "graphml"):
         with open(args.path, encoding="utf-8") as f:
             doc = json.load(f)

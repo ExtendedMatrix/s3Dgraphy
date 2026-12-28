@@ -157,7 +157,7 @@ def test_the_translations_say_the_bag():
 
 def test_the_glyph_of_the_bag_is_a_draft():
     vr = _load("em_visual_rules.json")
-    assert vr["version"] == "1.6.78"
+    assert vr["version"] == "1.6.79"
     assert "finds_bag" in vr["2d_render_glyph_types"]["types"]
     glyph = vr["2d_glyphs"]["finds_bag"]
     assert glyph["draft"] is True and glyph["source"] == "src/2D/bozze/finds_bag.svg"

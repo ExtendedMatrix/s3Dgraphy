@@ -208,6 +208,8 @@ class GraphMLImporter:
         self._det_id_counts = {}
         # MICRO-COL8 — the yEd ids of the notes
         self._note_originals = set()
+        # MICRO-COL11 — the rectangles of the sheet and the group of each note
+        self.note_rects, self.note_groups = {}, {}
 
     # --- Deterministic ids (E2) --------------------------------------------
 
@@ -1559,6 +1561,7 @@ class GraphMLImporter:
                 parent = self.id_mapping.get(self._original_parent_of.get(oid))
                 if parent is not None and self.graph.find_node_by_id(parent) is not None:
                     groups[uid] = parent
+        self.note_rects, self.note_groups = rects, groups
         set_note_boxes(self.graph, rects, groups)
 
     def _restore_notes_from_side_channel(self, tree):
