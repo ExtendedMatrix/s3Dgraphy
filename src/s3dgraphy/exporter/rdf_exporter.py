@@ -2708,6 +2708,29 @@ class RDFExporter:
             if color:
                 ctx.add((node_iri, CRM.P90_has_value, Literal(color)))
 
+        elif node_type == "horizon":
+            # MICRO-CID3 · an SP10 is an E52, the domain of both properties. The
+            # colour, the order and the flag are of the screen: em.json only
+            for key, pred in (("start_time", "P82a_begin_of_the_begin"),
+                              ("end_time", "P82b_end_of_the_end")):
+                value = getattr(node, key, None)
+                if value is not None:
+                    ctx.add((node_iri, CRM[pred], Literal(value)))
+
+        elif node_type == "periodization":
+            # MICRO-CID3 · the range of P70i is E31: a web address is the
+            # document, any other text the label of a document of its own
+            source = self._to_text(data.get("source"))
+            if source:
+                is_address = (source.startswith(("http://", "https://"))
+                              and len(source.split()) == 1
+                              and not _IRI_FORBIDDEN.intersection(source))
+                doc = URIRef(source if is_address else f"{node_iri}/source")
+                ctx.add((node_iri, CRM.P70i_is_documented_in, doc))
+                ctx.add((doc, RDF.type, CRM.E31_Document))
+                if not is_address:
+                    ctx.add((doc, RDFS.label, Literal(source)))
+
         elif node_type == "author":
             orcid = data.get("orcid")
             if orcid and orcid != "noorcid":

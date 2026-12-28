@@ -20,10 +20,10 @@ from s3dgraphy.importer.rdf_importer import RDFImporter         # noqa: E402
 AXES = ("shift_x", "shift_y", "shift_z", "rotation")
 EXPORTER = JSON_CONFIG.parent / "exporter"
 
-#: Written by the exporter and not declared in em.ttl: measured on 28 Dec 2026,
-#: waiting for E.D. (report of MICRO-CID2, question 1). Declaring one means
-#: striking it off here.
-KNOWN_UNDECLARED = {"embargoUntil", "pendingValidation"}
+#: Written by the exporter and not declared in em.ttl. Empty since MICRO-CID3
+#: (E.D., 28 Dec 2026, 15:19): em:embargoUntil and em:pendingValidation, the two
+#: that were left, are declared.
+KNOWN_UNDECLARED = set()
 
 
 @pytest.fixture(scope="module")

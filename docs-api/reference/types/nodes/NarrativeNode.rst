@@ -5,7 +5,7 @@ NarrativeNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.105, connections 1.6.90) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.106, connections 1.6.90) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *A narrative over the EM graph: an ordered sequence of chapters, each anchored to a lane (epoch, activity, area) or standing outside the stratigraphy (introduction, geographic placement), and each composed of prose blocks and embed blocks.*
 
@@ -49,6 +49,8 @@ Fields
      - P94i\_was\_created\_by
    * - ``lang``
      - P72\_has\_language
+   * - ``pending_validation``
+     - em:pendingValidation
 
 Edges
 -----

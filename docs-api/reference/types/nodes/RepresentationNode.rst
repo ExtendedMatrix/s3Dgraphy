@@ -5,7 +5,7 @@ RepresentationNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.105, connections 1.6.90) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.106, connections 1.6.90) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Base class for all representation nodes in 3D space.*
 

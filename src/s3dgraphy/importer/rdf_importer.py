@@ -1618,6 +1618,22 @@ class RDFImporter:
                 data["color"] = color
             return data
 
+        if node_type == "horizon":                       # MICRO-CID3
+            for key, pred in (("start_time", "P82a_begin_of_the_begin"),
+                              ("end_time", "P82b_end_of_the_end")):
+                value = self._one_literal(store, ref, CRM[pred])
+                if value is not None:
+                    data[key] = _as_number(value)
+            return data
+
+        if node_type == "periodization":
+            for doc in sorted(store.objects(ref, CRM.P70i_is_documented_in), key=str):
+                source = (str(doc) if isinstance(doc, Literal)
+                          else self._one_literal(store, doc, RDFS.label) or str(doc))
+                data["source"] = source
+                break
+            return data
+
         if node_type in ("author", "author_ai"):
             orcid = self._one_literal(store, ref, CRM.P48_has_preferred_identifier)
             if orcid:
@@ -2445,7 +2461,14 @@ class RDFImporter:
         ``generic_connection``, so 28 ``is_part_of`` edges came back as
         ``is_part_of`` PLUS 28 spurious generic ones.
         """
-        narrowed = self.inverse.narrow_by_endpoints(candidates, src_class, tgt_class)
+        # MICRO-CID3 · a core predicate written target-first (`rdf_subject`) has
+        # the edge's ends the other way round: judged as drawn. Else the only
+        # reading of P71 (is_in_periodization) was declined, without a word
+        turned = [c for c in candidates if self.inverse.emits_inverted(c)
+                  and self.inverse.core_of_edge.get(c) == pred]
+        narrowed = (self.inverse.narrow_by_endpoints(
+                        [c for c in candidates if c not in turned], src_class, tgt_class)
+                    + self.inverse.narrow_by_endpoints(turned, tgt_class, src_class))
         if len(narrowed) == 1:
             return narrowed[0]
         if strict and not narrowed:
