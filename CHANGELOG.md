@@ -5,6 +5,18 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The library and the app give one answer** (MICRO-COL9, decisions of E.D., 28 December 2026, 11:36; no
+  datamodel change; docs `docs/s3dgraphy_core_concepts.rst`, Instance Chains, and `docs/local-system.md`).
+  (1) **Changed**: in `api.epoch_instances` `epochs` are the epochs the unit lives in, computed by
+  `unit_life`, oldest first; those written on it (`has_first_epoch`, `survive_in_epoch`) are in the new
+  `written_epochs`. A script that read `epochs` for the edges must read `written_epochs`. No edge is
+  touched. (2) **Changed**: `visible_in.models_showing` lists 3D models only, no longer the photographs a
+  unit links or is outlined on; `visible_in.is_model` says what a model is. Both readings take `index`,
+  for a caller that asks about many units. (3) **Changed**: the Italian sentence of `unit_life` says
+  «ancora esistente» in place of «still existing»; the status is still `still_existing`. Shared cases with
+  EMStudio: `tests/fixtures/epoch-instances-parity.json` (18), `models-showing-parity.json` (8, new);
+  `unit-successor-parity.json` and `event-passage-parity.json` regenerated.
+  `tests/test_col9_due_risposte_uguali.py`.
 - **The control points leave in RDF, and an EPSG code is a type** (MICRO-CAP2, decisions of E.D., 27
   December 2026 and 28 December 2026, 10:58; node datamodel 1.6.104, connections 1.6.90, `em.ttl` 1.6.61;
   no new node, edge, field or term; docs `docs/control-points.md`, In RDF). (1) Each point of a

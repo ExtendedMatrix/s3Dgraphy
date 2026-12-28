@@ -551,6 +551,14 @@ is, even when its function changes, is one node: it lives from its first epoch u
 action takes it away (a continuity, BR, or the newer unit that has ``changed_from`` it,
 below), and its functions are memberships in functional units (connections 1.6.57).
 
+``api.epoch_instances(graph, unit_id)`` reads the chain, oldest first. Since 28 December
+2026 (MICRO-COL9) each record says two things apart: ``epochs``, the epochs the unit
+**lives** in, computed by ``unit_life`` as EMStudio shows them, and ``written_epochs``,
+those the edges say (``has_first_epoch``, ``survive_in_epoch``). Where the two differ
+there may be something to clean: a survival written beyond the unit that took its place,
+or in an epoch without dates, which no computation can place. A unit with no birth epoch
+has only what is written. The edges are never changed by this reading.
+
 **No instance node, as a rule** (decision of E.D., 22 Nov 2026): the membership of a
 unit in a functional unit, at any scale and also through the nested functional units,
 already creates its presence in that epoch. An instance node is needed only when the

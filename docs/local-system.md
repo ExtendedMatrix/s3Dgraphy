@@ -152,6 +152,13 @@ model can show units without being an RM, and be the RM of an epoch with no
 unit annotated on it. The model card's `represents` reads it (the name is
 kept; it means «visible in»).
 
+**A photograph is not a model** (decision of E.D., 28 December 2026): a unit
+links its photographs with the same `has_linked_resource`, so `models_showing`
+lists only what `visible_in.is_model(graph, id)` calls a 3D model — a
+representation model, a resource an RM holds, one that says it (`resource_type`
+or `url_type` `3d_model`), or whose address or name does (`.glb`,
+`tileset.json`…). `units_visible_in`, asked about a photograph, still answers.
+
 **«Visible» includes the measure** (decision of E.D., 27 December 2026): a unit
 measured on a model — a thickness taken on it — is visible in that model, also
 when no areal of the unit was drawn there. Every property read on the model
