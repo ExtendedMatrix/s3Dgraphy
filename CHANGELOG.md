@@ -5,6 +5,12 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The datamodel cites only terms that exist** (MICRO-CID2, go of E.D., 28 December 2026, 10:28; node
+  datamodel 1.6.103, `em.ttl` 1.6.60; no RDF changes). `em.ttl` declares `em:shift_x`, `em:shift_y`,
+  `em:shift_z` and `em:rotation`, which the RDF exporter already wrote on `em:GeoPositionNode`; the
+  datamodel names them in place of `Q9_is_expressed_in_terms_of`, a name of CRMgeo 1.2 that 2.0.1 does
+  not have. `PeriodizationNode.source` and `HorizonNode.color` keep the IRI (`rdf`) and its explanation
+  (`note`) apart. `tests/test_cid2_i_termini_cidoc_misurati.py`.
 - **Working notes** (MICRO-COL8, decision of E.D., 28 December 2026, 10:27; node datamodel 1.6.102,
   connections 1.6.89, `em.ttl` 1.6.59, visual rules 1.6.78, translations 1.50; docs
   `docs/s3dgraphy_core_concepts.rst`, Working Notes). New node `CommentNode` («Note», «Nota»; search
