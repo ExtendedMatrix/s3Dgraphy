@@ -2,17 +2,16 @@
 
 # Generated figures
 
-<!-- GENERATED, do not edit by hand. Regenerated on every documentation build; see docs/conf.py. -->
-
-Every figure on this page is read off the datamodels and the installed package at build time. **No count in this documentation is written by hand**; where another page needs one, it links here.
+<!-- GENERATED, do not edit by hand -->
+Generated 2026-12-28 from s3dgraphy 1.6.0.dev250 by `python -m s3dgraphy.tools.deliverable_report --freeze`.
 
 ## Declared coherence horizon
 
 | Component | Version |
 | --- | --- |
 | s3dgraphy (library) | 1.6.0.dev250 |
-| nodes datamodel | 1.6.103 |
-| connections datamodel | 1.6.89 |
+| nodes datamodel | 1.6.104 |
+| connections datamodel | 1.6.90 |
 | qualia datamodel | 1.6.39 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
@@ -23,7 +22,7 @@ Every figure on this page is read off the datamodels and the installed package a
 | HDT-O | 1.1 |
 | PROV-O | W3C Recommendation 2013-04-30 |
 | DLN | 2.0 |
-| CRMem | 1.6.60 |
+| CRMem | 1.6.61 |
 
 ## Node types
 
@@ -64,7 +63,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 379 |
-| test modules in tests/ | 397 |
+| test modules in tests/ | 399 |
 | test modules in tests/*/ | 85 |
 
 ## Alignment by ontology
@@ -88,10 +87,10 @@ Edge types, by the ontology of the CIDOC predicate they emit. An edge with no CI
 
 | Ontology | Edge types |
 | --- | --- |
-| crm | 41 |
+| crm | 42 |
 | (none declared) | 13 |
 | hdto | 12 |
-| crmdig | 6 |
+| crmdig | 5 |
 | crmarchaeo | 2 |
 | prov | 2 |
 | em | 1 |

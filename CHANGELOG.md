@@ -5,6 +5,18 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The control points leave in RDF, and an EPSG code is a type** (MICRO-CAP2, decisions of E.D., 27
+  December 2026 and 28 December 2026, 10:58; node datamodel 1.6.104, connections 1.6.90, `em.ttl` 1.6.61;
+  no new node, edge, field or term; docs `docs/control-points.md`, In RDF). (1) Each point of a
+  `GCPSetNode` is a `crm:E53_Place` with its WKT position, the CRS of the set a `crmgeo:SP4`; the
+  observations, `excluded`, `control` and `accuracy_m` are `rdf:JSON` notes; all of it comes back. A
+  survey act with a person and a date is also a `crmsci:S23`. Photographs leave without private paths.
+  (2) **Fixed**: `has_gcp_set` left as `crm:P130_shows_features_of` and came back as a
+  `generic_connection`; it is `prov:wasDerivedFrom` and `crm:P67_refers_to` now. (3) **Changed RDF**:
+  `GeoPositionNode.epsg` is `crm:P2_has_type` towards a `crm:E55_Type`, the IRI of the OGC register, no
+  longer the text «EPSG:3844»; the same for the EPSG `crs` of a measured length, area or perimeter,
+  until now in `em:crs`. RDF written before is still read. A query on the old texts must be changed.
+  `tests/test_cap2_capisaldi_e_crs_in_rdf.py`.
 - **A file opens without the extensions that wrote it, and nothing of it is lost** (MICRO-EXT1, decision
   of E.D., 28 December 2026, 10:48; no datamodel change; docs `docs/s3dgraphy_import_export.rst`, Files
   Written with an Extension; em.json specification, Editor's Draft 1.2, §3.1, §4 rule 8, §6). **Fixed**:

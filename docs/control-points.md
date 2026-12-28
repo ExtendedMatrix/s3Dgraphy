@@ -70,7 +70,51 @@ residual of a marker, so none is written; the accuracy set for the markers
 (`accuracy_markers`) is a setting of the software, not a measure, and is not
 written either.
 
-**Formats.** The em.json keeps everything. The RDF keeps the resource, its act
-and the link from the set, and not the points, the `crs` of the set, the
-`frame` or `has_gcp_set`; the system is still readable in the description. The
-GraphML carries no DTC chain, so none of this.
+**Formats.** The em.json keeps everything. The GraphML carries no DTC chain, so
+none of this.
+
+## In RDF
+
+*MICRO-CAP2, decided by E.D. on 27 and 28 Dec 2026. No term is minted.*
+
+The points, the CRS of the set, `control`, `accuracy_m` and `has_gcp_set` leave
+in RDF and come back. The `frame` of the resource and the number of its points
+do not: the set says the same CRS.
+
+```turtle
+<transform> crm:P67_refers_to <set> ; prov:wasDerivedFrom <set> .   # has_gcp_set
+
+<set> crm:P67_refers_to <http://www.opengis.net/def/crs/EPSG/0/31700> , <set/point/1> .
+
+<http://www.opengis.net/def/crs/EPSG/0/31700>
+    a crmgeo:SP4_Spatial_Coordinate_Reference_System ; rdfs:label "EPSG:31700" .
+
+<set/point/1> a crm:E53_Place ; rdfs:label "P01" ;
+    crm:P168_place_is_defined_by
+        "<http://www.opengis.net/def/crs/EPSG/0/31700> POINT Z (327274.6675 448594.6188 494.792)"^^geo:wktLiteral ;
+    crm:P3_has_note "{\"excluded\": true, \"observations\": [...]}"^^rdf:JSON .
+```
+
+- **The order of the numbers** is the graph's: east, north, height. For some
+  codes (3844, 31700) the EPSG register lists the north first: a GeoSPARQL
+  engine that applies the axis order of the register swaps them.
+- **A system with no EPSG code** is a blank SP4 with its name. **An undeclared
+  one** is not written. In both cases the position is a plain text, not a
+  `geo:wktLiteral`: with no IRI that would mean WGS 84.
+- **A photograph with a private path** leaves with its file name only.
+- **Who measured, and when.** When the set is linked to a survey file, and the
+  act that produced the file (`topographic`, `gnss_survey`) has a person as its
+  author and a date, that act is also a `crmsci:S23_Position_Determination`,
+  with `crmsci:O30_determined_position` each position. With one of the two
+  missing, nothing is written: a Metashape project does not say it.
+- **An RDF written before** has no points. Its `has_gcp_set`, written as
+  `crm:P130_shows_features_of`, is read as `has_gcp_set`.
+
+## An EPSG code is a type
+
+`GeoPositionNode.epsg`, and the `crs` of the length, area and perimeter of a 3D
+reading, leave as `crm:P2_has_type` towards the IRI of the code, a
+`crm:E55_Type` labelled «EPSG:3844». Before, they were the texts
+`crm:P2_has_type "EPSG:3844"` and `em:crs "EPSG:3844"`, both still read. A code
+that is not EPSG gets no made-up IRI: on the anchor it is a blank E55 with its
+text, on a measure (`local`, the name of a grid) it stays the text of `em:crs`.
