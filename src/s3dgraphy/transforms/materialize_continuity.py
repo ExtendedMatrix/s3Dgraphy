@@ -42,6 +42,10 @@ here as :func:`dematerialize_continuity`) can drop it at the end of
 the export, leaving the in-memory graph identical to its pre-export
 state.
 
+A unit closed by the one that ``changed_from`` it (MICRO-COL6, E.D. 28 Dec
+2026) gets no diamond: the dotted line already says its end, and a BR written
+here would come back as a statement of its own.
+
 Idempotent: a strat node that already has an incoming edge from a BR
 (user-authored diamond in the graph) is skipped — we never duplicate
 an existing terminator.
@@ -125,6 +129,12 @@ def materialize_continuity(graph) -> Dict[str, int]:
             if src is not None and getattr(src, "node_type", "") == "BR":
                 has_user_br.add(edge.edge_target)
 
+    from ..resolvers.provenance import EdgeIndex
+    from ..unit_life import MOVED, moves, unit_life
+    index = EdgeIndex(graph)
+    moved = {nid for nid in moves(graph, index=index)
+             if unit_life(graph, nid, index=index)["status"] in MOVED}
+
     nodes_added = 0
     edges_added = 0
     skipped = 0
@@ -146,6 +156,9 @@ def materialize_continuity(graph) -> Dict[str, int]:
         if node.node_id in has_user_br:
             # User already wired a continuity diamond — don't double up.
             skipped += 1
+            continue
+
+        if node.node_id in moved:
             continue
 
         survival_ids = survives_in.get(node.node_id, set())

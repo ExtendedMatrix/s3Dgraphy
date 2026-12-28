@@ -168,6 +168,17 @@ def units_visible_in_rm(graph: Any, rm_id: str, *, index: Optional[_Index] = Non
     return list(dict.fromkeys(r["unit"] for r in rows))
 
 
+def documents_of_rm(graph: Any, rm_id: str, *, index: Optional[_Index] = None) -> List[str]:
+    """The ids of the documents of the representation model ``rm_id``: those
+    that publish it (``has_representation_model``) and those that hold one of
+    its files (``has_linked_resource``). Each once. Read-only."""
+    ix = index or _Index(graph)
+    out = _documents_of(ix, rm_id, [rm_id])
+    for model in _models_of(ix, rm_id):
+        out += _documents_of(ix, model, [])
+    return list(dict.fromkeys(out))
+
+
 def _models_of(ix: _Index, rm_id: str) -> List[str]:
     """The resources a representation model holds."""
     return [t for t in ix.targets(rm_id, _LINKED)
@@ -260,4 +271,5 @@ def models_showing(graph: Any, unit_id: str) -> List[Dict[str, Any]]:
     return out
 
 
-__all__ = ["VIA", "units_visible_in", "units_visible_in_rm", "models_showing"]
+__all__ = ["VIA", "units_visible_in", "units_visible_in_rm", "documents_of_rm",
+           "models_showing"]

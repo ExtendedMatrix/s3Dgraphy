@@ -381,7 +381,11 @@ def dating_warnings(graph, *, index: Optional[EdgeIndex] = None) -> List[Dict[st
     * ``servile_vs_master`` — a servile node with an epoch of its own out of
       step with its master; fix ``clean``;
     * ``member_vs_container`` — a container member dated outside the span its
-      container declares; fix ``follow_container``."""
+      container declares; fix ``follow_container``;
+    * ``changed_from_undated``, ``changed_from_too_early``,
+      ``continuity_after_changed_from`` — what the rule «the newer unit closes
+      the older» (:mod:`s3dgraphy.unit_life`, MICRO-COL6) could not decide or
+      had to set aside; no cure (``fix`` None)."""
     from .resources.alternatives import container_own_epochs
     ix = _ix(graph, index)
     out: List[Dict[str, Any]] = []
@@ -438,6 +442,11 @@ def dating_warnings(graph, *, index: Optional[EdgeIndex] = None) -> List[Dict[st
                                 "message": f"{_name(ix, nid)} {fmt(ms, me)} fuori dal container "
                                            f"{_name(ix, c)} {fmt(cs, ce)}",
                                 "fix": "follow_container"})
+    from .unit_life import moves, unit_life
+    for old in moves(graph, index=ix):
+        for w in unit_life(graph, old, index=ix)["warnings"]:
+            out.append({"rule": w["rule"], "id": old, "name": _name(ix, old), "other": w["other"],
+                        "other_name": _name(ix, w["other"]), "message": w["message"], "fix": None})
     for rec in redundancy_report(graph, index=ix)["servile_differs"]:
         out.append({"rule": "servile_vs_master", "id": rec["id"], "name": rec["name"],
                     "other": rec["master"], "other_name": rec["master_name"],

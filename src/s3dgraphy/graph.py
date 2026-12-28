@@ -787,7 +787,7 @@ class Graph:
                         'UT', 'UT0', 'district')
 
     #: Where a bound can come from, in :meth:`chronology`'s ``rule`` field.
-    CHRONOLOGY_RULES = ('written', 'cited', 'epoch', 'sub_epoch', 'continuity', 'contained',
+    CHRONOLOGY_RULES = ('written', 'cited', 'epoch', 'sub_epoch', 'continuity', 'successor', 'contained',
                         'tpq', 'taq')
 
     def _chronology_nodes(self):
@@ -872,6 +872,13 @@ class Graph:
                        stays open, a ``[chronology still existing]`` warning
                        says the TAQ it did not take; the TAQ still bounds
                        the units that end (a BR, an end written).
+        ``successor``  the END of a unit that another ``changed_from`` it: the
+                       beginning of the newer one, source that unit, relation
+                       the edge (``changed_from`` / ``changed_to``). The newer
+                       unit behaves as the continuity node of the older
+                       (:mod:`s3dgraphy.unit_life`, MICRO-COL6, E.D. 28 Dec
+                       2026). Both born in one epoch and the newer undated:
+                       the limit of that epoch, rule ``epoch``.
         ``cited``      the life of a SITE in a landscape (D-LG7, MICRO-LANDSCAPE-
                        ONTOLOGIA, 6 Nov 2026): computed from the studies cited
                        that took place there, never written. The studies live
@@ -954,6 +961,18 @@ class Graph:
                 if found[1] == "written":
                     written[node.node_id] = found[0]
         life_ix = self._life_ix
+        # MICRO-COL6: what the rule «the newer unit closes the older» could not
+        # decide, and an end written after the beginning of the newer (kept)
+        from .unit_life import moves, unit_life
+        for nid in moves(self, index=life_ix):
+            life = unit_life(self, nid, index=life_ix)
+            for w in life["warnings"]:
+                sink.append(f"[chronology changed_from] {w['message_en']}.")
+            if life["status"] == "moved" and written_end.get(nid, life["end_value"]) > life["end_value"]:
+                old, new = (getattr(life_ix.node(x), "name", None) or x for x in (nid, life["successor"]))
+                sink.append(f"[chronology changed_from] '{old}' declares absolute_time_end="
+                            f"{written_end[nid]} but '{new}', which changed from it, starts at "
+                            f"{life['end_value']}. Keeping the declared value.")
         epoch_iv = self._epoch_iv
         self._epoch_iv = None
         self._life_ix = None
@@ -1037,6 +1056,7 @@ class Graph:
             if "contained" in st:
                 entry["contained"] = st["contained"]
             if nid in life_end and (st.get("end_relation") == "unit_life"
+                                    or st.get("end_rule") == "successor"
                                     or life_end[nid]["status"] == "still_existing"):
                 entry["end_life"] = life_end[nid]
             if nid in windows:
@@ -1265,10 +1285,11 @@ class Graph:
         if (not isinstance(node, StratigraphicNode)
                 or getattr(node, "node_type", "") in ("BR", "SE")):
             return None
-        from .unit_life import unit_life
+        from .unit_life import MOVED, moves, unit_life
         ix = getattr(self, "_life_ix", None)
         life = unit_life(self, node.node_id, index=ix)
-        if life["birth"] is None:
+        moved = life["status"] in MOVED
+        if life["birth"] is None and not (moved and side == "end"):
             return None
 
         def epoch_bound(eid, which, relation):
@@ -1289,6 +1310,15 @@ class Graph:
         if life["status"] == "ended" and life["end_value"] is not None:
             return float(life["end_value"]), "continuity", life["continuity"], "unit_life"
         limit = life.get("end_limit_of")
+        if life["status"] == "moved":
+            # MICRO-COL6: the end is the beginning of the unit that takes its
+            # place — of its epoch as every bound here reads it (a sub-epoch
+            # restricted by its parent)
+            new = life["successor"]
+            value = (intervals.get(limit) or {}).get("start") if limit is not None else None
+            relation = moves(self, index=ix)[node.node_id][new]
+            return (float(value if value is not None else life["end_value"]),
+                    "successor", new, relation)
         if limit is None:
             return None
         return epoch_bound(limit, "end", "unit_life")

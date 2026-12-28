@@ -2351,6 +2351,8 @@ class GraphMLImporter:
                 continuity_connections[target_id] = source_node
                 # print(f"Found continuity connection: {source_node.node_id} -> {target_id}")
         
+        implicit = {}   # node_id -> survive edges written by the default rule
+
         # Per ogni nodo stratigrafico
         for node in self.graph.nodes:
             if not hasattr(node, 'attributes') or not 'y_pos' in node.attributes:
@@ -2407,10 +2409,27 @@ class GraphMLImporter:
                         edge_id = f"{node.node_id}_{epoch.node_id}_survive"
                         try:
                             self.graph.add_edge(edge_id, node.node_id, epoch.node_id, "survive_in_epoch")
+                            implicit.setdefault(node.node_id, []).append(edge_id)
                             #print(f"Connected node {node.name} to epoch {epoch.name} (physical)")
                         except Exception as e:
                             pass
                             # print(f"Error connecting node {node.name} to epoch {epoch.name} (physical): {e}")
+
+        # MICRO-COL6 (E.D. 28 Dec 2026): «lives to the latest epoch» is a
+        # default, and a unit another one changed_from does not: it is there
+        # until the newer takes its place. The survivals the default wrote past
+        # that point are not kept (nobody drew them).
+        from ..resolvers.provenance import EdgeIndex
+        from ..unit_life import MOVED, moves, unit_life
+        index = EdgeIndex(self.graph)
+        for nid in moves(self.graph, index=index):
+            life = unit_life(self.graph, nid, index=index)
+            if life["status"] not in MOVED:
+                continue
+            for edge_id in implicit.get(nid, ()):
+                edge = self.graph.find_edge_by_id(edge_id)
+                if edge is not None and edge.edge_target in life["contradicting"]:
+                    self.graph.remove_edge(edge_id)
 
     # Funzioni di supporto per l'estrazione dei dati dai nodi
 

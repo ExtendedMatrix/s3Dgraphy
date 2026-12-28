@@ -27,7 +27,8 @@ levels did not take:
   with its latest (E.D. 14 Nov: «inizio/fine ereditati dai nodi interni»).
 * **life** — the END of a stratigraphic unit is read from the continuity rule
   (:mod:`s3dgraphy.unit_life`): a real unit lives until a continuity closes it
-  («still existing» otherwise, never «unknown»).
+  («still existing» otherwise, never «unknown»), or the unit that
+  ``changed_from`` it takes its place (MICRO-COL6).
 
 :func:`resolve_provenance` returns ``{value, level, origin, chain, …}``;
 :func:`resolve_with_source` (unchanged signature) now returns the level of this
@@ -327,7 +328,8 @@ def resolve_provenance(graph, node, rule, *, index: Optional[EdgeIndex] = None,
     r = _walk(graph, ix, node, nid, rule, seen)
     # the limit of an epoch is not a date of the node (MICRO-C-CORREZIONI-ED):
     # a temporal value whose origin is an epoch is said «limite dell'epoca X»
-    if rule.id in _TEMPORAL and r.get("value") is not None and r.get("origin") and nid != r["origin"]:
+    if rule.id in _TEMPORAL and r.get("value") is not None and r.get("origin") and nid != r["origin"] \
+            and "bound" not in r:
         if ix.is_epoch(r["origin"]):
             r["bound"], r["limit_of"] = "epoch_limit", r["origin"]
         else:
@@ -422,8 +424,15 @@ def _walk(graph, ix, node, nid, rule, seen) -> Dict[str, Any]:
         return r or graph_level()
 
     if rule.id == "absolute_time_end" and _is_life_bearing(node):
-        from ..unit_life import unit_life
+        from ..unit_life import MOVED, unit_life
         life = unit_life(graph, nid, index=ix)
+        if life["status"] in MOVED:
+            # MICRO-COL6: the unit that takes its place closes it; a year that
+            # is only the limit of an epoch says so
+            limit = ({"bound": "epoch_limit", "limit_of": life["end_limit_of"]}
+                     if life["end_limit_of"] else {})
+            return _rec(life["end_value"], "life", life["end_origin"], life["end_chain"],
+                        status=life["status"], **limit)
         if life.get("end_value") is not None:
             return _rec(life["end_value"], "life", life["end_origin"], life["end_chain"],
                         status=life["status"])

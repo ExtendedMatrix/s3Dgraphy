@@ -1629,8 +1629,11 @@ def source_extensions() -> Dict[str, str]:
 
 def source_fields(path: str, *, format_type: Optional[str] = None,
                   table: Optional[str] = None, record_path: Optional[str] = None,
-                  samples: int = SAMPLE_COUNT) -> Dict[str, Any]:
+                  samples: int = SAMPLE_COUNT, header_row: int = 1) -> Dict[str, Any]:
     """The fields of a source, with example values.
+
+    ``header_row`` (1-based) is the row of a SHEET that holds the column names;
+    the other formats do not read it.
 
     Returns ``{format, source, table?, tables?, record_path?, record_paths?,
     fields: [{name, source_path?, samples: [...], filled: n}]}``.
@@ -1649,7 +1652,7 @@ def source_fields(path: str, *, format_type: Optional[str] = None,
         return _fields_fmpxml(path, samples)
     if fmt == "xml":
         return _fields_xml(path, record_path, samples)
-    return _fields_xlsx(path, table, samples)
+    return _fields_xlsx(path, table, samples, header_row)
 
 
 def _field(name: str, values: List[Any], *, source_path: Optional[str] = None
@@ -1732,7 +1735,8 @@ def _fields_csv(path: str, samples: int) -> Dict[str, Any]:
             "fields": [_field(c, [r.get(c) for r in rows]) for c in columns]}
 
 
-def _fields_xlsx(path: str, sheet: Optional[str], samples: int) -> Dict[str, Any]:
+def _fields_xlsx(path: str, sheet: Optional[str], samples: int,
+                 header_row: int = 1) -> Dict[str, Any]:
     import pandas as pd                            # lazy: the xlsx extra
 
     book = pd.ExcelFile(path)
@@ -1740,9 +1744,16 @@ def _fields_xlsx(path: str, sheet: Optional[str], samples: int) -> Dict[str, Any
     chosen = sheet if sheet in sheets else (sheets[0] if sheets else None)
     fields: List[Dict[str, Any]] = []
     if chosen is not None:
-        frame = book.parse(chosen, nrows=samples)
+        frame = book.parse(chosen, header=header_row - 1, nrows=samples)
         for column in frame.columns:
-            fields.append(_field(str(column), list(frame[column].values)))
+            values = list(frame[column].values)
+            if header_row > 1:
+                # under a title: an unnamed column with nothing in it is the
+                # width of the title row, not a field; an empty cell is empty
+                values = [None if pd.isna(v) else v for v in values]
+                if str(column).startswith("Unnamed:") and not any(v is not None for v in values):
+                    continue
+            fields.append(_field(str(column), values))
     return {"format": "xlsx", "source": path, "table": chosen,
             "tables": sheets, "fields": fields}
 

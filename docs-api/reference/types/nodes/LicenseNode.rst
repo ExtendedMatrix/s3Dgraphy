@@ -5,7 +5,7 @@ LicenseNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.99, connections 1.6.87) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.100, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Represents the license under which a node (or the whole graph via GraphNode) is published.*
 

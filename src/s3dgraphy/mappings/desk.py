@@ -641,10 +641,42 @@ def coverage(mapping: Dict[str, Any], fields: Iterable[str]) -> Dict[str, Any]:
             "ratio": (len(covered) / total) if total else 0.0}
 
 
+def _header_row_for(source: str, mapping: Optional[Dict[str, Any]], sheet: Optional[str]) -> int:
+    """The header row (1-based) of a sheet for a mapping: the one the mapping
+    declares, else the one ``choose_header_row`` recognises by its columns —
+    the rule of the importer and of ``recognise_mapping``. 1 when the sheet
+    cannot be read."""
+    from ..importer.sheet_header import check_header_row, choose_header_row, read_top_rows
+    from .authoring import source_settings
+    if mapping:
+        declared = source_settings(mapping).get("header_row")
+        if declared is not None:
+            return check_header_row(declared)
+    expected = [n for n, c in ((mapping or {}).get("column_mappings") or {}).items()
+                if not (isinstance(c, dict) and (c.get("source_column") or "compose" in c))]
+    if not expected:
+        return 1
+    try:
+        return choose_header_row(read_top_rows(source, sheet), expected)["header_row"]
+    except Exception:                              # noqa: BLE001 — the sheet the mapping names is not there
+        return 1
+
+
 def _fields_for(source: str, mapping: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    from .authoring import format_of, source_fields, source_settings, sniff_format
+    """The fields of a source as the import WITH THIS MAPPING will read them: a
+    sheet with its name compared as the importer does and its header on the row
+    the importer reads (MICRO-COL6: the EM source list may have a title above
+    it) — ``header_row`` in the answer."""
+    from .authoring import source_fields, source_settings, sniff_format
     fmt = sniff_format(source)
     table = _source_table(mapping) if mapping else None
+    if fmt == "xlsx":
+        from ..importer.mapped_xlsx_importer import resolve_sheet_name
+        if table:
+            table = resolve_sheet_name(source, table)
+        row = _header_row_for(source, mapping, table)
+        return {**source_fields(source, format_type=fmt, table=table, header_row=row),
+                "header_row": row}
     record_path = source_settings(mapping).get("record_path") if mapping else None
     try:
         return source_fields(source, format_type=fmt, table=table, record_path=record_path)
@@ -655,7 +687,7 @@ def _fields_for(source: str, mapping: Optional[Dict[str, Any]] = None) -> Dict[s
 def rank_mappings(source: str, candidates: Iterable[Tuple[str, Dict[str, Any]]]) -> List[Dict[str, Any]]:
     """The candidate mappings ``(label, mapping)`` of the source's format, best
     first by the share of fields they cover: ``[{label, name, version, ratio,
-    covered, total, table}]``. A mapping of another format is not a candidate."""
+    covered, total, table, header_row?}]`` (``header_row`` for a sheet). A mapping of another format is not a candidate."""
     from .authoring import format_of, sniff_format
     fmt = sniff_format(source)
     out: List[Dict[str, Any]] = []
@@ -669,14 +701,17 @@ def rank_mappings(source: str, candidates: Iterable[Tuple[str, Dict[str, Any]]])
         cov = coverage(mapping, [f["name"] for f in got.get("fields") or []])
         out.append({"label": label, "name": mapping.get("name"), "version": mapping.get("version"),
                     "ratio": cov["ratio"], "covered": len(cov["covered"]), "total": cov["total"],
-                    "table": got.get("table")})
+                    "table": got.get("table"),
+                    **({"header_row": got["header_row"]} if "header_row" in got else {})})
     out.sort(key=lambda r: (-r["ratio"], -r["covered"]))
     return out
 
 
 def import_plan(mapping: Dict[str, Any], source: str) -> Dict[str, Any]:
     """What an import with this mapping will do, said BEFORE it runs:
-    ``{format, table, rows, graphs: [{name, id, rows}], per_site, coverage}``.
+    ``{format, table, rows, graphs: [{name, id, rows}], per_site, coverage,
+    header_row}`` — ``header_row`` the row of a sheet the columns are counted on
+    (the one the import reads), None for another format.
     A pyArchInit database with more than one ``sito`` makes one graph per site
     (MICRO-PT79), named by the site, its id the site's slug (MICRO-PT81)."""
     from .authoring import format_of, normalize_mapping, is_package
@@ -716,7 +751,7 @@ def import_plan(mapping: Dict[str, Any], source: str) -> Dict[str, Any]:
         from . import compose
         sample = compose.preview(label["compose"], compose.rows_of_fields(got.get("fields") or []))
     return {"format": fmt, "table": table, "rows": rows, "graphs": graphs,
-            "per_site": per_site, "coverage": cov, "asks": asks, "label_sample": sample}
+            "per_site": per_site, "coverage": cov, "header_row": got.get("header_row"), "asks": asks, "label_sample": sample}
 
 
 # ── the preview: a small graph from the first rows ───────────────────────────

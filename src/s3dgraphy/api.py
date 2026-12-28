@@ -4591,16 +4591,17 @@ def acquisition_schema() -> Dict[str, Any]:
 def mapping_source_fields(path: str, *, format_type: Optional[str] = None,
                           table: Optional[str] = None,
                           record_path: Optional[str] = None,
-                          samples: int = 3) -> Dict[str, Any]:
+                          samples: int = 3, header_row: int = 1) -> Dict[str, Any]:
     """What is in a source, with EXAMPLE VALUES — the list an editor draws.
 
     A table gives columns; an XML gives paths (`@id`, `rapporti/copre`) plus the
     repeated elements that are candidates for one RECORD. Samples are the point:
     half the columns in an archaeological table are called `d_interpretativa`,
-    and the only way to know what one holds is to look at three of its values."""
+    and the only way to know what one holds is to look at three of its values.
+    ``header_row`` (1-based): the row of a sheet holding the column names."""
     from .mappings.authoring import source_fields
     return source_fields(path, format_type=format_type, table=table,
-                         record_path=record_path, samples=samples)
+                         record_path=record_path, samples=samples, header_row=header_row)
 
 
 def mapping_target_catalog(*, include_direct: bool = True) -> List[Dict[str, Any]]:
@@ -4781,7 +4782,8 @@ def mapping_rank(source: str, candidates: List[Any]) -> List[Dict[str, Any]]:
 
 def mapping_import_plan(mapping: Dict[str, Any], source: str) -> Dict[str, Any]:
     """Before an import with a mapping (MICRO-PT83): rows, the graphs it makes
-    (one per site of a pyArchInit database) and their names, the coverage."""
+    (one per site of a pyArchInit database) and their names, the coverage — of
+    a sheet, on the header row the import reads (``header_row``)."""
     from .mappings.desk import import_plan
     return import_plan(mapping, source)
 

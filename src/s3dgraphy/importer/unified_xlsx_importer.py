@@ -762,7 +762,8 @@ class UnifiedXLSXImporter:
 
         - a DOCUMENTARY unit (USD, serUSD): the document shows it in that
           campaign, so it was alive then — a window of dating;
-        - a REAL unit closed by a continuity (BR): the document that still
+        - a REAL unit closed by a continuity (BR), or by the unit that
+          ``changed_from`` it (MICRO-COL6): the document that still
           shows it in that year («nel 2006 c'era ancora») is a LOWER BOUND
           of its disappearance: the BR cannot be earlier — if it is,
           :meth:`Graph.chronology` warns ``[chronology window]``.
@@ -784,14 +785,16 @@ class UnifiedXLSXImporter:
         ``observed``, the year), never as a birth: «it existed at least until
         YEAR» — a BR before it gives ``[chronology window]``."""
         from ..observation import add_observation
-        from ..unit_life import continuities_of, is_real
+        from ..resolvers.provenance import EdgeIndex
+        from ..unit_life import closed_by, is_real
+        ix = EdgeIndex(self.graph)
         added = 0
         for uid, docs in self._unit_docs.items():
             unit = self._unit_by_id[uid]
             if not is_real(unit):
                 continue
             if (getattr(unit, "node_type", "") not in _DOCUMENTARY_TYPES
-                    and not continuities_of(self.graph, unit.node_id)):
+                    and closed_by(self.graph, unit.node_id, index=ix) is None):
                 continue                      # still there: redundant (LG3b)
             for did in docs:
                 year, role = self._doc_meta.get(did, (None, None))

@@ -190,8 +190,12 @@ def test_a_written_date_older_than_the_contents_is_a_warning_not_a_correction():
     chron = g.chronology(warnings=warnings)
     assert chron["W"]["start"] == 200 and chron["W"]["start_rule"] == "written"
     assert chron["W"]["contained"]["start"] == 300
-    assert len(warnings) == 1 and "[chronology contained]" in warnings[0]
-    assert "F ← F0" in warnings[0]
+    # (the reused find has no date: MICRO-COL6 says when it closes F0 is not known)
+    contained = [w for w in warnings if "[chronology contained]" in w]
+    assert len(contained) == 1 and "F ← F0" in contained[0]
+    assert [w for w in warnings if w not in contained] == [
+        "[chronology changed_from] 'F' changed from 'F0' but has neither a date nor a dated epoch: "
+        "when it closes 'F0' is not known."]
     # and chronology() itself did not touch graph.warnings
     assert g.warnings == []
 

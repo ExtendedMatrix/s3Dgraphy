@@ -5,7 +5,7 @@ ContinuityNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.99, connections 1.6.87) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.100, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *The end of a unit (SU, USV, any stratigraphic unit).*
 
@@ -28,9 +28,9 @@ ContinuityNode
 Description
 -----------
 
-The end of a unit (SU, USV, any stratigraphic unit). Marks the moment a unit ceases to be present here, as a whole: a cut that takes away only a part leaves no BR, the unit continues. HOW it ends is a type (\`end\_reason\`: destroyed, transformed, removed, relocated, unknown — the default), and the type decides its CIDOC class. The BR is a spatiotemporal unit like the others: it has paradata, a start and an end of its own (absolute\_time\_start / absolute\_time\_end); its epoch is INHERITED — the last epoch the unit lives in — until it has a date of its own. When a cut takes the whole unit away, the BR and the USN are one act: the BR takes the date of the cut, and the cut is its observed trace.
+The end of a unit (SU, USV, any stratigraphic unit). Marks the moment a unit ceases to be present here, as a whole: a cut that takes away only a part leaves no BR, the unit continues. HOW it ends is a type (\`end\_reason\`: destroyed, transformed, removed, relocated, unknown — the default), and the type decides its CIDOC class. The BR is a spatiotemporal unit like the others: it has paradata, a start and an end of its own (absolute\_time\_start / absolute\_time\_end); its epoch is INHERITED — the last epoch the unit lives in — until it has a date of its own. When a cut takes the whole unit away, the BR and the USN are one act: the BR takes the date of the cut, and the cut is its observed trace. A unit that another one changed\_from needs no BR: the newer unit behaves as the continuity node of the older, and its end is computed. A BR written on it is for a piece taken away BEFORE the newer unit begins.
 
-*Italiano*: La fine di un'unità (US, USV, qualunque unità stratigrafica). Segna il momento in cui un'unità cessa di essere presente qui, tutta intera: un taglio che ne toglie solo una parte non lascia BR, l'unità continua. COME finisce è un tipo (\`end\_reason\`: distrutta, trasformata, rimossa, delocalizzata, ignota — il default), e il tipo decide la sua classe CIDOC. Il BR è un'unità spaziotemporale come le altre: ha paradati, un inizio e una fine propri (absolute\_time\_start / absolute\_time\_end); la sua epoca è EREDITATA — l'ultima in cui l'unità vive — finché non ha una data sua. Quando un taglio toglie l'unità tutta, BR e USN sono lo stesso atto: il BR prende la data del taglio, e il taglio ne è la traccia osservata.
+*Italiano*: La fine di un'unità (US, USV, qualunque unità stratigrafica). Segna il momento in cui un'unità cessa di essere presente qui, tutta intera: un taglio che ne toglie solo una parte non lascia BR, l'unità continua. COME finisce è un tipo (\`end\_reason\`: distrutta, trasformata, rimossa, delocalizzata, ignota — il default), e il tipo decide la sua classe CIDOC. Il BR è un'unità spaziotemporale come le altre: ha paradati, un inizio e una fine propri (absolute\_time\_start / absolute\_time\_end); la sua epoca è EREDITATA — l'ultima in cui l'unità vive — finché non ha una data sua. Quando un taglio toglie l'unità tutta, BR e USN sono lo stesso atto: il BR prende la data del taglio, e il taglio ne è la traccia osservata. Un'unità da cui un'altra è cambiata (changed\_from) non ha bisogno di un BR: l'unità più recente si comporta come il continuity node della precedente, e la fine è calcolata. Un BR scritto lì serve per un pezzo tolto PRIMA che cominci l'unità nuova.
 
 Fields
 ------

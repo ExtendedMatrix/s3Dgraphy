@@ -354,8 +354,8 @@ def _has_scene(node: Any, index: Dict[str, Any], graph: Any) -> bool:
 def unexplained_reconstructions(graph: Any) -> List[Dict[str, Any]]:
     """3D that nobody wrote about.
 
-    A representation model with a scene and no narrative citing it — nor citing
-    what it represents or a unit VISIBLE in it. The second half matters: a reconstruction is
+    A representation model with a scene and no narrative citing it — nor its
+    document, nor a unit VISIBLE in it. The second half matters: a reconstruction is
     explained when the *unit* it stands for is explained, and an author writing
     "the colonnade was restored in 1450" has explained the model of that
     colonnade without naming the file.
@@ -367,10 +367,15 @@ def unexplained_reconstructions(graph: Any) -> List[Dict[str, Any]]:
     the ends of the ``unit → RM`` family of the older files. ``represents``
     lists them all.
 
+    MICRO-COL6 (E.D., 28 Dec 2026): citing the EPOCH of a model does not explain
+    it — an epoch has many models, and a text about the epoch may name none. The
+    epoch stays in ``represents`` and in :func:`interpretive_coverage`. The
+    document counts in both its forms: it publishes the RM, or holds its file.
+
     This is the query that turns a folder of models into a to-do list, and it is
     only possible because the text and the geometry are in one graph.
     """
-    from ..visible_in import _Index as _VisibleIndex, units_visible_in_rm
+    from ..visible_in import _Index as _VisibleIndex, documents_of_rm, units_visible_in_rm
 
     index = _index(graph)
     cited = _cited_ids(graph)
@@ -396,8 +401,11 @@ def unexplained_reconstructions(graph: Any) -> List[Dict[str, Any]]:
         represents.setdefault(node.node_id, set()).update(
             units_visible_in_rm(graph, node.node_id, index=visible))
         touching = set(cited.get(node.node_id, set()))
-        for unit in represents.get(node.node_id, set()):
-            touching |= cited.get(unit, set())
+        explains = {i for i in represents[node.node_id]
+                    if getattr(index.get(i), "node_type", "") not in _EPOCH_TYPES}
+        explains.update(documents_of_rm(graph, node.node_id, index=visible))
+        for other in explains:
+            touching |= cited.get(other, set())
         if touching:
             continue
         rows.append({

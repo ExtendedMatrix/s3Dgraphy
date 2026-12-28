@@ -1,0 +1,1213 @@
+{
+ "about": "MICRO-COL6 (E.D. 28 Dec 2026): citing an epoch does not explain its models. Written by make_unexplained_reconstructions_parity.py.",
+ "cases": [
+  {
+   "name": "only the epoch is cited: not explained",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US2",
+      "node_type": "US",
+      "name": "US2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D01",
+      "node_type": "document",
+      "name": "D01",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D02",
+      "node_type": "document",
+      "name": "D02",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "scene.glb",
+       "url_type": "3d_model"
+      }
+     },
+     {
+      "id": "story",
+      "node_type": "narrative",
+      "name": "story",
+      "description": "",
+      "data": {
+       "chapters": [
+        {
+         "title": "1",
+         "blocks": [
+          {
+           "block_type": "embed",
+           "ref": "roman",
+           "view_type": "source"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "roman_has_representation_model_RM",
+      "source": "roman",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     },
+     {
+      "id": "RM_has_linked_resource_glb",
+      "source": "RM",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US2_has_first_epoch_roman",
+      "source": "US2",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "id": "RM",
+     "name": "RM",
+     "node_type": "representation_model",
+     "represents": [
+      "roman"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the epoch and a unit the model does not show: not explained",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US2",
+      "node_type": "US",
+      "name": "US2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D01",
+      "node_type": "document",
+      "name": "D01",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D02",
+      "node_type": "document",
+      "name": "D02",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "scene.glb",
+       "url_type": "3d_model"
+      }
+     },
+     {
+      "id": "story",
+      "node_type": "narrative",
+      "name": "story",
+      "description": "",
+      "data": {
+       "chapters": [
+        {
+         "title": "1",
+         "blocks": [
+          {
+           "block_type": "embed",
+           "ref": "roman",
+           "view_type": "source"
+          },
+          {
+           "block_type": "embed",
+           "ref": "US2",
+           "view_type": "source"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "roman_has_representation_model_RM",
+      "source": "roman",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     },
+     {
+      "id": "RM_has_linked_resource_glb",
+      "source": "RM",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US2_has_first_epoch_roman",
+      "source": "US2",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_has_linked_resource_glb",
+      "source": "US1",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "id": "RM",
+     "name": "RM",
+     "node_type": "representation_model",
+     "represents": [
+      "US1",
+      "roman"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the epoch and a unit visible in the model",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US2",
+      "node_type": "US",
+      "name": "US2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D01",
+      "node_type": "document",
+      "name": "D01",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D02",
+      "node_type": "document",
+      "name": "D02",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "scene.glb",
+       "url_type": "3d_model"
+      }
+     },
+     {
+      "id": "story",
+      "node_type": "narrative",
+      "name": "story",
+      "description": "",
+      "data": {
+       "chapters": [
+        {
+         "title": "1",
+         "blocks": [
+          {
+           "block_type": "embed",
+           "ref": "roman",
+           "view_type": "source"
+          },
+          {
+           "block_type": "embed",
+           "ref": "US1",
+           "view_type": "source"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "roman_has_representation_model_RM",
+      "source": "roman",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     },
+     {
+      "id": "RM_has_linked_resource_glb",
+      "source": "RM",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US2_has_first_epoch_roman",
+      "source": "US2",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_has_linked_resource_glb",
+      "source": "US1",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     }
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "a unit visible in the model",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US2",
+      "node_type": "US",
+      "name": "US2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D01",
+      "node_type": "document",
+      "name": "D01",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D02",
+      "node_type": "document",
+      "name": "D02",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "scene.glb",
+       "url_type": "3d_model"
+      }
+     },
+     {
+      "id": "story",
+      "node_type": "narrative",
+      "name": "story",
+      "description": "",
+      "data": {
+       "chapters": [
+        {
+         "title": "1",
+         "blocks": [
+          {
+           "block_type": "embed",
+           "ref": "US1",
+           "view_type": "source"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "roman_has_representation_model_RM",
+      "source": "roman",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     },
+     {
+      "id": "RM_has_linked_resource_glb",
+      "source": "RM",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US2_has_first_epoch_roman",
+      "source": "US2",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_has_linked_resource_glb",
+      "source": "US1",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     }
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "the model itself",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US2",
+      "node_type": "US",
+      "name": "US2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D01",
+      "node_type": "document",
+      "name": "D01",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D02",
+      "node_type": "document",
+      "name": "D02",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "scene.glb",
+       "url_type": "3d_model"
+      }
+     },
+     {
+      "id": "story",
+      "node_type": "narrative",
+      "name": "story",
+      "description": "",
+      "data": {
+       "chapters": [
+        {
+         "title": "1",
+         "blocks": [
+          {
+           "block_type": "embed",
+           "ref": "RM",
+           "view_type": "source"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "roman_has_representation_model_RM",
+      "source": "roman",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     },
+     {
+      "id": "RM_has_linked_resource_glb",
+      "source": "RM",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US2_has_first_epoch_roman",
+      "source": "US2",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     }
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "the document that publishes the model",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US2",
+      "node_type": "US",
+      "name": "US2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D01",
+      "node_type": "document",
+      "name": "D01",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D02",
+      "node_type": "document",
+      "name": "D02",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "scene.glb",
+       "url_type": "3d_model"
+      }
+     },
+     {
+      "id": "story",
+      "node_type": "narrative",
+      "name": "story",
+      "description": "",
+      "data": {
+       "chapters": [
+        {
+         "title": "1",
+         "blocks": [
+          {
+           "block_type": "embed",
+           "ref": "D01",
+           "view_type": "source"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "roman_has_representation_model_RM",
+      "source": "roman",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     },
+     {
+      "id": "RM_has_linked_resource_glb",
+      "source": "RM",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US2_has_first_epoch_roman",
+      "source": "US2",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "D01_has_representation_model_RM",
+      "source": "D01",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     }
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "the document that holds the model's file",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US2",
+      "node_type": "US",
+      "name": "US2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D01",
+      "node_type": "document",
+      "name": "D01",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D02",
+      "node_type": "document",
+      "name": "D02",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "scene.glb",
+       "url_type": "3d_model"
+      }
+     },
+     {
+      "id": "story",
+      "node_type": "narrative",
+      "name": "story",
+      "description": "",
+      "data": {
+       "chapters": [
+        {
+         "title": "1",
+         "blocks": [
+          {
+           "block_type": "embed",
+           "ref": "D01",
+           "view_type": "source"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "roman_has_representation_model_RM",
+      "source": "roman",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     },
+     {
+      "id": "RM_has_linked_resource_glb",
+      "source": "RM",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US2_has_first_epoch_roman",
+      "source": "US2",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "D01_has_linked_resource_glb",
+      "source": "D01",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     }
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "another document",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US2",
+      "node_type": "US",
+      "name": "US2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D01",
+      "node_type": "document",
+      "name": "D01",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D02",
+      "node_type": "document",
+      "name": "D02",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "scene.glb",
+       "url_type": "3d_model"
+      }
+     },
+     {
+      "id": "story",
+      "node_type": "narrative",
+      "name": "story",
+      "description": "",
+      "data": {
+       "chapters": [
+        {
+         "title": "1",
+         "blocks": [
+          {
+           "block_type": "embed",
+           "ref": "D02",
+           "view_type": "source"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "roman_has_representation_model_RM",
+      "source": "roman",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     },
+     {
+      "id": "RM_has_linked_resource_glb",
+      "source": "RM",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US2_has_first_epoch_roman",
+      "source": "US2",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "D01_has_representation_model_RM",
+      "source": "D01",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "id": "RM",
+     "name": "RM",
+     "node_type": "representation_model",
+     "represents": [
+      "D01",
+      "roman"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "an older file: the unit bound to the RM",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US2",
+      "node_type": "US",
+      "name": "US2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D01",
+      "node_type": "document",
+      "name": "D01",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D02",
+      "node_type": "document",
+      "name": "D02",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "scene.glb",
+       "url_type": "3d_model"
+      }
+     },
+     {
+      "id": "story",
+      "node_type": "narrative",
+      "name": "story",
+      "description": "",
+      "data": {
+       "chapters": [
+        {
+         "title": "1",
+         "blocks": [
+          {
+           "block_type": "embed",
+           "ref": "US1",
+           "view_type": "source"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "roman_has_representation_model_RM",
+      "source": "roman",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     },
+     {
+      "id": "RM_has_linked_resource_glb",
+      "source": "RM",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US2_has_first_epoch_roman",
+      "source": "US2",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_has_representation_model_RM",
+      "source": "US1",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     }
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "nothing is cited",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US2",
+      "node_type": "US",
+      "name": "US2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D01",
+      "node_type": "document",
+      "name": "D01",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D02",
+      "node_type": "document",
+      "name": "D02",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "RM",
+      "node_type": "representation_model",
+      "name": "RM",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "glb",
+      "node_type": "resource",
+      "name": "glb",
+      "description": "",
+      "data": {
+       "url": "scene.glb",
+       "url_type": "3d_model"
+      }
+     },
+     {
+      "id": "story",
+      "node_type": "narrative",
+      "name": "story",
+      "description": "",
+      "data": {
+       "chapters": [
+        {
+         "title": "1",
+         "blocks": []
+        }
+       ]
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "roman_has_representation_model_RM",
+      "source": "roman",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     },
+     {
+      "id": "RM_has_linked_resource_glb",
+      "source": "RM",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US2_has_first_epoch_roman",
+      "source": "US2",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_has_linked_resource_glb",
+      "source": "US1",
+      "target": "glb",
+      "edge_type": "has_linked_resource"
+     },
+     {
+      "id": "D01_has_representation_model_RM",
+      "source": "D01",
+      "target": "RM",
+      "edge_type": "has_representation_model"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "id": "RM",
+     "name": "RM",
+     "node_type": "representation_model",
+     "represents": [
+      "D01",
+      "US1",
+      "roman"
+     ]
+    }
+   ]
+  }
+ ]
+}
