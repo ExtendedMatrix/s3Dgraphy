@@ -5,6 +5,26 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **Nothing is lost in silence** (MICRO-EXT2, decisions of E.D., 28 December 2026, 15:19; connections 1.6.91,
+  em.json specification, Editor's Draft 1.2, §2.7, §3 and §4; no new node, edge or rule; docs
+  `docs/s3dgraphy_import_export.rst`, Nothing Is Lost in Silence, and `docs/repair.md`). (1) **Changed**: an
+  edge of a known type that the rules do not admit between its two nodes becomes `generic_connection` and
+  always keeps its type in `requested_edge_type`, no longer only towards a CIDOC entity; the em.json reader
+  gives it back when the rules admit it. One sentence for the whole file in place of one per edge.
+  (2) **Changed**: an edge with a missing end or without a type, a node without id or type, a link without its
+  source, a second and different node or edge under an id already taken were dropped at load; now they stay
+  in the file, in the new top-level section `set_aside`, outside the graphs, every computation, every export
+  and the digest (`s3dgraphy.aside`, `graph.set_aside`). Nothing goes back by itself. `s3dgraphy.repair`
+  lists them (`graph.set_aside_node`, `graph.set_aside_edge`, `graph.set_aside_link`) and proposes the
+  cure: `reinstate`, `link`, `untyped`, `new_id`, `drop`; its safe cure writes the same section
+  (`Loss.kept`), and a new code, `graph.dangling_link`, finds a link without its source. The warnings say
+  «set aside» where they said «skipped». (3) Every exporter fills one report of what it did not carry,
+  `exporter.report` (`s3dgraphy.exporter.report.ExportReport`: `not_carried`, `without_type`, `by_choice`,
+  `set_aside`, `sentence()`); the working notes left out are a choice, not a loss. New
+  `api.graph_to_graphml_with_report`, `api.emjson_to_graphml_with_report`, `api.project_ttl_with_report`;
+  `export_to_json` returns the report instead of None; every other signature is as it was. (4) An entry of
+  `header.profiles` also carries the `prefix` of the package, when the package is known here.
+  `tests/test_ext2_niente_si_perde_in_silenzio.py`.
 - **Horizons leave in RDF with their dates, and two terms of ours are declared** (MICRO-CID3, decisions of
   E.D., 28 December 2026, 15:19; node datamodel 1.6.106, `em.ttl` 1.6.62; docs `docs/crmem.rst`). (1) A
   `HorizonNode` leaves with `crm:P82a_begin_of_the_begin` and `crm:P82b_end_of_the_end`, one alone when the

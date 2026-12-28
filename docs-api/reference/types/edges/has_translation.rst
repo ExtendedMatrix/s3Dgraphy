@@ -5,7 +5,7 @@ has_translation
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.106, connections 1.6.90) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.106, connections 1.6.91) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *A node has a TRANSLATION of one of its text fields (E.D.*
 

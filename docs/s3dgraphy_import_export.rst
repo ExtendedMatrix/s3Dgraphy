@@ -31,12 +31,69 @@ is said once, in the warnings of the load, with the extension that wrote it when
 
 A graph read alone (``load_emjson`` on a container) cannot hold the sections of
 the file: use ``load_container``. GraphML, XLSX, RDF and the Heriverse JSON do
-not carry the types of an extension: the em.json is the file to keep.
+not carry the types of an extension: the em.json is the file to keep, and the
+report of the export says what stayed behind (below).
+
+An entry of ``header.profiles`` also carries the ``prefix`` of the package when it
+is known here, so that a reader without it can say who wrote those types.
 
 An extension brings vocabularies, property types, readers, gestures and
 computations, and writes its result with the nodes and edges of the datamodel;
 types of its own are allowed by the format and discouraged (em.json
 specification, Editor's Draft 1.2, §6).
+
+Nothing Is Lost in Silence
+--------------------------
+
+Since MICRO-EXT2 (28 December 2026).
+
+**A relation the rules do not admit** between its two nodes is kept as a
+``generic_connection`` and remembers its type in the edge attribute
+``requested_edge_type``. When the datamodel that reads the file admits it, the
+type comes back and the attribute goes. The load says it in one sentence for the
+whole file, with the count by type. A name that is no edge type of the language is a
+typo, or an extension's type (above): it is not remembered this way.
+
+**A broken reference is set aside.** An edge with an end that is not in its graph,
+or without a type, a node without an id or a type, a link without its source, a
+second, different node or edge under an id already taken: none can stand in a
+graph, and all stay in the file, as written, in a section of its own:
+
+.. code-block:: json
+
+   "set_aside": {"<graph id>": {"nodes": [], "edges": [], "links": []}}
+
+It is outside the graphs, every computation, every export and the digest of the
+version. In memory it is ``graph.set_aside``, there only when there is something, and
+follows the graph in a merge or a move (:mod:`s3dgraphy.aside`). **Nothing goes back
+by itself**, not even when the missing end is there again: ``s3dgraphy.repair``
+lists the items and proposes the cure (``graph.set_aside_node``, ``_edge``,
+``_link``).
+
+**Every export says what it did not carry.** The exporters fill the same
+:class:`~s3dgraphy.exporter.report.ExportReport`:
+
+.. code-block:: python
+
+   from s3dgraphy import api
+   xml, report = api.graph_to_graphml_with_report(graph)
+   ttl, report = api.project_ttl_with_report(graph)
+   report = export_to_json("scene.json", ["my_graph"])      # Heriverse
+   exporter = UnifiedXLSXExporter(graph)
+   exporter.write("em_data.xlsx")
+   report = exporter.report                                  # as on every exporter
+
+   print(report.sentence())
+   # Not carried by GraphML: 2 nodes of type 'stat:volto', 1 edge of type 'stat:tocca'.
+   report.as_dict()     # format, not_carried, without_type, by_choice, set_aside
+
+``not_carried`` is a loss; ``without_type`` leaves with its name and not with its type
+(a type unknown to RDF, a relation yEd has no line for); ``by_choice`` is not a loss: the working notes, the deleted,
+the AI texts no person verified, what may only be studied, what a GraphML leaves to its
+auxiliary files. ``graph_to_graphml`` and
+the other functions return what they always did. The report counts nodes and edges,
+not the single fields of a node. A relation a format says in its own way (a nesting
+in yEd, the order reduced to the minimum) is carried.
 
 Import System
 -------------

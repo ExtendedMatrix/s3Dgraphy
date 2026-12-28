@@ -58,7 +58,7 @@ never raises. `RepairResult`:
 | `changed` | whether anything was done |
 | `findings` | the diagnosis of the input |
 | `actions` | what was done (`Action`: code, message, where, `choice`, `source` = `file` or `reference`) |
-| `lost` | what is **not** in the new document, by name (`Loss`) |
+| `lost` | what is **not** in the graphs of the new document, by name (`Loss`); `kept` true: the file still holds it, in its `set_aside` section |
 | `remnants` | what could not be placed, kept as it was: the raw characters of the file (`text`) or a JSON value it read (`value`) |
 | `pending` | the faults still there in the new document |
 | `invalid_signatures` | the signatures that no longer match what they sign (declared, never recomputed) |
@@ -68,14 +68,26 @@ Everything has `as_dict()`, ready for JSON.
 
 **Two levels.** The *safe* cures change no content: they read what the reader
 cannot read (a byte-order mark, a cut file, a zip archive), or set aside,
-intact, what the reader would drop anyway (a node without id, an edge to
-nowhere) — the reader drops it silently, the repairer puts it in the remnants
-and names it. They are always applied. The cures *to confirm* change content:
+intact, what cannot stand in a graph (a node without id, an edge to nowhere):
+it goes to the file's own `set_aside` section, as the reader does, and is
+listed in the remnants too. They are always applied. The cures *to confirm* change content:
 they are applied only when the caller passes a choice for the fault, under its
 `key` (this fault) or its `code` (every fault of that kind). A cycle in the
 stratigraphic order and two different nodes with one id are never cured
 unless somebody chooses: they are an archaeologist's decisions. A type the
 library does not know is kept and said: it may come from a newer version.
+
+**What the file keeps set aside** (MICRO-EXT2). `set_aside` is a section of the
+em.json outside its graphs, for what cannot stand in one. The repairer lists
+every item, says why it cannot go back or what changed, and proposes the cure
+as a choice; without a choice nothing moves, not even when the missing end is
+there again. `reinstate` puts the item back in its graph; `link` turns an edge
+whose ends are now in two graphs into a link between them; `untyped` keeps a
+node, or an edge, without a type as an untyped node or a generic connection;
+`new_id` puts an item whose id is missing or taken in the graph under a new id,
+always the same for the same item; `drop` takes it out of the file, into the
+remnants. Nodes go first, so an edge that waits for one can follow in the same
+repair.
 
 **A cut file** keeps every *complete* record before the cut. Only the spine of
 the document — the document, its header, the graphs, a graph, its lists of
@@ -131,7 +143,8 @@ appends one short entry to `header.repairs`, also in a file without a
 - `ways` — `safe` (a safe cure was applied or something was set aside),
   `choices` (a cure the caller chose), `reference` (parts taken from a good
   copy), in this order;
-- `lost` — the entries of `RepairResult.lost`; `recovered` — the parts taken
+- `lost` — the entries of `RepairResult.lost`, those the file still keeps
+  aside included (the sentence of `note` counts them apart); `recovered` — the parts taken
   from the good copy (`Action.source == "reference"`, the version aside);
   `set_aside` — the remnants;
 - no person's name: the repairer does not know who ran it, and the note is
@@ -195,19 +208,23 @@ measured on the fixtures (`tests/fixtures/repair`, one file per fault).
 | `container.duplicate_graph_id` | opens_with_losses | Two graphs of the container have the same graph_id | opens; the later graph replaces the earlier without a word | none | `member_key`, `keep:<member key>` |
 | `container.missing_active_graph` | to_review | The active graph is not in the container | opens the first graph, with a warning | none | `use:<graph id>` |
 | `container.version_mismatch` | to_review | The version id does not match the content | opens | none: the next save makes a new version | — |
-| `graph.node_without_id` | opens_with_losses | A node has no id | skips it, with a warning | the node goes to the remnants | — |
-| `graph.node_without_type` | opens_with_losses | A node has no node_type | skips it, with a warning | the node goes to the remnants | `untyped` |
+| `graph.node_without_id` | opens_with_losses | A node has no id | sets it aside in the file, outside the graph, with a warning | the node goes to the file's `set_aside` section | — |
+| `graph.node_without_type` | opens_with_losses | A node has no node_type | sets it aside in the file, outside the graph, with a warning | the node goes to the file's `set_aside` section | `untyped` |
 | `graph.duplicate_node` | to_review | The same node is written twice, identical | opens; the copy is ignored | drop the identical copy | — |
-| `graph.node_id_conflict` | opens_with_losses | Two different nodes have the same id | opens; the first is kept, the second dropped without a word | none: an archaeologist decides | `keep_first`, `keep_last` |
+| `graph.node_id_conflict` | opens_with_losses | Two different nodes have the same id | opens; the first is kept, the second set aside in the file, with a warning | none: an archaeologist decides | `keep_first`, `keep_last` |
 | `graph.unknown_node_type` | to_review | A node type this library does not know | opens; kept as written (it may come from a newer version) | none | — |
-| `graph.edge_without_type` | opens_with_losses | An edge has no edge_type | skips it, with a warning | the edge goes to the remnants | — |
+| `graph.edge_without_type` | opens_with_losses | An edge has no edge_type | sets it aside in the file, outside the graph, with a warning | the edge goes to the file's `set_aside` section | — |
 | `graph.unknown_edge_type` | to_review | An edge type this library does not know | opens; kept as written (it may come from a newer version) | none | — |
-| `graph.dangling_edge` | opens_with_losses | An edge points to a node that is not in its graph | skips it, with a warning | the edge goes to the remnants | — |
+| `graph.dangling_edge` | opens_with_losses | An edge points to a node that is not in its graph | sets it aside in the file, outside the graph, with a warning | the edge goes to the file's `set_aside` section | — |
+| `graph.dangling_link` | opens_with_losses | A link between graphs starts from a node that is not in its graph, or is not a link | sets it aside in the file, outside the graph, with a warning | the link goes to the file's `set_aside` section | — |
 | `graph.duplicate_edge` | to_review | The same edge is written twice, identical | opens; the copy is refused, with a warning | drop the identical copy | — |
-| `graph.edge_id_conflict` | opens_with_losses | Two different edges have the same id | opens; the second is refused, with a warning | none | `keep_first`, `keep_last` |
+| `graph.edge_id_conflict` | opens_with_losses | Two different edges have the same id | opens; the second is set aside in the file, with a warning | none | `keep_first`, `keep_last` |
 | `graph.duplicate_relation` | to_review | The same relation is written twice under two ids | opens; both are kept | none | `keep_first` |
 | `graph.order_cycle` | to_review | The stratigraphic order goes round in a circle | opens; the chronology warns | none: an archaeologist decides | `drop:<edge id>` |
 | `graph.epoch_reversed` | to_review | An epoch ends before it starts | opens | none | `swap` |
+| `graph.set_aside_node` | to_review | The file keeps a node set aside, outside the graph | opens; the node stays in the file, in no graph | none: it never goes back by itself | `reinstate`, `untyped`, `new_id`, `drop` |
+| `graph.set_aside_edge` | to_review | The file keeps an edge set aside, outside the graph | opens; the edge stays in the file, in no graph | none: it never goes back by itself | `reinstate`, `untyped`, `link`, `new_id`, `drop` |
+| `graph.set_aside_link` | to_review | The file keeps a link between graphs set aside | opens; the link stays in the file, in no graph | none: it never goes back by itself | `reinstate`, `drop` |
 | `repair.reference_unreadable` | to_review | The reference revision cannot be read either | - | none: nothing is taken from it | — |
 | `repair.internal` | to_review | The repairer met something it could not examine | - | none | — |
 <!-- codes:end -->

@@ -5,7 +5,7 @@ is_in_representation_model_group
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.106, connections 1.6.90) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.106, connections 1.6.91) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Membership of a representation model in a RepresentationModelNodeGroup (EM16-RMNG): the models that together form one named set published under a single Document — «Survey 2015» under D.01, «Reconstruction» under D.09.*
 

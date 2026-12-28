@@ -242,11 +242,17 @@ The research stays in the studies; the file refers to their works by id.
 **Profiles (optional).** A file whose content uses the types or the
 vocabularies of a community profile declares it in `header.profiles`, a list
 of `{"iri": …, "version": …}` — the identity of each profile and the version
-the file was written with:
+the file was written with — and, optionally, its `prefix`, the one its types
+begin with:
 
 ```json
-"profiles": [{"iri": "https://example.org/em-profiles/example-toolmarks", "version": "0.1.0"}]
+"profiles": [{"iri": "https://example.org/em-profiles/example-toolmarks", "version": "0.1.0",
+              "prefix": "toolmarks"}]
 ```
+
+A writer that knows the profile writes the `prefix`; a reader without the
+profile uses it to say who wrote the types it does not know. Without it, the
+reader compares the prefix of a type with the last segment of the IRI.
 
 The key is additive: a reader that does not know it ignores it (§3.1), a
 reader that knows it may say which profiles it lacks, and a missing profile
@@ -255,6 +261,23 @@ of `header.version` and of the datamodel versions (§5). What a profile
 contains, and how a node or an edge of a profile type carries what a reader
 without the profile needs to draw it as the core type it specialises, is in
 the [EM Profiles specification](https://github.com/ExtendedMatrix/vocabularies/blob/main/profiles/SPEC.md).
+
+**Set aside (optional).** What cannot stand in a graph and is not to be lost
+goes in the top-level `set_aside`, by graph:
+
+```json
+"set_aside": {"g1": {"edges": [{"id": "e7", "edge_type": "cuts",
+                                "source": "us12", "target": "us99"}]}}
+```
+
+Each entry has up to three lists, `nodes`, `edges`, `links`, and each item is
+what the file said, unchanged: an edge with an end that is not in its graph, or
+without a type; a node without an identifier or a type; a link whose source is
+not in its graph; a second, different node or edge under an identifier already
+taken. An item set aside is **in no graph**: it takes no part in any
+computation, drawing or export, nor in the digest of the work. It goes back in a
+graph only by an explicit decision of a person, never because what was missing
+is there again.
 
 ### 2.8 Presentation (optional)
 
@@ -378,7 +401,13 @@ A conforming reader:
 6. **Uses the member's own layout** when there is one; otherwise the top-level
    layout goes to the graph whose nodes it positions, else to the active graph.
 7. **Reports a broken reference** (a link to a missing graph, an
-   `active_graph_id` that is not a member) and goes on reading.
+   `active_graph_id` that is not a member) and goes on reading. What cannot
+   stand in a graph it sets aside (§2.7) and says so; it does not put back by
+   itself what a file already keeps set aside.
+8. **Keeps the type of a relation it does not admit.** An edge of a known type
+   that the datamodel of the reader does not admit between its two nodes is
+   kept as `generic_connection`, with the type in the attribute
+   `requested_edge_type`; a reader whose datamodel admits it gives the type back.
 
 ## 4. Writing
 
@@ -389,7 +418,8 @@ A conforming writer:
    specification), `header.schema_version`, `header.generator` and
    `header.datamodel_versions`.
 3. Writes only edges whose source and target are nodes of the same graph;
-   relations across graphs are links.
+   relations across graphs are links; an edge that lost an end is written in
+   `set_aside` (§2.7), never in the graph.
 4. Omits empty values rather than writing `null`.
 5. Keeps, when it rewrites a file, the header keys it does not own (a title,
    a visibility set by another tool), the nodes' data and the edges'
@@ -399,7 +429,7 @@ A conforming writer:
 8. **Loses nothing it did not understand.** When it rewrites a file it writes
    back, as they were: nodes and edges of unknown types; unknown keys of the
    document, of a graph, of a node, of an edge, of a link; a member it could not
-   read; the vocabularies (§2.9) no value it can read uses; the entries of
+   read; what is set aside (§2.7); the vocabularies (§2.9) no value it can read uses; the entries of
    `header.profiles`, with any key of theirs; the versions an extension
    declares for itself in `header.datamodel_versions` and `ontology_versions`.
    Its own `generator` replaces the one of the file.
@@ -540,7 +570,11 @@ last resort.
 - **1.2 — Editor's Draft, 30 October 2026.** Additive. Added on 28 December
   2026 (decided by E.D., MICRO-EXT1): a file always opens without the extensions
   that wrote it and nothing of it is lost (§3.1; §4, rule 8, which takes the
-  place of «a writer MAY drop»); what an extension brings (§6). Added on 18 December
+  place of «a writer MAY drop»); what an extension brings (§6). On the same day
+  (MICRO-EXT2): the optional top-level `set_aside`, for what cannot stand in a
+  graph (§2.7; §3, rule 7; §4, rules 3 and 8); a relation that is not admitted
+  keeps its type (§3, rule 8); the optional `prefix` of an entry of
+  `header.profiles` (§2.7). Added on 18 December
   2026 (decided by E.D. on 13 December, MICRO-PT56): §2.1, the main study in
   the shelf and the sub-studies of the graphs (`includes_study`, connections
   1.6.74), a member graph's `data.em_kind`, `data.external_links` towards an
