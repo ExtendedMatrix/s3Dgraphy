@@ -5,6 +5,16 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **Horizons leave in RDF with their dates, and two terms of ours are declared** (MICRO-CID3, decisions of
+  E.D., 28 December 2026, 15:19; node datamodel 1.6.106, `em.ttl` 1.6.62; docs `docs/crmem.rst`). (1) A
+  `HorizonNode` leaves with `crm:P82a_begin_of_the_begin` and `crm:P82b_end_of_the_end`, one alone when the
+  horizon is open, and a `PeriodizationNode` with its source, `crm:P70i_is_documented_in` a
+  `crm:E31_Document`; the importer reads them back. Colour, order and `enabled` stay in the em.json: the
+  entry «em:order» of the datamodel named a term that does not exist. (2) **Fixed**: the RDF importer lost
+  every `is_in_periodization`, without a warning, so the horizons came back tied to no periodization.
+  (3) `em:embargoUntil` and `em:pendingValidation`, already written by the exporter, are declared in
+  `em.ttl` and named by the datamodel (`GraphNode.embargo`, `NarrativeNode.pending_validation`); same IRIs,
+  same triples. `tests/test_cid3_termini_nostri_e_orizzonti.py`.
 - **The notes lost at import come back** (MICRO-COL11, decisions of E.D., 28 December 2026, 15:19; visual
   rules 1.6.79; docs `docs/s3dgraphy_core_concepts.rst`, Working Notes). `api.recover_notes`,
   `api.plan_notes_recovery` and `python -m s3dgraphy.api recover-notes STUDY.em.json SHEET.graphml

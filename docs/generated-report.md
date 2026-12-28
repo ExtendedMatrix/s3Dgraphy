@@ -10,7 +10,7 @@ Generated 2026-12-28 from s3dgraphy 1.6.0.dev250 by `python -m s3dgraphy.tools.d
 | Component | Version |
 | --- | --- |
 | s3dgraphy (library) | 1.6.0.dev250 |
-| nodes datamodel | 1.6.105 |
+| nodes datamodel | 1.6.106 |
 | connections datamodel | 1.6.90 |
 | qualia datamodel | 1.6.39 |
 | CIDOC-CRM | 7.1.3 |
@@ -22,7 +22,7 @@ Generated 2026-12-28 from s3dgraphy 1.6.0.dev250 by `python -m s3dgraphy.tools.d
 | HDT-O | 1.1 |
 | PROV-O | W3C Recommendation 2013-04-30 |
 | DLN | 2.0 |
-| CRMem | 1.6.61 |
+| CRMem | 1.6.62 |
 
 ## Node types
 
@@ -63,7 +63,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 384 |
-| test modules in tests/ | 402 |
+| test modules in tests/ | 403 |
 | test modules in tests/*/ | 85 |
 
 ## Alignment by ontology

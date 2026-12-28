@@ -187,7 +187,16 @@ non-observed, as a virtual unit is. Everything else stays outside:
 * membership of a district (``is_in_district``) leaves as
   ``crm:P53_has_former_or_current_location``; the horizon is a
   ``crmgeo:SP10_DeclarativeTime-Span`` and a periodization an
-  ``E32_Authority_Document``.
+  ``E32_Authority_Document``, which lists it (``crm:P71_lists``). Since node
+  datamodel 1.6.106 the horizon leaves with its dates,
+  ``crm:P82a_begin_of_the_begin`` and ``crm:P82b_end_of_the_end`` (one alone is
+  an open horizon), and the periodization with its source,
+  ``crm:P70i_is_documented_in`` a ``crm:E31_Document``: the web address when the
+  source is one, else a document labelled with its text. The importer reads them
+  back. The colour, the order and the ``enabled`` flag are of the screen and stay
+  in the em.json. The periodizations are a member of their own of the container:
+  ``project_ttl`` writes the graph it is given, and ``container_to_ttl`` does not
+  add them to the study graphs.
 
 The paradata triad is why **CRMinf is a formal dependency of CRMem** and not
 merely a neighbour: three CRMem classes are declared directly beneath three
