@@ -417,6 +417,11 @@ class _InverseDatamodel:
         #: skipped, from a node of a recent class only.
         self.projection_predicates: Dict[str, Tuple[str, Set[str]]] = {}
         self.projection_also: Dict[str, Set[str]] = {}
+        #: MICRO-COL7 · the predicates of projection_when_it_produces (the SE)
+        event = (self.dm._node_class_index.get("StratigraphicEventNode") or {}).get("mapping") or {}
+        rule = event.get("projection_when_it_produces") or {}
+        self.event_genesis: Set[str] = {
+            str(_resolve_prefixed_name(n)) for k in ("produced", "altered") for n in rule.get(k) or ()}
         for edge_type, entry in edges.items():
             rule = (entry.get("mapping") or {}).get("projection_when")
             if not isinstance(rule, dict):
@@ -2076,6 +2081,17 @@ class RDFImporter:
                     self.stats["edges"] += 1
                 self.stats["artefacts_skipped"] += len(derived - projected)
                 preds = preds - projected - derived
+                if not preds:
+                    continue
+
+            # 0a) MICRO-COL7 · what an event produces and alters (node datamodel
+            #     1.6.101, projection_when_it_produces) restates the sequence:
+            #     derived when the two are tied by a relation of their own too,
+            #     else a statement of whoever wrote the file, read below
+            restated = preds & self.inverse.event_genesis if src_class == "StratigraphicEventNode" else set()
+            if restated and (preds - restated or pairs.get((o_text, s_text))):
+                self.stats["artefacts_skipped"] += len(restated)
+                preds = preds - restated
                 if not preds:
                     continue
 

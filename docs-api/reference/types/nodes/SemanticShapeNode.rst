@@ -5,7 +5,7 @@ SemanticShapeNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.100, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.101, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *3D proxy geometry (convex shapes or spheres) representing the spatial extent of a node.*
 
@@ -28,9 +28,9 @@ SemanticShapeNode
 Description
 -----------
 
-3D proxy geometry (convex shapes or spheres) representing the spatial extent of a node. Used as a semantic proxy distinct from a full RepresentationModel: lighter weight, intended for spatial indexing and rough containment, not for visual rendering. Linked via crm:P138\_represents to any Node.
+3D proxy geometry (convex shapes or spheres) representing the spatial extent of a node. Used as a semantic proxy distinct from a full RepresentationModel: lighter weight, intended for spatial indexing and rough containment, not for visual rendering. Linked via crm:P138\_represents to any Node. For a stratigraphic event (SE) the geometry is animated: the bodies that move in its simulation.
 
-*Italiano*: Geometria proxy 3D (forme convesse o sfere) che rappresenta l'estensione spaziale di un nodo. Usata come proxy semantico distinto da un RepresentationModel completo: più leggera, destinata all'indicizzazione spaziale e al contenimento approssimativo, non alla resa visiva. Collegata tramite crm:P138\_represents a qualsiasi Node.
+*Italiano*: Geometria proxy 3D (forme convesse o sfere) che rappresenta l'estensione spaziale di un nodo. Usata come proxy semantico distinto da un RepresentationModel completo: più leggera, destinata all'indicizzazione spaziale e al contenimento approssimativo, non alla resa visiva. Collegata tramite crm:P138\_represents a qualsiasi Node. Per un evento stratigrafico (SE) la geometria è animata: i corpi che si muovono nella sua simulazione.
 
 Fields
 ------

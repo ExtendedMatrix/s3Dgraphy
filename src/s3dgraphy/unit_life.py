@@ -63,6 +63,22 @@ applied along a cycle, nor on an arc drawn the other way
 (:func:`s3dgraphy.functional_units.changed_from_reversed`), nor when B has no
 date and no dated epoch (``warnings``).
 
+**A dated stratigraphic event dates the passage** (E.D., MICRO-COL7, 28 Dec
+2026): with ``N is_after SE is_after O`` and readable dates on the SE — its own
+``absolute_time_start`` / ``absolute_time_end``, one alone counts for both — the
+life of O ends when the event begins and N is born when it ends; between the two
+O is no longer whole and N is not there yet (:func:`unit_state`: «in corso:
+<nome dell'SE>»). An event ABOVE a unit does not destroy it (an earthquake is
+above many units that stand): O ends with it only when the graph already says
+that O ends — ``N changed_from O`` (the same matter: the arc says WHAT, the
+event says WHEN, and its date wins), or a BR of O linked to that SE by any edge.
+In every other case the event is only a terminus. ``end_kind`` ``event``,
+``end_origin`` the SE, ``end_event`` / ``start_event``. A date of the event
+that contradicts the epoch or the date O begins in, the epoch N is born in or
+the epoch of the BR is set aside with a warning (``event_outside_epoch``):
+nothing is corrected. An SE without dates changes nothing. The SE itself has no
+life: it is not a unit.
+
 The epochs are ordered by their start (the swimlane getters of the resolver); an epoch
 belongs to the life when it begins between the birth and the end epoch; a
 mother epoch (``has_sub_epoch``) belongs to it when one of its daughters does.
@@ -207,6 +223,239 @@ def moves(graph, *, index: Optional[EdgeIndex] = None) -> Dict[str, Dict[str, st
     return out
 
 
+# ── MICRO-COL7 · the stratigraphic event dates the passage ──────────────────
+
+EVENT = "SE"
+
+
+def event_dates(graph, event_id: str, *, index: Optional[EdgeIndex] = None):
+    """``(start, end)`` of a stratigraphic event as written ON it (its
+    ``absolute_time_start`` / ``absolute_time_end`` properties, never its
+    epoch): one date alone counts for both. ``(None, None)`` when it has none,
+    or when it ends before it begins."""
+    from .resolvers.builtin_rules import _node_temporal_property
+    ix = _ix(graph, index)
+    cache = ix.__dict__.setdefault("_event_dates", {})
+    if event_id not in cache:
+        s, e = (_node_temporal_property(graph, ix.node(event_id), f"absolute_time_{side}")
+                for side in ("start", "end"))
+        s, e = s if s is not None else e, e if e is not None else s
+        cache[event_id] = (None, None) if s is None or s > e else (float(s), float(e))
+    return cache[event_id]
+
+
+def _sequence(ix: EdgeIndex):
+    """``(below, above)`` of every event: what it ``is_after``, and what
+    ``is_after`` it (``is_before`` read the other way)."""
+    cached = getattr(ix, "_event_sequence", None)
+    if cached is not None:
+        return cached
+    below: Dict[str, List[str]] = {}
+    above: Dict[str, List[str]] = {}
+    for edges in ix.out.values():
+        for e in edges:
+            if e.edge_type == "is_after":
+                new, old = e.edge_source, e.edge_target
+            elif e.edge_type == "is_before":
+                new, old = e.edge_target, e.edge_source
+            else:
+                continue
+            if ix.nt(new) == EVENT and old not in below.setdefault(new, []):
+                below[new].append(old)
+            if ix.nt(old) == EVENT and new not in above.setdefault(old, []):
+                above[old].append(new)
+    ix._event_sequence = (below, above)
+    return ix._event_sequence
+
+
+def passages(graph, *, index: Optional[EdgeIndex] = None) -> List[Dict[str, str]]:
+    """``[{event, older, newer}]`` — every event that PRODUCES a unit out of
+    another, dated or not: ``newer is_after event is_after older`` and
+    ``newer changed_from older``. What the RDF says as A4 + AP7 is read here."""
+    ix = _ix(graph, index)
+    cached = getattr(ix, "_passages", None)
+    if cached is not None:
+        return cached
+    below, above = _sequence(ix)
+    out = []
+    if below and above:
+        for old, newer in moves(graph, index=ix).items():
+            for new in newer:
+                out += [{"event": se, "older": old, "newer": new} for se in below
+                        if old in below[se] and new in above.get(se, ())]
+    ix._passages = out
+    return out
+
+
+def _event_label(ix: EdgeIndex, se: str, start: float, end: float) -> Dict[str, Any]:
+    name = _label(ix, se)
+    return {"id": se, "name": name, "start": start, "end": end,
+            "label": f"in corso: {name}", "label_en": f"in progress: {name}"}
+
+
+def _event_warning(ix, unit_id, se, rule, it, en) -> Dict[str, str]:
+    return {"rule": rule, "unit": unit_id, "other": se, "message": it, "message_en": en}
+
+
+def _begins(graph, nid: str, ix: EdgeIndex) -> Optional[float]:
+    """The year a unit begins with a date of its own: written on it, else the
+    end of the event that produced it."""
+    own = _own_start(graph, nid, ix)
+    if own is not None:
+        return own
+    born = birth_event(graph, nid, index=ix)
+    return born["end"] if born else None
+
+
+def _undated_or_wrong(graph, ix, unit_id, se):
+    """The warning of an event that ends before it begins, or None."""
+    from .resolvers.builtin_rules import _node_temporal_property
+    s, e = (_node_temporal_property(graph, ix.node(se), f"absolute_time_{side}")
+            for side in ("start", "end"))
+    if s is None or e is None or s <= e:
+        return None
+    n = _label(ix, se)
+    return _event_warning(ix, unit_id, se, "event_ends_before_it_begins",
+                          f"{n} finisce ({e:g}) prima di cominciare ({s:g}): le sue date non si usano",
+                          f"'{n}' ends ({e:g}) before it begins ({s:g}): its dates are not used")
+
+
+def _passage(graph, old: str, new: str, ix: EdgeIndex):
+    """``({start, end, first, last, events} | None, warnings)`` — the dated events
+    between ``old`` and ``new`` (``new changed_from old``): the older ends at the
+    earliest beginning, the newer is born at the latest end."""
+    cache = ix.__dict__.setdefault("_passage_memo", {})
+    if (old, new) in cache:
+        return cache[(old, new)]
+    starts, ends = _starts_ends(graph, ix)
+    kept, warnings = [], []
+    for p in passages(graph, index=ix):
+        if (p["older"], p["newer"]) != (old, new):
+            continue
+        se = p["event"]
+        s, e = event_dates(graph, se, index=ix)
+        if s is None:
+            wrong = _undated_or_wrong(graph, ix, old, se)
+            warnings += [wrong] if wrong else []
+            continue
+        n, a, b = _label(ix, se), _label(ix, old), _label(ix, new)
+        begin = _begins(graph, old, ix)
+        if begin is None:
+            begin = starts.get(_birth_of(ix, old, starts))
+        if begin is not None and s < begin:
+            warnings.append(_event_warning(
+                ix, old, se, "event_outside_epoch",
+                f"{n} comincia ({s:g}) prima di {a} ({begin:g}): la sua data non chiude {a}",
+                f"'{n}' begins ({s:g}) before '{a}' ({begin:g}): its date does not close '{a}'"))
+            continue
+        born = _birth_of(ix, new, starts)
+        lo, hi = starts.get(born), ends.get(born)
+        if (lo is not None and e < lo) or (hi is not None and e > hi):
+            ep = _label(ix, born)
+            warnings.append(_event_warning(
+                ix, old, se, "event_outside_epoch",
+                f"{n} finisce ({e:g}) fuori dall'epoca {ep}, in cui nasce {b}: la sua data non si usa",
+                f"'{n}' ends ({e:g}) outside the epoch '{ep}' in which '{b}' is born: its date is not used"))
+            continue
+        kept.append((s, e, se))
+    rec = None
+    if kept:
+        s, _e, first = min(kept)
+        e, last = max((e, se) for _s, e, se in kept)
+        rec = {"start": s, "end": e, "first": first, "last": last, "events": sorted(kept)}
+        own = _own_start(graph, new, ix)
+        if own is not None and own != e:
+            n, b = _label(ix, last), _label(ix, new)
+            warnings.append(_event_warning(
+                ix, old, last, "event_and_own_start",
+                f"{b} dichiara di cominciare nel {own:g}, ma {n} finisce nel {e:g}",
+                f"'{b}' declares it begins in {own:g}, but '{n}' ends in {e:g}"))
+    cache[(old, new)] = rec, warnings
+    return cache[(old, new)]
+
+
+def birth_event(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Optional[Dict[str, Any]]:
+    """The dated event that produced ``unit_id`` (the last to end, when
+    several did): ``{id, name, start, end, older, label, label_en}``, else None."""
+    ix = _ix(graph, index)
+    olders = dict.fromkeys(p["older"] for p in passages(graph, index=ix) if p["newer"] == unit_id)
+    found = [(rec["end"], rec["last"], old) for old in olders
+             for rec in [_passage(graph, old, unit_id, ix)[0]] if rec]
+    if not found:
+        return None
+    end, se, old = max(found)
+    return {**_event_label(ix, se, *event_dates(graph, se, index=ix)), "older": old}
+
+
+def _continuity_event(graph, unit_id: str, br: str, ix: EdgeIndex):
+    """``((event, start, end) | None, warnings)`` — the dated event a
+    continuity (BR) of ``unit_id`` is linked to by any edge: the unit ends when
+    it begins. Not an event the unit itself is above."""
+    linked = dict.fromkeys([e.edge_target for e in ix.out.get(br, ())]
+                           + [e.edge_source for e in ix.inn.get(br, ())])
+    below, above = _sequence(ix)
+    starts, ends = _starts_ends(graph, ix)
+    kept, warnings = [], []
+    for se in linked:
+        if ix.nt(se) != EVENT or unit_id in above.get(se, ()):
+            continue
+        s, e = event_dates(graph, se, index=ix)
+        if s is None:
+            wrong = _undated_or_wrong(graph, ix, unit_id, se)
+            warnings += [wrong] if wrong else []
+            continue
+        n, a = _label(ix, se), _label(ix, unit_id)
+        begin = _begins(graph, unit_id, ix)
+        if begin is None:
+            begin = starts.get(_birth_of(ix, unit_id, starts))
+        if begin is not None and s < begin:
+            warnings.append(_event_warning(
+                ix, unit_id, se, "event_outside_epoch",
+                f"{n} comincia ({s:g}) prima di {a} ({begin:g}): la sua data non chiude {a}",
+                f"'{n}' begins ({s:g}) before '{a}' ({begin:g}): its date does not close '{a}'"))
+            continue
+        eps = [t for t in ix.targets(br, FIRST) if ix.is_epoch(t) and t in starts]
+        if eps and not any(starts[t] <= s and (ends.get(t) is None or s <= ends[t]) for t in eps):
+            ep = _label(ix, max(eps, key=lambda t: starts[t]))
+            warnings.append(_event_warning(
+                ix, unit_id, se, "event_outside_epoch",
+                f"{n} comincia ({s:g}) fuori dall'epoca {ep} del continuity di {a}: la sua data non si usa",
+                f"'{n}' begins ({s:g}) outside the epoch '{ep}' of the continuity of '{a}': "
+                f"its date is not used"))
+            continue
+        kept.append((s, se, e))
+    if not kept:
+        return None, warnings
+    s, se, e = min(kept)
+    own = _continuity_date(graph, br, ix)
+    if own is not None:
+        if float(own) != s:
+            n, a = _label(ix, se), _label(ix, unit_id)
+            warnings.append(_event_warning(
+                ix, unit_id, se, "event_and_continuity",
+                f"il continuity di {a} è datato {float(own):g}, ma {n} comincia nel {s:g}: vale il continuity",
+                f"the continuity of '{a}' is dated {float(own):g}, but '{n}' begins in {s:g}: "
+                f"the continuity is kept"))
+        return None, warnings
+    return (se, s, e), warnings
+
+
+def closed_units(graph, *, index: Optional[EdgeIndex] = None) -> List[str]:
+    """The units whose end is read from more than their own continuity: those
+    another ``changed_from`` and those with a BR linked to an event. Where the
+    warnings of the two rules are."""
+    ix = _ix(graph, index)
+    out = dict.fromkeys(moves(graph, index=ix))
+    for nid in ix.nodes:
+        if ix.nt(nid) != "BR":
+            continue
+        ends_ = ix.out.get(nid, ())
+        if any(ix.nt(o) == EVENT for o in [e.edge_target for e in ends_]
+               + [e.edge_source for e in ix.inn.get(nid, ())]):
+            out.update(dict.fromkeys(e.edge_target for e in ends_ if _bears_life(ix.node(e.edge_target))))
+    return list(out)
+
+
 def _birth_of(ix: EdgeIndex, nid: str, starts) -> Optional[str]:
     firsts = [t for t in ix.targets(nid, FIRST) if ix.is_epoch(t)]
     return min(firsts, key=lambda e: starts.get(e, float("inf"))) if firsts else None
@@ -234,12 +483,16 @@ def _successor(graph, unit_id: str, ix: EdgeIndex):
         return None, []
     starts, ends = _starts_ends(graph, ix)
     birth = _birth_of(ix, unit_id, starts)
-    b0, a_own = starts.get(birth), _own_start(graph, unit_id, ix)
+    b0, a_own = starts.get(birth), _begins(graph, unit_id, ix)
     a_start = a_own if a_own is not None else b0
     a_name = _label(ix, unit_id)
     found, warnings = [], []
     for new, relation in newer.items():
-        own, epoch = _own_start(graph, new, ix), _birth_of(ix, new, starts)
+        event, said = _passage(graph, unit_id, new, ix)      # MICRO-COL7
+        warnings += said
+        own, epoch = _begins(graph, new, ix), _birth_of(ix, new, starts)
+        if event is not None:
+            own = event["start"]
         es = starts.get(epoch)
         name = _label(ix, new)
         together = epoch is not None and (epoch == birth or (es is not None and es == b0))
@@ -260,7 +513,7 @@ def _successor(graph, unit_id: str, ix: EdgeIndex):
                               f"({a_start:g}): the older unit is not closed"})
             continue
         rec = {"unit": new, "relation": relation, "own": own, "epoch": epoch, "epoch_start": es,
-               "together": together}
+               "together": together, "event": event}
         if own is not None:
             rec.update(value=own, limit_of=None, dated=True)
         elif together or (a_own is not None and es <= a_own):
@@ -287,7 +540,7 @@ def _before_successor(epoch: str, succ: Dict[str, Any], starts, ends) -> bool:
     if s is None:
         return epoch != succ["epoch"]
     if succ["epoch_start"] is not None:
-        return s < succ["epoch_start"]
+        return s < succ["epoch_start"] and (succ["event"] is None or s < succ["own"])
     if succ["own"] is None:
         return False
     e = ends.get(epoch)
@@ -302,8 +555,11 @@ def _continuity_side(graph, unit_id: str, br: str, succ: Dict[str, Any], ix: Edg
     es = succ["epoch_start"]
     date = _continuity_date(graph, br, ix)
     if date is None:
-        cut = removal_cut_of(graph, unit_id, br, index=ix)
-        date = cut[1] if cut else None
+        event = _continuity_event(graph, unit_id, br, ix)[0]
+        if event is not None and succ["event"] and event[0] == succ["event"]["first"]:
+            return "same"                 # one act: the event both are linked to
+        cut = removal_cut_of(graph, unit_id, br, index=ix) if event is None else None
+        date = event[1] if event else cut[1] if cut else None
     if date is not None:
         date = float(date)
         if succ["own"] is not None:
@@ -364,7 +620,14 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
     ``end_limit_of`` is then the epoch whose START gives the year, None when the
     successor has a date of its own: ``end_dated``). ``warnings``
     ``[{rule, unit, other, message, message_en}]``: what the rule of the
-    successor could not decide or had to set aside."""
+    successor could not decide or had to set aside.
+
+    MICRO-COL7 · a dated stratigraphic event (SE) between the unit and the one
+    that ``changed_from`` it, or linked to its BR, gives the year of the end:
+    ``end_kind`` ``event``, ``end_origin`` the SE, ``end_event`` ``{id, name,
+    start, end, label, label_en}``. ``start_event`` the event that produced the
+    unit, ``start_value`` the year it ends, when the unit is born: None when no
+    dated event did."""
     ix = _ix(graph, index)
     node = ix.node(unit_id)
     out: Dict[str, Any] = {"unit": unit_id, "real": is_real(node), "birth": None, "end_epoch": None,
@@ -372,9 +635,14 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
                            "declared": [], "redundant": [], "contradicting": [],
                            "end_value": None, "end_origin": None, "end_chain": [], "end_dated": False,
                            "end_kind": None, "end_limit_of": None,
-                           "successor": None, "warnings": []}
+                           "successor": None, "end_event": None, "start_event": None,
+                           "start_value": None, "warnings": []}
     if node is None:
         return out
+    if _bears_life(node):
+        born = birth_event(graph, unit_id, index=ix)
+        if born is not None:
+            out["start_event"], out["start_value"] = born, born["end"]
     firsts = [t for t in ix.targets(unit_id, FIRST) if ix.is_epoch(t)]
     declared = [t for t in ix.targets(unit_id, SURVIVE) if ix.is_epoch(t)]
     out["declared"] = declared
@@ -402,6 +670,15 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
 
     def close_by_successor(since: str):
         n = name(succ["unit"])
+        event = succ["event"]
+        if event is not None:
+            se = event["first"]
+            out.update(status="moved", end_value=event["start"], end_origin=se,
+                       end_chain=[unit_id, succ["unit"], se], end_dated=True, end_kind="event",
+                       end_limit_of=None,
+                       end_event=_event_label(ix, se, *event_dates(graph, se, index=ix)),
+                       why=f"{since}, fino a {name(se)} ({event['start']:g}); poi {n}, che la sposta")
+            return
         out.update(status="moved" if succ["dated"] else "moved_undated",
                    end_value=succ["value"], end_origin=succ["unit"],
                    end_chain=[unit_id, succ["unit"]], end_dated=succ["own"] is not None,
@@ -421,6 +698,18 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
             close_by_successor("viva")
             out["contradicting"] = [d for d in declared if not out["real"]
                                     or not _before_successor(d, succ, starts, ends)]
+            return out
+        # no birth, but a BR linked to a dated event: the end is known
+        for b in brs:
+            event, said = _continuity_event(graph, unit_id, b, ix)
+            out["warnings"] = out["warnings"] + said
+            if event is not None and out["real"]:
+                se, s, e = event
+                out.update(continuity=b, status="ended", end_value=s, end_origin=se,
+                           end_chain=[unit_id, b, se], end_dated=True, end_kind="event",
+                           end_event=_event_label(ix, se, s, e),
+                           why=f"chiusa da un continuity legato a {name(se)} ({s:g})")
+                break
         return out
     birth = min(firsts, key=lambda e: starts.get(e, float("inf")))
     out["birth"] = birth
@@ -433,9 +722,15 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
     if br is None and brs:
         br = brs[0]
     out["continuity"], out["end_epoch"] = br, end_epoch
+    event = None                          # MICRO-COL7: the event its BR is linked to
+    if br is not None:
+        event, said = _continuity_event(graph, unit_id, br, ix)
+        out["warnings"] = out["warnings"] + said
 
     b0 = starts.get(birth)
-    if end_epoch is not None:
+    if end_epoch is None and event is not None:
+        top = event[1]
+    elif end_epoch is not None:
         top = starts.get(end_epoch)
     elif out["real"]:
         top = float("inf")
@@ -486,11 +781,17 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
         out["contradicting"] = [d for d in declared if d not in epochs]
     elif br is not None:
         date = _continuity_date(graph, br, ix)
-        cut = removal_cut_of(graph, unit_id, br, index=ix) if date is None else None
+        cut = removal_cut_of(graph, unit_id, br, index=ix) if date is None and event is None else None
         if date is not None:
             out.update(status="ended", end_value=date, end_origin=br,
                        end_chain=[unit_id, br], end_dated=True, end_kind="dated",
                        why=f"viva da {name(birth)}, chiusa da un continuity datato {date:g}")
+        elif event is not None:
+            se, s, e = event
+            out.update(status="ended", end_value=s, end_origin=se,
+                       end_chain=[unit_id, br, se], end_dated=True, end_kind="event",
+                       end_event=_event_label(ix, se, s, e),
+                       why=f"viva da {name(birth)}, chiusa da un continuity legato a {name(se)} ({s:g})")
         elif cut is not None and cut[1] is not None:
             out.update(status="ended", end_value=cut[1], end_origin=cut[0],
                        end_chain=[unit_id, br, cut[0]], end_dated=True, end_kind="dated",
@@ -519,6 +820,57 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
                    end_limit_of=birth if ev is not None else None,
                    why=f"vive nell'epoca {name(birth)}{limit(birth)}: nessun continuity la estende")
     return out
+
+
+def unit_state(graph, unit_id: str, year: float, *, index: Optional[EdgeIndex] = None) -> Dict[str, Any]:
+    """What a unit is in a year (MICRO-COL7): ``{state, event, label, label_en}``.
+
+    ``state``: ``not_yet`` (before it begins), ``alive``, ``ended``,
+    ``in_progress`` — the event that closes it, or the one that produces it, is
+    going on: the older is no longer whole, the newer is not there yet; the
+    label says «in corso: <nome dell'SE>» — or ``unknown`` (nothing dates it).
+    The year an event begins closes the older; the year it ends the newer is
+    there. The limit of an epoch is still inside it."""
+    from .resolvers.property_resolver import get_rule
+    from .resolvers.provenance import resolve_provenance
+    ix = _ix(graph, index)
+    node, year = ix.node(unit_id), float(year)
+    said = {"not_yet": ("non ancora", "not yet"), "alive": ("c'è", "there"),
+            "ended": ("non c'è più", "ended"), "unknown": ("non datata", "undated")}
+
+    def state(kind, event=None, older=None, newer=None):
+        # between two units there may be several events: the passage lasts from
+        # the first beginning to the last end, and is said by the one going on
+        rec = _passage(graph, older, newer, ix)[0] if event and older and newer else None
+        if rec is not None and rec["start"] <= year < rec["end"]:
+            now = next((x for x in rec["events"] if x[0] <= year < x[1]), None)
+            event = _event_label(ix, now[2], now[0], now[1]) if now else event
+        elif rec is not None or (event is not None and not event["start"] <= year < event["end"]):
+            event = None
+        if event is not None:
+            return {"state": "in_progress", "event": event["id"],
+                    "label": event["label"], "label_en": event["label_en"]}
+        return {"state": kind, "event": None, "label": said[kind][0], "label_en": said[kind][1]}
+
+    if node is None or not _bears_life(node):
+        return state("unknown")
+    life = unit_life(graph, unit_id, index=ix)
+    start, end = (resolve_provenance(graph, node, get_rule(f"absolute_time_{side}"), index=ix)
+                  for side in ("start", "end"))
+    s, e = start.get("value"), end.get("value")
+    if s is not None and year < float(s):
+        ev = life["start_event"]
+        return state("not_yet", ev if ev and start.get("origin") == ev["id"] else None,
+                     (ev or {}).get("older"), unit_id)
+    if e is not None:
+        limit = end.get("bound") == "epoch_limit"
+        if year > float(e) or (year == float(e) and not limit):
+            ev = life["end_event"]
+            return state("ended", ev if ev and end.get("origin") == ev["id"] else None,
+                         unit_id, life["successor"])
+    elif s is None:
+        return state("unknown")
+    return state("alive")
 
 
 def lives_in(graph, unit_id: str, epoch_id: str, *, index: Optional[EdgeIndex] = None) -> bool:

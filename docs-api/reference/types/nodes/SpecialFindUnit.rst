@@ -5,7 +5,7 @@ SpecialFindUnit
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.100, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.101, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Movable physical object, found erratic or inside a layer and taken out during the excavation, documented WHERE IT WAS FOUND.*
 

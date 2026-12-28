@@ -67,7 +67,7 @@ def test_the_datamodel_declares_the_reading_and_says_why():
     from s3dgraphy import datamodel  # noqa: F401
     path = pathlib.Path(__file__).resolve().parents[1] / "src/s3dgraphy/JSON_config/s3Dgraphy_node_datamodel.json"
     dm = json.loads(path.read_text(encoding="utf-8"))
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.100"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.101"
     props = dm["paradata_nodes"]["ParadataNode"]["subtypes"]["ExtractorNode"]["properties"]
     for k in ("read_value", "read_unit", "read_at"):
         assert props[k]["em_json"] == f"data.{k}"
@@ -291,7 +291,7 @@ def test_every_term_of_the_table_is_in_the_ontology_files_with_its_domain_and_ra
 
 def test_no_em_term_is_minted():
     ttl = (pathlib.Path(__file__).resolve().parents[1] / "src/s3dgraphy/JSON_config/em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.57"' in ttl and "v1.6.54 (2026-12-27, MICRO-MIS2" in ttl
+    assert 'owl:versionInfo "1.6.58"' in ttl and "v1.6.54 (2026-12-27, MICRO-MIS2" in ttl
     src = (pathlib.Path(__file__).resolve().parents[1] / "src/s3dgraphy/exporter/rdf_reading_act.py").read_text(
         encoding="utf-8")
     import re

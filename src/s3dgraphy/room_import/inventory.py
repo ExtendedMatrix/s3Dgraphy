@@ -103,6 +103,9 @@ _MEDIA = {
     ".json": "application/json", ".xml": "application/xml",
     ".mp4": "video/mp4", ".mov": "video/quicktime",
     ".blend": "application/x-blender",
+    # MICRO-COL7: Alembic, the baked motion of a simulation (no type registered
+    # with IANA: the `x-` one in use)
+    ".abc": "application/x-alembic",
 }
 
 

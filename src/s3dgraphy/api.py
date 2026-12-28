@@ -1896,6 +1896,24 @@ def build_model_card_delta(card, *, checksum: str, **kwargs):
     return _build(card, checksum=checksum, **kwargs)
 
 
+def unit_state(graph, unit_id: str, year: float) -> Dict[str, Any]:
+    """What a unit is in a year: ``not_yet``, ``alive``, ``ended``,
+    ``unknown``, or ``in_progress`` while the event that closes or produces it
+    is going on («in corso: <nome dell'SE>»). Read-only. See
+    :func:`s3dgraphy.unit_life.unit_state`."""
+    from .unit_life import unit_state as _state
+    return _state(graph, unit_id, year)
+
+
+def simulation_pieces(graph, event_id: str, glb) -> Dict[str, Any]:
+    """The bodies of the simulation of a stratigraphic event, by the names in
+    its animated ``.glb``: the fragments found, the pieces hypothesised, the
+    finds the simulation leaves out, the duration. Read-only. See
+    :func:`s3dgraphy.simulation.simulation_pieces`."""
+    from .simulation import simulation_pieces as _pieces
+    return _pieces(graph, event_id, glb)
+
+
 def model_card_of(graph, model_id: str):
     """The identity card of a model, read back from the graph (a
     :class:`s3dgraphy.model_card.ModelCard`, or ``None``). Read-only. See

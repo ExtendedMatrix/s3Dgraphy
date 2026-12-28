@@ -199,6 +199,15 @@ def _in_domain(ctx, subject, predicate: Optional[str]) -> bool:
     return False
 
 
+def _in_range(ctx, obj, predicate: str) -> bool:
+    """MICRO-COL7 · ``obj`` (already typed in ``ctx``) falls within the range the
+    CIDOC registry gives ``predicate``. False when the registry does not say."""
+    from .. import cidoc_registry as _reg
+    pred = _reg.resolve(predicate)
+    classes = {_reg.resolve(str(t)) for t in ctx.objects(obj, RDF.type)} - {None}
+    return bool(pred) and any(_reg.is_a(c, r) for c in classes for r in _reg.range_of(pred))
+
+
 def _term_iri_of(node) -> Optional[URIRef]:
     """The IRI of the term a PropertyNode carries (``data.concept``, a dict
     ``{concept}`` or a bare IRI), or None — a word is not a concept."""
@@ -1451,6 +1460,10 @@ class RDFExporter:
             if projected:
                 self.stats["edges_transformation_events"] = (
                     self.stats.get("edges_transformation_events", 0) + 1)
+
+        # MICRO-COL7 · an event that produces a unit is also an A4 (node
+        # datamodel 1.6.101, mapping.projection_when_it_produces of the SE)
+        self._event_genesis(ctx, g)
 
         # MICRO-PT8 · who STATES a relation drawn between two patterns (connections
         # 1.6.64, declared_source_assertion): an em:Assertion minted from the edge
@@ -3524,6 +3537,36 @@ class RDFExporter:
         event = URIRef(f"{latter_iri}/transformation/{str(former_id).replace(' ', '_')}")
         return [(event, RDF.type, klass), (event, p_former, former_iri),
                 (event, p_latter, latter_iri)]
+
+    def _event_genesis(self, ctx, g: S3DGraph) -> None:
+        """``mapping.projection_when_it_produces`` of the stratigraphic event:
+        where the graph says the event produces a unit (``unit_life.passages``:
+        ``newer is_after SE is_after older`` and ``newer changed_from older``)
+        the event is also an A4 with AP7_produced the newer; of the older, the
+        first of ``altered`` whose range one of its classes is in. Domain and
+        range are the registry's; the ends are read by the types already in
+        ``ctx``. Dates are not needed."""
+        from ..unit_life import passages
+        entry = self.datamodel._node_class_index.get("StratigraphicEventNode") or {}
+        rule = (entry.get("mapping") or {}).get("projection_when_it_produces")
+        if not isinstance(rule, dict):
+            return
+        genesis = _resolve_prefixed(rule.get("event_class"))
+
+        def first(names, target):
+            return next((_resolve_prefixed(n) for n in names or () if _in_range(ctx, target, n)), None)
+
+        for p in passages(g):
+            event, newer, older = (self._node_iri(g.graph_id, p[k]) for k in ("event", "newer", "older"))
+            made = first(rule.get("produced"), newer)
+            if made is None or genesis is None:
+                continue
+            ctx.add((event, RDF.type, genesis))
+            ctx.add((event, made, newer))
+            changed = first(rule.get("altered"), older)
+            if changed is not None:
+                ctx.add((event, changed, older))
+            self.stats["event_genesis"] = self.stats.get("event_genesis", 0) + 1
 
     def _source_assertion_triples(self, g: S3DGraph, edge: Any) -> List[Tuple[Any, Any, Any]]:
         """``declared_source_assertion`` of the connections datamodel (1.6.64,

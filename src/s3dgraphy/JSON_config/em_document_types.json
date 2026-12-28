@@ -1,8 +1,9 @@
 {
   "metadata": {
-    "version": "2.5",
+    "version": "2.6",
     "last_updated": "2026-12-25",
     "changelog": {
+      "2.6": "MICRO-COL7 (E.D. 28 Dec 2026): in the note on the virtual anastylosis, the simulation of the collapse is a document of its own that the event and the units read, not a private paradata of the event. No key changes.",
       "2.5": "MICRO «il diario e tre difetti» (decided by E.D. 15 Dec 2026, points 1 and 3 of the rationale of the seven decisions): field_documentation — the documentation the excavation produces while it digs — with field_journal (the giornale di scavo: a DocumentNode, not a NarrativeNode; the recordings of a dictation stay beneath it as the guarantee of the act, the versions of the transcript are its files), record_sheet (a filled sheet kept as a document) and excavation_report; historical_documentation.oral_source (an interview, an oral testimony). The key a graph writes is the subtype, in data.document_subtype, its category in data.document_type; published in SKOS as the originated module em-document-type 0.1.0 of ExtendedMatrix/vocabularies (skos:notation = the key). No AAT concept: not verified, never from memory.",
       "2.4": "MICRO-PT50 (decided by E.D. 12 Dec 2026, on the report of MICRO-PT46): bibliographic_documentation.dataset — the dataset a study produces (HP25), beside publication. Its concept is the DCMI Type Dataset (http://purl.org/dc/dcmitype/Dataset, verified on purl.org 12 Dec 2026: rdfs:Class «Data encoded in a defined structure»; the AAT has none that fits). Named by its citation, its DOI or URL the document's url, as a publication (s3dgraphy.bibliography.add_dataset).",
       "2.3": "MICRO-PT46 (decided by E.D. 12 Dec 2026, design table of the Study setup desk): bibliographic_documentation.publication — an entry of a bibliography is a DOCUMENT typed publication, not a new class (Getty AAT 300111999 «publications (documents)», verified on data.getty.edu 12 Dec 2026). Its citation is the document's name, its DOI or URL the document's url; it is bound to a work or a study as LITERATURE by the edge is_referred_to_by (connections 1.6.70, CIDOC P67i), the annotation on the edge; a publication a study produced is its HP25 (study_produced_proposition_set). s3dgraphy.bibliography writes and reads it.",
@@ -378,7 +379,7 @@
       "em_reading": {
         "argument": "the paradata of the VSF: one extractor per join read on an SF (fracture surfaces, dowel holes, modules, measures), extracted_from this document or from the SF's own documents, and the combiner that puts them together into the VSF's position",
         "act": "an ActivityNodeGroup «Anastylosis»: who did it, when, which version of the document",
-        "reverse": "the same trajectories read backwards — original position to findspot — are the simulation of the collapse, a StratigraphicEventNode (SE) whose 3D simulation is a paradata of its own",
+        "reverse": "the same trajectories read backwards — original position to findspot — are the simulation of the collapse: a document of its own, that the stratigraphic event (SE) and the units before it both read; the bodies that move are the semantic shape of the event",
         "units": "the SF keeps its findspot and the VSF its original position: the document carries the passage between the two, it moves neither"
       },
       "subtypes": {

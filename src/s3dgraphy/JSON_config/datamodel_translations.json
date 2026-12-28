@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.48",
+ "version": "1.49",
  "languages": [
   "en",
   "it",
@@ -1678,7 +1678,7 @@
   },
   "SemanticShapeNode": {
    "description": {
-    "en": "3D proxy geometry (convex shapes or spheres) representing the spatial extent of a node. Used as a semantic proxy distinct from a full RepresentationModel: lighter weight, intended for spatial indexing and rough containment, not for visual rendering. Linked via crm:P138_represents to any Node.",
+    "en": "3D proxy geometry (convex shapes or spheres) representing the spatial extent of a node. Used as a semantic proxy distinct from a full RepresentationModel: lighter weight, intended for spatial indexing and rough containment, not for visual rendering. Linked via crm:P138_represents to any Node. For a stratigraphic event (SE) the geometry is animated: the bodies that move in its simulation.",
     "validated_it": false,
     "validated_el": false,
     "validated_he": false,
@@ -1687,14 +1687,14 @@
     "validated_ro": false,
     "validated_fr": false,
     "validated_de": false,
-    "it": "Geometria proxy 3D (forme convesse o sfere) che rappresenta l'estensione spaziale di un nodo. Usata come proxy semantico distinto da un RepresentationModel completo: più leggera, destinata all'indicizzazione spaziale e al contenimento approssimativo, non alla resa visiva. Collegata tramite crm:P138_represents a qualsiasi Node.",
-    "el": "Τρισδιάστατη (3D) γεωμετρία-υποκατάστατο (proxy) (κυρτά σχήματα ή σφαίρες) που αναπαριστά τη χωρική έκταση ενός κόμβου. Χρησιμοποιείται ως σημασιολογικό υποκατάστατο διακριτό από ένα πλήρες RepresentationModel: ελαφρύτερο, προορίζεται για χωρική ευρετηρίαση και πρόχειρους ελέγχους περιεκτικότητας, όχι για οπτική απόδοση. Συνδέεται μέσω crm:P138_represents με οποιονδήποτε Node.",
-    "he": "גיאומטריית פרוקסי תלת־ממדית (צורות קמורות או כדורים) המייצגת את ההיקף המרחבי של צומת. משמשת כפרוקסי סמנטי הנבדל מ־RepresentationModel מלא: קלה יותר, מיועדת לאינדוקס מרחבי ולבדיקת הכלה גסה, ולא להצגה חזותית. מקושרת באמצעות crm:P138_represents לכל צומת (Node).",
-    "es": "Geometría proxy 3D (formas convexas o esferas) que representa la extensión espacial de un nodo. Se usa como proxy semántico distinto de un RepresentationModel completo: más ligera, pensada para la indexación espacial y la contención aproximada, no para la representación visual. Vinculada mediante crm:P138_represents a cualquier Node.",
-    "pl": "Geometria zastępcza (proxy) 3D (bryły wypukłe lub sfery) reprezentująca zasięg przestrzenny węzła. Używana jako semantyczne proxy odrębne od pełnego RepresentationModel: lżejsza, przeznaczona do indeksowania przestrzennego i przybliżonego sprawdzania zawierania, a nie do wizualnego renderowania. Powiązana przez crm:P138_represents z dowolnym Node.",
-    "ro": "Geometrie proxy 3D (forme convexe sau sfere) care reprezintă extinderea spațială a unui nod. Folosită ca proxy semantic distinct de un RepresentationModel complet: mai ușoară, destinată indexării spațiale și verificării aproximative a includerii, nu redării vizuale. Legată prin crm:P138_represents de orice Node.",
-    "fr": "Géométrie proxy 3D (formes convexes ou sphères) représentant l'étendue spatiale d'un nœud. Utilisée comme proxy sémantique distinct d'un RepresentationModel complet : plus légère, destinée à l'indexation spatiale et à l'inclusion approximative, et non au rendu visuel. Liée via crm:P138_represents à n'importe quel Node.",
-    "de": "3D-Proxy-Geometrie (konvexe Formen oder Kugeln), die die räumliche Ausdehnung eines Knotens darstellt. Wird als semantischer Proxy verwendet, verschieden von einem vollständigen RepresentationModel: leichtgewichtiger, gedacht für räumliche Indizierung und grobe Enthaltenseinsprüfungen, nicht für die visuelle Darstellung. Über crm:P138_represents mit einem beliebigen Node verknüpft."
+    "it": "Geometria proxy 3D (forme convesse o sfere) che rappresenta l'estensione spaziale di un nodo. Usata come proxy semantico distinto da un RepresentationModel completo: più leggera, destinata all'indicizzazione spaziale e al contenimento approssimativo, non alla resa visiva. Collegata tramite crm:P138_represents a qualsiasi Node. Per un evento stratigrafico (SE) la geometria è animata: i corpi che si muovono nella sua simulazione.",
+    "el": "Τρισδιάστατη (3D) γεωμετρία-υποκατάστατο (proxy) (κυρτά σχήματα ή σφαίρες) που αναπαριστά τη χωρική έκταση ενός κόμβου. Χρησιμοποιείται ως σημασιολογικό υποκατάστατο διακριτό από ένα πλήρες RepresentationModel: ελαφρύτερο, προορίζεται για χωρική ευρετηρίαση και πρόχειρους ελέγχους περιεκτικότητας, όχι για οπτική απόδοση. Συνδέεται μέσω crm:P138_represents με οποιονδήποτε Node. Για ένα στρωματογραφικό συμβάν (SE) η γεωμετρία είναι κινούμενη: τα σώματα που κινούνται στην προσομοίωσή του.",
+    "he": "גיאומטריית פרוקסי תלת־ממדית (צורות קמורות או כדורים) המייצגת את ההיקף המרחבי של צומת. משמשת כפרוקסי סמנטי הנבדל מ־RepresentationModel מלא: קלה יותר, מיועדת לאינדוקס מרחבי ולבדיקת הכלה גסה, ולא להצגה חזותית. מקושרת באמצעות crm:P138_represents לכל צומת (Node). עבור אירוע סטרטיגרפי (SE) הגאומטריה מונפשת: הגופים הנעים בהדמיה שלו.",
+    "es": "Geometría proxy 3D (formas convexas o esferas) que representa la extensión espacial de un nodo. Se usa como proxy semántico distinto de un RepresentationModel completo: más ligera, pensada para la indexación espacial y la contención aproximada, no para la representación visual. Vinculada mediante crm:P138_represents a cualquier Node. Para un evento estratigráfico (SE) la geometría está animada: los cuerpos que se mueven en su simulación.",
+    "pl": "Geometria zastępcza (proxy) 3D (bryły wypukłe lub sfery) reprezentująca zasięg przestrzenny węzła. Używana jako semantyczne proxy odrębne od pełnego RepresentationModel: lżejsza, przeznaczona do indeksowania przestrzennego i przybliżonego sprawdzania zawierania, a nie do wizualnego renderowania. Powiązana przez crm:P138_represents z dowolnym Node. Dla zdarzenia stratygraficznego (SE) geometria jest animowana: bryły poruszające się w jego symulacji.",
+    "ro": "Geometrie proxy 3D (forme convexe sau sfere) care reprezintă extinderea spațială a unui nod. Folosită ca proxy semantic distinct de un RepresentationModel complet: mai ușoară, destinată indexării spațiale și verificării aproximative a includerii, nu redării vizuale. Legată prin crm:P138_represents de orice Node. Pentru un eveniment stratigrafic (SE) geometria este animată: corpurile care se mișcă în simularea sa.",
+    "fr": "Géométrie proxy 3D (formes convexes ou sphères) représentant l'étendue spatiale d'un nœud. Utilisée comme proxy sémantique distinct d'un RepresentationModel complet : plus légère, destinée à l'indexation spatiale et à l'inclusion approximative, et non au rendu visuel. Liée via crm:P138_represents à n'importe quel Node. Pour un événement stratigraphique (SE) la géométrie est animée : les corps qui se meuvent dans sa simulation.",
+    "de": "3D-Proxy-Geometrie (konvexe Formen oder Kugeln), die die räumliche Ausdehnung eines Knotens darstellt. Wird als semantischer Proxy verwendet, verschieden von einem vollständigen RepresentationModel: leichtgewichtiger, gedacht für räumliche Indizierung und grobe Enthaltenseinsprüfungen, nicht für die visuelle Darstellung. Über crm:P138_represents mit einem beliebigen Node verknüpft. Für ein stratigraphisches Ereignis (SE) ist die Geometrie animiert: die Körper, die sich in seiner Simulation bewegen."
    },
    "label": {
     "en": "Semantic Shape",
@@ -1918,7 +1918,7 @@
   },
   "StratigraphicEventNode": {
    "description": {
-    "en": "An event that creates, modifies, or destroys a stratigraphic unit (e.g. an earthquake causing a plaster collapse, an act of demolition, the start of construction). Distinct from the resulting unit itself: an SE is the PROCESS, the SU is the result. Can be enriched by a 3D simulation (em:RepresentationModel) of the event. May be paired with its resulting unit to provide a temporal range bracketing the action.",
+    "en": "An event that creates, modifies, or destroys a stratigraphic unit (e.g. an earthquake causing a plaster collapse, an act of demolition, the start of construction). Distinct from the resulting unit itself: an SE is the PROCESS, the SU is the result. A simulation of the event is a document, and the bodies that move in it are the shape of the event (has_semantic_shape), not a representation model. May be paired with its resulting unit to provide a temporal range bracketing the action. Its own dates, when it has them, date the passage: a unit the graph already says ends with it ends when the event begins, and the unit changed from it is born when the event ends. Being below an event does not end a unit.",
     "validated_it": false,
     "validated_el": false,
     "validated_he": false,
@@ -1927,14 +1927,14 @@
     "validated_ro": false,
     "validated_fr": false,
     "validated_de": false,
-    "it": "Un evento che crea, modifica o distrugge un'unità stratigrafica (ad es. un terremoto che causa il crollo di un intonaco, un atto di demolizione, l'avvio di una costruzione). Distinto dall'unità risultante: un SE è il PROCESSO, la US è il risultato. Può essere arricchito da una simulazione 3D (em:RepresentationModel) dell'evento. Può essere accoppiato alla sua unità risultante per fornire un intervallo temporale che racchiude l'azione.",
-    "el": "Ένα συμβάν που δημιουργεί, τροποποιεί ή καταστρέφει μια στρωματογραφική μονάδα (π.χ. ένας σεισμός που προκαλεί κατάρρευση κονιάματος, μια πράξη κατεδάφισης, η έναρξη μιας κατασκευής). Διακρίνεται από την ίδια τη μονάδα που προκύπτει: ένα SE είναι η ΔΙΕΡΓΑΣΙΑ, η SU είναι το αποτέλεσμα. Μπορεί να εμπλουτιστεί με μια τρισδιάστατη προσομοίωση (em:RepresentationModel) του συμβάντος. Μπορεί να συζευχθεί με τη μονάδα που προκύπτει ώστε να παρέχει ένα χρονικό εύρος που οριοθετεί την ενέργεια.",
-    "he": "אירוע היוצר, משנה או הורס יחידה סטרטיגרפית (למשל, רעידת אדמה הגורמת לקריסת טיח, פעולת הריסה, תחילת בנייה). נבדל מהיחידה שנוצרה ממנו: SE הוא התהליך, ה־SU היא התוצאה. ניתן להעשירו בהדמיה תלת־ממדית (em:RepresentationModel) של האירוע. ניתן לצמד אותו ליחידה שנוצרה ממנו כדי לספק טווח זמן התוחם את הפעולה.",
-    "es": "Un evento que crea, modifica o destruye una unidad estratigráfica (p. ej. un terremoto que provoca el desprendimiento de un enlucido, un acto de demolición, el inicio de una construcción). Distinto de la unidad resultante en sí: un SE es el PROCESO, la SU es el resultado. Puede enriquecerse con una simulación 3D (em:RepresentationModel) del evento. Puede emparejarse con su unidad resultante para proporcionar un intervalo temporal que acote la acción.",
-    "pl": "Zdarzenie, które tworzy, modyfikuje lub niszczy jednostkę stratygraficzną (np. trzęsienie ziemi powodujące odpadnięcie tynku, akt rozbiórki, rozpoczęcie budowy). Odrębne od samej powstałej jednostki: SE to PROCES, SU to wynik. Może być wzbogacone symulacją 3D (em:RepresentationModel) zdarzenia. Może być sparowane z powstałą jednostką, aby zapewnić przedział czasowy obejmujący działanie.",
-    "ro": "Un eveniment care creează, modifică sau distruge o unitate stratigrafică (de ex. un cutremur care provoacă prăbușirea unei tencuieli, un act de demolare, începutul unei construcții). Distinct de unitatea rezultată: un SE este PROCESUL, US este rezultatul. Poate fi îmbogățit printr-o simulare 3D (em:RepresentationModel) a evenimentului. Poate fi asociat cu unitatea sa rezultată pentru a oferi un interval temporal care încadrează acțiunea.",
-    "fr": "Un événement qui crée, modifie ou détruit une unité stratigraphique (par ex. un séisme provoquant l'effondrement d'un enduit, un acte de démolition, le début d'une construction). À distinguer de l'unité qui en résulte : un SE est le PROCESSUS, la SU en est le résultat. Peut être enrichi par une simulation 3D (em:RepresentationModel) de l'événement. Peut être associé à l'unité qui en résulte pour fournir un intervalle temporel encadrant l'action.",
-    "de": "Ein Ereignis, das eine stratigraphische Einheit erzeugt, verändert oder zerstört (z. B. ein Erdbeben, das einen Putzversturz verursacht, ein Abbruchvorgang, der Baubeginn). Von der resultierenden Einheit selbst zu unterscheiden: Ein SE ist der PROZESS, die SU das Ergebnis. Kann durch eine 3D-Simulation (em:RepresentationModel) des Ereignisses angereichert werden. Kann mit seiner resultierenden Einheit gepaart werden, um eine zeitliche Spanne anzugeben, die die Handlung einklammert."
+    "it": "Un evento che crea, modifica o distrugge un'unità stratigrafica (ad es. un terremoto che causa il crollo di un intonaco, un atto di demolizione, l'avvio di una costruzione). Distinto dall'unità risultante: un SE è il PROCESSO, la US è il risultato. Una simulazione dell'evento è un documento, e i corpi che vi si muovono sono la forma dell'evento (has_semantic_shape), non un modello di rappresentazione. Può essere accoppiato alla sua unità risultante per fornire un intervallo temporale che racchiude l'azione. Le sue date, quando le ha, datano il passaggio: l'unità che il grafo dice già finita con lui finisce quando l'evento comincia, e l'unità che ne deriva (changed_from) nasce quando l'evento finisce. Stare sotto un evento non fa finire un'unità.",
+    "el": "Ένα συμβάν που δημιουργεί, τροποποιεί ή καταστρέφει μια στρωματογραφική μονάδα (π.χ. ένας σεισμός που προκαλεί κατάρρευση κονιάματος, μια πράξη κατεδάφισης, η έναρξη μιας κατασκευής). Διακρίνεται από την ίδια τη μονάδα που προκύπτει: ένα SE είναι η ΔΙΕΡΓΑΣΙΑ, η SU είναι το αποτέλεσμα. Μια προσομοίωση του συμβάντος είναι έγγραφο, και τα σώματα που κινούνται σε αυτήν είναι το σχήμα του συμβάντος (has_semantic_shape), όχι μοντέλο αναπαράστασης. Μπορεί να συζευχθεί με τη μονάδα που προκύπτει ώστε να παρέχει ένα χρονικό εύρος που οριοθετεί την ενέργεια. Οι δικές του χρονολογίες, όταν υπάρχουν, χρονολογούν το πέρασμα: η μονάδα που ο γράφος λέει ήδη ότι τελειώνει με αυτό τελειώνει όταν αρχίζει το συμβάν, και η μονάδα που προήλθε από αυτήν (changed_from) γεννιέται όταν το συμβάν τελειώνει. Το να βρίσκεται κάτω από ένα συμβάν δεν τερματίζει μια μονάδα.",
+    "he": "אירוע היוצר, משנה או הורס יחידה סטרטיגרפית (למשל, רעידת אדמה הגורמת לקריסת טיח, פעולת הריסה, תחילת בנייה). נבדל מהיחידה שנוצרה ממנו: SE הוא התהליך, ה־SU היא התוצאה. הדמיה של האירוע היא מסמך, והגופים הנעים בה הם צורת האירוע (has_semantic_shape), ולא מודל ייצוג. ניתן לצמד אותו ליחידה שנוצרה ממנו כדי לספק טווח זמן התוחם את הפעולה. התאריכים שלו, כשהם קיימים, מתארכים את המעבר: יחידה שהגרף כבר אומר שהיא מסתיימת עמו מסתיימת כשהאירוע מתחיל, והיחידה שהשתנתה ממנה (changed_from) נולדת כשהאירוע מסתיים. הימצאות מתחת לאירוע אינה מסיימת יחידה.",
+    "es": "Un evento que crea, modifica o destruye una unidad estratigráfica (p. ej. un terremoto que provoca el desprendimiento de un enlucido, un acto de demolición, el inicio de una construcción). Distinto de la unidad resultante en sí: un SE es el PROCESO, la SU es el resultado. Una simulación del evento es un documento, y los cuerpos que se mueven en ella son la forma del evento (has_semantic_shape), no un modelo de representación. Puede emparejarse con su unidad resultante para proporcionar un intervalo temporal que acote la acción. Sus propias fechas, cuando las tiene, datan el paso: la unidad que el grafo ya dice que termina con él termina cuando el evento empieza, y la unidad que procede de ella (changed_from) nace cuando el evento termina. Estar debajo de un evento no pone fin a una unidad.",
+    "pl": "Zdarzenie, które tworzy, modyfikuje lub niszczy jednostkę stratygraficzną (np. trzęsienie ziemi powodujące odpadnięcie tynku, akt rozbiórki, rozpoczęcie budowy). Odrębne od samej powstałej jednostki: SE to PROCES, SU to wynik. Symulacja zdarzenia jest dokumentem, a poruszające się w niej bryły są kształtem zdarzenia (has_semantic_shape), nie modelem reprezentacji. Może być sparowane z powstałą jednostką, aby zapewnić przedział czasowy obejmujący działanie. Jego własne daty, jeśli je ma, datują przejście: jednostka, o której graf już mówi, że kończy się wraz z nim, kończy się, gdy zdarzenie się zaczyna, a jednostka z niej powstała (changed_from) rodzi się, gdy zdarzenie się kończy. Położenie pod zdarzeniem nie kończy jednostki.",
+    "ro": "Un eveniment care creează, modifică sau distruge o unitate stratigrafică (de ex. un cutremur care provoacă prăbușirea unei tencuieli, un act de demolare, începutul unei construcții). Distinct de unitatea rezultată: un SE este PROCESUL, US este rezultatul. O simulare a evenimentului este un document, iar corpurile care se mișcă în ea sunt forma evenimentului (has_semantic_shape), nu un model de reprezentare. Poate fi asociat cu unitatea sa rezultată pentru a oferi un interval temporal care încadrează acțiunea. Datele sale proprii, când le are, datează trecerea: unitatea despre care graful spune deja că se încheie odată cu el se încheie când evenimentul începe, iar unitatea provenită din ea (changed_from) se naște când evenimentul se termină. Faptul că se află sub un eveniment nu încheie o unitate.",
+    "fr": "Un événement qui crée, modifie ou détruit une unité stratigraphique (par ex. un séisme provoquant l'effondrement d'un enduit, un acte de démolition, le début d'une construction). À distinguer de l'unité qui en résulte : un SE est le PROCESSUS, la SU en est le résultat. Une simulation de l'événement est un document, et les corps qui s'y meuvent sont la forme de l'événement (has_semantic_shape), non un modèle de représentation. Peut être associé à l'unité qui en résulte pour fournir un intervalle temporel encadrant l'action. Ses propres dates, quand il en a, datent le passage : l'unité dont le graphe dit déjà qu'elle finit avec lui finit quand l'événement commence, et l'unité qui en est issue (changed_from) naît quand l'événement finit. Se trouver sous un événement ne met pas fin à une unité.",
+    "de": "Ein Ereignis, das eine stratigraphische Einheit erzeugt, verändert oder zerstört (z. B. ein Erdbeben, das einen Putzversturz verursacht, ein Abbruchvorgang, der Baubeginn). Von der resultierenden Einheit selbst zu unterscheiden: Ein SE ist der PROZESS, die SU das Ergebnis. Eine Simulation des Ereignisses ist ein Dokument, und die Körper, die sich darin bewegen, sind die Form des Ereignisses (has_semantic_shape), kein Darstellungsmodell. Kann mit seiner resultierenden Einheit gepaart werden, um eine zeitliche Spanne anzugeben, die die Handlung einklammert. Seine eigenen Daten, wenn es welche hat, datieren den Übergang: Die Einheit, von der der Graph bereits sagt, dass sie mit ihm endet, endet mit dem Beginn des Ereignisses, und die aus ihr hervorgegangene Einheit (changed_from) entsteht mit dem Ende des Ereignisses. Unter einem Ereignis zu liegen beendet eine Einheit nicht."
    },
    "label": {
     "en": "stratigraphic event node",
@@ -10521,6 +10521,27 @@
     "ro": "Algebră de hărți",
     "fr": "Algèbre de cartes",
     "de": "Kartenalgebra"
+   }
+  },
+  "simulation": {
+   "label": {
+    "en": "Simulation",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Simulazione",
+    "el": "Προσομοίωση",
+    "he": "הדמיה",
+    "es": "Simulación",
+    "pl": "Symulacja",
+    "ro": "Simulare",
+    "fr": "Simulation",
+    "de": "Simulation"
    }
   },
   "coring": {

@@ -78,12 +78,12 @@ def test_is_comparable_to_in_the_connections():
 
 def test_em_ttl_and_visual_rules():
     ttl = (CFG / "em.ttl").read_text(encoding="utf-8")
-    assert 'owl:versionInfo "1.6.57"' in ttl
+    assert 'owl:versionInfo "1.6.58"' in ttl
     for term in ("em:isComparableTo\n    a owl:ObjectProperty , owl:SymmetricProperty",
                  "em:Assertion\n    a owl:Class", "em:comparisonRole\n    a owl:DatatypeProperty"):
         assert term in ttl
     rules = json.loads((CFG / "em_visual_rules.json").read_text(encoding="utf-8"))
-    assert rules["version"] in ("1.6.54", "1.6.55", "1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74", "1.6.75", "1.6.76") and "1.6.54" in rules["_changelog"]  # 1.6.55 MICRO-PT9; 1.6.56 MICRO-PT10
+    assert rules["version"] in ("1.6.54", "1.6.55", "1.6.56", "1.6.57", "1.6.58", "1.6.59", "1.6.60", "1.6.61", "1.6.62", "1.6.63", "1.6.64", "1.6.65", "1.6.66", "1.6.67", "1.6.68", "1.6.69", "1.6.70", "1.6.71", "1.6.72", "1.6.73", "1.6.74", "1.6.75", "1.6.76", "1.6.77") and "1.6.54" in rules["_changelog"]  # 1.6.55 MICRO-PT9; 1.6.56 MICRO-PT10
     st = rules["edge_style"]["is_comparable_to"]["style"]
     assert st["line_style"] == "dashed" and st["arrow"] is False
     rep = rules["node_styles"]["FunctionalUnitNodeGroup"]["pattern"]["representation"]

@@ -453,7 +453,7 @@ class StratigraphicEventNode(StratigraphicNode):
     node_type = "SE"
     def __init__(self, node_id, name, description=""):
         super().__init__(node_id, name, description)
-        self.symbol = "to be defined"
+        self.symbol = "hourglass, empty above and full below, teal (#2A8C8C), solid line"
         self.label = "stratigraphic event node"
         self.detailed_description = "A stratigraphic event is the process or event that leads to the formation or alteration of a stratigraphic unit. It is distinct from the unit itself, which represents the result or outcome of the event. The event can be thought of as a precursor and can be paired with its resulting unit to provide a more detailed temporal range. This allows for the documentation of both the initial moment of action (e.g., the start of construction, a collapse, or an incision) and the final state (the resulting unit that persists over time)."
 

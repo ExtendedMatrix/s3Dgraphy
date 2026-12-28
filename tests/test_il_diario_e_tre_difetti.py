@@ -41,7 +41,7 @@ def _types():
 
 def test_the_field_journal_is_a_type_of_document():
     doc = _types()
-    assert doc["metadata"]["version"] == "2.5"
+    assert doc["metadata"]["version"] in ("2.5", "2.6")
     assert "field_journal" in doc["metadata"]["changelog"]["2.5"]
     field = doc["document_types"]["field_documentation"]
     assert list(field["subtypes"]) == ["field_journal", "record_sheet", "excavation_report"]

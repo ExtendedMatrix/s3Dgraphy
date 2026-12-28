@@ -442,8 +442,8 @@ def dating_warnings(graph, *, index: Optional[EdgeIndex] = None) -> List[Dict[st
                                 "message": f"{_name(ix, nid)} {fmt(ms, me)} fuori dal container "
                                            f"{_name(ix, c)} {fmt(cs, ce)}",
                                 "fix": "follow_container"})
-    from .unit_life import moves, unit_life
-    for old in moves(graph, index=ix):
+    from .unit_life import closed_units, unit_life
+    for old in closed_units(graph, index=ix):
         for w in unit_life(graph, old, index=ix)["warnings"]:
             out.append({"rule": w["rule"], "id": old, "name": _name(ix, old), "other": w["other"],
                         "other_name": _name(ix, w["other"]), "message": w["message"], "fix": None})

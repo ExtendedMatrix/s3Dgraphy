@@ -787,7 +787,7 @@ class Graph:
                         'UT', 'UT0', 'district')
 
     #: Where a bound can come from, in :meth:`chronology`'s ``rule`` field.
-    CHRONOLOGY_RULES = ('written', 'cited', 'epoch', 'sub_epoch', 'continuity', 'successor', 'contained',
+    CHRONOLOGY_RULES = ('written', 'cited', 'epoch', 'sub_epoch', 'continuity', 'successor', 'event', 'contained',
                         'tpq', 'taq')
 
     def _chronology_nodes(self):
@@ -879,6 +879,15 @@ class Graph:
                        (:mod:`s3dgraphy.unit_life`, MICRO-COL6, E.D. 28 Dec
                        2026). Both born in one epoch and the newer undated:
                        the limit of that epoch, rule ``epoch``.
+        ``event``      MICRO-COL7: a dated stratigraphic event (SE) between the
+                       two — the END of the older unit (``changed_from``, or a
+                       BR linked to the event) is the year the event begins,
+                       the START of the newer the year it ends; source the SE,
+                       relation ``is_after`` (``unit_life`` through a BR). The
+                       event itself keeps the dates written on it (rule
+                       ``written``) and pushes its end as TPQ on what is above;
+                       it pushes no TAQ of its own: a unit below an event is not
+                       destroyed by it.
         ``cited``      the life of a SITE in a landscape (D-LG7, MICRO-LANDSCAPE-
                        ONTOLOGIA, 6 Nov 2026): computed from the studies cited
                        that took place there, never written. The studies live
@@ -963,16 +972,39 @@ class Graph:
         life_ix = self._life_ix
         # MICRO-COL6: what the rule «the newer unit closes the older» could not
         # decide, and an end written after the beginning of the newer (kept)
-        from .unit_life import moves, unit_life
-        for nid in moves(self, index=life_ix):
+        from .unit_life import closed_units, event_dates, unit_life
+        for nid in closed_units(self, index=life_ix):
             life = unit_life(self, nid, index=life_ix)
             for w in life["warnings"]:
-                sink.append(f"[chronology changed_from] {w['message_en']}.")
-            if life["status"] == "moved" and written_end.get(nid, life["end_value"]) > life["end_value"]:
+                tag = "event" if w["rule"].startswith("event_") else "changed_from"
+                sink.append(f"[chronology {tag}] {w['message_en']}.")
+            event = life["end_event"]
+            if event is not None:         # MICRO-COL7
+                if written_end.get(nid, life["end_value"]) != life["end_value"]:
+                    sink.append(f"[chronology event] '{getattr(life_ix.node(nid), 'name', None) or nid}' "
+                                f"declares absolute_time_end={written_end[nid]} but '{event['name']}', "
+                                f"which closes it, begins at {life['end_value']}. Keeping the declared value.")
+            elif life["status"] == "moved" and written_end.get(nid, life["end_value"]) > life["end_value"]:
                 old, new = (getattr(life_ix.node(x), "name", None) or x for x in (nid, life["successor"]))
                 sink.append(f"[chronology changed_from] '{old}' declares absolute_time_end="
                             f"{written_end[nid]} but '{new}', which changed from it, starts at "
                             f"{life['end_value']}. Keeping the declared value.")
+        # MICRO-COL7: the dates written on an event are its own (it is not a
+        # unit: no life, no epoch, only what it declares)
+        events = []
+        for node in self.get_nodes_by_type("SE"):
+            nid = node.node_id
+            dates = event_dates(self, nid, index=life_ix)
+            if dates[0] is None:
+                continue
+            events.append(node)
+            st = state.setdefault(nid, self._blank_bounds())
+            found = [self._base_bound(node, side) for side in ("start", "end")]
+            props = [f[2] if f is not None and f[1] == "written" else None for f in found]
+            for side, value, prop, other, written in (("start", dates[0], *props, written_start),
+                                                      ("end", dates[1], *reversed(props), written_end)):
+                self._set_bound(st, side, value, "written", prop or other, "has_property")
+                written[nid] = value
         epoch_iv = self._epoch_iv
         self._epoch_iv = None
         self._life_ix = None
@@ -1021,7 +1053,7 @@ class Graph:
             elif not continuities_of(self, nid, index=life_ix):
                 still_existing.add(nid)
         self._propagate_bounds(strat_nodes, state, written_start, written_end, sink,
-                               still_existing=still_existing)
+                               still_existing=still_existing, events=events)
 
         # Pass 4 (MICRO-LG3): the windows of life — a survival of a unit with
         # no birth, a membership in a dated functional unit. They move no
@@ -1056,7 +1088,7 @@ class Graph:
             if "contained" in st:
                 entry["contained"] = st["contained"]
             if nid in life_end and (st.get("end_relation") == "unit_life"
-                                    or st.get("end_rule") == "successor"
+                                    or st.get("end_rule") in ("successor", "event")
                                     or life_end[nid]["status"] == "still_existing"):
                 entry["end_life"] = life_end[nid]
             if nid in windows:
@@ -1158,8 +1190,11 @@ class Graph:
             # limit of an epoch. With no birth epoch, only a dated
             # continuity gives it an end.
             if side == "end":
-                from .unit_life import _continuity_date, continuities_of
+                from .unit_life import _continuity_date, continuities_of, unit_life
                 ix = getattr(self, "_life_ix", None)
+                life = unit_life(self, node.node_id, index=ix)
+                if life["end_event"] is not None:
+                    return float(life["end_value"]), "event", life["end_event"]["id"], "unit_life"
                 for br in continuities_of(self, node.node_id, index=ix):
                     from .resolvers.provenance import _ix as _pix
                     v = _continuity_date(self, br, _pix(self, ix))
@@ -1289,6 +1324,8 @@ class Graph:
         ix = getattr(self, "_life_ix", None)
         life = unit_life(self, node.node_id, index=ix)
         moved = life["status"] in MOVED
+        if side == "start" and life["start_event"] is not None:
+            return float(life["start_value"]), "event", life["start_event"]["id"], "is_after"
         if life["birth"] is None and not (moved and side == "end"):
             return None
 
@@ -1307,6 +1344,9 @@ class Graph:
         if store is not None:
             store[node.node_id] = {"status": life["status"], "why": life["why"],
                                    "end_kind": life["end_kind"]}
+        if life["end_event"] is not None:
+            return (float(life["end_value"]), "event", life["end_event"]["id"],
+                    "is_after" if moved else "unit_life")
         if life["status"] == "ended" and life["end_value"] is not None:
             return float(life["end_value"]), "continuity", life["continuity"], "unit_life"
         limit = life.get("end_limit_of")
@@ -1507,7 +1547,7 @@ class Graph:
         return resolve(self, node, get_rule(rule_id), default=default)
 
     def _propagate_bounds(self, strat_nodes, state, written_start, written_end, sink,
-                          still_existing=frozenset()):
+                          still_existing=frozenset(), events=()):
         """
         Propagate Terminus Post Quem (TPQ) and Terminus Ante Quem (TAQ) constraints
         with coherence checking (DP-32 Layer B, Hard paradox policy), on the
@@ -1535,6 +1575,10 @@ class Graph:
         no TAQ — it reaches today. The TAQ goes on through it to the more
         ancient units, and once per unit a ``[chronology still existing]``
         warning says the TAQ it did not take (the tightest).
+
+        ``events`` (MICRO-COL7): the dated stratigraphic events. What is above
+        an event begins no earlier than its END, the TPQ it pushes; it pushes no
+        TAQ — a unit below an event is not ended by it.
         """
         from .diagnostics import format_attribution
         spared = {}
@@ -1576,8 +1620,9 @@ class Graph:
              "more ancient", "TAQ"),
         )
         for side, adjacency, written, rule, tighter, wording, short in passes:
-            for node in strat_nodes:
-                value = state[node.node_id][side]
+            dated = {n.node_id for n in events} if side == "start" else ()
+            for node in [*strat_nodes, *(events if dated else ())]:
+                value = state[node.node_id]["end" if node.node_id in dated else side]
                 if value is None:
                     continue
 

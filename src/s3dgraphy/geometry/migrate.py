@@ -55,11 +55,13 @@ def _stable_id(key: str) -> str:
 
 
 def _is_legacy_proxy_edge(graph: Graph, edge) -> bool:
-    """A `has_semantic_shape` edge straight from a stratigraphic unit."""
+    """A `has_semantic_shape` edge straight from a stratigraphic unit. Not from
+    an event (SE): it is not a unit and has no proxy; its shape, the bodies that
+    move in its simulation, hangs off the event itself (MICRO-COL7)."""
     if getattr(edge, "edge_type", None) != _EDGE_HAS_SEMANTIC_SHAPE:
         return False
     source = graph.find_node_by_id(edge.edge_source)
-    return isinstance(source, StratigraphicNode)
+    return isinstance(source, StratigraphicNode) and getattr(source, "node_type", "") != "SE"
 
 
 def migrate_legacy_proxies(graph: Graph) -> Dict[str, Any]:

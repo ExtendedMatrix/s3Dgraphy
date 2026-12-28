@@ -80,6 +80,7 @@ _FS_MEDIA_TYPES = {
     "fbx": "model/fbx", "ply": "model/ply", "stl": "model/stl",
     "3ds": "model/x-3ds", "dae": "model/vnd.collada+xml",
     "usd": "model/vnd.usd", "usdz": "model/vnd.usdz+zip",
+    "abc": "application/x-alembic", "blend": "application/x-blender",
 }
 
 

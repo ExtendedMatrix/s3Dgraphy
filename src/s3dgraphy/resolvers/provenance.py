@@ -363,6 +363,13 @@ def _walk(graph, ix, node, nid, rule, seen) -> Dict[str, Any]:
     if v is not None:
         return _rec(v, "node", nid, [nid])
 
+    if nt == "SE" and rule.id in ("absolute_time_start", "absolute_time_end"):
+        # MICRO-COL7: one date alone is the whole event
+        from ..unit_life import event_dates
+        v = event_dates(graph, nid, index=ix)[0 if rule.id == "absolute_time_start" else 1]
+        if v is not None:
+            return _rec(v, "node", nid, [nid])
+
     kind = servile_kind(node)
     if kind == "servile":
         ms = masters_of(graph, nid, index=ix)
@@ -446,7 +453,11 @@ def _walk(graph, ix, node, nid, rule, seen) -> Dict[str, Any]:
 
     lanes = lane_epochs(ix, nid)
     if rule.id == "absolute_time_start" and _is_life_bearing(node):
-        from ..unit_life import is_real
+        from ..unit_life import birth_event, is_real
+        born = birth_event(graph, nid, index=ix)
+        if born is not None:
+            # MICRO-COL7: born when the event that produced it ends
+            return _rec(born["end"], "life", born["id"], [nid, born["id"]])
         if is_real(node):
             # MICRO-LG3: a real unit is born in its first epoch; an epoch it
             # survives in (observed in a campaign) is not its beginning

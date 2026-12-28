@@ -5,7 +5,7 @@ StratigraphicEventNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.100, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.101, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *An event that creates, modifies, or destroys a stratigraphic unit (e.g.*
 
@@ -28,9 +28,9 @@ StratigraphicEventNode
 Description
 -----------
 
-An event that creates, modifies, or destroys a stratigraphic unit (e.g. an earthquake causing a plaster collapse, an act of demolition, the start of construction). Distinct from the resulting unit itself: an SE is the PROCESS, the SU is the result. Can be enriched by a 3D simulation (em:RepresentationModel) of the event. May be paired with its resulting unit to provide a temporal range bracketing the action.
+An event that creates, modifies, or destroys a stratigraphic unit (e.g. an earthquake causing a plaster collapse, an act of demolition, the start of construction). Distinct from the resulting unit itself: an SE is the PROCESS, the SU is the result. A simulation of the event is a document, and the bodies that move in it are the shape of the event (has\_semantic\_shape), not a representation model. May be paired with its resulting unit to provide a temporal range bracketing the action. Its own dates, when it has them, date the passage: a unit the graph already says ends with it ends when the event begins, and the unit changed from it is born when the event ends. Being below an event does not end a unit.
 
-*Italiano*: Un evento che crea, modifica o distrugge un'unità stratigrafica (ad es. un terremoto che causa il crollo di un intonaco, un atto di demolizione, l'avvio di una costruzione). Distinto dall'unità risultante: un SE è il PROCESSO, la US è il risultato. Può essere arricchito da una simulazione 3D (em:RepresentationModel) dell'evento. Può essere accoppiato alla sua unità risultante per fornire un intervallo temporale che racchiude l'azione.
+*Italiano*: Un evento che crea, modifica o distrugge un'unità stratigrafica (ad es. un terremoto che causa il crollo di un intonaco, un atto di demolizione, l'avvio di una costruzione). Distinto dall'unità risultante: un SE è il PROCESSO, la US è il risultato. Una simulazione dell'evento è un documento, e i corpi che vi si muovono sono la forma dell'evento (has\_semantic\_shape), non un modello di rappresentazione. Può essere accoppiato alla sua unità risultante per fornire un intervallo temporale che racchiude l'azione. Le sue date, quando le ha, datano il passaggio: l'unità che il grafo dice già finita con lui finisce quando l'evento comincia, e l'unità che ne deriva (changed\_from) nasce quando l'evento finisce. Stare sotto un evento non fa finire un'unità.
 
 Fields
 ------

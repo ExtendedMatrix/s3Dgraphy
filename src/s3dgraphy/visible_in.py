@@ -91,7 +91,8 @@ class _Index:
 
     def is_unit(self, nid: str) -> bool:
         from .nodes.stratigraphic_node import StratigraphicNode
-        return isinstance(self.nodes.get(nid), StratigraphicNode)
+        # an event (SE) is not a unit: it is not visible in a model (MICRO-COL7)
+        return isinstance(self.nodes.get(nid), StratigraphicNode) and self.type(nid) != "SE"
 
     def is_rm(self, nid: str) -> bool:
         from .nodes.representation_node import RepresentationModelNode
