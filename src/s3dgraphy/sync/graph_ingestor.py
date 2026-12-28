@@ -1690,4 +1690,6 @@ _NON_STRAT_TYPES: frozenset[str] = frozenset({
     "SampleNode",
     # E.D. 23 Dec 2026: a bag of finds holds finds of a unit, it is not a unit.
     "FindsBagNode",
+    # MICRO-COL8: a working note is a text on the graph, not a unit.
+    "CommentNode",
 })

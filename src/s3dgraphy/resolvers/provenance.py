@@ -478,14 +478,18 @@ def _is_life_bearing(node) -> bool:
 def provenance_table(graph, ids: Optional[Sequence[str]] = None,
                      rules: Sequence[str] = ("absolute_time_start", "absolute_time_end",
                                              "author", "license", "embargo")) -> Dict[str, Dict[str, Any]]:
-    """``{node_id: {rule_id: provenance}}`` for ``ids`` (every node when None),
-    one edge index for the whole pass. What a client shows as «proprio /
+    """``{node_id: {rule_id: provenance}}`` for ``ids`` (every node when None,
+    the working notes aside), one edge index for the whole pass. What a client shows as «proprio /
     ereditato da <nodo>»."""
     from .property_resolver import get_rule
     ix = EdgeIndex(graph)
     rs = [get_rule(r) for r in rules]
     out: Dict[str, Dict[str, Any]] = {}
-    for nid in (ids if ids is not None else list(ix.nodes)):
+    if ids is None:
+        from ..notes import note_ids
+        notes = note_ids(graph)
+        ids = [nid for nid in ix.nodes if nid not in notes]
+    for nid in ids:
         node = ix.node(nid)
         if node is None:
             continue

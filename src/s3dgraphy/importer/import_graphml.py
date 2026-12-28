@@ -27,6 +27,7 @@ import json
 
 # Yworks XML namespace (used when scanning y:ImageNode elements)
 _Y_NS = '{http://www.yworks.com/xml/graphml}'
+_G_NS = '{http://graphml.graphdrawing.org/xmlns}'
 
 # IMPKEYS · header-key aliases → canonical keys (single normalisation point).
 # The graphml header vocabulary (e.g. "Site [ID:GT16; LICENCE:CC-BY; ...]") is
@@ -159,6 +160,16 @@ _S3D_PHYSICAL_RELATIONS_ATTR_NAME = "_s3d_physical_relations"
 # qualia get re-imported as opaque label strings.
 _S3D_PROPERTY_METADATA_ATTR_NAME = "_s3d_property_metadata"
 
+#: MICRO-COL8 · what a yellow box cannot say of a note: state, date, author
+_S3D_NOTES_ATTR_NAME = "_s3d_notes"
+#: The yellows of a note (yEd's palette, and what people type), and the box
+#: shapes one is drawn with. A yellow node of another shape is not a note.
+_NOTE_FILLS = ('#FFCC00', '#FFFF00', '#FFFF99')
+_NOTE_SHAPES = ('rectangle', 'rectangle3d', 'roundrectangle')
+#: The borders of the units drawn as a box in the EM palette (US and TSU, USD):
+#: a box with one of them is a unit, whatever its fill.
+_UNIT_BOX_BORDERS = ('#9B3333', '#D86400')
+
 #: The properties a document's `data` does NOT copy (1.6.38): its dating lives
 #: only in its PropertyNode. See GraphMLImporter._enrich_canonical_documents.
 _DATED_IN_THEIR_PROPERTY = frozenset({"absolute_time_start", "absolute_time_end"})
@@ -195,6 +206,8 @@ class GraphMLImporter:
         # E2 — occurrence counter per deterministic-id key, so homonyms at the
         # same coordinates are numbered by document order instead of colliding.
         self._det_id_counts = {}
+        # MICRO-COL8 — the yEd ids of the notes
+        self._note_originals = set()
 
     # --- Deterministic ids (E2) --------------------------------------------
 
@@ -622,6 +635,9 @@ class GraphMLImporter:
             from ..hdto import propose_study_code
             propose_study_code(self.graph)
 
+        # MICRO-COL8 · the notes: state, date, author, and where they are drawn
+        self._finish_notes(tree)
+
         # MICRO-PX10 · a space at the ends of a unit's name is a typo: it goes
         # (yEd keeps «US12 » as typed), noted in the log only
         from ..names import trim_unit_names
@@ -942,6 +958,12 @@ class GraphMLImporter:
                     # Get the source and target nodes for edge type enhancement
                     source_node = self.graph.find_node_by_id(source_uuid)
                     target_node = self.graph.find_node_by_id(target_uuid)
+
+                    # MICRO-COL8 · a line drawn TOWARDS a note: the note speaks
+                    if getattr(target_node, 'node_type', None) == 'comment' and \
+                            getattr(source_node, 'node_type', None) != 'comment':
+                        source_uuid, target_uuid = target_uuid, source_uuid
+                        source_node, target_node = target_node, source_node
 
                     # Enhance the edge type based on node types
                     enhanced_edge_type = self.enhance_edge_type(base_edge_type, source_node, target_node)
@@ -1470,6 +1492,108 @@ class GraphMLImporter:
                   + (f", skipped {skipped_missing} (unknown node_id)"
                      if skipped_missing else ""))
 
+    # ── the working notes (MICRO-COL8) ──────────────────────────────────────
+
+    @staticmethod
+    def _is_note_element(node_element, yellow, shape, border=None):
+        """A note is a yEd note (``UMLNoteNode``, whatever its colour) or a
+        YELLOW box without the border of a unit: the colour alone is not
+        enough, a yellow hexagon is something else somebody coloured."""
+        if node_element.find(f'./{_G_NS}data/{_Y_NS}UMLNoteNode') is not None:
+            return True
+        return (yellow and str(shape or '').lower() in _NOTE_SHAPES
+                and str(border or '').upper()[:7] not in _UNIT_BOX_BORDERS)
+
+    def _process_note(self, node_element, original_id, custom_fields):
+        """The note as a CommentNode: its text as it is written (line breaks
+        kept), open, without a date. What it is about comes from its edges."""
+        from ..nodes.comment_node import CommentNode
+        from ..notes import OPEN
+        label = node_element.find(f'./{_G_NS}data//{_Y_NS}NodeLabel')
+        text = ((label.text if label is not None else '') or '').strip()
+        described = self.key_map['node'].get('description')
+        for data in node_element.findall(f'./{_G_NS}data') if described else ():
+            more = (data.text or '').strip() if data.get('key') == described else ''
+            if more and more != text:
+                text = f"{text}\n\n{more}" if text else more
+        emid = custom_fields.get('EMID')
+        x, y = self._node_xy(node_element)
+        if emid and emid not in self.id_mapping.values():
+            uuid_id = emid
+        else:
+            uuid_id = self._deterministic_id('node_dup_emid' if emid else 'node', *([emid] if emid else []),
+                                             text, x, y)
+        self.id_mapping[original_id] = uuid_id
+        self._note_originals.add(original_id)
+        node = CommentNode(uuid_id, description=text, data={'state': OPEN})
+        node.attributes['original_id'] = original_id     # for the patcher
+        if custom_fields.get('URI'):
+            node.attributes['URI'] = custom_fields['URI']
+        self.graph.add_node(node)
+
+    def _finish_notes(self, tree):
+        """Once everything is read: what the side channel says of the notes
+        (state, date, authors, what they are about that yEd cannot link), and
+        where each was drawn."""
+        from ..notes import set_note_boxes
+        self._restore_notes_from_side_channel(tree)
+        if not self._note_originals:
+            return
+        rects, groups = {}, {}
+        for el in tree.findall(f'.//{_G_NS}node'):
+            oid = self.getnode_id(el)
+            uid = self.id_mapping.get(oid)
+            geom = el.find(f'./{_G_NS}data//{_Y_NS}Geometry')
+            if uid is None or uid in rects or geom is None or self._check_node_type(el) == 'node_swimlane':
+                continue
+            rects[uid] = {'x': geom.get('x'), 'y': geom.get('y'),
+                          'w': geom.get('width'), 'h': geom.get('height')}
+            if oid in self._note_originals:
+                parent = self.id_mapping.get(self._original_parent_of.get(oid))
+                if parent is not None and self.graph.find_node_by_id(parent) is not None:
+                    groups[uid] = parent
+        set_note_boxes(self.graph, rects, groups)
+
+    def _restore_notes_from_side_channel(self, tree):
+        """``_s3d_notes``, written by the GraphML exporter: what a yellow box
+        cannot say. A file without it (every EM 1.5 one) has open notes."""
+        import json
+        from ..nodes.author_node import AuthorAINode, AuthorNode
+        key = next((k.get('id') for k in tree.findall(f'.//{_G_NS}key')
+                    if k.get('attr.name') == _S3D_NOTES_ATTR_NAME), None)
+        el = next((d for d in tree.findall(f'.//{_G_NS}data') if d.get('key') == key), None) if key else None
+        if el is None or not (el.text or '').strip():
+            return
+        try:
+            payload = json.loads(el.text)
+        except ValueError:
+            self.graph.add_warning("the notes' own data in this GraphML is not readable: "
+                                   "their state, date and author are lost")
+            return
+        for a in payload.get('authors') or []:
+            if self.graph.find_node_by_id(a.get('id')) is None:
+                cls = AuthorAINode if a.get('type') == 'author_ai' else AuthorNode
+                node = cls(node_id=a['id'], name=a.get('name') or '')
+                node.description = a.get('description') or ''
+                node.data = dict(a.get('data') or {})
+                self.graph.add_node(node)
+        for rec in payload.get('notes') or []:
+            note = self.graph.find_node_by_id(rec.get('id'))
+            if getattr(note, 'node_type', None) != 'comment':
+                continue                      # taken away in yEd: it stays away
+            note.name = rec.get('name') or ''
+            note.data.update(rec.get('data') or {})
+            for e in rec.get('edges') or []:
+                target = self.graph.find_node_by_id(e.get('target'))
+                if target is None:
+                    # a document drawn as copies has the copies' ids: by its
+                    # name, when it is the only one of its type
+                    same = [n for n in self.graph.nodes if e.get('target_name')
+                            and n.name == e['target_name'] and n.node_type == e.get('target_type')]
+                    target = same[0] if len(same) == 1 else None
+                if target is not None and self.graph.find_edge_by_id(e.get('id')) is None:
+                    self.graph.add_edge(e['id'], note.node_id, target.node_id, e['type'])
+
     def process_node_element(self, node_element):
         """
         Processa un elemento nodo dal file GraphML e lo aggiunge al grafo.
@@ -1489,14 +1613,27 @@ class GraphMLImporter:
             #print(f"Skipping already processed node with original ID: {original_id}")
             return
 
-        # Salta nodi commento/nota di yEd (sfondo giallo, non sono nodi EM)
-        _nodename_for_id, _, _, _, _, fillcolor, _, _ = self.EM_extract_node_name(node_element)
-        if fillcolor and fillcolor.upper() in ('#FFCC00', '#FFFF00', '#FFFF99'):
-            print(f"[GraphML Parser] Skipping comment/note node: '{_nodename_for_id}' (fill={fillcolor})")
-            return
+        _nodename_for_id, _, _, _shape_for_note, _, fillcolor, _border_for_note, _ = self.EM_extract_node_name(node_element)
+        yellow = (fillcolor or '').upper()[:7] in _NOTE_FILLS
 
         # Estrai campi custom EMID e URI
         custom_fields = self.extract_custom_fields(node_element, 'node')
+
+        # MICRO-COL8 · a working note (the Comment Node of the EM manual): a
+        # yEd note, or a yellow BOX. Until 28 Dec 2026 every yellow node was
+        # skipped, with its edges.
+        if self._is_note_element(node_element, yellow, _shape_for_note, _border_for_note):
+            self._process_note(node_element, original_id, custom_fields)
+            return
+        if yellow:
+            # Yellow, but drawn as something else (in the Basilica, hexagons
+            # with relations): not a note, and left out as it always was —
+            # now said. Whether it is a unit is the author's to say.
+            self.graph.add_warning(
+                f"'{_nodename_for_id}' is yellow but is not a note (it is drawn as "
+                f"{_shape_for_note or 'something else'}): left out with its connections. "
+                f"Give it the colour of its type if it is a node of the graph.")
+            return
 
         # FASE 3: Se esiste EMID, riutilizzalo come UUID, altrimenti generane uno
         # DETERMINISTICO (E2) — mai casuale, o il re-import non è riproducibile.
@@ -2004,7 +2141,8 @@ class GraphMLImporter:
                     self.extract_epochs(subnode, self.graph)
 
                 # Qui devi usare la mappatura UUID per creare l'arco
-                if subnode_original_id in self.id_mapping:
+                if subnode_original_id in self.id_mapping \
+                        and subnode_original_id not in self._note_originals:  # drawn there, not a member
                     subnode_uuid = self.id_mapping[subnode_original_id]
 
                     # Creare l'arco appropriato in base al tipo di gruppo
@@ -2107,7 +2245,8 @@ class GraphMLImporter:
                     self.extract_epochs(subnode, self.graph)
 
                 # Crea edge is_part_of: figlio -> container
-                if subnode_original_id in self.id_mapping:
+                if subnode_original_id in self.id_mapping \
+                        and subnode_original_id not in self._note_originals:  # drawn there, not a member
                     subnode_uuid = self.id_mapping[subnode_original_id]
                     edge_id = f"{subnode_uuid}_is_part_of_{uuid_id}"
                     try:
@@ -3542,6 +3681,10 @@ class GraphMLImporter:
         """
         if not source_node or not target_node:
             return edge_type
+
+        # MICRO-COL8 · any line that touches a note says what the note is about
+        if getattr(source_node, 'node_type', None) == 'comment':
+            return 'is_about'
 
         stratigraphic_types = self._stratigraphic_types()
 

@@ -779,6 +779,9 @@ class GraphMLExporter:
             # re-derive has_author / has_license / has_embargo from
             # the group at load time.
 
+        # 7c. MICRO-COL8 · the working notes, once every other box has a place
+        self._add_notes(root, graph_elem, swimlane_graph, swimlane_id, activity_graph_of)
+
         # 8. Generate US → ParadataNodeGroup dashed edges
         logger.debug("Generating US→ParadataNodeGroup edges...")
         for group_data in paradata_groups:
@@ -802,7 +805,9 @@ class GraphMLExporter:
 
         for edge in export_edges:
             edge_xml = edge_gen.generate_edge(
-                edge, edge_prefix=swimlane_id
+                edge, edge_prefix=swimlane_id,
+                # a note's line keeps its id
+                edge_uuid=edge.edge_id if edge.edge_type == 'is_about' else None
             )
             if edge_xml is not None:
                 swimlane_graph.append(edge_xml)
@@ -845,6 +850,41 @@ class GraphMLExporter:
         logger.info(f"  - Total edges exported: {len(export_edges)}")
         logger.info(f"  - Internal PD edges: {internal_edge_total}")
         logger.info(f"  - ParadataGroups: {len(paradata_groups)}")
+
+    def _add_notes(self, root, graph_elem, swimlane_graph, swimlane_id, activity_graph_of) -> int:
+        """The notes (MICRO-COL8): a yellow box each, by the node it stood by,
+        and in the side channel what a box cannot say. A note goes back in the
+        activity box it was drawn in; that is a place, not a membership."""
+        from ...notes import ABOUT, DRAWING, is_note
+        from .notes_xml import note_element, note_rect, notes_payload, write_payload
+        notes = [n for n in self.graph.nodes if is_note(n)]
+        if not notes:
+            return 0
+        g, y = '{http://graphml.graphdrawing.org/xmlns}', '{http://www.yworks.com/xml/graphml}'
+        nested = self.id_manager.uuid_to_nested
+        corners = {}
+        for el in swimlane_graph.iter(f'{g}node'):
+            geom = el.find(f'./{g}data//{y}Geometry')
+            if geom is not None:
+                corners[el.get('id')] = (float(geom.get('x') or 0), float(geom.get('y') or 0))
+        about = {}
+        for e in self.graph.edges:
+            if e.edge_type == ABOUT and nested.get(e.edge_target) in corners:
+                about.setdefault(e.edge_source, e.edge_target)
+        spare_y = 60.0
+        for note in notes:
+            rect = note_rect(note, lambda nid: corners.get(nested.get(nid)),
+                             about.get(note.node_id), (-260.0, spare_y))
+            if rect[0] == -260.0:
+                spare_y += rect[3] + 20.0
+            group = ((note.attributes or {}).get(DRAWING) or {}).get('group')
+            slot, slot_id = ((activity_graph_of[group], nested[group]) if group in activity_graph_of
+                             else (swimlane_graph, swimlane_id))
+            slot.append(note_element(ET, note, self.id_manager.get_nested_id(note.node_id, slot_id),
+                                     rect, emid_key='d7', graphics_key='d6'))
+        write_payload(ET, root, graph_elem, notes_payload(
+            self.graph, lambda e: e.edge_type == ABOUT and e.edge_target in nested))
+        return len(notes)
 
     def _write_physical_relations_data(self, graph_elem: ET.Element,
                                        canvas: CanvasGenerator) -> int:

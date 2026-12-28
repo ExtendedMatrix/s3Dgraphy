@@ -1130,7 +1130,9 @@ def hdt_only(graph: Any) -> Dict[str, Any]:
     in the
     ring of an HC1 or of a valued work (dates and their chain, authors,
     identified works). ``only`` true when there is a centre and nothing is
-    outside."""
+    outside. A working note is not looked at (MICRO-COL8)."""
+    from .notes import without_notes
+    graph = without_notes(graph)
     centre = hdt_centre(graph)
     if centre is None:
         return {"only": False, "centre": None,

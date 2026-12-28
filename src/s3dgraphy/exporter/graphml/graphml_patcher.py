@@ -31,7 +31,9 @@ from ...nodes.group_node import GroupNode, ParadataNodeGroup, ActivityNodeGroup,
 from ...nodes.epoch_node import EpochNode
 from ...nodes.base_node import Node
 from ...edges.edge import Edge
+from ...notes import ABOUT, is_note
 from . import palette_resources
+from .notes_xml import note_element, note_rect, notes_payload, write_payload
 from .paradata_image_generator import ParadataImageNodeGenerator
 
 
@@ -65,6 +67,7 @@ EDGE_TYPE_TO_LINE_STYLE = {
     'is_bonded_to': ('line', '2.0'),
     'is_physically_equal_to': ('line', '2.0'),
     'generic_connection': ('line', '1.0'),
+    'is_about': ('dashed', '1.0'),      # a working note → what it speaks of
 }
 
 # Structural/derived edge types: these should NOT be exported as <edge> elements.
@@ -396,6 +399,12 @@ class GraphMLPatcher:
                 continue
 
             changed = False
+
+            if is_note(node):
+                # MICRO-COL8 · a note's text is what its box says
+                self._update_note(node, node_elem)
+                updated += 1
+                continue
 
             # Update description field
             if description_key and hasattr(node, 'description') and node.description:
@@ -814,12 +823,52 @@ class GraphMLPatcher:
             return self._create_paradata_image_node_xml(node, "EmbargoNode", xml_id, x, y)
         elif isinstance(node, ParadataNodeGroup):
             return self._create_paradata_group_xml(node, xml_id, x, y)
+        elif is_note(node):
+            about = next((e.edge_target for e in self.graph.edges
+                          if e.edge_type == ABOUT and e.edge_source == node.node_id), None)
+            return note_element(ET, node, xml_id,
+                                note_rect(node, self._corner_of, about, (x, y)),
+                                emid_key=self.key_map['node'].get('EMID'),
+                                graphics_key=self.key_map['node'].get('nodegraphics'))
         elif isinstance(node, EpochNode):
             # Epoch nodes are part of the swimlane structure, skip
             return None
         else:
             print(f"[GraphMLPatcher] Skipping unsupported node type: {node_type}")
             return None
+
+    def _corner_of(self, node_uuid: str) -> Optional[Tuple[float, float]]:
+        """The top-left corner of a node of the file, by its graph id."""
+        xml_id = self._resolve_node_xml_id(node_uuid)
+        elem = self._find_xml_node_by_id(xml_id) if xml_id else None
+        geom = elem.find(f'./{{{NS_GRAPHML}}}data//{{{NS_Y}}}Geometry') if elem is not None else None
+        if geom is None:
+            return None
+        return float(geom.get('x') or 0), float(geom.get('y') or 0)
+
+    def _update_note(self, node: Node, node_elem: ET.Element):
+        """The text of a note in its box; the description of the yEd node, that
+        the import joined to it, is emptied (else it would be read twice)."""
+        keys = self.key_map['node']
+        if keys.get('EMID'):
+            self._set_data_element(node_elem, keys['EMID'], node.node_id)
+        label = node_elem.find(f'./{{{NS_GRAPHML}}}data//{{{NS_Y}}}NodeLabel')
+        if label is None or (label.text or '').strip() == (node.description or '').strip():
+            return
+        label.text = node.description or ''
+        described = keys.get('description')
+        if described and self._get_data_element(node_elem, described) is not None:
+            self._set_data_element(node_elem, described, '')
+
+    def _write_notes(self):
+        """The state, the date and the author of the notes (their side channel)."""
+        graph_elem = self.root.find(f'{{{NS_GRAPHML}}}graph')
+        if graph_elem is None:
+            return
+        epochs = {n.node_id for n in self.graph.nodes if isinstance(n, EpochNode)}
+        write_payload(ET, self.root, graph_elem, notes_payload(
+            self.graph, lambda e: e.edge_type == ABOUT and e.edge_target not in epochs
+            and self._resolve_node_xml_id(e.edge_target) is not None))
 
     def _create_stratigraphic_node_xml(self, node: StratigraphicNode,
                                         xml_id: str,
@@ -1772,6 +1821,7 @@ class GraphMLPatcher:
         nodes_updated = self.update_existing_nodes()
         nodes_added = self.add_new_nodes()
         edges_added = self.add_new_edges()
+        self._write_notes()
         self.ensure_svg_resources()
         self.save(output_path)
         return nodes_updated, nodes_added, edges_added, problems

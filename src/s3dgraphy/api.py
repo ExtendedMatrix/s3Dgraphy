@@ -24,7 +24,7 @@ import math
 import re
 import tempfile
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 # Type-only alias; avoid importing submodules at module load (keeps this import
 # cheap and cycle-free). Real classes are imported lazily inside the ops.
@@ -764,14 +764,17 @@ def pin_project_version(container, *, at: Optional[str] = None) -> Dict[str, Any
 
 def container_to_ttl(container, path: str, *, base_uri: Optional[str] = None,
                      format: str = "turtle", mode: str = "round_trip",
-                     include_unvalidated: bool = False) -> str:
+                     include_unvalidated: bool = False,
+                     include_notes: bool = False) -> str:
     """Project → RDF: every member graph plus `prov:wasRevisionOf` / version.
 
-    `mode` and `include_unvalidated` as in :func:`project_ttl`: the round trip
-    carries everything, ``publish`` is the exit towards others."""
+    `mode`, `include_unvalidated` and `include_notes` as in :func:`project_ttl`:
+    the round trip carries everything but the working notes, that go out only
+    when asked; ``publish`` is the exit towards others."""
     from .exporter.rdf_exporter import RDFExporter
     kwargs: Dict[str, Any] = {"format": format, "mode": mode,
-                              "include_unvalidated": include_unvalidated}
+                              "include_unvalidated": include_unvalidated,
+                              "include_notes": include_notes}
     if base_uri:
         kwargs["base_uri"] = base_uri
     return RDFExporter(path, **kwargs).export_container(container)
@@ -2479,7 +2482,8 @@ def unused_detached(graph: Graph, ids: Optional[Sequence[str]] = None) -> Dict[s
 # ── project → TTL / RDF ────────────────────────────────────────────────────────
 def project_ttl(graph: Graph, *, base_uri: Optional[str] = None,
                 fmt: str = "turtle", mode: str = "round_trip",
-                include_unvalidated: bool = False) -> str:
+                include_unvalidated: bool = False,
+                include_notes: bool = False) -> str:
     """Project a Graph to RDF and return it as a string (default Turtle).
 
     `mode` picks which of the two RDF readings you want: ``round_trip``
@@ -2492,6 +2496,9 @@ def project_ttl(graph: Graph, *, base_uri: Optional[str] = None,
     accepted with ``publish``. The policy lives in :mod:`s3dgraphy.dissemination`
     and :mod:`s3dgraphy.ai_validation`; publishing is deliberate, so it is never
     the default.
+
+    ``include_notes``: the working notes (CommentNode) are left out in both
+    modes unless asked (MICRO-COL8; :data:`s3dgraphy.dissemination.INCLUDE_NOTES`).
 
     Raises :class:`MissingDependency` if rdflib is not installed."""
     try:
@@ -2506,16 +2513,68 @@ def project_ttl(graph: Graph, *, base_uri: Optional[str] = None,
         export_single_graph_to_rdf(
             graph, str(tmp_path), format=fmt,
             base_uri=base_uri or DEFAULT_BASE_URI, mode=mode,
-            include_unvalidated=include_unvalidated)
+            include_unvalidated=include_unvalidated, include_notes=include_notes)
         return tmp_path.read_text(encoding="utf-8")
     finally:
         tmp_path.unlink(missing_ok=True)
 
 
-def emjson_to_ttl(doc: EmJson, *, base_uri: Optional[str] = None) -> str:
+def emjson_to_ttl(doc: EmJson, *, base_uri: Optional[str] = None,
+                  include_notes: bool = False) -> str:
     """Convenience: load an em.json doc and project it to Turtle."""
     graph, _warnings = load_emjson(doc)
-    return project_ttl(graph, base_uri=base_uri)
+    return project_ttl(graph, base_uri=base_uri, include_notes=include_notes)
+
+
+# ── the working notes (MICRO-COL8, E.D. 28 Dec 2026) ───────────────────────────
+def notes(graph: Graph, *, state: Optional[str] = None) -> List[Dict[str, Any]]:
+    """The working notes of a graph, for the warnings and the table: per note
+    ``{id, title, text, state, date, authors, about: [{id, name, node_type,
+    epochs}], removed, elsewhere, attached}``; ``state`` = ``open`` or
+    ``resolved`` keeps only those. See :func:`s3dgraphy.notes.notes`."""
+    from .notes import notes as _notes
+    return _notes(graph, state=state)
+
+
+def add_note(graph: Graph, text: str, about: Iterable[str] = (), *,
+             author: Optional[str] = None, date: Optional[str] = None,
+             state: str = "open", note_id: Optional[str] = None):
+    """A new note, about any nodes or none. See :func:`s3dgraphy.notes.add_note`."""
+    from .notes import add_note as _add
+    return _add(graph, text, about, author=author, date=date, state=state, note_id=note_id)
+
+
+def set_note_state(graph: Graph, note_id: str, state: str):
+    """Open or resolve a note (``open`` | ``resolved``)."""
+    from .notes import set_state as _set
+    return _set(graph, note_id, state)
+
+
+def attach_note(graph: Graph, note_id: str, node_id: str):
+    """The note is about one more node (``is_about``)."""
+    from .notes import attach as _attach
+    return _attach(graph, note_id, node_id)
+
+
+def detach_note(graph: Graph, note_id: str, node_id: Optional[str] = None) -> int:
+    """The note is no longer about ``node_id``, or about anything."""
+    from .notes import detach as _detach
+    return _detach(graph, note_id, node_id)
+
+
+def write_notes(graph: Graph, path: str, *, state: Optional[str] = None) -> int:
+    """The table of the notes in an ``.xlsx`` or ``.csv`` file, the columns of
+    :data:`s3dgraphy.notes.COLUMNS`. → how many notes."""
+    from .notes import write_notes as _write
+    return _write(graph, path, state=state)
+
+
+def note_boxes(graph: Graph) -> Dict[str, Dict[str, Any]]:
+    """Where the notes read from a GraphML were drawn: their size and their
+    offset from the node they stood by, for the caller's own layout. See
+    :func:`s3dgraphy.notes.note_boxes`."""
+    from .notes import note_boxes as _boxes
+    return _boxes(graph)
 
 
 # ── GraphML interop ────────────────────────────────────────────────────────────
@@ -2549,8 +2608,14 @@ def graphml_to_graph(graphml: "str | bytes", *, graph_id: str = "imported_graph"
 
 
 def emjson_to_graphml(doc: EmJson) -> str:
-    """Convenience: load an em.json doc and serialize it to GraphML."""
+    """Convenience: load an em.json doc and serialize it to GraphML. The boxes
+    of its working notes keep the size and the place, beside their node, that
+    the document's layout gives them."""
     graph, _warnings = load_emjson(doc)
+    from .notes import set_note_boxes
+    section = (doc.get("graphs") or {}).get(graph.graph_id) if isinstance(doc.get("graphs"), dict) else None
+    layout = (section or {}).get("layout") or doc.get("layout") or {}
+    set_note_boxes(graph, layout.get("positions") or {})
     return graph_to_graphml(graph)
 
 
@@ -4059,6 +4124,14 @@ def zenodo_deposit_form(manifest: Dict[str, Any], **kwargs) -> Dict[str, Any]:
     See :func:`s3dgraphy.places.manifest.zenodo_deposit`."""
     from .places.manifest import zenodo_deposit
     return zenodo_deposit(manifest, **kwargs)
+
+
+def deposit_copy(em_json: str, target: str) -> Dict[str, Any]:
+    """The em.json without its working notes, written in ``target``, for the
+    ``copy`` of :func:`zenodo_deposit_form`. See
+    :func:`s3dgraphy.places.manifest.deposit_copy`."""
+    from .places.manifest import deposit_copy as _copy
+    return _copy(em_json, target)
 
 
 # ── resource layer (R0: stable-ID resolver seam) ──────────────────────────────

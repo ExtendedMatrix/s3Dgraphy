@@ -21,6 +21,7 @@ EDGE_TYPE_TO_LINE_STYLE = {
     'has_data_provenance': ('dashed', 2.0),       # Provenance: dashed
     'extracted_from': ('dashed', 2.0),            # Provenance: dashed
     'has_property': ('line', 1.0),                # Property connection: thin
+    'is_about': ('dashed', 1.0),                  # Note → what it speaks of
     'has_paradata_nodegroup': ('dashed', 2.0),    # US → ParadataGroup: dashed
     'is_in_paradata_nodegroup': ('line', 1.0),    # Node → Group (automatic)
     'has_first_epoch': ('line', 1.0),             # Epoch connection

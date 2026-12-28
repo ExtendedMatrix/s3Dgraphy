@@ -662,8 +662,9 @@ def remove_cascade(graph, node_id: str) -> Dict[str, Any]:
 # ── the old source after a correction (MICRO-MIS2 point 2) ───────────────────
 
 #: the edges that do NOT make their source a user of their target: a node's
-#: membership of a group, and the mark of the sheet it is drawn on
-_NOT_A_USE = frozenset({IN_GROUP, HAS_GROUP})
+#: membership of a group, and the mark of the sheet it is drawn on; and a
+#: working note about it (MICRO-COL8: a note is not a datum)
+_NOT_A_USE = frozenset({IN_GROUP, HAS_GROUP, "is_about"})
 
 
 def unused_detached(graph, ids: Optional[Iterable[str]] = None) -> Dict[str, Any]:

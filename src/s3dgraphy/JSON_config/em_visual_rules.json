@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.77",
+  "version": "1.6.78",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -87,6 +87,7 @@
     "1.6.72": "THE GLYPHS OF HDT-O, APPROVED (MICRO-PT77, E.D. 19 Dec 2026: «concordo con tutte le proposte e con i glifi»). The five square plates of the HDT-O families (hdto:physical, hdto:conceptual, hdto:information, hdto:event, hdto:entity) leave src/2D/bozze/ for src/2D/hdto/, without the word BOZZA: 2d_glyphs drops `draft` on them and their `source` is the definitive file; the HDT-O sheet (docs/glyphs/hdto-glyphs.{svg,pdf}) shows them and the drafts sheet is withdrawn. The CIDOC family glyphs of PT66 stay drafts. No key renamed, no drawing changed.",
     "1.6.71": "THE GLYPHS OF HDT-O, AS DRAFTS (MICRO-PT75, E.D. 19 Dec 2026: «tutte le classi e proprietà HDT-O devono stare dentro s3Dgraphy, come avviene per tutto il CIDOC, con i suoi glifi»). HDT-O 1.1 enters the CIDOC registry whole (nodes 1.6.81): an HDT-O class is drawn in the SQUARE plate of the HDT-O layer. cidoc_glyphs gains `hdto_classes` (the seven HDT-O classes that already have their glyph keep it: HC1, HC2, HC9, HC10, HC12, HC13, HC16) and `hdto_families` (five DRAFT plates, src/2D/bozze/hdto_<family>.svg: the CIDOC family pictogram of PT66 inside the square — physical for HC3, conceptual for HC4, information for HC5–HC8, HC14, HC15, HC18, event for HC11, HC17, HC19, HC20, entity as fallback). 2d_glyphs gains hdto:physical, hdto:conceptual, hdto:information, hdto:event, hdto:entity (glyphs_from_svg reads the table). The node types TangibleHeritageEntityNode (node_type hdto:HC3_Tangible_Heritage_Entity) and IntangibleHeritageEntityNode (hdto:HC4_…) are drawn this way: their node_type is the class. ADDITIVE: no key renamed, no style changed.",
     "1.6.75": "THE CLOSED WORK IS A NODE, THE BORDER SAYS THREE THINGS (MICRO-PT96, decisions of E.D. 22 Dec 2026 on the sketch «la cornice chiusa diventa un nodo»). `render_modes.work_crown.frame`: the gold of a crowned work is a SECOND, outer line (#c9a227, 3 px out, 2.4 px, solid) — it no longer replaces the border, which keeps the evidence's colour and the life's line (until now the gold lived only in EMStudio's code, FRAME_GOLD). `render_modes.work_life`: the line of a work's border is its LIFE — declared full, proposed dashed, missing dotted — and its colour the evidence (node_styles.FunctionalUnitNodeGroup.evidence_modifiers, the work's own from s3dgraphy.functional_units.work_evidence, sub-works included); the dotted line of the `symbol` modifier is not used for a work (grey and nothing else). `render_modes.work_closed`: a work closed in the Matrix is ONE node (pill) in the lane where it is born, its members, parts and paradata inside, one line per unit outside and per direction with ×N, physical relations keeping their style, the units in between with an amber dashed stroke (#b56a00), a life over more epochs drawn with the continuity node's sign (node_styles.BR, nothing written), nested works drawn once. Declarations only: EMStudio's Matrix (frames, closed works) and the Work facet's bands read them. ADDITIVE.",
+    "1.6.78": "THE NOTE (MICRO-COL8, E.D. 28 Dec 2026, 10:27). node_styles.NOTE: the CommentNode is a yellow BOX with its text written in it, as in the EM manual, pale (#FFF2B3) so that the text is read and the box does not outweigh the units; `resizable`: its width and height are the user's, kept in the layout. The box is the sign on the canvas; `2d_file_vect` is its icon for the menus and the lists, a DRAFT (src/2D/bozze/note.svg) to be approved by E.D. In GraphML it keeps the yellow of the EM palette, #FFCC00 (`graphml_fill`), the colour every EM 1.5 file has. No 3D.",
     "1.6.77": "THE EVENT IS AN HOURGLASS, AND THE SIMULATION IS A PROCESS (MICRO-COL7, E.D. 28 Dec 2026). (1) SE: src/2D/SE.svg redrawn, two triangles touching at the vertex, the upper empty (white), the lower full, border and fill #2A8C8C, solid line: a before, an after and the time between, whatever the event. The same sign in the icon and in the graph: node_styles.SE.style.shape `hourglass` (was `triangle`), border_style solid (was dashed), aspect 0.75 (was 1.331). A renderer that does not know the shape draws the glyph 2d_glyphs.SE. (2) dtc_kinds.process gains `simulation` (no glyph of its own, the plate and the letter).",
     "1.6.76": "THE BAG OF FINDS, AS A DRAFT (MICRO «il sacchetto diventa un nodo», E.D. 23 Dec 2026). The FindsBagNode (node_type `finds_bag`, nodes 1.6.84, abbreviation BAG) is drawn in the family of the sample: the SQUARE plate of the HDT-O layer (white paper, #333333 ink, stroke 7, rx 14) with a #6E6E6E pictogram — a BAG CLOSED BY A TIE, with the white tag written on it (src/2D/bozze/finds_bag.svg). `finds_bag` joins 2d_render_glyph_types.types (aspect 1.0) and hdto_glyphs (what it shows, en/it); glyphs_from_svg --write gives its 2d_glyphs entry, `draft: true`. node_styles.BAG: 2d_file_vect = the draft, border #333333, fill #FFFFFF, label under it; no file_3d and no material. PROVISIONAL, MARKED AS SUCH: the graphic language of EM is E.D.'s — to approve, move the file to src/2D/hdto/finds_bag.svg, drop the word BOZZA, rerun glyphs_from_svg --write. ADDITIVE: no key renamed, no aspect changed."
   },
@@ -8806,6 +8807,19 @@
         "fill_color": "#FFFFFF",
         "border_style": "solid",
         "shape": "rounded_rectangle"
+      },
+      "label_position": "over"
+    },
+    "NOTE": {
+      "_comment": "1.6.78 (MICRO-COL8, E.D. 28 Dec 2026) · the working note (CommentNode, node_type `comment`): a yellow box with its text written in it, the Comment Node of the EM manual. `resizable`: the box has the width and the height the user gives it, in the layout. `graphml_fill`: the yellow of the yEd palette, written and read in GraphML. The icon is a DRAFT.",
+      "2d_file_vect": "src/2D/bozze/note.svg",
+      "style": {
+        "border_color": "#333333",
+        "fill_color": "#FFF2B3",
+        "graphml_fill": "#FFCC00",
+        "border_style": "solid",
+        "shape": "rectangle",
+        "resizable": true
       },
       "label_position": "over"
     },

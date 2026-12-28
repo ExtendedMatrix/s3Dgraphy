@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.49",
+ "version": "1.50",
  "languages": [
   "en",
   "it",
@@ -2815,6 +2815,46 @@
     "ro": "A node of a class of the CIDOC family (CIDOC-CRM 7.1.3, CRMarchaeo 2.1.1, CRMsci 3.2, CRMdig 5.0, CRMinf 1.2.1, CRMgeo 2.0.1) that no EM type implements: an institution (E74 Group), a material as a thing (E57), a type (E55), a procedure (E29), a dimension (E54), a period read from a catalogue (E4) before a person validates it. Its node_type IS its class, in the compact name of the CIDOC registry (crm:E74_Group): no field in data carries it. One node per name AND class. Linked by CIDOC relations (an edge whose type is a property of the registry, allowed by its domain and range) or by generic_connection. Drawn with the glyph of its FAMILY (the registry declares the family of every class; the glyphs are MICRO-PT66).",
     "fr": "A node of a class of the CIDOC family (CIDOC-CRM 7.1.3, CRMarchaeo 2.1.1, CRMsci 3.2, CRMdig 5.0, CRMinf 1.2.1, CRMgeo 2.0.1) that no EM type implements: an institution (E74 Group), a material as a thing (E57), a type (E55), a procedure (E29), a dimension (E54), a period read from a catalogue (E4) before a person validates it. Its node_type IS its class, in the compact name of the CIDOC registry (crm:E74_Group): no field in data carries it. One node per name AND class. Linked by CIDOC relations (an edge whose type is a property of the registry, allowed by its domain and range) or by generic_connection. Drawn with the glyph of its FAMILY (the registry declares the family of every class; the glyphs are MICRO-PT66).",
     "de": "A node of a class of the CIDOC family (CIDOC-CRM 7.1.3, CRMarchaeo 2.1.1, CRMsci 3.2, CRMdig 5.0, CRMinf 1.2.1, CRMgeo 2.0.1) that no EM type implements: an institution (E74 Group), a material as a thing (E57), a type (E55), a procedure (E29), a dimension (E54), a period read from a catalogue (E4) before a person validates it. Its node_type IS its class, in the compact name of the CIDOC registry (crm:E74_Group): no field in data carries it. One node per name AND class. Linked by CIDOC relations (an edge whose type is a property of the registry, allowed by its domain and range) or by generic_connection. Drawn with the glyph of its FAMILY (the registry declares the family of every class; the glyphs are MICRO-PT66)."
+   }
+  },
+  "CommentNode": {
+   "label": {
+    "en": "Note",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Nota",
+    "el": "Σημείωση",
+    "he": "הערה",
+    "es": "Nota",
+    "pl": "Notatka",
+    "ro": "Notă",
+    "fr": "Note",
+    "de": "Notiz"
+   },
+   "description": {
+    "en": "A working note: a text written on the graph while it is being made — «check whether they are Tetrarchic or Augustan», «revise the connections». It is about any node (a unit, a document, an epoch, a group), one or more, or about nothing yet. It is open or resolved. It is not data: chronology, life, visibility, paradata and counts do not read it, and it leaves in a public export only when asked. The Comment Node of the EM manual.",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Una nota di lavoro: un testo scritto sul grafo mentre lo si fa — «verificare se sono tetrarchici o augustei», «rivedere i collegamenti». Riguarda un nodo qualsiasi (un'unità, un documento, un'epoca, un gruppo), uno o più, o ancora nessuno. È aperta o risolta. Non è un dato: cronologia, vita, visibilità, paradati e conteggi non la leggono, ed esce in una pubblicazione solo se lo si chiede. È il Comment Node del manuale di EM.",
+    "el": "Σημείωση εργασίας: ένα κείμενο γραμμένο πάνω στον γράφο ενώ αυτός φτιάχνεται — «να ελεγχθεί αν είναι της Τετραρχίας ή του Αυγούστου». Αφορά οποιονδήποτε κόμβο (μονάδα, έγγραφο, εποχή, ομάδα), έναν ή περισσότερους, ή κανέναν ακόμη. Είναι ανοιχτή ή επιλυμένη. Δεν είναι δεδομένο: η χρονολόγηση, η διάρκεια ζωής, η ορατότητα, τα παραδεδομένα και οι μετρήσεις δεν τη διαβάζουν, και βγαίνει σε δημόσια εξαγωγή μόνο αν ζητηθεί. Είναι ο Comment Node του εγχειριδίου EM.",
+    "he": "הערת עבודה: טקסט שנכתב על הגרף בזמן בנייתו — «לבדוק אם הם מתקופת הטטרארכיה או מתקופת אוגוסטוס». היא נוגעת לכל צומת (יחידה, מסמך, תקופה, קבוצה), אחד או יותר, או עדיין לאף אחד. היא פתוחה או פתורה. היא אינה נתון: הכרונולוגיה, משך החיים, הנראות, הפאראדאטה והספירות אינם קוראים אותה, והיא יוצאת בייצוא ציבורי רק לפי בקשה. זהו ה-Comment Node של מדריך EM.",
+    "es": "Una nota de trabajo: un texto escrito sobre el grafo mientras se hace — «comprobar si son tetrárquicos o augusteos». Trata de cualquier nodo (una unidad, un documento, una época, un grupo), uno o más, o todavía de ninguno. Está abierta o resuelta. No es un dato: la cronología, la vida, la visibilidad, los paradatos y los recuentos no la leen, y sale en una exportación pública solo si se pide. Es el Comment Node del manual de EM.",
+    "pl": "Notatka robocza: tekst zapisany na grafie w trakcie jego tworzenia — «sprawdzić, czy są z okresu tetrarchii, czy augustowskie». Dotyczy dowolnego węzła (jednostki, dokumentu, epoki, grupy), jednego lub wielu, albo jeszcze żadnego. Jest otwarta lub rozwiązana. Nie jest daną: chronologia, czas życia, widoczność, paradane i zliczenia jej nie czytają, a do eksportu publicznego trafia tylko na życzenie. To Comment Node z podręcznika EM.",
+    "ro": "O notă de lucru: un text scris pe graf în timp ce acesta se face — «de verificat dacă sunt tetrarhice sau augustane». Se referă la orice nod (o unitate, un document, o epocă, un grup), unul sau mai multe, sau încă la niciunul. Este deschisă sau rezolvată. Nu este o dată: cronologia, viața, vizibilitatea, paradatele și numărătorile nu o citesc, și iese într-un export public numai la cerere. Este Comment Node din manualul EM.",
+    "fr": "Une note de travail : un texte écrit sur le graphe pendant qu'on le fait — « vérifier s'ils sont tétrarchiques ou augustéens ». Elle porte sur n'importe quel nœud (une unité, un document, une époque, un groupe), un ou plusieurs, ou encore sur aucun. Elle est ouverte ou résolue. Ce n'est pas une donnée : la chronologie, la vie, la visibilité, les paradonnées et les décomptes ne la lisent pas, et elle ne sort dans un export public que sur demande. C'est le Comment Node du manuel EM.",
+    "de": "Eine Arbeitsnotiz: ein Text, der während der Arbeit auf den Graphen geschrieben wird — «prüfen, ob sie tetrarchisch oder augusteisch sind». Sie betrifft einen beliebigen Knoten (eine Einheit, ein Dokument, eine Epoche, eine Gruppe), einen oder mehrere, oder noch keinen. Sie ist offen oder erledigt. Sie ist kein Datum: Chronologie, Lebensdauer, Sichtbarkeit, Paradaten und Zählungen lesen sie nicht, und in einem öffentlichen Export erscheint sie nur auf Wunsch. Es ist der Comment Node des EM-Handbuchs."
    }
   }
  },
@@ -9616,6 +9656,65 @@
     "ro": "{node} a dat {x}",
     "fr": "{node} a donné {x}",
     "de": "{node} ergab {x}"
+   }
+  },
+  "is_about": {
+   "label": {
+    "en": "Is about",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Riguarda",
+    "el": "Αφορά",
+    "he": "עוסקת ב",
+    "es": "Trata de",
+    "pl": "Dotyczy",
+    "ro": "Se referă la",
+    "fr": "Porte sur",
+    "de": "Betrifft"
+   },
+   "ui_phrase_as_source": {
+    "en": "{node} is about {x}",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "{node} riguarda {x}",
+    "el": "{node} αφορά {x}",
+    "he": "{node} עוסקת ב{x}",
+    "es": "{node} trata de {x}",
+    "pl": "{node} dotyczy {x}",
+    "ro": "{node} se referă la {x}",
+    "fr": "{node} porte sur {x}",
+    "de": "{node} betrifft {x}"
+   },
+   "ui_phrase_as_target": {
+    "en": "{node} has the note {x}",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "{node} ha la nota {x}",
+    "el": "{node} έχει τη σημείωση {x}",
+    "he": "ל{node} יש ההערה {x}",
+    "es": "{node} tiene la nota {x}",
+    "pl": "{node} ma notatkę {x}",
+    "ro": "{node} are nota {x}",
+    "fr": "{node} a la note {x}",
+    "de": "{node} hat die Notiz {x}"
    }
   }
  },

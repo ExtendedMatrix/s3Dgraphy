@@ -11,7 +11,7 @@ It includes functionality for graph creation, stratigraphic data management, edg
 node types, visual layout generation, and graph import/export operations.
 
 Datamodel v1.5.4: Adds 'has_visual_reference' edge type, VSF as container target
-for is_part_of, and comment node skipping. Previous v1.5.3 introduced canonical/reverse
+for is_part_of. Previous v1.5.3 introduced canonical/reverse
 edge directionality pattern for cleaner schema and precise socket labeling in node editors.
 
 Author: Emanuel Demetrescu, 2024

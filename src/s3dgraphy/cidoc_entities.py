@@ -329,7 +329,8 @@ def catalogue_period_sources(graph, node_id: str) -> List[Any]:
     for e in graph.edges:
         if e.edge_target == node_id:
             n = graph.find_node_by_id(e.edge_source)
-            if n is not None and n not in out:
+            # a working note about it states nothing (MICRO-COL8)
+            if n is not None and n not in out and n.node_type != "comment":
                 out.append(n)
     return out
 

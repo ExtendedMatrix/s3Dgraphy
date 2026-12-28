@@ -5,7 +5,7 @@ has_author
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.101, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.102, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Represents the connection of a node with its author.*
 
@@ -19,7 +19,7 @@ has_author
    * - Reverse
      - ``is_author_of``
    * - Source
-     - :ref:`GraphNode <type-GraphNode>`, :ref:`StratigraphicNode <type-StratigraphicNode>`, :ref:`ParadataNode <type-ParadataNode>`, :ref:`GroupNode <type-GroupNode>`, :ref:`DocumentNode <type-DocumentNode>`, :ref:`ExtractorNode <type-ExtractorNode>`, :ref:`CombinerNode <type-CombinerNode>`, :ref:`PropertyNode <type-PropertyNode>`, :ref:`EpochNode <type-EpochNode>`, :ref:`DTCNode <type-DTCNode>`, :ref:`NarrativeNode <type-NarrativeNode>`, :ref:`ResourceNode <type-ResourceNode>`, :ref:`TranslationNode <type-TranslationNode>`, :ref:`HeritageValuationNode <type-HeritageValuationNode>`, :ref:`HeritageDeclarationEventNode <type-HeritageDeclarationEventNode>`, :ref:`SampleNode <type-SampleNode>`, :ref:`FindsBagNode <type-FindsBagNode>`
+     - :ref:`GraphNode <type-GraphNode>`, :ref:`StratigraphicNode <type-StratigraphicNode>`, :ref:`ParadataNode <type-ParadataNode>`, :ref:`GroupNode <type-GroupNode>`, :ref:`DocumentNode <type-DocumentNode>`, :ref:`ExtractorNode <type-ExtractorNode>`, :ref:`CombinerNode <type-CombinerNode>`, :ref:`PropertyNode <type-PropertyNode>`, :ref:`EpochNode <type-EpochNode>`, :ref:`DTCNode <type-DTCNode>`, :ref:`NarrativeNode <type-NarrativeNode>`, :ref:`ResourceNode <type-ResourceNode>`, :ref:`TranslationNode <type-TranslationNode>`, :ref:`HeritageValuationNode <type-HeritageValuationNode>`, :ref:`HeritageDeclarationEventNode <type-HeritageDeclarationEventNode>`, :ref:`SampleNode <type-SampleNode>`, :ref:`FindsBagNode <type-FindsBagNode>`, :ref:`CommentNode <type-CommentNode>`
    * - Target
      - :ref:`AuthorNode <type-AuthorNode>`, :ref:`AuthorAINode <type-AuthorAINode>`
    * - CIDOC

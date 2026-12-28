@@ -160,7 +160,10 @@ def drawing_keys(node_type: Any, data: Optional[Dict[str, Any]] = None) -> tuple
         keep.add("fill_color")
     if node_type == "document" and (data or {}).get("certainty_class") is None:
         keep.update(("border_color", "border_width"))
-    return tuple(k for k in GRAPHML_DRAWING_KEYS if k not in keep)
+    out = tuple(k for k in GRAPHML_DRAWING_KEYS if k not in keep)
+    # a note's data are its state and its date: not its box as the GraphML draws
+    # it (notes.DRAWING), nor its id in that file
+    return out + ("note_drawing", "original_id") if node_type == "comment" else out
 
 
 #: Every key the document leaves out of a node's `data` (the drawing keys,

@@ -118,7 +118,12 @@ def fixed_version(container: Any, *, em_json: str, project_root: Optional[str] =
         files.append(row)
     files.sort(key=lambda r: r["path"])
     em_rel = os.path.relpath(os.path.abspath(em_json), root).replace(os.sep, "/")
+    from ..notes import note_ids
+    n_notes = sum(len(note_ids(g)) for g in [*container.graphs.values(), container.shelf] if g is not None)
     return {"format": FORMAT,
+            # MICRO-COL8 · the working notes in the em.json: a fixed version is
+            # a saving and keeps them; a deposit leaves them out unless asked
+            **({"notes": n_notes} if n_notes else {}),
             "study": {"title": meta.get("title"), "em_json": em_rel, "version": version,
                       "license": meta.get("license_effective"), "authors": meta.get("authors") or [],
                       "pin_id": (pin or {}).get("id") or (version or {}).get("id")},
@@ -182,15 +187,39 @@ _ZENODO_LICENCES = {"CC-BY-4.0": "cc-by-4.0", "CC BY 4.0": "cc-by-4.0", "CC-BY-S
                     "CC-BY-NC-4.0": "cc-by-nc-4.0", "CC-BY-NC-SA-4.0": "cc-by-nc-sa-4.0"}
 
 
+def deposit_copy(em_json: str, target: str) -> Dict[str, Any]:
+    """The em.json to deposit: ``em_json`` without its working notes, written in
+    ``target`` (another path: the study's file is never touched). → ``{path,
+    size, md5, sha256, notes}``, for ``zenodo_deposit(copy=…)``."""
+    from ..dissemination import notes_out_of_emjson
+    if os.path.exists(target) and os.path.samefile(em_json, target):
+        raise ValueError("the copy to deposit cannot be the study's own file")
+    with open(em_json, encoding="utf-8") as fh:
+        doc, n = notes_out_of_emjson(json.load(fh))
+    with open(target, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, ensure_ascii=False, indent=2)
+    dg = _digests(target)
+    return {"path": target, "size": os.path.getsize(target), "md5": f"md5:{dg['md5']}",
+            "sha256": f"sha256:{dg['sha256']}", "notes": n}
+
+
 def zenodo_deposit(manifest: Dict[str, Any], *, description: Optional[str] = None,
                    keywords: Iterable[str] = ("Extended Matrix", "stratigraphy", "3D"),
-                   publication_date: Optional[str] = None) -> Dict[str, Any]:
+                   publication_date: Optional[str] = None,
+                   include_notes: bool = False,
+                   copy: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """The FORM of a Zenodo deposit for a fixed version — no network call
     (Zenodo's deposit API: ``metadata`` with ``upload_type: dataset``,
     ``creators [{name, orcid}]``, ``license``, ``version``; the files with
     their md5, which Zenodo lists, and their sha256). The files under embargo
     are not in it (they are in the manifest's ``withheld``); the em.json is
-    named first. → ``{metadata, files, notes}``."""
+    named first. → ``{metadata, files, notes}``.
+
+    ``include_notes`` (MICRO-COL8, :data:`s3dgraphy.dissemination.INCLUDE_NOTES`):
+    the working notes of the study are deposited only when asked. When the
+    em.json has some and they are not asked for, the file to deposit is
+    ``copy``, what :func:`deposit_copy` made; without it the em.json is NOT
+    among ``files`` but in ``to_prepare``, so that no note leaves by oversight."""
     study = manifest.get("study") or {}
     version = study.get("version") or {}
     creators = []
@@ -221,6 +250,19 @@ def zenodo_deposit(manifest: Dict[str, Any], *, description: Optional[str] = Non
     out_files = [{"filename": f["path"], "size": f["size"], "checksum": f["md5"], "sha256": f["sha256"]}
                  for f in files]
     notes = []
+    to_prepare = []
+    if manifest.get("notes") and not include_notes:
+        n = manifest["notes"]
+        out_files = [f for f in out_files if f["filename"] != em]
+        if copy:
+            out_files.insert(0, {"filename": em, "size": copy["size"], "checksum": copy["md5"],
+                                 "sha256": copy["sha256"], "source": copy["path"]})
+            notes.append(f"{n} working notes are not in the deposit: its em.json is a copy without them, "
+                         f"with a sha256 of its own")
+        else:
+            to_prepare.append({"filename": em, "why": "working_notes", "notes": n})
+            notes.append(f"{n} working notes are in the em.json: deposit a copy without them "
+                         f"(deposit_copy), or ask for them (include_notes)")
     if manifest.get("withheld"):
         notes.append(f"{len(manifest['withheld'])} files under embargo are not in the deposit")
     if manifest.get("not_here"):
@@ -229,7 +271,8 @@ def zenodo_deposit(manifest: Dict[str, Any], *, description: Optional[str] = Non
         notes.append(f"{manifest['totals']['outside_project']} files are outside the project folder")
     if not creators:
         notes.append("no creator: the study names no author")
-    return {"metadata": meta, "files": out_files, "notes": notes}
+    return {"metadata": meta, "files": out_files, "notes": notes,
+            **({"to_prepare": to_prepare} if to_prepare else {})}
 
 
 def write(manifest: Dict[str, Any], folder: str, *, name: str = "em-fixed-version") -> Dict[str, str]:

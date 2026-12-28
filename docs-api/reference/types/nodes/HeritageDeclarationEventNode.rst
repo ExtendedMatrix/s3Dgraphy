@@ -5,7 +5,7 @@ HeritageDeclarationEventNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.101, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.102, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *HC12 Heritage Declaration Event (HDT-O v1.1): the statement activity that leads to the identification and declaration of an E70 Thing as an HC1 Heritage Entity because of its accepted value and contribution to society, knowledge and/or culture — carried out by legal committees and authorities that decide, report and designate heritage entities following a guideline and specific criteria (the UNES…*
 
@@ -51,7 +51,7 @@ Edges
 
 **Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_author <edge-has_author>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_property <edge-has_property>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`, :ref:`initiated <edge-initiated>`, :ref:`terminated <edge-terminated>`
 
-**Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`studied_specifically <edge-studied_specifically>`
+**Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`is_about <edge-is_about>`, :ref:`studied_specifically <edge-studied_specifically>`
 
 From em
 -------

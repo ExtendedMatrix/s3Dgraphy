@@ -11,13 +11,16 @@ class JSONExporter:
     Supports exporting single graphs or multiple graphs with context.
     """
     
-    def __init__(self, output_path: str):
+    def __init__(self, output_path: str, include_notes: bool = False):
         """
         Initialize the JSON exporter.
         
         Args:
             output_path (str): Path where the JSON file will be saved
+            include_notes (bool): the working notes go out only when asked
+                (:data:`s3dgraphy.dissemination.INCLUDE_NOTES`, MICRO-COL8)
         """
+        self.include_notes = bool(include_notes)
         self.output_path = output_path
         self.context = self._init_context()
         
@@ -95,12 +98,14 @@ class JSONExporter:
         # the entrance, so every pass below (nodes, edges, and the
         # ``has_linked_resource`` scan inside ``_process_nodes``) sees the same
         # live graph. Policy and predicate: ``s3dgraphy.dissemination``.
-        from ..dissemination import live_view, publishable_view
+        from ..dissemination import live_view, notes_view, publishable_view
         graph, _hidden = live_view(graph, surface="heriverse")
         # MICRO-D-GIS-DOCUMENTI · and without what may only be studied: a node
         # whose licence (own or inherited from its document) is «uso di
         # studio, non pubblicabile» is absent, and the payload says why
         graph, withheld = publishable_view(graph)
+        # MICRO-COL8 · the working notes, only when whoever publishes asks
+        graph, _notes = notes_view(graph, self.include_notes)
 
 
         #print(f"\nProcessing graph for JSON export:")
@@ -294,6 +299,10 @@ class JSONExporter:
                 node_data = self._prepare_node_data(node)
                 nodes["representation_model_groups"][node.node_id] = node_data
 
+            elif node.node_type == "comment":
+                # here only with include_notes: the bucket is born with them
+                nodes.setdefault("notes", {})[node.node_id] = self._prepare_node_data(node)
+
             elif node.node_type == "property":
                 node_data = self._prepare_node_data(node)
                 nodes["properties"][node.node_id] = node_data
@@ -480,13 +489,15 @@ class JSONExporter:
         return edges
 
 
-def export_to_json(output_path: str, graph_ids: Optional[List[str]] = None) -> None:
+def export_to_json(output_path: str, graph_ids: Optional[List[str]] = None,
+                   include_notes: bool = False) -> None:
     """
     Convenience function to export graphs to JSON.
     
     Args:
         output_path (str): Path where to save the JSON file
         graph_ids (List[str], optional): List of graph IDs to export. If None, exports all graphs.
+        include_notes (bool, optional): the working notes too. Defaults to False.
     """
-    exporter = JSONExporter(output_path)
+    exporter = JSONExporter(output_path, include_notes=include_notes)
     exporter.export_graphs(graph_ids)

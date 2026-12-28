@@ -126,8 +126,11 @@ def epoch_attribution(graph, node_id: str, *, index: Optional[EdgeIndex] = None,
 
 def attribution_table(graph, ids: Optional[Sequence[str]] = None) -> Dict[str, Dict[str, Any]]:
     ix = EdgeIndex(graph)
-    return {nid: epoch_attribution(graph, nid, index=ix)
-            for nid in (ids if ids is not None else list(ix.nodes)) if ix.node(nid) is not None}
+    from .notes import note_ids
+    if ids is None:                      # every node, but a note is in no epoch
+        notes = note_ids(graph)
+        ids = [nid for nid in ix.nodes if nid not in notes]
+    return {nid: epoch_attribution(graph, nid, index=ix) for nid in ids if ix.node(nid) is not None}
 
 
 def _family(ix, eid) -> List[str]:

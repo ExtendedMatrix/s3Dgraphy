@@ -1564,6 +1564,14 @@ class RDFImporter:
                     data["crs"] = crs
             return data
 
+        if node_type == "comment":
+            state = self._one_literal(store, ref, EM.noteState)
+            data["state"] = str(state) if state else "open"
+            when = self._one_literal(store, ref, DCTERMS.created)
+            if when:
+                data["date"] = str(when)
+            return data
+
         if node_type == "translation":
             # the inverse of RDFExporter._serialize_translation
             text = self._one_literal(store, ref, CRM.P190_has_symbolic_content)

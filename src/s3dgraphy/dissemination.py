@@ -28,6 +28,9 @@ And the word HIDE is precise: in a dissemination surface a tombstone is not
 greyed out, not marked, not exported-with-a-flag. It is **absent** — no node, no
 ``removedAt``, and no edge left dangling onto the hole it left.
 
+The working NOTES are another question, with one answer for every exporter:
+:data:`INCLUDE_NOTES` and :func:`notes_view`.
+
 The predicate is not re-implemented here. :func:`s3dgraphy.crdt.is_removed`
 already answers "is this deleted AS OF ITS OWN STATE" (an edit later than the
 deletion is a resurrection, and that decision belongs in one place); this module
@@ -184,6 +187,68 @@ def live_edges(edges: Iterable[Any]) -> list:
     """The edges a dissemination surface may emit — tombstones only. Dangling
     edges need the node set, so they are :func:`live_view`'s business."""
     return [e for e in edges if not is_removed_edge(e)]
+
+
+#: MICRO-COL8 (E.D., 28 Dec 2026, 10:27) · WHO PUBLISHES DECIDES whether the
+#: working notes (CommentNode) go out: every export towards others — RDF in both
+#: its modes, the Heriverse JSON, the Zenodo deposit — takes ONE parameter of
+#: this name, false unless the caller says otherwise. The em.json, the rooms and
+#: the GraphML, where the work goes on, keep the notes and have no parameter.
+INCLUDE_NOTES = False
+
+
+def notes_view(graph: Any, include_notes: bool = INCLUDE_NOTES) -> Tuple[Any, int]:
+    """``graph`` as an export towards others sees it: without its working notes
+    unless ``include_notes``. → ``(view, left_out)``, the same graph when there
+    is nothing to leave out, else a shallow twin (as :func:`live_view`)."""
+    from .notes import is_note, without_notes
+    if include_notes:
+        return graph, 0
+    n = sum(1 for node in graph.nodes if is_note(node))
+    return (without_notes(graph), n) if n else (graph, 0)
+
+
+def notes_out_of_emjson(doc: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
+    """An em.json DOCUMENT without its working notes, for a deposit: the notes
+    of every graph and of the shelf, their edges, their links and their places
+    in the layouts. The rest is as it is written. → ``(doc, how many)``, a copy
+    when there are any."""
+    ids = set()
+
+    def sections(d):
+        out = [d.get("graph"), d.get("shelf")] + list((d.get("graphs") or {}).values()
+                                                      if isinstance(d.get("graphs"), dict) else [])
+        return [s for s in out if isinstance(s, dict)]
+
+    for s in sections(doc):
+        ids |= {n.get("id") for n in s.get("nodes") or [] if n.get("node_type") == "comment"}
+    if not ids:
+        return doc, 0
+    doc = copy.deepcopy(doc)
+
+    def clean_layout(layout):
+        if not isinstance(layout, dict):
+            return
+        for where in [layout.get("positions")] + list((layout.get("group_spaces") or {}).values()):
+            if isinstance(where, dict):
+                for i in ids & set(where):
+                    del where[i]
+        if isinstance(layout.get("pinned"), list):
+            layout["pinned"] = [i for i in layout["pinned"] if i not in ids]
+        if isinstance(layout.get("anchors"), list):
+            layout["anchors"] = [a for a in layout["anchors"]
+                                 if not (isinstance(a, dict) and ids & {a.get("node"), a.get("to")})]
+
+    clean_layout(doc.get("layout"))
+    for s in sections(doc):
+        if isinstance(s.get("nodes"), list):
+            s["nodes"] = [n for n in s["nodes"] if n.get("id") not in ids]
+        if isinstance(s.get("edges"), list):
+            s["edges"] = [e for e in s["edges"] if e.get("source") not in ids and e.get("target") not in ids]
+        if isinstance(s.get("links"), list):
+            s["links"] = [l for l in s["links"] if not (isinstance(l, dict) and l.get("source") in ids)]
+        clean_layout(s.get("layout"))
+    return doc, len(ids)
 
 
 def publishable_view(graph: Any) -> Tuple[Any, list]:

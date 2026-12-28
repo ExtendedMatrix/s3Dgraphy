@@ -783,14 +783,15 @@ def referrers(graph: Any, resource_id: str) -> List[Dict[str, Any]]:
     The acquisition event is excluded on purpose — a D12 saying "this arrived
     from Zenodo" is how the resource got here, not somebody using it in an
     argument. A shelf entry nobody hatted has exactly that one edge, which is
-    why counting edges would answer "in use" for every entry ever acquired.
+    why counting edges would answer "in use" for every entry ever acquired. A
+    working note about it is not a use either (MICRO-COL8).
     """
     out: List[Dict[str, Any]] = []
     for e in getattr(graph, "edges", []) or []:
         if e.edge_target != resource_id:
             continue
         src = graph.find_node_by_id(e.edge_source)
-        if src is None or getattr(src, "node_type", None) == _ACQ_TYPE:
+        if src is None or getattr(src, "node_type", None) in (_ACQ_TYPE, "comment"):
             continue
         out.append({"node_id": e.edge_source,
                     "node_type": getattr(src, "node_type", ""),

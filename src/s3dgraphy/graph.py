@@ -613,6 +613,16 @@ class Graph:
             # MICRO-F p.3 · a D.nn used and then deleted does not come back
             from .document_names import remember_document_number
             remember_document_number(self, getattr(gone, "name", ""))
+        # MICRO-COL8 · a note stays when what it speaks of goes, and says so
+        for edge in self.edges if gone is not None else ():
+            if edge.edge_type == "is_about" and edge.edge_target == node_id and edge.edge_source != node_id:
+                from .notes import KIND_NOTE_DETACHED, note_title
+                note = self.find_node_by_id(edge.edge_source)
+                what = getattr(gone, "name", "") or getattr(gone, "description", "") or node_id
+                self.add_state_warning(
+                    KIND_NOTE_DETACHED, edge.edge_source,
+                    f"The note «{note_title(note)}» spoke of «{what}», which was removed: the note stays.",
+                    target_id=node_id)
         self.nodes = [node for node in self.nodes if node.node_id != node_id]
         self.edges = [edge for edge in self.edges if edge.edge_source != node_id and edge.edge_target != node_id]
 

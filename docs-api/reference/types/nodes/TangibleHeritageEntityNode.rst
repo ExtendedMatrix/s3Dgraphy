@@ -5,7 +5,7 @@ TangibleHeritageEntityNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.101, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.102, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *HC3 Tangible Heritage Entity (HDT-O 1.1, ⊂ HC1 Heritage Entity, ⊂ crm:E18 Physical Thing): a material heritage entity, movable (an icon, a statue, a find recognised as heritage) or immovable (a building, a monument, a city).*
 
@@ -51,7 +51,7 @@ Edges
 
 **Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_digital_twin <edge-has_digital_twin>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_property <edge-has_property>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`, :ref:`heritage_part_of <edge-heritage_part_of>`, :ref:`identified_with <edge-identified_with>`
 
-**Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`heritage_part_of <edge-heritage_part_of>`, :ref:`studied_specifically <edge-studied_specifically>`, :ref:`study_about_heritage <edge-study_about_heritage>`, :ref:`values <edge-values>`
+**Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`heritage_part_of <edge-heritage_part_of>`, :ref:`is_about <edge-is_about>`, :ref:`studied_specifically <edge-studied_specifically>`, :ref:`study_about_heritage <edge-study_about_heritage>`, :ref:`values <edge-values>`
 
 From em
 -------

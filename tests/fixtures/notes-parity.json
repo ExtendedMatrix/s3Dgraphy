@@ -1,0 +1,1474 @@
+{
+ "_about": "Writes tests/fixtures/notes-parity.json (MICRO-COL8): the working notes read\nalike by s3dgraphy.notes and by EMStudio. Each case is an em.json graph section\nwith the rows of the list (``notes``), of the open ones (``open``) and of the\ntable (``table``, the columns in ``columns``); ``same_without`` says that the\ncomputed answers of the section are the same without its notes: the chronology\nand the life of every unit are in ``units``. Deterministic;\ntests/test_col8_le_note.py checks the file is what this writes.",
+ "columns": [
+  "ID",
+  "TEXT",
+  "STATE",
+  "AUTHOR",
+  "DATE",
+  "ABOUT_ID",
+  "ABOUT_NAME",
+  "ABOUT_TYPE",
+  "EPOCH",
+  "REMOVED"
+ ],
+ "states": [
+  "open",
+  "resolved"
+ ],
+ "cases": [
+  {
+   "case": "no notes",
+   "graph": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "I",
+      "node_type": "EpochNode",
+      "name": "I A.D.",
+      "description": "",
+      "data": {
+       "start_time": 1,
+       "end_time": 100
+      }
+     },
+     {
+      "id": "II",
+      "node_type": "EpochNode",
+      "name": "II A.D.",
+      "description": "",
+      "data": {
+       "start_time": 101,
+       "end_time": 200
+      }
+     },
+     {
+      "id": "a",
+      "node_type": "US",
+      "name": "US 1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "b",
+      "node_type": "US",
+      "name": "US 2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "doc",
+      "node_type": "document",
+      "name": "D.01",
+      "description": "a drawing",
+      "data": {}
+     },
+     {
+      "id": "act",
+      "node_type": "ActivityNodeGroup",
+      "name": "Building site",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "p",
+      "node_type": "author",
+      "name": "Maria",
+      "description": "",
+      "data": {
+       "surname": "Rossi"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "a_has_first_epoch_II",
+      "source": "a",
+      "target": "II",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "b_has_first_epoch_I",
+      "source": "b",
+      "target": "I",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "a_is_after_b",
+      "source": "a",
+      "target": "b",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "a_is_in_activity_act",
+      "source": "a",
+      "target": "act",
+      "edge_type": "is_in_activity"
+     }
+    ]
+   },
+   "notes": [],
+   "open": [],
+   "table": [],
+   "units": {
+    "a": {
+     "chronology": [
+      101.0,
+      null
+     ],
+     "epochs": [
+      "II"
+     ]
+    },
+    "b": {
+     "chronology": [
+      1.0,
+      null
+     ],
+     "epochs": [
+      "I",
+      "II"
+     ]
+    }
+   },
+   "same_without": true
+  },
+  {
+   "case": "one note on a unit, with its author",
+   "graph": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "I",
+      "node_type": "EpochNode",
+      "name": "I A.D.",
+      "description": "",
+      "data": {
+       "start_time": 1,
+       "end_time": 100
+      }
+     },
+     {
+      "id": "II",
+      "node_type": "EpochNode",
+      "name": "II A.D.",
+      "description": "",
+      "data": {
+       "start_time": 101,
+       "end_time": 200
+      }
+     },
+     {
+      "id": "a",
+      "node_type": "US",
+      "name": "US 1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "b",
+      "node_type": "US",
+      "name": "US 2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "doc",
+      "node_type": "document",
+      "name": "D.01",
+      "description": "a drawing",
+      "data": {}
+     },
+     {
+      "id": "act",
+      "node_type": "ActivityNodeGroup",
+      "name": "Building site",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "p",
+      "node_type": "author",
+      "name": "Maria",
+      "description": "",
+      "data": {
+       "surname": "Rossi"
+      }
+     },
+     {
+      "id": "n",
+      "node_type": "comment",
+      "name": "",
+      "description": "check the join",
+      "data": {
+       "state": "open",
+       "date": "2026-12-28"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "a_has_first_epoch_II",
+      "source": "a",
+      "target": "II",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "b_has_first_epoch_I",
+      "source": "b",
+      "target": "I",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "a_is_after_b",
+      "source": "a",
+      "target": "b",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "a_is_in_activity_act",
+      "source": "a",
+      "target": "act",
+      "edge_type": "is_in_activity"
+     },
+     {
+      "id": "n_is_about_a",
+      "source": "n",
+      "target": "a",
+      "edge_type": "is_about"
+     },
+     {
+      "id": "n_has_author_p",
+      "source": "n",
+      "target": "p",
+      "edge_type": "has_author"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "n",
+     "title": "check the join",
+     "text": "check the join",
+     "state": "open",
+     "date": "2026-12-28",
+     "authors": [
+      {
+       "id": "p",
+       "name": "Maria Rossi"
+      }
+     ],
+     "about": [
+      {
+       "id": "a",
+       "name": "US 1",
+       "node_type": "US",
+       "epochs": [
+        {
+         "id": "II",
+         "name": "II A.D."
+        }
+       ]
+      }
+     ],
+     "removed": [],
+     "elsewhere": [],
+     "attached": true
+    }
+   ],
+   "open": [
+    "n"
+   ],
+   "table": [
+    [
+     "n",
+     "check the join",
+     "open",
+     "Maria Rossi",
+     "2026-12-28",
+     "a",
+     "US 1",
+     "US",
+     "II A.D.",
+     ""
+    ]
+   ],
+   "units": {
+    "a": {
+     "chronology": [
+      101.0,
+      null
+     ],
+     "epochs": [
+      "II"
+     ]
+    },
+    "b": {
+     "chronology": [
+      1.0,
+      null
+     ],
+     "epochs": [
+      "I",
+      "II"
+     ]
+    }
+   },
+   "same_without": true
+  },
+  {
+   "case": "one note on a unit, a document, an epoch and a group",
+   "graph": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "I",
+      "node_type": "EpochNode",
+      "name": "I A.D.",
+      "description": "",
+      "data": {
+       "start_time": 1,
+       "end_time": 100
+      }
+     },
+     {
+      "id": "II",
+      "node_type": "EpochNode",
+      "name": "II A.D.",
+      "description": "",
+      "data": {
+       "start_time": 101,
+       "end_time": 200
+      }
+     },
+     {
+      "id": "a",
+      "node_type": "US",
+      "name": "US 1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "b",
+      "node_type": "US",
+      "name": "US 2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "doc",
+      "node_type": "document",
+      "name": "D.01",
+      "description": "a drawing",
+      "data": {}
+     },
+     {
+      "id": "act",
+      "node_type": "ActivityNodeGroup",
+      "name": "Building site",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "p",
+      "node_type": "author",
+      "name": "Maria",
+      "description": "",
+      "data": {
+       "surname": "Rossi"
+      }
+     },
+     {
+      "id": "n",
+      "node_type": "comment",
+      "name": "",
+      "description": "revise all this",
+      "data": {
+       "state": "open",
+       "date": "2026-12-28"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "a_has_first_epoch_II",
+      "source": "a",
+      "target": "II",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "b_has_first_epoch_I",
+      "source": "b",
+      "target": "I",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "a_is_after_b",
+      "source": "a",
+      "target": "b",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "a_is_in_activity_act",
+      "source": "a",
+      "target": "act",
+      "edge_type": "is_in_activity"
+     },
+     {
+      "id": "n_is_about_a",
+      "source": "n",
+      "target": "a",
+      "edge_type": "is_about"
+     },
+     {
+      "id": "n_is_about_doc",
+      "source": "n",
+      "target": "doc",
+      "edge_type": "is_about"
+     },
+     {
+      "id": "n_is_about_II",
+      "source": "n",
+      "target": "II",
+      "edge_type": "is_about"
+     },
+     {
+      "id": "n_is_about_act",
+      "source": "n",
+      "target": "act",
+      "edge_type": "is_about"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "n",
+     "title": "revise all this",
+     "text": "revise all this",
+     "state": "open",
+     "date": "2026-12-28",
+     "authors": [],
+     "about": [
+      {
+       "id": "a",
+       "name": "US 1",
+       "node_type": "US",
+       "epochs": [
+        {
+         "id": "II",
+         "name": "II A.D."
+        }
+       ]
+      },
+      {
+       "id": "doc",
+       "name": "D.01",
+       "node_type": "document",
+       "epochs": []
+      },
+      {
+       "id": "II",
+       "name": "II A.D.",
+       "node_type": "EpochNode",
+       "epochs": [
+        {
+         "id": "II",
+         "name": "II A.D."
+        }
+       ]
+      },
+      {
+       "id": "act",
+       "name": "Building site",
+       "node_type": "ActivityNodeGroup",
+       "epochs": []
+      }
+     ],
+     "removed": [],
+     "elsewhere": [],
+     "attached": true
+    }
+   ],
+   "open": [
+    "n"
+   ],
+   "table": [
+    [
+     "n",
+     "revise all this",
+     "open",
+     "",
+     "2026-12-28",
+     "a; doc; II; act",
+     "US 1; D.01; II A.D.; Building site",
+     "US; document; EpochNode; ActivityNodeGroup",
+     "II A.D.; ; II A.D.; ",
+     ""
+    ]
+   ],
+   "units": {
+    "a": {
+     "chronology": [
+      101.0,
+      null
+     ],
+     "epochs": [
+      "II"
+     ]
+    },
+    "b": {
+     "chronology": [
+      1.0,
+      null
+     ],
+     "epochs": [
+      "I",
+      "II"
+     ]
+    }
+   },
+   "same_without": true
+  },
+  {
+   "case": "a note about nothing, without a state: open",
+   "graph": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "I",
+      "node_type": "EpochNode",
+      "name": "I A.D.",
+      "description": "",
+      "data": {
+       "start_time": 1,
+       "end_time": 100
+      }
+     },
+     {
+      "id": "II",
+      "node_type": "EpochNode",
+      "name": "II A.D.",
+      "description": "",
+      "data": {
+       "start_time": 101,
+       "end_time": 200
+      }
+     },
+     {
+      "id": "a",
+      "node_type": "US",
+      "name": "US 1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "b",
+      "node_type": "US",
+      "name": "US 2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "doc",
+      "node_type": "document",
+      "name": "D.01",
+      "description": "a drawing",
+      "data": {}
+     },
+     {
+      "id": "act",
+      "node_type": "ActivityNodeGroup",
+      "name": "Building site",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "p",
+      "node_type": "author",
+      "name": "Maria",
+      "description": "",
+      "data": {
+       "surname": "Rossi"
+      }
+     },
+     {
+      "id": "n",
+      "node_type": "comment",
+      "name": "",
+      "description": "a title\nand a second line",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "a_has_first_epoch_II",
+      "source": "a",
+      "target": "II",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "b_has_first_epoch_I",
+      "source": "b",
+      "target": "I",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "a_is_after_b",
+      "source": "a",
+      "target": "b",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "a_is_in_activity_act",
+      "source": "a",
+      "target": "act",
+      "edge_type": "is_in_activity"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "n",
+     "title": "a title",
+     "text": "a title\nand a second line",
+     "state": "open",
+     "date": null,
+     "authors": [],
+     "about": [],
+     "removed": [],
+     "elsewhere": [],
+     "attached": false
+    }
+   ],
+   "open": [
+    "n"
+   ],
+   "table": [
+    [
+     "n",
+     "a title\nand a second line",
+     "open",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "units": {
+    "a": {
+     "chronology": [
+      101.0,
+      null
+     ],
+     "epochs": [
+      "II"
+     ]
+    },
+    "b": {
+     "chronology": [
+      1.0,
+      null
+     ],
+     "epochs": [
+      "I",
+      "II"
+     ]
+    }
+   },
+   "same_without": true
+  },
+  {
+   "case": "a note on a note, named by its first line",
+   "graph": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "I",
+      "node_type": "EpochNode",
+      "name": "I A.D.",
+      "description": "",
+      "data": {
+       "start_time": 1,
+       "end_time": 100
+      }
+     },
+     {
+      "id": "II",
+      "node_type": "EpochNode",
+      "name": "II A.D.",
+      "description": "",
+      "data": {
+       "start_time": 101,
+       "end_time": 200
+      }
+     },
+     {
+      "id": "a",
+      "node_type": "US",
+      "name": "US 1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "b",
+      "node_type": "US",
+      "name": "US 2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "doc",
+      "node_type": "document",
+      "name": "D.01",
+      "description": "a drawing",
+      "data": {}
+     },
+     {
+      "id": "act",
+      "node_type": "ActivityNodeGroup",
+      "name": "Building site",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "p",
+      "node_type": "author",
+      "name": "Maria",
+      "description": "",
+      "data": {
+       "surname": "Rossi"
+      }
+     },
+     {
+      "id": "n",
+      "node_type": "comment",
+      "name": "",
+      "description": "what is this?\nI do not know",
+      "data": {
+       "state": "resolved",
+       "date": "2026-12-01"
+      }
+     },
+     {
+      "id": "m",
+      "node_type": "comment",
+      "name": "",
+      "description": "it is a hearth",
+      "data": {
+       "state": "open",
+       "date": "2026-12-02"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "a_has_first_epoch_II",
+      "source": "a",
+      "target": "II",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "b_has_first_epoch_I",
+      "source": "b",
+      "target": "I",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "a_is_after_b",
+      "source": "a",
+      "target": "b",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "a_is_in_activity_act",
+      "source": "a",
+      "target": "act",
+      "edge_type": "is_in_activity"
+     },
+     {
+      "id": "n_is_about_b",
+      "source": "n",
+      "target": "b",
+      "edge_type": "is_about"
+     },
+     {
+      "id": "m_is_about_n",
+      "source": "m",
+      "target": "n",
+      "edge_type": "is_about"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "m",
+     "title": "it is a hearth",
+     "text": "it is a hearth",
+     "state": "open",
+     "date": "2026-12-02",
+     "authors": [],
+     "about": [
+      {
+       "id": "n",
+       "name": "what is this?",
+       "node_type": "comment",
+       "epochs": []
+      }
+     ],
+     "removed": [],
+     "elsewhere": [],
+     "attached": true
+    },
+    {
+     "id": "n",
+     "title": "what is this?",
+     "text": "what is this?\nI do not know",
+     "state": "resolved",
+     "date": "2026-12-01",
+     "authors": [],
+     "about": [
+      {
+       "id": "b",
+       "name": "US 2",
+       "node_type": "US",
+       "epochs": [
+        {
+         "id": "I",
+         "name": "I A.D."
+        }
+       ]
+      }
+     ],
+     "removed": [],
+     "elsewhere": [],
+     "attached": true
+    }
+   ],
+   "open": [
+    "m"
+   ],
+   "table": [
+    [
+     "m",
+     "it is a hearth",
+     "open",
+     "",
+     "2026-12-02",
+     "n",
+     "what is this?",
+     "comment",
+     "",
+     ""
+    ],
+    [
+     "n",
+     "what is this?\nI do not know",
+     "resolved",
+     "",
+     "2026-12-01",
+     "b",
+     "US 2",
+     "US",
+     "I A.D.",
+     ""
+    ]
+   ],
+   "units": {
+    "a": {
+     "chronology": [
+      101.0,
+      null
+     ],
+     "epochs": [
+      "II"
+     ]
+    },
+    "b": {
+     "chronology": [
+      1.0,
+      null
+     ],
+     "epochs": [
+      "I",
+      "II"
+     ]
+    }
+   },
+   "same_without": true
+  },
+  {
+   "case": "the order: the open first, by date, the undated last",
+   "graph": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "I",
+      "node_type": "EpochNode",
+      "name": "I A.D.",
+      "description": "",
+      "data": {
+       "start_time": 1,
+       "end_time": 100
+      }
+     },
+     {
+      "id": "II",
+      "node_type": "EpochNode",
+      "name": "II A.D.",
+      "description": "",
+      "data": {
+       "start_time": 101,
+       "end_time": 200
+      }
+     },
+     {
+      "id": "a",
+      "node_type": "US",
+      "name": "US 1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "b",
+      "node_type": "US",
+      "name": "US 2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "doc",
+      "node_type": "document",
+      "name": "D.01",
+      "description": "a drawing",
+      "data": {}
+     },
+     {
+      "id": "act",
+      "node_type": "ActivityNodeGroup",
+      "name": "Building site",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "p",
+      "node_type": "author",
+      "name": "Maria",
+      "description": "",
+      "data": {
+       "surname": "Rossi"
+      }
+     },
+     {
+      "id": "n1",
+      "node_type": "comment",
+      "name": "",
+      "description": "resolved early",
+      "data": {
+       "state": "resolved",
+       "date": "2026-01-01"
+      }
+     },
+     {
+      "id": "n2",
+      "node_type": "comment",
+      "name": "",
+      "description": "open, no date",
+      "data": {
+       "state": "open"
+      }
+     },
+     {
+      "id": "n3",
+      "node_type": "comment",
+      "name": "",
+      "description": "open late",
+      "data": {
+       "state": "open",
+       "date": "2026-12-28"
+      }
+     },
+     {
+      "id": "n4",
+      "node_type": "comment",
+      "name": "",
+      "description": "open early",
+      "data": {
+       "state": "open",
+       "date": "2026-02-01"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "a_has_first_epoch_II",
+      "source": "a",
+      "target": "II",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "b_has_first_epoch_I",
+      "source": "b",
+      "target": "I",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "a_is_after_b",
+      "source": "a",
+      "target": "b",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "a_is_in_activity_act",
+      "source": "a",
+      "target": "act",
+      "edge_type": "is_in_activity"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "n4",
+     "title": "open early",
+     "text": "open early",
+     "state": "open",
+     "date": "2026-02-01",
+     "authors": [],
+     "about": [],
+     "removed": [],
+     "elsewhere": [],
+     "attached": false
+    },
+    {
+     "id": "n3",
+     "title": "open late",
+     "text": "open late",
+     "state": "open",
+     "date": "2026-12-28",
+     "authors": [],
+     "about": [],
+     "removed": [],
+     "elsewhere": [],
+     "attached": false
+    },
+    {
+     "id": "n2",
+     "title": "open, no date",
+     "text": "open, no date",
+     "state": "open",
+     "date": null,
+     "authors": [],
+     "about": [],
+     "removed": [],
+     "elsewhere": [],
+     "attached": false
+    },
+    {
+     "id": "n1",
+     "title": "resolved early",
+     "text": "resolved early",
+     "state": "resolved",
+     "date": "2026-01-01",
+     "authors": [],
+     "about": [],
+     "removed": [],
+     "elsewhere": [],
+     "attached": false
+    }
+   ],
+   "open": [
+    "n4",
+    "n3",
+    "n2"
+   ],
+   "table": [
+    [
+     "n4",
+     "open early",
+     "open",
+     "",
+     "2026-02-01",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "n3",
+     "open late",
+     "open",
+     "",
+     "2026-12-28",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "n2",
+     "open, no date",
+     "open",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "n1",
+     "resolved early",
+     "resolved",
+     "",
+     "2026-01-01",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ],
+   "units": {
+    "a": {
+     "chronology": [
+      101.0,
+      null
+     ],
+     "epochs": [
+      "II"
+     ]
+    },
+    "b": {
+     "chronology": [
+      1.0,
+      null
+     ],
+     "epochs": [
+      "I",
+      "II"
+     ]
+    }
+   },
+   "same_without": true
+  },
+  {
+   "case": "the unit it spoke of is removed, the note stays",
+   "graph": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "I",
+      "node_type": "EpochNode",
+      "name": "I A.D.",
+      "description": "",
+      "data": {
+       "start_time": 1,
+       "end_time": 100
+      }
+     },
+     {
+      "id": "II",
+      "node_type": "EpochNode",
+      "name": "II A.D.",
+      "description": "",
+      "data": {
+       "start_time": 101,
+       "end_time": 200
+      }
+     },
+     {
+      "id": "a",
+      "node_type": "US",
+      "name": "US 1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "b",
+      "node_type": "US",
+      "name": "US 2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "doc",
+      "node_type": "document",
+      "name": "D.01",
+      "description": "a drawing",
+      "data": {}
+     },
+     {
+      "id": "act",
+      "node_type": "ActivityNodeGroup",
+      "name": "Building site",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "p",
+      "node_type": "author",
+      "name": "Maria",
+      "description": "",
+      "data": {
+       "surname": "Rossi"
+      }
+     },
+     {
+      "id": "gone",
+      "node_type": "US",
+      "name": "US 9",
+      "description": "",
+      "data": {
+       "removed": {
+        "ts": "2026-12-28T09:00:00Z",
+        "by": "x"
+       }
+      }
+     },
+     {
+      "id": "n",
+      "node_type": "comment",
+      "name": "",
+      "description": "is it a floor?",
+      "data": {
+       "state": "open",
+       "date": "2026-12-28"
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "a_has_first_epoch_II",
+      "source": "a",
+      "target": "II",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "b_has_first_epoch_I",
+      "source": "b",
+      "target": "I",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "a_is_after_b",
+      "source": "a",
+      "target": "b",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "a_is_in_activity_act",
+      "source": "a",
+      "target": "act",
+      "edge_type": "is_in_activity"
+     },
+     {
+      "id": "n_is_about_gone",
+      "source": "n",
+      "target": "gone",
+      "edge_type": "is_about"
+     }
+    ]
+   },
+   "notes": [
+    {
+     "id": "n",
+     "title": "is it a floor?",
+     "text": "is it a floor?",
+     "state": "open",
+     "date": "2026-12-28",
+     "authors": [],
+     "about": [],
+     "removed": [
+      {
+       "id": "gone",
+       "name": "US 9",
+       "node_type": "US"
+      }
+     ],
+     "elsewhere": [],
+     "attached": false
+    }
+   ],
+   "open": [
+    "n"
+   ],
+   "table": [
+    [
+     "n",
+     "is it a floor?",
+     "open",
+     "",
+     "2026-12-28",
+     "",
+     "",
+     "",
+     "",
+     "US 9"
+    ]
+   ],
+   "units": {
+    "a": {
+     "chronology": [
+      101.0,
+      null
+     ],
+     "epochs": [
+      "II"
+     ]
+    },
+    "b": {
+     "chronology": [
+      1.0,
+      null
+     ],
+     "epochs": [
+      "I",
+      "II"
+     ]
+    }
+   },
+   "same_without": true
+  },
+  {
+   "case": "a removed note is not listed",
+   "graph": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "I",
+      "node_type": "EpochNode",
+      "name": "I A.D.",
+      "description": "",
+      "data": {
+       "start_time": 1,
+       "end_time": 100
+      }
+     },
+     {
+      "id": "II",
+      "node_type": "EpochNode",
+      "name": "II A.D.",
+      "description": "",
+      "data": {
+       "start_time": 101,
+       "end_time": 200
+      }
+     },
+     {
+      "id": "a",
+      "node_type": "US",
+      "name": "US 1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "b",
+      "node_type": "US",
+      "name": "US 2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "doc",
+      "node_type": "document",
+      "name": "D.01",
+      "description": "a drawing",
+      "data": {}
+     },
+     {
+      "id": "act",
+      "node_type": "ActivityNodeGroup",
+      "name": "Building site",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "p",
+      "node_type": "author",
+      "name": "Maria",
+      "description": "",
+      "data": {
+       "surname": "Rossi"
+      }
+     },
+     {
+      "id": "n",
+      "node_type": "comment",
+      "name": "",
+      "description": "never mind",
+      "data": {
+       "state": "open",
+       "date": "2026-12-28",
+       "removed": {
+        "ts": "2026-12-28T09:00:00Z",
+        "by": "x"
+       }
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "a_has_first_epoch_II",
+      "source": "a",
+      "target": "II",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "b_has_first_epoch_I",
+      "source": "b",
+      "target": "I",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "a_is_after_b",
+      "source": "a",
+      "target": "b",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "a_is_in_activity_act",
+      "source": "a",
+      "target": "act",
+      "edge_type": "is_in_activity"
+     },
+     {
+      "id": "n_is_about_a",
+      "source": "n",
+      "target": "a",
+      "edge_type": "is_about"
+     }
+    ]
+   },
+   "notes": [],
+   "open": [],
+   "table": [],
+   "units": {
+    "a": {
+     "chronology": [
+      101.0,
+      null
+     ],
+     "epochs": [
+      "II"
+     ]
+    },
+    "b": {
+     "chronology": [
+      1.0,
+      null
+     ],
+     "epochs": [
+      "I",
+      "II"
+     ]
+    }
+   },
+   "same_without": true
+  }
+ ]
+}

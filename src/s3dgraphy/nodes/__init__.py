@@ -117,9 +117,13 @@ from .narrative_node import (
     BLOCK_PROSE, BLOCK_EMBED, BLOCK_HEADING, HEADING_LEVELS,
 )
 
+# The working note, the Comment Node of the EM manual (MICRO-COL8)
+from .comment_node import CommentNode
+
 # Define what is available for import when using 'from nodes import *'
 __all__ = [
     "Node",
+    "CommentNode",
     "NarrativeNode",
     "Chapter",
     "Block",

@@ -184,7 +184,8 @@ def _instantiate(node_type: str, payload: Dict[str, Any],
         elif pname == "cidoc_class" and cls is CidocEntityNode:
             kwargs[pname] = None if node_type == CidocEntityNode.node_type else node_type
         elif pname == "name":
-            kwargs[pname] = payload.get("name", payload["id"])
+            # a note has no name of its own: its title is its first line
+            kwargs[pname] = payload.get("name", "" if payload.get("node_type") == "comment" else payload["id"])
         elif pname == "description":
             # The top level wins; `data.description` is the fallback. A resource
             # written with its description only inside `data` (EMStudio does)

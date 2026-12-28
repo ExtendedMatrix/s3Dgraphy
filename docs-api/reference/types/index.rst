@@ -5,7 +5,7 @@ Types — nodes and edges
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.101, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.102, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 The types of the EM language: what ``em.graph`` returns as :class:`~s3dgraphy.em.NodeView` and :class:`~s3dgraphy.em.EdgeView`, and what ``tx.add_node`` / ``tx.add_edge`` accept. The edges a node may have are checked by the contract at every write.
 
@@ -44,6 +44,10 @@ Node types
      - ``combiner``
      - Combiner
      - Combinatore
+   * - :ref:`CommentNode <type-CommentNode>`
+     - ``comment``
+     - Note
+     - Nota
    * - :ref:`CommunityNode <type-CommunityNode>`
      - ``community``
      - Community / group
@@ -524,6 +528,10 @@ Edge types
      - Initiated
      - Ha aperto
      - ``was_initiated_by``
+   * - :ref:`is_about <edge-is_about>`
+     - Is about
+     - Riguarda
+     - ``is_subject_of``
    * - :ref:`is_after <edge-is_after>`
      - Is after
      - È posteriore a

@@ -5,7 +5,7 @@ RepresentationModelNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.101, connections 1.6.88) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.102, connections 1.6.89) for em API 1.3.0 by ``docs-api/_tools/gen_types.py``.
 
 *Representation model of an epoch: a 3D model (or a spatialized image) of the place as it was in one epoch, bound by the epoch (epoch → has\_representation\_model → RM, crm:P138i\_has\_representation); the document it comes from points at it too.*
 
@@ -61,7 +61,7 @@ Edges
 
 **Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_first_epoch <edge-has_first_epoch>`, :ref:`has_geoposition <edge-has_geoposition>`, :ref:`has_license <edge-has_license>`, :ref:`has_linked_resource <edge-has_linked_resource>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`, :ref:`is_in_representation_model_group <edge-is_in_representation_model_group>`, :ref:`survive_in_epoch <edge-survive_in_epoch>`
 
-**Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_digital_object_part <edge-has_digital_object_part>`, :ref:`has_representation_model <edge-has_representation_model>`, :ref:`is_on_resource <edge-is_on_resource>`, :ref:`studied_specifically <edge-studied_specifically>`
+**Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_digital_object_part <edge-has_digital_object_part>`, :ref:`has_representation_model <edge-has_representation_model>`, :ref:`is_about <edge-is_about>`, :ref:`is_on_resource <edge-is_on_resource>`, :ref:`studied_specifically <edge-studied_specifically>`
 
 From em
 -------

@@ -1030,7 +1030,8 @@ class RDFExporter:
                  parent_hdt_iri: Optional[str] = None,
                  config_dir: Optional[Path] = None,
                  mode: str = "round_trip",
-                 include_unvalidated: bool = False):
+                 include_unvalidated: bool = False,
+                 include_notes: bool = False):
         """
         Args:
             output_path: target file path (extension auto-fixed by format).
@@ -1054,6 +1055,11 @@ class RDFExporter:
                 nothing is flagged — the marker travels as em:aiAssistedBy /
                 em:aiModel / em:aiPromptRef / em:aiAssistedField — so asking
                 for it there is an error, not a no-op.
+            include_notes: the working notes (CommentNode) go out only when
+                asked, in BOTH modes: an RDF file leaves the workshop
+                (:data:`s3dgraphy.dissemination.INCLUDE_NOTES`, MICRO-COL8).
+                ``stats["notes_left_out"]`` counts them; True for a round trip
+                that must give them back.
         """
         fmt = (format or "turtle").lower()
         if fmt not in self.SUPPORTED_FORMATS:
@@ -1072,6 +1078,7 @@ class RDFExporter:
                 "round trip already carries every AI-made node, unflagged")
         self.mode = mode
         self.include_unvalidated = bool(include_unvalidated)
+        self.include_notes = bool(include_notes)
         self.excluded: List[Dict[str, Any]] = []
         self.ext, self.rdflib_format = self.SUPPORTED_FORMATS[fmt]
         self.output_path = self._adjust_extension(output_path)
@@ -1095,6 +1102,8 @@ class RDFExporter:
             # out (default) or kept with the mark (include_unvalidated); 0 in
             # round_trip, where they travel as they are
             "ai_unvalidated": 0,
+            # working notes left out (MICRO-COL8): the default, in every mode
+            "notes_left_out": 0,
             # la lingua dei dati: literals of the properties the datamodel marks
             # as natural language, by where their tag came from — the node's own
             # data.lang, or the study's working language — and the ones that
@@ -1364,6 +1373,9 @@ class RDFExporter:
                 g, include_unvalidated=self.include_unvalidated)
             self.excluded.extend(ai_rows)
             self.stats["ai_unvalidated"] += len(ai_rows)
+        from ..dissemination import notes_view
+        g, left = notes_view(g, self.include_notes)
+        self.stats["notes_left_out"] += left
         graph_iri = self._graph_iri(g)
         # D1 · the level of each version, computed from its chain: written
         # here, where the graph leaves, never stored in it
@@ -2519,6 +2531,14 @@ class RDFExporter:
             self._emit_transform(
                 node_iri, data["transform"], ctx,
                 keep_identity=lambda: g is not None and is_pose_only(g, node.node_id))
+
+        if node_type == "comment":
+            # MICRO-COL8 · a working note: its text is the description, what it
+            # is about its edges (crm:P129); here its state and its date
+            from ..notes import OPEN
+            ctx.add((node_iri, EM.noteState, Literal(str(data.get("state") or OPEN))))
+            if data.get("date"):
+                ctx.add((node_iri, DCTERMS.created, Literal(str(data["date"]))))
 
         if node_type == "narrative":
             # EM Narrative (DP-79) — the PROJECTION side of the two-tier model.
@@ -3804,7 +3824,8 @@ def export_to_rdf(output_path: str,
                   graph_ids: Optional[List[str]] = None,
                   base_uri: str = DEFAULT_BASE_URI,
                   parent_hdt_iri: Optional[str] = None,
-                  mode: str = "round_trip") -> str:
+                  mode: str = "round_trip",
+                  include_notes: bool = False) -> str:
     """One-call helper: export all (or specified) graphs to RDF.
 
     If parent_hdt_iri is set, every exported EMGraph is bound to it via
@@ -3812,17 +3833,20 @@ def export_to_rdf(output_path: str,
     tombstones) or 'publish' (drops them) — see :attr:`RDFExporter.MODES`.
     """
     exporter = RDFExporter(output_path, format=format, base_uri=base_uri,
-                           parent_hdt_iri=parent_hdt_iri, mode=mode)
+                           parent_hdt_iri=parent_hdt_iri, mode=mode,
+                           include_notes=include_notes)
     return exporter.export_graphs(graph_ids)
 
 
 def export_hdt_to_rdf(graph: S3DGraph, work_id: str, output_path: str,
                       format: str = "turtle", base_uri: str = DEFAULT_BASE_URI,
                       mode: str = "round_trip", at: Optional[float] = None,
-                      kinds: Optional[List[str]] = None) -> str:
+                      kinds: Optional[List[str]] = None,
+                      include_notes: bool = False) -> str:
     """One-call helper: the HDT of a crowned work, its slice and its HP3
     (:meth:`RDFExporter.export_hdt`, MICRO-PT42)."""
-    exporter = RDFExporter(output_path, format=format, base_uri=base_uri, mode=mode)
+    exporter = RDFExporter(output_path, format=format, base_uri=base_uri, mode=mode,
+                           include_notes=include_notes)
     return exporter.export_hdt(graph, work_id, at=at, kinds=kinds)
 
 
@@ -3832,9 +3856,11 @@ def export_single_graph_to_rdf(graph: S3DGraph,
                                base_uri: str = DEFAULT_BASE_URI,
                                parent_hdt_iri: Optional[str] = None,
                                mode: str = "round_trip",
-                               include_unvalidated: bool = False) -> str:
+                               include_unvalidated: bool = False,
+                               include_notes: bool = False) -> str:
     """One-call helper for an in-memory graph."""
     exporter = RDFExporter(output_path, format=format, base_uri=base_uri,
                            parent_hdt_iri=parent_hdt_iri, mode=mode,
-                           include_unvalidated=include_unvalidated)
+                           include_unvalidated=include_unvalidated,
+                           include_notes=include_notes)
     return exporter.export_single_graph(graph)
