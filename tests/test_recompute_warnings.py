@@ -234,13 +234,13 @@ def test_the_base_node_type_is_not_called_unknown():
     states properly. A genuinely unrecognised type must still warn."""
     doc = _doc_with_problems()
     _graph, warnings = load_emjson(doc)
-    assert not any("unknown node_type 'Node'" in w for w in warnings)
+    assert not any("of type 'Node'" in w for w in warnings)
 
     for node in doc["graph"]["nodes"]:
         if node["id"] == "n1":
             node["node_type"] = "something_from_the_future"
     _graph, warnings = load_emjson(doc)
-    assert any("unknown node_type 'something_from_the_future'" in w
+    assert any("node of type 'something_from_the_future'" in w
                for w in warnings)
 
 

@@ -162,7 +162,8 @@ def _export_layer(graph):
     for e in graph.edges:
         if (e.edge_source in kept_node_ids
                 and e.edge_target in kept_node_ids):
-            out.add_edge(e.edge_id, e.edge_source, e.edge_target, e.edge_type)
+            out.add_edge(e.edge_id, e.edge_source, e.edge_target, e.edge_type,
+                         keep_unknown=True)
     return out
 
 

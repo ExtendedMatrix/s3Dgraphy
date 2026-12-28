@@ -66,7 +66,10 @@ def normalise_link(raw: Any) -> Optional[Dict[str, Any]]:
     attrs = raw.get("attributes")
     if isinstance(attrs, dict) and attrs:
         link["attributes"] = dict(attrs)
-    return link
+    # a key the format does not name is kept (MICRO-EXT1)
+    from .foreign import LINK_KEYS, leftover, put_back
+    put_back(link["target"], leftover(target, ("graph_id", "node_id")))
+    return put_back(link, leftover(raw, LINK_KEYS))
 
 
 def _graph(container: Any, graph_id: str):

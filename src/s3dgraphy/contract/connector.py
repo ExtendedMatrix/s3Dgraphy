@@ -615,7 +615,8 @@ def apply_delta(section: Dict[str, Any], descriptor: ConnectorDescriptor,
     Returns the guard's refusal unchanged when it refuses — nothing is applied,
     so a rejected write cannot leave half a subgraph behind.
     """
-    from ..crdt import apply_op_to_section, make_op
+    from .. import foreign
+    from ..crdt import EDGE_EXTRA_KEY, apply_op_to_section, make_op
     from ..editorial import now_op_iso
 
     verdict = guard_write(descriptor, capability, delta,
@@ -659,12 +660,18 @@ def apply_delta(section: Dict[str, Any], descriptor: ConnectorDescriptor,
     for edge in delta.edges:
         # the op's fields are FLAT — measured: passing a nested `edge` dict built
         # an edge of `None`s that the section accepted without complaint
-        out = apply_op_to_section(
-            section, make_op("add_edge", id=str(edge.get("id") or ""),
-                             edge_type=edge.get("edge_type"),
-                             source=edge.get("source"),
-                             target=edge.get("target"),
-                             author=delta.author, ts=at))
+        op = make_op("add_edge", id=str(edge.get("id") or ""),
+                     edge_type=edge.get("edge_type"),
+                     source=edge.get("source"),
+                     target=edge.get("target"),
+                     author=delta.author, ts=at)
+        # what the connector says ABOUT the edge travels too (MICRO-EXT1)
+        if isinstance(edge.get("attributes"), dict) and edge["attributes"]:
+            op["attributes"] = edge["attributes"]
+        extra = foreign.leftover(edge, foreign.EDGE_KEYS)
+        if extra:
+            op[EDGE_EXTRA_KEY] = extra
+        out = apply_op_to_section(section, op)
         if out.applied:
             applied["edges"] += 1
         else:

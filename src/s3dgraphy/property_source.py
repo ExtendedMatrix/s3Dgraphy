@@ -75,6 +75,7 @@ from __future__ import annotations
 import uuid
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
+from . import foreign
 from .ownership import (HAS_PROPERTY, INHERITED_KEY, is_inherited_edge,
                         original_owner, owner_edges)
 
@@ -363,13 +364,16 @@ def fold_stored_instances(graph) -> Dict[str, Any]:
             src = master.node_id if e.edge_source == inst.node_id else e.edge_source
             tgt = master.node_id if e.edge_target == inst.node_id else e.edge_target
             attrs = dict(e.attributes or {})
+            extra = foreign.kept(e)
             graph.remove_edge(e.edge_id)
             if src == tgt or any(x.edge_source == src and x.edge_target == tgt
                                  and x.edge_type == e.edge_type for x in graph.edges):
                 continue
-            new = graph.add_edge(e.edge_id, src, tgt, e.edge_type)
+            new = graph.add_edge(e.edge_id, src, tgt, e.edge_type, keep_unknown=True)
             if attrs:
                 new.attributes.update(attrs)
+            if extra:
+                new.foreign = extra
         graph.remove_node(inst.node_id)
         folded.append({"instance": inst.node_id, "master": master.node_id})
     warnings = []

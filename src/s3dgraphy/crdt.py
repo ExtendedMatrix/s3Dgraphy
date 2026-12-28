@@ -671,6 +671,12 @@ def merge_payloads(mine: Dict[str, Any], theirs: Dict[str, Any]) -> MergeOutcome
                 set_field_clock(merged, name, winning_clocks[name],
                                 removed=field_tombstone(merged, name) is not None)
 
+    # ── what the format does not name (MICRO-EXT1) ───────────────────────────
+    # a key of an extension beside id/type/name/description/data: no clock
+    # dates it, so it settles as an edge's declarations do, commutatively
+    _merge_declared(merged, {k: v for k, v in _extra_keys(mine, _NODE_KEYS).items()})
+    _merge_declared(merged, {k: v for k, v in _extra_keys(theirs, _NODE_KEYS).items()})
+
     # ── the stamps ───────────────────────────────────────────────────────────
     # created = the EARLIER creation (a thing is made once, by the first hand);
     # modified = the LATEST clock anywhere on the node, which is what "last hand"
@@ -711,6 +717,22 @@ def merge_payloads(mine: Dict[str, Any], theirs: Dict[str, Any]) -> MergeOutcome
                 loser_value=None,
             ))
     return outcome
+
+
+#: The keys the format gives a node and an edge. Any other belongs to whoever
+#: wrote it (an extension) and is kept: same sets as :mod:`s3dgraphy.foreign`.
+_NODE_KEYS = frozenset({"id", "node_type", "name", "description", "data"})
+_EDGE_KEYS = frozenset({"id", "edge_type", "source", "target", "attributes"})
+
+#: Where an ``add_edge`` op carries the keys of its edge outside ``_EDGE_KEYS``
+#: (an op's own keys — ts, author, room… — cannot be told from them otherwise).
+EDGE_EXTRA_KEY = "extra"
+
+
+def _extra_keys(raw: Any, known: Iterable[str]) -> Dict[str, Any]:
+    if not isinstance(raw, dict):
+        return {}
+    return {k: raw[k] for k in sorted(raw) if k not in known}
 
 
 def _is_ontology_class(node_type: Any) -> bool:
@@ -1081,6 +1103,9 @@ def ops_for_local_change(local: Dict[str, Any], *, study_language: Optional[str]
             attrs = _declared_edge_attributes(e.get("attributes"))
             if attrs:
                 op["attributes"] = attrs
+            extra = _extra_keys(e, _EDGE_KEYS)
+            if extra:
+                op[EDGE_EXTRA_KEY] = extra
         if ts:
             op["ts"] = ts
         out.append(op)
@@ -1123,6 +1148,8 @@ def local_change_for_op(op: Dict[str, Any]) -> Dict[str, Any]:
     if kind == "add_edge":
         if op.get("attributes"):
             edge["attributes"] = dict(op["attributes"])
+        for k, v in _extra_keys(op.get(EDGE_EXTRA_KEY), _EDGE_KEYS).items():
+            edge[k] = v
         return {"op": "add_edge", "edge": edge, **clock}
     return {"op": "delete_edge", "edge": edge, **clock}
 
@@ -1421,12 +1448,14 @@ def apply_op_to_section(section: Dict[str, Any], op: Dict[str, Any], *,
         if outside:
             return OpResult(False, outside)
         declared = _declared_edge_attributes(op.get("attributes"))
+        extra = _extra_keys(op.get(EDGE_EXTRA_KEY), _EDGE_KEYS)
         triple = (edge["source"], edge["edge_type"], edge["target"])
         for existing in edges:
             if (existing.get("source"), existing.get("edge_type"),
                     existing.get("target")) == triple:
                 attrs = existing.setdefault("attributes", {})
                 learned = _merge_declared(attrs, declared)
+                learned = _merge_declared(existing, extra) or learned
                 # the relation was created by its OLDEST add, whichever arrives
                 # first: without this two adds converge only in one order
                 # (a stamp, so at the second: `editorial_clock`)
@@ -1451,6 +1480,7 @@ def apply_op_to_section(section: Dict[str, Any], op: Dict[str, Any], *,
             attrs.update({"created_at": stamp.ts, "created_by": stamp.by})
         if attrs:
             edge["attributes"] = attrs
+        edge.update(extra)
         edges.append(edge)
         return OpResult(True, "added")
 

@@ -48,9 +48,14 @@ class Edge:
         edge_type (str): Semantic type of the relationship.
         label (str): A descriptive label for the relationship type.
         description (str): A detailed description of the relationship type.
+
+    ``as_written=True`` is for a reader or a copier only (MICRO-EXT1): an edge
+    whose type this datamodel does not know is kept with its type instead of
+    being refused. Whoever CREATES an edge leaves it out, so a typo stays an error.
     """
 
-    def __init__(self, edge_id, edge_source, edge_target, edge_type):
+    def __init__(self, edge_id, edge_source, edge_target, edge_type, *,
+                 as_written=False):
         if edge_type in EDGE_TYPES:
             label = EDGE_TYPES[edge_type]["label"]
             description = EDGE_TYPES[edge_type]["description"]
@@ -58,12 +63,16 @@ class Edge:
             # MICRO-PT65 · a CIDOC relation: the edge's type is a PROPERTY of the
             # CIDOC registry, written as its compact name (crm:P1_is_identified_by)
             cidoc = _cidoc_property(edge_type)
-            if cidoc is None:
+            if cidoc is not None:
+                edge_type = cidoc["compact"]
+                label = cidoc["label"]
+                description = (f"CIDOC relation: {cidoc['code']} {cidoc['label']} "
+                               f"({cidoc['ontology']} {cidoc['version']})")
+            elif as_written and edge_type and isinstance(edge_type, str):
+                label = edge_type
+                description = "A relation this datamodel does not know, kept as written"
+            else:
                 raise ValueError(f"Edge type '{edge_type}' is not a recognized relationship type.")
-            edge_type = cidoc["compact"]
-            label = cidoc["label"]
-            description = (f"CIDOC relation: {cidoc['code']} {cidoc['label']} "
-                           f"({cidoc['ontology']} {cidoc['version']})")
 
         self.edge_id = edge_id
         self.edge_source = edge_source

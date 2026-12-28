@@ -1,0 +1,777 @@
+{
+  "_comment": "MICRO-EXT1. The document is simx.em.json. `unknown` = what a reader without the extension counts. `round_trip` = the file read and saved, without header.generator / datamodel_versions / ontology_versions / schema_version / last_editor, the top-level layout and version, and the class label of a US: it equals the document without the same keys. `ops` = apply `ops` to `before`, in this order or reversed: `after`, the order of the lists apart.",
+  "ops": [
+    {
+      "after": {
+        "edges": [
+          {
+            "attributes": {
+              "simx:confidence": 0.9
+            },
+            "edge_type": "is_after",
+            "id": "e1",
+            "simx_weight": 0.5,
+            "source": "us1",
+            "target": "us2"
+          },
+          {
+            "attributes": {
+              "k": 1
+            },
+            "data": {
+              "k": [
+                1,
+                {
+                  "z": null
+                }
+              ]
+            },
+            "edge_type": "simx:simulates",
+            "id": "e2",
+            "source": "sim1",
+            "target": "us1"
+          },
+          {
+            "edge_type": "simx:follows",
+            "id": "e3",
+            "source": "sim2",
+            "target": "sim1"
+          },
+          {
+            "edge_type": "simx:touches",
+            "id": "e4",
+            "source": "us1",
+            "target": "us2"
+          },
+          {
+            "edge_type": "is_after",
+            "id": "e5",
+            "source": "sim1",
+            "target": "us2"
+          },
+          {
+            "edge_type": "pluginX:simulates",
+            "id": "e6",
+            "source": "old1",
+            "target": "us1"
+          }
+        ],
+        "nodes": [
+          {
+            "data": {
+              "epsg": 3844,
+              "rotation": 0.0,
+              "rotation_reference": "grid_north",
+              "shift_x": 0.0,
+              "shift_y": 0.0,
+              "shift_z": 0.0
+            },
+            "id": "geo_G1",
+            "name": "geo_position",
+            "node_type": "geo_position"
+          },
+          {
+            "data": {
+              "lang": "und",
+              "simx:mass": 1200.5,
+              "simx:tags": [
+                "a",
+                {
+                  "b": null
+                }
+              ],
+              "symbolic_load": 3
+            },
+            "description": "A wall",
+            "id": "us1",
+            "name": "US1",
+            "node_type": "US",
+            "simx_pin": {
+              "x": 1
+            }
+          },
+          {
+            "data": {
+              "lang": "und"
+            },
+            "description": "A floor",
+            "id": "us2",
+            "name": "US2",
+            "node_type": "US"
+          },
+          {
+            "data": {
+              "CALCUL_START_T": -10,
+              "attributes": {
+                "k": 1
+              },
+              "description": "inner",
+              "empty": "",
+              "font_size": 9,
+              "gravity": 9.81,
+              "id": "inner",
+              "lang": "und",
+              "name": "inner",
+              "node_type": "inner",
+              "nothing": null,
+              "pieces": [
+                1,
+                2,
+                3
+              ],
+              "shape": "cube",
+              "symbol": "S"
+            },
+            "description": "The collapse",
+            "id": "sim1",
+            "name": "SIM.01",
+            "node_type": "simx:simulation",
+            "simx_state": {
+              "t": 0.5
+            }
+          },
+          {
+            "data": {
+              "lang": "und"
+            },
+            "id": "sim2",
+            "node_type": "simx:simulation"
+          },
+          {
+            "data": {
+              "gravita": 9.81,
+              "lang": "und",
+              "pezzi": [
+                1,
+                2,
+                3
+              ]
+            },
+            "id": "old1",
+            "name": "SIM.02",
+            "node_type": "pluginX:Simulation"
+          }
+        ]
+      },
+      "before": {
+        "edges": [],
+        "nodes": []
+      },
+      "name": "a room is seeded: nothing of the section is lost",
+      "ops": [
+        {
+          "id": "geo_G1",
+          "node": {
+            "data": {
+              "epsg": 3844,
+              "rotation": 0.0,
+              "rotation_reference": "grid_north",
+              "shift_x": 0.0,
+              "shift_y": 0.0,
+              "shift_z": 0.0
+            },
+            "id": "geo_G1",
+            "name": "geo_position",
+            "node_type": "geo_position"
+          },
+          "op": "add_node"
+        },
+        {
+          "id": "us1",
+          "node": {
+            "data": {
+              "lang": "und",
+              "simx:mass": 1200.5,
+              "simx:tags": [
+                "a",
+                {
+                  "b": null
+                }
+              ],
+              "symbolic_load": 3
+            },
+            "description": "A wall",
+            "id": "us1",
+            "name": "US1",
+            "node_type": "US",
+            "simx_pin": {
+              "x": 1
+            }
+          },
+          "op": "add_node"
+        },
+        {
+          "id": "us2",
+          "node": {
+            "data": {
+              "lang": "und"
+            },
+            "description": "A floor",
+            "id": "us2",
+            "name": "US2",
+            "node_type": "US"
+          },
+          "op": "add_node"
+        },
+        {
+          "id": "sim1",
+          "node": {
+            "data": {
+              "CALCUL_START_T": -10,
+              "attributes": {
+                "k": 1
+              },
+              "description": "inner",
+              "empty": "",
+              "font_size": 9,
+              "gravity": 9.81,
+              "id": "inner",
+              "lang": "und",
+              "name": "inner",
+              "node_type": "inner",
+              "nothing": null,
+              "pieces": [
+                1,
+                2,
+                3
+              ],
+              "shape": "cube",
+              "symbol": "S"
+            },
+            "description": "The collapse",
+            "id": "sim1",
+            "name": "SIM.01",
+            "node_type": "simx:simulation",
+            "simx_state": {
+              "t": 0.5
+            }
+          },
+          "op": "add_node"
+        },
+        {
+          "id": "sim2",
+          "node": {
+            "data": {
+              "lang": "und"
+            },
+            "id": "sim2",
+            "node_type": "simx:simulation"
+          },
+          "op": "add_node"
+        },
+        {
+          "id": "old1",
+          "node": {
+            "data": {
+              "gravita": 9.81,
+              "lang": "und",
+              "pezzi": [
+                1,
+                2,
+                3
+              ]
+            },
+            "id": "old1",
+            "name": "SIM.02",
+            "node_type": "pluginX:Simulation"
+          },
+          "op": "add_node"
+        },
+        {
+          "attributes": {
+            "simx:confidence": 0.9
+          },
+          "edge_type": "is_after",
+          "extra": {
+            "simx_weight": 0.5
+          },
+          "id": "e1",
+          "op": "add_edge",
+          "source": "us1",
+          "target": "us2"
+        },
+        {
+          "attributes": {
+            "k": 1
+          },
+          "edge_type": "simx:simulates",
+          "extra": {
+            "data": {
+              "k": [
+                1,
+                {
+                  "z": null
+                }
+              ]
+            }
+          },
+          "id": "e2",
+          "op": "add_edge",
+          "source": "sim1",
+          "target": "us1"
+        },
+        {
+          "edge_type": "simx:follows",
+          "id": "e3",
+          "op": "add_edge",
+          "source": "sim2",
+          "target": "sim1"
+        },
+        {
+          "edge_type": "simx:touches",
+          "id": "e4",
+          "op": "add_edge",
+          "source": "us1",
+          "target": "us2"
+        },
+        {
+          "edge_type": "is_after",
+          "id": "e5",
+          "op": "add_edge",
+          "source": "sim1",
+          "target": "us2"
+        },
+        {
+          "edge_type": "pluginX:simulates",
+          "id": "e6",
+          "op": "add_edge",
+          "source": "old1",
+          "target": "us1"
+        }
+      ]
+    },
+    {
+      "after": {
+        "edges": [
+          {
+            "attributes": {
+              "created_at": "2026-12-28T10:00:00Z",
+              "created_by": "A"
+            },
+            "edge_type": "simx:simulates",
+            "id": "x",
+            "only_a": true,
+            "only_b": true,
+            "source": "sim1",
+            "target": "us1",
+            "w": 2
+          }
+        ],
+        "nodes": []
+      },
+      "before": {
+        "edges": [],
+        "nodes": []
+      },
+      "name": "the unknown keys of an edge travel in `extra`; two values settle on the greater JSON",
+      "ops": [
+        {
+          "author": "A",
+          "edge_type": "simx:simulates",
+          "extra": {
+            "only_a": true,
+            "w": 1
+          },
+          "id": "x",
+          "op": "add_edge",
+          "source": "sim1",
+          "target": "us1",
+          "ts": "2026-12-28T10:00:00.000Z"
+        },
+        {
+          "author": "B",
+          "edge_type": "simx:simulates",
+          "extra": {
+            "only_b": true,
+            "w": 2
+          },
+          "id": "x",
+          "op": "add_edge",
+          "source": "sim1",
+          "target": "us1",
+          "ts": "2026-12-28T11:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "after": {
+        "edges": [
+          {
+            "attributes": {
+              "created_at": "2026-12-28T10:00:00Z",
+              "created_by": "A"
+            },
+            "edge_type": "simx:simulates",
+            "id": "x",
+            "ok": 1,
+            "source": "sim1",
+            "target": "us1"
+          }
+        ],
+        "nodes": []
+      },
+      "before": {
+        "edges": [],
+        "nodes": []
+      },
+      "name": "`extra` never touches the keys of the format",
+      "ops": [
+        {
+          "author": "A",
+          "edge_type": "simx:simulates",
+          "extra": {
+            "attributes": {
+              "k": 1
+            },
+            "ok": 1,
+            "source": "forged"
+          },
+          "id": "x",
+          "op": "add_edge",
+          "source": "sim1",
+          "target": "us1",
+          "ts": "2026-12-28T10:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "after": {
+        "edges": [],
+        "nodes": [
+          {
+            "a": 1,
+            "b": 2,
+            "data": {
+              "created_at": "2026-12-28T10:00:00Z",
+              "created_by": "A",
+              "modified_at": "2026-12-28T11:00:00Z",
+              "modified_by": "B"
+            },
+            "id": "sim1",
+            "name": "SIM.01",
+            "node_type": "simx:simulation",
+            "simx_state": {
+              "t": 2
+            }
+          }
+        ]
+      },
+      "before": {
+        "edges": [],
+        "nodes": []
+      },
+      "name": "the unknown keys of a node survive a merge",
+      "ops": [
+        {
+          "author": "A",
+          "node": {
+            "a": 1,
+            "id": "sim1",
+            "name": "SIM.01",
+            "node_type": "simx:simulation",
+            "simx_state": {
+              "t": 1
+            }
+          },
+          "op": "add_node",
+          "ts": "2026-12-28T10:00:00.000Z"
+        },
+        {
+          "author": "B",
+          "node": {
+            "b": 2,
+            "id": "sim1",
+            "name": "SIM.01",
+            "node_type": "simx:simulation",
+            "simx_state": {
+              "t": 2
+            }
+          },
+          "op": "add_node",
+          "ts": "2026-12-28T11:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "round_trip": {
+    "active_graph_id": "G1",
+    "graphs": {
+      "G1": {
+        "data": {
+          "language": "en",
+          "simx:units": "SI"
+        },
+        "edges": [
+          {
+            "attributes": {
+              "simx:confidence": 0.9
+            },
+            "edge_type": "is_after",
+            "id": "e1",
+            "simx_weight": 0.5,
+            "source": "us1",
+            "target": "us2"
+          },
+          {
+            "attributes": {
+              "k": 1
+            },
+            "data": {
+              "k": [
+                1,
+                {
+                  "z": null
+                }
+              ]
+            },
+            "edge_type": "simx:simulates",
+            "id": "e2",
+            "source": "sim1",
+            "target": "us1"
+          },
+          {
+            "edge_type": "simx:follows",
+            "id": "e3",
+            "source": "sim2",
+            "target": "sim1"
+          },
+          {
+            "edge_type": "simx:touches",
+            "id": "e4",
+            "source": "us1",
+            "target": "us2"
+          },
+          {
+            "edge_type": "is_after",
+            "id": "e5",
+            "source": "sim1",
+            "target": "us2"
+          },
+          {
+            "edge_type": "pluginX:simulates",
+            "id": "e6",
+            "source": "old1",
+            "target": "us1"
+          }
+        ],
+        "graph_id": "G1",
+        "layout": {
+          "positions": {
+            "sim1": {
+              "x": 9,
+              "y": 9
+            },
+            "us1": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "simx_zoom": 2
+        },
+        "links": [
+          {
+            "attributes": {
+              "k": 1
+            },
+            "edge_type": "simx:compares",
+            "id": "l1",
+            "simx_score": 0.2,
+            "source": "us1",
+            "target": {
+              "graph_id": "G2",
+              "node_id": "us9",
+              "simx_at": "t0"
+            }
+          }
+        ],
+        "name": "Trench 1",
+        "nodes": [
+          {
+            "data": {
+              "epsg": 3844,
+              "rotation": 0.0,
+              "rotation_reference": "grid_north",
+              "shift_x": 0.0,
+              "shift_y": 0.0,
+              "shift_z": 0.0
+            },
+            "id": "geo_G1",
+            "name": "geo_position",
+            "node_type": "geo_position"
+          },
+          {
+            "data": {
+              "simx:mass": 1200.5,
+              "simx:tags": [
+                "a",
+                {
+                  "b": null
+                }
+              ],
+              "symbolic_load": 3
+            },
+            "description": "A wall",
+            "id": "us1",
+            "name": "US1",
+            "node_type": "US",
+            "simx_pin": {
+              "x": 1
+            }
+          },
+          {
+            "description": "A floor",
+            "id": "us2",
+            "name": "US2",
+            "node_type": "US"
+          },
+          {
+            "data": {
+              "CALCUL_START_T": -10,
+              "attributes": {
+                "k": 1
+              },
+              "description": "inner",
+              "empty": "",
+              "font_size": 9,
+              "gravity": 9.81,
+              "id": "inner",
+              "name": "inner",
+              "node_type": "inner",
+              "nothing": null,
+              "pieces": [
+                1,
+                2,
+                3
+              ],
+              "shape": "cube",
+              "symbol": "S"
+            },
+            "description": "The collapse",
+            "id": "sim1",
+            "name": "SIM.01",
+            "node_type": "simx:simulation",
+            "simx_state": {
+              "t": 0.5
+            }
+          },
+          {
+            "id": "sim2",
+            "node_type": "simx:simulation"
+          },
+          {
+            "data": {
+              "gravita": 9.81,
+              "pezzi": [
+                1,
+                2,
+                3
+              ]
+            },
+            "id": "old1",
+            "name": "SIM.02",
+            "node_type": "pluginX:Simulation"
+          }
+        ],
+        "simx_runs": [
+          {
+            "id": "run-1",
+            "note": null,
+            "steps": 240
+          }
+        ]
+      },
+      "G2": {
+        "edges": [],
+        "graph_id": "G2",
+        "name": "Trench 2",
+        "nodes": [
+          {
+            "data": {
+              "epsg": 3844,
+              "rotation": 0.0,
+              "rotation_reference": "grid_north",
+              "shift_x": 0.0,
+              "shift_y": 0.0,
+              "shift_z": 0.0
+            },
+            "id": "geo_G2",
+            "name": "geo_position",
+            "node_type": "geo_position"
+          },
+          {
+            "id": "us9",
+            "name": "US9",
+            "node_type": "US"
+          }
+        ]
+      },
+      "simx-cache": [
+        "not",
+        "a",
+        "graph"
+      ]
+    },
+    "header": {
+      "format": "em.json",
+      "profiles": [
+        {
+          "iri": "https://example.org/em-profiles/simx",
+          "simx_channel": "beta",
+          "version": "0.3.0"
+        }
+      ],
+      "simx": {
+        "seed": 7,
+        "solver": "xpbd"
+      },
+      "title": "A study with an extension"
+    },
+    "presentation": {
+      "active_colour_scheme": {
+        "G1": "simx:stress"
+      },
+      "simx_camera": {
+        "fov": 50
+      }
+    },
+    "simx_results": {
+      "run-1": {
+        "residual": 1e-06
+      }
+    },
+    "vocabularies": {
+      "simx_policy": "strict",
+      "used": {
+        "simx-materials": {
+          "license": "CC0-1.0",
+          "terms": {
+            "simx:oak": {
+              "pref": {
+                "en": "oak"
+              }
+            }
+          },
+          "version": "3"
+        }
+      }
+    }
+  },
+  "unknown": {
+    "edges": {
+      "pluginX:simulates": 1,
+      "simx:follows": 1,
+      "simx:simulates": 1,
+      "simx:touches": 1
+    },
+    "nodes": {
+      "pluginX:Simulation": 1,
+      "simx:simulation": 2
+    },
+    "sections": [
+      "simx_results",
+      "vocabularies.simx-materials",
+      "graphs.G1.simx_runs",
+      "graphs.simx-cache"
+    ]
+  }
+}

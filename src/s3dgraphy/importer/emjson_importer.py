@@ -10,8 +10,8 @@ Node instantiation strategy: `Node.node_type_map` (populated automatically
 by `Node.__init_subclass__`) resolves node_type → class; constructors are
 bound generically via `inspect.signature`, drawing extra required
 parameters (e.g. EpochNode.start_time) from the node's data{} and falling
-back to neutral defaults. Unknown node types degrade to the base Node with
-a warning rather than failing the import (forward compatibility).
+back to neutral defaults. What the datamodel does not know — a type, a
+relation, a key — is kept as written and said once (:mod:`s3dgraphy.foreign`).
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from .. import foreign
 from ..graph import Graph
 from ..nodes.base_node import Node
 # Importing the nodes package populates Node.node_type_map via
@@ -43,29 +44,6 @@ _NEUTRAL_DEFAULTS: Dict[str, Any] = {}
 
 class EmJsonImportError(ValueError):
     pass
-
-
-def _judgeable(graph: Graph, e: Dict[str, Any], warnings: List[str]) -> bool:
-    """Can this datamodel judge the edge? Not when its relation, or the type of
-    one of its ends, is one it does not know (a file from a newer tool): then
-    the edge is kept AS WRITTEN — em.json 1.1, §3 — instead of being rewritten
-    to ``generic_connection``, which lost the relation on the next save."""
-    from ..edges import get_connections_datamodel
-    from ..edges.edge import _cidoc_property
-    from ..nodes.cidoc_entity_node import node_class_for_type
-    known_edge = get_connections_datamodel().get_edge_definition(
-        str(e.get("edge_type"))) is not None \
-        or _cidoc_property(e.get("edge_type")) is not None   # a CIDOC relation (PT65)
-    ends = [graph.find_node_by_id(e.get("source")),
-            graph.find_node_by_id(e.get("target"))]
-    known_ends = all(n is None or node_class_for_type(n.node_type) is not None
-                     or n.node_type == "Node" for n in ends)
-    if known_edge and known_ends:
-        return True
-    warnings.append(f"edge {e.get('id')!r} ({e.get('edge_type')}) kept as written: "
-                    f"{'its relation' if not known_edge else 'the type of one end'} "
-                    f"is not in this datamodel")
-    return False
 
 
 def _asked_type_if_it_holds(graph: Graph, e: Dict[str, Any]):
@@ -131,8 +109,33 @@ _LEGACY_NODE_TYPE_MIGRATIONS = {
 }
 
 
+def _foreign_node(node_type: str, payload: Dict[str, Any]) -> Node:
+    """A node of a type this datamodel does not know: a generic node with its
+    type and its data VERBATIM — none of the rules on the fields of the types
+    we know (drawing keys, computed dates, renames) is ours to apply here."""
+    raw = payload.get("data")
+    node = Node(payload["id"], payload.get("name") or payload["id"],
+                payload.get("description") or "")
+    node.node_type = node_type
+    node.data = dict(raw) if isinstance(raw, dict) else {}
+    foreign.keep(node, payload, foreign.NODE_KEYS)
+    if raw is not None and not isinstance(raw, dict):
+        node.foreign = {**foreign.kept(node), "data": raw}
+    #: the name is the id only because the file gave none: not written back
+    node.unnamed = not payload.get("name")
+    # the lifecycle marks live on attributes (see _ATTR_KEYS below)
+    for k in ("injected_by", "_aux_overrides"):
+        if k in node.data:
+            node.attributes[k] = node.data.pop(k)
+    return node
+
+
 def _instantiate(node_type: str, payload: Dict[str, Any],
-                 warnings: List[str]):
+                 warnings: List[str],
+                 unknown: Optional[foreign.Unknown] = None):
+    """The node of a payload. A type outside the datamodel is counted in
+    ``unknown`` (a reader says it once for the file) or, without one, said in
+    ``warnings``."""
     node_type = _LEGACY_NODE_TYPE_ALIASES.get(node_type, node_type)
     migrated_data: Dict[str, Any] = {}
     if node_type in _LEGACY_NODE_TYPE_MIGRATIONS:
@@ -141,18 +144,18 @@ def _instantiate(node_type: str, payload: Dict[str, Any],
     # is a CidocEntityNode, and the type is its class
     from ..nodes.cidoc_entity_node import CidocEntityNode, node_class_for_type
     cls = node_class_for_type(node_type)
+    if cls is None and node_type != "Node":
+        met = unknown if unknown is not None else foreign.Unknown()
+        met.nodes[str(node_type)] += 1
+        if unknown is None:
+            warnings.append(met.sentence())
+        return _foreign_node(node_type, payload)
     if cls is None:
         # ``Node`` is not in the map because it is the base class, not a type:
         # a node serialised with it is one the source could not type, which is
         # a real problem but NOT an unknown-type one — calling it "unknown"
         # was factually wrong, and it double-reported what `recompute_warnings`
-        # now states properly as an untyped node (F). A genuinely unrecognised
-        # type still warns: that is a version gap and the reader must say so.
-        if node_type != "Node":
-            warnings.append(
-                f"unknown node_type '{node_type}' for node "
-                f"'{payload.get('id')}': degraded to base Node"
-            )
+        # now states properly as an untyped node (F).
         cls = Node
 
     data = dict(payload.get("data") or {})
@@ -261,6 +264,7 @@ def _instantiate(node_type: str, payload: Dict[str, Any],
                     node.data[k] = v
             else:
                 node.data[k] = v
+    foreign.keep(node, payload, foreign.NODE_KEYS)
     return node
 
 
@@ -288,7 +292,8 @@ def _check_header_code(graph: Graph, gsec: Dict[str, Any]) -> List[str]:
 
 def parse_emjson(doc: Dict[str, Any], *,
                  project_root: Optional[str] = None,
-                 study: Optional[Dict[str, Any]] = None) -> Tuple[Graph, List[str]]:
+                 study: Optional[Dict[str, Any]] = None,
+                 unknown: Optional[foreign.Unknown] = None) -> Tuple[Graph, List[str]]:
     """Parse an already-loaded .em.json dict into a Graph.
 
     **Both shapes are accepted.** An em.json is a CONTAINER since 2026-08-13
@@ -324,6 +329,11 @@ def parse_emjson(doc: Dict[str, Any], *,
                 f"this em.json is a container with {len(container.graphs)} "
                 f"graphs; read the active one ('{active.graph_id}'). Use "
                 f"api.load_container to open the whole project")
+        if container.foreign or container.unread_members or container.vocabularies_unread:
+            # one graph cannot hold what belongs to the file
+            warnings.append(
+                "the unknown sections of this file are outside the graph that was "
+                "asked for: only api.load_container keeps them for the next save")
         return active, warnings
 
     warnings: List[str] = []
@@ -353,7 +363,20 @@ def parse_emjson(doc: Dict[str, Any], *,
     if not gsec.get("graph_id"):
         raise EmJsonImportError("graph.graph_id is missing")
 
+    # what this datamodel does not know is kept and said ONCE for the file: a
+    # container hands its own count and says it (MICRO-EXT1)
+    alone = unknown is None
+    if alone:
+        unknown = foreign.Unknown()
+
     graph = Graph(graph_id=gsec["graph_id"])
+    foreign.keep(graph, gsec, foreign.GRAPH_KEYS)
+    if isinstance(header.get("profiles"), list) and header["profiles"]:
+        # the packages the file declares travel with the graph, so that a
+        # graph saved alone still says who wrote its types
+        graph.declared_profiles = list(header["profiles"])
+    unknown.sections.extend(f"graphs.{gsec['graph_id']}.{k}"
+                            for k in foreign.kept(graph))
     if gsec.get("name"):
         graph.name = {"default": gsec["name"]}
     if gsec.get("description"):
@@ -384,12 +407,13 @@ def parse_emjson(doc: Dict[str, Any], *,
         if not payload.get("id") or not payload.get("node_type"):
             warnings.append(f"skipped node without id/node_type: {payload}")
             continue
-        node = _instantiate(payload["node_type"], payload, warnings)
+        node = _instantiate(payload["node_type"], payload, warnings, unknown)
         # schema <2 spelled the canonical-document flags "master": carry them
         # over so the in-memory graph speaks one language whatever wrote the file
         from ..nodes.document_node import normalise_canonical_attributes
-        normalise_canonical_attributes(getattr(node, "attributes", None))
-        normalise_canonical_attributes(getattr(node, "data", None))
+        if not foreign.is_foreign_node(node):
+            normalise_canonical_attributes(getattr(node, "attributes", None))
+            normalise_canonical_attributes(getattr(node, "data", None))
         graph.add_node(node)
 
     # THE CRDT'S RULE, WITH ITS SENTENCE (``crdt.edge_outside_graph``): an edge
@@ -412,7 +436,7 @@ def parse_emjson(doc: Dict[str, Any], *,
             edge = graph.add_edge(
                 e.get("id") or f"{e['source']}__{e['edge_type']}__{e['target']}",
                 e["source"], e["target"], edge_type,
-                validate=_judgeable(graph, e, warnings),
+                keep_unknown=True,
             )
         except Exception as exc:
             warnings.append(f"skipped edge {e.get('id')!r}: {exc}")
@@ -421,6 +445,9 @@ def parse_emjson(doc: Dict[str, Any], *,
         # derived / derived_from). Absent on legacy files, which is fine.
         if isinstance(attrs, dict) and attrs and edge is not None:
             edge.attributes.update(attrs)
+        foreign.keep(edge, e, foreign.EDGE_KEYS)
+        if not foreign.edge_type_known(edge.edge_type):
+            unknown.edges[edge.edge_type] += 1
 
     # The rapporti towards other graphs of the container (s3dgraphy.links,
     # E.D. 11 Oct 2026). A link whose source is not in this graph is dropped,
@@ -560,6 +587,8 @@ def parse_emjson(doc: Dict[str, Any], *,
     from ..names import trim_unit_names
     trim_unit_names(graph, when="load")
 
+    if alone and unknown:
+        warnings.append(unknown.sentence(unknown.authors(header.get("profiles"))))
     return graph, warnings
 
 

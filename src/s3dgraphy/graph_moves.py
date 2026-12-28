@@ -48,6 +48,9 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
+from . import foreign
+from .crdt import EDGE_EXTRA_KEY
+
 #: the member id the journal uses for the shelf
 SHELF = "@shelf"
 
@@ -238,6 +241,8 @@ def _ops_of(journal, *, ts=None, author=None) -> Dict[str, List[Dict[str, Any]]]
                   "target": e["target"], "edge_type": e["edge_type"]}
             if kind == "add_edge" and e.get("attributes"):
                 op["attributes"] = e["attributes"]
+            if kind == "add_edge" and foreign.kept(payload):
+                op[EDGE_EXTRA_KEY] = dict(foreign.kept(payload))
         else:
             continue
         op["ts"] = ts
@@ -347,7 +352,8 @@ def _link_key(link):
 def _edge_from_link(link: Dict[str, Any]):
     from .edges import Edge
     edge = Edge(link["id"], link["source"], link["target"]["node_id"],
-                link["edge_type"])
+                link["edge_type"], as_written=True)
+    foreign.keep(edge, link, foreign.LINK_KEYS)
     if link.get("attributes"):
         edge.attributes = dict(link["attributes"])
     return edge
@@ -355,7 +361,7 @@ def _edge_from_link(link: Dict[str, Any]):
 
 def _link_from_edge(edge: Any, target_graph: str) -> Dict[str, Any]:
     from .links import normalise_link
-    return normalise_link({"id": edge.edge_id, "edge_type": edge.edge_type,
+    return normalise_link({**foreign.kept(edge), "id": edge.edge_id, "edge_type": edge.edge_type,
                            "source": edge.edge_source,
                            "target": {"graph_id": target_graph,
                                       "node_id": edge.edge_target},

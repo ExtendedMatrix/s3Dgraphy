@@ -20,6 +20,7 @@ use (REPORT G6).
 """
 from __future__ import annotations
 
+import copy
 import json
 import os
 import re
@@ -340,13 +341,17 @@ def declare(sections: Iterable[Mapping[str, Any]], declared: Any = None,
     when not installed here — never dropped), plus the package of every prefix
     the content uses that no declaration covers — the active one (``overlay``),
     else the newest installed with that prefix. ``[]`` when there is none."""
-    out = _declared(declared)
+    # the entries as the file wrote them, with any key of theirs (MICRO-EXT1)
+    out = []
+    for e in declared if isinstance(declared, list) else []:
+        if e not in out:
+            out.append(copy.deepcopy(e))
     used = prefixes_used(sections)
     if not used:
         return out
     covered = set()
     rows = None
-    for e in out:
+    for e in _declared(declared):
         p = next((x for x in (overlay or []) if x.iri == e["iri"]), None)
         if p is not None:
             covered.add(p.prefix)

@@ -259,7 +259,7 @@ def test_no_schema_bump_was_needed():
 
 def test_an_older_reader_degrades_without_losing_the_content():
     """Simulate a build that has never heard of narratives: the node falls back
-    to base Node, warns, and the chapters survive in data{} — recoverable."""
+    to a generic node, says so, and the chapters survive in data{} — recoverable."""
     n = NarrativeNode("n1", "Storia")
     n.add_chapter("Cap").add_embed("D.1", "source")
     g = Graph(graph_id="g")
@@ -270,7 +270,7 @@ def test_an_older_reader_degrades_without_losing_the_content():
         reloaded, warnings = load_emjson(doc)
         node = next(x for x in reloaded.nodes if x.node_id == "n1")
         assert type(node) is Node
-        assert any("unknown node_type 'narrative'" in w for w in warnings)
+        assert any("node of type 'narrative'" in w for w in warnings)
         assert node.data["chapters"][0]["blocks"][0]["ref"] == "D.1"
     finally:
         Node.node_type_map["narrative"] = saved

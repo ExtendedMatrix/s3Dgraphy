@@ -718,7 +718,7 @@ def seed_ops(graph: Any, section: Dict[str, Any]) -> List[Dict[str, Any]]:
     decision 12): the node's own `data.lang`, else the study's working
     language, else `und` — never guessed beyond that.
     """
-    from ..crdt import is_text_node
+    from ..crdt import is_text_node, ops_for_local_change
     try:
         from ..language import working_language
         study = working_language(graph)
@@ -743,6 +743,7 @@ def seed_ops(graph: Any, section: Dict[str, Any]) -> List[Dict[str, Any]]:
         edge_id = str(edge.get("id") or "")
         if not edge_id:
             continue
-        ops.append({"op": "add_edge", "id": edge_id, "source": edge.get("source"),
-                    "target": edge.get("target"), "edge_type": edge.get("edge_type")})
+        # the store's change, translated at the one door: the attributes of the
+        # edge and its unknown keys travel with it (MICRO-EXT1)
+        ops.extend(ops_for_local_change({"op": "add_edge", "edge": edge}))
     return ops

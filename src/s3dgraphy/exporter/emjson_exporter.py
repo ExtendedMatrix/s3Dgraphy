@@ -33,6 +33,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from .. import foreign
 from ..graph import Graph
 
 FORMAT_NAME = "em.json"
@@ -181,7 +182,26 @@ def _without_drawing(value: Any) -> Any:
             for item in value]
 
 
+def _foreign_payload(node: Any) -> Dict[str, Any]:
+    """A node of a type this datamodel does not know, as it was read: the
+    rules on the data of the types we know do not touch it (MICRO-EXT1)."""
+    data = {k: v for k, v in (getattr(node, "data", None) or {}).items() if _json_safe(v)}
+    for k, v in (getattr(node, "attributes", None) or {}).items():
+        if k not in _NOT_IN_DATA and v not in (None, "") and _json_safe(v):
+            data.setdefault(k, v)
+    payload: Dict[str, Any] = {"id": node.node_id, "node_type": node.node_type}
+    if node.name and not (getattr(node, "unnamed", False) and node.name == node.node_id):
+        payload["name"] = node.name
+    if node.description:
+        payload["description"] = node.description
+    if data:
+        payload["data"] = data
+    return foreign.put_back(payload, foreign.kept(node))
+
+
 def _node_payload(node: Any) -> Dict[str, Any]:
+    if foreign.is_foreign_node(node):
+        return _foreign_payload(node)
     data: Dict[str, Any] = {}
     # A node whose content is richer than a flat dict — a NarrativeNode, whose
     # chapters are ordered structures — renders its own `data{}`. Everything
@@ -229,7 +249,7 @@ def _node_payload(node: Any) -> Dict[str, Any]:
         payload["description"] = desc
     if data:
         payload["data"] = data
-    return payload
+    return foreign.put_back(payload, foreign.kept(node))
 
 
 def _datamodel_versions() -> Dict[str, str]:
@@ -278,7 +298,7 @@ def _edge_payload(edge: Any) -> Dict[str, Any]:
         safe = {k: v for k, v in attrs.items() if _json_safe(v)}
         if safe:
             payload["attributes"] = safe
-    return payload
+    return foreign.put_back(payload, foreign.kept(edge))
 
 
 def build_emjson(graph: Graph, layout: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
@@ -342,6 +362,9 @@ def build_emjson(graph: Graph, layout: Optional[Dict[str, Any]] = None) -> Dict[
     if isinstance(gdata, dict) and gdata:
         graph_section["data"] = {k: v for k, v in gdata.items() if _json_safe(v)}
 
+    # the keys of the section nobody here knows (MICRO-EXT1)
+    foreign.put_back(graph_section, foreign.kept(graph))
+
     doc: Dict[str, Any] = {
         "header": {
             "format": FORMAT_NAME,
@@ -353,6 +376,8 @@ def build_emjson(graph: Graph, layout: Optional[Dict[str, Any]] = None) -> Dict[
         },
         "graph": graph_section,
     }
+    if getattr(graph, "declared_profiles", None):
+        doc["header"]["profiles"] = list(graph.declared_profiles)
     if layout:
         doc["layout"] = layout
     return doc

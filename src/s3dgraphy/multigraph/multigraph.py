@@ -140,6 +140,9 @@ class MultiGraphManager:
             self.graphs[graph_id] = graph
         if container.shelf is not None:
             self.graphs[container.shelf.graph_id] = container.shelf
+        from ..container import apart_from_graphs
+        self.apart = apart_from_graphs(container, None if replace else
+                                       getattr(self, "apart", None))
         self.container = container
         return container, warnings
 
@@ -150,7 +153,9 @@ class MultiGraphManager:
         project keeps its shelf as a member instead of it becoming an extra
         study graph on the next open.
         """
-        from ..container import Container, is_shelf_member, save_container_file
+        import dataclasses
+        from ..container import (Container, apart_from_graphs, is_shelf_member,
+                                 save_container_file)
         graphs, shelf = {}, None
         for graph_id, graph in self.graphs.items():
             if is_shelf_member(graph):
@@ -158,19 +163,16 @@ class MultiGraphManager:
             else:
                 graphs[graph_id] = graph
         loaded = getattr(self, "container", None)
-        container = Container(
-            graphs=graphs, shelf=shelf,
-            active_graph_id=active_graph_id or getattr(loaded, "active_graph_id", None),
-            # MICRO-T · the colour schemes the file carried go back into it
-            presentation=dict(getattr(loaded, "presentation", None) or {}),
-            # MICRO-U · and so does the declaration of its vocabularies
-            vocabularies=dict(getattr(loaded, "vocabularies", None) or {}),
-            # MICRO-PL03 · and the community packages it declared (kept even
-            # when not installed here) and the ones activated when it was read
-            header={"profiles": list((getattr(loaded, "header", None) or {}).get("profiles") or [])}
-            if (getattr(loaded, "header", None) or {}).get("profiles") else {},
-            profiles=getattr(loaded, "profiles", None),
-        )
+        # MICRO-EXT1 · everything of the file that is not a graph goes back into
+        # it: the header, the documentation, the periodizations, the layouts,
+        # the version, the colour schemes, the vocabularies, the packages — and
+        # what nobody here knows. Until today only the last three did.
+        apart = getattr(self, "apart", None)
+        if apart is None:
+            apart = apart_from_graphs(loaded) if loaded is not None else Container()
+        container = dataclasses.replace(
+            apart, graphs=graphs, shelf=shelf,
+            active_graph_id=active_graph_id or getattr(loaded, "active_graph_id", None))
         return save_container_file(container, filepath)
 
 

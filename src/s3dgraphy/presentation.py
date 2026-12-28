@@ -88,6 +88,11 @@ def _scheme_problem(doc: Any) -> Optional[str]:
     return None
 
 
+#: In memory only: what :func:`read_presentation` could not read, for
+#: :func:`section` to write back.
+UNREAD_KEY = "unread"
+
+
 def read_presentation(doc: Any) -> Tuple[Dict[str, Any], List[str]]:
     """The section of a container document, normalised: ``({colour_schemes,
     active_colour_scheme}, warnings)``.
@@ -109,18 +114,26 @@ def read_presentation(doc: Any) -> Tuple[Dict[str, Any], List[str]]:
     for name, sch in schemes.items():
         why = _scheme_problem(sch)
         if why or not str(name).strip():
-            warnings.append(f"colour scheme {name!r} not readable ({why or 'no name'}); left out")
+            warnings.append(f"colour scheme {name!r} not readable ({why or 'no name'}); not used, kept in the file")
             continue
         out[SCHEMES_KEY][str(name)] = canonical(copy.deepcopy(sch))
+    # what is not read is not lost: it goes back to the file (MICRO-EXT1)
+    unread = {k: copy.deepcopy(v) for k, v in raw.items() if k not in (SCHEMES_KEY, ACTIVE_KEY)}
     active = raw.get(ACTIVE_KEY) or {}
     if not isinstance(active, dict):
         warnings.append(f"{PRESENTATION_KEY}.{ACTIVE_KEY}: not an object; ignored")
         active = {}
     for gid, name in active.items():
         if not isinstance(name, str) or name not in out[SCHEMES_KEY]:
-            warnings.append(f"graph {gid!r}: active colour scheme {name!r} is not in the file; ignored")
+            warnings.append(f"graph {gid!r}: active colour scheme {name!r} is not in the file; not used, kept")
             continue
         out[ACTIVE_KEY][str(gid)] = name
+    for key, read in ((SCHEMES_KEY, schemes), (ACTIVE_KEY, active)):
+        rest = {k: copy.deepcopy(v) for k, v in read.items() if str(k) not in out[key]}
+        if rest:
+            unread[key] = rest
+    if unread:
+        out[UNREAD_KEY] = unread
     return out, warnings
 
 
@@ -131,12 +144,15 @@ def section(pres: Optional[Mapping[str, Any]]) -> Optional[Dict[str, Any]]:
         return None
     schemes = dict(pres.get(SCHEMES_KEY) or {})
     active = {g: n for g, n in (pres.get(ACTIVE_KEY) or {}).items() if n in schemes}
-    if not schemes:
-        return None
-    out: Dict[str, Any] = {SCHEMES_KEY: schemes}
-    if active:
+    unread = pres.get(UNREAD_KEY) or {}
+    out: Dict[str, Any] = {k: v for k, v in unread.items() if k not in (SCHEMES_KEY, ACTIVE_KEY)}
+    schemes = {**(unread.get(SCHEMES_KEY) or {}), **schemes}
+    active = {**(unread.get(ACTIVE_KEY) or {}), **active}
+    if schemes:
+        out[SCHEMES_KEY] = schemes
+    if active and (schemes or unread):
         out[ACTIVE_KEY] = active
-    return canonical(out)
+    return canonical(out) if out else None
 
 
 # ── the schemes ─────────────────────────────────────────────────────────────

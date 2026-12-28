@@ -949,7 +949,7 @@ class BaseImporter(ABC):
                 if src != tgt and not self.graph.find_edge_by_id(eid) and not any(
                         x.edge_source == src and x.edge_target == tgt and x.edge_type == e.edge_type
                         for x in self.graph.edges):
-                    added = self.graph.add_edge(eid, src, tgt, e.edge_type)
+                    added = self.graph.add_edge(eid, src, tgt, e.edge_type, keep_unknown=True)
                     attrs = getattr(e, 'attributes', None) or {}
                     if attrs:
                         added.attributes.update(attrs)

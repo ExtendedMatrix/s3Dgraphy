@@ -309,7 +309,7 @@ class Graph:
         return node
 
     def add_edge(self, edge_id: str, edge_source: str, edge_target: str, edge_type: str,
-                 *, validate: bool = True) -> Edge:
+                 *, validate: bool = True, keep_unknown: bool = False) -> Edge:
         """
         Adds an edge to the graph with connection validation.
 
@@ -318,10 +318,13 @@ class Graph:
             edge_source (str): Source node ID.
             edge_target (str): Target node ID.
             edge_type (str): Type of edge, must be defined in the connection rules.
-            validate (bool): False keeps the edge AS WRITTEN, without asking the
-                connection rules — only for a reader that meets a type this
-                datamodel does not know and so cannot judge (em.json 1.1, §3:
-                an edge of an unknown type is kept as it is).
+            validate (bool): False does not ask the connection rules. The type
+                must still be one the datamodel knows.
+            keep_unknown (bool): True for whoever READS or COPIES an edge that
+                already exists: when its type, or the type of one of its ends,
+                is outside this datamodel the rules cannot judge it and it is
+                kept as written (em.json, §3; MICRO-EXT1). Everything else is
+                judged as usual.
 
         Returns:
             Edge: The added edge.
@@ -337,6 +340,13 @@ class Graph:
 
         # Validate connection using connection rules
         requested = None
+        as_written = False
+        if keep_unknown:
+            from .foreign import edge_type_known, node_type_known
+            as_written = not (edge_type_known(edge_type)
+                              and node_type_known(source_node.node_type)
+                              and node_type_known(target_node.node_type))
+            validate = validate and not as_written
         if validate and not self.validate_connection(source_node.node_type, target_node.node_type, edge_type):
             self.add_warning(f"Connection '{edge_type}' not allowed between '{source_node.node_type}' (name:{source_node.name}) and '{target_node.node_type}' (name:'{target_node.name}'). Using 'generic_connection' instead.")
             # MICRO-PT73: an EM edge towards (or from) a CIDOC entity is kept as
@@ -350,7 +360,7 @@ class Graph:
         if self.find_edge_by_id(edge_id):
             raise ValueError(f"An edge with ID '{edge_id}' already exists.")
 
-        edge = Edge(edge_id, edge_source, edge_target, edge_type)
+        edge = Edge(edge_id, edge_source, edge_target, edge_type, as_written=as_written)
         if requested:
             edge.attributes[REQUESTED_EDGE_TYPE] = requested
         self.edges.append(edge)

@@ -41,6 +41,7 @@ travel (tiers A and B), record by record (:func:`declare` with
 """
 from __future__ import annotations
 
+import copy
 import json
 from functools import lru_cache
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
@@ -469,6 +470,49 @@ def read_section(doc: Mapping[str, Any]) -> Dict[str, Any]:
     return out
 
 
+def unread_section(doc: Mapping[str, Any], used: Iterable[str]) -> Dict[str, Any]:
+    """What the ``vocabularies`` of a file declares and :func:`declare` would not
+    write again (MICRO-EXT1): the unknown keys, and a vocabulary no term we can
+    read uses — an extension's, whose values only the extension recognises.
+    ``used`` = the ids :func:`used_terms` finds in the same file."""
+    raw = doc.get(VOCABULARIES_KEY) if isinstance(doc, Mapping) else None
+    if not isinstance(raw, Mapping):
+        return {}
+    out = {k: copy.deepcopy(v) for k, v in raw.items() if k not in ("used", "embed")}
+    declared = raw.get("used") if isinstance(raw.get("used"), Mapping) else {}
+    used = set(used)
+    rest: Dict[str, Any] = {}
+    for vid, entry in declared.items():
+        if vid not in used or not isinstance(entry, Mapping):
+            rest[vid] = copy.deepcopy(entry)
+            continue
+        extra = {k: copy.deepcopy(v) for k, v in entry.items()
+                 if k not in _DECLARED_KEYS and k not in _COMPUTED_KEYS}
+        if extra:
+            rest[vid] = extra
+    if rest:
+        out["used"] = rest
+    return out
+
+
+def with_unread(section: Mapping[str, Any], unread: Mapping[str, Any]) -> Dict[str, Any]:
+    """The section to write, with what :func:`unread_section` held. What we
+    compute wins; nothing is added when there is nothing to put back."""
+    if not unread:
+        return dict(section)
+    out = {**{k: v for k, v in unread.items() if k != "used"}, **section}
+    used = {vid: dict(e) if isinstance(e, Mapping) else e
+            for vid, e in (section.get("used") or {}).items()}
+    for vid, extra in (unread.get("used") or {}).items():
+        mine = used.get(vid)
+        used[vid] = ({**extra, **mine} if isinstance(mine, dict) and isinstance(extra, Mapping)
+                     else mine if vid in used else copy.deepcopy(extra))
+    if used:
+        out["used"] = used
+    return out
+
+
+_COMPUTED_KEYS = ("versions_used", "concepts_used", "terms", "embedded", "not_embedded_because")
 _DECLARED_KEYS = ("version", "snapshot_date", "title", "license", "license_url", "tier",
                   "attribution", "scheme", "homepage")
 

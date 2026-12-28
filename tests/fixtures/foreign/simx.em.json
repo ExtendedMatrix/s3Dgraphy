@@ -1,0 +1,277 @@
+{
+  "active_graph_id": "G1",
+  "graphs": {
+    "G1": {
+      "data": {
+        "language": "en",
+        "simx:units": "SI"
+      },
+      "edges": [
+        {
+          "attributes": {
+            "simx:confidence": 0.9
+          },
+          "edge_type": "is_after",
+          "id": "e1",
+          "simx_weight": 0.5,
+          "source": "us1",
+          "target": "us2"
+        },
+        {
+          "attributes": {
+            "k": 1
+          },
+          "data": {
+            "k": [
+              1,
+              {
+                "z": null
+              }
+            ]
+          },
+          "edge_type": "simx:simulates",
+          "id": "e2",
+          "source": "sim1",
+          "target": "us1"
+        },
+        {
+          "edge_type": "simx:follows",
+          "id": "e3",
+          "source": "sim2",
+          "target": "sim1"
+        },
+        {
+          "edge_type": "simx:touches",
+          "id": "e4",
+          "source": "us1",
+          "target": "us2"
+        },
+        {
+          "edge_type": "is_after",
+          "id": "e5",
+          "source": "sim1",
+          "target": "us2"
+        },
+        {
+          "edge_type": "pluginX:simulates",
+          "id": "e6",
+          "source": "old1",
+          "target": "us1"
+        }
+      ],
+      "graph_id": "G1",
+      "layout": {
+        "positions": {
+          "sim1": {
+            "x": 9,
+            "y": 9
+          },
+          "us1": {
+            "x": 0,
+            "y": 0
+          }
+        },
+        "simx_zoom": 2
+      },
+      "links": [
+        {
+          "attributes": {
+            "k": 1
+          },
+          "edge_type": "simx:compares",
+          "id": "l1",
+          "simx_score": 0.2,
+          "source": "us1",
+          "target": {
+            "graph_id": "G2",
+            "node_id": "us9",
+            "simx_at": "t0"
+          }
+        }
+      ],
+      "name": "Trench 1",
+      "nodes": [
+        {
+          "data": {
+            "epsg": 3844,
+            "rotation": 0.0,
+            "rotation_reference": "grid_north",
+            "shift_x": 0.0,
+            "shift_y": 0.0,
+            "shift_z": 0.0
+          },
+          "id": "geo_G1",
+          "name": "geo_position",
+          "node_type": "geo_position"
+        },
+        {
+          "data": {
+            "simx:mass": 1200.5,
+            "simx:tags": [
+              "a",
+              {
+                "b": null
+              }
+            ],
+            "symbolic_load": 3
+          },
+          "description": "A wall",
+          "id": "us1",
+          "name": "US1",
+          "node_type": "US",
+          "simx_pin": {
+            "x": 1
+          }
+        },
+        {
+          "description": "A floor",
+          "id": "us2",
+          "name": "US2",
+          "node_type": "US"
+        },
+        {
+          "data": {
+            "CALCUL_START_T": -10,
+            "attributes": {
+              "k": 1
+            },
+            "description": "inner",
+            "empty": "",
+            "font_size": 9,
+            "gravity": 9.81,
+            "id": "inner",
+            "name": "inner",
+            "node_type": "inner",
+            "nothing": null,
+            "pieces": [
+              1,
+              2,
+              3
+            ],
+            "shape": "cube",
+            "symbol": "S"
+          },
+          "description": "The collapse",
+          "id": "sim1",
+          "name": "SIM.01",
+          "node_type": "simx:simulation",
+          "simx_state": {
+            "t": 0.5
+          }
+        },
+        {
+          "id": "sim2",
+          "node_type": "simx:simulation"
+        },
+        {
+          "data": {
+            "gravita": 9.81,
+            "pezzi": [
+              1,
+              2,
+              3
+            ]
+          },
+          "id": "old1",
+          "name": "SIM.02",
+          "node_type": "pluginX:Simulation"
+        }
+      ],
+      "simx_runs": [
+        {
+          "id": "run-1",
+          "note": null,
+          "steps": 240
+        }
+      ]
+    },
+    "G2": {
+      "edges": [],
+      "graph_id": "G2",
+      "name": "Trench 2",
+      "nodes": [
+        {
+          "data": {
+            "epsg": 3844,
+            "rotation": 0.0,
+            "rotation_reference": "grid_north",
+            "shift_x": 0.0,
+            "shift_y": 0.0,
+            "shift_z": 0.0
+          },
+          "id": "geo_G2",
+          "name": "geo_position",
+          "node_type": "geo_position"
+        },
+        {
+          "id": "us9",
+          "name": "US9",
+          "node_type": "US"
+        }
+      ]
+    },
+    "simx-cache": [
+      "not",
+      "a",
+      "graph"
+    ]
+  },
+  "header": {
+    "datamodel_versions": {
+      "connections": "1.6.89",
+      "nodes": "1.6.103",
+      "simx": "0.3.0"
+    },
+    "format": "em.json",
+    "generator": {
+      "tool": "simx-studio",
+      "version": "0.3.0"
+    },
+    "ontology_versions": {
+      "SIMX-O": "2.1"
+    },
+    "profiles": [
+      {
+        "iri": "https://example.org/em-profiles/simx",
+        "simx_channel": "beta",
+        "version": "0.3.0"
+      }
+    ],
+    "schema_version": 3,
+    "simx": {
+      "seed": 7,
+      "solver": "xpbd"
+    },
+    "title": "A study with an extension",
+    "version": "1.1"
+  },
+  "presentation": {
+    "active_colour_scheme": {
+      "G1": "simx:stress"
+    },
+    "simx_camera": {
+      "fov": 50
+    }
+  },
+  "simx_results": {
+    "run-1": {
+      "residual": 1e-06
+    }
+  },
+  "vocabularies": {
+    "simx_policy": "strict",
+    "used": {
+      "simx-materials": {
+        "license": "CC0-1.0",
+        "terms": {
+          "simx:oak": {
+            "pref": {
+              "en": "oak"
+            }
+          }
+        },
+        "version": "3"
+      }
+    }
+  }
+}

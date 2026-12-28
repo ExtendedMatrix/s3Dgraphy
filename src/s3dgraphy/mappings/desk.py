@@ -811,7 +811,8 @@ def preview(mapping: Dict[str, Any], source: str, *, rows: int = 3,
         for e in g.edges:
             if e.edge_source in chosen and e.edge_target in chosen:
                 try:
-                    sub.add_edge(e.edge_id, e.edge_source, e.edge_target, e.edge_type)
+                    sub.add_edge(e.edge_id, e.edge_source, e.edge_target, e.edge_type,
+                                 keep_unknown=True)
                 except Exception:                  # noqa: BLE001 — an edge the sub-graph refuses
                     pass
         answer["ttl"] = project_ttl(sub)

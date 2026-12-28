@@ -79,7 +79,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
-from . import crdt
+from . import crdt, foreign
 from .graph import Graph
 
 #: The key that makes a document a container.
@@ -125,6 +125,8 @@ class ProjectVersion:
     id: str = ""
     was_revision_of: Optional[str] = None
     modified_at: Optional[str] = None
+    #: the keys of the block nobody here knows, written back (MICRO-EXT1)
+    foreign: Dict[str, Any] = field(default_factory=dict)
 
     def as_dict(self) -> Dict[str, Any]:
         out: Dict[str, Any] = {"number": self.number}
@@ -134,7 +136,7 @@ class ProjectVersion:
             out["was_revision_of"] = self.was_revision_of
         if self.modified_at:
             out["modified_at"] = self.modified_at
-        return out
+        return foreign.put_back(out, self.foreign)
 
     @staticmethod
     def from_dict(raw: Any) -> Optional["ProjectVersion"]:
@@ -150,6 +152,8 @@ class ProjectVersion:
             was_revision_of=(str(raw["was_revision_of"])
                              if raw.get("was_revision_of") else None),
             modified_at=(str(raw["modified_at"]) if raw.get("modified_at") else None),
+            foreign=foreign.leftover(
+                raw, ("number", "id", "was_revision_of", "modified_at")),
         )
 
     def label(self) -> str:
@@ -246,6 +250,16 @@ class Container:
     #: opens all the same. Not content; the header carries the declaration.
     profiles: Any = None
     profiles_missing: List[Dict[str, Any]] = field(default_factory=list)
+    #: MICRO-EXT1 (E.D., 28 Dec 2026) · WHAT WAS NOT UNDERSTOOD AND IS KEPT:
+    #: the top-level keys nobody here knows, the members that could not be read
+    #: (``{member id: section}``, verbatim), the vocabularies declared for values
+    #: only an extension reads. :func:`build_container` writes them back.
+    foreign: Dict[str, Any] = field(default_factory=dict)
+    unread_members: Dict[str, Any] = field(default_factory=dict)
+    vocabularies_unread: Dict[str, Any] = field(default_factory=dict)
+    #: the count of what the reading met and does not know
+    #: (:class:`s3dgraphy.foreign.Unknown`), for a panel that lists it
+    unknown: Any = None
 
     def graph_ids(self) -> List[str]:
         return list(self.graphs.keys())
@@ -394,11 +408,16 @@ def parse_container(doc: Dict[str, Any], *,
     from .terms import read_section as read_vocabularies
     vocabularies = read_vocabularies(doc)
     profiles, profiles_missing = _activate_profiles(header, warnings)
+    unknown = foreign.Unknown()
+    kept = _keep_document(doc, unknown)
 
     if not is_container(doc):
         # LEGACY single-graph: read it with the reader that has always read it,
         # then wrap. No second parser, no drift between the two paths.
-        graph, graph_warnings = parse_emjson(doc, project_root=project_root)
+        graph, graph_warnings = parse_emjson(doc, project_root=project_root,
+                                             unknown=unknown)
+        warnings.extend(graph_warnings)
+        _say_unknown(unknown, header, profiles, warnings)
         container = Container(
             graphs={graph.graph_id: graph},
             active_graph_id=graph.graph_id,
@@ -409,21 +428,24 @@ def parse_container(doc: Dict[str, Any], *,
             vocabularies=vocabularies,
             profiles=profiles,
             profiles_missing=profiles_missing,
+            unknown=unknown, **kept,
         )
-        return container, warnings + list(graph_warnings)
+        return container, warnings
 
     container = Container(header=header,
                           version=ProjectVersion.from_dict(doc.get(VERSION_KEY)),
                           presentation=presentation, vocabularies=vocabularies,
-                          profiles=profiles, profiles_missing=profiles_missing)
+                          profiles=profiles, profiles_missing=profiles_missing,
+                          unknown=unknown, **kept)
     own_layouts: Dict[str, Dict[str, Any]] = {}
     node_ids: Dict[str, List[str]] = {}
     members = doc[GRAPHS_KEY]
     for member_id, section in members.items():
         if not isinstance(section, dict):
-            warnings.append(f"container member '{member_id}' is not a graph; skipped")
+            container.unread_members[member_id] = section
+            unknown.sections.append(f"graphs.{member_id}")
             continue
-        own = section.get(LAYOUT_KEY)
+        written, own = section, section.get(LAYOUT_KEY)
         section = {k: v for k, v in section.items() if k != LAYOUT_KEY}
         # Each member is parsed by the SAME single-graph reader, by handing it a
         # one-graph document. The alternative — a second parser for members —
@@ -435,12 +457,32 @@ def parse_container(doc: Dict[str, Any], *,
         try:
             graph, member_warnings = parse_emjson(member_doc,
                                                   project_root=project_root,
-                                                  study=doc)
+                                                  study=doc, unknown=unknown)
         except Exception as exc:
-            # One unreadable member must not lose the rest of the project.
-            warnings.append(f"container member '{member_id}' not readable: {exc}")
+            # One unreadable member must not lose the rest of the project — nor
+            # be lost itself at the next save (MICRO-EXT1).
+            container.unread_members[member_id] = written
+            warnings.append(f"container member '{member_id}' not readable: {exc}; "
+                            f"kept in the file as it is")
+            continue
+        special = (is_shelf_member(section) or is_periodizations_member(section)
+                   or is_dtc_corpus_member(section))
+        taken = (container.shelf if is_shelf_member(section)
+                 else container.periodizations if is_periodizations_member(section)
+                 else container.corpus if special
+                 else container.graphs.get(graph.graph_id))
+        if taken is not None:
+            # a second shelf, or a second graph with the same id, used to
+            # replace the first without a word
+            container.unread_members[member_id] = written
+            warnings.append(f"container member '{member_id}': this file already has "
+                            f"'{taken.graph_id}' in its place; not read, kept in the "
+                            f"file as it is")
             continue
         warnings.extend(member_warnings)
+        if own is not None and (special or not isinstance(own, dict)):
+            # only a study graph has an arrangement here
+            graph.foreign = {**foreign.kept(graph), LAYOUT_KEY: own}
         if is_shelf_member(section):
             container.shelf = graph
         elif is_periodizations_member(section):
@@ -484,7 +526,45 @@ def parse_container(doc: Dict[str, Any], *,
         warnings.append(
             f"this container holds {held} and no study graph — readable, but "
             f"there is no matrix to draw")
+    _say_unknown(unknown, header, profiles, warnings)
     return container, warnings
+
+
+def _keep_document(doc: Dict[str, Any], unknown: Any) -> Dict[str, Any]:
+    """What the file says outside its graphs and nobody here reads, for the
+    :class:`Container` to hold (MICRO-EXT1)."""
+    from .presentation import PRESENTATION_KEY
+    from .terms import VOCABULARIES_KEY, unread_section, used_terms
+    extra = foreign.leftover(doc, foreign.DOCUMENT_KEYS)
+    # a section we know in a shape we do not
+    for key in (LAYOUT_KEY, VERSION_KEY, PRESENTATION_KEY, VOCABULARIES_KEY):
+        if doc.get(key) is not None and not isinstance(doc[key], dict):
+            extra[key] = doc[key]
+    unknown.sections.extend(extra)
+    vocabularies: Dict[str, Any] = {}
+    if isinstance(doc.get(VOCABULARIES_KEY), dict):
+        members = doc.get(GRAPHS_KEY)
+        members = list(members.values()) if isinstance(members, dict) else [doc.get("graph")]
+        vocabularies = unread_section(
+            doc, used_terms([m for m in members if isinstance(m, dict)]))
+        unknown.sections.extend(f"{VOCABULARIES_KEY}.{v}"
+                                for v in vocabularies.get("used") or {})
+    return {"foreign": extra, "vocabularies_unread": vocabularies}
+
+
+def _say_unknown(unknown: Any, header: Dict[str, Any], profiles: Any,
+                 warnings: List[str]) -> None:
+    """The one sentence about what is not known. It names the packages that
+    wrote it, so their own «not installed» line is not said a second time."""
+    if not unknown:
+        return
+    authors = unknown.authors(header.get("profiles"), profiles)
+    from .profiles.problems import WARNING, Problem
+    said = {Problem("profile_missing", WARNING, "",
+                    {"iri": a["iri"], "version": a["version"]}).text("en")
+            for a in authors if not a["installed"]}
+    warnings[:] = [w for w in warnings if w not in said]
+    warnings.append(unknown.sentence(authors))
 
 
 def _activate_profiles(header: Dict[str, Any], warnings: List[str]):
@@ -510,6 +590,8 @@ def _declare_profiles(header: Dict[str, Any], graphs: Dict[str, Any],
     plus the package of every prefix its content uses. Nothing is written
     when there is none, so a file without packages stays what it was."""
     declared = header.get("profiles")
+    if declared is not None and not isinstance(declared, list):
+        return                        # not the form we know: left as written
     try:
         from .profiles import declare
         out = declare(graphs.values(), declared, container.profiles)
@@ -551,7 +633,7 @@ def build_container(container: Container) -> Dict[str, Any]:
         corpus_id = container.corpus.graph_id or DTC_CORPUS_MEMBER_ID
         graphs[corpus_id] = _member_section(container.corpus)
     if container.periodizations is not None and any(
-            getattr(n, "node_type", None) == "periodization"
+            getattr(n, "node_type", None) == "periodization" or foreign.is_foreign_node(n)
             for n in container.periodizations.nodes):
         # written only when there is something to measure with: an em.json
         # without horizons stays exactly what it was
@@ -577,6 +659,12 @@ def build_container(container: Container) -> Dict[str, Any]:
     # with the CURRENT format version rather than the one it was born with.
     if isinstance(container.header, dict) and container.header:
         merged = dict(container.header)
+        if "profiles" in merged:
+            header.pop("profiles", None)       # the file's declaration, not a graph's copy
+        for key in ("datamodel_versions", "ontology_versions"):
+            # an extension may say there which vocabulary of ITS OWN it follows
+            if isinstance(merged.get(key), dict):
+                header[key] = {**merged[key], **header[key]}
         merged.update(header)
         header = merged
     _declare_profiles(header, graphs, container)
@@ -596,11 +684,14 @@ def build_container(container: Container) -> Dict[str, Any]:
     if pres:
         doc[PRESENTATION_KEY] = pres
     # MICRO-U · the vocabularies the values use, like a document's fonts
-    from .terms import VOCABULARIES_KEY, declare
-    vocabs = declare(graphs.values(), container.vocabularies)
+    from .terms import VOCABULARIES_KEY, declare, with_unread
+    vocabs = with_unread(declare(graphs.values(), container.vocabularies),
+                         container.vocabularies_unread)
     if vocabs:
         doc[VOCABULARIES_KEY] = vocabs
-    return doc
+    # MICRO-EXT1 · …and what was not understood goes back as it was
+    foreign.put_back(graphs, container.unread_members)
+    return foreign.put_back(doc, container.foreign)
 
 
 def bump_version(container: Container, *, at: Optional[str] = None) -> ProjectVersion:
@@ -628,6 +719,7 @@ def bump_version(container: Container, *, at: Optional[str] = None) -> ProjectVe
         id=digest,
         was_revision_of=(current.id or None) if current is not None else None,
         modified_at=stamp,
+        foreign=dict(current.foreign) if current is not None else {},
     )
     return container.version
 
@@ -1007,6 +1099,7 @@ def _merge_graph_into(target: Graph, incoming: Graph, report: MergeReport) -> No
             # P4.1 · the same relation on both sides: the tombstones decide, so a
             # deletion is not undone by the mere presence of the edge elsewhere
             _merge_edge_tombstones(existing_edges[key], edge, report)
+            _fold_foreign(existing_edges[key], edge)
             continue
         edge_id = getattr(edge, "edge_id", None)
         # two independent authors can mint the same edge id for different edges;
@@ -1014,7 +1107,8 @@ def _merge_graph_into(target: Graph, incoming: Graph, report: MergeReport) -> No
         while edge_id in existing_edge_ids:
             edge_id = f"{edge_id}_merged"
         try:
-            target.add_edge(edge_id, edge.edge_source, edge.edge_target, edge.edge_type)
+            target.add_edge(edge_id, edge.edge_source, edge.edge_target, edge.edge_type,
+                            keep_unknown=True)
         except ValueError as exc:
             report.warnings.append(f"edge {key} not merged: {exc}")
             continue
@@ -1026,9 +1120,19 @@ def _merge_graph_into(target: Graph, incoming: Graph, report: MergeReport) -> No
                 attrs = getattr(new_edge, "attributes", None)
                 if isinstance(attrs, dict):
                     attrs.update(incoming_attrs)
+            _fold_foreign(new_edge, edge)
         existing_edges[key] = new_edge if new_edge is not None else edge
         existing_edge_ids.add(edge_id)
         report.added_edges += 1
+    _fold_foreign(target, incoming)
+
+
+def _fold_foreign(mine: Any, theirs: Any) -> None:
+    """The unknown keys of the other copy join ours (MICRO-EXT1)."""
+    if foreign.kept(theirs):
+        extra = dict(foreign.kept(mine))
+        foreign.fold(extra, foreign.kept(theirs))
+        mine.foreign = extra
 
 
 def _merge_edge_tombstones(mine: Any, theirs: Any, report: MergeReport) -> None:
@@ -1161,6 +1265,8 @@ def merge_into_container(container: Container, other: Container) -> MergeReport:
             report.conflicts.extend(per_report.conflicts)
             report.warnings.extend(per_report.warnings)
 
+    _merge_unread(container, other, report)
+
     if container.active_graph_id not in container.graphs:
         container.active_graph_id = next(iter(container.graphs), None)
     # P3 · integrating somebody else's graphs makes a new version of the
@@ -1169,6 +1275,58 @@ def merge_into_container(container: Container, other: Container) -> MergeReport:
     # lie about how much has happened.
     bump_version(container)
     return report
+
+
+def _merge_unread(container: Container, other: Container, report: MergeReport) -> None:
+    """What the other file declared or carried and nobody here knows comes with
+    its graphs (MICRO-EXT1): the packages it declares, its unknown sections, the
+    vocabularies of its extensions, the members that could not be read."""
+    theirs = other.header.get("profiles") if isinstance(other.header, dict) else None
+    mine = container.header.get("profiles")
+    if isinstance(theirs, list) and (mine is None or isinstance(mine, list)):
+        out = list(mine or [])
+        out.extend(e for e in theirs if e not in out)
+        if out:
+            container.header["profiles"] = out
+    foreign.fold(container.foreign, other.foreign)
+    from .terms import with_unread
+    container.vocabularies_unread = with_unread(container.vocabularies_unread,
+                                                other.vocabularies_unread)
+    for member_id, section in other.unread_members.items():
+        if member_id not in container.unread_members and member_id not in container.graphs:
+            container.unread_members[member_id] = section
+        elif container.unread_members.get(member_id) != section:
+            report.warnings.append(f"container member '{member_id}' of the other file could "
+                                   f"not be read and its place is taken here: not brought in")
+
+
+def apart_from_graphs(loaded: Container, before: Optional[Container] = None) -> Container:
+    """What a file holds beside its study graphs and its shelf, as a container
+    without them: whoever keeps the graphs elsewhere (the multigraph manager)
+    puts them back with ``dataclasses.replace(apart, graphs=…, shelf=…)``.
+
+    ``before`` — the same, of what was already open: a file ADDED to it brings
+    its own, and neither loses anything. The loaded container is not touched."""
+    import copy
+    import dataclasses
+    apart = dataclasses.replace(
+        loaded, graphs={}, shelf=None, header=copy.deepcopy(dict(loaded.header or {})),
+        layouts=dict(loaded.layouts), foreign=copy.deepcopy(loaded.foreign),
+        unread_members=dict(loaded.unread_members),
+        vocabularies_unread=copy.deepcopy(loaded.vocabularies_unread))
+    if before is None:
+        return apart
+    _merge_unread(apart, before, MergeReport())
+    apart.layouts = {**before.layouts, **apart.layouts}
+    for name in ("corpus", "periodizations"):
+        mine, theirs = getattr(apart, name), getattr(before, name)
+        if mine is None:
+            setattr(apart, name, theirs)
+        elif theirs is not None and theirs is not mine:
+            joined = copy.deepcopy(mine)
+            _merge_graph_into(joined, theirs, MergeReport())
+            setattr(apart, name, joined)
+    return apart
 
 
 #: the id of the graph :func:`merge_graphs` returns
@@ -1300,7 +1458,7 @@ def merge_graphs(container: Container,
                 continue
             try:
                 edge = Edge(link["id"], link["source"], target["node_id"],
-                            link["edge_type"])
+                            link["edge_type"], as_written=True)
             except ValueError as exc:
                 report["links_unresolved"].append(f"{where}: {exc}")
                 continue
