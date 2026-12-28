@@ -5,6 +5,27 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **A file opens without the extensions that wrote it, and nothing of it is lost** (MICRO-EXT1, decision
+  of E.D., 28 December 2026, 10:48; no datamodel change; docs `docs/s3dgraphy_import_export.rst`, Files
+  Written with an Extension; em.json specification, Editor's Draft 1.2, §3.1, §4 rule 8, §6). **Fixed**:
+  an edge of an unknown type was announced as «kept as written» and then skipped, because the reader
+  asked the connections datamodel and `Edge` its own list: there is one answer now
+  (`s3dgraphy.foreign`) and one gate, `Graph.add_edge(..., keep_unknown=True)`, for whoever reads or
+  copies; elsewhere an unknown type is still refused. Also kept, and lost until now: the data of an
+  unknown node named like a yEd drawing key or a node attribute; the unknown keys of the document, a
+  graph, a node, an edge, a link, `version`, `presentation`; a member that cannot be read, a second
+  shelf, the layout of a special member; the vocabularies declared for an extension's values; the extra
+  keys of `header.profiles` and the extension's own versions in the header. Joining two files brings the
+  other's unknown sections and declared packages; moving, gathering and merging keep unknown relations.
+  `MultiGraphManager.save_container`, the way EM Tools exports a project, wrote the graphs and the shelf
+  only: the header, the DTC corpus, the periodizations, the layouts and the version of the file go back
+  too (`container.apart_from_graphs`).
+  Rooms: `add_edge` carries `extra`, the unknown keys of its edge; a merge of two copies of a node keeps
+  the unknown keys; the ops that seed a room from an imported graph, and a connector's delta, carry the
+  attributes of the edges. **Changed**: one warning per file says what is not known, who wrote it and
+  that it is kept, in place of one line per node («degraded to base Node») and, for the types it names,
+  of `profile_missing`. New `Container.foreign`, `unread_members`, `vocabularies_unread`, `unknown`.
+  Shared cases with EMStudio: `tests/fixtures/foreign/`. `tests/test_ext1_un_file_si_apre_sempre.py`.
 - **The datamodel cites only terms that exist** (MICRO-CID2, go of E.D., 28 December 2026, 10:28; node
   datamodel 1.6.103, `em.ttl` 1.6.60; no RDF changes). `em.ttl` declares `em:shift_x`, `em:shift_y`,
   `em:shift_z` and `em:rotation`, which the RDF exporter already wrote on `em:GeoPositionNode`; the

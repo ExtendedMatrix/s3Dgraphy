@@ -294,7 +294,7 @@ each graph the one in use.
   code; otherwise the colour of the entry with the same text. So a scheme holds
   in every language.
 - `active_colour_scheme` names, per graph id, a scheme of the same file. A name
-  that is not there is ignored, and said.
+  that is not there is not used, and said, and stays in the file (§4, rule 8).
 - Writers write it only when it holds a scheme, with its keys in a stable order
   (§4.6).
 
@@ -344,7 +344,7 @@ its fonts, in an optional top-level `vocabularies`:
 ```
 
 - `used` is recomputed from the nodes at every write; nothing is written when
-  no value has a code. Like `presentation` (§2.8) it is outside the digest of
+  no value has a code, except what an extension declared (§4, rule 8). Like `presentation` (§2.8) it is outside the digest of
   the work: the codes themselves are on the nodes, and those the digest sees.
 - `terms` — a copy of the terms the file uses, with all their languages — is
   written only when `embed` is true (off by default) and only for a
@@ -359,11 +359,15 @@ its fonts, in an optional top-level `vocabularies`:
 
 A conforming reader:
 
-1. **Ignores what it does not know.** A key it does not know, at any level, is
-   skipped without error. A node of an unknown type is kept as a generic node
-   that keeps its type, so that writing the file back does not erase it; an edge
-   of an unknown type, or touching a node of an unknown type, is kept as it is;
-   a special member with an unknown marker is read as an ordinary graph.
+1. **Opens without asking for an extension, and keeps what it does not know.**
+   A file is opened, looked at, edited and saved without the extensions that
+   wrote it. A node of an unknown type is a generic node with its type and its
+   data; an edge of an unknown type, or touching a node of an unknown type, is
+   kept as it is; an unknown key, at any level, is kept (§4, rule 8); a special
+   member with an unknown marker is read as an ordinary graph. The reader says
+   it **once** for the file: what it does not know, which extension wrote it
+   when `header.profiles` says so, and that it is kept. It never calls
+   «skipped» what it keeps.
 2. **Refuses only an unknown major version.** `header.version` is read as
    `major.minor`; a reader refuses a major it does not know and reads every minor
    of its own. `schema_version` is never a reason to refuse a file.
@@ -391,11 +395,17 @@ A conforming writer:
    a visibility set by another tool), the nodes' data and the edges'
    attributes, known or not.
 6. Writes keys in a stable order, so that the same content gives the same bytes.
-7. Never writes keys beginning with `x-` (see §6).
+7. Never writes keys beginning with `x-` of its own (see §6).
+8. **Loses nothing it did not understand.** When it rewrites a file it writes
+   back, as they were: nodes and edges of unknown types; unknown keys of the
+   document, of a graph, of a node, of an edge, of a link; a member it could not
+   read; the vocabularies (§2.9) no value it can read uses; the entries of
+   `header.profiles`, with any key of theirs; the versions an extension
+   declares for itself in `header.datamodel_versions` and `ontology_versions`.
+   Its own `generator` replaces the one of the file.
 
-A writer MAY drop, when it rewrites a file, keys it does not know outside the
-header and outside the nodes' data. An extension that must survive a round
-trip through the official tools is a candidate for this specification.
+(1.1 let a writer drop the unknown keys outside the header and the nodes' data;
+since 28 December 2026 this draft does not.)
 
 ## 5. Versions
 
@@ -418,8 +428,19 @@ axis: they say which vocabulary the content uses.
 
 Anyone may add keys for their own needs. They must begin with **`x-`**
 (`x-myproject-notes`), so that they never collide with a future key of this
-specification. Readers ignore them (§3.1). The official tools (s3Dgraphy,
-EMStudio, EM Tools, Heriverse, the StratiGraph server) never write them.
+specification. Readers ignore them and keep them (§3.1). The official tools
+(s3Dgraphy, EMStudio, EM Tools, Heriverse, the StratiGraph server) never write
+any of their own.
+
+**What an extension brings.** Vocabularies, types of property, readers of other
+formats, gestures and computations. It writes the **result** with the nodes and
+the edges of the EM datamodel, so that whoever opens the file reads it without
+the extension. A node or edge type of an extension's own
+(`<prefix>:<name>`) is **allowed** by the format — it is kept, like anything
+unknown — and **discouraged**: without the extension it has no glyph, takes no
+part in the chronology and does not leave the em.json for GraphML, XLSX or RDF
+as itself. An extension that uses its types or vocabularies declares itself in
+`header.profiles` (§2.7).
 
 ## 7. Conformance
 
@@ -516,7 +537,10 @@ last resort.
 
 ## 11. Changes
 
-- **1.2 — Editor's Draft, 30 October 2026.** Additive. Added on 18 December
+- **1.2 — Editor's Draft, 30 October 2026.** Additive. Added on 28 December
+  2026 (decided by E.D., MICRO-EXT1): a file always opens without the extensions
+  that wrote it and nothing of it is lost (§3.1; §4, rule 8, which takes the
+  place of «a writer MAY drop»); what an extension brings (§6). Added on 18 December
   2026 (decided by E.D. on 13 December, MICRO-PT56): §2.1, the main study in
   the shelf and the sub-studies of the graphs (`includes_study`, connections
   1.6.74), a member graph's `data.em_kind`, `data.external_links` towards an

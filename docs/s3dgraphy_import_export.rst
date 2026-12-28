@@ -9,6 +9,35 @@ This document describes the import and export capabilities of s3dgraphy, the cor
    - **Import**: GraphML, XLSX (with JSON mapping), SQLite/pyArchInit (with JSON mapping)
    - **Export**: JSON, GraphML
 
+Files Written with an Extension
+-------------------------------
+
+A file never asks for an extension to be opened (MICRO-EXT1, 28 December 2026).
+What this library does not know is kept and goes back to the file as it was; it
+is said once, in the warnings of the load, with the extension that wrote it when
+``header.profiles`` names it.
+
+* **Nodes and edges of an unknown type** stay in the graph with their type:
+  a generic ``Node`` whose ``data`` is the file's, an ``Edge`` with its
+  ``edge_type``. ``Graph.add_edge(..., keep_unknown=True)`` is how whoever reads
+  or copies an edge keeps it; without it an unknown type is an error or a
+  ``generic_connection``, as before, so that a typo is still caught.
+* **Unknown keys** of a graph, a node or an edge are in the ``foreign``
+  attribute of the object; those of the file in ``Container.foreign``, the
+  members that cannot be read in ``Container.unread_members``.
+* ``Container.unknown.as_dict()`` counts what was met, for a panel that lists it.
+* **In a room** an ``add_node`` carries the whole node; an ``add_edge`` carries
+  the unknown keys of its edge in ``extra``.
+
+A graph read alone (``load_emjson`` on a container) cannot hold the sections of
+the file: use ``load_container``. GraphML, XLSX, RDF and the Heriverse JSON do
+not carry the types of an extension: the em.json is the file to keep.
+
+An extension brings vocabularies, property types, readers, gestures and
+computations, and writes its result with the nodes and edges of the datamodel;
+types of its own are allowed by the format and discouraged (em.json
+specification, Editor's Draft 1.2, §6).
+
 Import System
 -------------
 
