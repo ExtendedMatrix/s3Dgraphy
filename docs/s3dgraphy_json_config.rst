@@ -105,7 +105,7 @@ Documentation and data provenance nodes:
    Properties associated with stratigraphic nodes
    
    - CIDOC-CRM: ``E1 CRM Entity``
-   - Attributes: ``value``, ``property_type``
+   - Attributes: ``value`` or ``range`` (two limits), ``unit``, ``property_type``
 
 **DocumentNode (DOC)**
    Documentation sources (photos, drawings, reports)

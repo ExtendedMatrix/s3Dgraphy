@@ -134,7 +134,23 @@ files but no tool creates it (connections 1.6.51, ``read_only_sources``);
    The value is written in both ``description`` (EM's historical place) and
    ``value`` (``data.value`` in em.json): setting either sets the other, and a file
    with only one is completed on reading. Exceptions: the ``geometry`` property
-   (its value is the shape's id) and a value that is a bare uuid (a pointer).
+   (its value is the shape's id), a value that is a bare uuid (a pointer) and a
+   property that holds a range (below).
+
+   **A value between two limits** (MICRO-COL10, decision of E.D., 28 Dec 2026; node
+   datamodel 1.6.105). ``data.range`` ``{"min": 2.7, "max": 3.2}``, in the unit of
+   ``data.unit``, says that the value lies between the two; one limit alone says «at
+   least» or «at most». It is not the extent of an object: from where to where a wall
+   stands is ``elevation_min_*`` / ``elevation_max_*``, two values. With a range no
+   ``value`` is written: ``api.range_text(range, unit, lang="en")`` composes the text to show
+   («2.70–3.20 m»), and the description stays a note. ``api.set_range`` writes it. A
+   reader that needs one number (a combiner, a year of the chronology, an absolute
+   height, the recipe of a proxy) uses none, never the middle, and says so.
+   ``api.range_warnings`` reports limits that are missing, not numbers or reversed, a
+   value that contradicts its range, a range where one number is needed; nothing is
+   corrected. In RDF the limits are ``crm:P90a_has_lower_value_limit`` and
+   ``crm:P90b_has_upper_value_limit`` on the ``crm:E54_Dimension``, with its unit. An
+   xlsx cell carries the text, and reads back as text.
 
 **AuthorNode (AUTH)**
    Persons responsible for documentation or interpretation.
@@ -706,6 +722,11 @@ on SE1 (its own ``absolute_time_start`` / ``absolute_time_end``; one alone count
   A unit ends with the event only through ``changed_from``, or through a continuity (BR)
   linked to that SE by any edge; a date written on the BR wins. In every other case the event
   is a terminus: what is above begins no earlier than its end, what is below keeps its life.
+- VSF1 is there until the event (MICRO-COL10): it lives in every epoch that begins before
+  SE1 does, so also in the one SE1 falls in, though USM1 is born there. A ceiling destroyed in
+  410 is seen in the epoch 300-600. When SE1 begins exactly with an epoch, VSF1 is not in that
+  epoch. The same with a continuity (BR) linked to the SE. The epochs of a unit, the presence in
+  an epoch, the life table and the provenance read this one rule; no edge is written.
 - The date of an event that falls before the older unit begins, outside the epoch the newer is
   born in or outside the epoch of the BR is not used, and a warning says so
   (``event_outside_epoch``); so for an event that ends before it begins. A start written on the

@@ -5,6 +5,22 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **A value between two limits, and the epoch of the event** (MICRO-COL10, decisions of E.D., 28 December
+  2026, 13:53; node datamodel 1.6.105, translations 1.51; plugin API `em` 1.4.0; no new node, edge or term;
+  docs `docs/s3dgraphy_core_concepts.rst`, PropertyNode and Instance Chains). (1) `PropertyNode.data.range`
+  `{min, max}`, in the unit of the property, says that the value lies between the two, or «at least», «at
+  most» with one limit. No `value` is written beside it: `api.range_text` composes the text every reader
+  shows («2,70–3,20 m»); `api.set_range` writes it; `api.range_warnings`, also in `api.validate`, says what
+  is wrong and corrects nothing. Whoever needs one number (combiners, chronology, absolute heights, the
+  recipe of a proxy) uses none, never the middle, and says so. RDF: `crm:P90a_has_lower_value_limit` and
+  `crm:P90b_has_upper_value_limit` on the `crm:E54_Dimension`, and back; GraphML keeps it whole, an xlsx
+  cell carries its text. dev250 opens and saves such a file without losing the range. New
+  `PropertyView.range` in `em`. (2) **Changed**: a unit that a dated stratigraphic event closes, by
+  `changed_from` or by a BR linked to the event, lives in every epoch that begins before the event, so also
+  in the one the event falls in; when the event begins exactly with an epoch the unit is not in it. Without
+  a date nothing changes. Computed, no edge is touched: `unit_life`, `epoch_presence`, `epoch_instances`,
+  the life table and the provenance. Shared cases: `tests/fixtures/event-passage-parity.json` (38, 7 new).
+  `tests/test_col10_intervallo_ed_epoca_dellevento.py`.
 - **The library and the app give one answer** (MICRO-COL9, decisions of E.D., 28 December 2026, 11:36; no
   datamodel change; docs `docs/s3dgraphy_core_concepts.rst`, Instance Chains, and `docs/local-system.md`).
   (1) **Changed**: in `api.epoch_instances` `epochs` are the epochs the unit lives in, computed by
