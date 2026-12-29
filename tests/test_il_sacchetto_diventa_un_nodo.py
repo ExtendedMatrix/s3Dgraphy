@@ -92,7 +92,7 @@ def test_the_cidoc_class_of_the_bag_is_said_in_one_place():
 
 def test_the_edges_of_the_bag():
     cd = _load("s3Dgraphy_connections_datamodel.json")
-    assert cd["s3Dgraphy_connections_model_version"] == "1.6.91"
+    assert cd["s3Dgraphy_connections_model_version"] == "1.6.92"
     et = cd["edge_types"]
     c = et["collected_from"]
     assert c["allowed_connections"] == {**c["allowed_connections"],

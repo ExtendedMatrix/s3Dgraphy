@@ -1163,15 +1163,67 @@ class RDFExporter:
         store.serialize(destination=self.output_path, format=self.rdflib_format)
         return self.output_path
 
-    def export_single_graph(self, graph: S3DGraph) -> str:
-        """Serialize an in-memory graph directly (no MultiGraphManager lookup)."""
+    def export_single_graph(self, graph: S3DGraph, *, container: Any = None) -> str:
+        """Serialize an in-memory graph directly (no MultiGraphManager lookup).
+
+        ``container``: the project the study is in (a Container, or its
+        periodizations member). The periodizations the study USES
+        (:func:`s3dgraphy.periodization.used_periodizations`) go out with it,
+        each a graph of its own; the triples of the study do not change
+        (MICRO-CID4)."""
         store = ConjunctiveGraph()
         self._bind_namespaces(store)
         ctx = store.get_context(self._graph_iri(graph))
         self._serialize_graph(graph, ctx)
         self.stats["graphs"] += 1
+        if container is not None:
+            from ..periodization import (is_periodizations, periodizations_of,
+                                         used_periodizations)
+            pg = periodizations_of(container)
+            if pg is not None and not is_periodizations(graph):
+                self._serialize_periodizations(
+                    pg, store, ids=used_periodizations(pg, graph))
         store.serialize(destination=self.output_path, format=self.rdflib_format)
         return self.output_path
+
+    def _serialize_periodizations(self, pg: S3DGraph, store,
+                                  ids: Optional[List[str]] = None) -> List[S3DGraph]:
+        """MICRO-CID4 (E.D., 28 Dec 2026) · each periodization as a graph of its
+        own, ``<base>graph/<member id>/<periodization id>``. Returns the graphs
+        written. The reader puts them back in one member
+        (:func:`s3dgraphy.periodization.join_periodizations`)."""
+        from ..periodization import split_periodizations
+        parts, loose = split_periodizations(pg, ids)
+        written = []
+        for part in parts:
+            per_id = part.graph_id[len(str(pg.graph_id)) + 1:]
+            if not self._leaves(part, per_id):
+                continue
+            self._serialize_graph(part, store.get_context(self._graph_iri(part)))
+            self.stats["graphs"] += 1
+            self.stats["periodizations"] = self.stats.get("periodizations", 0) + 1
+            written.append(part)
+        if ids is None:
+            # in no periodization, so in no graph: said, not lost in silence
+            self.report.measure(pg, loose, (), lambda n: False, lambda e: True)
+        return written
+
+    def _leaves(self, part: S3DGraph, per_id: str) -> bool:
+        """Does this periodization go out? In ``publish`` a deleted one, or one
+        no person verified, does not, and neither do its horizons."""
+        if self.mode != "publish":
+            return True
+        from ..ai_validation import export_view
+        from ..dissemination import live_view
+        live, _hidden = live_view(part, surface="rdf:publish")
+        if live.find_node_by_id(per_id) is None:
+            self.report.choice("removed", 1)
+            return False
+        shown, _rows = export_view(live, include_unvalidated=self.include_unvalidated)
+        if not any(n.node_id == per_id for n in shown.nodes):
+            self.report.choice("unvalidated", 1)
+            return False
+        return True
 
     def export_hdt(self, graph: S3DGraph, work_id: str, *, at: Optional[float] = None,
                    kinds: Optional[List[str]] = None) -> str:
@@ -1238,6 +1290,9 @@ class RDFExporter:
     def export_container(self, container) -> str:
         """Serialize a whole PROJECT: every member graph plus its version (P3).
 
+        The periodizations go out too, each a graph of its own (MICRO-CID4).
+        The documentation member (:attr:`Container.corpus`) does not.
+
         The project is a subject of its own — `<base>project/<digest>` — because
         the version is a fact about the project and not about any one graph.
         Each member is declared part of it, so a reader can go from a graph to
@@ -1252,11 +1307,13 @@ class RDFExporter:
             ctx = store.get_context(self._graph_iri(graph))
             self._serialize_graph(graph, ctx)
             self.stats["graphs"] += 1
-        self._serialize_project_version(container, store)
+        if getattr(container, "periodizations", None) is not None:
+            members += self._serialize_periodizations(container.periodizations, store)
+        self._serialize_project_version(container, store, members)
         store.serialize(destination=self.output_path, format=self.rdflib_format)
         return self.output_path
 
-    def _serialize_project_version(self, container, store) -> None:
+    def _serialize_project_version(self, container, store, members) -> None:
         """The light-weight versioning triples: PROV + DCTERMS, and no DTC.
 
         `prov:wasRevisionOf` is the standard way to say "this grew out of that",
@@ -1287,9 +1344,6 @@ class RDFExporter:
         if version.modified_at:
             ctx.add((project_iri, DCTERMS.modified,
                      Literal(str(version.modified_at), datatype=XSD.dateTime)))
-        members = list(container.graphs.values())
-        if getattr(container, "shelf", None) is not None:
-            members.append(container.shelf)
         for graph in members:
             ctx.add((self._graph_iri(graph), DCTERMS.isPartOf, project_iri))
         self.stats["project_versions"] = self.stats.get("project_versions", 0) + 1

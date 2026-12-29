@@ -76,7 +76,9 @@ def test_dtc_chain_predicates(tmp_path):
     preds = {str(p) for p in _project(tmp_path).predicates()}
     assert f"{CRMDIG}L10_had_input" in preds
     assert f"{CRMDIG}L11_had_output" in preds
-    assert f"{CRMDIG}L21_used_as_derivation_source" in preds
+    # MICRO-CID4 · crm:P67 beside prov:wasDerivedFrom; L21 has an event as domain
+    assert f"{CRMDIG}L21_used_as_derivation_source" not in preds
+    assert f"{CRM}P67_refers_to" in preds
     assert f"{PROV}used" in preds
     assert f"{PROV}generated" in preds
     assert f"{PROV}wasDerivedFrom" in preds

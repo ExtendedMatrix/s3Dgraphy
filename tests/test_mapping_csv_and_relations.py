@@ -386,11 +386,14 @@ def test_the_edges_group_with_the_datamodels_real_counts():
     # unmapped 5 -> 7, totale 72 -> 74; elencati 140 -> 144.
     # 28 dic 2026, MICRO-COL8: is_about (nota → qualsiasi nodo, crm:P129),
     # inverso is_subject_of: CIDOC-CRM 38 -> 39, totale 74 -> 75; elencati 146.
-    assert canonical == {"CIDOC-CRM": 40, "CRMarchaeo": 8, "CRMdig": 5, "CRMem": 1,
+    # 28 dic 2026, MICRO-CID4 (connections 1.6.92): dtc_derived_from e
+    # was_revision_of passano da crmdig:L21 (dominio un evento) a crm:P67, come
+    # has_gcp_set. CIDOC-CRM 40 -> 42, CRMdig 5 -> 3; i totali non si muovono.
+    assert canonical == {"CIDOC-CRM": 42, "CRMarchaeo": 8, "CRMdig": 3, "CRMem": 1,
                          "HDT-O": 12, "PROV-O": 2, "unmapped": 7}, canonical
     assert sum(canonical.values()) == 75, "the datamodel's own relation count"
     listed = {g["ontology"]: g["count"] for g in groups}
-    assert listed == {"CIDOC-CRM": 78, "CRMarchaeo": 15, "CRMdig": 10, "CRMem": 2,
+    assert listed == {"CIDOC-CRM": 82, "CRMarchaeo": 15, "CRMdig": 6, "CRMem": 2,
                       "HDT-O": 24, "PROV-O": 4, "unmapped": 13}, listed
     assert sum(listed.values()) == 146, "75 canonical + 2 older spellings + "\
                                         "69 reverses (8 are symmetric and "\

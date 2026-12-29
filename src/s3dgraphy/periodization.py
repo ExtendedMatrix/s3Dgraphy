@@ -337,6 +337,156 @@ def horizons_by_node(container: Any, graph: Graph, *,
     return out
 
 
+# ── the periodizations in RDF (MICRO-CID4, E.D. 28 Dec 2026) ────────────────
+
+def used_periodizations(container: Any, graph: Graph) -> List[str]:
+    """The ids of the periodizations a study uses, in the member's order.
+
+    No file says it, so it is computed. A study uses a periodization when
+
+    * a dated thing of the study (a unit, an epoch, the graph itself) falls in
+      one of its horizons, by the overlap rule of :func:`overlaps`; or
+    * the study names it: an edge or a value of a node is the id of the
+      periodization or of one of its horizons, or a ``declared_horizon``
+      («H1–H3») names one by the code its name begins with.
+
+    Which one is active, and whether a horizon is enabled, are settings of the
+    screen and do not count. Read-only.
+    """
+    items = list_periodizations(container)
+    if not items:
+        return []
+    from .functional_zoom import horizon_codes
+    named, codes = set(), set()
+
+    def values(v):
+        if isinstance(v, str):
+            named.add(v)
+        elif isinstance(v, dict):
+            for x in v.values():
+                values(x)
+        elif isinstance(v, (list, tuple)):
+            for x in v:
+                values(x)
+
+    for node in graph.nodes:
+        data = getattr(node, "data", None)
+        values(data)
+        if isinstance(data, dict):
+            codes |= horizon_codes(data.get("declared_horizon"))[0]
+    for edge in graph.edges:
+        named.update((edge.edge_source, edge.edge_target))
+    chronology, epochs = graph.chronology(), graph.epoch_intervals()
+    spans = {(v.get("start"), v.get("end"))
+             for v in list(chronology.values()) + list(epochs.values())}
+    spans.add(graph_interval(graph, chronology, epochs))
+
+    def used(item):
+        if item["id"] in named:
+            return True
+        return any(h["id"] in named
+                   or codes & horizon_codes(h["name"])[0]
+                   or any(overlaps(s, (h["start"], h["end"])) for s in spans)
+                   for h in item["horizons"])
+
+    return [item["id"] for item in items if used(item)]
+
+
+def split_periodizations(pg: Graph, ids: Optional[Iterable[str]] = None
+                         ) -> Tuple[List[Graph], List[Any]]:
+    """``(one graph per periodization, the nodes left in none)``.
+
+    Each graph is ``<member id>/<periodization id>``, marked like the member and
+    named like its periodization; it holds the periodization, its horizons and
+    what is tied to them (an author, a translation). ``ids``: only these. The
+    nodes are the member's own, not copies. :func:`join_periodizations` is the
+    way back."""
+    kinds = (PeriodizationNode.node_type, HorizonNode.node_type)
+    by_id = {n.node_id: n for n in pg.nodes}
+    near: Dict[str, set] = {}
+    for e in pg.edges:
+        near.setdefault(e.edge_source, set()).add(e.edge_target)
+        near.setdefault(e.edge_target, set()).add(e.edge_source)
+    wanted = None if ids is None else {str(i) for i in ids}
+    out, held = [], set()
+    for node in pg.nodes:
+        if node.node_type != PeriodizationNode.node_type:
+            continue
+        inside = {node.node_id} | {h.node_id for h in _horizon_nodes(pg, node.node_id)}
+        todo = list(inside)
+        while todo:
+            for other in near.get(todo.pop(), ()):
+                if (other in by_id and other not in inside
+                        and by_id[other].node_type not in kinds):
+                    inside.add(other)
+                    todo.append(other)
+        held |= inside
+        if wanted is not None and node.node_id not in wanted:
+            continue
+        part = Graph(graph_id=f"{pg.graph_id}/{node.node_id}", name=node.name,
+                     description=pg.description)
+        part.data = {k: v for k, v in (pg.data or {}).items()
+                     if k != "active_periodization"}
+        part.nodes = [n for n in pg.nodes if n.node_id in inside]
+        part.edges = [e for e in pg.edges
+                      if e.edge_source in inside and e.edge_target in inside]
+        out.append(part)
+    return out, [n for n in pg.nodes if n.node_id not in held]
+
+
+def join_periodizations(parts: Iterable[Graph]) -> Graph:
+    """The member the graphs of :func:`split_periodizations` came from. A node
+    in two of them (a horizon of both) comes back once. Which periodization is
+    active is not in RDF: the first is read as the proposed one."""
+    parts = list(parts)
+
+    def member_id(g):
+        for n in g.nodes:
+            if (n.node_type == PeriodizationNode.node_type
+                    and g.graph_id.endswith(f"/{n.node_id}")):
+                return g.graph_id[:-len(n.node_id) - 1]
+        return g.graph_id
+
+    out = new_periodizations(member_id(parts[0]) if parts else PERIODIZATIONS_MEMBER_ID)
+    seen_nodes = {n.node_id for n in out.nodes}
+    seen_edges = set()
+    for part in parts:
+        if part.description and not out.description:
+            out.description = part.description
+        for key, value in (part.data or {}).items():
+            out.data.setdefault(key, value)
+        for node in part.nodes:
+            if node.node_id not in seen_nodes and node.node_id != f"geo_{part.graph_id}":
+                seen_nodes.add(node.node_id)
+                out.add_node(node)
+        for e in part.edges:
+            key = (e.edge_source, e.edge_target, e.edge_type)
+            if key in seen_edges:
+                continue
+            seen_edges.add(key)
+            out.add_edge(f"{e.edge_source}_{e.edge_type}_{e.edge_target}", *key)
+    return out
+
+
+#: what may stand in a graph of periodizations beside them: what every graph is
+#: born with, who made it, how it is translated
+_BESIDE = {"geo_position", "graph", "author", "author_ai", "translation",
+           "comment", "license", "embargo"}
+
+
+def mark_if_periodizations(graph: Graph) -> bool:
+    """Give the marker back to a graph read from RDF, where it is not written:
+    it holds a periodization and nothing of a study. True when it is one."""
+    if is_periodizations(graph):
+        return True
+    kinds = {n.node_type for n in graph.nodes}
+    if (PeriodizationNode.node_type not in kinds
+            or kinds - _BESIDE - {PeriodizationNode.node_type, HorizonNode.node_type}):
+        return False
+    graph.data["em_collection"] = PERIODIZATIONS_COLLECTION
+    return True
+
+
 # ── EM Tools' CronoFilter ────────────────────────────────────────────────────
 
 def _hex(color: Any) -> str:
@@ -400,4 +550,6 @@ __all__ = [
     "add_periodization", "add_horizon", "list_periodizations",
     "active_periodization", "horizon_dict", "overlaps", "graph_interval",
     "node_interval", "horizons_of", "horizons_by_node", "import_cronofilter",
+    "used_periodizations", "split_periodizations", "join_periodizations",
+    "mark_if_periodizations",
 ]

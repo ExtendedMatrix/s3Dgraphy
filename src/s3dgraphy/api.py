@@ -770,7 +770,9 @@ def container_to_ttl(container, path: str, *, base_uri: Optional[str] = None,
                      format: str = "turtle", mode: str = "round_trip",
                      include_unvalidated: bool = False,
                      include_notes: bool = False) -> str:
-    """Project → RDF: every member graph plus `prov:wasRevisionOf` / version.
+    """Project → RDF: every member graph plus `prov:wasRevisionOf` / version,
+    and the periodizations, each a graph of its own (MICRO-CID4).
+    :func:`ttl_to_container` is the way back.
 
     `mode`, `include_unvalidated` and `include_notes` as in :func:`project_ttl`:
     the round trip carries everything but the working notes, that go out only
@@ -782,6 +784,18 @@ def container_to_ttl(container, path: str, *, base_uri: Optional[str] = None,
     if base_uri:
         kwargs["base_uri"] = base_uri
     return RDFExporter(path, **kwargs).export_container(container)
+
+
+def ttl_to_container(source: Any, *, fmt: Optional[str] = None):
+    """RDF → project: ``(Container, warnings)``, the studies in ``graphs`` and
+    the periodizations in ``Container.periodizations`` (MICRO-CID4). ``source``:
+    a path or the text. Which periodization is active, which horizons are
+    enabled and their colours are not in RDF; the shelf is not marked there and
+    comes back among the graphs; the version of the project is not read."""
+    from .importer.rdf_importer import RDFImporter
+    importer = RDFImporter()
+    container = importer.parse_container(source, fmt=fmt)
+    return container, importer.warnings
 
 
 def merge_containers(container, other):
@@ -2515,7 +2529,7 @@ def unused_detached(graph: Graph, ids: Optional[Sequence[str]] = None) -> Dict[s
 def project_ttl(graph: Graph, *, base_uri: Optional[str] = None,
                 fmt: str = "turtle", mode: str = "round_trip",
                 include_unvalidated: bool = False,
-                include_notes: bool = False) -> str:
+                include_notes: bool = False, container: Any = None) -> str:
     """Project a Graph to RDF and return it as a string (default Turtle).
 
     `mode` picks which of the two RDF readings you want: ``round_trip``
@@ -2532,17 +2546,23 @@ def project_ttl(graph: Graph, *, base_uri: Optional[str] = None,
     ``include_notes``: the working notes (CommentNode) are left out in both
     modes unless asked (MICRO-COL8; :data:`s3dgraphy.dissemination.INCLUDE_NOTES`).
 
+    ``container``: the project the study is in (a Container, or its
+    periodizations member). The periodizations the study uses
+    (:func:`s3dgraphy.periodization.used_periodizations`) go out with it, each a
+    graph of its own (MICRO-CID4). Without it, the study alone.
+
     Raises :class:`MissingDependency` if rdflib is not installed. What RDF does
     not carry is said by :func:`project_ttl_with_report`."""
     return project_ttl_with_report(
         graph, base_uri=base_uri, fmt=fmt, mode=mode,
-        include_unvalidated=include_unvalidated, include_notes=include_notes)[0]
+        include_unvalidated=include_unvalidated, include_notes=include_notes,
+        container=container)[0]
 
 
 def project_ttl_with_report(graph: Graph, *, base_uri: Optional[str] = None,
                             fmt: str = "turtle", mode: str = "round_trip",
                             include_unvalidated: bool = False,
-                            include_notes: bool = False):
+                            include_notes: bool = False, container: Any = None):
     """:func:`project_ttl`, with the
     :class:`~s3dgraphy.exporter.report.ExportReport` of what it does not
     carry: ``(text, report)``."""
@@ -2557,7 +2577,7 @@ def project_ttl_with_report(graph: Graph, *, base_uri: Optional[str] = None,
             str(tmp_path), format=fmt,
             base_uri=base_uri or DEFAULT_BASE_URI, mode=mode,
             include_unvalidated=include_unvalidated, include_notes=include_notes)
-        exporter.export_single_graph(graph)
+        exporter.export_single_graph(graph, container=container)
         return tmp_path.read_text(encoding="utf-8"), exporter.report
     finally:
         tmp_path.unlink(missing_ok=True)
@@ -2565,9 +2585,20 @@ def project_ttl_with_report(graph: Graph, *, base_uri: Optional[str] = None,
 
 def emjson_to_ttl(doc: EmJson, *, base_uri: Optional[str] = None,
                   include_notes: bool = False) -> str:
-    """Convenience: load an em.json doc and project it to Turtle."""
+    """Convenience: load an em.json doc and project it to Turtle. Of a project
+    it projects the active study, with the periodizations it uses."""
     graph, _warnings = load_emjson(doc)
-    return project_ttl(graph, base_uri=base_uri, include_notes=include_notes)
+    return project_ttl(graph, base_uri=base_uri, include_notes=include_notes,
+                       container=_periodizations_in(doc))
+
+
+def _periodizations_in(doc: EmJson) -> Optional[Graph]:
+    """The periodizations member of an em.json document, or None."""
+    from .container import is_container, is_periodizations_member
+    if not is_container(doc) or not any(
+            is_periodizations_member(s) for s in doc["graphs"].values()):
+        return None
+    return load_container(doc)[0].periodizations
 
 
 # ── the working notes (MICRO-COL8, E.D. 28 Dec 2026) ───────────────────────────
@@ -5538,7 +5569,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         elif args.op == "validate":
             print(json.dumps(validate(graph), indent=2))
         elif args.op == "project-ttl":
-            print(project_ttl(graph))
+            print(project_ttl(graph, container=_periodizations_in(doc)))
         elif args.op == "graphml":
             print(graph_to_graphml(graph))
     elif args.op == "export-narrative-latex":

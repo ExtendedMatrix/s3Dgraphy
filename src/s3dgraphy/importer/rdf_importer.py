@@ -235,6 +235,11 @@ GENERIC_COMPANION_PREDICATES: Set[URIRef] = {
     CRMARCHAEO.AP11_has_physical_relation_to,
 }
 
+#: MICRO-CID4 · edges that only their PROV predicate names: crm:P67_refers_to
+#: beside it says no more than «refers to», so alone between two resources it is
+#: a reference and never one of these.
+PROV_NAMED_EDGES: Set[str] = {"dtc_derived_from", "was_revision_of"}
+
 #: LEGACY FALLBACK ONLY (2026-08-11).
 #:
 #: Three CIDOC classes used to be shared by two s3Dgraphy classes each — E1 by
@@ -401,7 +406,8 @@ class _InverseDatamodel:
                     and str(pred) not in GENERIC_COMPANION_PREDICATES):
                 self.edges_by_signature.setdefault(str(pred), []).append(edge_type)
             if pred is not None:
-                self.edges_by_core.setdefault(str(pred), []).append(edge_type)
+                if edge_type not in PROV_NAMED_EDGES:
+                    self.edges_by_core.setdefault(str(pred), []).append(edge_type)
                 self.core_of_edge[edge_type] = str(pred)
 
         #: predicates that restate an edge FROM THE OTHER SIDE (connections
@@ -742,7 +748,12 @@ class RDFImporter:
             multigraph: a MultiGraphManager to register the rebuilt graphs in.
 
         Returns:
-            The list of graphs built (or the single ``into_graph``).
+            The list of graphs built (or the single ``into_graph``). The
+            periodizations, that the exporter writes one per graph, come back
+            as ONE graph marked ``em_collection: "Periodizations"``, last in the
+            list; they are not poured into the study of ``into_graph``, nor
+            registered in ``multigraph`` among the studies
+            (MICRO-CID4; :meth:`parse_container` puts them in their place).
         """
         store = ConjunctiveGraph()
         parse_format = _format_for(source, fmt)
@@ -771,18 +782,65 @@ class RDFImporter:
                 "this RDF; expected <base>/graph/<id> typed em:EMGraph")
             return []
 
+        from ..periodization import (is_periodizations, join_periodizations,
+                                     mark_if_periodizations)
+        periods = [i for i in graph_iris if self._holds_a_periodization(store, i)]
+        if into_graph is not None and len(graph_iris) > len(periods) \
+                and not is_periodizations(into_graph):
+            left = []
+            for graph_iri in periods:
+                aside = S3DGraph(graph_id=self._graph_id_from_iri(graph_iri))
+                self._rebuild_graph(store, graph_iri, aside, prune_auto_geo=True)
+                if mark_if_periodizations(aside):
+                    left.append(graph_iri)
+            if left:
+                graph_iris = [i for i in graph_iris if i not in left]
+                self.warnings.append(
+                    f"{len(left)} periodization(s) in this RDF: not poured into the "
+                    f"study '{into_graph.graph_id}', they are shared by the project "
+                    f"(read them without into_graph)")
+
         out: List[S3DGraph] = []
+        shared: List[S3DGraph] = []
         for graph_iri in graph_iris:
             graph_id = self._graph_id_from_iri(graph_iri)
             fresh = into_graph is None
             target = into_graph if not fresh else S3DGraph(graph_id=graph_id)
             self._rebuild_graph(store, graph_iri, target, prune_auto_geo=fresh)
             self.stats["graphs"] += 1
-            if into_graph is None:
-                out.append(target)
-                if multigraph is not None:
-                    multigraph.graphs[target.graph_id] = target
-        return out if into_graph is None else [into_graph]
+            if not fresh:
+                continue
+            if graph_iri in periods and mark_if_periodizations(target):
+                shared.append(target)
+                continue
+            out.append(target)
+            if multigraph is not None:
+                multigraph.graphs[target.graph_id] = target
+        if into_graph is not None:
+            return [into_graph]
+        if shared:
+            out.append(join_periodizations(shared))
+        return out
+
+    def _holds_a_periodization(self, store: ConjunctiveGraph, graph_iri: str) -> bool:
+        prefix = graph_iri.rstrip("/") + "/node/"
+        iri = self.inverse.dm.get_node_primary_iri("PeriodizationNode")
+        return any(str(s).startswith(prefix) for s in store.subjects(RDF.type, iri))
+
+    def parse_container(self, source: Any, fmt: Optional[str] = None):
+        """The project of an RDF file: a :class:`~s3dgraphy.container.Container`
+        with the studies in ``graphs`` and the periodizations in their place
+        (MICRO-CID4). RDF does not mark the shelf, that comes back among the
+        graphs, and the version of the project is not read."""
+        from ..container import Container
+        from ..periodization import is_periodizations
+        container = Container()
+        for g in self.parse(source, fmt=fmt):
+            if is_periodizations(g):
+                container.periodizations = g
+            else:
+                container.graphs[g.graph_id] = g
+        return container
 
     # ── SPARQL source (stretch) ─────────────────────────────────────────────
 
@@ -2144,6 +2202,26 @@ class RDFImporter:
                     and str(CRMARCHAEO.AP11_has_physical_relation_to) not in preds
                     and self.inverse.narrow_by_endpoints(["has_gcp_set"], src_class, tgt_class)):
                 preds = (preds - {str(CRM.P130_shows_features_of)}) | {str(PROV.wasDerivedFrom)}
+
+            # 0a'') MICRO-CID4 · a derivation between two objects is said by PROV
+            #     with crm:P67 beside it; until connections 1.6.91 the companion
+            #     was crmdig:L21, whose domain is an event. The companion is not a
+            #     second edge, and alone neither reads as a derivation: P67 is
+            #     a reference (a CIDOC relation somebody drew), while L21 alone
+            #     between two objects can only be the old edge
+            old_core = str(CRMDIG.L21_used_as_derivation_source)
+            if old_core in preds:
+                if {str(PROV.wasDerivedFrom), str(PROV.wasRevisionOf)} & preds:
+                    preds = preds - {old_core}
+                elif self.inverse.narrow_by_endpoints(["dtc_derived_from"], src_class, tgt_class):
+                    preds = (preds - {old_core}) | {str(PROV.wasDerivedFrom)}
+                elif self.inverse.narrow_by_endpoints(["was_revision_of"], src_class, tgt_class):
+                    preds = (preds - {old_core}) | {str(PROV.wasRevisionOf)}
+            if str(CRM.P67_refers_to) in preds and any(
+                    sig in preds and self.inverse.narrow_by_endpoints([kind], src_class, tgt_class)
+                    for sig, kind in ((str(PROV.wasDerivedFrom), "dtc_derived_from"),
+                                      (str(PROV.wasRevisionOf), "was_revision_of"))):
+                preds = preds - {str(CRM.P67_refers_to)}
 
             # 0b) a core predicate an older writer used for an edge whose core
             #     has since changed (has_sub_epoch: crm:P10_falls_within until
