@@ -5,6 +5,19 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The counts of a bag say what, which part and how many, each apart; the diameter of the rim; how to ask for a
+  word** (MICRO-PYA6, decisions of E.D., 29 December 2026; docs `docs/importers/mapping_schema.rst`, The counts of a
+  bag; qualia 1.6.41, translations 1.53, node datamodel and mapping grammar 1.11 unchanged in number). (1) New quale
+  `rim_diameter` (E54): the diameter of the rim is not the diameter of the find. (2) `property_element` takes
+  `concept`, the typology of what is counted, in `data.concept`; `find_class` and `find_part` become keys of
+  `em-find-class` and `em-find-part` through `value_terms`, or through the source's list for a word in another
+  language; an element may be a `constant`. A word with no key stays a word; a typology with no concept is not written,
+  and it is said. (3) **Changed**: the value of a record that is itself a property is a number when the cell is one. (4)
+  New `s3dgraphy.sampling.sum_counts`: how many rims of cooking ware, in one graph or in several. `add_count` takes
+  `concept`, `bag_counts` gives it. (5) **Changed**: in a merge, two counts of one class and part with two typologies
+  are two claims. (6) `CONTRIBUTING.md`, and two issue forms in `.github/ISSUE_TEMPLATE`: for a quale, for a class or a
+  relation. The mappings are in the community package `pyarchinit` 0.4.0 (em-profiles).
+  `tests/sync/test_pya6_le_risposte_sulle_tabelle.py`.
 - **The words of pyArchInit's lists become concepts, and the technical keys are declared** (MICRO-PYA5, decisions of
   E.D., 29 December 2026; docs `docs/importers/mapping_schema.rst`; node datamodel 1.6.108). (1) **Mapping grammar
   1.11**: the number of the keys of MICRO-PYA1 and PYA2, plus `when_empty` (the older columns read when a column is

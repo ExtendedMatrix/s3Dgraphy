@@ -303,6 +303,10 @@ additional formats, ``fail_on_warning: false``.
 Contributing a change
 ---------------------
 
+What belongs in this library, what goes elsewhere, and how to ask for a quale, a
+class or a relation: `CONTRIBUTING.md
+<https://github.com/ExtendedMatrix/s3Dgraphy/blob/main/CONTRIBUTING.md>`_.
+
 #. Branch from the current development branch.
 #. Make the change. If it touches the datamodels or the ontology alignment,
    follow :doc:`mapping-update-procedure` rather than this section.

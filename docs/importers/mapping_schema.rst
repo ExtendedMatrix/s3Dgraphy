@@ -1107,13 +1107,45 @@ column ``is_own``                           a linked entity of this record only,
 column ``required``                         ``true``: no value, no record;
                                             ``{"except": [values]}``: these make no record
 column ``property_part: "value"``,          when the record is itself a PropertyNode (the
-``property_element``                        count of a bag): its value; ``find_class`` or
-                                            ``find_part``
+``property_element``                        count of a bag): its value, a number when the cell
+                                            is one; ``find_class``, ``find_part`` or
+                                            ``concept`` (see `The counts of a bag`_)
 column ``cell_format: "measures"``          the cell is a list of measures; ``measures`` gives
                                             the positions of ``name``, ``unit``, ``value`` in
                                             each and the quale of each name
 column ``unit``                             the unit of the value, in ``data.unit``
 ==========================================  ==================================================
+
+.. _The counts of a bag:
+
+**The counts of a bag** (MICRO-PYA6, E.D., 29 December 2026). A row «Ceramica ·
+Ceramica da fuoco · Frammento di orlo · 7» is a PropertyNode ``finds_count`` that
+keeps three things apart:
+
+* *what*: ``property_element: "find_class"``, the class, and
+  ``property_element: "concept"``, the typology inside the class, a term in
+  ``data.concept``;
+* *which part*: ``property_element: "find_part"``;
+* *how many*: ``property_part: "value"``.
+
+``find_class`` and ``find_part`` hold the KEYS of ``em-find-class`` and
+``em-find-part``. ``value_terms`` on the column says which word is which concept of
+the module, and the key is the last part of its URI. A word in another language
+finds the same key through ``source_list.scheme``, when that list is installed. A
+word with no key stays the word of the source. A ``concept`` is read from
+``value_terms``, else from the source's list; a word with no concept is not
+written: it stays in the database, counted and said. An element may be a
+``constant`` (the counts of a table of animal bones are all ``animal_bone``). On the
+way back an element that did not change leaves the cell as it is; one that changed
+goes back as the source's own word.
+
+A table whose row is both a thing and its count is read by two mappings, one for
+each: the second one has a ``row_link`` to the row itself, on its id column.
+
+``s3dgraphy.sampling.sum_counts(graphs, find_class=…, find_part=…, concept=…)``
+adds the counts of the bags of one graph or of several: how many rims of cooking
+ware, in the whole excavation. In a merge, two counts of one class and part with
+two typologies are two claims.
 
 **A link invents nothing.** ``match`` (``{column of the other table: column of
 this one}``) places the row, and an empty cell is not asked. The other row is

@@ -286,17 +286,11 @@ git push --follow-tags
 
 ## 🤝 Contributing
 
-We welcome contributions. Open an issue or a pull request on
-[GitHub](https://github.com/ExtendedMatrix/s3Dgraphy) — and see the
-[Development](#-development) section above for how to run the suite and read its
-known baseline.
-
-### Areas for Contribution
-- **New Node Types**: Archaeological contexts, dating methods
-- **Import/Export Formats**: Additional data exchange formats  
-- **Visualization**: Enhanced 3D layouts and rendering
-- **Analysis Tools**: Statistical analysis, pattern recognition
-- **Documentation**: Examples, tutorials, case studies
+We welcome contributions. [CONTRIBUTING.md](CONTRIBUTING.md) says what belongs in this
+library and what goes elsewhere (the mappings of the data providers, the vocabularies,
+the code of a single tool), how to send a change, and how to ask for a quale, a class or
+a relation that Extended Matrix does not have yet. The [Development](#-development)
+section above says how to run the suite.
 
 ## 🏛️ Extended Matrix Ecosystem
 
