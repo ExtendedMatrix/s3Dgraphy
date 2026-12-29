@@ -71,7 +71,7 @@ except ImportError as _e:  # pragma: no cover
 
 from ..graph import Graph as S3DGraph
 from ..nodes.base_node import Node
-from ..exporter.rdf_genesis import BEFORE, SAME_TIME, read_sequence
+from ..exporter.rdf_genesis import BEFORE, SAME_TIME, read_same_object, read_sequence
 from ..exporter.rdf_exporter import (
     AP11_SUBPROPS,
     CRM,
@@ -1055,8 +1055,9 @@ class RDFImporter:
         """Put ``attributes[change_type]`` back on the changed_from edges the
         exporter restated as an event (connections 1.6.56,
         ``mapping.projection_when_attribute``: <T> a crm:E81_Transformation;
-        P124 <former>; P123 <latter>). The edge itself came back from its core
-        predicate; T is no node (no dcterms:identifier)."""
+        P124 <former>; P123 <latter>). Until dev251 the edge itself came back
+        from its core predicate; since MICRO-CID6 the event alone says it, and
+        the edge is made here. T is no node (no dcterms:identifier)."""
         for edge_type, entry in (self.inverse.dm.connections_datamodel.get("edge_types") or {}).items():
             rule = (entry.get("mapping") or {}).get("projection_when_attribute")
             if not isinstance(rule, dict):
@@ -1079,6 +1080,10 @@ class RDFImporter:
                                 pairs.add((a, b))
                 if not pairs:
                     continue
+                drawn = {(e.edge_source, e.edge_target) for e in g.edges if e.edge_type == edge_type}
+                for i, (a, b) in enumerate(sorted(pairs - drawn), 1):
+                    g.add_edge(f"rdf_t{i}", a, b, edge_type)
+                    self.stats["edges"] += 1
                 for e in g.edges:
                     if e.edge_type == edge_type and (e.edge_source, e.edge_target) in pairs:
                         e.attributes[rule.get("attribute")] = value
@@ -2175,6 +2180,14 @@ class RDFImporter:
                 added.add((a, b, edge_type))
                 counter += 1
                 g.add_edge(f"rdf_e{counter}", a, b, edge_type)
+                self.stats["edges"] += 1
+        # MICRO-CID6 · two instances of one object
+        for newer, older in read_same_object(store, id_of):
+            key = (id_of[newer], id_of[older], "changed_from")
+            if key not in added:
+                added.add(key)
+                counter += 1
+                g.add_edge(f"rdf_e{counter}", *key)
                 self.stats["edges"] += 1
         for (s_text, o_text), preds in sorted(pairs.items()):
             src_class = class_of.get(s_text)

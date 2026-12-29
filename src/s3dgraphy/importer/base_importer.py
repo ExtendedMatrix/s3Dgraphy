@@ -1198,7 +1198,13 @@ class BaseImporter(ABC):
             # MICRO-PT72 · the KEY of the record it cites, before the name
             key = keys.get(value, '')
             entity = self._find_by_key(key) if key else None
-            if entity is None:
+            # MICRO-PYA2 · `is_own`: an entity of this record only (an amount of
+            # money), never the one of the same name, with an id of its own
+            own = f"{record_node.node_id}::{col_name}" + (
+                f"::{seen.index(value)}" if len(seen) > 1 else "") if cfg.get('is_own') else None
+            if own:
+                entity = self.graph.find_node_by_id(own)
+            elif entity is None:
                 entity = self._find_linked_entity(value, node_class, cidoc_class)
             if entity is record_node:
                 # never the record itself: in Derynia a decoration named
@@ -1209,7 +1215,7 @@ class BaseImporter(ABC):
                     f"linked entity {col_name!r}: {value!r} is also the record's own "
                     f"name — a node of its own, not the record")
             if entity is None:
-                entity = self._new_linked_entity(value, node_class, cfg, cidoc_class)
+                entity = self._new_linked_entity(value, node_class, cfg, cidoc_class, own)
                 self.linked_entities_created = getattr(self, 'linked_entities_created', 0) + 1
             if key:
                 self._write_key(entity, key)
@@ -1374,10 +1380,10 @@ class BaseImporter(ABC):
         return names.get(name)
 
     def _new_linked_entity(self, name: str, node_class, cfg: Dict[str, Any],
-                           cidoc_class=None):
+                           cidoc_class=None, own_id: Optional[str] = None):
         import inspect
         import uuid
-        node_id = str(uuid.uuid4())
+        node_id = own_id or str(uuid.uuid4())
         kwargs: Dict[str, Any] = {"node_id": node_id, "name": name}
         try:
             params = inspect.signature(node_class.__init__).parameters

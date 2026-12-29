@@ -57,7 +57,7 @@ except ImportError as _e:  # pragma: no cover
 from .. import foreign
 from ..graph import Graph as S3DGraph
 from ..multigraph.multigraph import get_all_graph_ids, get_graph
-from .rdf_genesis import PROPOSED_UNITS, SEQUENCE, write_sequence
+from .rdf_genesis import PROPOSED_UNITS, SEQUENCE, write_embedding, write_same_object, write_sequence
 from .rdf_geometry import emit_wkt
 from .report import ExportReport
 
@@ -1531,11 +1531,11 @@ class RDFExporter:
                          self._node_iri(g.graph_id, edge.edge_target)))
 
         # The change of IDENTITY between two functional units (connections
-        # 1.6.56, MICRO-LG2): beside the core <latter> P123i <former> written
-        # above, the event the shortcut stands for — an E81 Transformation
-        # minted from the edge, P124 the former, P123 the latter. No node of
-        # the graph (no dcterms:identifier), so the importer reads it back as
-        # the change_type of the changed_from it restates.
+        # 1.6.56, MICRO-LG2): an E81 Transformation minted from the edge, P124
+        # the former, P123 the latter. No node of the graph (no
+        # dcterms:identifier): the importer reads it back as the changed_from
+        # with its change_type. Until dev251 <latter> P123i <former> stood
+        # beside it, whose range is the event and not the former (MICRO-CID6).
         for edge in g.edges:
             projected = self._transformation_triples(g, edge)
             for triple in projected:
@@ -3694,7 +3694,8 @@ class RDFExporter:
         """``mapping.projection_when_it_produces`` of the stratigraphic event:
         where the graph says the event produces a unit (``unit_life.passages``:
         ``newer is_after SE is_after older`` and ``newer changed_from older``)
-        the event is also an A4 with AP7_produced the newer; of the older, the
+        the event is also an A4 with AP7_produced the embedding of the newer in
+        its position (MICRO-CID6: the object was there before); of the older, the
         first of ``altered`` whose range one of its classes is in. Domain and
         range are the registry's; the ends are read by the types already in
         ``ctx``. Dates are not needed."""
@@ -3710,11 +3711,11 @@ class RDFExporter:
 
         for p in passages(g):
             event, newer, older = (self._node_iri(g.graph_id, p[k]) for k in ("event", "newer", "older"))
-            made = first(rule.get("produced"), newer)
-            if made is None or genesis is None:
+            if genesis is None or not _in_range(ctx, newer, "crmarchaeo:AP18_is_embedding_of"):
                 continue
+            embedding = write_embedding(self, g, newer, ctx)
             ctx.add((event, RDF.type, genesis))
-            ctx.add((event, made, newer))
+            ctx.add((event, first(rule.get("produced"), embedding), embedding))
             changed = first(rule.get("altered"), older)
             if changed is not None:
                 ctx.add((event, changed, older))
@@ -3854,6 +3855,16 @@ class RDFExporter:
             self._sequence.append((first, predicate, second))
             self.stats["edges_emitted"] += 1
             return
+
+        if edge_type == "changed_from":
+            # MICRO-CID6 · two instances of one object (rdf_genesis); between two
+            # functional units the event says it all (_transformation_triples)
+            ends = (edge.edge_source, edge.edge_target)
+            newer, older = reversed(ends) if inverted else ends
+            if (self._transformation_triples(g, edge)
+                    or write_same_object(self, g, newer, older, ctx)):
+                self.stats["edges_emitted"] += 1
+                return
 
         if type_tag and type_tag in AP11_SUBPROPS:
             specific = AP11_SUBPROPS[type_tag]

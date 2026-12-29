@@ -310,7 +310,8 @@ def test_rdf_projection_of_the_transformation_and_back(tmp_path):
     assert len(events) == 2
     castle_event = [e for e in events if (e, CRM.P123_resulted_in, iri("CASTLE")) in store]
     assert castle_event and (castle_event[0], CRM.P124_transformed, iri("VILLA")) in store
-    assert (iri("CASTLE"), CRM.P123i_resulted_from, iri("VILLA")) in store
+    # the event says it all: P123i ranges over the event, not the former (MICRO-CID6)
+    assert not list(store.subject_objects(CRM.P123i_resulted_from))
     assert (iri("CASTLE"), CRM.P2_has_type, EM.FunctionalScaleBuilding) in store
     assert (iri("USM1"), CRM.P46i_forms_part_of, iri("UT1")) in store
 

@@ -143,7 +143,7 @@ def test_the_library_already_reads_new_to_original():
     assert (t["latter"], t["former"]) == ("castle", "villa")
 
 
-def test_rdf_writes_the_new_resulted_from_the_original(tmp_path):
+def test_rdf_writes_the_new_as_a_presence_of_the_original(tmp_path):
     import rdflib
     from s3dgraphy.exporter.rdf_exporter import RDFExporter
     from s3dgraphy.importer.rdf_importer import RDFImporter
@@ -156,8 +156,9 @@ def test_rdf_writes_the_new_resulted_from_the_original(tmp_path):
     ttl = RDFExporter(str(tmp_path / "a.ttl"), format="turtle").export_single_graph(g)
     rg = rdflib.Graph()
     rg.parse(ttl, format="turtle")
-    p = rdflib.URIRef("http://www.cidoc-crm.org/cidoc-crm/P123i_resulted_from")
-    pairs = [(str(s), str(o)) for s, o in rg.subject_objects(p)]
+    crm = "http://www.cidoc-crm.org/cidoc-crm/"             # MICRO-CID6: one object
+    pairs = [(str(s), str(o)) for s, presence in rg.subject_objects(rdflib.URIRef(crm + "P195i_had_presence"))
+             for o in rg.objects(presence, rdflib.URIRef(crm + "P195_was_a_presence_of"))]
     assert len(pairs) == 1 and pairs[0][0].endswith("R120b") and pairs[0][1].endswith("U120")
     back = RDFImporter().parse(ttl)[0]
     assert _edges(back, "changed_from") == {("R120b", "U120")}

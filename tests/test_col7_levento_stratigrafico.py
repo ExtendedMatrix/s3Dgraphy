@@ -163,7 +163,8 @@ def _sparql(g, triple):
 
 
 GENESIS = "SELECT ?s WHERE {?e a crmarchaeo:A4_Stratigraphic_Genesis; dcterms:identifier ?s}"
-PRODUCED = "SELECT ?s ?o WHERE {?e crmarchaeo:AP7_produced ?n. ?e dcterms:identifier ?s. ?n dcterms:identifier ?o}"
+# MICRO-CID6: the newer is an instance of the older, what the event produced is its embedding there
+PRODUCED = "SELECT ?s ?o WHERE {?e crmarchaeo:AP7_produced/crmarchaeo:AP18_is_embedding_of ?n. ?e dcterms:identifier ?s. ?n dcterms:identifier ?o}"
 ALTERED = "SELECT ?s ?o WHERE {?e crmsci:O18_altered ?n. ?e dcterms:identifier ?s. ?n dcterms:identifier ?o}"
 DISTURBED = "SELECT ?s ?o WHERE {?e crmarchaeo:AP8_disturbed ?n. ?e dcterms:identifier ?s. ?n dcterms:identifier ?o}"
 

@@ -1,7 +1,8 @@
 """MICRO-CID5 (E.D., 29 Dec 2026): «a unit is the result of an event».
 
 In RDF is_after and has_same_time are said between the geneses of the units,
-never between the units; the graph has no node for them, and reading the file
+never between the units (the finds, the moved units and the virtual ones:
+test_cid6_*); the graph has no node for them, and reading the file
 gives back the edges as drawn.
 """
 
@@ -22,7 +23,6 @@ from s3dgraphy.nodes.base_node import Node                                   # n
 CRM = rdflib.Namespace("http://www.cidoc-crm.org/cidoc-crm/")
 ARC = rdflib.Namespace("http://www.cidoc-crm.org/extensions/crmarchaeo/")
 SCI = rdflib.Namespace("http://www.cidoc-crm.org/extensions/crmsci/")
-INF = rdflib.Namespace("http://www.cidoc-crm.org/extensions/crminf/")
 BEFORE, SAME = ARC.AP28_occurs_before, ARC.AP22_is_equal_in_time_to
 A = rdflib.RDF.type
 BASE = "https://w3id.org/em/id/graph/g/"
@@ -86,7 +86,6 @@ def test_the_official_files_say_what_the_projection_needs():
     assert reg.range_of("crmarchaeo:AP7") == ["crmarchaeo:A8_Stratigraphic_Unit"]
     assert reg.is_a("crmarchaeo:A4_Stratigraphic_Genesis", "crmarchaeo:A5_Stratigraphic_Modification")
     assert reg.is_a("crmarchaeo:A3_Stratigraphic_Interface", "crmarchaeo:A8_Stratigraphic_Unit")
-    assert reg.is_a("crminf:I17_One-Proposition_Set", "crm:E89_Propositional_Object")
 
 
 # ── real units ──────────────────────────────────────────────────────────────
@@ -114,8 +113,8 @@ def test_both_spellings_say_one_thing_and_the_graph_does_not_change():
     ("USN", ARC.A4_Stratigraphic_Genesis, ARC.AP7_produced),
     ("USNt", ARC.A4_Stratigraphic_Genesis, ARC.AP7_produced),
     ("serSU", ARC.A4_Stratigraphic_Genesis, ARC.AP7_produced),
-    ("RSF", ARC.A4_Stratigraphic_Genesis, ARC.AP7_produced),
-    ("SF", SCI.S17_Physical_Genesis, SCI.O17_generated),
+    ("USVs", ARC.A4_Stratigraphic_Genesis, ARC.AP7_produced),
+    ("USD", ARC.A4_Stratigraphic_Genesis, ARC.AP7_produced),
     ("UL", SCI.S17_Physical_Genesis, SCI.O17_generated),
     ("document", CRM.E63_Beginning_of_Existence, CRM.P92_brought_into_existence),
     ("author", CRM.E67_Birth, CRM.P98_brought_into_life)])
@@ -142,38 +141,14 @@ def test_what_has_no_official_beginning_stays_as_it_was():
     assert edges(back(g)) == edges(g)
 
 
-# ── virtual units ───────────────────────────────────────────────────────────
-
-@pytest.mark.parametrize("kind,made", [
-    ("USVs", ARC.AP7_produced), ("USVn", ARC.AP7_produced), ("USD", ARC.AP7_produced),
-    ("serUSVs", ARC.AP7_produced), ("serUSD", ARC.AP7_produced), ("VSF", SCI.O17_generated), ("serVSF", SCI.O17_generated)])
-def test_the_birth_of_a_virtual_unit_is_proposed_not_stated(kind, made):
-    g = graph([("v", kind), ("w", "US")], [("v", "is_after", "w"), ("v", "has_same_time", "w")])
-    store = rdf(g)
-    # nothing is stated of the birth: no type, no unit produced, no sequence
-    assert list(store.predicate_objects(born("v"))) == []
-    assert list(store.subject_objects(BEFORE)) == [] == list(store.subject_objects(SAME))
-    assert (born("w"), ARC.AP7_produced, n("w")) in store           # the real one is
-    said = set()
-    for i17 in store.objects(n("v"), CRM.P148_has_component):
-        assert (i17, A, INF["I17_One-Proposition_Set"]) in store
-        said.add(tuple(store.value(i17, p) for p in (
-            INF.J30_has_domain, INF.J32_has_property_type, INF.J31_has_range)))
-    assert said == {(born("v"), made, n("v")), (born("w"), BEFORE, born("v")), (born("v"), SAME, born("w"))}
-    assert edges(back(g)) == edges(g)
-
-
-def test_two_contradicting_edges_are_two_propositions():
-    g = graph([("v", "USVs"), ("w", "US")], [("v", "is_after", "w"), ("w", "is_after", "v")])
-    assert edges(back(g)) == edges(g)
-
-
 # ── a birth the RDF already says ────────────────────────────────────────────
 
 def events_of(store, unit):
+    """The events of the unit, or of its embedding for an instance (MICRO-CID6)."""
     births = (ARC.AP7_produced, SCI.O17_generated, CRM.P92_brought_into_existence,
               CRM.P108_has_produced, CRM.P123_resulted_in)
-    return {e for p in births for e in store.subjects(p, n(unit))}
+    return {e for p in births for x in (n(unit), *store.subjects(ARC.AP18_is_embedding_of, n(unit)))
+            for e in store.subjects(p, x)}
 
 
 PASSAGE = [("new", "US"), ("se", "SE"), ("old", "US"), ("other", "US")]
@@ -255,8 +230,6 @@ def test_the_names_do_not_cross():
     g = graph([(x, "USVs") for x in ("a", "a--b", "b--c", "c")],
               [("c", "is_after", "a--b"), ("b--c", "is_after", "a")])
     assert edges(back(g)) == edges(g)
-    names = [s for s in rdf(g).subjects(A, INF["I17_One-Proposition_Set"]) if "AP28" in s]
-    assert len(names) == 2
 
 
 def test_the_fixture_of_the_event_passages_loses_no_edge():
@@ -276,7 +249,7 @@ def test_publish_and_stats(tmp_path):
     g = graph([("a", "US"), ("v", "USVn"), ("b", "US")], [("a", "is_after", "b"), ("v", "is_after", "a")])
     x = RDFExporter(str(tmp_path / "p.ttl"), mode="publish")
     x.export_single_graph(g)
-    assert (x.stats["geneses"], x.stats["geneses_supposed"], x.stats["edges_emitted"]) == (2, 1, 2)
+    assert (x.stats["geneses"], x.stats["edges_emitted"]) == (3, 2)
 
 
 def test_a_graph_without_a_sequence_costs_nothing():

@@ -1,5 +1,5 @@
-"""A unit is the result of an event: the sequence is said between the geneses
-(MICRO-CID5, E.D. 29 Dec 2026).
+"""A unit is the result of an event: the sequence is said between the events
+(MICRO-CID5 and CID6, E.D. 29 Dec 2026).
 
 ``is_after`` and ``has_same_time`` leave as crmarchaeo:AP28 and AP22, whose two
 ends are temporal entities. A wall is not one: the event of its construction is.
@@ -12,30 +12,46 @@ five times as long to write the Turtle of 800 units):
 the end of the edge             what stands in the triple
 ==============================  ================================================
 an event (SE, TSU, BR)          itself
-a unit whose birth the RDF      that event: the SE that produced it (AP7), the
-already says                    transformation it came from (P123), an entity of
-                                the graph (P108, P92…). Never a second one
-an A8 (US, USN, USNt, serSU)    its genesis, a A4 with AP7_produced the unit
+an INSTANCE of an object        its arrival in that position: a A4 with
+                                AP7_produced ``<graph>/embedding/<id>``, a A7
+                                with AP18_is_embedding_of the unit. See below
+a unit whose birth the RDF      that event: the transformation it came from
+already says                    (P123), an entity of the graph (P108, P92…).
+                                Never a second one
+an A8 (US, USN, USNt, serSU,    its genesis, a A4 with AP7_produced the unit
+USV, USD and their series)
 a person                        its genesis, a E67 with P98_brought_into_life
-another physical thing (SF)     its genesis, a S17 with O17_generated
+another physical thing (UL)     its genesis, a S17 with O17_generated
 another persistent item         its genesis, a E63 with P92_brought_into_existence
-a virtual unit                  its genesis, with no type and no property: it
-                                is supposed, see below
 none of these (a place, an AI)  the node itself, as before: counted in
                                 ``stats["sequence_without_genesis"]``
 ==============================  ================================================
 
-**A virtual unit** is a proposition set (em:VirtualSU ⊂ crminf:I4) and its birth
-is part of what it proposes. So nothing about it is stated: the birth and each
-relation it enters are crminf:I17 One-Proposition Sets (J30 domain, J32
-property, J31 range), components (P148) of the unit. Who believes the unit
-believes them.
+**An instance** is a find (SF, VSF, RSF, serVSF: an E19) or any stratigraphic
+unit with a ``changed_from`` towards an earlier one. What its sequence speaks of
+is how the object came to be THERE, never how it was made: a Roman statuette
+over a medieval floor arrived after the floor. Who made the object is said by
+the original instance, if the graph says it. An event that the graph draws as
+the passage from the older to the newer (SE) is the arrival: it produced the
+embedding, not the object. Only where a BR says that the older was TRANSFORMED
+into the newer (E81: another identity) that event is the birth of the newer.
 
-**An edge drawn on a unit born of a node** (``US2 is_after US0``, US2 born of the
-event SE1) leaves as ``<genesis/US0> AP28 <SE1>``, the same triple as ``SE1
-is_after US0``. An I17 of the same triple, P129_is_about the two units, keeps
-which one was drawn. The edge between a unit and its own birth event leaves as
-``<event> P92_brought_into_existence <unit>``.
+**One object** (``changed_from`` between two instances)::
+
+    <node/newer> crm:P195i_had_presence <presence/newer> .
+    <presence/newer> a crm:E93_Presence ; crm:P195_was_a_presence_of <node/older> .
+
+A presence is of one thing only (P195 is many to one): the newer and the older
+are the same thing. The two spellings of P195 tell which is the newer.
+
+**A virtual unit** is in the sequence like a real one (E.D.): that it is
+supposed is said by the type of the unit, never by its relations.
+
+**An edge drawn on a unit born of a node** (``US2 is_after US0``, US2 arrived by
+the event SE1) leaves as ``<genesis/US0> AP28 <SE1>``, the same triple as ``SE1
+is_after US0``. A crminf:I17 of the same triple, P129_is_about the two units,
+keeps which one was drawn. The edge between a unit and its own birth event
+leaves as ``<event> P92_brought_into_existence`` the unit, or its embedding.
 """
 
 from __future__ import annotations
@@ -47,6 +63,7 @@ from rdflib import Namespace, URIRef
 from rdflib.namespace import DCTERMS, RDF
 
 from .. import cidoc_registry
+from ..nodes.stratigraphic_node import StratigraphicNode
 
 CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
 CRMINF = Namespace("http://www.cidoc-crm.org/extensions/crminf/")
@@ -61,8 +78,15 @@ SEQUENCE = (BEFORE, SAME_TIME)
 BORN = CRM.P92_brought_into_existence
 I17 = CRMINF["I17_One-Proposition_Set"]
 
-#: the units that are a proposition set in em.ttl (em:VirtualSU, the VSF): the
-#: USD too, that the datamodel counts among the real ones
+A7 = CRMARCHAEO.A7_Embedding
+PRODUCED = CRMARCHAEO.AP7_produced
+EMBEDS = CRMARCHAEO.AP18_is_embedding_of
+E93 = CRM.E93_Presence
+PRESENCE_OF, HAD_PRESENCE = CRM.P195_was_a_presence_of, CRM.P195i_had_presence
+
+#: the units that are a proposition set in em.ttl (em:VirtualSU, the VSF): a
+#: belief about their existence concludes the unit itself. The USD too, that the
+#: datamodel counts among the real ones
 PROPOSED_UNITS = frozenset({"USVs", "USVn", "USD", "VSF", "serUSVs", "serUSVn", "serUSD", "serVSF"})
 
 #: the class of the event and its property towards the unit, most specific
@@ -95,12 +119,60 @@ def _is_a(classes: Iterable[str], wanted: str) -> bool:
 
 # ── writing ─────────────────────────────────────────────────────────────────
 
+def _classes(exporter: Any, node: Any, iri: URIRef, ctx: Any) -> Set[str]:
+    """The CIDOC classes of a node: its types, and the class its em: type
+    stands for in the datamodel (a USV/s is an A8, a VSF an E19)."""
+    from .rdf_exporter import _resolve_prefixed
+    entry = exporter.datamodel._node_class_index.get(type(node).__name__) or {}
+    declared = [_resolve_prefixed(c) for c in ((entry.get("mapping") or {}).get("cidoc"),
+                                               *((entry.get("em_extension") or {}).get("subclass_of") or ()))]
+    found = {cidoc_registry.resolve(str(t))
+             for t in [*ctx.objects(iri, RDF.type), *declared] if t is not None}
+    return found - {None}
+
+
+def _beside(exporter: Any, graph_id: str, unit: URIRef, kind: str) -> URIRef:
+    """``<graph>/<kind>/<id>`` for ``<graph>/node/<id>``."""
+    nodes = str(exporter._node_iri(graph_id, ""))
+    return URIRef(f"{nodes[:-len('node/')]}{kind}/{str(unit)[len(nodes):]}")
+
+
+def write_same_object(exporter: Any, g: Any, newer_id: str, older_id: str, ctx: Any) -> bool:
+    """``newer changed_from older`` between two physical things: one object, of
+    which the newer is a later presence. False, and nothing written, when it is
+    not that: between two functional units (the identity changes: an E81), or an
+    end that is no physical thing."""
+    ends = []
+    for node_id in (newer_id, older_id):
+        node, iri = g.find_node_by_id(node_id), exporter._node_iri(g.graph_id, node_id)
+        if (node is None or getattr(node, "node_type", "") == "FunctionalUnitNodeGroup"
+                or not _is_a(_classes(exporter, node, iri, ctx), "crm:E18_Physical_Thing")):
+            return False
+        ends.append(iri)
+    presence = _beside(exporter, g.graph_id, ends[0], "presence")
+    ctx.add((presence, RDF.type, E93))
+    ctx.add((ends[0], HAD_PRESENCE, presence))
+    ctx.add((presence, PRESENCE_OF, ends[1]))
+    return True
+
+
+def write_embedding(exporter: Any, g: Any, unit: URIRef, ctx: Any) -> URIRef:
+    """The unit in its position, what an arrival produces."""
+    embedding = _beside(exporter, g.graph_id, unit, "embedding")
+    ctx.add((embedding, RDF.type, A7))
+    ctx.add((embedding, EMBEDS, unit))
+    return embedding
+
+
 class _Writer:
     def __init__(self, exporter: Any, g: Any, ctx: Any):
         self.x, self.g, self.ctx = exporter, g, ctx
         self.ends: Dict[str, Any] = {}
         self.nodes = str(exporter._node_iri(g.graph_id, ""))
         self.geneses = self.nodes[:-len("node/")] + "genesis/"
+        #: the units with an earlier instance
+        self.moved = {e.edge_source if e.edge_type == "changed_from" else e.edge_target
+                      for e in g.edges if e.edge_type in ("changed_from", "changed_to")}
 
     def key(self, node: URIRef) -> str:
         """The node's own part of its IRI."""
@@ -109,16 +181,9 @@ class _Writer:
     def iri(self, node_id: str) -> URIRef:
         return self.x._node_iri(self.g.graph_id, node_id)
 
-    def classes(self, node: Any, iri: URIRef) -> Set[str]:
-        """The CIDOC classes of a node: its types, and the class its em: type
-        stands for in the datamodel (a USV/s is an A8)."""
-        dm = self.x.datamodel
-        entry = dm._node_class_index.get(type(node).__name__) or {}
-        from .rdf_exporter import _resolve_prefixed
-        declared = _resolve_prefixed((entry.get("mapping") or {}).get("cidoc"))
-        found = {cidoc_registry.resolve(str(t))
-                 for t in [*self.ctx.objects(iri, RDF.type), declared] if t is not None}
-        return found - {None}
+    def is_instance(self, node: Any, classes: Set[str]) -> bool:
+        return (isinstance(node, StratigraphicNode) and _is_a(classes, "crm:E18_Physical_Thing")
+                and (node.node_id in self.moved or _is_a(classes, "crm:E19_Physical_Object")))
 
     def births(self, unit: URIRef) -> List[URIRef]:
         """The events the RDF already says the unit was born of."""
@@ -131,54 +196,48 @@ class _Writer:
             "crm:E5_Event"))
 
     def end(self, node_id: str) -> Dict[str, Any]:
-        """``{unit, event, births, supposed, drawn}`` of one end; the event is
-        the node itself when no official property gives it a beginning.
+        """``{unit, event, births, result, drawn}`` of one end; the event is the
+        node itself when no official property gives it a beginning. ``result``:
+        what the event brought into being, the unit or its embedding.
         ``drawn``: the event alone brings back this node when the file is
         read."""
         if node_id in self.ends:
             return self.ends[node_id]
         node = self.g.find_node_by_id(node_id)
         unit = self.iri(node_id)
-        out = {"unit": unit, "event": unit, "births": [], "supposed": False, "drawn": True}
+        out = {"unit": unit, "event": unit, "births": [], "result": unit, "drawn": True}
         if node is not None:
-            classes = self.classes(node, unit)
-            births = self.births(unit)
-            if _is_a(classes, "crm:E2_Temporal_Entity"):
-                pass
-            elif births:
-                out = {"unit": unit, "event": births[0], "births": births, "supposed": False,
-                       "drawn": (births[0], DCTERMS.identifier, None) not in self.ctx}
-            else:
-                made = next((pair for pair in _GENESIS if any(
-                    _is_a(classes, r) for r in cidoc_registry.range_of(str(pair[1])))), None)
-                if made is not None:
-                    out = {"unit": unit, "event": URIRef(self.geneses + self.key(unit)), "births": [],
-                           "supposed": getattr(node, "node_type", "") in PROPOSED_UNITS, "drawn": True}
-                    self.genesis(out, *made)
+            classes = _classes(self.x, node, unit, self.ctx)
+            if not _is_a(classes, "crm:E2_Temporal_Entity"):
+                made, births = None, self.births(unit)
+                if self.is_instance(node, classes) and not any(
+                        (e, RDF.type, CRM.E81_Transformation) in self.ctx for e in births):
+                    out["result"] = write_embedding(self.x, self.g, unit, self.ctx)
+                    made = (CRMARCHAEO.A4_Stratigraphic_Genesis, PRODUCED)
+                    births = self.births(out["result"])
+                if births:
+                    out.update(event=births[0], births=births,
+                               drawn=(births[0], DCTERMS.identifier, None) not in self.ctx)
                 else:
-                    self.count("sequence_without_genesis")
+                    made = made or next((pair for pair in _GENESIS if any(
+                        _is_a(classes, r) for r in cidoc_registry.range_of(str(pair[1])))), None)
+                    if made is None:
+                        self.count("sequence_without_genesis")
+                    else:
+                        out["event"] = URIRef(self.geneses + self.key(unit))
+                        self.ctx.add((out["event"], RDF.type, made[0]))
+                        self.ctx.add((out["event"], made[1], out["result"]))
+                        self.count("geneses")
         self.ends[node_id] = out
         return out
 
-    def genesis(self, end: Dict[str, Any], klass: URIRef, made: URIRef) -> None:
-        if end["supposed"]:
-            self.proposition(end["unit"], URIRef(f"{self.geneses}{_local(made)}/{self.key(end['unit'])}"),
-                             end["event"], made, end["unit"])
-        else:
-            self.ctx.add((end["event"], RDF.type, klass))
-            self.ctx.add((end["event"], made, end["unit"]))
-        self.count("geneses_supposed" if end["supposed"] else "geneses")
-
-    def proposition(self, holder: URIRef | None, iri: URIRef, s: URIRef, p: URIRef, o: URIRef,
-                    about: Iterable[URIRef] = ()) -> None:
+    def proposition(self, iri: URIRef, s: URIRef, p: URIRef, o: URIRef, about: Iterable[URIRef]) -> None:
         add = self.ctx.add
         add((iri, RDF.type, I17))
         add((iri, CRMINF.J30_has_domain, s))
         add((iri, CRMINF.J32_has_property_type, p))
         add((p, RDF.type, CRM.E55_Type))
         add((iri, CRMINF.J31_has_range, o))
-        if holder is not None:
-            add((holder, CRM.P148_has_component, iri))
         for unit in about:
             add((iri, CRM.P129_is_about, unit))
 
@@ -192,7 +251,7 @@ class _Writer:
                       if not (a["drawn"] and b["drawn"])}
         for a, p, b, s, o in ends:
             if p == BEFORE and a["unit"] in b["births"]:
-                self.ctx.add((a["unit"], BORN, b["unit"]))
+                self.ctx.add((a["unit"], BORN, b["result"]))
                 continue
             if a["event"] == b["event"]:
                 # one birth for the two, and an edge that sets them apart (or
@@ -200,16 +259,12 @@ class _Writer:
                 self.ctx.add((self.iri(s), p, self.iri(o)))
                 self.count("sequence_within_one_genesis")
                 continue
-            supposed = a["supposed"] or b["supposed"]
             triple = (a["event"], p, b["event"])
-            if not supposed:
-                self.ctx.add(triple)
-            if supposed or triple in told_apart:
-                holder = b if b["supposed"] else a if a["supposed"] else None
+            self.ctx.add(triple)
+            if triple in told_apart:
                 first, second = (self.key(x["unit"]).replace("--", "-%2D") for x in (a, b))
-                name = f"{self.geneses}{_local(p)}/{first}--{second}"
-                about = () if a["drawn"] and b["drawn"] and triple not in told_apart else (a["unit"], b["unit"])
-                self.proposition(holder and holder["unit"], URIRef(name), a["event"], p, b["event"], about)
+                self.proposition(URIRef(f"{self.geneses}{_local(p)}/{first}--{second}"), *triple,
+                                 about=(a["unit"], b["unit"]))
 
 
 def _local(iri: URIRef) -> str:
@@ -234,7 +289,8 @@ def read_sequence(store: Any, id_of: Dict[str, str], stands: Callable[[str], boo
     ``stands(iri)``: the node may be the end of the edge itself. A relation
     drawn between two nodes, as every release up to 1.6.0.dev251 wrote it, is
     not touched here. An event of another software that produced several units
-    says the relation for each."""
+    says the relation for each. The propositions about a birth are those of the
+    virtual units in a file written between CID5 and CID6."""
     forward, inverse = _births()
     propositions = []
     for i17 in store.subjects(RDF.type, I17):
@@ -256,6 +312,13 @@ def read_sequence(store: Any, id_of: Dict[str, str], stands: Callable[[str], boo
     for _i, e, p, u in propositions:
         if p in forward:
             born.setdefault(str(e), set()).add(str(u))
+    # what lies in an embedding came there by the event that produced it
+    held: Dict[str, Set[str]] = {}
+    for emb, u in [*store.subject_objects(EMBEDS),
+                   *((e, u) for u, e in store.subject_objects(CRMARCHAEO.AP18i_is_embedded))]:
+        held.setdefault(str(emb), set()).add(str(u))
+    for us in born.values():
+        us |= {u for emb in us & held.keys() for u in held[emb]}
     units = {e: sorted(u for u in us if u in id_of and stands(u)) for e, us in born.items()}
 
     def nodes(end: Any) -> List[str]:
@@ -287,14 +350,32 @@ def read_sequence(store: Any, id_of: Dict[str, str], stands: Callable[[str], boo
             consumed.add(triple)
             found += [(a, str(p), b) for a in nodes(s) for b in nodes(o) if a != b]
     # a unit and its own birth event, tied by an edge
-    for e, u in store.subject_objects(BORN):
-        e, u = str(e), str(u)
-        if e in id_of and u in id_of and stands(e) and stands(u):
-            said = {str(p) for p in store.predicates(URIRef(e), URIRef(u)) if p in forward and p != BORN}
-            if said:
+    for e, result in store.subject_objects(BORN):
+        e, result = str(e), str(result)
+        said = {str(p) for p in store.predicates(URIRef(e), URIRef(result)) if p in forward and p != BORN}
+        for u in {result} | held.get(result, set()):
+            if said and e in id_of and u in id_of and stands(e) and stands(u):
                 found.append((e, str(BEFORE), u))
                 consumed |= {(e, p, u) for p in said | {str(BORN)}}
     return sorted(set(found)), consumed
 
 
-__all__ = ["BEFORE", "PROPOSED_UNITS", "SAME_TIME", "SEQUENCE", "read_sequence", "write_sequence"]
+def read_same_object(store: Any, id_of: Dict[str, str]) -> List[Tuple[str, str]]:
+    """The inverse of :func:`write_same_object`: ``[(newer IRI, older IRI)]``. A
+    presence that is a node of the graph is somebody's own, not an edge. In a
+    store that has added the inverse triples both spellings name both things:
+    the newer is then the one the presence takes its name from."""
+    found = set()
+    for presence in store.subjects(RDF.type, E93):
+        if str(presence) in id_of:
+            continue
+        newer = {str(u) for u in store.subjects(HAD_PRESENCE, presence)}
+        older = {str(u) for u in store.objects(presence, PRESENCE_OF)}
+        if newer & older:
+            newer = {u for u in newer if u.replace("/node/", "/presence/", 1) == str(presence)}
+        found |= {(n, o) for n in newer for o in older if n != o and n in id_of and o in id_of}
+    return sorted(found)
+
+
+__all__ = ["BEFORE", "PROPOSED_UNITS", "SAME_TIME", "SEQUENCE", "read_same_object", "read_sequence",
+           "write_embedding", "write_same_object", "write_sequence"]
