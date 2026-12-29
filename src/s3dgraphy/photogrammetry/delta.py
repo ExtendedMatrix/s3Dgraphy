@@ -36,6 +36,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence
 
 from ..contract.core import Delta, stable_id
+from ..data_to_nodes import date_of, property_payload
 from ..nodes.georeferencing_node import GCPSetNode, RegistrationTransformNode
 
 #: the two shapes, named. `local` is the default because it is the one that is
@@ -540,7 +541,7 @@ def build_photogrammetry_delta(*,
                  else "photogrammetric reconstruction"),
         "description": f"{count} photographs → {model['name']}",
         "data": {"dtc_kind": PROCESS_KIND,
-                 "tool": tool_card,
+                 **({"software": [tool_card]} if tool_card.get("name") else {}),
                  "mode": mode,
                  "image_count": count,
                  "created_by": author, "created_at": at},
@@ -570,7 +571,9 @@ def build_photogrammetry_delta(*,
                 "data": {"created_by": author, "created_at": at}}
     if acquired_value is not None:
         document["data"]["acquired"] = acquired_value
-        document["data"]["absolute_time_start"] = acquired_start[:10]
+        dated, tie = property_payload(document_id, acquired_start[:10])
+        nodes.append(dated)
+        edges.append(_edge(*tie))
     nodes.append(document)
     # the photographs are the document's files, not sub-documents (13 Nov)
     for ref in inputs:
@@ -829,7 +832,7 @@ def promote_model_to_rm(graph: Any, *, transform: Optional[RegistrationTransform
         return no("the control set and the placement name two different frames")
 
     ddata = getattr(doc, "data", None) or {}
-    acquired = ddata.get("acquired") or ddata.get("absolute_time_start")
+    acquired = ddata.get("acquired") or date_of(graph, doc)
     rm_id = rm_id_for(model_id)
     model_node = _node(graph, model_id)
     nodes: List[Dict[str, Any]] = []

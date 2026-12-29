@@ -113,9 +113,15 @@ def load_emjson(doc: EmJson) -> Tuple[Graph, List[str]]:
     Returns ``(graph, warnings)``; unknown node types degrade to base nodes with
     a warning (forward-compatible) rather than failing. The state warnings
     (untyped nodes, role-less groups, degraded connections) are recomputed here
-    — see :func:`_with_state_warnings`."""
+    — see :func:`_with_state_warnings`.
+
+    The document of an open editor is read AS IT IS: what an older one keeps in
+    ``node.data`` stays there (MICRO-PYA8), because the answer is a delta on the
+    nodes the editor has. Opening a file (:func:`load_emjson_file`,
+    :func:`load_container`, :func:`load_container_file`) moves it into nodes and
+    edges; :func:`s3dgraphy.data_to_nodes.migrate` does it on request."""
     from .importer.emjson_importer import parse_emjson
-    return _with_state_warnings(*parse_emjson(doc))
+    return _with_state_warnings(*parse_emjson(doc, move_data=False))
 
 
 def load_emjson_file(path: str) -> Tuple[Graph, List[str]]:

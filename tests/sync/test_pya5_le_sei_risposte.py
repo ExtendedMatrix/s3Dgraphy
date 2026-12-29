@@ -101,7 +101,8 @@ def test_2_the_way_back_writes_the_new_field_and_never_the_older(db):
     after = _row(db, us)
     assert after["organici"] == "Carboni"
     assert after["componenti_organici"] == "[['Carboni']]"
-    assert {c for c in before if before[c] != after[c]} == {"componenti_organici"}
+    changed = {c for c in before if before[c] != after[c]} - {"last_modified_timestamp"}  # the clock, when a second passes
+    assert changed == {"componenti_organici"}
     assert GraphIngestor().populate_list(graph, db, SITE).applied == 0      # said once
 
 

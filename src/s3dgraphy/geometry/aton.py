@@ -52,6 +52,7 @@ from ..nodes.base_node import Node
 from ..resources.files import add_resource
 from ..nodes.semantic_shape_node import SemanticShapeNode
 from ..nodes.stratigraphic_node import StratigraphicNode
+from ..data_to_nodes import set_author
 
 _NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://w3id.org/em/geometry/aton")
 ROOT = "."
@@ -146,8 +147,9 @@ def _model_resource(graph: Graph, url: str, author: Optional[str]) -> Tuple[str,
         return found[0].node_id, False
     rid = str(uuid.uuid5(_NS, f"model|{norm(url)}"))
     add_resource(graph, resource_id=rid, name=url.rsplit("/", 1)[-1] or url,
-                 kind="3d_model", files=[{"path": url}] if url else [],
-                 data={"author": author} if author else None)
+                 kind="3d_model", files=[{"path": url}] if url else [])
+    if author:
+        set_author(graph, rid, author)
     return rid, True
 
 
@@ -241,9 +243,9 @@ def import_aton_scene(scene: Any, graph: Optional[Graph] = None, *,
         elif cls is not None:
             unit = cls(node_id=str(uuid.uuid5(_NS, f"unit|{nid}")), name=nid,
                        description=description)
-            if author:
-                unit.data["author"] = author
             graph.add_node(unit)
+            if author:
+                set_author(graph, unit, author)
             report["created"].append(nid)
 
         sid = shape_id_for(nid)
@@ -251,9 +253,9 @@ def import_aton_scene(scene: Any, graph: Optional[Graph] = None, *,
         if shape is None:
             shape = SemanticShapeNode(sid, sid, type="proxy" if unit is not None else "generic",
                                       convexshapes=hulls, spheres=spheres)
-            if author:
-                shape.data["author"] = author
             graph.add_node(shape)
+            if author:
+                set_author(graph, shape, author)
         else:
             shape.convexshapes, shape.spheres = hulls, spheres
             shape.data["convexshapes"], shape.data["spheres"] = hulls, spheres
@@ -285,9 +287,9 @@ def import_aton_scene(scene: Any, graph: Optional[Graph] = None, *,
         if region is None:
             region = AnnotationRegionNode(rid, nid, description=description,
                                           geometry_kind="volume", resource_id=model_id)
-            if author:
-                region.data["author"] = author
             graph.add_node(region)
+            if author:
+                set_author(graph, region, author)
         report["regions"].append(nid)
         _ensure(graph, rid, sid, "has_semantic_shape")
         if model_id:

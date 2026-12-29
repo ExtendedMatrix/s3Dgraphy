@@ -2032,11 +2032,6 @@ class RDFImporter:
             origin = self._one_literal(store, ref, EM.retrievedFrom)
             if origin and node_type == "dtc_acquisition":
                 data["retrieved_from"] = str(origin)
-            software = data.get("software")
-            if isinstance(software, list) and software \
-                    and isinstance(software[0], dict) and software[0].get("name"):
-                # the card the interfaces read, filled as declare_derivation does
-                data.setdefault("tool", dict(software[0]))
             # MICRO fotogrammetria (23 Dec 2026): the secondary products, the
             # D1 outputs minted under the event's own IRI, back into
             # data.products in the builder's canonical order
@@ -2046,10 +2041,12 @@ class RDFImporter:
             # the date of the step (node datamodel 1.6.90): the crm:E52 the
             # exporter minted under it
             for ts in store.objects(ref, CRM["P4_has_time-span"]):
-                when = self._one_literal(store, ts, CRM.P82_at_some_time_within)
-                if when:
-                    data["date"] = str(when)
-                    break
+                for key, pred in (("date", CRM.P82_at_some_time_within),
+                                  ("act_start", CRM.P82a_begin_of_the_begin),
+                                  ("act_end", CRM.P82b_end_of_the_end)):
+                    when = self._one_literal(store, ts, pred)
+                    if when:
+                        data[key] = str(when)
             return data
 
         if node_type == "gcp_set":
@@ -2058,6 +2055,9 @@ class RDFImporter:
                 f"node '{node_id}': {text}"), self._axis_doubt)
 
         if node_type == "registration_transform":
+            made = self._one_literal(store, ref, DCTERMS.created)
+            if made:
+                data["date"] = str(made)
             # the four components of a placement and the sensor of a prior
             # (MICRO «gli stati della collocazione», 24 Dec 2026)
             for component in ("scale", "levelling", "orientation", "position"):

@@ -10,12 +10,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -387,12 +387,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -750,12 +750,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -1113,12 +1113,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -1503,12 +1503,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -1905,12 +1905,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -2324,12 +2324,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -2854,12 +2854,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -3559,12 +3559,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -3943,12 +3943,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -4476,12 +4476,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -4542,8 +4542,18 @@
         "point_type": "surface",
         "purpose": "3D drawing on surface",
         "source_rm": "RM1",
-        "area_m2": 4.0,
         "offset_m": 0.002
+       }
+      },
+      {
+       "id": "n0.area",
+       "node_type": "property",
+       "name": "area",
+       "description": "4.0",
+       "data": {
+        "property_type": "area",
+        "value": 4.0,
+        "unit": "m2"
        }
       },
       {
@@ -4606,6 +4616,12 @@
        "edge_type": "extracted_from",
        "source": "spot",
        "target": "d2"
+      },
+      {
+       "id": "n0.area__has_data_provenance__n0",
+       "edge_type": "has_data_provenance",
+       "source": "n0.area",
+       "target": "n0"
       },
       {
        "id": "n0_extracted_from_d1",
@@ -4705,8 +4721,8 @@
      "perimeter": 8.0,
      "attributes": {
       "source_rm": "RM1",
-      "area_m2": 4.0,
-      "offset_m": 0.002
+      "offset_m": 0.002,
+      "area_m2": 4.0
      }
     },
     "measures": {},
@@ -4731,12 +4747,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -5121,12 +5137,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -5525,12 +5541,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -5915,12 +5931,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -6319,12 +6335,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -6722,12 +6738,12 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev251"
+      "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.107",
-      "connections": "1.6.94",
-      "qualia": "1.6.39"
+      "nodes": "1.6.109",
+      "connections": "1.6.95",
+      "qualia": "1.6.41"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",

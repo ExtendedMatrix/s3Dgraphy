@@ -31,8 +31,9 @@ What W20 adds (SPEC-pacchetto §16.2, §16.3, §16.5, §16.7):
 
 The tiers (D-16, 20 Sep 2026): **A** travels with its attribution (CC0, CC BY,
 ODC-By); **B** only as a separate, unmodified file, share-alike (CC BY-SA, and
-— SPEC-pacchetto §16.2 — the other conditional licences: NC, ND, ODbL); **C**
-does not travel: a pointer, and a copy on this machine only.
+— SPEC-pacchetto §16.2 — the other conditional licences: NC, ND, ODbL; since
+MICRO-PYA8, E.D. 29 Dec 2026, the GPL and the free licences compatible with it),
+its licence and attribution said in the entry; **C** does not travel: a pointer, and a copy on this machine only.
 """
 from __future__ import annotations
 
@@ -66,6 +67,11 @@ _TIER_RANK = {TIER_OPEN: 0, TIER_SHARE_ALIKE: 1, TIER_LOCAL: 2}
 _A_RE = re.compile(r"^(CC0(-1\.0)?|CC-BY-\d(\.\d)?(-[A-Z]{2})?|ODC-BY(-1\.0)?|PDDL(-1\.0)?|"
                    r"PUBLIC-DOMAIN|CC-PDDC|CC-PDM-1\.0)$")
 _B_RE = re.compile(r"^(CC-BY-(SA|NC|ND|NC-SA|NC-ND)-\d(\.\d)?(-[A-Z]{2,3})?|ODBL(-1\.0)?)$")
+#: the GPL and the free licences it is compatible with (MICRO-PYA8, E.D. 29 Dec
+#: 2026): the file travels as it is, with its licence and its attribution. Tier
+#: B also for the permissive ones: none of them is a licence for data
+_FREE_RE = re.compile(r"^((A|L)?GPL-\d(\.\d)?(-ONLY|-OR-LATER|\+)?|EUPL-1\.[12]|MPL-2\.0|"
+                      r"APACHE-2\.0|MIT|ISC|ZLIB|BSD-[23]-CLAUSE)$")
 
 
 def _spdx(license: Any) -> str:
@@ -77,15 +83,36 @@ def _spdx(license: Any) -> str:
 
 def tier_for_license(license: Any) -> str:
     """The tier a licence ALLOWS: A for CC0 / CC BY / ODC-By / PDDL, B for the
-    conditional ones (CC BY-SA, -NC, -ND, ODbL), C for anything else —
+    conditional ones (CC BY-SA, -NC, -ND, ODbL) and for the free licences (the
+    GPL and those compatible with it, :func:`free_licence`), C for anything else —
     ``LicenseRef-*``, proprietary, unknown. «CC BY-SA 3.0 IT» and
     «SPDX:CC-BY-SA-3.0-IT» read the same."""
     s = _spdx(license)
     if _A_RE.match(s):
         return TIER_OPEN
-    if _B_RE.match(s):
+    if _B_RE.match(s) or free_licence(license):
         return TIER_SHARE_ALIKE
     return TIER_LOCAL
+
+
+def free_licence(license: Any) -> bool:
+    """The GPL or a free licence compatible with it: redistributable, with the
+    licence and the attribution SAID by whoever carries the file."""
+    return bool(_FREE_RE.match(_spdx(license)))
+
+
+def carried_scheme_version(declared: Mapping[str, Optional[str]], scheme: str) -> Tuple[bool, Any]:
+    """``(is it there, its version)`` of the scheme an entry names, among those
+    its file declares (:func:`scheme_versions`): the scheme itself, or the
+    MODULE — the IRI under which every scheme of the file is
+    (``…/pyarchinit/us/`` for ``…/us/2.3/``, ``…/us/2.4/``…), when they all have
+    one version."""
+    if scheme in declared:
+        return True, declared[scheme]
+    if declared and scheme.endswith(("/", "#")) and all(s.startswith(scheme) for s in declared):
+        versions = sorted({str(v) for v in declared.values()})
+        return True, versions[0] if len(versions) == 1 else ", ".join(versions)
+    return False, None
 
 
 def check_tier(declared: Any, license: Any) -> Optional[str]:
@@ -262,6 +289,10 @@ def plan_extension_vocabularies(source: Any) -> Dict[str, Any]:
         if why:
             problems.append(f"{where}: {why}")
             continue
+        if e.get("path") and free_licence(lic) and not str(e.get("attribution") or "").strip():
+            problems.append(f"{where}: under {lic} the file travels with its attribution, "
+                            f"and the entry has none")
+            continue
         vid = _vocab_id_for(scheme)
         m: Dict[str, Any] = {
             "format": PACKAGE_FORMAT, "id": vid, "version": version,
@@ -316,11 +347,12 @@ def plan_extension_vocabularies(source: Any) -> Dict[str, Any]:
         except Exception as exc:  # noqa: BLE001 — a file that does not parse
             problems.append(f"{where}: {path} does not parse ({exc})")
             continue
-        if scheme not in declared:
+        there, said = carried_scheme_version(declared, scheme)
+        if not there:
             problems.append(f"{where}: {path} declares no skos:ConceptScheme <{scheme}>")
             continue
-        if declared[scheme] != version:
-            problems.append(f"{where}: {path} says owl:versionInfo {declared[scheme]!r}, "
+        if said != version:
+            problems.append(f"{where}: {path} says owl:versionInfo {said!r}, "
                             f"the envelope {version!r}")
             continue
         m["source"] = {"file": f"source/{Path(path).name}", "format": fmt, "sha256": got}
@@ -365,7 +397,7 @@ def versions_line(summary: Mapping[str, Any]) -> str:
 __all__ = [
     "ENVELOPE", "PackageError", "TIERS", "TIER_OPEN", "TIER_SHARE_ALIKE", "TIER_LOCAL",
     "CARRIER_CENTRAL", "CARRIER_USER", "CARRIER_LOCAL",
-    "tier_for_license", "check_tier", "scheme_versions", "read_envelope",
+    "tier_for_license", "check_tier", "free_licence", "carried_scheme_version", "scheme_versions", "read_envelope",
     "plan_extension_vocabularies", "install_extension_vocabularies", "versions_line",
     "owner_of", "carrier_of_origin", "find_installed", "vocab_dir", "vocab_folder",
     "vocab_install", "vocab_installed", "vocab_manifest", "vocab_index", "vocab_remove",

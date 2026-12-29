@@ -119,19 +119,20 @@ def acquire_from_descriptor(descriptor: Any, shelf: Any = None
     lit["record_id"] = desc.source.get("record_id")
     lit["record_url"] = desc.source.get("record_url")
     lit["retrieved_at"] = desc.acquisition.get("retrieved_at")
-    lit["agent"] = desc.acquisition.get("agent")
-    lit["method"] = desc.acquisition.get("method")
-    # literal-first rights (design §7)
-    lit["license"] = desc.rights.get("license")
-    if desc.rights.get("holder"):
-        lit["rights_holder"] = desc.rights.get("holder")
-    if desc.rights.get("url"):
-        lit["rights_url"] = desc.rights.get("url")
+    # the free word, when it says more than the controlled kind
+    if desc.acquisition.get("method") and desc.acquisition["method"] != lit.get("dtc_kind"):
+        lit["technique"] = desc.acquisition.get("method")
 
     # 3) acquisition ─dtc_had_output→ Resource (prov:generated) — the single ring
     if not _has_edge(shelf, acq_id, rid, _EDGE_HAD_OUTPUT):
         shelf.add_edge(f"{acq_id}__{_EDGE_HAD_OUTPUT}__{rid}", acq_id, rid,
                        _EDGE_HAD_OUTPUT)
+
+    # 4) who fetched it, the licence, who holds the rights: nodes (MICRO-PYA8)
+    from ..data_to_nodes import set_author, set_license, set_rights_holder
+    set_author(shelf, acq, desc.acquisition.get("agent"))
+    set_license(shelf, acq, desc.rights.get("license") or "", url=desc.rights.get("url"))
+    set_rights_holder(shelf, rid, desc.rights.get("holder"))
 
     info = {
         "resource_id": rid,

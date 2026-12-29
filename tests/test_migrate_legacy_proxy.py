@@ -7,6 +7,7 @@ from s3dgraphy.nodes.stratigraphic_node import StratigraphicNode
 from s3dgraphy.nodes.semantic_shape_node import SemanticShapeNode
 from s3dgraphy.nodes.property_node import PropertyNode
 from s3dgraphy.geometry.migrate import migrate_legacy_proxies
+from s3dgraphy import data_to_nodes as D
 
 
 def _legacy_graph():
@@ -35,7 +36,7 @@ def test_migrates_legacy_proxy_to_property():
     assert prop.property_type == "geometry"
     assert prop.value == "SS1"
     # author carried forward
-    assert prop.data.get("author") == "E. Demetrescu"
+    assert D.author_name(g, prop) == "E. Demetrescu"
 
     # the SemanticShape node was REWIRED, not replaced
     assert g.find_node_by_id("SS1") is not None

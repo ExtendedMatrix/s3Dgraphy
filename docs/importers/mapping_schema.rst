@@ -1174,7 +1174,8 @@ grouped by type of node and key, when it writes an em.json, exports to GraphML
 or RDF (``UndeclaredDataWarning``) and imports an em.json (in the list of
 warnings). :mod:`s3dgraphy.undeclared` lists the keys of a graph
 (``undeclared_data``), of a file (``undeclared_in_document``), and takes them
-out on request (``remove_undeclared``). Not reported: the technical keys
+out on request (``remove_undeclared``). A key that has a place in the graph is not
+taken out but moved: :doc:`../data-to-nodes`. Not reported: the technical keys
 (``node_uuid``, the clocks), a name with the prefix of an extension
 (``simx:mass``), and the ``technical_keys`` of the type of node: keys the library
 needs to work, which say nothing about the object, each with one line of

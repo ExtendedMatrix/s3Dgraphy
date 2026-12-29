@@ -24,6 +24,7 @@ from s3dgraphy.nodes.geo_position_node import GeoPositionNode  # noqa: E402
 from s3dgraphy.resolvers.property_resolver import get_rule  # noqa: E402
 from s3dgraphy.resolvers.provenance import resolve_provenance  # noqa: E402
 from s3dgraphy.rights import STUDY_ONLY_LICENSE, publishable, study_only_nodes  # noqa: E402
+from s3dgraphy import data_to_nodes as D
 
 
 @pytest.fixture(scope="module")
@@ -78,7 +79,7 @@ def test_a_cadastre_is_a_document_its_sheets_files_of_one_set_never_an_epoch(syn
     out = add_gis_document(g, _sheets(root), name="Catasto 1835", date=1835, license=STUDY_ONLY_LICENSE)
     doc = g.find_node_by_id(out["document_id"])
     assert doc.node_type == "document" and doc.name == "Catasto 1835" and out["document_born"]
-    assert doc.data["absolute_time_start"] == 1835 and doc.data["document_subtype"] == "cartography"
+    assert D.date_of(g, doc) == 1835 and doc.data["document_subtype"] == "cartography"
     # the date is a date, never an epoch: no edge to an epoch was written
     new = [e for e in g.edges if e.edge_id not in epochs_before]
     assert not any(getattr(g.find_node_by_id(x), "node_type", "") == "EpochNode"

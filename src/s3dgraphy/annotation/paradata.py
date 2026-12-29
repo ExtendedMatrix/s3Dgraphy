@@ -32,6 +32,7 @@ from ..nodes.property_node import PropertyNode
 from ..nodes.resource_file_node import ResourceFileNode
 from ..nodes.resource_node import ResourceNode
 from ..nodes.stratigraphic_node import StratigraphicNode
+from ..data_to_nodes import set_author
 
 #: Frozen namespace for the deterministic ids of this module. Its only job is to
 #: keep these uuid5 values from colliding with the ones other producers derive
@@ -328,9 +329,9 @@ def create_annotation_paradata(
             page=page,
             resource_id=image_id,
         )
-        if author:
-            node.data["author"] = author
         graph.add_node(node)
+        if author:
+            set_author(graph, node, author)
         result.created = True
 
     if graph.find_node_by_id(extractor_id) is None:
@@ -339,9 +340,9 @@ def create_annotation_paradata(
             name=f"extraction from {getattr(image, 'name', image_id)}",
             description="reading of an annotated region of the source image",
         )
-        if author:
-            extractor.data["author"] = author
         graph.add_node(extractor)
+        if author:
+            set_author(graph, extractor, author)
         result.created = True
 
     if graph.find_node_by_id(property_id) is None:
@@ -351,9 +352,9 @@ def create_annotation_paradata(
             value=interpretation,
             property_type=property_type,
         )
-        if author:
-            prop.data["author"] = author
         graph.add_node(prop)
+        if author:
+            set_author(graph, prop, author)
         result.created = True
 
     # ── the edges ────────────────────────────────────────────────────────────

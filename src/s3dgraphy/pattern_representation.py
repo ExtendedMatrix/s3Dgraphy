@@ -417,7 +417,8 @@ def _chain(graph: Any, pid: str, xid: str, source: Optional[str], method: str,
                             data={"extractor_type": "drawing_measurement"})
         graph.add_node(ext)
     if author:
-        ext.data["author"] = author
+        from .data_to_nodes import set_author  # noqa: PLC0415
+        set_author(graph, ext, author, replace=True)
     e2 = f"{pid}__has_data_provenance__{xid}"
     if graph.find_edge_by_id(e2) is None:
         graph.add_edge(e2, pid, xid, "has_data_provenance")

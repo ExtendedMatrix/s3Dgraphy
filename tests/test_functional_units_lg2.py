@@ -32,6 +32,7 @@ from s3dgraphy.nodes.property_node import PropertyNode
 from s3dgraphy.nodes.stratigraphic_node import (ContinuityNode, DocumentaryStratigraphicUnit,
                                                 StratigraphicUnit,
                                                 StructuralVirtualStratigraphicUnit)
+from s3dgraphy import data_to_nodes as D
 
 V1 = Path("/Users/emanueldemetrescu/Documents/GitHub/_datasets/Sarmizegetusa/06_EM/"
           "LandscapeMatrix/landscape-matrix_v1.csv")
@@ -427,7 +428,7 @@ def test_the_import_of_a_synthetic_table(tmp_path):
     assert any("romana (generica)" in w for w in report["warnings"])
     assert "Date nella tabella" in supposed.description
     # the alternative reading is marked; the cemetery comes after the villa
-    assert fus["fattoria"].data["alternative_reading"].startswith("lettura alternativa")
+    assert D.record_field(g, fus["fattoria"], "alternative_reading").startswith("lettura alternativa")
     after = [(g.find_node_by_id(e.edge_source).name, g.find_node_by_id(e.edge_target).name)
              for e in g.edges if e.edge_type == "is_after"]
     assert after == [("cimitero", "villa")]

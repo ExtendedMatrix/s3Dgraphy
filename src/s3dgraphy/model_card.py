@@ -835,7 +835,6 @@ def build_model_card_delta(card: Any, *, checksum: str,
                         **stamp}}
         if app:
             acq["data"]["software"] = app
-            acq["data"]["tool"] = dict(app[0])
         if card.date:
             acq["data"]["date"] = card.date
         nodes.append(acq)
@@ -857,7 +856,6 @@ def build_model_card_delta(card: Any, *, checksum: str,
             proc["data"]["dtc_kind"] = process_kind
         if software:
             proc["data"]["software"] = software
-            proc["data"]["tool"] = dict(software[0])
         if card.date and acquisition_id is None:
             proc["data"]["date"] = card.date
         nodes.append(proc)

@@ -166,7 +166,7 @@ def _person_key(label: str) -> str:
 
 # ── the bibliography ─────────────────────────────────────────────────────────
 
-def _bib_entry(node: Any) -> Tuple[str, str]:
+def _bib_entry(node: Any, graph: Any = None) -> Tuple[str, str]:
     """One BibTeX entry for a document/source node → `(key, text)`.
 
     The entry type is chosen from what the node actually knows, not from a guess:
@@ -183,10 +183,12 @@ def _bib_entry(node: Any) -> Tuple[str, str]:
     title = _first(data, "title") or getattr(node, "name", "") or node_id
     fields: List[Tuple[str, str]] = [("title", latex_escape(title))]
 
-    author = _first(data, "author", "authors", "creator")
+    from ..data_to_nodes import cited_of
+    cited = cited_of(graph, node)
+    author = _first(data, "author", "authors", "creator") or cited.get("author")
     if author:
         fields.append(("author", latex_escape(author)))
-    year = _first(data, "year", "date", "created")
+    year = _first(data, "year", "date") or cited.get("year") or _first(data, "created")
     if year:
         fields.append(("year", latex_escape(year)))
     url = _first(data, "url", "locator") or getattr(node, "url", None)
@@ -411,7 +413,7 @@ def export_narrative_latex(graph: Any, narrative_id: str, *,
     cited_order: List[str] = []
 
     def cite(target: Any) -> str:
-        key, entry = _bib_entry(target)
+        key, entry = _bib_entry(target, graph)
         if key not in bib_entries:
             bib_entries[key] = entry
             cited_order.append(key)

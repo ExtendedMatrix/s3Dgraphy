@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.53",
+ "version": "1.54",
  "languages": [
   "en",
   "it",
@@ -8999,6 +8999,65 @@
     "fr": "L'étude s'est déroulée à",
     "de": "Studie fand statt in"
    }
+  },
+  "is_in_horizon": {
+    "label": {
+      "en": "Is in horizon",
+      "validated_it": false,
+      "validated_el": false,
+      "validated_he": false,
+      "validated_es": false,
+      "validated_pl": false,
+      "validated_ro": false,
+      "validated_fr": false,
+      "validated_de": false,
+      "it": "È nell'orizzonte",
+      "el": "Ανήκει στον ορίζοντα",
+      "he": "שייך לאופק",
+      "es": "Está en el horizonte",
+      "pl": "Należy do horyzontu",
+      "ro": "Este în orizontul",
+      "fr": "Est dans l'horizon",
+      "de": "Gehört zum Horizont"
+    },
+    "ui_phrase_as_source": {
+      "en": "{node} in the horizon {x}",
+      "validated_it": false,
+      "validated_el": false,
+      "validated_he": false,
+      "validated_es": false,
+      "validated_pl": false,
+      "validated_ro": false,
+      "validated_fr": false,
+      "validated_de": false,
+      "it": "{node} nell'orizzonte {x}",
+      "el": "{node} στον ορίζοντα {x}",
+      "he": "{node} באופק {x}",
+      "es": "{node} en el horizonte {x}",
+      "pl": "{node} w horyzoncie {x}",
+      "ro": "{node} în orizontul {x}",
+      "fr": "{node} dans l'horizon {x}",
+      "de": "{node} im Horizont {x}"
+    },
+    "ui_phrase_as_target": {
+      "en": "{node} including {x}",
+      "validated_it": false,
+      "validated_el": false,
+      "validated_he": false,
+      "validated_es": false,
+      "validated_pl": false,
+      "validated_ro": false,
+      "validated_fr": false,
+      "validated_de": false,
+      "it": "{node} che comprende {x}",
+      "el": "{node} που περιλαμβάνει {x}",
+      "he": "{node} הכולל את {x}",
+      "es": "{node} que incluye {x}",
+      "pl": "{node} obejmujący {x}",
+      "ro": "{node} care include {x}",
+      "fr": "{node} comprenant {x}",
+      "de": "{node} mit {x}"
+    }
   },
   "is_in_periodization": {
    "label": {

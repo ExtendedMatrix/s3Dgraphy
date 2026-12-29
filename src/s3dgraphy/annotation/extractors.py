@@ -35,6 +35,7 @@ from ..nodes.combiner_node import CombinerNode
 from ..nodes.extractor_node import ExtractorNode
 from .paradata import AnnotationParadataResult, _ensure_edge, _stable_id
 from .reading import measure, place_reading
+from ..data_to_nodes import set_author
 
 #: primitive of a package type → the geometry_kind of the region it writes
 PRIMITIVE_KIND = {"point": "point", "line": "line", "polyline": "polyline",
@@ -150,8 +151,8 @@ def place_extractor(graph: Graph, overlay: Any, extractor_type: str, on_id: Opti
         created = True
     ex.data = dict(getattr(ex, "data", None) or {})
     ex.data["em_kind"] = extractor_type
-    if author and not ex.data.get("author"):
-        ex.data["author"] = author
+    if author:
+        set_author(graph, ex, author)
     if data:
         ex.data.update(data)
     try:
@@ -210,9 +211,9 @@ def start_landmark_pose(graph: Graph, overlay: Any, set_id: str, on_id: Optional
             node.data["landmark_pose"]["subject"] = subject
         if combiner_type:
             node.data["em_kind"] = combiner_type
-        if author:
-            node.data["author"] = author
         graph.add_node(node)
+        if author:
+            set_author(graph, node, author)
     return pose_id
 
 

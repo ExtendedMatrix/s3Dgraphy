@@ -124,7 +124,9 @@ def test_a_photograph_stamp_on_an_origin_makes_a_valid_acquisition():
     stamp = clean_stamp(emit_stamp(g, "res:a"))
     assert stamp["from"] == []
     assert stamp["how"]["dtc_kind"] == "photo"
-    assert stamp["how"]["acquisition"] == {"camera": "DJI Mavic 3E"}
+    # l'apparecchio è un nodo (MICRO-PYA8), e nel timbro è il blocco `device`
+    assert set(stamp["how"]["acquisition"]) == {"device"}
+    assert stamp["how"]["acquisition"]["device"]["model"] == "DJI Mavic 3E"
 
     fresh = Graph(graph_id="h")
     result = absorb_stamp(fresh, stamp)

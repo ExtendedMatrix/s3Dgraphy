@@ -145,8 +145,8 @@ def made_by(graph, res_id: str) -> Dict[str, Any]:
         pd = _data(proc)
         out["at"] = str(pd.get("created_at") or pd.get("modified_at") or "")
         params = pd.get("parameters") or {}
-        tool = pd.get("tool")
-        out["tool"] = str(params.get("tool") or (tool.get("name") if isinstance(tool, dict) else tool) or "")
+        from ..data_to_nodes import software_name
+        out["tool"] = str(params.get("tool") or software_name(pd) or "")
         out["how"] = "step"
         for e in graph.edges:
             if e.edge_type == "has_author" and e.edge_source == proc.node_id:

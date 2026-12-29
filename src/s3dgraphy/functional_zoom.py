@@ -60,6 +60,7 @@ import os
 import re
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
+from . import data_to_nodes as D2N
 from . import functional_units as FU
 from . import landscape as LS
 from .functional_matrix import transformation_label
@@ -511,9 +512,9 @@ def landscape_view(landscape: Any, *, header: Optional[Dict[str, Any]] = None,
         site = _site_of_row(landscape, fid)
         if keep is not None and site not in keep:
             continue
-        data = getattr(node, "data", None) or {}
         life = FU.declared_life(landscape, fid)
-        where = place(life, data.get("declared_horizon"), L)
+        declared = D2N.declared_horizon(landscape, node)
+        where = place(life, declared, L)
         own = FU.members(landscape, fid, recursive=True)
         evidence = FU.evidence(landscape, own)
         count = len(own)
@@ -539,8 +540,8 @@ def landscape_view(landscape: Any, *, header: Optional[Dict[str, Any]] = None,
                      "uncertain": where["uncertain"], "scale": FU.scale_of(node), "role": FU.role_of(node),
                      "evidence": evidence, "members": count, "members_rule": rule,
                      "members_from": members_from, "rooms": rooms,
-                     "alternative": data.get("alternative_reading") or None,
-                     "life": list(life), "declared_horizon": data.get("declared_horizon")})
+                     "alternative": D2N.record_field(landscape, node, "alternative_reading") or None,
+                     "life": list(life), "declared_horizon": declared})
     for node in landscape.nodes:
         if LS.kind_of(node) not in ("UT", "UT0"):
             continue
@@ -549,7 +550,7 @@ def landscape_view(landscape: Any, *, header: Optional[Dict[str, Any]] = None,
             continue
         entry = land_chron.get(node.node_id) or {}
         life = (entry.get("start"), entry.get("end"))
-        where = place(life, (getattr(node, "data", None) or {}).get("declared_horizon"), L)
+        where = place(life, D2N.declared_horizon(landscape, node), L)
         rows.append({"id": node.node_id, "kind": "ut", "name": node.name, "site": site,
                      "lanes": where["lanes"], "lane": where["lane"], "lane_rule": where["rule"], "present": where["present"],
                      "uncertain": where["uncertain"], "scale": None, "role": None, "evidence": None,
@@ -597,7 +598,7 @@ def identities_view(graph: Any, *, lanes: Optional[Iterable[Dict[str, Any]]] = N
     for h in FU.handles(graph):
         node = graph.find_node_by_id(h)
         life = FU.declared_life(graph, h)
-        where = place(life, (getattr(node, "data", None) or {}).get("declared_horizon"), L)
+        where = place(life, D2N.declared_horizon(graph, node), L)
         ms = FU.members(graph, h, recursive=True)
         rows.append({"id": h, "kind": "identity", "name": node.name, "site": None,
                      "lanes": where["lanes"], "lane": where["lane"], "lane_rule": where["rule"], "present": where["present"],

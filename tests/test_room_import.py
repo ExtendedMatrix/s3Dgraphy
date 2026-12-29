@@ -619,7 +619,9 @@ class RoomImport(unittest.TestCase):
         self.assertEqual(len(seen), 1)
         self.assertEqual(len(rep["lots"]), 1)
         acq = nodes[rep["lots"][0]]["node"]
-        self.assertEqual(acq["data"]["camera"], "X")
+        self.assertTrue(any(n["node"].get("node_type") == "dtc_device" and n["node"]["name"] == "X"
+                            for n in nodes.values()))
+        self.assertNotIn("camera", acq["data"])
         self.assertTrue(progress and progress[-1][0] == progress[-1][1])
 
     def test_move_here_moves_only_what_the_person_said(self):

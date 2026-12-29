@@ -653,7 +653,7 @@ class ParadataStore:
             "sito": self._sito,
             "name": str(name),
             "orcid": orcid or "",
-            "role": role or "",
+            "pyarchinit.role": role or "",
             "node_uuid": node_uuid,
         }
         self.add_node(node)
@@ -674,7 +674,7 @@ class ParadataStore:
                         or data.get("name", ""),
                 "orcid": attrs.get("orcid", "")
                          or data.get("orcid", ""),
-                "role": attrs.get("role", ""),
+                "role": attrs.get("pyarchinit.role", "") or attrs.get("role", ""),
             })
         return out
 
@@ -733,7 +733,7 @@ class ParadataStore:
         )
         node.attributes = {
             "sito": self._sito,
-            "until_date": str(until_date),
+            "pyarchinit.until_date": str(until_date),
             "reason": reason or "",
             "node_uuid": node_uuid,
         }
@@ -749,7 +749,7 @@ class ParadataStore:
             data = getattr(n, "data", None) or {}
             out.append({
                 "node_uuid": getattr(n, "node_id", ""),
-                "until_date": (attrs.get("until_date", "")
+                "until_date": (attrs.get("pyarchinit.until_date", "") or attrs.get("until_date", "")
                                or data.get("embargo_end", "")),
                 "reason": attrs.get("reason", "") or data.get("reason", ""),
             })

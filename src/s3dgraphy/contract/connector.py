@@ -588,6 +588,11 @@ def guard_write(descriptor: ConnectorDescriptor, capability: str, delta: Delta,
 
 VOLATILE_KEY = "aux_volatile"
 
+#: never marked: who proposes is not a proposal. The node of a person is shared by
+#: everything they did, and with the mark a value confirmed afterwards would lose
+#: its author at the first save (MICRO-PYA8: the author is a node, not a key)
+NEVER_VOLATILE = frozenset({"author", "author_ai"})
+
 
 def apply_delta(section: Dict[str, Any], descriptor: ConnectorDescriptor,
                 capability: str, delta: Delta, *,
@@ -647,7 +652,7 @@ def apply_delta(section: Dict[str, Any], descriptor: ConnectorDescriptor,
             # `und` — decided once here, the same in every copy
             payload["data"] = {**(payload.get("data") or {}),
                                "lang": study_lang or "und"}
-        if volatile:
+        if volatile and payload.get("node_type") not in NEVER_VOLATILE:
             data = dict(payload.get("data") or {})
             data[VOLATILE_KEY] = injector
             payload["data"] = data
@@ -769,7 +774,7 @@ def apply_delta_to_graph(graph: Any, descriptor: ConnectorDescriptor,
         data = dict(payload.get("data") or {})
         if is_text_node(payload) and not data.get("lang"):
             data["lang"] = study_lang or "und"
-        if volatile:
+        if volatile and payload.get("node_type") not in NEVER_VOLATILE:
             data[VOLATILE_KEY] = injector
         payload["data"] = data
         try:

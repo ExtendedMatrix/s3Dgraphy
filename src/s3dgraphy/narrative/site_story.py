@@ -320,22 +320,17 @@ def _geo_chapter(graph, narrative, lang=None) -> None:
 def _site_node(graph):
     """The GraphNode that carries a usable `site_position`, or None."""
     for node in _nodes(graph, _GraphClass):
-        if site_position_of(node) is not None:
+        if site_position_of(node, graph) is not None:
             return node
     return None
 
 
-def site_position_of(node) -> Optional[Dict[str, float]]:
-    """`{"lat", "lon"}` from a node's `site_position`, or None when it has none
-    or it does not parse. The same test `study._spatial_of` applies."""
-    data = getattr(node, "data", None)
-    site = data.get("site_position") if isinstance(data, dict) else None
-    if not isinstance(site, dict):
-        return None
-    try:
-        return {"lat": float(site["lat"]), "lon": float(site["lon"])}
-    except (KeyError, TypeError, ValueError):
-        return None
+def site_position_of(node, graph=None) -> Optional[Dict[str, float]]:
+    """`{"lat", "lon"}` of the site of a GraphNode, or None when it has none or
+    it does not parse. The same reading `study._spatial_of` makes."""
+    from ..data_to_nodes import site_position
+    site = site_position(graph, node)
+    return {"lat": site["lat"], "lon": site["lon"]} if site else None
 
 
 def _has_coordinates(geo) -> bool:

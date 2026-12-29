@@ -5,7 +5,7 @@ Types — nodes and edges
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.108, connections 1.6.94) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.109, connections 1.6.95) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 The types of the EM language: what ``em.graph`` returns as :class:`~s3dgraphy.em.NodeView` and :class:`~s3dgraphy.em.EdgeView`, and what ``tx.add_node`` / ``tx.add_edge`` accept. The edges a node may have are checked by the contract at every write.
 
@@ -556,6 +556,10 @@ Edge types
      - Is in functional unit
      - È nell'unità funzionale
      - ``includes_in_functional_unit``
+   * - :ref:`is_in_horizon <edge-is_in_horizon>`
+     - Is in horizon
+     - È nell'orizzonte
+     - ``horizon_includes``
    * - :ref:`is_in_location <edge-is_in_location>`
      - Is in location
      - È nel luogo

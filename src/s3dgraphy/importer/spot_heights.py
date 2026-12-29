@@ -108,6 +108,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from ..data_to_nodes import set_qualifier
+
 KIND = "spot_heights"
 #: the sources a spot-height mapping reads
 FORMATS = ("xlsx", "csv", "ods", "dbf", "shp")
@@ -1258,10 +1260,6 @@ def run(graph: Any, mapping: Mapping[str, Any], path: str, *, epochs: Optional[M
                     pn.value = v3
                     pn.data["value"] = v3
                 q_side = rd["qualifier_max" if qual == HEIGHT_QUALIA[0] else "qualifier_min"]
-                if q_side:
-                    node(pid).data["qualifier"] = q_side   # «<=21,40»: a bound of the height, kept as such
-                else:
-                    node(pid).data.pop("qualifier", None)
                 if r["reference"] and r["collar"] is None:
                     # the datum the height was read from (not the collar: that is
                     # the document's georeference)
@@ -1273,6 +1271,7 @@ def run(graph: Any, mapping: Mapping[str, Any], path: str, *, epochs: Optional[M
                         stale = f"{pid}__has_data_provenance__{R.place_id(xid)}"
                         if graph.find_edge_by_id(stale) is not None:
                             graph.remove_edge(stale)
+                set_qualifier(graph, pid, q_side)   # «<=21,40»: a bound of the height, kept as such
             # the second shore: the unit has the properties of scope «unit»
             # the reading states (MICRO-PT21: never the type, the depth, the time)
             R.link_reading(graph, xid, uid)

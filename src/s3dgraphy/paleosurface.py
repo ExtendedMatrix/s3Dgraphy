@@ -323,7 +323,7 @@ def _spot_values(rd: Dict[str, Dict[str, Any]], legacy: Optional[Dict[str, Any]]
     cat = rd.get(R.CATEGORY_QUALE) or {}
     dt, db = rd.get(R.DEPTH_QUALIA[0]) or {}, rd.get(R.DEPTH_QUALIA[1]) or {}
     out = {"type_max": tmax.get("value"), "type_min": tmin.get("value"), "category": cat.get("value"),
-           "label": cat.get("label"), "natural": bool(cat.get("natural")), "present": bool(cat.get("present")),
+           "label": cat.get("label"), "natural": bool(cat.get("natural")) or (rd.get("origin_type") or {}).get("value") == "natural", "present": bool(cat.get("present")),
            "category_concept": cat.get("concept"), "concept_max": tmax.get("concept"),
            "concept_min": tmin.get("concept"), "qualifier_max": (rd.get(R.HEIGHT_QUALIA[0]) or {}).get("qualifier"),
            "qualifier_min": (rd.get(R.HEIGHT_QUALIA[1]) or {}).get("qualifier"), "vocabulary": tmax.get("vocabulary") or tmin.get("vocabulary"),
@@ -975,8 +975,6 @@ def declare_interpolation(graph: Any, *, key: str, cited: Sequence[str], descrip
             raise ValueError(f"params_origin: an origin among {', '.join(PARAM_ORIGINS)}")
     cid, uid, pid = f"comb.surf.{key}", f"usvs.surf.{key}", f"prop.surf.{key}"
     data: Dict[str, Any] = {}
-    if author:
-        data["author"] = author
     if act_start:
         data["act_start"] = act_start
     comb = _node(graph, cid)
@@ -985,6 +983,9 @@ def declare_interpolation(graph: Any, *, key: str, cited: Sequence[str], descrip
         graph.add_node(comb)
     else:
         comb.data.update(data)
+    if author:
+        from .data_to_nodes import set_author  # noqa: PLC0415
+        set_author(graph, comb, author, replace=True)
     # MICRO-PT18 §7: the descriptor is properties of the combiner, not data
     from . import readings as R  # noqa: PLC0415
     R.write_descriptor(graph, cid, INTERP_KEY, descriptor)
@@ -1155,7 +1156,8 @@ def set_burial_map(graph: Any, combiner_id: str, descriptor: Dict[str, Any], *, 
     from . import readings as R  # noqa: PLC0415
     R.write_descriptor(graph, combiner_id, BURIAL_KEY, descriptor)
     if author:
-        node.data["author"] = author
+        from .data_to_nodes import set_author  # noqa: PLC0415
+        set_author(graph, node, author, replace=True)
     if at:
         node.data["act_start"] = at
     return descriptor

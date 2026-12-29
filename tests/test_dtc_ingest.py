@@ -62,7 +62,9 @@ def test_three_files_become_one_acquisition_with_three_members():
     # absorb them
     assert len(node_types(g, "resource")) == 3
     acq = node_types(g, "dtc_acquisition")[0]
-    assert acq.data["camera"] == "DJI P4"
+    # the camera is a node the event happened on (MICRO-PYA8)
+    assert [g.find_node_by_id(e.edge_target).name for e in g.edges
+            if e.edge_type == "dtc_happened_on_device"] == ["DJI P4"] and "camera" not in acq.data
     assert acq.data["member_count"] == 3
     assert em.acquisition_members(g, acq.node_id) == ["img0", "img1", "img2"]
     # the membership IS the edges (prov:generated), one per file
@@ -198,7 +200,7 @@ def test_an_output_is_declared_to_come_from_the_whole_acquisition():
     proc = g.find_node_by_id(report["process_id"])
     assert proc.node_type == "dtc_process"
     # the tool, at the minimum: its NAME, in a dict that can grow
-    assert proc.data["tool"] == {"name": "Metashape"}
+    assert proc.data["software"] == [{"name": "Metashape"}] and "tool" not in proc.data
     kinds = {(e.edge_source, e.edge_type, e.edge_target) for e in g.edges}
     assert (proc.node_id, "dtc_had_output", "ortho") in kinds
     assert (proc.node_id, "dtc_had_input", lot["acquisition_id"]) in kinds
@@ -377,12 +379,12 @@ def test_unused_resources_lists_what_nothing_points_at():
 def test_the_batch_summary_is_what_a_panel_shows():
     g = graph_with_files(2)
     lot = em.bucket_acquisition(g, ["img0", "img1"], name="Volo 2026-03",
-                                metadata={"camera": "DJI P4"})
+                                metadata={"camera": "DJI P4", "lens": "24mm"})
     em.attribute_batch(g, lot["acquisition_id"], attributor=ME,
                        license="CC-BY-SA-4.0")
     card = em.batch_summary(g, lot["acquisition_id"])
     assert card["found"] and card["count"] == 2
     assert card["name"] == "Volo 2026-03"
-    assert card["metadata"]["camera"] == "DJI P4"
+    assert card["metadata"]["lens"] == "24mm" and "camera" not in card["metadata"]
     assert {m["license_effective"] for m in card["members"]} == {"CC-BY-SA-4.0"}
     assert {m["residency"] for m in card["members"]} == {"resident"}

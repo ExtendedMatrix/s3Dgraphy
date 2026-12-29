@@ -39,6 +39,7 @@ from ..nodes.property_node import PropertyNode
 #: repeated here because proxy.py imports this module's twin lazily)
 PROXY_RESOURCE_TYPE = "proxy_model"
 from ..nodes.stratigraphic_node import StratigraphicNode
+from ..data_to_nodes import set_author
 
 # Same namespace family as geometry/proxy.py, so a proxy that is later re-created
 # through create_geometry_proxy and one that is migrated here do not collide by
@@ -101,9 +102,9 @@ def migrate_legacy_proxies(graph: Graph) -> Dict[str, Any]:
             )
             # carry the author forward if the shape had one, so provenance is not lost
             author = (getattr(shape, "data", {}) or {}).get("author")
-            if author:
-                prop.data["author"] = author
             graph.add_node(prop)
+            if author:
+                set_author(graph, prop, author)
 
         # US ──has_property──▶ Property
         hp_id = _stable_id(f"edge|{unit_id}|{_EDGE_HAS_PROPERTY}|{property_id}")

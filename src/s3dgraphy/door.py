@@ -159,11 +159,12 @@ def bring_in(graph, files: Iterable[Mapping[str, Any]], *, document_id: Optional
         doc = _node(graph, document_id)
         if doc is None or getattr(doc, "node_type", "") != "document":
             raise ValueError(f"{document_id!r} is not a document of this graph")
-        d = _data(doc)
-        if str(d.get("absolute_time_start") or "") != str(date):
-            if d.get("absolute_time_start"):
-                warnings.append(f"data del documento corretta: {d.get('absolute_time_start')} → {date}")
-            d["absolute_time_start"] = date
+        from .data_to_nodes import date_of, set_date
+        was = date_of(graph, doc)
+        if str(was or "") != str(date):
+            if was:
+                warnings.append(f"data del documento corretta: {was} → {date}")
+            set_date(graph, doc, date)
     else:
         dname = str(name or "").strip() or next_document_name(graph)
         if document_node_id and _node(graph, document_node_id) is not None:

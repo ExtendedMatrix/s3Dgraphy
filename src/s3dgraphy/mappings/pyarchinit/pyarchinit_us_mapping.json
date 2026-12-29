@@ -1360,8 +1360,8 @@
   "_validated_against": {
     "s3dgraphy": "1.6.0.dev251",
     "schema_version": "1.11",
-    "node_datamodel": "1.6.108",
-    "connections_datamodel": "1.6.94",
+    "node_datamodel": "1.6.109",
+    "connections_datamodel": "1.6.95",
     "on": "2026-12-29"
   },
   "excluded_columns": {
@@ -3205,9 +3205,9 @@
   },
   "_generated_from": {
     "package": "pyarchinit",
-    "package_version": "0.4.0",
+    "package_version": "0.5.0",
     "path": "mappings/pyarchinit_us_mapping.json",
-    "digest": "sha256:07bfcd3025c5ec50ad88f13dcb01a051c7a2b74887a5ca69a419e7879d6a0849"
+    "digest": "sha256:292a7f84c2098bff2f5d5fbf0fab13771ec54777d461b0e9d8d260b7d74e90d6"
   },
   "_deprecated": "Transition copy, generated: do not edit. The mapping lives in the community package «pyarchinit» of em-profiles; install it with «python -m s3dgraphy.extensions install <the package's archive or folder>» and the registry reads it from there. This path will be removed once its readers open the package."
 }

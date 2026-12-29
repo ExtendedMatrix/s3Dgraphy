@@ -823,8 +823,8 @@ def _bucket_lots(run: Dict[str, Any], lots: Iterable[Dict[str, Any]]) -> List[st
         graph = graphs.get(lot.get("graph_id") or active) or next(iter(graphs.values()))
         out = bucket_acquisition(
             graph, list(lot["ids"]), name=f"Photos · {lot.get('name') or ''}".strip(),
-            metadata={"camera": lot.get("camera"), "taken_from": lot.get("from"),
-                      "taken_to": lot.get("to"),
+            metadata={"device": lot.get("camera"), "act_start": lot.get("from"),
+                      "act_end": lot.get("to"),
                       "source": lot.get("source") or "room-import"})
         made.append(str(out.get("acquisition_id") or out.get("id") or ""))
     return made

@@ -312,7 +312,8 @@ def write_footprint(graph, node_or_id, geometry: Union[str, Sequence], crs: Opti
         d = _data(ext)
         d.setdefault("extractor_type", method)
         if author:
-            d["author"] = author
+            from ..data_to_nodes import set_author  # noqa: PLC0415
+            set_author(graph, ext, author, replace=True)
         if layer:
             d["layer"] = layer
             if feature_key:

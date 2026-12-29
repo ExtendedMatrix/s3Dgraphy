@@ -136,11 +136,12 @@ def add_observation(graph: Any, unit_id: str, year: Optional[float], *,
         if origin:
             data["origin"] = origin
             data["rule"] = IMPORTER_RULE
-        if author:
-            data["author"] = author
         prop = PropertyNode(node_id=pid, name=PROPERTY, value=text,
                             description=f"observed in {text}", property_type=PROPERTY, data=data)
         graph.add_node(prop)
+        if author:
+            from .data_to_nodes import set_author
+            set_author(graph, prop, author)
         created = True
     if not any(e.edge_type == "has_property" and e.edge_source == unit_id and e.edge_target == pid
                for e in graph.edges):
@@ -200,13 +201,14 @@ def observation_windows(graph: Any, unit_id: str,
 _YEAR_IN_TEXT = re.compile(r"(?<!\d)(1[0-9]{3}|20[0-9]{2})(?!\d)")
 
 
-def _document_year(doc: Any) -> Optional[float]:
-    """The year of a document, when it says it (``data.year``, an attribute,
+def _document_year(doc: Any, graph: Any = None) -> Optional[float]:
+    """The year of a document, when it says it (its ``absolute_time_start``, an attribute,
     or a four-digit year in its description — the xlsx importer writes
     «filename | title | YEAR»)."""
     if doc is None:
         return None
-    for v in ((getattr(doc, "data", None) or {}).get("year"),
+    from .data_to_nodes import date_of
+    for v in (date_of(graph, doc) if graph is not None else None, (getattr(doc, "data", None) or {}).get("year"),
               (getattr(doc, "attributes", None) or {}).get("year")):
         y = _year(v)
         if y is not None:
@@ -242,7 +244,7 @@ def migrate_observed_in_campaign(graph: Any) -> Dict[str, Any]:
         doc = (graph.find_node_by_id(ref) if ref else None) or docs_by_name.get(ref)
         year = _year(attrs.get("year"))
         if year is None:
-            year = _document_year(doc)
+            year = _document_year(doc, graph)
         if year is None:
             no_year.append(e.edge_source)
         add_observation(graph, e.edge_source, year,

@@ -34,7 +34,9 @@ class HeritageEntityNode(Node):
             entity (e.g. "monument", "site", "landscape"). The HC3 Tangible /
             HC4 Intangible specializations are the two subclasses below
             (MICRO-PT75); this general HC1 node covers the case where the
-            source does not say.
+            source does not say. In a graph the kind is a node, reached with
+            crm:P2_has_type (s3dgraphy.data_to_nodes.set_kind): given here, it
+            waits in data until the graph is next opened.
         authority_refs (list, optional): external authority identifiers for
             the entity (Getty TGN, Wikidata, …) — populated by the P1-D
             authority resolver when available.
@@ -44,10 +46,9 @@ class HeritageEntityNode(Node):
     def __init__(self, node_id, name="Unnamed Heritage Entity", description="",
                  entity_kind=None, authority_refs=None):
         super().__init__(node_id=node_id, name=name, description=description)
-        self.data = {
-            "entity_kind": entity_kind,
-            "authority_refs": authority_refs or [],
-        }
+        self.data = {"authority_refs": authority_refs or []}
+        if entity_kind is not None:      # until it is in a graph: see the docstring
+            self.data["entity_kind"] = entity_kind
 
     def to_dict(self):
         return {

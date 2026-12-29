@@ -234,7 +234,7 @@ def test_the_uri_acquisition_records_a_d12_event():
     event = shelf.find_node_by_id(info["acquisition_id"])
     assert event is not None
     assert event.node_type == "dtc_acquisition"
-    assert event.data.get("method") == "uri_reference"
+    assert event.data.get("dtc_kind") == "uri_reference"
     assert event.data.get("record_url") == URI
     # …wired to what it produced (prov:generated / crmdig:L11)
     assert any(e.edge_source == info["acquisition_id"]

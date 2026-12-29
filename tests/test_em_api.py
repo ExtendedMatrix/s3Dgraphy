@@ -280,7 +280,10 @@ def test_a_face_through_em_is_the_core_face(overlay):
         X.place_landmark(ref, overlay, "stat:volto", k, "RM1", v, pose_id=rp, subject="US1")
     C.compute_available(ref, overlay, "RM1", subject="US1")
     mine, theirs = _snapshot(h.graph()), _snapshot(ref)
-    assert set(mine[0]) == set(theirs[0]) and set(mine[1]) == set(theirs[1])
+    # the person at the host is the author of what they wrote (MICRO-PYA8)
+    people = {n.node_id for n in h.graph().get_nodes_by_type("author")}
+    assert set(mine[0]) - people == set(theirs[0])
+    assert {k for k in mine[1] if "has_author" not in str(mine[1][k]) + str(k)} == set(theirs[1])
     assert em.graph.node("US1").prop("stat:indice_facciale") == pytest.approx(
         ref.find_node_by_id(C.combined_property_id(C.combiner_id(
             "stat:c_indice_facciale", "RM1", "US1"))).value)

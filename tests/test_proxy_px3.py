@@ -68,7 +68,8 @@ def test_one_region_extractor_as_em_tools():
     assert ex.attributes["purpose"] == "3D drawing on surface"
     assert ex.attributes["point_type"] == "surface"
     assert ex.attributes["source_rm"] == "SM_OB_EST"
-    assert ex.attributes["area_m2"] == 1.0
+    area = [p for p in g.nodes if getattr(p, "property_type", None) == "area"]        # MICRO-PYA8
+    assert [p.value for p in area] == [1.0] and _out(g, area[0].node_id, "has_data_provenance") == [ex.node_id]
     # the property reaches it directly (EM Tools: has_data_provenance → the extractor)
     assert _out(g, out.property_id, "has_data_provenance") == [ex.node_id]
     assert "D1" in _out(g, ex.node_id, "extracted_from")

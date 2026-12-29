@@ -66,6 +66,8 @@ import re
 import uuid
 from typing import Any, Dict, Iterable, List, Optional, Union
 
+from . import data_to_nodes as D2N
+
 #: role → s3dgraphy class (EMStudio's HDTO_ROLE_CLASS, plus ``place``)
 ROLE_CLASS = {
     "proposition_set": "GraphNode",
@@ -339,9 +341,15 @@ def declare_hdto(graph, *, study=None, place=None, about=None, parent=None,
                              lambda i, n: StudyNode(i, name=n))
         d = _data(study_node)
         for key in ("study_kind", "disciplinary_focus", "project_iri",
-                    "authors", "date", "research_question"):
+                    "research_question"):
             if study_s.get(key) is not None:
                 d[key] = study_s[key]
+        # who and when are nodes (MICRO-PYA8)
+        for key, write in (("authors", lambda v: D2N.set_author(graph, study_node, v, replace=True)),
+                           ("date", lambda v: D2N.set_date(graph, study_node, v))):
+            if study_s.get(key) is not None:
+                d.pop(key, None)
+                write(study_s[key])
         if _text(study_s.get("code")):
             # a code GIVEN is a person's (or the source's): it is no longer a
             # proposal, whatever was written before (E.D., 11 Oct 2026)
@@ -443,7 +451,8 @@ def read_hdto(graph) -> Dict[str, Any]:
         study_view = {"id": study.node_id, "name": study.name or None}
         for key in ("code", "study_kind", "disciplinary_focus", "authors",
                     "date", "project_iri", "research_question"):
-            value = _get(study, key)
+            value = (D2N.author_name(graph, study) or _get(study, key) if key == "authors"
+                     else D2N.date_of(graph, study) if key == "date" else _get(study, key))
             study_view[key] = value if value not in ("",) else None
     return {
         "study": study_view,
@@ -717,7 +726,7 @@ def proposal_for(graph, container=None) -> str:
                or _initials(_text(getattr(study, "name", "")) if study is not None else "")
                or _initials(_text(_to_name(getattr(graph, "name", None))))
                or "ST")
-    year = _year_of(_get(study, "date")) if study is not None else ""
+    year = _year_of(D2N.date_of(graph, study)) if study is not None else ""
     base = f"{letters}{year}"
     taken = _codes_in(container, besides=graph)
     code, n = base, 1

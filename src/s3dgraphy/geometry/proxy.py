@@ -19,6 +19,7 @@ from ..nodes.property_node import PropertyNode
 from ..resources.files import add_resource
 from ..nodes.semantic_shape_node import SemanticShapeNode
 from ..nodes.stratigraphic_node import StratigraphicNode
+from ..data_to_nodes import set_author
 
 #: Frozen namespace for this module's deterministic ids.
 _GEOM_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "https://w3id.org/em/geometry")
@@ -111,8 +112,9 @@ def link_proxy_resource(graph: Graph, shape_id: str, url: str, *,
     if graph.find_node_by_id(resource_id) is None:
         add_resource(graph, resource_id=resource_id,
                      name=name or url.rsplit("/", 1)[-1] or url,
-                     kind=PROXY_RESOURCE_TYPE, files=[{"path": url}] if url else [],
-                     data={"author": author} if author else None)
+                     kind=PROXY_RESOURCE_TYPE, files=[{"path": url}] if url else [])
+        if author:
+            set_author(graph, resource_id, author)
         created = True
     edge_id = _stable_id(f"edge|{shape_id}|{_EDGE_HAS_LINKED_RESOURCE}|{resource_id}")
     if graph.find_edge_by_id(edge_id) is None:
@@ -267,9 +269,9 @@ def create_geometry_proxy(
             convexshapes=[list(part) for part in (shape.get("convexshapes") or [])],
             spheres=[list(s) for s in (shape.get("spheres") or [])],
         )
-        if author:
-            node.data["author"] = author
         graph.add_node(node)
+        if author:
+            set_author(graph, node, author)
         result.created = True
 
     # ── the property ─────────────────────────────────────────────────────────
@@ -283,9 +285,9 @@ def create_geometry_proxy(
             value=shape_id,
             property_type=GEOMETRY_PROPERTY_TYPE,
         )
-        if author:
-            prop.data["author"] = author
         graph.add_node(prop)
+        if author:
+            set_author(graph, prop, author)
         result.created = True
 
     url = str(shape.get("url") or "").strip()
@@ -314,9 +316,9 @@ def create_geometry_proxy(
                 name=f"geometry from {getattr(graph.find_node_by_id(source_id), 'name', source_id)}",
                 description="geometric evidence read from a source",
             )
-            if author:
-                extractor.data["author"] = author
             graph.add_node(extractor)
+            if author:
+                set_author(graph, extractor, author)
             result.created = True
         _ensure_edge(graph, extractor_id, source_id, _EDGE_EXTRACTED_FROM, result)
         result.extractor_ids.append(extractor_id)
@@ -334,9 +336,9 @@ def create_geometry_proxy(
                 name=f"{name or 'geometry'} synthesis",
                 description="synthesis of several geometric readings",
             )
-            if author:
-                combiner.data["author"] = author
             graph.add_node(combiner)
+            if author:
+                set_author(graph, combiner, author)
             result.created = True
         result.combiner_id = combiner_id
         for extractor_id in result.extractor_ids:

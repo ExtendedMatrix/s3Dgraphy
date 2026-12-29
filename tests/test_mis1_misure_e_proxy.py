@@ -27,10 +27,10 @@ def _quale(q, qid):
 # ── point 1 · the datamodel ──────────────────────────────────────────────────
 
 def test_versions_moved():
-    assert _json("s3Dgraphy_node_datamodel.json")["s3Dgraphy_data_model_version"] == "1.6.108"
-    assert _json("s3Dgraphy_connections_datamodel.json")["s3Dgraphy_connections_model_version"] == "1.6.94"
+    assert _json("s3Dgraphy_node_datamodel.json")["s3Dgraphy_data_model_version"] == "1.6.109"
+    assert _json("s3Dgraphy_connections_datamodel.json")["s3Dgraphy_connections_model_version"] == "1.6.95"
     assert _json("em_qualia_types.json")["metadata"]["version"] == "1.6.41"
-    assert _json("datamodel_translations.json")["version"] == "1.53"
+    assert _json("datamodel_translations.json")["version"] == "1.54"
 
 
 def test_computation_parameter_declares_proxy_construction():
@@ -122,7 +122,17 @@ BASELINE = json.loads((pathlib.Path(__file__).resolve().parent / "fixtures" / "p
 @pytest.mark.parametrize("name", sorted(base.CASES))
 def test_without_measures_nor_parameters_the_graph_is_dev245s(name):
     g, _res = base.run(proxy_from_points, base.CASES[name])
-    assert base.snapshot(g) == BASELINE["cases"][name]
+    now, was = base.snapshot(g), json.loads(json.dumps(BASELINE["cases"][name]))
+    # since MICRO-PYA8 the area is a property node, no longer an attribute
+    for n in was["nodes"]:
+        area = n["attributes"].pop("area_m2", None)
+        if area is not None:
+            pid = f"{n['id']}.area"
+            node = next(x for x in now["nodes"] if x["id"] == pid)
+            assert node["value"] == area and node["data"]["unit"] == "m2"
+            now["nodes"] = [x for x in now["nodes"] if x["id"] != pid]
+            now["edges"] = [e for e in now["edges"] if pid not in (e["source"], e["target"])]
+    assert now == was
 
 
 def test_a_measure_declared_by_a_person_is_written_on_the_unit_and_read_by_the_proxy():

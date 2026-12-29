@@ -3144,12 +3144,17 @@ class RDFExporter:
             # MICRO «la carta d'identità, cinque ritocchi» (25 Dec 2026): WHEN
             # the step happened (data.date, declared on every DTC step since
             # node datamodel 1.6.90) — a crm:E52 minted under the step
-            when = self._to_text(data.get("date"))
-            if when:
-                ts = URIRef(f"{node_iri}/time")
-                ctx.add((node_iri, CRM["P4_has_time-span"], ts))
-                ctx.add((ts, RDF.type, CRM["E52_Time-Span"]))
-                ctx.add((ts, CRM.P82_at_some_time_within, Literal(when)))
+            # and from when to when it lasted (act_start / act_end, node
+            # datamodel 1.6.109), the bounds of the same time-span
+            for key, pred in (("date", CRM.P82_at_some_time_within),
+                              ("act_start", CRM.P82a_begin_of_the_begin),
+                              ("act_end", CRM.P82b_end_of_the_end)):
+                when = self._to_text(data.get(key))
+                if when:
+                    ts = URIRef(f"{node_iri}/time")
+                    ctx.add((node_iri, CRM["P4_has_time-span"], ts))
+                    ctx.add((ts, RDF.type, CRM["E52_Time-Span"]))
+                    ctx.add((ts, pred, Literal(when)))
 
         elif node_type == "gcp_set":
             # MICRO-CAP2 · the points, their system, who measured them if known
@@ -3159,6 +3164,8 @@ class RDFExporter:
                              self.report)
 
         elif node_type == "registration_transform":
+            if data.get("date"):                 # node datamodel 1.6.109
+                ctx.add((node_iri, DCTERMS.created, Literal(str(data["date"]))))
             # MICRO fotogrammetria (23 Dec 2026): where the scale comes from,
             # only when declared — an absent origin is «I don't know», and a
             # default written here would become an assertion that travels.

@@ -5,7 +5,7 @@ RegistrationTransformNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.108, connections 1.6.94) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.109, connections 1.6.95) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *The 7-parameter similarity (rotation 3x3 row-major, translation [x,y,z], positive scale) that places a produced model, with data.rms and data.residuals — the error bar, stored beside the claim rather than in a log nobody keeps.*
 
@@ -41,6 +41,8 @@ Fields
 
    * - Field
      - Mapping / note
+   * - ``date``
+     - dcterms:created
    * - ``scale_origin``
      - em:scaleOrigin
    * - ``levelling_origin``
@@ -65,7 +67,7 @@ Fields
 Edges
 -----
 
-**Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_gcp_set <edge-has_gcp_set>`, :ref:`has_license <edge-has_license>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`
+**Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_author <edge-has_author>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_gcp_set <edge-has_gcp_set>`, :ref:`has_license <edge-has_license>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`
 
 **Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_registration_transform <edge-has_registration_transform>`, :ref:`is_about <edge-is_about>`, :ref:`studied_specifically <edge-studied_specifically>`
 

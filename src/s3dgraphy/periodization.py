@@ -356,6 +356,7 @@ def used_periodizations(container: Any, graph: Graph) -> List[str]:
     items = list_periodizations(container)
     if not items:
         return []
+    from .data_to_nodes import declared_horizon
     from .functional_zoom import horizon_codes
     named, codes = set(), set()
 
@@ -372,8 +373,8 @@ def used_periodizations(container: Any, graph: Graph) -> List[str]:
     for node in graph.nodes:
         data = getattr(node, "data", None)
         values(data)
-        if isinstance(data, dict):
-            codes |= horizon_codes(data.get("declared_horizon"))[0]
+        codes |= horizon_codes(declared_horizon(graph, node))[0]
+    named.update(link["target"]["node_id"] for link in getattr(graph, "links", None) or [])
     for edge in graph.edges:
         named.update((edge.edge_source, edge.edge_target))
     chronology, epochs = graph.chronology(), graph.epoch_intervals()

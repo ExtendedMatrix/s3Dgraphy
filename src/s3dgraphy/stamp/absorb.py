@@ -214,6 +214,7 @@ def stamp_to_graph(stamp: Dict[str, Any], *, graph_id: Optional[str] = None):
     _apply_by(process, stamp.get("by") or {})
     _apply_declared(process, stamp)
     fragment.add_node(process)
+    _apply_operator(fragment, process, stamp.get("by") or {})
     fragment.add_edge(f"{process_id}->{resource_id}", process_id, resource_id,
                       EDGE_HAD_OUTPUT)
     # HW1 · IL CORPO TORNA A ESSERE UN NODO. È qui che si vede il vincolo che
@@ -442,12 +443,6 @@ def _apply_how(node: Any, how: Dict[str, Any]) -> None:
     software = how.get("software")
     if isinstance(software, list) and software:
         data["software"] = software
-        # `tool` resta scritto accanto perché `dtc.ingest._event_card` e le
-        # schede che già esistono lo leggono: un riassorbimento che lasciasse
-        # quel campo vuoto renderebbe muta un'interfaccia che funzionava.
-        first = software[0]
-        if isinstance(first, dict) and first.get("name"):
-            data["tool"] = dict(first)
 
 
 def _absorb_device(fragment: Any, process: Any, how: Dict[str, Any]) -> None:
@@ -499,27 +494,27 @@ def _absorb_device(fragment: Any, process: Any, how: Dict[str, Any]) -> None:
                       process.node_id, device_id, EDGE_HAPPENED_ON_DEVICE)
 
 
+def _apply_operator(fragment: Any, process: Any, by: Dict[str, Any]) -> None:
+    """`by.operator` → `has_author` del passo. L'id viene dall'ORCID, o dal nome:
+    due timbri della stessa persona danno lo stesso nodo."""
+    from ..data_to_nodes import set_author
+    set_author(fragment, process, by.get("operator"))
+
+
 def _apply_by(node: Any, by: Dict[str, Any]) -> None:
     """Chi e quando, **senza inventare un autore**.
 
     L'ORCID va nel timbro editoriale, che è il posto dove questo ecosistema
-    registra la mano che ha scritto. L'operatore intero resta accanto in
-    `data.operator` perché l'etichetta — il nome della persona — nel timbro
-    editoriale non ci sta: quello tiene un'identità, non un nome.
-
-    **Non si crea un `AuthorNode`.** Sarebbe il modo del substrato per un agente
-    con un nome, ma il suo costruttore ha dei valori-sentinella (`noorcid`,
-    `nosurname`) e farne nascere uno da un timbro vorrebbe dire scrivere quelle
-    parole nel grafo di qualcuno. E `has_author` è responsabilità
-    **interpretativa**: chi ha decimato una mesh non è chi risponde della lettura
-    archeologica, e confondere le due è esattamente ciò contro cui `editorial.py`
-    mette in guardia in testa.
+    registra la mano che ha scritto. L'operatore intero — identità e nome — è
+    l'autore del PASSO (`has_author` → AuthorNode, :func:`_apply_operator`):
+    chi l'ha compiuto è un nodo del grafo, non una chiave di `data` (MICRO-PYA8,
+    regola di E.D. 27 nov e 29 dic 2026). Dice chi ha compiuto il passo, non chi
+    risponde della lettura archeologica: quello è l'autore degli estrattori.
     """
     from ..editorial import normalize_instant, normalize_orcid
 
     operator = by.get("operator")
     if isinstance(operator, dict) and operator:
-        node.data["operator"] = dict(operator)
         orcid = normalize_orcid(operator.get("id"))
         if orcid:
             node.data["created_by"] = orcid

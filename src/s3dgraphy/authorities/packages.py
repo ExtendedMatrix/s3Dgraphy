@@ -30,7 +30,8 @@ and :mod:`s3dgraphy.vocabularies`.
 * ``A`` — open, redistribution with at most attribution (CC0, CC BY,
   ODC-By): the package ships from the central repository and from a node; the
   terms used may be copied into an em.json;
-* ``B`` — redistribution only as published, share-alike (CC BY-SA): the
+* ``B`` — redistribution only as published, share-alike (CC BY-SA) or under a
+  free licence (the GPL and those compatible with it, MICRO-PYA8): the
   package ships as a SEPARATE, UNMODIFIED file; the terms used may be copied
   into an em.json, under the same licence and attribution, which the
   declaration carries;

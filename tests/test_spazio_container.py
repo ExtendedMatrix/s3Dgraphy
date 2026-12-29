@@ -5,6 +5,7 @@ from s3dgraphy.nodes.epoch_node import EpochNode
 from s3dgraphy.nodes.representation_node import RepresentationModelNode
 from s3dgraphy.nodes.resource_node import ResourceNode
 from s3dgraphy.resources import alternatives as ALT
+from s3dgraphy import data_to_nodes as D
 
 
 def _graph():
@@ -28,7 +29,7 @@ def test_a_new_document_publishes_the_container_and_the_epoch_is_given_directly(
     r = ALT.create_container(g, "Survey2013", document={"name": "D.20", "description": "Rilievo 2013", "date": 2013},
                              epoch_id="E15")
     doc = g.find_node_by_id(r["document_born"])
-    assert doc.node_type == "document" and doc.name == "D.20" and doc.data["absolute_time_start"] == 2013
+    assert doc.node_type == "document" and doc.name == "D.20" and D.date_of(g, doc) == 2013 and "absolute_time_start" not in doc.data
     assert r["group_id"] == f"{doc.node_id}_rmgroup"
     assert ALT.container_own_epochs(g, r["group_id"]) == ["E15"]
     assert any(e.edge_type == "has_first_epoch" and e.edge_source == doc.node_id for e in g.edges)

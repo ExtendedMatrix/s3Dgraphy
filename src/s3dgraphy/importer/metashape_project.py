@@ -1155,15 +1155,15 @@ def metashape_to_dtc(project: MetashapeProject, graph: Any, *, chunk: Any = None
             ids = [_photo_set(graph, photos, sensor.label, digests, base, warnings)]
             as_set = True
         name = f"Photographs {sensor.label or sensor.id}"
-        meta = {"device": device_name(sensor.make, sensor.model),
-                "sensor": sensor.label, "resolution": list(sensor.resolution)
+        meta = {"device": {"make": sensor.make, "model": sensor.model, "label": sensor.label},
+                "resolution": list(sensor.resolution)
                 if sensor.resolution else None, "focal_length": sensor.focal_length,
                 # how many the PROJECT has: an existing lot may hold more
                 "in_project": sensor.photos, "enabled_in_project": sensor.enabled,
                 "aligned_in_project": sensor.aligned,
                 "date": _day(sensor.date_first) if sensor.date_first == sensor.date_last
                 or _day(sensor.date_first) == _day(sensor.date_last) else None,
-                "date_first": sensor.date_first, "date_last": sensor.date_last,
+                "act_start": sensor.date_first, "act_end": sensor.date_last,
                 "folders": sensor.folders or None,
                 "source_project": os.path.basename(project.path)}
         lot = _photo_lot(graph, ids)
@@ -1174,6 +1174,9 @@ def metashape_to_dtc(project: MetashapeProject, graph: Any, *, chunk: Any = None
             # keys it did not have.
             existing = _find(graph, lot)
             meta = {k: v for k, v in meta.items() if k not in (existing.data or {})}
+            if any(e.edge_type == "dtc_happened_on_device" and e.edge_source == lot
+                   for e in graph.edges):
+                meta.pop("device", None)
             warnings.append(f"the {len(photos)} photographs of {sensor.label} are all in "
                             f"the acquisition «{existing.name}» ({lot}): that is the lot")
         res = bucket_acquisition(graph, ids, acquisition_id=lot,
@@ -1275,11 +1278,11 @@ def metashape_to_dtc(project: MetashapeProject, graph: Any, *, chunk: Any = None
         proc = _find(graph, pid)
         if proc is not None:
             if op.date:
-                proc.data["performed_at"] = op.date
+                proc.data["date"] = op.date
             if op.duration is not None:
                 proc.data["duration_s"] = op.duration
             if op.notes:
-                proc.data["notes"] = list(op.notes)
+                proc.description = "\n".join(str(n) for n in op.notes)
         out["processes"].append({"id": pid, "operation": op.name, "dtc_kind": op.dtc_kind,
                                  "output": output, "inputs": res["inputs"],
                                  "date": op.date})

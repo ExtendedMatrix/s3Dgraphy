@@ -262,13 +262,15 @@ def _resolve_image(node: Any, *, base_dir: Optional[str]) -> BakedImage:
                           note=f"could not be read: {exc}")
 
 
-def _citation(node: Any) -> Dict[str, Any]:
+def _citation(node: Any, graph: Any = None) -> Dict[str, Any]:
     """A source as fields a renderer can format. Nothing is invented: a key that
     the node does not answer is simply absent, and a bibliography that admits a
     missing year is better than one that guesses a citable wrong one."""
+    from ..data_to_nodes import cited_of
     from ..exporter.latex_exporter import bib_key
 
     data = _node_data(node)
+    cited = cited_of(graph, node)
     entry: Dict[str, Any] = {
         "key": bib_key(getattr(node, "node_id", "")),
         "ref": getattr(node, "node_id", ""),
@@ -280,7 +282,7 @@ def _citation(node: Any) -> Dict[str, Any]:
         ("publisher", ("publisher", "published_in")),
         ("url", ("url",)),
     ):
-        value = _first(data, *keys)
+        value = _first(data, *keys) or cited.get(field_name)
         if value:
             entry[field_name] = value
     description = getattr(node, "description", "") or ""
@@ -307,12 +309,12 @@ def _unit_text(node: Any) -> str:
     return " — ".join(parts)
 
 
-def _site_position(node: Any) -> Optional[Dict[str, float]]:
-    """`{"lat", "lon"}` from `data.site_position`, or None. Read by one function
+def _site_position(node: Any, graph: Any = None) -> Optional[Dict[str, float]]:
+    """`{"lat", "lon"}` of the site, or None. Read by one function
     shared with the scaffolder, so the chapter is born from exactly the position
     the bake then draws."""
     from .site_story import site_position_of
-    return site_position_of(node)
+    return site_position_of(node, graph)
 
 
 def _map_block(node: Any, graph: Any, options: Dict[str, Any]) -> BakedBlock:
@@ -352,17 +354,17 @@ def _map_block(node: Any, graph: Any, options: Dict[str, Any]) -> BakedBlock:
     # position, or the two halves of the same block contradict each other.
     if getattr(node, "node_type", "") == "graph":
         epsg, x, y = 4326, 0.0, 0.0
-        site = _site_position(node)
+        site = _site_position(node, graph)
     else:
         epsg = int(data.get("epsg") or 4326)
         x = float(data.get("shift_x") or 0.0)
         y = float(data.get("shift_y") or 0.0)
-        site = _site_position(node)
+        site = _site_position(node, graph)
         if site is None and not x and not y:
-            site = next((_site_position(n)
+            site = next((_site_position(n, graph)
                          for n in (getattr(graph, "nodes", []) or [])
                          if getattr(n, "node_type", "") == "graph"
-                         and _site_position(n) is not None), None)
+                         and _site_position(n, graph) is not None), None)
     if site is not None and not x and not y:
         x, y, epsg = site["lon"], site["lat"], 4326
 
@@ -546,7 +548,7 @@ def bake_narrative(graph: Any, narrative_id: str, *,
     cited_keys: set = set()
 
     def add_citation(target: Any) -> Dict[str, Any]:
-        entry = _citation(target)
+        entry = _citation(target, graph)
         if entry["key"] not in cited_keys:
             cited_keys.add(entry["key"])
             baked.citations.append(entry)

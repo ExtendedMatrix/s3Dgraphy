@@ -307,9 +307,9 @@ def test_il_giro_chiude_anche_sul_dichiarato():
 
 def test_il_riassorbimento_non_introduce_tipi_di_nodo_nuovi():
     """Nessun tipo nuovo: solo `resource` e `dtc_process` (più `dtc_acquisition`
-    quando un ingresso è una campagna). Se un giorno ne comparisse un quarto,
+    quando un ingresso è una campagna, e `author` per l'operatore: MICRO-PYA8). Se un giorno ne comparisse un altro,
     vorrebbe dire che il formato chiede qualcosa che il substrato non ha."""
-    ammessi = {"resource", "dtc_process", "dtc_acquisition"}
+    ammessi = {"resource", "dtc_process", "dtc_acquisition", "author"}
     for costruisci, ref in CASI.values():
         timbro = clean_stamp(emit_stamp(costruisci(), ref))
         fragment = stamp_to_graph(timbro)
@@ -709,8 +709,9 @@ def test_S2_i_fatti_del_lotto_arrivano_in_how_acquisition():
                        author=ORCID, at="2026-03-14T09:00:00Z")
     how = clean_stamp(emit_stamp(graph, "res:s0"))["how"]
 
-    assert how["acquisition"] == {"camera": "DJI Mavic 3E", "lens": "24mm",
-                                  "folder": "volo_marzo"}
+    device = how["acquisition"].pop("device")      # un'identità, non una stringa (MICRO-PYA8)
+    assert device["label"] == "DJI Mavic 3E" and device["id"].startswith("dev:")
+    assert how["acquisition"] == {"lens": "24mm", "folder": "volo_marzo"}
     # UNA VOLTA SOLA: non anche in `parameters`
     assert "parameters" not in how
     # …e la conta dei membri NON è un fatto del rilievo: è una cache di un numero
@@ -815,8 +816,8 @@ def test_S4_declare_derivation_inoltra_cio_che_il_passo_dichiara():
     assert how["technique"] == "decimation"
     assert how["parameters"] == {"target_faces": 50000}
     assert how["software"][0]["commit"] == "9555447"
-    # …e `tool` resta compilata, perché le schede che esistono la leggono
-    assert graph.find_node_by_id("proc:1").data["tool"]["name"] == "EM Tools"
+    # …una volta sola: `tool` non c'è più accanto (MICRO-PYA8)
+    assert "tool" not in graph.find_node_by_id("proc:1").data
 
 
 def test_S4_un_tool_passato_a_mano_NON_viene_soppiantato_dal_software():
@@ -830,7 +831,7 @@ def test_S4_un_tool_passato_a_mano_NON_viene_soppiantato_dal_software():
                            tool="MeshLab",
                            software=[{"name": "EM Tools", "version": "1.6"}],
                            at="2026-01-01T00:00:00Z")
-    assert graph.find_node_by_id("proc:1").data["tool"]["name"] == "MeshLab"
+    assert [s["name"] for s in graph.find_node_by_id("proc:1").data["software"]] == ["MeshLab", "EM Tools"]
 
 
 def test_S4_un_dtc_kind_SCONOSCIUTO_non_entra_nel_vocabolario():

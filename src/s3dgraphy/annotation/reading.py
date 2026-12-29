@@ -52,6 +52,7 @@ from ..nodes.annotation_region_node import (
     surface_rings,
 )
 from .paradata import AnnotationParadataResult, _ensure_edge, _stable_id
+from ..data_to_nodes import set_author
 
 _EDGE_EXTRACTED_FROM = "extracted_from"
 _EDGE_IS_ON_RESOURCE = "is_on_resource"
@@ -250,9 +251,9 @@ def place_reading(graph: Graph, extractor_id: str, on_id: Optional[str],
     if graph.find_node_by_id(region_id) is None:
         ex_name = getattr(extractor, "name", None) or extractor_id
         node = AnnotationRegionNode(region_id, name or f"{ex_name} · {kind}", **kwargs)
-        if author:
-            node.data["author"] = author
         graph.add_node(node)
+        if author:
+            set_author(graph, node, author)
         result.created = True
 
     if kind in GLB_KINDS and "coords" not in kwargs and "rings" not in kwargs:
@@ -315,8 +316,9 @@ def attach_reading_resource(graph: Graph, region_id: str, url: str, *,
     if graph.find_node_by_id(resource_id) is None:
         add_resource(graph, resource_id=resource_id, name=url.rsplit("/", 1)[-1],
                      kind=READING_RESOURCE_TYPE,
-                     files=[{"path": url}] if url else [],
-                     data={"author": author} if author else None)
+                     files=[{"path": url}] if url else [])
+        if author:
+            set_author(graph, resource_id, author)
         created = True
     edge_id = _stable_id(f"edge|{region_id}|{_EDGE_HAS_LINKED_RESOURCE}|{resource_id}")
     if graph.find_edge_by_id(edge_id) is None:

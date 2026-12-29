@@ -67,6 +67,7 @@ from .extractors import landmark_extractor_id, landmark_pose_id
 from .paradata import AnnotationParadataResult, _ensure_edge, _stable_id
 from .reading import LENGTH_UNITS, _show_unit
 from ..value_range import drop_range
+from ..data_to_nodes import set_author
 
 _EDGE_COMBINES = "combines"
 _EDGE_HAS_DATA_PROVENANCE = "has_data_provenance"
@@ -554,9 +555,9 @@ def _write(graph: Graph, cid: str, spec: Dict[str, Any], result: CombinedValue,
     if node is None:
         node = CombinerNode(cid, name or result.combiner_type)
         node.data = {}
-        if author:
-            node.data["author"] = author
         graph.add_node(node)
+        if author:
+            set_author(graph, node, author)
         result.created = True
     node.data = dict(getattr(node, "data", None) or {})
     node.data["em_kind"] = result.combiner_type
@@ -566,9 +567,9 @@ def _write(graph: Graph, cid: str, spec: Dict[str, Any], result: CombinedValue,
     if prop is None:
         prop = PropertyNode(result.property_id, result.produces, value=result.value,
                             property_type=result.produces)
-        if author:
-            prop.data["author"] = author
         graph.add_node(prop)
+        if author:
+            set_author(graph, prop, author)
         result.created = True
     else:
         result.previous = previous if previous is not None else getattr(prop, "value", None)

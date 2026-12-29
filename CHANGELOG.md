@@ -5,6 +5,25 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **Nothing that says something stays in `node.data`** (MICRO-PYA8, rule of E.D., 27 November and 29 December 2026;
+  docs `docs/data-to-nodes.md`; node datamodel 1.6.109, connections 1.6.95, translations 1.54). (1) New
+  `s3dgraphy.data_to_nodes`: the 44 keys the library wrote and nobody declared (MICRO-PYA5) are nodes, relations or
+  declared fields, and every importer and tool of the library writes them so. (2) **Changed**: opening an older
+  em.json (`load_emjson_file`, `load_container`, `load_container_file`) moves them, in ONE warning; the next save
+  writes the new form. Idempotent; a value whose place is taken becomes a working note. `api.load_emjson(doc)`, a
+  document in memory, is read as it is; `migrate(graph, keys)` converts it on request, `movable(type, key)` says
+  whether a key has a place. (3) New relation `is_in_horizon` (FunctionalUnitNodeGroup, LandscapeUnitNode →
+  HorizonNode, crm:P10_falls_within; inverse `horizon_includes`), a link of the container. `has_author` also from
+  StudyNode, RegistrationTransformNode, AnnotationRegionNode, SemanticShapeNode; `has_property` from StudyNode;
+  `has_data_provenance` takes `qualifier`. New declared fields: `act_start`, `act_end` of a DTC acquisition, `date` of
+  a registration. (4) **Changed**: `data.author`, `data.tool`, `data.operator` and the others are no longer in a graph
+  just imported: read them with `author_name`, `date_of`, `software_name`… (5) The node of an author is never marked
+  as a proposal (`aux_volatile`). `tests/test_pya8_niente_in_data.py`.
+- **A vocabulary under the GPL travels** (MICRO-PYA8, E.D., 29 December 2026). `vocabularies.tier_for_license` gives
+  tier B to the GPL and to the free licences compatible with it (LGPL, AGPL, EUPL, MPL-2.0, Apache-2.0, MIT, BSD, ISC,
+  zlib): it was C. The file is a separate one, unmodified, and its entry must say the attribution. An entry may name
+  the MODULE several lists are part of, when the file has them all in one version. The package `pyarchinit` 0.5.0
+  (em-profiles) carries its eight modules inside.
 - **The counts of a bag say what, which part and how many, each apart; the diameter of the rim; how to ask for a
   word** (MICRO-PYA6, decisions of E.D., 29 December 2026; docs `docs/importers/mapping_schema.rst`, The counts of a
   bag; qualia 1.6.41, translations 1.53, node datamodel and mapping grammar 1.11 unchanged in number). (1) New quale

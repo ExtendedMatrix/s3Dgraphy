@@ -48,6 +48,7 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from ..value_range import drop_range, range_of, shown_value
+from ..data_to_nodes import set_author
 
 #: the family of computation_parameter that holds a proxy's drawing choices
 #: (em_qualia_types 1.6.38)
@@ -526,9 +527,9 @@ def _write_source(graph: Any, prop: Any, unit_name: str, q: str, src: Dict[str, 
         dname = getattr(doc, "name", "") or src["document_id"]
         x = ExtractorNode(node_id=make(), name=str(src.get("name") or _ordinal_name(graph, dname)),
                           description=str(src.get("description") or f"The {q} of {unit_name}, read on {dname}"))
-        if author:
-            x.data["author"] = author
         graph.add_node(x)
+        if author:
+            set_author(graph, x, author)
         edge(graph, x.node_id, doc.node_id, "extracted_from", warnings)
         edge(graph, prop.node_id, x.node_id, "has_data_provenance", warnings)
         born.append(x.node_id)
@@ -539,9 +540,9 @@ def _write_source(graph: Any, prop: Any, unit_name: str, q: str, src: Dict[str, 
         else:
             c = CombinerNode(node_id=make(), name=next_combiner_name(graph),
                              description=f"Combiner for the {q} of {unit_name} — from {len(ids)} extractors.")
-            if author:
-                c.data["author"] = author
             graph.add_node(c)
+            if author:
+                set_author(graph, c, author)
             for x in ids:
                 edge(graph, c.node_id, x, "combines", warnings)
             edge(graph, prop.node_id, c.node_id, "has_data_provenance", warnings)
@@ -556,9 +557,9 @@ def _new_measure_property(graph: Any, unit: Any, q: str, value: float, unit_of: 
     from ..nodes.property_node import PropertyNode  # noqa: PLC0415
     prop = PropertyNode(node_id=make(), name=q, property_type=q, value=value,
                         description="", data={"unit": unit_of})
-    if author:
-        prop.data["author"] = author
     graph.add_node(prop)
+    if author:
+        set_author(graph, prop, author)
     edge(graph, unit.node_id, prop.node_id, "has_property", warnings)
     return prop
 
@@ -592,21 +593,24 @@ def _write_measures(graph: Any, unit: Any, plan: Dict[str, Any], combiner_id: Op
             prop = graph.find_node_by_id(it["property_id"])
         elif mode == "correct":
             prop = graph.find_node_by_id(it["property_id"])
-            out["detached"].extend(_correct(graph, prop, it["value"], it["unit"]))
+            gone = _correct(graph, prop, it["value"], it["unit"])
+            again = set_author(graph, prop, author) if author and src["kind"] != "author" else []
+            out["detached"].extend(i for i in gone if i not in again)
             out["group_members"].extend(_write_source(graph, prop, unit_name, q, src, make=make,
                                                       author=author, edge=edge, warnings=warnings))
         else:
+            # a value whose SOURCE is a person has that person, not who types it
             prop = _new_measure_property(graph, unit, q, it["value"], it["unit"], make=make,
-                                         author=author, edge=edge, warnings=warnings)
+                                         author=None if src["kind"] == "author" else author, edge=edge, warnings=warnings)
             out["group_members"].append(prop.node_id)
             out["group_members"].extend(_write_source(graph, prop, unit_name, q, src, make=make,
                                                       author=author, edge=edge, warnings=warnings))
         x = ExtractorNode(node_id=make(), name=f"{unit_name}.{q}",
                           description=f"Reads the {q} of {unit_name} for its proxy")
         x.attributes["purpose"] = purpose
-        if author:
-            x.data["author"] = author
         graph.add_node(x)
+        if author:
+            set_author(graph, x, author)
         read_property(graph, x.node_id, prop.node_id, at=read_at)
         if combiner_id:
             edge(graph, combiner_id, x.node_id, "combines", warnings)
@@ -813,6 +817,17 @@ def _document(graph: Any, xid: str) -> Optional[str]:
     return None
 
 
+def _area_read(graph: Any, xid: str) -> Dict[str, Any]:
+    """``{area_m2}`` the extractor read: its property ``area`` (MICRO-PYA8; an
+    older file has it among the attributes)."""
+    for pid in _in(graph, xid, "has_data_provenance"):
+        p = graph.find_node_by_id(pid)
+        if _type(p) == "property" and _ptype(p) == "area":
+            v, _u = property_measure(p)
+            return {} if v is None else {"area_m2": v}
+    return {}
+
+
 def _xyz(node: Any) -> Optional[List[float]]:
     a = _attrs(node)
     try:
@@ -907,7 +922,8 @@ def proxy_recipe(graph: Any, unit_id: str) -> Dict[str, Any]:
                             "document_id": doc, "region_id": getattr(region, "node_id", None), "on_id": on,
                             "geometry_kind": rd.get("geometry_kind"), "coords": rd.get("coords"),
                             "rings": rd.get("rings"), "area": rd.get("area"), "perimeter": rd.get("perimeter"),
-                            "attributes": {k: v for k, v in a.items() if k not in ("point_type", "purpose")}}
+                            "attributes": {**{k: v for k, v in a.items() if k not in ("point_type", "purpose")},
+                                           **_area_read(graph, xid)}}
             continue
         cited = xid not in group_members
         if xyz is not None:

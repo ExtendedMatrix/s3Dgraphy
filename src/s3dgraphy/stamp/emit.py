@@ -551,6 +551,11 @@ def _acquisition_block(graph: Any, process: Any,
     # nodo e un testo libero che dicono la stessa cosa il nodo è quello che
     # qualcuno può seguire.
     _put(block, "device", _device_block(graph, process))
+    # chi ha i diritti su ciò che l'atto ha dato (crm:P105): esce con i fatti
+    if getattr(process, "node_type", None) == "dtc_acquisition":
+        from ..data_to_nodes import rights_holders
+        held = rights_holders(graph, process.node_id)
+        _put(block, "rights_holder", "; ".join(held) or None)
     # `location` sono VALORI: numeri più un codice EPSG, e `source` che dice se
     # li ha letti una macchina o li ha battuti una persona. Nessun tipo, per la
     # ragione che tiene in piedi l'estrazione di ieri — vedi `_location_block`.

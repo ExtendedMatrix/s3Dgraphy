@@ -2,16 +2,17 @@
 
 # Generated figures
 
-<!-- GENERATED, do not edit by hand -->
-Generated 2026-12-29 from s3dgraphy 1.6.0.dev251 by `python -m s3dgraphy.tools.deliverable_report --freeze`.
+<!-- GENERATED, do not edit by hand. Regenerated on every documentation build; see docs/conf.py. -->
+
+Every figure on this page is read off the datamodels and the installed package at build time. **No count in this documentation is written by hand**; where another page needs one, it links here.
 
 ## Declared coherence horizon
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev251 |
-| nodes datamodel | 1.6.108 |
-| connections datamodel | 1.6.94 |
+| s3dgraphy (library) | 1.6.0.dev252 |
+| nodes datamodel | 1.6.109 |
+| connections datamodel | 1.6.95 |
 | qualia datamodel | 1.6.41 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
@@ -42,9 +43,9 @@ Abstract family bases: `CidocEntityNode`, `GroupNode`, `Node`, `ParadataNode`, `
 
 | What | Count |
 | --- | --- |
-| declared in the connections datamodel | 77 |
-| — of which live (not deprecated) | 76 |
-| — declaring a named reverse direction | 69 |
+| declared in the connections datamodel | 78 |
+| — of which live (not deprecated) | 77 |
+| — declaring a named reverse direction | 70 |
 
 ## Python classes
 
@@ -63,7 +64,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 404 |
-| test modules in tests/ | 413 |
+| test modules in tests/ | 414 |
 | test modules in tests/*/ | 89 |
 
 ## Alignment by ontology
@@ -87,7 +88,7 @@ Edge types, by the ontology of the CIDOC predicate they emit. An edge with no CI
 
 | Ontology | Edge types |
 | --- | --- |
-| crm | 44 |
+| crm | 45 |
 | (none declared) | 13 |
 | hdto | 12 |
 | crmdig | 3 |

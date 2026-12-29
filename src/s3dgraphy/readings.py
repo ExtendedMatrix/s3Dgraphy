@@ -78,6 +78,11 @@ from __future__ import annotations
 import math
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
+from .data_to_nodes import qualifier_of, set_qualifier
+
+#: a category declared natural says the origin of what was read (MICRO-PYA8)
+ORIGIN_QUALE = "origin_type"
+
 # ── the qualia (em_qualia_types 1.6.25) ─────────────────────────────────────
 
 #: the heights a reading gives (they existed: em_qualia_types)
@@ -344,6 +349,9 @@ def readings_of(graph: Any, extractor_id: str, *, index: Optional[Dict[str, Any]
         attrs = {k: v for k, v in _data(p).items() if k in _ATTR_KEYS}
         out[q] = {"value": _value(p), "property": pid, "units": list(ix["in"].get((pid, "has_property"), [])),
                   **attrs}
+        said = qualifier_of(graph, p)            # on the edge to its source (MICRO-PYA8)
+        if said:
+            out[q]["qualifier"] = said
     return out
 
 
@@ -1145,7 +1153,8 @@ def write_spot(graph: Any, extractor_id: str, *, type_max: Any = None, type_min:
     put(TYPE_QUALIA[0], type_max, {"concept": concept_max, "vocabulary": vocabulary})
     put(TYPE_QUALIA[1], type_min, {"concept": concept_min, "vocabulary": vocabulary})
     put(CATEGORY_QUALE, category, {"concept": category_concept, "label": label,
-                                   "natural": True if natural else None, "present": True if present else None})
+                                   "present": True if present else None})
+    put(ORIGIN_QUALE, "natural" if natural else None)
     put(DEPTH_QUALIA[0], _num(depth_top), {"unit": "m"})
     put(DEPTH_QUALIA[1], _num(depth_bottom), {"unit": "m"})
     if position is not None:
@@ -1177,7 +1186,7 @@ def _migrate_spot(graph: Any, n: Any, sp: Dict[str, Any], ix: Dict[str, Any]) ->
         if sp.get(f"qualifier_{side}"):
             pid = _existing(graph, n.node_id, q)
             if pid:
-                graph.find_node_by_id(pid).data["qualifier"] = sp[f"qualifier_{side}"]
+                set_qualifier(graph, pid, sp[f"qualifier_{side}"])
     if sp.get("reference"):
         for q in HEIGHT_QUALIA:
             pid = _existing(graph, n.node_id, q)

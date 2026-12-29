@@ -148,7 +148,9 @@ def test_the_campaign_is_one_document_with_the_photographs_as_its_files():
         assert (run.document_id, "has_linked_resource", photo) in edges
     doc = docs[0]
     assert doc["name"] == "Serie US 42"
-    assert doc["data"]["absolute_time_start"] == "2026-12-23"
+    dated = [n for n in run.delta.nodes if n["name"] == "absolute_time_start"]      # MICRO-PYA8
+    assert [n["data"]["value"] for n in dated] == ["2026-12-23"]
+    assert (run.document_id, "has_property", dated[0]["id"]) in edges
     assert doc["data"]["acquired"] == SHOT
 
 

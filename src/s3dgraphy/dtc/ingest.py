@@ -221,7 +221,9 @@ def bucket_acquisition(graph: Any, resources: Sequence[str], *,
 
     ``metadata`` is merged into ``data`` verbatim: the representative facts of a
     lot (camera, lens, date, operator, folder) belong to the event, not repeated
-    on four hundred files. Keys are never invented here — an absent camera stays
+    on four hundred files. What of them is a node of the graph — who, the
+    device, the licence, who holds the rights — is written as one
+    (:mod:`s3dgraphy.data_to_nodes`). Keys are never invented here — an absent camera stays
     absent.
 
     Idempotent. With no ``acquisition_id`` the id is derived: from the ``name``
@@ -332,6 +334,10 @@ def bucket_acquisition(graph: Any, resources: Sequence[str], *,
         if edge_id and not already:
             added.append(member)
 
+    # who, with what, under which licence: nodes and edges (MICRO-PYA8)
+    from ..data_to_nodes import settle
+    settle(graph, acq)
+
     live = acquisition_members(graph, acq_id)
     data["member_count"] = len(live)
     _stamp(acq, author=author, at=at)
@@ -418,10 +424,8 @@ def declare_derivation(graph: Any, output: Optional[str] = None,
     because a real chain names two (the tool and the library) and carries the
     **commit**, since «EM Tools 1.6» does not say which build.
 
-    ``data.tool`` stays written alongside, as the first entry's name: the
-    inspector cards and ``derivation_chain`` read it, and a call that filled
-    ``software`` while leaving ``tool`` empty would make an interface that
-    worked go quiet.
+    ``tool`` is one more entry of ``software``, the first (MICRO-PYA8: until
+    then it was also written apart, in ``data.tool``).
 
     **One act, N outputs** (dev29). A tiling in 32 blocks is ONE gesture, and
     it was 32 processes because the event had one output and its id was made
@@ -518,13 +522,6 @@ def declare_derivation(graph: Any, output: Optional[str] = None,
     data = _data(proc)
     if not isinstance(getattr(proc, "data", None), dict):
         proc.data = data
-    if tool and tool.strip():
-        # the MINIMUM description of a tool: its name. A dict so that version,
-        # parameters and a container digest are additions, not a migration.
-        existing = data.get("tool")
-        merged = dict(existing) if isinstance(existing, dict) else {}
-        merged["name"] = tool.strip()
-        data["tool"] = merged
     if technique and str(technique).strip():
         data["technique"] = str(technique).strip()
     if isinstance(parameters, dict) and parameters:
@@ -533,12 +530,9 @@ def declare_derivation(graph: Any, output: Optional[str] = None,
         entries = [dict(item) for item in software if isinstance(item, dict)]
         if entries:
             data["software"] = entries
-            first = entries[0]
-            if first.get("name") and not data.get("tool"):
-                # `tool` è la scheda che le interfacce leggono già; si compila
-                # dal primo software SOLO se nessuno l'ha detta, perché un `tool`
-                # passato a mano è una scelta di chi chiama e non va soppiantata.
-                data["tool"] = dict(first)
+    if tool and tool.strip():
+        from ..data_to_nodes import add_software
+        add_software(data, tool, first=True)
 
     if act:
         data["act_name"] = act
@@ -586,14 +580,14 @@ def derivation_chain(graph: Any, resource: str) -> Dict[str, Any]:
 
 
 def _event_card(graph: Any, event: Any) -> Dict[str, Any]:
+    from ..data_to_nodes import software_name
     data = _data(event)
-    tool = data.get("tool")
     return {
         "id": event.node_id,
         "type": getattr(event, "node_type", ""),
         "name": str(getattr(event, "name", "") or ""),
         "dtc_kind": data.get("dtc_kind"),
-        "tool": (tool or {}).get("name") if isinstance(tool, dict) else tool,
+        "tool": software_name(data),
         "inputs": [getattr(e, "edge_target", None) for e in _alive_edges(graph)
                    if getattr(e, "edge_type", None) == EDGE_HAD_INPUT
                    and getattr(e, "edge_source", None) == event.node_id],

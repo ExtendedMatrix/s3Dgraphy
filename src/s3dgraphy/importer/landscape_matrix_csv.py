@@ -49,6 +49,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from .. import hdto
 from ..container import Container
+from ..data_to_nodes import add_note, set_record_field
 from ..graph import Graph
 from ..nodes.document_node import DocumentNode
 from ..nodes.extractor_node import ExtractorNode
@@ -201,12 +202,13 @@ class _Builder:
     def topographic_unit(self, name: str, row: Dict[str, str], site_id: str) -> str:
         uid = "ut_" + _sid("ut", row["sito_id"], name)
         node = TopographicUnitNode(uid, name=name, description=row.get("identita", ""))
-        node.data.update({k: v for k, v in (("row_v0", row.get("riga_v0")),
-                                             ("where", row.get("dove (GIS/fonte)")),
-                                             ("note", row.get("note")),
-                                             ("declared_horizon", row.get("orizzonte")))
-                          if v})
+        if row.get("riga_v0"):
+            node.data["row_v0"] = row["riga_v0"]
         self.g.add_node(node)
+        set_record_field(self.g, node, "where", row.get("dove (GIS/fonte)"))
+        set_record_field(self.g, node, "declared_horizon", row.get("orizzonte"))
+        if row.get("note"):
+            add_note(self.g, node, row["note"])
         self.g.add_edge(f"{uid}_is_in_location_{site_id}", uid, site_id, "is_in_location")
         self.counts["topographic_units"] += 1
         return uid
@@ -305,18 +307,17 @@ def import_landscape_matrix_csv(path: str, *, title: str = "Landscape Matrix",
         if not isinstance(getattr(node, "data", None), dict):
             node.data = {}
         node.data.update({k: v for k, v in (("row_v0", r.get("riga_v0")),
-                                             ("sito_id", sid),
-                                             ("where", r.get("dove (GIS/fonte)")),
-                                             ("declared_evidence", r.get("evidenza")),
-                                             ("declared_horizon", r.get("orizzonte")),
-                                             ("revision", r.get("revisione_2026-11-21")))
+                                             ("sito_id", sid))
                           if v})
         if kind != "identità":
-            node.data["alternative_reading"] = kind
             b.counts["alternative_readings"] += 1
-            b.warnings.append(f"[alternative] row v0 {r['riga_v0']}: «{kind}» — marked data.alternative_reading; "
+            b.warnings.append(f"[alternative] row v0 {r['riga_v0']}: «{kind}» — marked alternative_reading; "
                               "no TimeBranchNodeGroup (is_in_timebranch admits stratigraphic nodes only)")
         g.add_node(node)
+        for field, value in (("where", r.get("dove (GIS/fonte)")), ("declared_evidence", r.get("evidenza")),
+                             ("declared_horizon", r.get("orizzonte")), ("revision", r.get("revisione_2026-11-21")),
+                             ("alternative_reading", kind if kind != "identità" else None)):
+            set_record_field(g, node, field, value)
         g.add_edge(f"{fid}_is_in_location_{b.sites[sid]}", fid, b.sites[sid], "is_in_location")
         b.fu_of_row[i] = fid
         b.row_v0_to_fu.setdefault(r["riga_v0"], fid)

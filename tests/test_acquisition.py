@@ -102,7 +102,10 @@ def test_acquire_creates_resource_event_and_edge():
     assert not isinstance(acq, DTCProcessNode)
     # opaque source captured as literals (no genesis sub-graph)
     assert acq.data["repo_id"] == "ercolano" and acq.data["record_id"] == "ERC-1234"
-    assert acq.data["license"] == "CC-BY-4.0" and acq.data["method"] == "download"
+    # the licence is a node; the method only repeats the kind (MICRO-PYA8)
+    assert [shelf.find_node_by_id(e.edge_target).name for e in shelf.edges
+            if e.edge_source == acq_id and e.edge_type == "has_license"] == ["CC-BY-4.0"]
+    assert not {"license", "method", "agent"} & set(acq.data)
     assert acq.data.get("dtc_kind") == "download"  # method validated into the kind vocab
     # single ring: acquisition ─dtc_had_output→ Resource
     outs = [(e.edge_source, e.edge_target, e.edge_type) for e in shelf.edges]

@@ -43,6 +43,7 @@ from . import events
 from .errors import Refused
 from .graph import NodeView, node_id_of
 from .messages import both, message
+from ..data_to_nodes import set_author
 
 #: The four refusals of the core, in Italian (the interface's second language).
 REFUSALS_IT = Refusals(
@@ -456,9 +457,9 @@ class Transaction:
             if prop is None:
                 prop = PropertyNode(pid, quale, value=value, property_type=quale)
                 author = self._author()
-                if author:
-                    prop.data["author"] = author
                 g.add_node(prop)
+                if author:
+                    set_author(g, prop, author)
             g.add_edge(f"{uid}__has_property__{pid}", uid, pid, "has_property", validate=False)
         elif value is not None and concept is None:
             from ..api import set_field

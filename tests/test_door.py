@@ -8,6 +8,7 @@ from s3dgraphy.nodes.epoch_node import EpochNode
 from s3dgraphy.nodes.representation_node import RepresentationModelNode
 from s3dgraphy.resources.files import add_resource
 from s3dgraphy.resources.graph_compose import tileset_master
+from s3dgraphy import data_to_nodes as D
 
 
 def _g():
@@ -43,7 +44,7 @@ def test_a_tileset_already_there_is_published_not_duplicated_and_its_source_decl
                    title="Rilievo 2015 (EPSG corretto)", date="2015", epoch_id="e2015")
     assert out["document_born"] and out["document_name"] == "D.02"
     doc = g.find_node_by_id(out["document_id"])
-    assert doc.description == "Rilievo 2015 (EPSG corretto)" and doc.data["absolute_time_start"] == "2015"
+    assert doc.description == "Rilievo 2015 (EPSG corretto)" and D.date_of(g, doc) == "2015"
     assert len([n for n in g.nodes if n.node_type == "representation_model"]) == n0
     ts = out["items"][0]
     assert ts["reused"] and ts["model_id"] == "rmts"
@@ -58,14 +59,14 @@ def test_the_epoch_it_represents_goes_to_the_model_never_to_the_document_date():
     out = bring_in(g, [{"path": "rec/temple.glb"}], title="Ricostruzione", date="2026-03-01", epoch_id="e2")
     mid = out["items"][0]["model_id"]
     assert any(e.edge_source == "e2" and e.edge_target == mid and e.edge_type == "has_representation_model" for e in g.edges)
-    assert g.find_node_by_id(out["document_id"]).data["absolute_time_start"] == "2026-03-01"
+    assert D.date_of(g, out["document_id"]) == "2026-03-01"
 
 
 def test_an_existing_document_confirms_its_date_and_rmdoc_role():
     g = _g()
     g.find_node_by_id("D1").data["absolute_time_start"] = "2014"
     out = bring_in(g, [{"path": "x.obj", "role": "rmdoc"}], document_id="D1", date="2015")
-    assert not out["document_born"] and g.find_node_by_id("D1").data["absolute_time_start"] == "2015"
+    assert not out["document_born"] and D.date_of(g, "D1") == "2015"
     assert out["warnings"] and "2014" in out["warnings"][0]
     mid = out["items"][0]["model_id"]
     assert g.find_node_by_id(mid).node_type == "representation_model_doc"
@@ -100,7 +101,7 @@ def test_a_dropped_tileset_passes_by_the_door_with_what_its_preview_read(tmp_pat
     assert rm.data["is_tileset"] and "tileset_path" not in rm.data and "url" not in rm.data
     assert res.data.get("url") == "disco.zip" and res.data.get("tier") == "distribution"
     assert any(e.edge_source == "ep" and e.edge_target == rm.node_id for e in g.edges)
-    assert g.find_node_by_id(r["document_id"]).data["absolute_time_start"] == "2015"
+    assert D.date_of(g, r["document_id"]) == "2015"
     r2 = door.bring_in(g, [{"path": "T/tileset.json", "kind": "tileset", "packaging": "directory", "name_only": True}],
                        title="T", date="2016")
     res2 = g.find_node_by_id(r2["items"][0]["resource_id"])
@@ -135,7 +136,7 @@ def test_bring_in_dosco_adopts_the_id_writes_date_and_licence(tmp_path):
     [d] = got["documents"]
     assert d["document_id"] == "fs-uuid-12" and d["born"] and d["document_name"] == "D.12" and len(d["items"]) == 2
     doc = g.find_node_by_id("fs-uuid-12")
-    assert doc.node_type == "document" and doc.data["absolute_time_start"] == "2019-05-03"
+    assert doc.node_type == "document" and D.date_of(g, doc) == "2019-05-03"
     lic = [e.edge_target for e in g.edges if e.edge_source == "fs-uuid-12" and e.edge_type == "has_license"]
     assert lic and g.find_node_by_id(lic[0]).data.get("license_type") == "CC-BY-4.0"
     files = [e.edge_target for e in g.edges if e.edge_source == "fs-uuid-12" and e.edge_type == "has_linked_resource"]

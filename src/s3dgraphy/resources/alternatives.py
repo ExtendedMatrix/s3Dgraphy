@@ -838,10 +838,10 @@ def new_document(graph, name: str, *, description: str = "", date: Any = None,
         if ref and kind and getattr(_node(graph, ref), "node_type", "") != kind:
             raise ValueError(f"{ref!r} is not an epoch")
     nid = node_id or str(uuid.uuid4())
-    data: Dict[str, Any] = {}
+    graph.add_node(DocumentNode(node_id=nid, name=name, description=str(description or ""), data={}))
     if date not in (None, ""):
-        data["absolute_time_start"] = date
-    graph.add_node(DocumentNode(node_id=nid, name=name, description=str(description or ""), data=data))
+        from ..data_to_nodes import set_date
+        set_date(graph, nid, date)
     if author_id:
         graph.add_edge(f"{nid}_has_author_{author_id}", nid, author_id, "has_author")
     if epoch_id:

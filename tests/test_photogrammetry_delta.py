@@ -136,7 +136,7 @@ def test_the_genesis_is_a_d7_with_the_acquisition_as_its_single_input():
     assert process["node_type"] == "dtc_process"
     assert process["data"]["dtc_kind"] == "photogrammetry"
     assert process["data"]["image_count"] == 10
-    assert process["data"]["tool"] == {"name": "SomeEngine", "task_uuid": "t-1"}
+    assert process["data"]["software"] == [{"name": "SomeEngine", "task_uuid": "t-1"}]
     assert process["name"] == "SomeEngine reconstruction"
 
     edges = {(e["source"], e["edge_type"], e["target"]) for e in run.delta.edges}
@@ -149,7 +149,7 @@ def test_the_genesis_is_a_d7_with_the_acquisition_as_its_single_input():
 def test_the_tool_is_the_only_place_an_engine_is_named_and_it_is_optional():
     run = _build(acquisition="acq.march")
     assert run.ok
-    assert run.delta.process["data"]["tool"] == {}
+    assert "software" not in run.delta.process["data"] and "tool" not in run.delta.process["data"]
     assert run.delta.process["name"] == "photogrammetric reconstruction"
 
 

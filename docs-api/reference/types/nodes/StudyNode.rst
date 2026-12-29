@@ -5,7 +5,7 @@ StudyNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.108, connections 1.6.94) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.109, connections 1.6.95) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *HC9 Study (HDT-O, ECHOES D7.1): a scholarly activity (research/analysis/documentation, any domain) about a Heritage Entity (HC1), with a disciplinary focus, that produces documentary outputs contributing to an HDT.*
 
@@ -49,7 +49,7 @@ Fields
 Edges
 -----
 
-**Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`, :ref:`includes_study <edge-includes_study>`, :ref:`is_referred_to_by <edge-is_referred_to_by>`, :ref:`studied_specifically <edge-studied_specifically>`, :ref:`study_about_heritage <edge-study_about_heritage>`, :ref:`study_produced_proposition_set <edge-study_produced_proposition_set>`, :ref:`study_took_place_at <edge-study_took_place_at>`
+**Outgoing** (this node is the source): :ref:`generic_connection <edge-generic_connection>`, :ref:`has_author <edge-has_author>`, :ref:`has_embargo <edge-has_embargo>`, :ref:`has_license <edge-has_license>`, :ref:`has_property <edge-has_property>`, :ref:`has_semantic_shape <edge-has_semantic_shape>`, :ref:`has_translation <edge-has_translation>`, :ref:`includes_study <edge-includes_study>`, :ref:`is_referred_to_by <edge-is_referred_to_by>`, :ref:`studied_specifically <edge-studied_specifically>`, :ref:`study_about_heritage <edge-study_about_heritage>`, :ref:`study_produced_proposition_set <edge-study_produced_proposition_set>`, :ref:`study_took_place_at <edge-study_took_place_at>`
 
 **Incoming** (this node is the target): :ref:`generic_connection <edge-generic_connection>`, :ref:`includes_study <edge-includes_study>`, :ref:`is_about <edge-is_about>`, :ref:`studied_specifically <edge-studied_specifically>`
 

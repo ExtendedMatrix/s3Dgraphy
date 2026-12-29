@@ -35,6 +35,7 @@ from .graph import Graph
 from .nodes.combiner_node import CombinerNode
 from .nodes.extractor_node import ExtractorNode
 from .nodes.property_node import PropertyNode
+from .data_to_nodes import set_author
 
 #: the quale, registered in em_qualia_types.json (contextual ▸ identification)
 ALTERNATIVE_LABEL = "alternative_label"
@@ -113,9 +114,9 @@ def add_alternative_label(graph: Graph, unit_id: str, label: str, *,
                             property_type=ALTERNATIVE_LABEL)
         if scheme:
             prop.data["scheme"] = _norm(scheme)
-        if author:
-            prop.data["author"] = author
         graph.add_node(prop)
+        if author:
+            set_author(graph, prop, author)
         out["created"] = True
     _edge(graph, unit_id, pid, "has_property", out)
 
@@ -129,9 +130,9 @@ def add_alternative_label(graph: Graph, unit_id: str, label: str, *,
             ext = ExtractorNode(node_id=eid,
                                 name=f"{text} in {getattr(src, 'name', source_id)}",
                                 description=f"the label «{text}» as {getattr(src, 'name', source_id)} uses it")
-            if author:
-                ext.data["author"] = author
             graph.add_node(ext)
+            if author:
+                set_author(graph, ext, author)
             out["created"] = True
         _edge(graph, eid, source_id, "extracted_from", out)
         out["extractor_ids"].append(eid)
@@ -141,9 +142,9 @@ def add_alternative_label(graph: Graph, unit_id: str, label: str, *,
         if graph.find_node_by_id(cid) is None:
             comb = CombinerNode(node_id=cid, name=f"{text} · sources",
                                 description="the same label in several sources")
-            if author:
-                comb.data["author"] = author
             graph.add_node(comb)
+            if author:
+                set_author(graph, comb, author)
             out["created"] = True
         out["combiner_id"] = cid
         for eid in out["extractor_ids"]:

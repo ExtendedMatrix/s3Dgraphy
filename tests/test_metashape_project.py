@@ -420,7 +420,8 @@ def test_a_photograph_already_in_the_graph_is_that_resource(tmp_path):
     drone = [a for a in out["acquisitions"] if a["sensor"].startswith("FC300X")][0]
     assert drone["id"] == lot
     node = graph.find_node_by_id(lot)
-    assert node.name == "Volo drone" and node.data["device"] == "declared by hand"
+    assert node.name == "Volo drone" and [graph.find_node_by_id(e.edge_target).name for e in graph.edges
+                                               if e.edge_type == "dtc_happened_on_device" and e.edge_source == lot] == ["declared by hand"]
     assert node.data["in_project"] == 3
 
 
@@ -451,9 +452,9 @@ def test_the_sheet_and_the_command(tmp_path, capsys):
     doc = json.loads(out.read_text(encoding="utf-8"))
     from s3dgraphy import api
     graph, warnings = api.load_emjson(doc)
-    # MICRO-PYA5: the data of the acts still written in node.data (when, with
-    # what, by whom) are said: they are not technical keys, they want a place
-    assert [w.split(" — ")[0] for w in warnings] == ["DATI NON DICHIARATI"]
+    # MICRO-PYA8: when, with what and by whom are nodes and declared fields:
+    # nothing undeclared is left to say (it was, in MICRO-PYA5)
+    assert warnings == []
     assert api.validate(graph)["ok"]
     assert "em.json →" in capsys.readouterr().out
 

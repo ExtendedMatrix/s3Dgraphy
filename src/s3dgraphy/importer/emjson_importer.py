@@ -297,8 +297,13 @@ def _check_header_code(graph: Graph, gsec: Dict[str, Any]) -> List[str]:
 def parse_emjson(doc: Dict[str, Any], *,
                  project_root: Optional[str] = None,
                  study: Optional[Dict[str, Any]] = None,
-                 unknown: Optional[foreign.Unknown] = None) -> Tuple[Graph, List[str]]:
+                 unknown: Optional[foreign.Unknown] = None,
+                 move_data: bool = True) -> Tuple[Graph, List[str]]:
     """Parse an already-loaded .em.json dict into a Graph.
+
+    ``move_data=False`` leaves in ``node.data`` what an older file keeps there
+    (:mod:`s3dgraphy.data_to_nodes`): for whoever answers an OPEN editor with a
+    delta, which must speak of the nodes the editor has.
 
     **Both shapes are accepted.** An em.json is a CONTAINER since 2026-08-13
     (`{"graphs": {...}}`, 1..N graphs plus the project shelf), and every file
@@ -317,7 +322,8 @@ def parse_emjson(doc: Dict[str, Any], *,
 
     if is_container(doc):
         from ..container import parse_container
-        container, warnings = parse_container(doc, project_root=project_root)
+        container, warnings = parse_container(doc, project_root=project_root,
+                                              move_data=move_data)
         # A SHELF-ONLY container is a real and ordinary file: `save_shelf`
         # writes exactly that. Somebody opening it wants the shelf, so hand it
         # back rather than refusing — the first version raised here, and the
@@ -643,7 +649,18 @@ def parse_emjson(doc: Dict[str, Any], *,
     from ..layout_groups import read as read_layout_groups
     warnings.extend(read_layout_groups(graph, doc.get("layout")))
 
+    # MICRO-PYA8 (E.D., 29 Dec 2026, «niente in data») · what says something
+    # of the world (author, date, licence, instrument, note…) is a node or an
+    # edge: what an older file keeps in node.data is moved there, ONE warning;
+    # the next save writes the new form. After the migrations above, which read
+    # their old keys. A container joins its members' and says it once.
+    from ..data_to_nodes import migrate as move_data_to_nodes
+    moved = (move_data_to_nodes(graph) if move_data
+             else {"moved": {}, "noted": [], "warnings": []})
+    graph.moved_from_data = {"moved": moved["moved"], "noted": moved["noted"]}
+
     if alone:
+        warnings.extend(moved["warnings"])
         from ..reconcile import notice
         from ..undeclared import sentence, undeclared_data
         warnings.extend(s for s in (

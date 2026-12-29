@@ -395,11 +395,13 @@ def layout_fresh_warning(fresh: List[str]) -> str:
 
 
 def parse_container(doc: Dict[str, Any], *,
-                    project_root: Optional[str] = None) -> Tuple[Container, List[str]]:
+                    project_root: Optional[str] = None,
+                    move_data: bool = True) -> Tuple[Container, List[str]]:
     """Read a container OR a legacy single-graph document.
 
     `project_root` is the project folder (the file's), handed to the load-time
     migrations that need one — the place of a 3D reading writes its .glb there.
+    `move_data`: see :func:`~s3dgraphy.importer.emjson_importer.parse_emjson`.
 
     Returns ``(container, warnings)``. A legacy document becomes a
     container-of-one — the same object, so every caller downstream has one shape
@@ -429,10 +431,14 @@ def parse_container(doc: Dict[str, Any], *,
         # LEGACY single-graph: read it with the reader that has always read it,
         # then wrap. No second parser, no drift between the two paths.
         graph, graph_warnings = parse_emjson(doc, project_root=project_root,
-                                             unknown=unknown)
+                                             unknown=unknown, move_data=move_data)
         warnings.extend(graph_warnings)
         _say_unknown(unknown, header, profiles, warnings)
+        from .data_to_nodes import sentence_of
         from .reconcile import notice
+        moved = sentence_of([graph])
+        if moved:
+            warnings.append(moved)
         warnings.extend(_say_undeclared([graph]))
         waiting = notice([graph])
         if waiting:
@@ -490,7 +496,8 @@ def parse_container(doc: Dict[str, Any], *,
         try:
             graph, member_warnings = parse_emjson(member_doc,
                                                   project_root=project_root,
-                                                  study=doc, unknown=unknown)
+                                                  study=doc, unknown=unknown,
+                                                  move_data=move_data)
         except Exception as exc:
             # One unreadable member must not lose the rest of the project — nor
             # be lost itself at the next save (MICRO-EXT1).
@@ -570,6 +577,14 @@ def parse_container(doc: Dict[str, Any], *,
     from .reconcile import notice
     everyone = [*container.graphs.values(), container.shelf, container.corpus,
                 container.periodizations]
+    # MICRO-PYA8 · the horizons a table declares, tied to the horizons of the
+    # project; and one warning for all that moved out of node.data
+    from .data_to_nodes import link_horizons, sentence_of
+    if move_data:
+        link_horizons(container)
+    moved = sentence_of(everyone)
+    if moved:
+        warnings.append(moved)
     warnings.extend(_say_undeclared(everyone))
     waiting = notice(everyone)
     if waiting:

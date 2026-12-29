@@ -64,6 +64,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional
 
 from .container import Container, content_digest, parse_container
+from .data_to_nodes import kind_of_entity, site_position
 
 #: What `header.visibility` may say, and what it means here. The spec writes
 #: `public|private`; the rooms of StratiGraph Server write `public|restricted`. One
@@ -282,7 +283,7 @@ def _hdt_of(graph: Any) -> Dict[str, Optional[Dict[str, Optional[str]]]]:
                    "hdt_merged_from": _text(data.get("hdt_merged_from"))}
         elif kind == "heritage_entity" and hc1 is None:
             hc1 = {"id": node.node_id, "name": _text(getattr(node, "name", None)),
-                   "kind": _text(data.get("entity_kind"))}
+                   "kind": _text(kind_of_entity(graph, node))}
     if hc1 is None and hc2 is not None and hc2.get("iri"):
         hc1 = {"id": None, "name": None, "kind": None, "iri": hc2["iri"]}
     return {"hc1": hc1, "hc2": hc2, "hc1s": _hc1_list_of(graph, hc1)}
@@ -301,10 +302,9 @@ def _hc1_list_of(graph: Any, fallback: Optional[Dict[str, Any]] = None
     for node in graph.nodes:
         if getattr(node, "node_type", "") != "heritage_entity":
             continue
-        data = getattr(node, "data", None) or {}
         found.append({"id": node.node_id,
                       "name": _text(getattr(node, "name", None)),
-                      "kind": _text(data.get("entity_kind"))})
+                      "kind": _text(kind_of_entity(graph, node))})
     if not found and fallback is not None:
         found.append(fallback)
     return found
@@ -317,15 +317,9 @@ def _spatial_of(graph: Any) -> Optional[Dict[str, Any]]:
     for node in graph.nodes:
         if getattr(node, "node_type", "") != "graph":
             continue
-        data = getattr(node, "data", None)
-        site = data.get("site_position") if isinstance(data, dict) else None
-        if isinstance(site, dict) and site.get("lat") is not None \
-                and site.get("lon") is not None:
-            try:
-                return {"lat": float(site["lat"]), "lon": float(site["lon"]),
-                        "crs": _text(site.get("crs")) or "EPSG:4326"}
-            except (TypeError, ValueError):
-                return None
+        site = site_position(graph, node)
+        if site is not None:
+            return site
     return None
 
 

@@ -1,0 +1,849 @@
+"""No information in ``node.data``: it is a node or an edge (MICRO-PYA8).
+
+The rule of E.D. (27 Nov and 29 Dec 2026): what SAYS something of the world —
+an author, a date, a licence, an instrument, a place, a note — is a node of the
+graph or an edge, never nested in ``data``. In ``data`` stay the technical keys
+and the node elements the datamodel declares.
+
+The library itself used to write 44 such keys. Three things are here, so that
+nobody else has to know where a fact went:
+
+* **the writers** — :func:`set_author`, :func:`set_date`, :func:`set_device`,
+  :func:`set_license`, :func:`set_rights_holder`, :func:`set_record_field`,
+  :func:`set_kind`, :func:`set_site_position`, :func:`set_qualifier`,
+  :func:`add_software`: every importer and tool of the library goes through them;
+* **the readers** — :func:`date_of`, :func:`record_field`,
+  :func:`declared_horizon`, :func:`kind_of_entity`, :func:`site_position`,
+  :func:`qualifier_of`, :func:`rights_holders`: the new form, then the old key;
+* **the conversion** — :func:`migrate` brings a graph read from an older file to
+  the new form, in place, idempotently; the em.json reader calls it.
+  :func:`link_horizons` is its second half, on a container: only there are the
+  horizons.
+
+Nothing is lost: a value whose place is already taken by another value becomes a
+working note about the node (:mod:`s3dgraphy.notes`), and is counted. The ids of
+what is made are derived from the node and the value, so two people who open the
+same old file make the same nodes.
+
+======================  ==========================  ==============================
+node                    key                         where it goes
+======================  ==========================  ==============================
+any that has_author     author                      has_author → AuthorNode
+AuthorNode              role                        attributes.role of has_author
+DTC acquisition         agent, operator             has_author
+DTC acquisition         camera, device, sensor      dtc_happened_on_device
+DTC acquisition         date_first / taken_from,    data.act_start, data.act_end
+                        date_last / taken_to
+DTC acquisition         license                     has_license
+DTC acquisition         rights_holder               crm:P105_right_held_by, from
+                                                    what the acquisition gave
+DTC acquisition         method; tool                data.technique; data.software
+DTC process             tool; performed_at; notes   data.software; data.date;
+                                                    the description
+DocumentNode            date, year,                 has_property
+                        absolute_time_start         absolute_time_start
+EmbargoNode             until_date                  data.embargo_end
+ExtractorNode           note                        CommentNode is_about
+ExtractorNode           area_m2                     property area, read by it
+FunctionalUnit, UT      declared_horizon            is_in_horizon (a link of the
+                                                    container), else record_field
+FunctionalUnit, UT      where, revision,            has_property record_field
+                        declared_evidence,
+                        alternative_reading
+UT                      note                        CommentNode is_about
+GraphNode               site_position               has_property absolute_position
+HeritageEntityNode      entity_kind                 crm:P2_has_type → E55_Type
+NarrativeNode           license                     has_license
+PropertyNode            date                        act_start of its extractor
+PropertyNode            natural                     property origin_type
+PropertyNode            qualifier                   attributes.qualifier of
+                                                    has_data_provenance
+StudyNode               authors; date               has_author; has_property
+                                                    absolute_time_start
+======================  ==========================  ==============================
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import uuid
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+
+_NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://w3id.org/em/data-to-nodes")
+
+HORIZON_EDGE = "is_in_horizon"
+RIGHT_HELD_BY = "crm:P105_right_held_by"
+START = "absolute_time_start"
+FIELD = "record_field"
+#: the words of the Landscape Matrix table kept as read, on the row's node
+RECORD_FIELDS = ("where", "declared_evidence", "revision", "alternative_reading")
+QUALIFIERS = ("le", "ge", "approx", "range")
+
+
+def _id(*parts: Any) -> str:
+    return str(uuid.uuid5(_NS, "|".join(str(p) for p in parts)))
+
+
+def _data(node: Any) -> Dict[str, Any]:
+    d = getattr(node, "data", None)
+    if not isinstance(d, dict):
+        d = {}
+        try:
+            node.data = d
+        except AttributeError:
+            pass
+    return d
+
+
+def _empty(v: Any) -> bool:
+    return v is None or v == "" or v == [] or v == {}
+
+
+def _text(v: Any) -> str:
+    if isinstance(v, str):
+        return v.strip()
+    if isinstance(v, (dict, list)):
+        return json.dumps(v, ensure_ascii=False, sort_keys=True)
+    return str(v)
+
+
+def _out(graph: Any, node_id: str, edge_type: str) -> List[Any]:
+    return list(graph.indices.edges_by_source_type.get((node_id, edge_type), []))
+
+
+def _in(graph: Any, node_id: str, edge_type: str) -> List[Any]:
+    return [e for e in graph.indices.edges_by_target.get(node_id, [])
+            if e.edge_type == edge_type]
+
+
+def _targets(graph: Any, node_id: str, edge_type: str) -> List[Any]:
+    found = (graph.find_node_by_id(e.edge_target) for e in _out(graph, node_id, edge_type))
+    return [n for n in found if n is not None]
+
+
+def _link(graph: Any, a: str, edge_type: str, b: str) -> Any:
+    """The edge a → b of this type: the one there, else a new one."""
+    for e in _out(graph, a, edge_type):
+        if e.edge_target == b:
+            return e
+    eid = f"{a}__{edge_type}__{b}"
+    return graph.find_edge_by_id(eid) or graph.add_edge(eid, a, b, edge_type)
+
+
+def _node_of(graph: Any, node: Any) -> Any:
+    found = graph.find_node_by_id(node) if isinstance(node, str) else node
+    if found is None:
+        raise KeyError(f"no node {node!r} in this graph")
+    return found
+
+
+# ── who ──────────────────────────────────────────────────────────────────────
+
+_AI = re.compile(r"^ai[._ -]|\b(claude|gpt|gemini|llama|mistral|copilot)\b", re.I)
+
+
+def _people(who: Any) -> List[Tuple[Optional[str], Optional[str]]]:
+    """``[(orcid, name)]`` of what somebody wrote as an author: an iD, a name,
+    ``{id, label}``, a list. «A; B» are two; «A, B» are two only when each part
+    is a whole name, because «Demetrescu, E.» is one."""
+    from .editorial import normalize_orcid
+    if _empty(who):
+        return []
+    if isinstance(who, (list, tuple)):
+        return [p for w in who for p in _people(w)]
+    if isinstance(who, dict):
+        raw = who.get("id") or who.get("orcid")
+        orcid = normalize_orcid(raw)
+        name = _text(who.get("label") or who.get("name") or "") or (
+            _text(raw) if raw and not orcid else None)
+        return [(orcid, name)] if orcid or name else []
+    text = _text(who)
+    orcid = normalize_orcid(text) if re.fullmatch(
+        r"(https?://(www\.)?orcid\.org/|orcid:)?\s*[0-9]{4}-?[0-9]{4}-?[0-9]{4}-?[0-9]{3}[0-9Xx]/?",
+        text, re.I) else None
+    if orcid:
+        return [(orcid, None)]
+    parts = [p.strip() for p in text.split(";") if p.strip()]
+    if len(parts) > 1:
+        return [p for t in parts for p in _people(t)]
+    parts = [p.strip() for p in text.split(",") if p.strip()]
+    if len(parts) > 1 and all(" " in p or _AI.search(p) for p in parts):
+        return [(None, p) for p in parts]
+    return [(None, text)] if text else []
+
+
+def ensure_author(graph: Any, orcid: Optional[str], name: Optional[str]) -> Any:
+    """The AuthorNode of this person: the one with the same iD, else the only
+    one with exactly this name, else a new one (id from the iD or the name, as
+    :mod:`s3dgraphy.model_card` makes it)."""
+    from .editorial import normalize_orcid
+    from .model_card import stable_id
+    from .nodes.author_node import AuthorAINode, AuthorNode
+    from .person_identity import _fold, _names_of_author
+    known = graph.get_nodes_by_type("author") + graph.get_nodes_by_type("author_ai")
+    if orcid:
+        for n in known:
+            if normalize_orcid(_data(n).get("orcid")) == orcid:
+                return n
+    elif name:
+        same = [n for n in known if _fold(name) in _names_of_author(n)]
+        if len(same) == 1:
+            return same[0]
+    folded = " ".join((name or "").lower().split())
+    node_id = stable_id("author", orcid or folded)
+    there = graph.find_node_by_id(node_id)
+    if there is not None:
+        return there
+    if name and not orcid and _AI.search(name):
+        node = AuthorAINode(node_id, name=name, model=name)
+    else:
+        node = AuthorNode(node_id, name=name or orcid, orcid=orcid or "noorcid")
+    if not orcid:
+        node.data.pop("orcid", None)          # «no iD», said by the key being absent
+    return graph.add_node(node)
+
+
+def set_author(graph: Any, node: Any, who: Any, *, replace: bool = False) -> List[str]:
+    """Who made what this node says: ``has_author`` → an AuthorNode, one per
+    person. ``who`` an ORCID iD, a name, ``{id, label}`` or a list of them; the
+    id of an author node of the graph too. ``replace`` takes the former authors
+    away. → the ids of the author nodes."""
+    node = _node_of(graph, node)
+    known = graph.find_node_by_id(who) if isinstance(who, str) else None
+    if getattr(known, "node_type", None) in ("author", "author_ai"):
+        found = [known.node_id]
+    else:
+        found = [ensure_author(graph, o, n).node_id for o, n in _people(who)]
+    if replace and found:
+        graph.remove_edges([e.edge_id for e in _out(graph, node.node_id, "has_author")
+                            if e.edge_target not in found])
+    for aid in found:
+        _link(graph, node.node_id, "has_author", aid)
+    return found
+
+
+def set_rights_holder(graph: Any, node: Any, who: Any) -> List[str]:
+    """Who holds the rights on this thing: ``crm:P105_right_held_by``. A person
+    with an iD is their AuthorNode; a name alone is a ``crm:E39_Actor``, which
+    may be a person or a body."""
+    from . import cidoc_entities as C
+    node, out = _node_of(graph, node), []
+    parts = _people(who) if not isinstance(who, str) else (
+        [p for p in _people(who) if p[0]] or [(None, _text(who))])
+    for orcid, name in parts:
+        held = ensure_author(graph, orcid, name) if orcid else C.ensure_entity(
+            graph, name, "crm:E39_Actor", node_id=_id("actor", name))
+        _link(graph, node.node_id, RIGHT_HELD_BY, held.node_id)
+        out.append(held.node_id)
+    return out
+
+
+def rights_holders(graph: Any, node_id: str) -> List[str]:
+    """The names of who holds the rights on a thing, or on what a DTC step gave."""
+    ids = [node_id] + [e.edge_target for e in _out(graph, node_id, "dtc_had_output")]
+    return list(dict.fromkeys(
+        str(n.name) for i in ids for n in _targets(graph, i, RIGHT_HELD_BY)))
+
+
+def set_license(graph: Any, node: Any, code: Any, *, url: Any = None) -> Optional[str]:
+    """The licence of this node: ``has_license`` → a LicenseNode, one per code."""
+    from .nodes.license_node import LicenseNode
+    node, code = _node_of(graph, node), _text(code)
+    if not code:
+        return None
+    for lic in _targets(graph, node.node_id, "has_license"):
+        if code in (lic.name, _data(lic).get("license_type")):
+            return lic.node_id
+    lid = _id("license", code, _text(url or ""))
+    if graph.find_node_by_id(lid) is None:
+        graph.add_node(LicenseNode(lid, name=code, license_type=code, url=_text(url or "")))
+    _link(graph, node.node_id, "has_license", lid)
+    return lid
+
+
+# ── when, where, with what ───────────────────────────────────────────────────
+
+def _property(graph: Any, owner_id: str, quale: str, name: Optional[str] = None) -> Any:
+    for p in _targets(graph, owner_id, "has_property"):
+        if getattr(p, "node_type", None) == "property" and \
+                quale in (getattr(p, "property_type", None), p.name) and \
+                (name is None or p.name == name):
+            return p
+    return None
+
+
+def _set_property(graph: Any, owner: Any, quale: str, value: Any, *,
+                  name: Optional[str] = None, attrs: Optional[Dict[str, Any]] = None) -> Any:
+    from .nodes.property_node import PropertyNode
+    p = _property(graph, owner.node_id, quale, name)
+    if p is None:
+        pid = _id("property", owner.node_id, quale, name or "")
+        p = graph.find_node_by_id(pid) or graph.add_node(PropertyNode(
+            pid, name or quale, value=value, property_type=quale,
+            data={"property_type": quale, "value": value, **(attrs or {})}))
+        _link(graph, owner.node_id, "has_property", pid)
+    else:
+        p.value = value
+        _data(p)["value"] = value
+        _data(p).update(attrs or {})
+    return p
+
+
+def set_date(graph: Any, node: Any, value: Any, quale: str = START) -> Optional[str]:
+    """When a document (a study) came into being: its own property
+    ``absolute_time_start``, corrected when it is there. → the property's id."""
+    if _empty(value):
+        return None
+    return _set_property(graph, _node_of(graph, node), quale, value).node_id
+
+
+def date_of(graph: Any, node: Any, quale: str = START) -> Any:
+    """The date a document says of itself, as written: the property, else the
+    key of an older file. None when it says none."""
+    node = _node_of(graph, node)
+    p = _property(graph, node.node_id, quale)
+    if p is not None:
+        for v in (getattr(p, "value", None), _data(p).get("value"), getattr(p, "description", None)):
+            if not _empty(v):
+                return v
+    for key in (quale, "date", "year") if quale == START else (quale,):
+        if not _empty(_data(node).get(key)):
+            return _data(node)[key]
+    return None
+
+
+def set_device(graph: Any, step: Any, *, make: Any = None, model: Any = None,
+               serial: Any = None, label: Any = None) -> Optional[str]:
+    """The apparatus a DTC step happened on (:func:`s3dgraphy.dtc.devices.attach_device`).
+    ``label`` is what the project calls it, kept as its alternative label when it
+    says more than the name. → the device's id."""
+    from .dtc.devices import attach_device
+    step = _node_of(graph, step)
+    if not any(_text(x or "") for x in (make, model, serial)):
+        model, label = label, None
+    if not any(_text(x or "") for x in (make, model, serial)):
+        return None
+    did = attach_device(graph, step.node_id, make=make, model=model, serial=serial)["device_id"]
+    label = _text(label or "")
+    device = graph.find_node_by_id(did)
+    if label and label.lower() != str(device.name).lower():
+        from .nodes.property_node import PropertyNode
+        pid = _id("device-label", did, label)
+        if graph.find_node_by_id(pid) is None:
+            graph.add_node(PropertyNode(pid, "alternative_label", value=label,
+                                        property_type="alternative_label",
+                                        data={"property_type": "alternative_label", "value": label}))
+        _link(graph, did, "has_property", pid)
+    return did
+
+
+def add_software(data: Dict[str, Any], tool: Any, *, first: bool = False) -> bool:
+    """``tool`` (a name, or ``{name, version…}``) in the ``software`` of a DTC
+    step: the entry of that name completed, else a new one (``first``: before
+    the others, the one a card shows). False when ``tool``
+    says no name."""
+    entry = ({k: v for k, v in tool.items() if not _empty(v)} if isinstance(tool, dict)
+             else {"name": _text(tool)} if not _empty(tool) else {})
+    if not entry.get("name"):
+        return False
+    listed = data.get("software")
+    listed = [dict(s) if isinstance(s, dict) else {"name": _text(s)}
+              for s in (listed if isinstance(listed, list) else [listed] if listed else [])]
+    for s in listed:
+        if s.get("name") == entry["name"] and all(s.get(k, v) == v for k, v in entry.items()):
+            s.update(entry)
+            break
+    else:
+        listed.insert(0, entry) if first else listed.append(entry)
+    data["software"] = listed
+    return True
+
+
+def software_name(data: Dict[str, Any]) -> Optional[str]:
+    """The first software of a DTC step, else the ``tool`` of an older file."""
+    listed = data.get("software")
+    for s in (listed if isinstance(listed, list) else []):
+        name = s.get("name") if isinstance(s, dict) else s
+        if name:
+            return str(name)
+    tool = data.get("tool")
+    name = tool.get("name") if isinstance(tool, dict) else tool
+    return str(name) if name else None
+
+
+def set_site_position(graph: Any, node: Any, position: Any) -> Optional[str]:
+    """Where on Earth the study's site is: the property ``absolute_position`` of
+    its GraphNode, ``[E, N]`` (longitude, latitude) with ``data.crs``. NOT a
+    GeoPositionNode: that is the anchor of the 3D scene, one for a graph. None
+    when ``position`` is not one."""
+    try:
+        at = [float(position["lon"]), float(position["lat"])]
+    except (KeyError, TypeError, ValueError):
+        return None
+    p = _set_property(graph, _node_of(graph, node), "absolute_position", at,
+                      attrs={"crs": _text(position.get("crs") or "") or "EPSG:4326"})
+    return p.node_id
+
+
+def site_position(graph: Any, node: Any) -> Optional[Dict[str, Any]]:
+    """``{lat, lon, crs}`` of a GraphNode, or None."""
+    p = _property(graph, node.node_id, "absolute_position") if graph is not None else None
+    try:
+        if p is not None:
+            value = p.value if isinstance(p.value, (list, tuple)) else _data(p).get("value")
+            if isinstance(value, str):            # what the RDF gives back
+                value = json.loads(value)
+            return {"lat": float(value[1]), "lon": float(value[0]),
+                    "crs": _text(_data(p).get("crs") or "") or "EPSG:4326"}
+        old = _data(node).get("site_position")
+        return {"lat": float(old["lat"]), "lon": float(old["lon"]),
+                "crs": _text(old.get("crs") or "") or "EPSG:4326"}
+    except (KeyError, IndexError, TypeError, ValueError):
+        return None
+
+
+# ── what a row of a table says ───────────────────────────────────────────────
+
+def set_record_field(graph: Any, node: Any, field: str, value: Any) -> Optional[str]:
+    """A field of the record a node was read from, kept as read: a property
+    ``record_field`` whose name is the field."""
+    if _empty(value):
+        return None
+    return _set_property(graph, _node_of(graph, node), FIELD, value, name=field,
+                         attrs={"field": field}).node_id
+
+
+def record_field(graph: Any, node: Any, field: str) -> Any:
+    """The field as read: the property, else the key of an older file."""
+    p = _property(graph, node.node_id, FIELD, field)
+    return p.value if p is not None else _data(node).get(field)
+
+
+def declared_horizon(graph: Any, node: Any) -> Any:
+    """The horizon the source declares, as it writes it («H1–H3?»)."""
+    for link in getattr(graph, "links", None) or []:
+        if link["source"] == node.node_id and link["edge_type"] == HORIZON_EDGE:
+            written = (link.get("attributes") or {}).get("as_written")
+            if written:
+                return written
+    return record_field(graph, node, "declared_horizon")
+
+
+def link_horizons(container: Any) -> int:
+    """The declared horizons of a container's studies, tied to the horizons they
+    name: ``is_in_horizon`` → HorizonNode, a link between the study's graph and
+    the periodizations (:mod:`s3dgraphy.links`), one for each horizon of a span
+    («H1–H3» is three), with ``as_written`` and, for a «?», ``uncertain``.
+
+    The horizon is found by the code its name begins with, in the only
+    periodization that has them all, else in the active one. What finds none
+    stays the property it was. Idempotent. → how many nodes were tied."""
+    from .functional_zoom import horizon_codes
+    from .links import add_link
+    from .periodization import active_periodization, list_periodizations
+    everyone = list_periodizations(container) if container.periodizations is not None else []
+    if not everyone:
+        return 0
+    active = (active_periodization(container) or {}).get("id")
+    pid, tied = container.periodizations.graph_id, 0
+    tables = []
+    for item in everyone:
+        by_code: Dict[int, List[str]] = {}
+        for h in item["horizons"]:
+            for c in horizon_codes(h["name"])[0]:
+                by_code.setdefault(c, []).append(h["id"])
+        tables.append((item["id"], by_code))
+    # add_link looks its ends up among the container's graphs
+    class _Both:
+        graphs = {**container.graphs, pid: container.periodizations}
+    for gid, graph in container.graphs.items():
+        done = []
+        for p in graph.get_nodes_by_type("property"):
+            if getattr(p, "property_type", None) != FIELD or p.name != "declared_horizon":
+                continue
+            codes, uncertain = horizon_codes(p.value)
+            whole = [t for t in tables if codes and codes <= set(t[1])]
+            if len(whole) > 1:
+                whole = [t for t in whole if t[0] == active]
+            owners = [e.edge_source for e in _in(graph, p.node_id, "has_property")]
+            if len(whole) != 1 or not owners or any(
+                    not graph.validate_connection(graph.find_node_by_id(o).node_type,
+                                                  "horizon", HORIZON_EDGE) for o in owners):
+                continue
+            attrs = {"as_written": str(p.value), **({"uncertain": True} if uncertain else {})}
+            for owner in owners:
+                for hid in dict.fromkeys(h for c in sorted(codes) for h in whole[0][1][c]):
+                    add_link(_Both, (gid, owner), (pid, hid), HORIZON_EDGE, attributes=attrs)
+                tied += 1
+            done.append(p.node_id)
+        for node_id in done:
+            graph.remove_node(node_id)
+    return tied
+
+
+def set_kind(graph: Any, node: Any, kind: Any) -> Optional[str]:
+    """The free kind of a heritage entity: ``crm:P2_has_type`` → a
+    ``crm:E55_Type`` of that name."""
+    from . import cidoc_entities as C
+    if _empty(kind):
+        return None
+    node, kind = _node_of(graph, node), _text(kind)
+    e55 = C.ensure_entity(graph, kind, "crm:E55_Type", node_id=_id("type", kind))
+    _link(graph, node.node_id, "crm:P2_has_type", e55.node_id)
+    return e55.node_id
+
+
+def kind_of_entity(graph: Any, node: Any) -> Optional[str]:
+    """The kind of a heritage entity: its type, else the key of an older file."""
+    for t in _targets(graph, node.node_id, "crm:P2_has_type"):
+        if t.name:
+            return str(t.name)
+    old = _data(node).get("entity_kind")
+    return str(old) if old else None
+
+
+# ── how a value was read ─────────────────────────────────────────────────────
+
+def set_qualifier(graph: Any, prop: Any, qualifier: Any) -> int:
+    """How the value stands to what the source writes («<= 36,90» → ``le``): an
+    attribute of the edge that says where it was read. The value stays the
+    number the source gives, so no computation changes. None withdraws it.
+    → how many edges say it."""
+    prop = _node_of(graph, prop)
+    edges = _out(graph, prop.node_id, "has_data_provenance")
+    for e in edges:
+        if _empty(qualifier):
+            e.attributes.pop("qualifier", None)
+        else:
+            e.attributes["qualifier"] = str(qualifier)
+    return len(edges)
+
+
+def qualifier_of(graph: Any, prop: Any) -> Optional[str]:
+    prop = _node_of(graph, prop)
+    for e in _out(graph, prop.node_id, "has_data_provenance"):
+        if e.attributes.get("qualifier"):
+            return e.attributes["qualifier"]
+    return _data(prop).get("qualifier") or None
+
+
+def settle(graph: Any, node: Any) -> Dict[str, Any]:
+    """The conversion for ONE node just written from an open dictionary (the
+    ``metadata`` of a lot, a stamp): what is a fact goes to its node or edge."""
+    return migrate(graph, nodes=[_node_of(graph, node)])
+
+
+def property_payload(owner_id: str, value: Any, quale: str = START) -> Tuple[Dict[str, Any], Tuple[str, str, str]]:
+    """For a delta, which makes no node: the same property :func:`set_date`
+    writes, as a payload, and its edge ``(source, target, type)``."""
+    pid = _id("property", owner_id, quale, "")
+    return ({"id": pid, "node_type": "property", "name": quale, "description": str(value),
+             "data": {"property_type": quale, "value": value}}, (owner_id, pid, "has_property"))
+
+
+def author_name(graph: Any, node: Any) -> Optional[str]:
+    """Who made it, as one text («A; B»), else what an older file writes."""
+    names = [str(a.name) for a in _targets(graph, node.node_id, "has_author") if a.name] if graph is not None else []
+    old = _data(node).get("author")
+    return "; ".join(names) or (_text(old) if not _empty(old) else None)
+
+
+def cited_of(graph: Any, node: Any) -> Dict[str, str]:
+    """``{author, year}`` of a source, for a bibliography: only what it says."""
+    if graph is None or graph.find_node_by_id(node.node_id) is None:
+        return {}
+    when = date_of(graph, node)
+    said = {"author": author_name(graph, node), "year": None if when is None else str(when)}
+    return {k: v for k, v in said.items() if v}
+
+
+def add_note(graph: Any, node: Any, text: Any) -> str:
+    """A working note about the node, open, without a date nobody wrote."""
+    from .nodes.comment_node import CommentNode
+    from .notes import OPEN, attach
+    node, text = _node_of(graph, node), _text(text)
+    nid = _id("note", node.node_id, text)
+    if graph.find_node_by_id(nid) is None:
+        graph.add_node(CommentNode(nid, description=text, data={"state": OPEN}))
+    attach(graph, nid, node.node_id)
+    return nid
+
+
+# ── the conversion ───────────────────────────────────────────────────────────
+#
+# A move takes (graph, node, value) and returns True when the value has its
+# place; False when the place is taken or the value is not one: it is a note then.
+
+Move = Callable[[Any, Any, Any], bool]
+
+
+def _put(key: str) -> Move:
+    """Into a node element the datamodel declares, when it is free."""
+    def move(graph: Any, node: Any, value: Any) -> bool:
+        data = _data(node)
+        if _empty(data.get(key)):
+            data[key] = value
+            return True
+        return _text(data[key]) == _text(value)
+    return move
+
+
+def _put_text(key: str) -> Move:
+    put = _put(key)
+    return lambda g, n, v: put(g, n, _text(v))
+
+
+def _author(g: Any, n: Any, v: Any) -> bool:
+    return bool(set_author(g, n, v))
+
+
+def _author_role(g: Any, n: Any, v: Any) -> bool:
+    edges = _in(g, n.node_id, "has_author")
+    if any(e.attributes.get("role") not in (None, "", v) for e in edges):
+        return False
+    for e in edges:
+        e.attributes["role"] = _text(v)
+    return bool(edges)
+
+
+def _device(g: Any, n: Any, v: Any) -> bool:
+    done = False
+    for one in v if isinstance(v, list) else [v]:
+        if isinstance(one, dict):
+            done = bool(set_device(g, n, make=one.get("make"), model=one.get("model"),
+                                   serial=one.get("serial"),
+                                   label=one.get("label") or one.get("name"))) or done
+        elif not _empty(one):
+            done = bool(set_device(g, n, model=_text(one))) or done
+    return done
+
+
+def _sensor(g: Any, n: Any, v: Any) -> bool:
+    """The label the project gives the camera: of the device already there."""
+    devices = _targets(g, n.node_id, "dtc_happened_on_device")
+    if len(devices) != 1:
+        return _device(g, n, v)
+    d = _data(devices[0])
+    set_device(g, n, make=d.get("make"), model=d.get("model"), serial=d.get("serial"), label=v)
+    return True
+
+
+def _license(g: Any, n: Any, v: Any) -> bool:
+    url = _data(n).pop("rights_url", None)
+    return bool(set_license(g, n, v, url=url))
+
+
+def _holder(g: Any, n: Any, v: Any) -> bool:
+    given = _targets(g, n.node_id, "dtc_had_output")
+    for thing in given:
+        set_rights_holder(g, thing, v)
+    return bool(given)
+
+
+def _method(g: Any, n: Any, v: Any) -> bool:
+    """The free word of the gesture; one that only repeats the kind is said already."""
+    return _text(v) == _data(n).get("dtc_kind") or _put_text("technique")(g, n, v)
+
+
+def _tool(g: Any, n: Any, v: Any) -> bool:
+    return add_software(_data(n), v)
+
+
+def _description(g: Any, n: Any, v: Any) -> bool:
+    lines = [_text(x) for x in (v if isinstance(v, list) else [v]) if not _empty(x)]
+    have = str(getattr(n, "description", "") or "")
+    n.description = "\n".join(([have] if have else []) + [x for x in lines if x not in have])
+    return True
+
+
+def _date(g: Any, n: Any, v: Any) -> bool:
+    there = date_of(g, n) if _property(g, n.node_id, START) is not None else None
+    if there is None:
+        return bool(set_date(g, n, v))
+    a, b = _text(there), _text(v)
+    return a == b or a.startswith(f"{b}-")       # «2015» beside «2015-03-02»
+
+
+def _note(g: Any, n: Any, v: Any) -> bool:
+    for one in v if isinstance(v, list) else [v]:
+        add_note(g, n, one)
+    return True
+
+
+def _area(g: Any, n: Any, v: Any) -> bool:
+    from .readings import _existing, assert_reading
+    if _existing(g, n.node_id, "area"):
+        return False
+    assert_reading(g, n.node_id, "area", v, attrs={"unit": "m2"})
+    return True
+
+
+def _field(name: str) -> Move:
+    def move(g: Any, n: Any, v: Any) -> bool:
+        p = _property(g, n.node_id, FIELD, name)
+        return p.value == v if p is not None else bool(set_record_field(g, n, name, v))
+    return move
+
+
+def _horizon(g: Any, n: Any, v: Any) -> bool:
+    there = declared_horizon(g, n) if _data(n).pop("declared_horizon", None) is not None else None
+    return there == v if there else bool(set_record_field(g, n, "declared_horizon", v))
+
+
+def _site(g: Any, n: Any, v: Any) -> bool:
+    if _property(g, n.node_id, "absolute_position") is not None:
+        return site_position(g, n) == site_position(None, _Only(v))
+    if set_site_position(g, n, v) is None:
+        return False
+    more = {k: x for k, x in v.items() if k not in ("lat", "lon", "crs") and not _empty(x)}
+    if more:
+        _property(g, n.node_id, "absolute_position").description = _text(more)
+    return True
+
+
+class _Only:
+    """A stand-in GraphNode that holds only an old position."""
+    def __init__(self, position: Any) -> None:
+        self.data = {"site_position": position}
+
+
+def _reading_date(g: Any, n: Any, v: Any) -> bool:
+    """The day a value was read is the act of the extractor that read it."""
+    read_by = [x for x in _targets(g, n.node_id, "has_data_provenance")
+               if getattr(x, "node_type", None) == "extractor"]
+    return len(read_by) == 1 and _put("act_start")(g, read_by[0], v)
+
+
+def _natural(g: Any, n: Any, v: Any) -> bool:
+    if v is not True:
+        return v is False                         # «not natural» was never written: absent
+    from .readings import assert_reading, link_reading
+    read_by = [x for x in _targets(g, n.node_id, "has_data_provenance")
+               if getattr(x, "node_type", None) == "extractor"]
+    for x in read_by:
+        assert_reading(g, x.node_id, "origin_type", "natural")
+        for e in _in(g, n.node_id, "has_property"):
+            link_reading(g, x.node_id, e.edge_source, qualia=("origin_type",))
+    return bool(read_by)
+
+
+def _qualifier(g: Any, n: Any, v: Any) -> bool:
+    return bool(set_qualifier(g, n, v))
+
+
+#: ``{class: {key: move}}``, in the order they are done
+MOVES: Dict[str, Dict[str, Move]] = {
+    "AuthorNode": {"role": _author_role},
+    "DTCAcquisitionNode": {
+        "agent": _author, "operator": _author,
+        "device": _device, "camera": _device, "sensor": _sensor,
+        "taken_from": _put("act_start"), "date_first": _put("act_start"),
+        "taken_to": _put("act_end"), "date_last": _put("act_end"),
+        "license": _license, "rights_holder": _holder,
+        "method": _method, "tool": _tool},
+    "DTCProcessNode": {"operator": _author, "tool": _tool, "performed_at": _put("date"),
+                       "notes": _description},
+    "DocumentNode": {START: _date, "date": _date, "year": _date},
+    "EmbargoNode": {"until_date": _put("embargo_end")},
+    "ExtractorNode": {"note": _note, "area_m2": _area},
+    "FunctionalUnitNodeGroup": {"declared_horizon": _horizon,
+                                **{k: _field(k) for k in RECORD_FIELDS}},
+    "LandscapeUnitNode": {"declared_horizon": _horizon, "note": _note,
+                          **{k: _field(k) for k in RECORD_FIELDS}},
+    "GraphNode": {"site_position": _site},
+    "HeritageEntityNode": {"entity_kind": lambda g, n, v: bool(set_kind(g, n, v))},
+    "NarrativeNode": {"license": _license},
+    "PropertyNode": {"date": _reading_date, "natural": _natural, "qualifier": _qualifier},
+    "StudyNode": {"authors": _author, "date": _date},
+}
+
+
+def moves_of(node_type: Any) -> Dict[str, Move]:
+    """``{key: move}`` for the nodes of a type: what the conversion takes out of
+    their ``data``."""
+    from .graph import Graph
+    from .nodes.cidoc_entity_node import node_class_for_type
+    from .undeclared import known_keys
+    cls = node_class_for_type(node_type)
+    if cls is None:
+        return {}
+    out: Dict[str, Move] = {}
+    for klass in cls.__mro__:
+        for key, move in MOVES.get(klass.__name__, {}).items():
+            out.setdefault(key, move)
+    if "author" not in (known_keys(node_type) or ()) \
+            and Graph.validate_connection(node_type, "author", "has_author"):
+        out["author"] = _author
+    return out
+
+
+def movable(node_type: Any, key: str) -> bool:
+    """Whether :func:`migrate` has a place for this key of these nodes."""
+    return key in moves_of(node_type)
+
+
+def migrate(graph: Any, keys: Optional[Iterable[Tuple[str, str]]] = None, *,
+            nodes: Optional[Iterable[Any]] = None) -> Dict[str, Any]:
+    """The information an older file keeps in ``node.data``, moved to nodes and
+    edges, in place. ``keys`` limits it to some ``(node_type, key)``, ``nodes`` to
+    some nodes.
+
+    → ``{moved: {(node_type, key): how many}, noted: [(node id, key)], warnings}``:
+    ``noted`` are the values whose place held another value, or that are not of
+    the form expected; each is a working note about its node. Idempotent."""
+    only = None if keys is None else {tuple(k) for k in keys}
+    moved: Dict[Tuple[str, str], int] = {}
+    noted: List[Tuple[str, str]] = []
+    table: Dict[str, Dict[str, Move]] = {}
+    for node in list(graph.nodes if nodes is None else nodes):
+        kind = getattr(node, "node_type", None)
+        if not isinstance(kind, str):
+            continue
+        if kind not in table:
+            table[kind] = moves_of(kind)
+        stores = [s for s in (getattr(node, "data", None), getattr(node, "attributes", None))
+                  if isinstance(s, dict)]
+        for key, move in table[kind].items():
+            if only is not None and (kind, key) not in only:
+                continue
+            values = [s.pop(key) for s in stores if key in s]
+            for value in [v for i, v in enumerate(values) if not _empty(v) and v not in values[:i]]:
+                if not move(graph, node, value):
+                    add_note(graph, node, f"{key}: {_text(value)}")
+                    noted.append((node.node_id, key))
+                moved[(kind, key)] = moved.get((kind, key), 0) + 1
+    return {"moved": moved, "noted": noted, "warnings": [sentence(moved, noted)] if moved else []}
+
+
+def sentence(moved: Dict[Tuple[str, str], int], noted: List[Any]) -> str:
+    """The one line of an opening."""
+    names = sorted({f"{t}.{k}" for t, k in moved})
+    shown = ", ".join(names[:6]) + ("…" if len(names) > 6 else "")
+    text = (f"DATI SPOSTATI NEI NODI — {sum(moved.values())} informazioni che il file teneva in "
+            f"node.data ora sono nodi e archi ({shown}); il prossimo salvataggio le scrive così.")
+    if noted:
+        text += (f" {len(noted)} non avevano un posto libero (c'era già un altro valore, o la forma "
+                 f"non è quella attesa): sono note di lavoro sul loro nodo.")
+    return text
+
+
+def sentence_of(graphs: Iterable[Any]) -> Optional[str]:
+    """One line for the graphs of a container, read together."""
+    moved: Dict[Tuple[str, str], int] = {}
+    noted: List[Any] = []
+    for graph in graphs:
+        said = getattr(graph, "moved_from_data", None) or {}
+        for key, n in (said.get("moved") or {}).items():
+            moved[key] = moved.get(key, 0) + n
+        noted.extend(said.get("noted") or [])
+    return sentence(moved, noted) if moved else None
+
+
+__all__ = [
+    "MOVES", "HORIZON_EDGE", "RIGHT_HELD_BY", "add_note", "add_software", "author_name", "cited_of", "date_of", "declared_horizon",
+    "ensure_author", "kind_of_entity", "link_horizons", "migrate", "movable", "moves_of", "property_payload",
+    "qualifier_of", "record_field", "rights_holders", "sentence", "sentence_of", "set_author", "set_date",
+    "set_device", "set_kind", "set_license", "set_qualifier", "set_record_field",
+    "set_rights_holder", "set_site_position", "settle", "site_position", "software_name",
+]

@@ -78,6 +78,7 @@ from ..nodes.extractor_node import ExtractorNode
 from ..nodes.group_node import ParadataNodeGroup
 from ..nodes.property_node import PropertyNode
 from ..nodes.stratigraphic_node import StratigraphicNode
+from ..data_to_nodes import set_author, settle
 
 #: the qualia type of the property (em_qualia_types, spatial)
 PROXY_GEOMETRY_TYPE = "proxy_geometry"
@@ -392,9 +393,10 @@ def proxy_from_points(
         for k, v in dict(p.get("attributes") or {}).items():
             if k not in ("point_type", "purpose", "x", "y", "z", "read_from") and v is not None:
                 ext.attributes[str(k)] = v
-        if author:
-            ext.data["author"] = author
         graph.add_node(ext)
+        settle(graph, ext)                  # the area read is a property (MICRO-PYA8)
+        if author:
+            set_author(graph, ext, author)
         _edge(graph, ext_id, doc_id, "extracted_from", warnings)
         extractor_ids.append(ext_id)
         coords = p.get("coords")
@@ -423,9 +425,9 @@ def proxy_from_points(
                                         f"kept without annotation")
         ext.attributes["point_type"] = point_type
         ext.attributes["purpose"] = purpose
-        if author:
-            ext.data["author"] = author
         graph.add_node(ext)
+        if author:
+            set_author(graph, ext, author)
         _edge(graph, ext_id, doc_id, "extracted_from", warnings)
         extractor_ids.append(ext_id)
         verts = [[float(c) for c in q["coords"]] for q in group_pts]
@@ -453,9 +455,10 @@ def proxy_from_points(
         for k, v in dict(reading.get("attributes") or {}).items():
             if k not in ("point_type", "purpose") and v is not None:
                 ext.attributes[str(k)] = v
-        if author:
-            ext.data["author"] = author
         graph.add_node(ext)
+        settle(graph, ext)                  # the area read is a property (MICRO-PYA8)
+        if author:
+            set_author(graph, ext, author)
         _edge(graph, ext_id, doc_id, "extracted_from", warnings)
         extractor_ids.append(ext_id)
         # MICRO-PX3 · the place of the reading of the whole (the areal's contour)
@@ -482,9 +485,9 @@ def proxy_from_points(
                                     f"Combiner for proxy {name!r} — aggregates the {len(extractor_ids)} "
                                     f"measurement-point extractors."))
         combiner.attributes["purpose"] = purpose
-        if author:
-            combiner.data["author"] = author
         graph.add_node(combiner)
+        if author:
+            set_author(graph, combiner, author)
         for ext_id in extractor_ids:
             _edge(graph, combiner_id, ext_id, "combines", warnings)
         # MICRO-PT14 · the extractors snapped to: combined, not written again
@@ -511,9 +514,9 @@ def proxy_from_points(
                             value="", description=property_description or (
                                 "Coarse 3D volume of the unit (proxy) declared from measurement points "
                                 "on the Representation Model."))
-        if author:
-            prop.data["author"] = author
         graph.add_node(prop)
+        if author:
+            set_author(graph, prop, author)
         _edge(graph, unit_id, prop.node_id, "has_property", warnings)
     _edge(graph, prop.node_id, combiner_id or extractor_ids[0], "has_data_provenance", warnings)
 

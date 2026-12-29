@@ -72,6 +72,12 @@
         "id": "EXT.prompt.cantiere_extracted_from_D.1",
         "source": "EXT.prompt.cantiere",
         "target": "D.1"
+      },
+      {
+        "edge_type": "has_license",
+        "id": "NARR.portamarina__has_license__675034fb-787e-5854-a3fb-eda9326cd0b2",
+        "source": "NARR.portamarina",
+        "target": "675034fb-787e-5854-a3fb-eda9326cd0b2"
       }
     ],
     "graph_id": "portamarina_lite",
@@ -257,7 +263,6 @@
             }
           ],
           "lang": "it",
-          "license": "CC-BY",
           "template_id": "site_story",
           "version": "0.1"
         },
@@ -307,6 +312,15 @@
         "id": "ACT.cantiere",
         "name": "Cantiere imperiale",
         "node_type": "ActivityNodeGroup"
+      },
+      {
+        "data": {
+          "license_type": "CC-BY",
+          "url": ""
+        },
+        "id": "675034fb-787e-5854-a3fb-eda9326cd0b2",
+        "name": "CC-BY",
+        "node_type": "license"
       }
     ]
   },
