@@ -22,7 +22,6 @@ def _settings_of(mapping) -> Dict[str, Any]:
 from ..utils.utils import apply_legacy_kind, get_stratigraphic_node_class
 from ..multigraph.multigraph import multi_graph_manager
 from ..mappings import row_rules
-from . import table_records
 from ..value_range import drop_range, set_range
 
 # Conservative SQLite identifier whitelist: letters, digits, underscore.
@@ -300,10 +299,6 @@ class PyArchInitImporter(BaseImporter):
     def process_row(self, row_dict: Dict[str, Any]) -> Optional[Node]:
         """Process a row from pyArchInit database"""
         self._fill_also(row_dict)          # MICRO-PT85 · grammar 1.8 (also)
-        if table_records.is_records(self.mapping):
-            # MICRO-PYA2 · a table that is not the units': a row is a record of
-            # the class its id column names, never a stratigraphic unit
-            return table_records.process(self, row_dict)
         try:
             # 1️⃣ Get ID column and convert if numeric
             id_column = self._get_id_column()
@@ -667,8 +662,7 @@ class PyArchInitImporter(BaseImporter):
             property_node = PropertyNode(
                 node_id=property_id, name=item["name"],
                 description=item["value"] or "", value=item["value"] or "",
-                property_type=quale_of.get(item["name"].lower(), item["name"]),
-                data={"unit": item["unit"]} if item.get("unit") else None)
+                property_type=quale_of.get(item["name"].lower(), item["name"]))
             self._write_property(property_node, item)
             self.graph.add_node(property_node)
             edge_id = f"{strat_node.node_id}_has_property_{property_id}"
@@ -1515,15 +1509,11 @@ class PyArchInitImporter(BaseImporter):
                 self.warnings.append(f"Skipped rows (not in graph): {skipped_rows}")
             if error_rows > 0:
                 self.warnings.append(f"Errors: {error_rows}")
-            if table_records.is_records(self.mapping):
-                self.rows_read = len(rows)
-                self.warnings.extend(table_records.report_lines(self))
-            else:
-                nr = self.numbering_report
-                self.warnings.append(
-                    f"Unit numbers: {nr['numbered']} numbered, "
-                    f"{len(nr['not_unit'])} rows that are not units, "
-                    f"{len(nr['ambiguous'])} ambiguous")
+            nr = self.numbering_report
+            self.warnings.append(
+                f"Unit numbers: {nr['numbered']} numbered, "
+                f"{len(nr['not_unit'])} rows that are not units, "
+                f"{len(nr['ambiguous'])} ambiguous")
 
             counts = self.__dict__.get('excluded_counts') or {}
             if counts:

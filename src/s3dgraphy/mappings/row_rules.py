@@ -13,8 +13,7 @@ them imports the column as before):
     The column is the DESCRIPTION of the PropertyNode another column gives the
     value of (``interpretazione`` → the interpretation, on ``definition``:
     :mod:`s3dgraphy.definition`).
-``unit``: the unit of the value, written as ``data.unit`` (MICRO-PYA2).
-``cell_format``: ``"list"`` | ``"measures"`` (:mod:`s3dgraphy.importer.table_records`)
+``cell_format``: ``"list"``
     The cell is a list, one item per row of the source's table
     (``[['Ghiaia'], ['Laterizi']]``): one PropertyNode per item. A cell that is
     not a list is one item.
@@ -149,14 +148,12 @@ def property_rows(columns: Dict[str, Any], row: Dict[str, Any]) -> List[Dict[str
 
     def item(suffix: str, name: str) -> Dict[str, Any]:
         return out.setdefault(suffix, {"suffix": suffix, "name": name, "value": None,
-                                       "description": None, "range": None, "unit": None})
+                                       "description": None, "range": None})
 
     for col, column in (columns or {}).items():
         if not makes_property(column) or is_empty(row.get(col)):
             continue
         value, name = row[col], str(column["property_name"])
-        if column.get("unit") and column.get("cell_format") != "list":
-            item(name, name)["unit"] = str(column["unit"])
         if column.get("cell_format") == "list":
             for term in cell_items(value):
                 item(f"{name}_{slug(term) or term}", name)["value"] = term
@@ -193,21 +190,15 @@ def check(name: str, column: Dict[str, Any], columns: Dict[str, Any],
             errors.append(f"{where}: {twins[0]!r} is already the {column['range_limit']} "
                           f"of {column.get('property_name')!r}")
     if "property_part" in column:
-        if column["property_part"] not in ("description", "value"):
-            errors.append(f"{where}: property_part is description (or value, on a record "
-                          f"that is itself a property)")
-        if column["property_part"] == "description" and not any(n != name and makes_property(c) and "property_part" not in c
+        if column["property_part"] != "description":
+            errors.append(f"{where}: property_part is description")
+        if not any(n != name and makes_property(c) and "property_part" not in c
                    and c.get("property_name") == column.get("property_name")
                    for n, c in columns.items()):
             errors.append(f"{where}: no other column gives the value of "
                           f"{column.get('property_name')!r}, whose description it is")
-    if "cell_format" in column and column["cell_format"] not in ("list", "measures"):
-        errors.append(f"{where}: cell_format is list or measures")
-    if (column.get("cell_format") == "measures") != (
-            isinstance(column.get("measures"), dict)
-            and isinstance(column["measures"].get("value"), int)):
-        errors.append(f"{where}: cell_format measures goes with measures {{name, value, "
-                      f"unit?, qualia}}, name and value the positions in each row of the cell")
+    if "cell_format" in column and column["cell_format"] != "list":
+        errors.append(f"{where}: cell_format is list")
     if "code_pattern" in column:
         try:
             re.compile(str(column["code_pattern"]))

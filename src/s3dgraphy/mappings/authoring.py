@@ -730,9 +730,6 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
         if target and target not in columns:
             errors.append(f"column {name!r}: target_id_column {target!r} is not "
                           f"a mapped column")
-    # MICRO-PYA2 · a table that is not the units': its reader and its keys
-    from ..importer import table_records as _table_records
-    _table_records.check(mapping, columns, errors, warnings, fmt)
     keys = [name for name, c in columns.items() if isinstance(c, dict) and c.get("is_key")]
     if len(keys) > 1:
         errors.append(f"more than one is_key column ({', '.join(sorted(keys))}): a record "
@@ -894,14 +891,12 @@ def _check_pt72_column(name: str, column: Dict[str, Any], columns: Dict[str, Any
         m = column["measures"]
         from .contract import known_property_names
         known = known_property_names()
-        in_cell = column.get("cell_format") == "measures"      # MICRO-PYA2 · positions
-        if not isinstance(m, dict) or not all(
-                (isinstance(m.get(k), int) if in_cell else
-                 isinstance(m.get(k), str) and m.get(k)) for k in ("name", "value")):
+        if not isinstance(m, dict) or not all(isinstance(m.get(k), str) and m.get(k)
+                                              for k in ("name", "value")):
             errors.append(f"column {name!r}: measures is {{name, value, unit?, qualia}} — "
                           f"name and value the paths, in the element of one measure")
         else:
-            if fmt and fmt != "xml" and not in_cell:
+            if fmt and fmt != "xml":
                 warnings.append(f"column {name!r}: measures is read in an XML (an element "
                                 f"per measure) — in a table use property_name with unit or "
                                 f"unit_column")
@@ -2543,12 +2538,7 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                            f"(have: {', '.join(sorted(_IMPORTERS))})"]}
 
     from ..graph import Graph
-    from ..importer.table_records import site_column
 
-    # MICRO-PYA2 · the rows of ONE site into a graph that is there (the other
-    # tables of a site, after its units)
-    if fmt == "sqlite" and _site is None and (options or {}).get("site"):
-        _site = str(options["site"])
     if (fmt == "sqlite" and graph is None and _site is None and not enrich_only
             and not is_package(normalized)):
         sites = _pyarchinit_sites(normalized, source, mapping_name)
@@ -2598,7 +2588,7 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                                    f"registry) — save the mapping first, then apply"]}
             importer = importer_class(source, mapping_name,
                                       existing_graph=target,
-                                      **({"filters": {site_column(normalized): _site}}
+                                      **({"filters": {"sito": _site}}
                                          if _site is not None else {}))
             importer.mapping = normalized
             # WHERE to write vs whether to CREATE — the same two things the XML
@@ -2812,15 +2802,13 @@ def _pyarchinit_sites(normalized: Dict[str, Any], source: str,
     """The distinct ``sito`` of a pyArchInit source, in the database's order
     (MICRO-PT79). ``[]`` when the mapping has no ``sito`` column or the source
     cannot be read: the import then stays one graph, as before."""
-    from ..importer.table_records import site_column
-    column = site_column(normalized)
-    if column not in (normalized.get("column_mappings") or {}):
+    if "sito" not in (normalized.get("column_mappings") or {}):
         return []
     try:
         from ..importer.pyarchinit_importer import PyArchInitImporter
         probe = PyArchInitImporter(source, mapping_name or "pyarchinit_us_mapping")
         probe.mapping = normalized
-        values = probe.get_distinct_values(column)
+        values = probe.get_distinct_values("sito")
     except Exception:                              # noqa: BLE001 — one graph, as before
         return []
     out: List[str] = []
