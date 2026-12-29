@@ -64,6 +64,15 @@ _FIELD = re.compile(r"\{(@?\w+)(?::(\w+))?\}")
 MAX_RANGE = 500
 
 
+def grouped_as(graph, node_id: str):
+    """The group that took the place of the importer's node ``node_id``
+    (``importer_id``, written by the projector's grouping), or None."""
+    if not str(node_id).startswith("group::"):
+        return None
+    return next((n for n in graph.nodes if isinstance(getattr(n, "attributes", None), dict)
+                 and n.attributes.get("importer_id") == node_id), None)
+
+
 def cell_text(value: Any) -> str:
     """A cell as text; a whole number without its ``.0`` (a column with
     another affinity in another table)."""
@@ -213,6 +222,9 @@ def process(importer, row: Dict[str, Any]):
     graph = importer.graph
     rows = importer.__dict__.setdefault("record_rows", {})
     node = graph.find_node_by_id(node_id) if node_id else None
+    if node is None and node_id:
+        # the group a synchronisation put in its place keeps this id beside its own
+        node = grouped_as(graph, node_id)
     same_as = settings_of(mapping).get("same_as")
     if node is None and same_as:
         other = graph.find_node_by_id(fill_template(str(same_as), row, name))
@@ -242,7 +254,7 @@ def process(importer, row: Dict[str, Any]):
     importer.mapping = _view(importer, mapping)
     try:
         columns = importer.mapping["column_mappings"]
-        if any(row_rules.makes_property(c) and not row_rules.is_empty(row.get(n))
+        if any(row_rules.makes_property(c) and not row_rules.is_empty(row_rules.cell_of(c, n, row))
                for n, c in columns.items()):
             importer._process_pyarchinit_properties(row, node)
         importer._process_memberships(row, node)

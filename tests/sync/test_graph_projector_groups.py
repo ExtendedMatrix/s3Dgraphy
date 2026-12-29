@@ -57,10 +57,11 @@ def test_default_groups_empty_no_group_nodes(mini_volterra):
     assert "ActivityNodeGroup" not in types
 
 
-def test_groups_arg_materializes_locationnodegroup_for_struttura(
+def test_groups_arg_materializes_the_work_for_struttura(
         mini_volterra):
-    """AI07 update: groups=['struttura'] yields LocationNodeGroup
-    instances (was ActivityNodeGroup pre-5.6.0). attributes['group_kind']
+    """MICRO-PYA5: groups=['struttura'] yields FunctionalUnitNodeGroup
+    instances, as the mapping reads the column (a LocationNodeGroup until
+    29 Dec 2026, an ActivityNodeGroup pre-5.6.0). attributes['group_kind']
     must still be 'struttura' for AC-2 palette lookup."""
     from s3dgraphy.sync.graph_projector import GraphProjector
     sito = _read_sito(mini_volterra)
@@ -72,19 +73,17 @@ def test_groups_arg_materializes_locationnodegroup_for_struttura(
     # the place chain also gives the saggio/area its LocationNodeGroup
     # (kind study, loc::area::…), whatever `groups` says
     groups = [n for n in graph.nodes
-              if type(n).__name__ == "LocationNodeGroup"
-              and n.attributes.get("group_kind") == "struttura"]
-    assert len(groups) >= 1
-    # struttura → kind="functional" per spec mapping table
-    assert all(getattr(g, "kind", None) == "functional" for g in groups)
+              if type(n).__name__ == "FunctionalUnitNodeGroup"]
+    # one node: the importer's own became the group
+    assert len(groups) == 1
     g = groups[0]
     attrs = getattr(g, "attributes", None) or {}
     assert attrs.get("group_kind") == "struttura"
 
 
-def test_groups_arg_adds_is_in_location_edges_for_struttura(mini_volterra):
-    """AI07 update: edges from each US member to its struttura group
-    are now is_in_location (was is_in_activity pre-5.6.0)."""
+def test_groups_arg_adds_is_in_functional_unit_edges_for_struttura(mini_volterra):
+    """MICRO-PYA5: edges from each US member to its struttura group are
+    is_in_functional_unit, one each (is_in_location until 29 Dec 2026)."""
     from s3dgraphy.sync.graph_projector import GraphProjector
     sito = _read_sito(mini_volterra)
     _seed(mini_volterra, sito, "struttura", "basilica", 3)
@@ -92,11 +91,12 @@ def test_groups_arg_adds_is_in_location_edges_for_struttura(mini_volterra):
     graph = GraphProjector().populate_graph(
         mini_volterra, sito=sito, groups=["struttura"])
     group_ids = {n.node_id for n in graph.nodes
-                 if type(n).__name__ == "LocationNodeGroup"}
+                 if type(n).__name__ == "FunctionalUnitNodeGroup"}
     rel_edges = [e for e in graph.edges
                  if getattr(e, "edge_target", None) in group_ids
-                 and getattr(e, "edge_type", "") == "is_in_location"]
-    assert len(rel_edges) >= 3
+                 and getattr(e, "edge_type", "") == "is_in_functional_unit"]
+    assert len(rel_edges) == 3
+    assert all("is_primary" in e.attributes for e in rel_edges)
 
 
 def test_export_with_groups_emits_yed_folder_node(mini_volterra, tmp_path):

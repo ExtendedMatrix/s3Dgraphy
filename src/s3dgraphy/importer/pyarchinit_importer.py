@@ -21,7 +21,8 @@ def _settings_of(mapping) -> Dict[str, Any]:
     return source_settings(mapping or {}) or {}
 from ..utils.utils import apply_legacy_kind, get_stratigraphic_node_class
 from ..multigraph.multigraph import multi_graph_manager
-from ..mappings import row_rules
+from ..mappings import row_rules, source_lists
+from ..terms import clear_term
 from . import table_records
 from ..value_range import drop_range, set_range
 
@@ -162,6 +163,9 @@ class PyArchInitImporter(BaseImporter):
         #: author_name, orcid}]
         self.persons_merged: List[Dict[str, Any]] = []
 
+        #: MICRO-PYA5 · the lists of the source in SKOS, opened at the first
+        #: column that names one
+        self._list_lookup: Optional[source_lists.Lookup] = None
         # (sito, area, us) → node id of every row imported or enriched: the
         # key a pyArchInit layer (pyunitastratigrafiche) names a unit by
         self._unit_index: Dict[Tuple[str, str, str], str] = {}
@@ -648,7 +652,9 @@ class PyArchInitImporter(BaseImporter):
         # unit's kind) are read by row_rules, the same for the way back. A
         # property is made only for a cell that says something; a 0 is a value.
         own = None
-        for item in row_rules.property_rows(self._columns_for(strat_node), row_dict):
+        columns, to_concepts = self._columns_for(strat_node), []
+        for item in row_rules.property_rows(columns, row_dict):
+            listed = columns.get(item["column"])
             property_id = f"{strat_node.node_id}_{item['suffix']}"
             existing_prop = self.graph.find_node_by_id(property_id)
             if (existing_prop is None and self._use_existing_graph
@@ -662,7 +668,12 @@ class PyArchInitImporter(BaseImporter):
             if existing_prop is not None:
                 if self.overwrite:
                     drop_range(existing_prop)
+                    was = existing_prop.value
                     self._write_property(existing_prop, item)
+                    if item["value"] is not None:
+                        if existing_prop.value != was:
+                            clear_term(existing_prop)    # the concept of the older word
+                        to_concepts.append((existing_prop, listed, item["value"]))
                 continue
             property_node = PropertyNode(
                 node_id=property_id, name=item["name"],
@@ -670,12 +681,24 @@ class PyArchInitImporter(BaseImporter):
                 property_type=quale_of.get(item["name"].lower(), item["name"]),
                 data={"unit": item["unit"]} if item.get("unit") else None)
             self._write_property(property_node, item)
+            to_concepts.append((property_node, listed, item["value"]))
             self.graph.add_node(property_node)
             edge_id = f"{strat_node.node_id}_has_property_{property_id}"
             if not self.graph.find_edge_by_id(edge_id):
                 self.graph.add_edge(
                     edge_id=edge_id, edge_source=strat_node.node_id,
                     edge_target=property_id, edge_type="has_property")
+        # MICRO-PYA5 · the word chosen from a list, tied to its concept
+        if any(source_lists.scheme_of(c) for _p, c, _w in to_concepts):
+            if self._list_lookup is None:
+                self._list_lookup = source_lists.Lookup()
+            self._list_lookup.row(to_concepts)
+
+    @property
+    def list_report(self) -> Dict[str, Dict[str, Any]]:
+        """``{scheme: {code, name, found, unknown, ambiguous, absent}}`` — the
+        values of the columns with a list, by what became of them."""
+        return self._list_lookup.report if self._list_lookup else {}
 
     @staticmethod
     def _write_property(prop: PropertyNode, item: Dict[str, Any]) -> None:
@@ -856,8 +879,11 @@ class PyArchInitImporter(BaseImporter):
         if not excluded:
             return
         counts = self.__dict__.setdefault('excluded_counts', {})
+        # an older field read in place of the empty one that replaced it
+        # (when_empty) did travel
+        read = row_rules.read_when_empty(self.mapping.get('column_mappings') or {}, row_dict)
         for col in excluded:
-            if str(col).startswith('_'):
+            if str(col).startswith('_') or col in read:
                 continue
             value = row_dict.get(col)
             if value is not None and str(value).strip() not in ('', '[]'):
@@ -1451,6 +1477,13 @@ class PyArchInitImporter(BaseImporter):
                 raise ValueError("Table name not specified in mapping configuration")
             
             # print(f"\nReading from table: {table_name}")
+            if table_settings.get('reader') not in (None, table_records.READER):
+                # MICRO-PYA5 · read as units, the rows of a table nobody here
+                # knows how to read would become units nobody dug
+                self.warnings.append(
+                    f"{table_name}: not read — table_settings.reader "
+                    f"{table_settings['reader']!r} is not known to this version of s3Dgraphy")
+                return self.graph
 
             # Validate table_name against the mapping: it comes from the
             # JSON, not from the user, but we still refuse anything that
@@ -1533,6 +1566,8 @@ class PyArchInitImporter(BaseImporter):
                         f"{c} ({n} rows)" for c, n in sorted(counts.items())))
 
             self.warnings.extend(self._sample_word_lines())
+            if self._list_lookup is not None:
+                self.warnings.extend(self._list_lookup.lines())
 
             self._read_footprints(conn)
             self._finish_relative_chronology("imported")

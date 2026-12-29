@@ -75,6 +75,7 @@ import ast
 import re
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from .mappings import row_rules
+from .mappings.source_lists import Words
 from .value_range import own_value, range_of, shown_value
 
 #: The place columns of us_table that the importer maps to LocationNodeGroup.
@@ -643,6 +644,9 @@ class RowReader:
 
     def __init__(self, graph, mapping: Optional[Dict[str, Any]] = None) -> None:
         self.graph = graph
+        #: the word a value of a list goes back as (``words.lang``: the
+        #: language of the database, MICRO-PYA5); as it is, by default
+        self.words = Words()
         #: the mapping whose rules are reversed (the registry's by default)
         self.mapping: Dict[str, Any] = _mapping() if mapping is None else mapping
         mapping = self.mapping
@@ -750,7 +754,10 @@ class RowReader:
                 items: List[str] = []
                 for prop in mine:
                     # an older graph has the whole cell in one property
-                    items += [i for i in row_rules.cell_items(_said(prop)) if i not in items]
+                    said = row_rules.cell_items(_said(prop))
+                    if len(said) == 1:
+                        said = [self.words.of(prop, cfg, said[0])]
+                    items += [i for i in said if i not in items]
                 if items:
                     found[col] = row_rules.write_items(items, as_list=True)
                 continue
@@ -762,7 +769,7 @@ class RowReader:
                     if value == own_value(prop):
                         value = None          # the two are one: no text of its own
                 else:
-                    value = _said(prop)
+                    value = self.words.of(prop, cfg, _said(prop))
                 if value not in (None, ""):
                     found[col] = str(value)
                     break
@@ -800,6 +807,12 @@ class RowReader:
                 name = str(getattr(grp, "name", "") or "").strip()
                 if name and name not in names:
                     names.append(name)
+            if not names:
+                # the grouping of the synchronisation made ``struttura`` a place
+                # of kind functional until MICRO-PYA5: such a graph is still read
+                names = [str(p.name).strip() for p in self._targets(
+                    node, "is_in_location", "LocationNodeGroup")
+                    if legacy_value(p, "group_kind") == col and str(p.name or "").strip()]
             if names:
                 sep = cfg.get("separator")
                 found[col] = row_rules.write_items(names, as_list=False, separator=sep) \
@@ -852,10 +865,17 @@ class RowReader:
                         as_list=row_rules.is_list_cell(old), separator=sep)
             elif cfg.get("cell_format") == "list" or (
                     sep and cfg.get("node_type") in row_rules.GROUP_EDGES):
+                if cfg.get("cell_format") == "list":
+                    # a term the cell already says in its own language stays so
+                    row[col] = row_rules.write_items(list(dict.fromkeys(
+                        next((o for o in row_rules.cell_items(old)
+                              if self.words.same(cfg, o, i)), i)
+                        for i in row_rules.cell_items(row[col]))), as_list=True)
                 if set(row_rules.cell_items(old, sep)) == set(
                         row_rules.cell_items(row[col], sep)):
                     row[col] = old
-            elif row_rules.makes_property(cfg) and _same_number(old, row[col]):
+            elif row_rules.makes_property(cfg) and (
+                    _same_number(old, row[col]) or self.words.same(cfg, old, row[col])):
                 row[col] = old
             elif cfg.get("node_type") == "LocationNodeGroup" and \
                     str(old).strip() == str(row[col]).strip():

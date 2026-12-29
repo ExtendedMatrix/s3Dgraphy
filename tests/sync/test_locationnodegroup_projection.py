@@ -55,10 +55,9 @@ def _populate_dim(db_path: Path, sito: str, dim: str, value: str = "GroupX"):
 
 
 @pytest.mark.parametrize("dim,expected_kind", [
-    ("struttura", "functional"),
     ("ambient", "functional"),
 ])
-def test_struttura_emits_locationnodegroup_kind_functional(
+def test_ambient_emits_locationnodegroup_kind_functional(
         prepared_db, dim, expected_kind):
     sito = _read_sito(prepared_db)
     _populate_dim(prepared_db, sito, dim, "Basilica")
@@ -72,6 +71,18 @@ def test_struttura_emits_locationnodegroup_kind_functional(
             and n.attributes.get("group_kind") == dim]
     assert len(locs) >= 1
     assert all(loc.kind == expected_kind for loc in locs)
+
+
+def test_struttura_emits_the_work(prepared_db):
+    """MICRO-PYA5 (E.D., 29 Dec 2026): the grouping follows the mapping — the
+    WORK, no longer a place of kind functional."""
+    sito = _read_sito(prepared_db)
+    _populate_dim(prepared_db, sito, "struttura", "Basilica")
+    graph = GraphProjector().populate_graph(db_path=prepared_db, sito=sito,
+                                            groups=["struttura"])
+    made = [n for n in graph.nodes if n.attributes.get("group_kind") == "struttura"]
+    assert [type(n).__name__ for n in made] == ["FunctionalUnitNodeGroup"]
+    assert made[0].name == "Basilica"
 
 
 @pytest.mark.parametrize("dim", ["area", "settore", "saggio", "quad_par"])

@@ -30,6 +30,8 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from ..importer import table_records as tr
 from ..mappings import compose, row_rules
+from ..mappings.authoring import newer_grammar
+from ..mappings.source_lists import Words, database_language
 
 
 @dataclass
@@ -46,6 +48,7 @@ class TableReport:
     unsaid: List[Dict[str, Any]] = field(default_factory=list)
     new: List[str] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
+    warnings: List[str] = field(default_factory=list)
     dry_run: bool = False
 
 
@@ -58,6 +61,7 @@ class RecordReader:
 
     def __init__(self, graph, mapping: Dict[str, Any], importer) -> None:
         self.graph, self.mapping, self.importer = graph, mapping, importer
+        self.words = Words()
         self.columns = tr.columns_of(mapping)
         self._out: Dict[str, List[Any]] = {}
         self._in: Dict[str, List[Any]] = {}
@@ -151,9 +155,13 @@ class RecordReader:
     def _property(self, col, cfg, node, raw) -> Dict[str, Any]:
         props = self.properties(node, str(cfg["property_name"]))
         if cfg.get("cell_format") == "list":
-            terms = [str(p.value) for p in props]
+            terms = [str(self.words.of(p, cfg, p.value)) for p in props]
             cell = raw.get(col)
-            if set(terms) == set(row_rules.cell_items(cell)):
+            had = row_rules.cell_items(cell)
+            # a term the cell already says in its own language stays so
+            terms = list(dict.fromkeys(next(
+                (o for o in had if self.words.same(cfg, o, t)), t) for t in terms))
+            if set(terms) == set(had):
                 return {col: None if row_rules.is_empty(cell) else cell}
             rows = row_rules._literal(cell) or []
             if any(isinstance(r, (list, tuple)) and len(r) > 1 for r in rows):
@@ -171,7 +179,8 @@ class RecordReader:
         if cfg.get("property_part") == "description":
             text = getattr(prop, "description", "") or ""
             return {col: None if text == str(prop.value) else text}
-        return {col: prop.value}
+        word = self.words.of(prop, cfg, prop.value)
+        return {col: raw[col] if self.words.same(cfg, raw.get(col), word) else word}
 
     def _measures(self, col, cfg, node, raw) -> Dict[str, Any]:
         """The cell with the numbers of the graph: a measure keeps its row."""
@@ -364,22 +373,32 @@ class TableIngestor:
         return importer, rows, pairs
 
     def _in_graph(self, graph, node, row: Dict[str, Any]):
-        found = graph.find_node_by_id(node.node_id)
+        found = graph.find_node_by_id(node.node_id) or tr.grouped_as(graph, node.node_id)
         same_as = tr.settings_of(self.mapping).get("same_as")
         if found is None and same_as:
             found = graph.find_node_by_id(tr.fill_template(str(same_as), row, node.name))
         return found
 
     def update(self, graph, db: Any, *, site: Optional[str] = None, dry_run: bool = False,
-               clear: bool = False, insert: Iterable[str] = ()) -> TableReport:
+               clear: bool = False, insert: Iterable[str] = (),
+               language: Optional[str] = None) -> TableReport:
         """Write what changed. ``db`` is what the sync takes (a path as
         ``sqlite:///…``, an engine, pyArchInit's db manager); ``site`` limits it
-        to the rows of one site."""
+        to the rows of one site. ``language`` is the one the database is written
+        in: a value tied to a concept of its list goes back as the word of that
+        language (not given: the language of the database's thesaurus, when it
+        has one only; else the word of the graph)."""
         from sqlalchemy import inspect, text
         from ._db_handle import _resolve_db_handle
         handle = _resolve_db_handle(db)
         table = str(tr.settings_of(self.mapping)["table_name"])
         report = TableReport(table=table, dry_run=dry_run)
+        newer = newer_grammar(self.mapping)
+        if newer:
+            report.warnings.append(newer)
+        if language is None:
+            with handle.engine.connect() as conn:
+                language = database_language(conn)
         key = (inspect(handle.engine).get_pk_constraint(table) or {}).get(
             "constrained_columns") or []
         if len(key) != 1:
@@ -397,6 +416,7 @@ class TableIngestor:
         report.rows = len(rows)
         was = RecordReader(importer.graph, self.mapping, importer)
         now = RecordReader(graph, self.mapping, importer)
+        now.words = Words(language)
         columns = set(rows[0]) if rows else {
             c["name"] for c in inspect(handle.engine).get_columns(table)}
         matched, writes = set(), []

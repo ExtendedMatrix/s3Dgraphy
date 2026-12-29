@@ -210,14 +210,13 @@ def test_attivita_resolves_to_activitynodegroup_no_kind():
     assert kind is None
 
 
-def test_struttura_ambient_resolve_to_locationnodegroup_functional():
+def test_ambient_is_a_place_and_struttura_the_work():
     from s3dgraphy.sync.group_projector import (
         _resolve_node_class_and_kind,
     )
-    for dim in ("struttura", "ambient"):
-        cls, kind = _resolve_node_class_and_kind(dim)
-        assert cls == "LocationNodeGroup"
-        assert kind == "functional"
+    assert _resolve_node_class_and_kind("ambient") == ("LocationNodeGroup", "functional")
+    # MICRO-PYA5: as the mapping reads the column
+    assert _resolve_node_class_and_kind("struttura") == ("FunctionalUnitNodeGroup", None)
 
 
 def test_area_settore_saggio_quad_par_resolve_to_locationnodegroup_study():

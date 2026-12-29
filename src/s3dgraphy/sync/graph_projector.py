@@ -1233,8 +1233,10 @@ class GraphProjector:
     def _merge_groups(self, graph, db_path, sito, dimensions,
                       primary_priority=None):
         """Materialize group nodes per dimension. AI07: dispatch per
-        dimension — 6 spatial dims → LocationNodeGroup + is_in_location,
-        attivita → ActivityNodeGroup + is_in_activity (unchanged).
+        dimension — the spatial ones → LocationNodeGroup + is_in_location,
+        attivita → ActivityNodeGroup + is_in_activity, struttura →
+        FunctionalUnitNodeGroup + is_in_functional_unit (the mapping's own
+        reading, MICRO-PYA5).
 
         primary_priority: list[str] of dimension names ordered from highest
         to lowest priority for is_primary selection. None = use
@@ -1253,8 +1255,9 @@ class GraphProjector:
 
         # AI07: lazy import both classes from the vendored 0.1.41
         from s3dgraphy.nodes.group_node import (
-            ActivityNodeGroup, LocationNodeGroup,
+            ActivityNodeGroup, FunctionalUnitNodeGroup, LocationNodeGroup,
         )
+        from ..mappings.row_rules import GROUP_EDGES, slug
 
         # Build node_uuid → node_id map (unchanged from AI06)
         node_uuid_to_id: dict = {}
@@ -1305,12 +1308,14 @@ class GraphProjector:
                 )
                 edge_type = "is_in_location"
             else:
-                node = ActivityNodeGroup(
+                klass = (FunctionalUnitNodeGroup
+                         if spec.node_class == "FunctionalUnitNodeGroup" else ActivityNodeGroup)
+                node = klass(
                     node_id=spec.group_uuid,
                     name=spec.name,
                     description=spec.description or "",
                 )
-                edge_type = "is_in_activity"
+                edge_type = GROUP_EDGES[klass.__name__]
 
             # Carry pyarchinit metadata as attributes (round-trip). An
             # update, not an assignment: the constructor already put
@@ -1353,8 +1358,8 @@ class GraphProjector:
                           {m["us_id"] for m in memberships
                            if m["group_uuid"] == group.node_id})
         # MICRO-PYA1 (E.D., 29 Dec 2026): the same for the activity, since
-        # the mapping's ``attivita`` makes an ActivityNodeGroup of its own
-        from ..mappings.row_rules import slug
+        # the mapping's ``attivita`` makes an ActivityNodeGroup of its own — and,
+        # since MICRO-PYA5, for the work of ``struttura``
         for spec in specs:
             if spec.node_class == "LocationNodeGroup" or not spec.group_kind:
                 continue
@@ -1362,7 +1367,7 @@ class GraphProjector:
                           spec.group_uuid,
                           {m["us_id"] for m in memberships
                            if m["group_uuid"] == spec.group_uuid},
-                          edge_type="is_in_activity")
+                          edge_type=GROUP_EDGES.get(spec.node_class, "is_in_activity"))
 
         # AI07: compute is_primary per US using priority order
         priority = primary_priority or DEFAULT_PRIMARY_PRIORITY

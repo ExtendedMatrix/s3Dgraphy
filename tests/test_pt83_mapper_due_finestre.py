@@ -26,8 +26,8 @@ def pya():
 
 
 def test_grammar_is_1_7_and_the_shipped_mappings_carry_it(pya):
-    assert SCHEMA_VERSION == "1.10"  # PT94: compose; PT85: also
-    assert pya["_validated_against"]["schema_version"] == "1.10"  # PT94
+    assert SCHEMA_VERSION == "1.11"  # PYA5; PT94: compose; PT85: also
+    assert pya["_validated_against"]["schema_version"] == "1.11"  # PYA5; PT94
     assert not [w for w in check_stamp(pya) if "grammar" in w]
 
 
@@ -35,14 +35,15 @@ def test_the_counters_are_the_notes_not_closed_by_status(pya):
     # 1.6.9 was 9 · 44 · 15 · 31; 1.6.10 adds the voice «Uguale a», to validate;
     # 1.7.0 (MICRO-PT94): Enzo's description on the 131 columns (certain) and
     # the columns reviewed in his words — 141 · 57 · 33 · 32;
-    # 1.6.12 (MICRO-PYA1): E.D.'s decisions of 29 Dec close what they answer
-    assert D.note_counts(pya) == {"certain": 185, "uncertain": 46, "to_validate": 27, "missing": 21}
+    # 1.6.12 (MICRO-PYA1): E.D.'s decisions of 29 Dec close what they answer;
+    # 1.6.14 (MICRO-PYA5): organici and inorganici decided, read when the new ones are empty
+    assert D.note_counts(pya) == {"certain": 189, "uncertain": 46, "to_validate": 25, "missing": 21}
     old = copy.deepcopy(pya)
     del old["column_mappings"]["rapporti"]["voices"]
-    assert D.note_counts(old) == {"certain": 185, "uncertain": 46, "to_validate": 26, "missing": 21}
+    assert D.note_counts(old) == {"certain": 189, "uncertain": 46, "to_validate": 24, "missing": 21}
     closed = copy.deepcopy(pya)
     closed["column_mappings"]["rapporti"]["voices"]["Uguale a"]["notes"][0]["closed"] = "2026-12-20"
-    assert D.note_counts(closed)["to_validate"] == 26
+    assert D.note_counts(closed)["to_validate"] == 24
 
 
 def test_the_band_lists_the_voices_of_rapporti_once_with_their_edge(pya):

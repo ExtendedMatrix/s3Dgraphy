@@ -13,6 +13,10 @@ them imports the column as before):
     The column is the DESCRIPTION of the PropertyNode another column gives the
     value of (``interpretazione`` → the interpretation, on ``definition``:
     :mod:`s3dgraphy.definition`).
+``when_empty``: ``["organici"]`` (grammar 1.11, MICRO-PYA5)
+    The columns read, in order, when this one is empty: the older fields it
+    replaced. The value is this column's, with its quale and its list; the way
+    back writes this column, never the older ones.
 ``unit``: the unit of the value, written as ``data.unit`` (MICRO-PYA2).
 ``cell_format``: ``"list"`` | ``"measures"`` (:mod:`s3dgraphy.importer.table_records`)
     The cell is a list, one item per row of the source's table
@@ -38,7 +42,8 @@ import ast
 import re
 from typing import Any, Dict, List, Optional
 
-KEYS = ("range_limit", "property_part", "cell_format", "code_pattern", "by_unit_kind")
+KEYS = ("range_limit", "property_part", "cell_format", "code_pattern", "by_unit_kind",
+        "when_empty")
 UNIT_KINDS = ("masonry", "coating")
 
 #: group node type → the edge from the unit to it
@@ -140,26 +145,50 @@ def number_or_text(value: Any) -> Any:
         return str(value).strip()
 
 
+def cell_of(column: Any, col: str, row: Dict[str, Any]) -> Any:
+    """The cell a column is read from: its own, or, when it is empty, the first
+    of its ``when_empty`` that is not."""
+    value = row.get(col)
+    if is_empty(value) and isinstance(column, dict):
+        for older in column.get("when_empty") or ():
+            if not is_empty(row.get(older)):
+                return row[older]
+    return value
+
+
+def read_when_empty(columns: Dict[str, Any], row: Dict[str, Any]) -> set:
+    """The older columns this row was read from (``when_empty``)."""
+    out = set()
+    for col, column in (columns or {}).items():
+        if isinstance(column, dict) and column.get("when_empty") and is_empty(row.get(col)):
+            out |= {o for o in column["when_empty"] if not is_empty(row.get(o))}
+    return out
+
+
 def property_rows(columns: Dict[str, Any], row: Dict[str, Any]) -> List[Dict[str, Any]]:
     """The PropertyNodes a row gives its unit, in the order of the file:
-    ``[{suffix, name, value, description, range}]`` — ``suffix`` ends the id
+    ``[{suffix, name, value, description, range, unit, column}]`` — ``suffix``
+    ends the id, ``column`` is the one the value is of
     (``<unit>_<suffix>``), ``description`` is None when the row gives none
     (it then mirrors the value), ``range`` is None for a plain value."""
     out: Dict[str, Dict[str, Any]] = {}
 
     def item(suffix: str, name: str) -> Dict[str, Any]:
         return out.setdefault(suffix, {"suffix": suffix, "name": name, "value": None,
-                                       "description": None, "range": None, "unit": None})
+                                       "description": None, "range": None, "unit": None,
+                                       "column": None})
 
     for col, column in (columns or {}).items():
-        if not makes_property(column) or is_empty(row.get(col)):
+        if not makes_property(column):
             continue
-        value, name = row[col], str(column["property_name"])
+        value, name = cell_of(column, col, row), str(column["property_name"])
+        if is_empty(value):
+            continue
         if column.get("unit") and column.get("cell_format") != "list":
             item(name, name)["unit"] = str(column["unit"])
         if column.get("cell_format") == "list":
             for term in cell_items(value):
-                item(f"{name}_{slug(term) or term}", name)["value"] = term
+                item(f"{name}_{slug(term) or term}", name).update(value=term, column=col)
         elif column.get("range_limit") in ("min", "max"):
             one = item(name, name)
             one["range"] = {**(one["range"] or {}),
@@ -167,7 +196,7 @@ def property_rows(columns: Dict[str, Any], row: Dict[str, Any]) -> List[Dict[str
         elif column.get("property_part") == "description":
             item(name, name)["description"] = str(value)
         else:
-            item(name, name)["value"] = str(value)
+            item(name, name).update(value=str(value), column=col)
     return list(out.values())
 
 
@@ -208,6 +237,18 @@ def check(name: str, column: Dict[str, Any], columns: Dict[str, Any],
             and isinstance(column["measures"].get("value"), int)):
         errors.append(f"{where}: cell_format measures goes with measures {{name, value, "
                       f"unit?, qualia}}, name and value the positions in each row of the cell")
+    if "when_empty" in column:
+        older = column["when_empty"]
+        if not isinstance(older, list) or not older or not all(
+                isinstance(o, str) and o and o != name for o in older):
+            errors.append(f"{where}: when_empty is a list of the older columns read when "
+                          f"this one is empty")
+        elif any(o in columns for o in older):
+            errors.append(f"{where}: when_empty reads "
+                          f"{', '.join(o for o in older if o in columns)}, which the mapping "
+                          f"reads on its own: an older column belongs to excluded_columns")
+        if not makes_property(column):
+            errors.append(f"{where}: when_empty is of a column with property_name")
     if "code_pattern" in column:
         try:
             re.compile(str(column["code_pattern"]))

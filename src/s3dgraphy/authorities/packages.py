@@ -87,6 +87,8 @@ INDEX_VERSION = 1
 _SKOS = "http://www.w3.org/2004/02/skos/core#"
 _RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
 _RDFS = "http://www.w3.org/2000/01/rdf-schema#"
+_OWL_DEPRECATED = "http://www.w3.org/2002/07/owl#deprecated"
+_REPLACED_BY = "http://purl.org/dc/terms/isReplacedBy"
 _XML_LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 
 
@@ -175,7 +177,7 @@ def _concept(store: Dict[str, Dict[str, Any]], uri: str) -> Dict[str, Any]:
     c = store.get(uri)
     if c is None:
         c = store[uri] = {"pref": {}, "alt": {}, "broader": [], "narrower": [], "typed": False,
-                          "label": {}}
+                          "label": {}, "in_scheme": [], "deprecated": False, "replaced_by": []}
     return c
 
 
@@ -205,6 +207,9 @@ def _statement(store, s, p, o, lang, literal) -> None:
         if o == _SKOS + "Concept":
             _concept(store, s)["typed"] = True
         return
+    if p == _OWL_DEPRECATED:
+        _concept(store, s)["deprecated"] = str(o).strip().lower() in ("true", "1")
+        return
     if literal:
         key = {_SKOS + "prefLabel": "pref", _SKOS + "altLabel": "alt",
                _SKOS + "hiddenLabel": "alt", _RDFS + "label": "label"}.get(p)
@@ -215,6 +220,10 @@ def _statement(store, s, p, o, lang, literal) -> None:
         _concept(store, s)["broader"].append(o)
     elif p == _SKOS + "narrower":
         _concept(store, s)["narrower"].append(o)
+    elif p == _SKOS + "inScheme":
+        _concept(store, s)["in_scheme"].append(o)
+    elif p == _REPLACED_BY:
+        _concept(store, s)["replaced_by"].append(o)
 
 
 def _parse_rdfxml(data: bytes, store) -> None:
@@ -278,7 +287,9 @@ def _parse_rdflib(data: bytes, fmt: str, store) -> None:
 
 def parse_skos(data: bytes, fmt: str, *,
                broader_prefix_map: Optional[Mapping[str, str]] = None) -> Dict[str, Dict[str, Any]]:
-    """``{uri: {pref, alt, broader}}`` of every concept in a SKOS source.
+    """``{uri: {pref, alt, broader}}`` of every concept in a SKOS source, with
+    ``in_scheme`` (the ``skos:inScheme`` it declares), ``deprecated`` and
+    ``replaced_by`` (``owl:deprecated``, ``dct:isReplacedBy``) when it has them.
 
     A concept is what is typed ``skos:Concept`` or carries a ``skos:prefLabel``.
     ``rdfs:label`` stands in for a missing preferred label. ``broader`` keeps
@@ -318,6 +329,13 @@ def parse_skos(data: bytes, fmt: str, *,
             entry["alt"] = alt
         if parents[u]:
             entry["broader"] = sorted(parents[u])
+        # MICRO-PYA5 · the list a concept is of, and a concept withdrawn
+        if c["in_scheme"]:
+            entry["in_scheme"] = sorted(set(c["in_scheme"]))
+        if c["deprecated"]:
+            entry["deprecated"] = True
+        if c["replaced_by"]:
+            entry["replaced_by"] = sorted(set(c["replaced_by"]))
         out[u] = entry
     return out
 
@@ -364,6 +382,8 @@ def compile_index(manifest: Mapping[str, Any], data: bytes) -> Dict[str, Any]:
         "source_sha256": hashlib.sha256(data).hexdigest(),
         "compiled_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "languages": sorted(l for l in langs if l),
+        # the schemes the source holds: one file may carry many lists
+        "schemes": sorted({s for c in concepts.values() for s in c.get("in_scheme") or ()}),
         "concepts": concepts,
         "labels": {k: sorted(set(v)) for k, v in sorted(labels.items())},
     }
@@ -683,6 +703,8 @@ def _write(m: Dict[str, Any], data: Optional[bytes], origin: str, *, local: bool
                                             encoding="utf-8")
             if not m.get("languages"):
                 m["languages"] = index["languages"]
+            if index["schemes"]:
+                m["schemes"] = index["schemes"]
         (tmp / "manifest.json").write_text(json.dumps(m, ensure_ascii=False, indent=2, sort_keys=True),
                                            encoding="utf-8")
         if final.exists():
@@ -846,6 +868,8 @@ def _summary(folder: Path) -> Dict[str, Any]:
     out["owner"] = m.get("owner") or owner_of(m.get("scheme"), m.get("tier"))
     out["copy_of"] = m.get("copy_of")
     out["sha256"] = _digest_of(m)
+    if m.get("schemes"):
+        out["schemes"] = list(m["schemes"])
     if m.get("fetch"):
         out["fetch"] = {k: v for k, v in m["fetch"].items() if k in ("url", "terms", "digest")}
     if problem:

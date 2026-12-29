@@ -81,14 +81,14 @@ def test_group_spec_groups_round_trip_kind(tmp_path):
     from tests.sync._uuid_backfill import add_columns, backfill_uuids
     add_columns(db); backfill_uuids(db)
     conn = sqlite3.connect(db)
-    conn.execute("UPDATE us_table SET struttura='basilica' WHERE sito='TestSite'")
+    conn.execute("UPDATE us_table SET ambient='basilica' WHERE sito='TestSite'")
     conn.commit(); conn.close()
 
     graph = GraphProjector().populate_graph(db, sito="TestSite",
-                                            groups=["struttura"])
+                                            groups=["ambient"])
     groups = [n for n in graph.nodes
               if isinstance(n, LocationNodeGroup)
-              and n.attributes.get("group_kind") == "struttura"]
+              and n.attributes.get("group_kind") == "ambient"]
     assert groups
     doc, back = _round_trip(graph, tmp_path)
     for n in groups:

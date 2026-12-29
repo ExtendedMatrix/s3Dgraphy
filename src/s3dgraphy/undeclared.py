@@ -17,9 +17,11 @@ A key is NOT reported when it is
   type or on one it descends from;
 * technical (:data:`TECHNICAL_KEYS`): the identity, the clocks of the
   synchronisation, the drawing of a GraphML;
-* written by this library itself (:data:`LIBRARY_KEYS`): known to every tool
-  that uses it, although the datamodel does not list it yet. The table is the
-  debt towards the datamodel, in one place;
+* technical for its type: a ``technical_keys`` entry of the node datamodel, on
+  the type or on one it descends from (MICRO-PYA5, node datamodel 1.6.108). It
+  says nothing about the thing: identity, bookkeeping of a synchronisation,
+  facts of a file, drawing, how a tool computed. :data:`LIBRARY_KEYS` is the
+  reading of those entries, not a second list;
 * of an extension: a name with a prefix (``simx:mass``; ``pyarchinit.saggio``,
   which the group projector writes), or any key of a node whose type is not of
   this datamodel.
@@ -49,65 +51,26 @@ TECHNICAL_KEYS: FrozenSet[str] = frozenset({
     "node_uuid", "entity_uuid", "importer_id", "original_id", "original_emid",
     "graph_id", "field_clocks", "injected_by", "_aux_overrides", "aux_volatile"})
 
-#: class (and what descends from it) → the keys this library writes or reads and
-#: the datamodel does not list. MEASURED on 29 Dec 2026 on the whole suite and on
-#: the em.json files of the EM repositories: a key goes away from here when the
-#: datamodel declares it.
-LIBRARY_KEYS: Dict[str, Tuple[str, ...]] = {
-    "ActivityNodeGroup": ("group_kind", "group_uuid", "sito"),
-    "AnnotationRegionNode": ("on_mesh", "points", "rect"),
-    "AuthorNode": ("attributed_at", "attributed_by", "role", "sito"),
-    "CombinerNode": ("former_name", "purpose"),
-    "CommentNode": ("note_drawing",),
-    "DTCAcquisitionNode": ("acquisition", "agent", "aligned_in_project", "camera",
-        "crs", "date_first", "date_last", "device", "enabled_in_project",
-        "focal_length", "folder", "folders", "in_project", "license", "member_count",
-        "method", "operator", "record_id", "record_url", "repo_id", "resolution",
-        "retrieved_at", "rights_holder", "sensor", "source_project", "taken_from",
-        "taken_to", "tool"),
-    "DTCDeviceNode": ("distinguishes",),
-    "DTCProcessNode": ("act_name", "duration_s", "image_count", "mode", "notes",
-        "performed_at", "tool"),
-    "DocumentNode": ("absolute_time_start", "author", "certainty_class",
-        "content_nature", "date", "em_canonical_document", "former_name", "geometry",
-        "instances", "is_canonical", "role", "year"),
-    "EmbargoNode": ("attributed_at", "attributed_by", "sito", "until_date"),
-    "EpochNode": ("cron_finale", "cron_iniziale", "datazione_estesa", "fase",
-        "periodo"),
-    "ExtractorNode": ("area_m2", "author", "extractor_type", "feature", "feature_key",
-        "former_name", "former_names", "geometry", "layer", "note", "offset_m",
-        "origin", "point_type", "purpose", "read_from", "result", "rule", "status", "x",
-        "y", "z"),
-    "FunctionalUnitNodeGroup": ("alternative_reading", "declared_evidence",
-        "declared_horizon", "revision", "row_v0", "sito_id", "where"),
-    "GraphNode": ("em_id", "hdto_role", "site_position"),
-    "HDTNode": ("hdt_registry", "hdt_status", "hdto_role", "heritage_entity_iri"),
-    "HeritageEntityNode": ("authority_refs", "entity_kind", "hdto_role"),
-    "LicenseNode": ("sito", "spdx_id"),
-    "LocationNodeGroup": ("group_kind", "group_uuid", "sito", "sito_id"),
-    "NarrativeNode": ("chapters", "license", "numbering", "template_id", "version"),
-    "PropertyNode": ("author", "calibration", "crs", "date", "family", "field",
-        "from_text", "key", "natural", "note", "order", "origin", "qualifier",
-        "remembered", "representation", "row_v0", "rule", "scheme", "to_text", "units"),
-    "RegistrationTransformNode": ("author", "crs", "date", "method", "rotation",
-        "scale", "translation"),
-    "RepresentationModelNode": ("is_tileset", "tileset_path"),
-    "ResourceFileNode": ("bbox", "bbox_wgs84", "companions", "crs", "frame",
-        "gis_format", "path", "raster", "residency", "size_bytes"),
-    "ResourceNode": ("access", "checksum_of", "copied_from_stamp", "dtc_kind",
-        "from_datablock", "gis_document", "locator", "master_unavailable", "media_type",
-        "member_count", "members_manifest", "missing", "origin", "preferred",
-        "primitives", "resource_type", "role", "size", "size_bytes", "stamp_asset",
-        "stamp_receipt"),
-    "StratigraphicNode": ("authority_refs", "former_name", "is_container"),
-    "StudyNode": ("authors", "date", "hdto_role"),
-    "TopographicUnitNode": ("declared_horizon", "note", "row_v0", "where"),
-}
-
-
 @lru_cache(maxsize=1)
 def _declared_by_class() -> Dict[str, FrozenSet[str]]:
     """``{class: keys}`` of the node datamodel, the class's own."""
+    return _keys_by_class("properties", "fields")
+
+
+@lru_cache(maxsize=1)
+def technical_keys() -> Dict[str, Tuple[str, ...]]:
+    """``{class: keys}`` the node datamodel declares as technical."""
+    return {c: tuple(sorted(k)) for c, k in _keys_by_class("technical_keys").items() if k}
+
+
+def __getattr__(name: str) -> Any:
+    # the table of PYA1 is now the reading of the datamodel (MICRO-PYA5)
+    if name == "LIBRARY_KEYS":
+        return technical_keys()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def _keys_by_class(*blocks: str) -> Dict[str, FrozenSet[str]]:
     doc = json.loads((files("s3dgraphy") / "JSON_config" / "s3Dgraphy_node_datamodel.json")
                      .read_text(encoding="utf-8"))
     found: Dict[str, set] = {}
@@ -117,7 +80,7 @@ def _declared_by_class() -> Dict[str, FrozenSet[str]]:
             return
         if isinstance(entry.get("class"), str):
             keys = found.setdefault(entry["class"], set())
-            for block in ("properties", "fields"):
+            for block in blocks:
                 rows = entry.get(block)
                 if isinstance(rows, dict):
                     # «removed.ts» declares the object «removed»
@@ -135,10 +98,10 @@ def _known(cls: type) -> FrozenSet[str]:
                                            GRAPHML_DRAWING_KEYS)
     keys = set(TECHNICAL_KEYS) | set(_LIFTED_ATTRS) | set(CALCULATED_KEYS) \
         | set(GRAPHML_DRAWING_KEYS) | {"name", "description"}
-    declared = _declared_by_class()
+    declared, technical = _declared_by_class(), technical_keys()
     for klass in cls.__mro__:
         keys |= declared.get(klass.__name__, frozenset())
-        keys |= set(LIBRARY_KEYS.get(klass.__name__, ()))
+        keys |= set(technical.get(klass.__name__, ()))
     return frozenset(keys)
 
 

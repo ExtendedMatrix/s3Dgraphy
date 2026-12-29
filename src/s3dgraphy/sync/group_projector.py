@@ -21,6 +21,7 @@ from typing import List, Optional
 
 from sqlalchemy import text
 
+from ..mappings.row_rules import cell_items
 from ._db_handle import _resolve_db_handle
 
 
@@ -43,15 +44,17 @@ _PYARCHINIT_GROUP_NAMESPACE = uuid.UUID(
 
 # AI07: dispatch table from pyarchinit dimension → (s3dgraphy node class, kind enum)
 _GROUP_KIND_TO_S3D: dict[str, tuple[str, str | None]] = {
-    # 6 spatial dimensions → LocationNodeGroup
+    # the spatial dimensions → LocationNodeGroup
     "area":      ("LocationNodeGroup", "study"),
     "settore":   ("LocationNodeGroup", "study"),
     "saggio":    ("LocationNodeGroup", "study"),
     "quad_par":  ("LocationNodeGroup", "study"),
-    "struttura": ("LocationNodeGroup", "functional"),
     "ambient":   ("LocationNodeGroup", "functional"),
     # attivita stays as ActivityNodeGroup (Q1 — Emanuel 2026-05-09)
     "attivita":  ("ActivityNodeGroup", None),
+    # struttura is the WORK, as the mapping reads it (MICRO-PYA5, E.D. 29 Dec
+    # 2026); until then it was a place of kind functional
+    "struttura": ("FunctionalUnitNodeGroup", None),
     # ad-hoc groups land as LocationNodeGroup with default kind=functional
     "adhoc":     ("LocationNodeGroup", "functional"),
     # toponym chain (computed by _emit_toponym_chain, not from us_table)
@@ -59,12 +62,27 @@ _GROUP_KIND_TO_S3D: dict[str, tuple[str, str | None]] = {
 }
 
 
+def _group_column(group_kind: str) -> dict:
+    """The mapping's entry of a grouping column, when it makes a GROUP (an
+    activity, a work): the grouping of the synchronisation follows it."""
+    from ..mappings.row_rules import GROUP_EDGES
+    from ..unit_row import _mapping
+    cfg = (_mapping().get("column_mappings") or {}).get(group_kind)
+    return cfg if isinstance(cfg, dict) and cfg.get("node_type") in GROUP_EDGES \
+        and not cfg.get("act_kind") else {}
+
+
 def _resolve_node_class_and_kind(group_kind: str) -> tuple[str, str | None]:
-    """AI07: map pyarchinit group_kind → (node_class, kind_enum).
+    """AI07: map pyarchinit group_kind → (node_class, kind_enum). The class of
+    a group is the mapping's; the table above is for the places, and for a
+    mapping that says nothing.
 
     Returns ("LocationNodeGroup", "functional") for unknown kinds — defensive
     default. Never raises.
     """
+    column = _group_column(group_kind)
+    if column:
+        return str(column["node_type"]), None
     return _GROUP_KIND_TO_S3D.get(group_kind, ("LocationNodeGroup", "functional"))
 
 
@@ -72,7 +90,7 @@ def _resolve_node_class_and_kind(group_kind: str) -> tuple[str, str | None]:
 class GroupSpec:
     """Pre-render specification of a group.
 
-    Resolved to ActivityNodeGroup or LocationNodeGroup by
+    Resolved to ActivityNodeGroup, FunctionalUnitNodeGroup or LocationNodeGroup by
     GraphProjector._merge_groups (AI07).
     """
     group_uuid: str
@@ -154,8 +172,11 @@ def build_groups_from_sql(
             ).fetchall()
             # Group by value
             buckets: dict = {}
+            # a cell may name several works: the mapping's separator tells them
+            separator = _group_column(dim).get("separator")
             for value, node_uuid in rows:
-                buckets.setdefault(str(value), []).append(node_uuid)
+                for name in (cell_items(value, separator) if separator else [str(value)]):
+                    buckets.setdefault(name, []).append(node_uuid)
             node_class, kind_enum = _resolve_node_class_and_kind(dim)
             for name, member_uuids in buckets.items():
                 # Deterministic UUID5 from (sito, dim, name)

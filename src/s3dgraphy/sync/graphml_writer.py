@@ -2057,8 +2057,10 @@ def export_graphml(
     # is class-agnostic — it reads attrs["group_kind"] for palette
     # lookup, and Group C's _merge_groups stamps that attribute on
     # both classes uniformly.
-    _GROUP_NODE_CLASSES = ("ActivityNodeGroup", "LocationNodeGroup")
-    _GROUP_EDGE_TYPES = ("is_in_activity", "is_in_location")
+    # MICRO-PYA5: and the work of ``struttura``.
+    _GROUP_NODE_CLASSES = ("ActivityNodeGroup", "LocationNodeGroup",
+                           "FunctionalUnitNodeGroup")
+    _GROUP_EDGE_TYPES = ("is_in_activity", "is_in_location", "is_in_functional_unit")
     _group_snapshot = [
         n for n in graph.nodes
         if type(n).__name__ in _GROUP_NODE_CLASSES
@@ -2097,7 +2099,9 @@ def export_graphml(
                 gattrs = getattr(gn, "attributes", None) or {}
                 _us_other_locations.setdefault(edge.edge_source, []).append({
                     "name": gattrs.get("name") or getattr(gn, "name", "") or "",
-                    "kind": getattr(gn, "kind", None) or "activity",
+                    "kind": getattr(gn, "kind", None) or (
+                        "functional_unit" if type(gn).__name__ == "FunctionalUnitNodeGroup"
+                        else "activity"),
                     "group_uuid": edge.edge_target,
                 })
     print(f"[ExportGraphML] group snapshot: "

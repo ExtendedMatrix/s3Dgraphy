@@ -279,7 +279,8 @@ def requirements(requires: Mapping[str, Any], *, reg: Optional[Mapping[str, Any]
             from ..vocabularies import vocab_installed
             vocabs = vocab_installed(all_versions=True)
         rng = str(v.get("version") or "")
-        ok = any(x.get("scheme") == v["scheme"] and x.get("status") != "stub" and
+        # MICRO-PYA5 · a file may hold many schemes (``schemes``, read from it)
+        ok = any((x.get("scheme") == v["scheme"] or v["scheme"] in (x.get("schemes") or ())) and x.get("status") != "stub" and
                  (not rng or (semver.valid_range(rng) and semver.satisfies(x.get("version"), rng))
                   or str(x.get("version")) == rng) for x in vocabs)
         if not ok:

@@ -5,7 +5,7 @@ dtc_happened_on_device
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.107, connections 1.6.94) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.108, connections 1.6.94) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *The APPARATUS a DTC step happened on — the camera, the scanner, the drone, the workstation.*
 

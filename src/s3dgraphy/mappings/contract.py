@@ -395,10 +395,14 @@ def check_targets(mapping: Dict[str, Any]) -> List[str]:
 def validate_file(path: str) -> Dict[str, Any]:
     """``{file, ok, errors, shape_errors, shape_warnings}`` for one mapping file:
     the targets (this module) and the shape (:func:`.authoring.validate_mapping`)."""
-    from .authoring import validate_mapping
+    from .authoring import newer_grammar, validate_mapping
     mapping = json.loads(Path(path).read_text(encoding="utf-8"))
     targets = check_targets(mapping)
     shape = validate_mapping(mapping)
+    if newer_grammar(mapping):
+        # a newer grammar (1.11 on) is said, not refused
+        shape = {**shape, "warnings": shape["warnings"] + [f"ignored: {e}" for e in targets]}
+        targets = []
     return {"file": str(path), "ok": not targets and shape["ok"], "errors": targets,
             "shape_errors": shape["errors"], "shape_warnings": shape["warnings"]}
 

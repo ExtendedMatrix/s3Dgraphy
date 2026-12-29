@@ -308,6 +308,10 @@ class BaseImporter(ABC):
         #: relative chronology is written only on what the import adds
         self._edges_before = {e.edge_id for e in self.graph.edges}
         self.warnings = []
+        from ..mappings.authoring import newer_grammar
+        newer = newer_grammar(self.mapping)
+        if newer:                      # MICRO-PYA5: said, and the rest is read
+            self.warnings.append(newer)
         #: The key values of the rows that matched NO node in the host graph,
         #: in the order they were read, each once.
         #:

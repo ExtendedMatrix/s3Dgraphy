@@ -451,7 +451,10 @@ def test_the_sheet_and_the_command(tmp_path, capsys):
     doc = json.loads(out.read_text(encoding="utf-8"))
     from s3dgraphy import api
     graph, warnings = api.load_emjson(doc)
-    assert warnings == [] and api.validate(graph)["ok"]
+    # MICRO-PYA5: the data of the acts still written in node.data (when, with
+    # what, by whom) are said: they are not technical keys, they want a place
+    assert [w.split(" — ")[0] for w in warnings] == ["DATI NON DICHIARATI"]
+    assert api.validate(graph)["ok"]
     assert "em.json →" in capsys.readouterr().out
 
 

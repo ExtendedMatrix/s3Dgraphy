@@ -269,8 +269,16 @@ class GraphIngestor:
         create_missing_epochs: bool = False,
         graphml_path: Path | str | None = None,
         sql_apply_groups: bool = False,
+        language: str | None = None,
     ) -> IngestResult:
         """See spec §3.2 docstring for full contract.
+
+        *language* (MICRO-PYA5): the language the database is written in
+        («it», «en»). A value tied to a concept of its list
+        (``source_list.scheme``) goes back as the word of that language, when
+        the concept has it; a cell that already names the concept, in any
+        language, is left as it is. Not given: the language of the database's
+        thesaurus, when it has one only; else the word of the graph.
 
         When *graphml_path* is provided, AI04's custom data-keys
         (`pyarchinit.us`, `pyarchinit.area`, etc. — see
@@ -422,6 +430,7 @@ class GraphIngestor:
                          create_missing_epochs=create_missing_epochs,
                          graphml_path=graphml_path,
                          sql_apply_groups=sql_apply_groups,
+                         language=language,
                          _yed_parsed_drafts=_yed_parsed_drafts)
 
     # ------------------------------------------------------------------ helpers
@@ -455,7 +464,7 @@ class GraphIngestor:
                 "single-site graphs.")
 
     def _run(self, graph, handle, sito, *, dry_run, create_missing_epochs,
-             graphml_path=None, sql_apply_groups=False,
+             graphml_path=None, sql_apply_groups=False, language=None,
              _yed_parsed_drafts=None):
         inserted = updated = skipped = 0
         epochs_created = 0
@@ -467,7 +476,16 @@ class GraphIngestor:
 
         # 27 Nov 2026 · one reading of the graph for every row (unit_row)
         from ..unit_row import RowReader, returned_columns
+        from ..mappings.authoring import newer_grammar
+        from ..mappings.source_lists import Words, database_language
         reader = RowReader(graph, self._mapping)
+        newer = newer_grammar(reader.mapping)
+        if newer:
+            log.warning("%s", newer)
+        if language is None:
+            with handle.engine.connect() as _conn:
+                language = database_language(_conn)
+        reader.words = Words(language)
         from ._db_handle import _columns_of
         try:
             db_cols = set(_columns_of(handle.engine, "us_table"))

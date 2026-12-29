@@ -89,8 +89,8 @@ def test_the_pyarchinit_mapping_keeps_the_contract_with_its_notes():
     report = contract.validate_file(str(MAPPING))
     assert report["ok"], report
     m = _mapping()
-    assert m["version"] == "1.6.12"  # MICRO-PYA1: back to the 1.6 series; 1.7.0 (= 1.6.11): Enzo's descriptions, name_compose (PT94); 1.6.10: voices (PT83)
-    assert m["_validated_against"]["schema_version"] == SCHEMA_VERSION == "1.10"  # 1.9: compose (PT94); 1.8: also (PT85); 1.7: voices (PT83); 1.2: value_terms (PT66); 1.3: repeated (PT67); 1.4: keys, measures (PT72); 1.5: constant, link_from (PT75); 1.6: PT77
+    assert m["version"] == "1.6.14"  # PYA5; MICRO-PYA1: back to the 1.6 series; 1.7.0 (= 1.6.11): Enzo's descriptions, name_compose (PT94); 1.6.10: voices (PT83)
+    assert m["_validated_against"]["schema_version"] == SCHEMA_VERSION == "1.11"  # 1.9: compose (PT94); 1.8: also (PT85); 1.7: voices (PT83); 1.2: value_terms (PT66); 1.3: repeated (PT67); 1.4: keys, measures (PT72); 1.5: constant, link_from (PT75); 1.6: PT77
     assert A.check_notes(m) == []
 
 
@@ -115,10 +115,10 @@ def test_the_uncertain_columns_carry_an_open_note():
     m = _mapping()
     items = A.open_items(m)
     cols = {i.get("column") for i in items}
-    for col in ("ambient", "unita_tipo", "organici", "soprintendenza"):
+    for col in ("ambient", "unita_tipo", "soprintendenza"):
         assert col in cols, col
-    # closed by E.D. on 29 Dec 2026 (MICRO-PYA1)
-    assert not cols & {"quad_par", "d_stratigrafica", "attivita", "struttura", "inclusi"}
+    # closed by E.D. on 29 Dec 2026 (MICRO-PYA1, MICRO-PYA5)
+    assert not cols & {"organici", "inorganici", "quad_par", "d_stratigrafica", "attivita", "struttura", "inclusi"}
     assert all(i["status"] in A.NOTE_STATUSES for i in items if i["kind"] == "note")
     # a key of the database stays there: decided, not missing
     assert "id_us" not in {i.get("column") for i in items if i["kind"] == "excluded"}
@@ -197,9 +197,9 @@ def test_the_capabilities_say_registry_glyph_and_what_is_missing():
 
 def test_the_editor_opens_a_mapping_file_with_everything_it_needs():
     out = api.mapping_open(str(MAPPING), ["us", "sito", "a_new_column"])
-    assert out["mapping"]["version"] == "1.6.12"  # PYA1
+    assert out["mapping"]["version"] == "1.6.14"  # PYA5
     assert out["targets"] == [] and out["verdict"]["ok"]
-    assert out["schema_version"] == "1.10"  # PT94; PT85; PT83; PT66, PT67, PT72, PT75, PT77
+    assert out["schema_version"] == "1.11"  # PT94; PT85; PT83; PT66, PT67, PT72, PT75, PT77
     assert {"kind": "unmapped", "column": "a_new_column"} in out["open_items"]
     assert "columns" in out["capabilities"]
 

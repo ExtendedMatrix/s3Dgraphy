@@ -440,8 +440,8 @@ def test_inject_group_folders_writes_actual_node_class_in_s3d_node_type(tmp_path
     Pinned via a minimal end-to-end run with `groups=['struttura']`
     on `mini_volterra.sqlite` after seeding struttura on the rows.
     Asserts the resulting GraphML contains exactly
-    `_s3d_node_type:LocationNodeGroup` (not ActivityNodeGroup) for
-    spatial dim folders.
+    `_s3d_node_type:FunctionalUnitNodeGroup` (not ActivityNodeGroup) for
+    the folders of the works.
     """
     import re
     import sqlite3
@@ -478,9 +478,9 @@ def test_inject_group_folders_writes_actual_node_class_in_s3d_node_type(tmp_path
     )
     text = out.read_text(encoding="utf-8")
     types = set(re.findall(r"_s3d_node_type:([A-Za-z]+)", text))
-    # struttura is a spatial dimension → LocationNodeGroup
-    assert "LocationNodeGroup" in types, \
-        f"expected LocationNodeGroup in _s3d_node_type stamps, got {types}"
+    # struttura is the work (MICRO-PYA5) → FunctionalUnitNodeGroup
+    assert "FunctionalUnitNodeGroup" in types, \
+        f"expected FunctionalUnitNodeGroup in _s3d_node_type stamps, got {types}"
     # ActivityNodeGroup must NOT leak when only spatial dims are selected
     # (this was the H.5 bug: hardcoded string ignored the actual class).
     assert "ActivityNodeGroup" not in types, \

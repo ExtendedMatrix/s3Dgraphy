@@ -174,6 +174,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from datetime import date as _date
 from functools import lru_cache
 from importlib.resources import files
@@ -243,13 +244,24 @@ from typing import Any, Dict, List, Optional, Tuple
 #: correspondences where a value without an entry does not enter
 #: (:func:`s3dgraphy.mappings.value_terms.fields_for`). A 1.9 reader refuses
 #: the entry as a term without a concept and imports the value as text.
-#: MICRO-PYA1 (E.D., 29 Dec 2026) adds the optional keys of :mod:`.row_rules`
-#: (``range_limit``, ``property_part``, ``cell_format``, ``code_pattern``,
-#: ``by_unit_kind``) and a group as an arrival (``ActivityNodeGroup`` without
-#: an act, ``FunctionalUnitNodeGroup``), read from a database table. The number
-#: stays 1.10, as E.D. wrote: a reader that does not know the keys imports the
-#: column's own arrival.
-SCHEMA_VERSION = "1.10"
+#: "1.11" (MICRO-PYA5, E.D. 29 Dec 2026): the number of the rules written the
+#: same day by MICRO-PYA1 and MICRO-PYA2, and of two more. All optional:
+#: the keys of :mod:`.row_rules` — ``range_limit``, ``property_part``
+#: (``description``, ``value``), ``cell_format`` (``list``, ``measures``),
+#: ``code_pattern``, ``by_unit_kind``, ``when_empty`` (the older columns read
+#: when this one is empty) — and a group as an arrival (``ActivityNodeGroup``
+#: without an act, ``FunctionalUnitNodeGroup``); the keys of
+#: :mod:`s3dgraphy.importer.table_records`, a table whose rows are not units —
+#: ``table_settings.reader`` / ``record_id`` / ``same_as`` / ``site_column``,
+#: ``place_chain``, ``study_link``, ``row_link``, ``is_own``, ``required``,
+#: ``property_element``; ``cidoc_direct`` stated by the author;
+#: ``source_list.scheme``, the SKOS scheme the source's list is published as
+#: (:mod:`.source_lists`). A 1.10 reader imports the column's own arrival,
+#: refuses ``source_list.scheme`` when it validates, and reads the rows of a
+#: table with ``reader`` as units: such a mapping needs a 1.11 reader. From
+#: here on a reader that meets a NEWER number says it and ignores what it does
+#: not know (:func:`newer_grammar`).
+SCHEMA_VERSION = "1.11"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -427,7 +439,8 @@ def check_also(columns: Dict[str, Any], errors: List[str]) -> None:
 
 def check_source_lists(mapping: Dict[str, Any], errors: List[str]) -> None:
     """The shape of ``source_list`` on a column, mapped or excluded:
-    ``{code, name, open?}`` — the source's own list the column is chosen from."""
+    ``{code, name, open?, scheme?}`` — the source's own list the column is
+    chosen from, and the SKOS scheme it is published as (grammar 1.11)."""
     blocks = [("column", mapping.get("column_mappings") or {}),
               ("excluded column", mapping.get("excluded_columns") or {})]
     for kind, block in blocks:
@@ -439,11 +452,13 @@ def check_source_lists(mapping: Dict[str, Any], errors: List[str]) -> None:
             sl = column["source_list"]
             where = f"{kind} {name!r}: source_list"
             if not isinstance(sl, dict):
-                errors.append(f"{where} is an object {{code, name, open?}}")
+                errors.append(f"{where} is an object {{code, name, open?, scheme?}}")
                 continue
             for key in sl:
-                if key not in ("code", "name", "open"):
-                    errors.append(f"{where}: {key!r} is not one of code, name, open")
+                if key not in ("code", "name", "open", "scheme"):
+                    errors.append(f"{where}: {key!r} is not one of code, name, open, scheme")
+            if "scheme" in sl and not str(sl["scheme"]).startswith(("http://", "https://", "urn:")):
+                errors.append(f"{where}: scheme is the URI of a skos:ConceptScheme")
             if not (isinstance(sl.get("name"), str) and sl["name"].strip()):
                 errors.append(f"{where} names the list (name)")
             if "code" in sl and not isinstance(sl["code"], str):
@@ -460,6 +475,8 @@ def _source_side_columns(mapping: Dict[str, Any]) -> set:
             for key in ("act_date_column", "act_year_column"):
                 if col.get(key):
                     out.add(str(col[key]))
+            if isinstance(col.get("when_empty"), list):
+                out |= {str(c) for c in col["when_empty"]}
     for item in mapping.get("epoch_mappings") or []:
         if isinstance(item, dict):
             for key in ("period_column", "phase_column", "site_column"):
@@ -595,7 +612,45 @@ def property_node_type() -> str:
     return "PropertyNode"
 
 
+def _numbers(version: Any) -> Tuple[int, ...]:
+    return tuple(int(n) for n in re.findall(r"\d+", str(version or ""))[:3])
+
+
+def newer_grammar(mapping: Any) -> Optional[str]:
+    """The warning of a mapping written in a grammar NEWER than this reader's
+    (MICRO-PYA5, grammar 1.11), or None. The number is the one of the stamp
+    (``_validated_against.schema_version``)."""
+    stamp = mapping.get(STAMP_KEY) if isinstance(mapping, dict) else None
+    was = stamp.get("schema_version") if isinstance(stamp, dict) else None
+    if was is None or _numbers(was) <= _numbers(SCHEMA_VERSION):
+        return None
+    return (f"this mapping is written in the grammar {was}, and this version of s3Dgraphy "
+            f"reads up to {SCHEMA_VERSION}: what it does not know is ignored, the rest is "
+            f"read. Update s3Dgraphy to read all of it")
+
+
+#: what stops a mapping whatever grammar it is written in: without these
+#: there is no rest to read
+_NOTHING_TO_READ = ("column_mappings is missing", "no column carries is_id",
+                    "source_settings.format_type", "is not an object")
+
+
 def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
+    """`{ok, errors, warnings}` — structural, and it names the field
+    (:func:`_validate`). A mapping of a NEWER grammar is not refused for what
+    this reader does not know: its errors are warnings, except the ones that
+    leave nothing to read."""
+    report = _validate(mapping)
+    newer = newer_grammar(mapping)
+    if newer is None:
+        return report
+    stop = [e for e in report["errors"] if any(n in e for n in _NOTHING_TO_READ)]
+    return {"ok": not stop, "errors": stop,
+            "warnings": [newer] + [f"ignored: {e}" for e in report["errors"] if e not in stop]
+            + report["warnings"]}
+
+
+def _validate(mapping: Dict[str, Any]) -> Dict[str, Any]:
     """`{ok, errors, warnings}` — structural, and it names the field.
 
     Errors are the things that make a mapping unusable (no columns, no id, an
@@ -3094,18 +3149,22 @@ def check_stamp(mapping: Dict[str, Any]) -> List[str]:
                 "add one"]
     now = validation_stamp()
     out: List[str] = []
+    newer = newer_grammar(mapping)
     was, is_ = str(stamp.get("schema_version")), str(now["schema_version"])
     if was.split(".")[0] != is_.split(".")[0]:
         out.append(
             f"mapping grammar {stamp.get('schema_version')!r} vs "
             f"{now['schema_version']!r}: the SHAPE of the descriptor changed, "
             f"which is the kind of difference that breaks reading it")
+    elif newer:
+        out.append(newer)
     elif was != is_:
         out.append(
             f"mapping grammar {was!r} vs {is_!r}: additions only (notes, "
             f"excluded columns since 1.1, value_terms since 1.2, voices since "
                 f"1.7, also since 1.8, compose since 1.9, the datamodel's "
-            f"fields in value_terms since 1.10), the descriptor "
+            f"fields in value_terms since 1.10, the rules of a table and "
+            f"source_list.scheme since 1.11), the descriptor "
             f"reads as before — "
             f"re-validate it to record the grammar it was checked against")
     for field, label in (("node_datamodel", "node"),

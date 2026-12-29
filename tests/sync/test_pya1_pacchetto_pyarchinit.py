@@ -202,7 +202,7 @@ def test_every_mapping_of_the_library_is_of_the_1_6_series():
         version = json.loads(Path(path).read_text(encoding="utf-8"))["version"]
         assert version.startswith("1.6."), (path, version)
     m = _mapping()
-    assert m["version"] == "1.6.12" and m["_validated_against"]["schema_version"] == SCHEMA_VERSION
+    assert m["version"] == "1.6.14" and m["_validated_against"]["schema_version"] == SCHEMA_VERSION
 
 
 def test_the_decisions_of_29_december_are_closed_in_the_file():
