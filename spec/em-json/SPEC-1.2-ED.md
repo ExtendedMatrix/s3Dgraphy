@@ -229,6 +229,22 @@ folded groups, the bends of the lines — is optional and can always be computed
 again. Each graph keeps its own layout. The file also carries a copy of the
 active graph's layout at the top level, for readers that know only one.
 
+**Layout groups (optional; 29 December 2026).** `layout.groups` keeps some
+nodes together on the screen, by hand:
+
+```json
+{"groups": [{"id": "lg1", "name": "Blocks", "members": ["sf1", "sf2"]},
+            {"id": "lg2", "name": "Broken blocks", "members": ["sf3"], "parent": "lg1"}]}
+```
+
+`parent` is the id of another layout group; a `description` may be there. The
+box of a group, whether it is folded and the places inside it are in
+`positions`, `folded_groups` and `group_spaces`, under its id. A node is in one
+layout group at most, and may be in an activity too; a group may be empty. A
+layout group is not a node of the graph and **states nothing**: no computation
+uses it, and a reader that ignores it loses no knowledge. A reader that computes
+the layout again keeps `groups`, that cannot be computed.
+
 ### 2.7 Header and version of the work
 
 The header says what the file is (`format`, `version`, `schema_version`), who
@@ -598,7 +614,9 @@ last resort.
   keeps its type (§3, rule 8); the optional `prefix` of an entry of
   `header.profiles` (§2.7). Decided at 17:04 (MICRO-COL12): the optional top-level
   `imported_notes` and `data.imported_from` of a note (§2.7). Still on the 28th
-  (MICRO-GEN1): the optional `data.left_generic` of a member graph (§2.1). Added on 18 December
+  (MICRO-GEN1): the optional `data.left_generic` of a member graph (§2.1). Added on
+  29 December 2026 (decided by E.D., MICRO-LAY1): the optional `groups` of a
+  layout (§2.6). Added on 18 December
   2026 (decided by E.D. on 13 December, MICRO-PT56): §2.1, the main study in
   the shelf and the sub-studies of the graphs (`includes_study`, connections
   1.6.74), a member graph's `data.em_kind`, `data.external_links` towards an

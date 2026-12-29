@@ -5,6 +5,18 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The layout group: in the layout, not in the graph** (MICRO-LAY1, decisions of E.D., 29 December 2026; docs
+  `docs/s3dgraphy_import_export.rst`, Layout Groups; em.json Editor's Draft 1.2, §2.6; no datamodel changes). (1)
+  `layout.groups` holds `{id, name, members, parent?}`: nodes kept together on the screen, in one group each. It
+  states nothing, and no computation reads it. (2) New `s3dgraphy.layout_groups` and in `api` `layout_groups`,
+  `layout_group_of`, `create_layout_group`, `rename_layout_group`, `add_to_layout_group`,
+  `remove_from_layout_group`, `set_layout_group_parent`, `dissolve_layout_group`, `layout_group_to_activity`; in
+  memory `graph.layout_groups`. (3) **Changed**: in `api.reconcile` the answer `layout_only` is replaced by
+  `layout_group` (the group leaves the graph and its name and members go to the layout) and `dissolve`; there is no
+  `box` any more. Both are refused while something else touches the group. (4) In GraphML a grey folder with a sign,
+  the key `_s3d_layout_groups`; RDF, Heriverse json and xlsx leave the groups out by choice and count them. (5)
+  **Beware**: in a room `ops()` takes the group out of the graph for everybody, and the layout group itself does not
+  travel yet. `tests/test_lay1_il_gruppo_di_layout.py`.
 - **The pyArchInit mapping lives in its community package, and the way back reads it** (MICRO-PYA1, decisions of
   E.D., 29 December 2026; docs `docs/importers/mapping_schema.rst`; qualia 1.6.40, translations 1.52). (1)
   **Changed**: `pyarchinit_us_mapping` is in `em-profiles/profiles/pyarchinit`; the file at the old path is a copy

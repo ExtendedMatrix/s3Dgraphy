@@ -69,7 +69,7 @@ answers hold or nothing is touched (``ReconcileError`` says which one does not).
 
    done = api.reconcile(graph, [
        {"key": "group:<id>", "answer": "role", "role": "ActivityNodeGroup"},
-       {"key": "group:<id>", "answer": "layout_only", "box": "keep"},
+       {"key": "group:<id>", "answer": "layout_group"},
        {"key": "connection:<...>", "answer": "type", "edge_type": "is_after"},
    ])
    api.undo_reconcile(graph, done)
@@ -81,17 +81,19 @@ Answer           For         What it does
 ``role``         group       the group becomes an activity, a paradata group, …; its members get
                              the membership edge of the role, and the lines that touch it and
                              remember their type get it back when the rules admit it
-``layout_only``  group       the group only arranged the drawing: its generic edges go and state
-                             nothing. ``box`` ``keep`` leaves the group empty, ``dissolve`` takes
-                             it away (refused while anything else touches it)
+``layout_group`` group       the group only arranged the drawing: it leaves the graph with its
+                             generic edges, and its name and members go to the layout (see
+                             below). Refused while anything else touches it
+``dissolve``     group       the group goes and nothing of it is kept; refused in the same case
 ``drop``         connection  takes the connections away
 ``leave``        both        as it is, and not asked again (``data.left_generic`` of the graph)
 ``ask``          both        takes back a ``leave``
 ===============  ==========  ==================================================================
 
-*Layout only* and *it is an activity* are answers on the same footing, and nothing chooses
+*Layout group* and *it is an activity* are answers on the same footing, and nothing chooses
 between them. In a room, ``done.ops()`` and ``done.inverse_ops()`` are the operations of the
-two directions; what is left as it is has no operation yet, and travels in the file only.
+two directions; what is left as it is has no operation yet, and travels in the file only. The
+layout groups have none either, like every position: ``done.layout_groups`` has them.
 
 **What yEd drew stays.** The GraphML importer keeps the line it could not interpret in one edge
 attribute, ``yed_line`` (type, width, colour, arrows, label), which nobody else writes (a line
@@ -102,6 +104,51 @@ was changed in yEd meanwhile: then the drawing counts. Groups without a role, no
 type and generic edges that GraphML cannot draw are in ``_s3d_to_reconcile``. A GraphML without
 these keys is read as before. A connection whose end GraphML does not write is not carried, and
 the export report counts it.
+
+Layout Groups
+-------------
+
+Since MICRO-LAY1 (29 December 2026). A **layout group** keeps some nodes together on the screen
+and **states nothing**. It is not a node and it has no edge: it is in the layout of its graph,
+and a reader that ignores it loses no knowledge.
+
+.. code-block:: json
+
+   "layout": {"groups": [{"id": "<id>", "name": "BLOCCHI", "members": ["<node id>"],
+                          "parent": "<id of another layout group>"}]}
+
+``parent`` is optional. The box of the group is in ``layout.positions`` under its id, closed or
+open in ``folded_groups``, the places inside it in ``group_spaces``, as for every other group.
+A node is in **one** layout group, and can be in an activity at the same time. A node that is
+removed leaves its group; a group can be empty. Chronology, epochs, validation, counts and RDF
+do not look at it, and changing it does not make a new version of the file.
+
+.. code-block:: python
+
+   group = api.create_layout_group(graph, "BLOCCHI", ["sf1", "sf2"])
+   api.add_to_layout_group(graph, group["id"], ["sf3"])       # refused if sf3 is in another,
+   api.add_to_layout_group(graph, group["id"], ["sf3"], move=True)      # unless it moves
+   api.remove_from_layout_group(graph, group["id"], ["sf1"])
+   api.rename_layout_group(graph, group["id"], "Blocks")
+   api.set_layout_group_parent(graph, group["id"], None)
+   done = api.layout_group_to_activity(graph, group["id"])    # «it is an activity»
+   api.undo_reconcile(graph, done)
+   api.dissolve_layout_group(graph, group["id"])              # the nodes stay
+
+In memory the groups are ``graph.layout_groups``, and win over the ``groups`` of the layout that
+is passed at the writing. A graph that is merged or gathered into another brings its groups.
+
+**GraphML.** A layout group leaves as a grey yEd folder with a dotted border, and the key of the
+file ``_s3d_layout_groups`` is its sign. A member that an activity or a container already holds
+is drawn there and is in the key alone; a group with nobody to draw has no folder. Read again,
+the drawing counts: who was put in the folder in yEd is a member, who was taken out is not, a
+folder taken away is a group dissolved, and a folder that a line touches is a group to
+reconcile. A yEd group without a role in a file without the key is to reconcile, as before.
+``GraphMLPatcher`` writes the key and adds no folder. A release up to 1.6.0.dev251 reads the
+folder as a group without a role.
+
+**Other exports.** RDF, the Heriverse json and xlsx do not carry them, and the export report
+counts them among what is left out by choice.
 
 What Is Written on a yEd Line
 -----------------------------
