@@ -309,6 +309,8 @@ Temporal Relations
    - CIDOC-CRM: ``P123i_resulted_from``
    - Extension: ``AP4_produced_surface (was_surface_produced_by)``
    - CRMarchaeo: ``AP4_produced_surface``
+   - In RDF, between two instances of one object, neither of these: a
+     ``crm:E93_Presence`` with ``P195`` (:doc:`s3dgraphy_import_export`, The Sequence in RDF)
 
 Physical Relations
 ^^^^^^^^^^^^^^^^^^

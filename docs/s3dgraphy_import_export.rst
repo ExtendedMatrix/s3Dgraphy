@@ -1034,30 +1034,63 @@ written on export, for the units with one of the two edges, and read back as the
 IRI comes from the unit, ``<graph>/genesis/<id>`` for ``<graph>/node/<id>``.
 
 - **An event stands for itself**: SE, TSU, BR.
-- **A birth the RDF already says is reused**: the SE that produced the unit, the
-  transformation a functional unit came from, an entity of the graph that produced it. The
-  edge between a unit and its own birth event leaves as ``crm:P92_brought_into_existence``.
-- **What is not an A8** takes the nearest official class: a find (SF) or a functional unit
+- **A birth the RDF already says is reused**: the transformation a functional unit came
+  from, an entity of the graph that produced the unit. The edge between a unit and its own
+  birth event leaves as ``crm:P92_brought_into_existence``.
+- **What is not an A8** takes the nearest official class: a working unit (UL) or a functional unit
   ``crmsci:S17_Physical_Genesis`` with ``O17_generated``, a person ``crm:E67_Birth`` with
   ``P98_brought_into_life``, a document ``crm:E63_Beginning_of_Existence`` with ``P92``. What
   has no official beginning (an AI, a place) stays at its end of the relation as it is.
-- **A virtual unit** (USV, USD, VSF and their series) is a hypothesis, and so is its birth:
-  nothing is stated about it. Its genesis and each relation it enters are
-  ``crminf:I17_One-Proposition_Set``, components (``crm:P148_has_component``) of the unit:
+- **A virtual unit** (USV, USD, VSF and their series) is in the sequence like a real one,
+  with the same geneses and the same ``AP28``. That it is supposed is said by its type.
+
+**An instance of an object.** A find (SF, RSF, VSF and its series) and any unit with a
+``changed_from`` are instances of an object in space and time. Their sequence says when the
+object came to be in that position, not when it was made. A Roman statuette over a medieval
+floor arrived there after the floor; the event of the sequence produces its *embedding*:
 
 .. code-block:: turtle
 
-   <node/vault> crm:P148_has_component <genesis/AP28_occurs_before/wall--vault> .
-   <genesis/AP28_occurs_before/wall--vault> a crminf:I17_One-Proposition_Set ;
-       crminf:J30_has_domain <genesis/wall> ;
-       crminf:J32_has_property_type crmarchaeo:AP28_occurs_before ;
-       crminf:J31_has_range <genesis/vault> .
+   <genesis/floor> crmarchaeo:AP28_occurs_before <genesis/statuette> .
+   <genesis/statuette> a crmarchaeo:A4_Stratigraphic_Genesis ;
+       crmarchaeo:AP7_produced <embedding/statuette> .
+   <embedding/statuette> a crmarchaeo:A7_Embedding ;
+       crmarchaeo:AP18_is_embedding_of <node/statuette> .
 
-A query on ``AP28`` alone therefore finds the sequence of the real units; add the
-propositions for the virtual ones.
+Nothing is said of who made it, or when, unless the graph says it. An SE drawn as the passage
+from the older instance to the newer is that arrival, and produces the embedding.
 
-A file written up to 1.6.0.dev251, with ``AP28`` between the units, is read as before. A
-release up to dev251 does not find these two edges in a new file.
+**One object.** A Roman capital (USV/s 120) put up again today (RSF 120b): ``RSF 120b
+changed_from USV/s 120`` leaves as a presence, which is always the presence of one thing:
+
+.. code-block:: turtle
+
+   <node/RSF120b> crm:P195i_had_presence <presence/RSF120b> .
+   <presence/RSF120b> a crm:E93_Presence ;
+       crm:P195_was_a_presence_of <node/USV120> .
+
+``P195i`` names the newer instance and ``P195`` the older. The original keeps its own
+genesis. Between two functional units with ``change_type`` *transformation* the identity
+changes instead, and the ``crm:E81_Transformation`` alone says it.
+
+One query finds the whole sequence, real and virtual:
+
+.. code-block:: sparql
+
+   SELECT ?older ?newer WHERE {
+     ?g1 crmarchaeo:AP28_occurs_before ?g2 .
+     ?g1 crmarchaeo:AP7_produced/crmarchaeo:AP18_is_embedding_of? ?older .
+     ?g2 crmarchaeo:AP7_produced/crmarchaeo:AP18_is_embedding_of? ?newer .
+     ?older dcterms:identifier ?a . ?newer dcterms:identifier ?b . }
+
+To keep the supposed units out, filter on the type of ``?older`` and ``?newer``:
+``em:StructuralVirtualSU``, ``em:NonStructuralVirtualSU``, ``em:VirtualSpecialFind`` and
+their series (``em:SeriesOf…``). ``em:DocumentaryVirtualSU`` is the USD, documented by a
+source. An event of the graph (SE, TSU, BR) is found by its own IRI, without ``AP7``.
+
+A file written up to 1.6.0.dev251, with ``AP28`` between the units, is read as before, and
+so is its ``changed_from`` (``crm:P123i`` and ``crmarchaeo:AP4``). A release up to dev251 does
+not find these three edges in a new file.
 
 Coordinates in RDF
 ------------------

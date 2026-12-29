@@ -34,6 +34,18 @@ All notable changes to **s3dgraphy** are documented here.
   `s3dgraphy.undeclared`: `undeclared_data` lists them, `remove_undeclared` takes them out. (7) **Beware**: in a
   graph imported with 1.6.12 the unit's description is another text than before, and the GraphML has one more
   property per unit. `tests/sync/test_pya1_pacchetto_pyarchinit.py`.
+- **In RDF a find is an instance of its object, and the virtual units are in the sequence** (MICRO-CID6, decisions
+  of E.D., 29 December 2026; it corrects points 1 and 3 of MICRO-CID5 below; docs
+  `docs/s3dgraphy_import_export.rst`, The Sequence in RDF). (1) **Changed**: for a find (SF, RSF, VSF, serVSF) and
+  for a unit with `changed_from` the event of the sequence is the arrival in that position: a `crmarchaeo:A4` with
+  `AP7_produced` an `A7_Embedding`, `AP18_is_embedding_of` the unit. It never says that the object was made; an SE
+  that is the passage between two instances produces the embedding too. (2) **Changed**: `changed_from` leaves as
+  `crm:E93_Presence` with `P195i` from the newer and `P195` to the older, one object; `crm:P123i` and `crmarchaeo:AP4`
+  had the wrong ends. Between two functional units with a transformation the E81 alone says it. (3) **Changed**: the
+  sequence of the virtual units is stated like that of the real ones, no `crminf:I17`; the type of the unit says that
+  it is supposed. (4) Datamodels, em.json and graph do not change; files of dev251 are read as before.
+  (5) **Beware**: a release up to dev251 does not read `changed_from` from a new file.
+  `tests/test_cid6_le_istanze_di_un_oggetto.py`.
 - **In RDF the sequence is said between the geneses of the units** (MICRO-CID5, principle of E.D., 29 December
   2026: a unit is the result of an event; docs `docs/s3dgraphy_import_export.rst`, The Sequence in RDF).
   (1) **Changed**: `is_after` and `has_same_time` leave as `crmarchaeo:AP28` and `AP22` between two
