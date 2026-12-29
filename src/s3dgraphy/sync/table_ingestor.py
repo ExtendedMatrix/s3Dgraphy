@@ -131,7 +131,11 @@ class RecordReader:
         if cfg.get("property_part") == "value":
             return {col: getattr(node, "value", None)}
         if cfg.get("property_element"):
-            return {col: (getattr(node, "data", None) or {}).get(cfg["property_element"])}
+            element = (getattr(node, "data", None) or {}).get(cfg["property_element"])
+            # a cell that already says it, in its own word, stays as it is
+            if tr.same_element(element, tr.element_value(self.importer, cfg, raw.get(col))):
+                return {col: raw.get(col)}
+            return {col: tr.element_word(cfg, element, self.words.lang)}
         if isinstance(cfg.get("row_link"), dict):
             return self._row_link(col, cfg["row_link"], node, raw)
         if cfg.get("cell_format") == "measures":

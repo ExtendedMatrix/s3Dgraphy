@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.52",
+ "version": "1.53",
  "languages": [
   "en",
   "it",
@@ -3584,6 +3584,27 @@
     "ro": "Adâncime de-a lungul carotei — partea superioară",
     "fr": "Profondeur le long de la carotte — sommet",
     "de": "Tiefe entlang des Bohrkerns — Oberkante"
+   }
+  },
+  "rim_diameter": {
+   "label": {
+    "en": "Rim Diameter",
+    "validated_it": false,
+    "validated_el": false,
+    "validated_he": false,
+    "validated_es": false,
+    "validated_pl": false,
+    "validated_ro": false,
+    "validated_fr": false,
+    "validated_de": false,
+    "it": "Diametro dell'orlo",
+    "el": "Διάμετρος χείλους",
+    "he": "קוטר השפה",
+    "es": "Diámetro del borde",
+    "pl": "Średnica wylewu",
+    "ro": "Diametrul buzei",
+    "fr": "Diamètre du bord",
+    "de": "Randdurchmesser"
    }
   },
   "diameter": {

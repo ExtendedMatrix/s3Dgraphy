@@ -38,7 +38,13 @@ on a column
     leave is not an activity of the study); in a ``row_link``, ``required:
     true`` — no record when the row it names has no node (a count of no bag);
     ``property_part: "value"`` / ``property_element`` — when the record is
-    itself a property (the count of a bag): its value, a declared element;
+    itself a property (the count of a bag): its value (a number when the cell
+    is one), a declared element. ``find_class`` and ``find_part`` are KEYS of
+    em-find-class and em-find-part: ``value_terms`` says which word is which
+    key, and a word with none stays the source's word. ``concept`` is the term
+    that classifies what is counted (the typology, «Ceramica comune»), from
+    ``value_terms`` or from the column's ``source_list``: a word with no concept
+    is not written, it is counted and said. The three may be a ``constant``;
     ``cell_format: "measures"`` with ``measures`` ``{name, value, unit?,
     qualia}`` — a cell that is a list of measures, ``name`` / ``value`` /
     ``unit`` the positions in each.
@@ -56,7 +62,7 @@ from ..mappings import row_rules
 READER = "records"
 
 #: the elements a ``property_element`` may name (nodes: PropertyNode.properties)
-ELEMENTS = ("find_class", "find_part")
+ELEMENTS = ("find_class", "find_part", "concept")
 
 _FIELD = re.compile(r"\{(@?\w+)(?::(\w+))?\}")
 
@@ -160,6 +166,70 @@ def record_class(cfg: Dict[str, Any]):
     cls = next((c for c in Node.node_type_map.values()
                 if getattr(c, "__name__", None) == wanted), None)
     return cls or get_stratigraphic_node_class(wanted), None
+
+
+# ── the elements of a count ──────────────────────────────────────────────────
+
+def _key_of(term: Dict[str, Any]) -> str:
+    """The key of a concept of an em module: the last part of its URI."""
+    return re.split(r"[/#]", str(term["concept"]).rstrip("/#"))[-1]
+
+
+def _listed(importer, column: Dict[str, Any], word: str) -> Tuple[Any, List[str]]:
+    """``(term, labels)`` of a word in the source's own list, when the list is
+    installed; ``(None, [])`` otherwise."""
+    from types import SimpleNamespace
+    from ..mappings import source_lists
+    if source_lists.scheme_of(column) is None:
+        return None, []
+    lookup = importer.__dict__.get("_list_lookup")
+    if lookup is None:
+        lookup = importer._list_lookup = source_lists.Lookup()
+    holder = SimpleNamespace(data={})
+    lookup.row([(holder, column, word)])
+    term = holder.data.get("concept")
+    held = lookup.schemes.get(source_lists.scheme_of(column)) if term else None
+    concept = held.source.get(term["concept"]) if held else None
+    return term, [text for _lang, text in source_lists.labels_of(concept or {})]
+
+
+def element_value(importer, column: Dict[str, Any], value: Any) -> Any:
+    """What a cell says of an element: the key (or the word, when it has none)
+    of a class and a part, the term of a ``concept``; None for nothing."""
+    from ..mappings.value_terms import term_for
+    if row_rules.is_empty(value):
+        return None
+    word = str(value).strip()
+    term = term_for(column, word)
+    if column.get("property_element") == "concept":
+        return term or _listed(importer, column, word)[0]
+    if term is None:
+        # the same word in another language: the source's list knows it
+        labels = _listed(importer, column, word)[1]
+        term = next((t for t in (term_for(column, text) for text in labels) if t), None)
+    return _key_of(term) if term else word
+
+
+def same_element(a: Any, b: Any) -> bool:
+    """Whether two elements say one thing: a term is its concept."""
+    def code(x):
+        return x.get("concept") if isinstance(x, dict) else x
+    return (code(a) or None) == (code(b) or None)
+
+
+def element_word(column: Dict[str, Any], element: Any, lang: Optional[str] = None) -> Any:
+    """The word an element goes back as: the source's own, from ``value_terms``
+    (in the language of the database when there is one), else its label."""
+    if not element:
+        return None
+    terms = ((column.get("value_terms") or {}).get("terms") or {}).items()
+    words = [(w, t) for w, t in terms if isinstance(t, dict) and t.get("concept") and (
+        t["concept"] == element.get("concept") if isinstance(element, dict)
+        else _key_of(t) == element)]
+    words.sort(key=lambda wt: wt[1].get("lang") != lang)
+    if words:
+        return words[0][0]
+    return element.get("label") or None if isinstance(element, dict) else element
 
 
 # ── one row ──────────────────────────────────────────────────────────────────
@@ -286,7 +356,7 @@ def _make(importer, cfg: Dict[str, Any], row: Dict[str, Any], node_id: Optional[
     params = inspect.signature(cls.__init__).parameters
     data: Dict[str, Any] = {}
     for col, column in columns_of(importer.mapping).items():
-        value = row.get(col)
+        value = column["constant"] if isinstance(column.get("constant"), str) else row.get(col)
         if row_rules.is_empty(value):
             continue
         if column.get("is_attribute"):
@@ -295,9 +365,16 @@ def _make(importer, cfg: Dict[str, Any], row: Dict[str, Any], node_id: Optional[
             if value is not None:
                 (kwargs if attr in params else later)[attr] = value
         elif column.get("property_part") == "value":
-            kwargs["value"] = value
+            value = row_rules.number_or_text(value)
+            kwargs["value"] = int(value) if isinstance(value, float) and \
+                value.is_integer() else value
         elif column.get("property_element") in ELEMENTS:
-            data[column["property_element"]] = str(value).strip()
+            element = element_value(importer, column, value)
+            if element is None:
+                _count(importer, f"a word of {col} with no concept in its list: it stays "
+                                 f"in the database", str(value).strip())
+            else:
+                data[column["property_element"]] = element
     if cls.__name__ == "PropertyNode":
         kwargs["name"] = kwargs["property_type"] = str(cfg.get("property_name"))
         if data:

@@ -1025,6 +1025,12 @@ class GraphMerger:
             # 2 rims, 1 base, 9 body sherds» are three claims, never merged
             data = getattr(pn, "data", None) or {}
             parts = [" ".join(str(data.get(k) or "").split()) for k in COUNT_ELEMENTS]
+            # MICRO-PYA6: and per typology, when the count has one — the rims of
+            # the cooking ware and those of the fine ware are two claims
+            from ..terms import term_of
+            term = term_of(pn)
+            if term:
+                parts.append(term["concept"])
             return f"{prop_type}@" + "|".join(parts)
         if prop_type in REPEATABLE_QUALIA:
             value = " ".join(str(getattr(pn, "value", "") or "").split())

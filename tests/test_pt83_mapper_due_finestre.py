@@ -36,14 +36,15 @@ def test_the_counters_are_the_notes_not_closed_by_status(pya):
     # 1.7.0 (MICRO-PT94): Enzo's description on the 131 columns (certain) and
     # the columns reviewed in his words — 141 · 57 · 33 · 32;
     # 1.6.12 (MICRO-PYA1): E.D.'s decisions of 29 Dec close what they answer;
-    # 1.6.14 (MICRO-PYA5): organici and inorganici decided, read when the new ones are empty
-    assert D.note_counts(pya) == {"certain": 189, "uncertain": 46, "to_validate": 25, "missing": 21}
+    # 1.6.14 (MICRO-PYA5): organici and inorganici decided, read when the new ones are empty;
+    # 1.6.15 (MICRO-PYA6): the code of a sample, a question and a proposed rule
+    assert D.note_counts(pya) == {"certain": 189, "uncertain": 47, "to_validate": 26, "missing": 21}
     old = copy.deepcopy(pya)
     del old["column_mappings"]["rapporti"]["voices"]
-    assert D.note_counts(old) == {"certain": 189, "uncertain": 46, "to_validate": 24, "missing": 21}
+    assert D.note_counts(old) == {"certain": 189, "uncertain": 47, "to_validate": 25, "missing": 21}
     closed = copy.deepcopy(pya)
     closed["column_mappings"]["rapporti"]["voices"]["Uguale a"]["notes"][0]["closed"] = "2026-12-20"
-    assert D.note_counts(closed)["to_validate"] == 24
+    assert D.note_counts(closed)["to_validate"] == 25
 
 
 def test_the_band_lists_the_voices_of_rapporti_once_with_their_edge(pya):

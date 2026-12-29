@@ -466,23 +466,32 @@ def _resolve_bag(graph: Any, unit_id: Optional[str], container: str) -> FindsBag
 
 
 def _count_of(graph: Any, bag_id: str, find_class: Optional[str],
-              find_part: Optional[str]) -> Optional[PropertyNode]:
+              find_part: Optional[str], concept: Optional[str] = None) -> Optional[PropertyNode]:
     for pn in properties_of(graph, bag_id, FINDS_COUNT):
         d = pn.data or {}
         if (d.get("find_class") or None) == (find_class or None) and \
-                (d.get("find_part") or None) == (find_part or None):
+                (d.get("find_part") or None) == (find_part or None) and \
+                _typology(pn) == (concept or None):
             return pn
     return None
 
 
+def _typology(pn: Any) -> Optional[str]:
+    """The concept of what a count counts (``data.concept``), or None."""
+    from .terms import term_of
+    return (term_of(pn) or {}).get("concept")
+
+
 def add_count(graph: Any, unit_id: Optional[str], container: str, count: int, *,
-              find_class: Optional[str] = None, find_part: Optional[str] = None) -> PropertyNode:
+              find_class: Optional[str] = None, find_part: Optional[str] = None,
+              concept: Optional[Dict[str, Any]] = None) -> PropertyNode:
     """A count of a bag (``finds_count``) on the BAG: «P031, pottery, rims: 2».
     ``container`` is the bag's name as written (made, ``collected_from`` the
     unit, when the unit has no bag of that name) or a bag's id (then
     ``unit_id`` may be None). ``find_class`` / ``find_part`` are keys of
-    em-find-class / em-find-part; no part = the total of the class. The same
-    bag, class and part again replace the count. A count carries no comment (a
+    em-find-class / em-find-part; no part = the total of the class. ``concept``
+    is the typology inside the class (a term, :func:`s3dgraphy.terms.make_term`:
+    «cooking ware»). The same bag, class, part and concept again replace the count. A count carries no comment (a
     PropertyNode's description mirrors its value): a note on the bag is said
     in the bag's observations, or the piece becomes a find of its own
     (:func:`find_out_of_bag`)."""
@@ -491,7 +500,8 @@ def add_count(graph: Any, unit_id: Optional[str], container: str, count: int, *,
     if int(count) < 0:
         raise ValueError("a count is not negative")
     the_bag = _resolve_bag(graph, unit_id, container)
-    existing = _count_of(graph, the_bag.node_id, find_class, find_part)
+    existing = _count_of(graph, the_bag.node_id, find_class, find_part,
+                         (concept or {}).get("concept"))
     if existing is not None:
         existing.value = int(count)
         return existing
@@ -500,21 +510,62 @@ def add_count(graph: Any, unit_id: Optional[str], container: str, count: int, *,
         data["find_class"] = str(find_class)
     if find_part:
         data["find_part"] = str(find_part)
-    key = ".".join(_slug(x) for x in (find_class or "all", find_part or "all"))
+    if concept:
+        data["concept"] = dict(concept)
+    key = ".".join(_slug(x) for x in (find_class or "all", find_part or "all")
+                   + ((concept["concept"],) if concept else ()))
     return _property(graph, the_bag.node_id, FINDS_COUNT, int(count), key=key, data=data)
 
 
 def bag_counts(graph: Any, bag_id: str) -> List[Dict[str, Any]]:
     """The counts of one bag node, as rows ``{find_class, find_part, count}``
-    (the total of a class first, then its parts)."""
+    (the total of a class first, then its parts), with ``concept`` (the term)
+    on a count that says its typology."""
+    from .terms import term_of
     rows = []
     for pn in properties_of(graph, bag_id, FINDS_COUNT):
         d = pn.data or {}
-        rows.append({"find_class": d.get("find_class"), "find_part": d.get("find_part"),
-                     "count": pn.value})
+        row = {"find_class": d.get("find_class"), "find_part": d.get("find_part"),
+               "count": pn.value}
+        term = term_of(pn)
+        rows.append({**row, "concept": term} if term else row)
     rows.sort(key=lambda r: (str(r["find_class"] or ""), r["find_part"] is not None,
                              str(r["find_part"] or "")))
     return rows
+
+
+def sum_counts(graphs: Any, *, find_class: Optional[str] = None, find_part: Optional[str] = None,
+               concept: Optional[str] = None) -> Dict[str, Any]:
+    """How many finds the bags of a graph (or of several: a list of graphs)
+    hold: «how many rims of cooking ware» is ``find_part="rim"`` with the
+    ``concept`` (a URI) of cooking ware. What is not asked is not a condition.
+
+    ``{total, counts, not_numbers}``: ``counts`` how many PropertyNodes were
+    added, ``not_numbers`` the values that are not numbers («10-50»), listed and
+    never added. When no part is asked, the total of a class (a count with no
+    part) stands for its parts in the same bag, which are not added again."""
+    total, used, words = 0, 0, []
+    for graph in graphs if isinstance(graphs, (list, tuple)) else [graphs]:
+        for bag_node in (n for n in graph.nodes if isinstance(n, FindsBagNode)):
+            groups: Dict[Any, List[Dict[str, Any]]] = {}
+            for row in bag_counts(graph, bag_node.node_id):
+                uri = (row.get("concept") or {}).get("concept")
+                if (find_class and row["find_class"] != find_class) or (
+                        find_part and row["find_part"] != find_part) or (
+                        concept and uri != concept):
+                    continue
+                groups.setdefault((row["find_class"], uri), []).append(row)
+            for rows in groups.values():
+                whole = [r for r in rows if not r["find_part"]]
+                for row in whole or rows:
+                    try:
+                        number = float(row["count"])
+                    except (TypeError, ValueError):
+                        words.append(row["count"])
+                        continue
+                    total, used = total + number, used + 1
+    return {"total": int(total) if float(total).is_integer() else total,
+            "counts": used, "not_numbers": words}
 
 
 def bag(graph: Any, unit_id: str, container: str) -> List[Dict[str, Any]]:

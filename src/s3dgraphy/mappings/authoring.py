@@ -254,7 +254,10 @@ from typing import Any, Dict, List, Optional, Tuple
 #: :mod:`s3dgraphy.importer.table_records`, a table whose rows are not units —
 #: ``table_settings.reader`` / ``record_id`` / ``same_as`` / ``site_column``,
 #: ``place_chain``, ``study_link``, ``row_link``, ``is_own``, ``required``,
-#: ``property_element``; ``cidoc_direct`` stated by the author;
+#: ``property_element`` (``find_class``, ``find_part``, and since MICRO-PYA6,
+#: same day and same number, not yet released, ``concept``; read through
+#: ``value_terms`` and ``source_list``, or a ``constant``); ``cidoc_direct``
+#: stated by the author;
 #: ``source_list.scheme``, the SKOS scheme the source's list is published as
 #: (:mod:`.source_lists`). A 1.10 reader imports the column's own arrival,
 #: refuses ``source_list.scheme`` when it validates, and reads the rows of a
@@ -1006,9 +1009,10 @@ def _check_pt75_column(name: str, column: Dict[str, Any], columns: Dict[str, Any
         if not isinstance(value, str) or not value.strip():
             errors.append(f"column {name!r}: constant is a non-empty string (the value "
                           f"the mapping states)")
-        elif not column.get("is_linked_entity"):
+        elif not column.get("is_linked_entity") and not column.get("property_element"):
             errors.append(f"column {name!r}: constant states a LINKED ENTITY the source "
-                          f"does not carry — only a linked entity may declare it")
+                          f"does not carry — only a linked entity (or an element of a "
+                          f"count, property_element) may declare it")
         elif column.get("repeated") or column.get("key"):
             errors.append(f"column {name!r}: a constant is one value — it cannot be "
                           f"repeated nor carry a key")
