@@ -5,6 +5,7 @@ Allows applications to register custom mapping directories.
 
 import os
 import json
+import warnings
 from importlib.resources import files
 from typing import Dict, List, Optional, Any
 
@@ -58,6 +59,7 @@ class MappingRegistry:
         self._mapping_directories['source_list'].append(
             os.path.join(base_path, 'source_list')
         )
+        self._builtin = {d for dirs in self._mapping_directories.values() for d in dirs}
 
     def add_mapping_directory(self, mapping_type: str, directory: str, priority: str = 'high'):
         """
@@ -82,13 +84,19 @@ class MappingRegistry:
             self._mapping_directories[mapping_type].append(directory)
     
     def get_mapping_directories(self, mapping_type: str) -> List[str]:
-        """Get all directories for a mapping type in search order, then the
-        installed packages' ``mappings`` of that type (MICRO-PT16 for
-        ``spot_heights``; MICRO-PT67: of ANY type a package declares, e.g. the
-        ``generic`` XML packages of a partner)."""
+        """The directories of a mapping type in search order: the ones an
+        application registered (``priority="high"``), the INSTALLED packages'
+        ``mappings`` of that type (MICRO-PT16 for ``spot_heights``; MICRO-PT67:
+        of any type a package declares), the built-in ones, the ``low`` ones.
+
+        MICRO-PYA1 (E.D., 29 Dec 2026): the packages come BEFORE the built-in
+        directory — the mapping of a data provider lives in its package, and
+        what stays here at the old path is a generated copy
+        (:mod:`s3dgraphy.tools.transition_mappings`)."""
         dirs = list(self._mapping_directories.get(mapping_type, []))
-        dirs += [d for d in profile_mapping_dirs(mapping_type) if d not in dirs]
-        return dirs
+        at = next((i for i, d in enumerate(dirs) if d in self._builtin), len(dirs))
+        packages = [d for d in profile_mapping_dirs(mapping_type) if d not in dirs]
+        return dirs[:at] + packages + dirs[at:]
 
     def add_profile_mappings(self, profile_folder: str, priority: str = 'high') -> List[str]:
         """Register the mappings a community package carries (MICRO-PT16):
@@ -143,7 +151,15 @@ class MappingRegistry:
         
         try:
             with open(file_path, 'r', encoding='utf-8') as f:
-                return json.load(f)
+                data = json.load(f)
+            made = data.get("_generated_from") if isinstance(data, dict) else None
+            if isinstance(made, dict):
+                warnings.warn(
+                    f"{mapping_name}: read from the transition copy inside s3dgraphy; "
+                    f"install the community package «{made.get('package')}» "
+                    f"(python -m s3dgraphy.extensions install)", DeprecationWarning,
+                    stacklevel=2)
+            return data
         except (json.JSONDecodeError, IOError) as e:
             # print(f"Error loading mapping {mapping_name}: {str(e)}")
             return None

@@ -52,6 +52,11 @@ def test_mapped_columns_constant_present():
         # 22 Dec 2026 (MICRO-PT94) · two wall columns promoted from
         # Enzo Cocca's dictionary, to validate
         "funz_statica", "rifinitura_usm",
+        # 29 Dec 2026 (MICRO-PYA1) · the list is derived from the mapping
+        # file: these are the columns 1.6.12 gives an arrival to
+        "descrizione", "interpretazione", "altezza_min", "profondita_min",
+        "componenti_organici", "componenti_inorganici", "modo_formazione",
+        "criteri_distinzione", "osservazioni",
     }
     assert set(MAPPED_COLUMNS) == expected
     assert isinstance(MAPPED_COLUMNS, tuple)  # immutable
@@ -249,7 +254,7 @@ def test_populate_list_atomic_on_failure(mini_volterra):
 
     sito = _read_sito(mini_volterra)
     graph = GraphProjector().populate_graph(mini_volterra, sito=sito)
-    # Force a conflict: mutate one unit's d_stratigrafica — its description
+    # Force a conflict: mutate one unit's description (descrizione)
     # (27 Nov 2026: no copy in the attributes)
     for n in graph.nodes:
         attrs = getattr(n, "attributes", None) or {}
@@ -304,9 +309,9 @@ def test_populate_list_inserts_new_rows(mini_volterra):
 def test_update_preserves_unmapped_columns(mini_volterra):
     """D3 — UPDATE selettivo preserves columns not in MAPPED_COLUMNS.
 
-    Set descrizione (NOT in MAPPED_COLUMNS) on a row, run a graph
-    that mutates d_stratigrafica (mapped) on the same row, verify
-    descrizione survived intact.
+    Set metodo_di_scavo (excluded by the mapping) on a row, run a graph
+    that mutates the description (mapped) on the same row, verify
+    metodo_di_scavo survived intact.
     """
     import sqlite3
     from s3dgraphy.sync.graph_projector import GraphProjector
@@ -314,23 +319,23 @@ def test_update_preserves_unmapped_columns(mini_volterra):
 
     sito = _read_sito(mini_volterra)
 
-    # Set descrizione on the first row
+    # Set metodo_di_scavo on the first row
     conn = sqlite3.connect(mini_volterra)
-    # Detect descrizione column (may be named differently across schemas)
+    # Detect the column (may be named differently across schemas)
     cols = {r[1] for r in conn.execute(
         "PRAGMA table_info(us_table)").fetchall()}
-    if "descrizione" not in cols:
-        pytest.skip("us_table has no descrizione column on this schema")
+    if "metodo_di_scavo" not in cols:
+        pytest.skip("us_table has no metodo_di_scavo column on this schema")
     target_uuid = conn.execute(
         "SELECT node_uuid FROM us_table WHERE sito = ? LIMIT 1",
         (sito,)).fetchone()[0]
     conn.execute(
-        "UPDATE us_table SET descrizione = ? WHERE node_uuid = ?",
+        "UPDATE us_table SET metodo_di_scavo = ? WHERE node_uuid = ?",
         ("PRESERVED_BY_AI04", target_uuid))
     conn.commit()
     conn.close()
 
-    # Project + mutate d_stratigrafica + ingest
+    # Project + mutate the description + ingest
     graph = GraphProjector().populate_graph(mini_volterra, sito=sito)
     found = False
     for n in graph.nodes:
@@ -340,8 +345,7 @@ def test_update_preserves_unmapped_columns(mini_volterra):
         # graphs constructed outside the projector.
         nuid = attrs.get("node_uuid") or getattr(n, "node_id", None)
         if nuid == target_uuid:
-            # 27 Nov 2026 · d_stratigrafica is the unit's description (no
-            # copy in its attributes any more): that is what one edits
+            # MICRO-PYA1 · descrizione is the unit's description
             n.description = "AI04_NEW_VALUE"
             found = True
             break
@@ -349,12 +353,12 @@ def test_update_preserves_unmapped_columns(mini_volterra):
     GraphIngestor().populate_list(graph, mini_volterra, sito=sito,
                                    dry_run=False)
 
-    # Verify descrizione survived
+    # Verify it survived
     conn = sqlite3.connect(mini_volterra)
-    descr, dstrat = conn.execute(
-        "SELECT descrizione, d_stratigrafica FROM us_table "
+    kept, descr = conn.execute(
+        "SELECT metodo_di_scavo, descrizione FROM us_table "
         "WHERE node_uuid = ?", (target_uuid,)).fetchone()
     conn.close()
-    assert descr == "PRESERVED_BY_AI04", \
-        f"unmapped column overwritten (got {descr!r})"
-    assert dstrat == "AI04_NEW_VALUE", "mapped column not updated"
+    assert kept == "PRESERVED_BY_AI04", \
+        f"unmapped column overwritten (got {kept!r})"
+    assert descr == "AI04_NEW_VALUE", "mapped column not updated"

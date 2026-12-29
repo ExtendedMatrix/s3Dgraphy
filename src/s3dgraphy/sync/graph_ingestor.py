@@ -9,72 +9,21 @@ from __future__ import annotations
 from typing import Iterable
 
 # ---------------------------------------------------------------------------
-# Mapped columns — the subset of us_table columns the s3dgraphy bridge
-# round-trips. Composed of the columns covered by
-# pyarchinit_us_mapping.json (5) + the columns added by
-# `_enrich_pyarchinit_graph` in graphml_writer.py (7). Anything else
-# in us_table (descrizione, foto, profondita, …) is preserved by
-# UPDATE selettivo and never overwritten.
+# Mapped columns — the subset of us_table columns the bridge writes back.
+# MICRO-PYA1 (E.D., 29 Dec 2026): READ FROM THE MAPPING FILE, no more written
+# by hand here. Every simple rule of the file reverses itself
+# (unit_row.way_back: a column → its property, its place, its description, its
+# group, its samples…); by hand, and declared by name (unit_row.BY_HAND), only
+# the identity, the four epoch columns and rapporti. Anything the file does
+# not name is preserved by UPDATE selettivo and never overwritten.
+# ``MAPPED_COLUMNS`` stays as a name: the columns of the mapping of the
+# registry, asked now.
 # ---------------------------------------------------------------------------
-MAPPED_COLUMNS: tuple[str, ...] = (
-    # From pyarchinit_us_mapping.json
-    "us",
-    "d_stratigrafica",
-    "d_interpretativa",
-    "attivita",
-    "struttura",
-    # Added by _enrich_pyarchinit_graph
-    "sito",
-    "area",
-    "unita_tipo",
-    "periodo_iniziale",
-    "fase_iniziale",
-    "rapporti",
-    "node_uuid",
-    # AI04.1: DOC nodes carry a URL/path in s3dgraphy DocumentNode.url
-    # → us_table.documentazione (#6 H.4 fix).
-    "documentazione",
-    # 27 Nov 2026 (MICRO pyArchInit campi in nodi): the columns the graph
-    # now says as nodes and edges, read back by unit_row — the other places
-    # (is_in_location), the file of a DOC row or of a unit (doc_usv), the
-    # final period (survive_in_epoch). Written only where us_table has them.
-    "settore",
-    "saggio",
-    "ambient",
-    # 27 Nov 2026 (E.D.): quad_par is a place too (is_in_location, level
-    # quadrato — the key of em-place-level; unit_row.place_columns says the
-    # column back), no longer a field on the unit's node.
-    "quad_par",
-    "doc_usv",
-    "periodo_finale",
-    "fase_finale",
-    # 27 Nov 2026 (MICRO ruoli persone, E.D.): the persons, read back from
-    # the authors of the unit's acts (unit_row.RowReader.persons) — the
-    # recording act → schedatore, the excavation act → direttore_us, the
-    # revision act → responsabile_us (pyarchinit_us_mapping 1.6.7).
-    "schedatore",
-    "direttore_us",
-    "responsabile_us",
-    # 18 Dec 2026 (MICRO-PT68, E.D.: «rendilo operativo»): every PropertyNode
-    # column of pyarchinit_us_mapping 1.6.9 goes back (unit_row.property_columns:
-    # the unit's property of that id or quale) — until now the importer made
-    # them and the way back dropped them on an INSERT —, the dates of the acts
-    # (act_start of the recording / revision / excavation act) and the samples
-    # (SampleNode sampled_from the unit). attivita / struttura above are now
-    # excluded columns: only an older graph's property still says them.
-    "lunghezza_max", "larghezza_media", "altezza_max", "profondita_max",
-    "spessore_usm", "colore", "consistenza", "tecnica_muraria_usm",
-    "stato_di_conservazione", "affidabilita", "formazione", "orientamento",
-    "quota_abs", "quota_relativa", "quota_min_abs", "quota_max_abs",
-    "quota_min_rel", "quota_max_rel", "quota_min_usm", "quota_max_usm",
-    "inclusi",
-    "data_rilevazione", "data_rielaborazione", "anno_scavo",
-    "campioni",
-    # 22 Dec 2026 (MICRO-PT94, pyarchinit_us_mapping 1.7.0 on Enzo Cocca's
-    # descriptions): two columns to decide that became properties, to validate
-    # — funz_statica (structural_role), rifinitura_usm (finish)
-    "funz_statica", "rifinitura_usm",
-)
+def __getattr__(name: str):
+    if name == "MAPPED_COLUMNS":
+        from ..unit_row import returned_columns
+        return returned_columns()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 # ---------------------------------------------------------------------------
@@ -303,8 +252,12 @@ class GraphIngestor:
     ConflictResolution.GRAPH_WINS for value diffs.
     """
 
-    def __init__(self, conflict_resolver: ConflictResolver | None = None) -> None:
+    def __init__(self, conflict_resolver: ConflictResolver | None = None,
+                 mapping: dict | None = None) -> None:
+        """*mapping*: the mapping file whose rules are reversed (the one of
+        the registry, ``pyarchinit_us_mapping``, when not given)."""
         self._resolver = conflict_resolver or ConflictResolver()
+        self._mapping = mapping
 
     def populate_list(
         self,
@@ -513,14 +466,14 @@ class GraphIngestor:
         unnumbered: list[str] = []
 
         # 27 Nov 2026 · one reading of the graph for every row (unit_row)
-        from ..unit_row import RowReader
-        reader = RowReader(graph)
+        from ..unit_row import RowReader, returned_columns
+        reader = RowReader(graph, self._mapping)
         from ._db_handle import _columns_of
         try:
             db_cols = set(_columns_of(handle.engine, "us_table"))
         except Exception:
             db_cols = set()
-        writable = tuple(c for c in MAPPED_COLUMNS
+        writable = tuple(c for c in returned_columns(reader.mapping)
                          if not db_cols or c in db_cols)
 
         # Pre-compute per-source rapporti from graph edges so the write
@@ -595,6 +548,7 @@ class GraphIngestor:
                     if attrs.get("rapporti"):
                         attrs["rapporti"] = site_rapporti.fit(
                             attrs["rapporti"], attrs, db_row)
+                    reader.settle(node, attrs, db_row)
                     if db_row is None:
                         inserted += 1
                         continue
@@ -713,6 +667,7 @@ class GraphIngestor:
                         if attrs.get("rapporti"):
                             attrs["rapporti"] = site_rapporti.fit(
                                 attrs["rapporti"], attrs, existing)
+                        reader.settle(node, attrs, existing)
                         col_payload = {col: attrs.get(col)
                                        for col in writable
                                        if col in attrs}
@@ -736,12 +691,11 @@ class GraphIngestor:
                             )
                             applied += 1
                         else:
-                            # UPDATE selettivo: only the MAPPED_COLUMNS that
+                            # UPDATE selettivo: only the mapped columns that
                             # actually differ. node_uuid is the identity and
                             # is never rewritten. Any column not in attrs and
-                            # any us_table column not in MAPPED_COLUMNS is
-                            # left untouched (preserves descrizione, foto,
-                            # etc.).
+                            # any us_table column the file does not map
+                            # is left untouched (foto, scavato…).
                             db_row = existing
                             diff_cols = []
                             diff_vals = []

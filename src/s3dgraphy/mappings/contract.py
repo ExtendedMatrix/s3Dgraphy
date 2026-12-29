@@ -305,6 +305,11 @@ def check_columns(columns: Dict[str, Any], where: str = "") -> List[str]:
         if str(name).startswith("_") or not isinstance(column, dict):
             continue
         label = f"{where}column {name!r}"
+        # MICRO-PYA1 · the arrivals by the unit's kind point at targets too
+        if isinstance(column.get("by_unit_kind"), dict):
+            errors += check_columns(
+                {f"{name} ({kind})": arrival
+                 for kind, arrival in column["by_unit_kind"].items()}, where)
         node_type = column.get("node_type")
         if node_type and str(node_type) not in known_node_types():
             errors.append(f"{label}: node_type {node_type!r} is not a node type of "

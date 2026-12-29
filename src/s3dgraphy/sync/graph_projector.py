@@ -1352,6 +1352,17 @@ class GraphProjector:
             _absorb_place(graph, twin_id, group.node_id,
                           {m["us_id"] for m in memberships
                            if m["group_uuid"] == group.node_id})
+        # MICRO-PYA1 (E.D., 29 Dec 2026): the same for the activity, since
+        # the mapping's ``attivita`` makes an ActivityNodeGroup of its own
+        from ..mappings.row_rules import slug
+        for spec in specs:
+            if spec.node_class == "LocationNodeGroup" or not spec.group_kind:
+                continue
+            _absorb_place(graph, f"group::{spec.group_kind}::{slug(sito)}::{spec.name}",
+                          spec.group_uuid,
+                          {m["us_id"] for m in memberships
+                           if m["group_uuid"] == spec.group_uuid},
+                          edge_type="is_in_activity")
 
         # AI07: compute is_primary per US using priority order
         priority = primary_priority or DEFAULT_PRIMARY_PRIORITY
@@ -1656,9 +1667,10 @@ def _reach(edges, start: set, stop: set) -> set:
     return seen
 
 
-def _absorb_place(graph, twin_id: str, group_id: str, members: set) -> None:
-    """The importer's place ``twin_id`` becomes the group ``group_id``: an
-    ``is_in_location`` of a unit the group will hold anyway goes (the group
+def _absorb_place(graph, twin_id: str, group_id: str, members: set,
+                  edge_type: str = "is_in_location") -> None:
+    """The importer's place (or activity) ``twin_id`` becomes the group
+    ``group_id``: a membership (``edge_type``) of a unit the group will hold anyway goes (the group
     writes its own, with ``is_primary``); every other edge of the twin is
     moved to the group; then the twin goes."""
     twin = graph.find_node_by_id(twin_id)
@@ -1669,7 +1681,7 @@ def _absorb_place(graph, twin_id: str, group_id: str, members: set) -> None:
         if twin_id not in (e.edge_source, e.edge_target):
             kept.append(e)
             continue
-        if (e.edge_type == "is_in_location" and e.edge_target == twin_id
+        if (e.edge_type == edge_type and e.edge_target == twin_id
                 and e.edge_source in members):
             continue
         if e.edge_source == twin_id:

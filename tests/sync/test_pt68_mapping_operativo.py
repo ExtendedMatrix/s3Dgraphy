@@ -46,6 +46,7 @@ VALUES = {
     "data_rielaborazione": "2021-09-06", "direttore_us": "Carlo Verdi",
     "anno_scavo": "2012", "campioni": "CS-001, CS-002",
     "inclusi": "Carboni", "attivita": "Livellamento",
+    "scavato": "Sì",
 }
 
 
@@ -88,7 +89,7 @@ def test_the_pyarchinit_mapping_keeps_the_contract_with_its_notes():
     report = contract.validate_file(str(MAPPING))
     assert report["ok"], report
     m = _mapping()
-    assert m["version"] == "1.7.0"  # 1.7.0: Enzo's descriptions, name_compose (PT94); 1.6.10: voices (PT83)
+    assert m["version"] == "1.6.12"  # MICRO-PYA1: back to the 1.6 series; 1.7.0 (= 1.6.11): Enzo's descriptions, name_compose (PT94); 1.6.10: voices (PT83)
     assert m["_validated_against"]["schema_version"] == SCHEMA_VERSION == "1.10"  # 1.9: compose (PT94); 1.8: also (PT85); 1.7: voices (PT83); 1.2: value_terms (PT66); 1.3: repeated (PT67); 1.4: keys, measures (PT72); 1.5: constant, link_from (PT75); 1.6: PT77
     assert A.check_notes(m) == []
 
@@ -102,8 +103,11 @@ def test_every_column_of_us_table_is_mapped_or_excluded_with_a_note():
     assert [c for c in cols if c not in known] == []
     for name, entry in A.excluded_columns(m).items():
         assert A.notes_of(entry), name
-    # the three that were not qualia are excluded, the fourth is texture
-    assert {"inclusi", "attivita", "struttura"} <= set(A.excluded_columns(m))
+    # MICRO-PYA1: the three that were not qualia have an arrival now
+    cols = m["column_mappings"]
+    assert cols["inclusi"]["property_name"] == "inclusions"
+    assert cols["attivita"]["node_type"] == "ActivityNodeGroup"
+    assert cols["struttura"]["node_type"] == "FunctionalUnitNodeGroup"
     assert m["column_mappings"]["consistenza"]["property_name"] == "texture"
 
 
@@ -111,9 +115,10 @@ def test_the_uncertain_columns_carry_an_open_note():
     m = _mapping()
     items = A.open_items(m)
     cols = {i.get("column") for i in items}
-    for col in ("quad_par", "ambient", "unita_tipo", "d_stratigrafica",
-                "attivita", "struttura", "inclusi", "soprintendenza"):
+    for col in ("ambient", "unita_tipo", "organici", "soprintendenza"):
         assert col in cols, col
+    # closed by E.D. on 29 Dec 2026 (MICRO-PYA1)
+    assert not cols & {"quad_par", "d_stratigrafica", "attivita", "struttura", "inclusi"}
     assert all(i["status"] in A.NOTE_STATUSES for i in items if i["kind"] == "note")
     # a key of the database stays there: decided, not missing
     assert "id_us" not in {i.get("column") for i in items if i["kind"] == "excluded"}
@@ -192,7 +197,7 @@ def test_the_capabilities_say_registry_glyph_and_what_is_missing():
 
 def test_the_editor_opens_a_mapping_file_with_everything_it_needs():
     out = api.mapping_open(str(MAPPING), ["us", "sito", "a_new_column"])
-    assert out["mapping"]["version"] == "1.7.0"  # PT94
+    assert out["mapping"]["version"] == "1.6.12"  # PYA1
     assert out["targets"] == [] and out["verdict"]["ok"]
     assert out["schema_version"] == "1.10"  # PT94; PT85; PT83; PT66, PT67, PT72, PT75, PT77
     assert {"kind": "unmapped", "column": "a_new_column"} in out["open_items"]
@@ -227,8 +232,10 @@ def test_the_columns_travel_as_nodes_and_come_back(tmp_path):
     samples = sorted(e.edge_source for e in graph.edges
                      if e.edge_type == "sampled_from" and e.edge_target == nid)
     assert [by_id[s].name for s in samples] == ["CS-001", "CS-002"]
-    # the excluded columns: no node, no field
-    assert not any(str(n.node_id).endswith(("_Activity", "_Inclusions")) for n in graph.nodes)
+    # MICRO-PYA1: the inclusions are vocabulary terms, the activity a group
+    assert by_id[f"{nid}_inclusions_carboni"].value == "Carboni"
+    assert any(e.edge_type == "is_in_activity" and e.edge_source == nid
+               and by_id[e.edge_target].name == "Livellamento" for e in graph.edges)
 
     # em.json → graph → an emptied table
     g2, _w = parse_emjson(json.loads(json.dumps(build_emjson(graph))))
@@ -247,7 +254,9 @@ def test_the_columns_travel_as_nodes_and_come_back(tmp_path):
                 "direttore_us"):
         assert str(after[col]) == str(before[col]), (col, before[col], after[col])
     # excluded: stays in the database it came from, not in the graph
-    assert after["inclusi"] in (None, "") and after["attivita"] in (None, "")
+    assert after["scavato"] in (None, "")
+    # a new row gets pyArchInit's own form of a list
+    assert after["inclusi"] == "[['Carboni']]" and after["attivita"] == "Livellamento"
 
 
 def test_the_importer_warns_once_for_the_excluded_columns(tmp_path):
@@ -256,7 +265,7 @@ def test_the_importer_warns_once_for_the_excluded_columns(tmp_path):
     imp = PyArchInitImporter(str(db), mapping_name="pyarchinit_us_mapping")
     imp.parse()
     line = [w for w in imp.warnings if "excludes" in w]
-    assert len(line) == 1 and "inclusi (1 rows)" in line[0] and "attivita (1 rows)" in line[0]
+    assert len(line) == 1 and "scavato (1 rows)" in line[0] and "inclusi" not in line[0]
 
 
 def test_an_older_graph_compaction_still_goes_back_to_consistenza():

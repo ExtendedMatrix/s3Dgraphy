@@ -99,7 +99,7 @@ def test_the_importer_writes_the_keys_of_em_place_level(tmp_path):
 def test_the_mapping_says_the_level_of_each_place_column():
     from s3dgraphy.mappings import mapping_registry
     m = mapping_registry.load_mapping("pyarchinit_us_mapping", "pyarchinit")
-    assert m["version"] == "1.7.0"   # MICRO-PT94; MICRO-PT68 (the levels unchanged)
+    assert m["version"] == "1.6.12"   # MICRO-PYA1; MICRO-PT94; MICRO-PT68 (the levels unchanged)
     cols = m["column_mappings"]
     assert {c: cols[c]["place_level"] for c in PLACES} == PLACE_LEVELS
     assert set(PLACE_LEVELS.values()) <= EM_PLACE_LEVEL
@@ -119,7 +119,11 @@ def test_each_level_comes_back_in_its_column(tmp_path):
     for u in graph.nodes:
         if (getattr(u, "attributes", None) or {}).get("node_uuid"):
             got = reader.places(u)
-            assert set(got) >= {"settore", "saggio", "quad_par", "ambient"}, got
+            assert set(got) >= {"settore", "saggio", "ambient"}, got
+            # MICRO-PYA1: on a masonry unit quad_par is the face of the wall
+            wall = getattr(u, "stratigraphic_kind", None) == "masonry"
+            assert ("quad_par" in got) != wall, got
+            assert ("quad_par" in reader.properties(u)) == wall
     doc = json.loads(json.dumps(build_emjson(graph)))
     said = {(n.get("data") or {}).get("level") for n in doc["graph"]["nodes"]}
     assert {"quadrato", "ambiente"} <= said and not said & {"quad_par", "ambient"}

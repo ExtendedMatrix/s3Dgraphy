@@ -777,8 +777,11 @@ def _apply_pyarchinit_visual_overrides(
         meta_by_emid[emid] = {
             "unita_tipo": attrs.get("unita_tipo") or row.get("unita_tipo"),
             "name": getattr(n, "name", ""),
-            "descrizione": attrs.get("d_stratigrafica",
-                                     row.get("d_stratigrafica", "")),
+            # the short text of the label: the unit's definition; a paradata
+            # row has none, and says its description (MICRO-PYA1)
+            "descrizione": (attrs.get("d_stratigrafica") or row.get("d_stratigrafica")
+                            or ("" if isinstance(n, StratigraphicNode)
+                                else getattr(n, "description", "") or "")),
         }
 
     parser = etree.XMLParser(remove_blank_text=False)

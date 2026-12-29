@@ -99,7 +99,8 @@ def test_a_package_checks_every_record_and_link():
 KNOWN_TARGET_ERRORS = {
     "emdb/generic_specialfind_mapping.json": {"Dimensions", "Conservation"},
     "emdb/site_properties_mapping.json": {
-        "Building Technique", "Inorganic Components", "Organic Components", "Measures",
+        # Inorganic / Organic Components: struck off by MICRO-PYA1 (qualia 1.6.40)
+        "Building Technique", "Measures",
         "Site", "Source PDF", "Source Page", "Notes"},
     "emdb/usm_mapping.json": {"BuildingTechnique"},
     # pyarchinit_us_mapping: struck off by MICRO-PT68 (1.6.9) — consistenza

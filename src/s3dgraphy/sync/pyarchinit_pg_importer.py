@@ -11,8 +11,6 @@ baseline.
 """
 from __future__ import annotations
 
-import json
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from sqlalchemy import text
@@ -24,23 +22,13 @@ if TYPE_CHECKING:
 
 
 def _load_mapping(mapping_name: str) -> dict:
-    """Load mapping JSON from s3dgraphy/mappings/pyarchinit/."""
-    here = Path(__file__).resolve()
-    # here = src/s3dgraphy/sync/pyarchinit_pg_importer.py
-    # → parents[1] = src/s3dgraphy/
-    pkg_root = here.parents[1]
-    mapping_path = (
-        pkg_root
-        / "mappings"
-        / "pyarchinit"
-        / f"{mapping_name}.json"
-    )
-    if not mapping_path.exists():
-        raise FileNotFoundError(
-            f"mapping JSON not found: {mapping_path}"
-        )
-    with mapping_path.open("r", encoding="utf-8") as f:
-        return json.load(f)
+    """The mapping, from the registry: the installed package's before the
+    copy at the old path (MICRO-PYA1)."""
+    from ..mappings.registry import mapping_registry
+    mapping = mapping_registry.load_mapping(mapping_name, "pyarchinit")
+    if mapping is None:
+        raise FileNotFoundError(f"mapping JSON not found: {mapping_name}")
+    return mapping
 
 
 def import_from_pg(
@@ -90,10 +78,7 @@ def import_from_pg(
          if spec.get("is_description")),
         None,
     )
-    property_cols = [
-        (col, spec) for col, spec in col_mappings.items()
-        if spec.get("node_type") == "PropertyNode"
-    ]
+    from ..mappings import row_rules
 
     graph = Graph(graph_id="temp_graph")  # caller renames
 
@@ -129,26 +114,24 @@ def import_from_pg(
         except Exception:
             pass
 
-        for col, spec in property_cols:
-            value = row.get(col)
-            if value is None and not spec.get("create_empty", False):
-                continue
-            prop_name = spec.get("property_name") or col
-            prop_id = f"{node_name}_{prop_name}"
+        columns = row_rules.columns_for(col_mappings, row_rules.kind_of(strat_node))
+        for item in row_rules.property_rows(columns, dict(row)):
+            name = item["name"]
+            prop_id = f"{node_name}_{item['suffix']}"
+            # without a description of its own the node's mirrors the value
+            said = {} if item["description"] is None else {"description": item["description"]}
             prop_node = PropertyNode(
                 node_id=prop_id,
-                name=prop_name,
-                # description mirrors the value (PropertyNode); the mapping's
-                # note on the column is not a value and goes into data
-                value=str(value) if value is not None else "",
-                property_type=prop_name,
-                data=({"column_description": spec["description"]}
-                      if spec.get("description") else {}),
+                name=name,
+                value=item["value"] if item["value"] is not None else "",
+                property_type=name,
+                data={"range": item["range"]} if item["range"] else {},
+                **said,
             )
             try:
                 graph.add_node(prop_node, overwrite=True)
                 graph.add_edge(
-                    edge_id=f"{node_name}_has_{prop_name}",
+                    edge_id=f"{node_name}_has_{item['suffix']}",
                     edge_source=node_name,
                     edge_target=prop_id,
                     edge_type="has_property",

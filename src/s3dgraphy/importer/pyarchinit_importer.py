@@ -9,7 +9,7 @@ import sqlite3
 import os
 from ..graph import Graph
 from ..nodes.base_node import Node
-from ..nodes.property_node import PropertyNode
+from ..nodes.property_node import DEFINITION_PROPERTY, PropertyNode
 from ..nodes.stratigraphic_node import StratigraphicNode
 
 logger = logging.getLogger(__name__)
@@ -21,7 +21,8 @@ def _settings_of(mapping) -> Dict[str, Any]:
     return source_settings(mapping or {}) or {}
 from ..utils.utils import apply_legacy_kind, get_stratigraphic_node_class
 from ..multigraph.multigraph import multi_graph_manager
-from ..value_range import drop_range
+from ..mappings import row_rules
+from ..value_range import drop_range, set_range
 
 # Conservative SQLite identifier whitelist: letters, digits, underscore.
 # Used to guard table names and filter column names interpolated into
@@ -380,7 +381,6 @@ class PyArchInitImporter(BaseImporter):
                 # Get description from mapping
                 desc_column = self._get_description_column()
                 description = row_dict.get(desc_column) if desc_column else "pyarchinit element"
-                
                 # Get node type from id column mapping
                 id_col_config = self.mapping['column_mappings'][id_column]
                 strat_type = id_col_config.get('node_type', 'US')
@@ -396,6 +396,9 @@ class PyArchInitImporter(BaseImporter):
                 # class does not say back (a localized SU / SE, a code with
                 # no class) is kept as the node's ``source_code``.
                 node_class, extra = self._class_of_row(_ut, strat_type)
+                if row_rules.is_empty(description):
+                    description = self._definition_as_description(
+                        row_dict, node_class) or description
 
                 # Create new node. Identity: if a column is flagged
                 # ``is_passthrough`` (e.g. node_uuid / EMid, UUID v7), carry its
@@ -531,11 +534,33 @@ class PyArchInitImporter(BaseImporter):
 
     @staticmethod
     def _description_of(description: Any) -> str:
-        """The unit's description: the row's ``d_stratigrafica``. An empty
-        one stays empty — it was written «None» (27 Nov 2026)."""
+        """The unit's description: the row's ``descrizione`` (mapping 1.6.12;
+        ``d_stratigrafica`` until 1.6.11). An empty one stays empty — it was
+        written «None» (27 Nov 2026)."""
         if description is None:
             return ""
         return str(description)
+
+    def _definition_as_description(self, row_dict: Dict[str, Any], node_class) -> Any:
+        """MICRO-PYA1 · a paradata row (a document, a combiner…) can hold no
+        property, so no ``definition``: when its description column is empty,
+        the definition's column is its description, as it was until 1.6.11."""
+        if Graph.validate_connection(getattr(node_class, "node_type", None),
+                                     "property", "has_property"):
+            return None
+        for col, config in (self.mapping.get('column_mappings') or {}).items():
+            if (row_rules.makes_property(config) and "property_part" not in config
+                    and str(config.get("property_name")).lower() == DEFINITION_PROPERTY):
+                return row_dict.get(col)
+        return None
+
+    def _columns_for(self, node: Node) -> Dict[str, Any]:
+        """The mapping's columns as a unit of this kind reads them
+        (``by_unit_kind``: a wall's ``quad_par`` is its face, not a square)."""
+        columns = self.mapping.get('column_mappings') or {}
+        if not any(isinstance(c, dict) and "by_unit_kind" in c for c in columns.values()):
+            return columns
+        return row_rules.columns_for(columns, row_rules.kind_of(node))
 
     def _number_unit(self, row_dict: Dict[str, Any], node: Node) -> None:
         """The row CLASSIFIED (15 Nov 2026, unit_numbers): ``unita_tipo`` and
@@ -613,58 +638,52 @@ class PyArchInitImporter(BaseImporter):
         # the mapping's property_name (ids already in rooms do not move).
         from ..mappings.contract import known_property_names
         quale_of = known_property_names()
-        for col_name, col_config in self.mapping.get('column_mappings', {}).items():
-            # Skip ID and description columns
-            if col_config.get('is_id', False) or col_config.get('is_description', False):
+        # MICRO-PYA1 · the rules of the file (two limits of one value, the
+        # description of a property, a cell that is a list, an arrival by the
+        # unit's kind) are read by row_rules, the same for the way back. A
+        # property is made only for a cell that says something; a 0 is a value.
+        own = None
+        for item in row_rules.property_rows(self._columns_for(strat_node), row_dict):
+            property_id = f"{strat_node.node_id}_{item['suffix']}"
+            existing_prop = self.graph.find_node_by_id(property_id)
+            if (existing_prop is None and self._use_existing_graph
+                    and item["name"].lower() == DEFINITION_PROPERTY):
+                # the host's unit may have its definition already: one, not two
+                if own is None:
+                    own = self.graph.get_property_nodes_for_node(strat_node.node_id)
+                existing_prop = next((p for p in own if str(
+                    getattr(p, "property_type", "") or p.name).lower()
+                    == DEFINITION_PROPERTY), None)
+            if existing_prop is not None:
+                if self.overwrite:
+                    drop_range(existing_prop)
+                    self._write_property(existing_prop, item)
                 continue
-            if col_config.get('node_type') not in (None, '', 'PropertyNode'):
-                continue
+            property_node = PropertyNode(
+                node_id=property_id, name=item["name"],
+                description=item["value"] or "", value=item["value"] or "",
+                property_type=quale_of.get(item["name"].lower(), item["name"]))
+            self._write_property(property_node, item)
+            self.graph.add_node(property_node)
+            edge_id = f"{strat_node.node_id}_has_property_{property_id}"
+            if not self.graph.find_edge_by_id(edge_id):
+                self.graph.add_edge(
+                    edge_id=edge_id, edge_source=strat_node.node_id,
+                    edge_target=property_id, edge_type="has_property")
 
-            if col_config.get('property_name'):
-                value = row_dict.get(col_name, '')
-                
-                # ✅ IMPORTANTE: Crea proprietà SOLO se valore esiste e non è vuoto
-                # (MICRO-PT68: a 0 is a value — quota_relativa 0.0 is the
-                # datum of the site — and it was dropped as «falsy»)
-                if value is not None and str(value).strip():
-                    property_id = f"{strat_node.node_id}_{col_config['property_name']}"
-                    
-                    # Check if property already exists
-                    existing_prop = self.graph.find_node_by_id(property_id)
-                    
-                    if existing_prop:
-                        # Update existing property if overwrite enabled
-                        if self.overwrite:
-                            drop_range(existing_prop)
-                            existing_prop.value = str(value)
-                            existing_prop.description = str(value)
-                            # print(f"    ↻ Updated property: {col_config['property_name']} = '{value}'")
-                    else:
-                        # Create new property node
-                        pname = col_config['property_name']
-                        property_node = PropertyNode(
-                            node_id=property_id,
-                            name=pname,
-                            description=str(value),
-                            value=str(value),
-                            property_type=quale_of.get(str(pname).lower(), pname)
-                        )
-                        self.graph.add_node(property_node)
-                        # print(f"    + Created property: {col_config['property_name']} = '{value}'")
-
-                        # Create edge between stratigraphic node and property
-                        edge_id = f"{strat_node.node_id}_has_property_{property_id}"
-                        if not self.graph.find_edge_by_id(edge_id):
-                            self.graph.add_edge(
-                                edge_id=edge_id,
-                                edge_source=strat_node.node_id,
-                                edge_target=property_id,
-                                edge_type="has_property"
-                            )
-                else:
-                    pass
-                    # Valore vuoto o mancante - non creare proprietà
-                    # print(f"    ⊘ Skipped property: {col_config['property_name']} (empty value)")
+    @staticmethod
+    def _write_property(prop: PropertyNode, item: Dict[str, Any]) -> None:
+        """What a row says of one property: its value (mirrored in the
+        description), its limits, or its own description."""
+        if item["value"] is not None:
+            prop.value = item["value"]
+            prop.description = item["value"]
+        if item["description"] is not None:
+            # an interpretation with no definition is read as the definition:
+            # a PropertyNode mirrors its description into an empty value
+            prop.description = item["description"]
+        if item["range"]:
+            set_range(prop, **item["range"])
 
     def _get_passthrough_column(self) -> Optional[str]:
         """Column whose value becomes the node_id (identity passthrough).
@@ -692,7 +711,7 @@ class PyArchInitImporter(BaseImporter):
 
         valid_kinds = getattr(
             LocationNodeGroup, "VALID_KINDS", ("toponym", "study", "functional"))
-        for col_name, col_config in self.mapping.get('column_mappings', {}).items():
+        for col_name, col_config in self._columns_for(strat_node).items():
             if col_config.get('node_type') != 'LocationNodeGroup':
                 continue
             value = row_dict.get(col_name, '')
@@ -820,6 +839,7 @@ class PyArchInitImporter(BaseImporter):
         self._process_document_memberships(row_dict, strat_node)
         self._process_author_memberships(row_dict, strat_node)
         self._process_sample_memberships(row_dict, strat_node)
+        self._process_group_memberships(row_dict, strat_node)
         self._count_excluded(row_dict)
 
     def _count_excluded(self, row_dict: Dict[str, Any]) -> None:
@@ -853,11 +873,17 @@ class PyArchInitImporter(BaseImporter):
                 'column_mappings', {}).items():
             if col_config.get('node_type') != 'SampleNode':
                 continue
-            value = row_dict.get(col_name)
-            if value is None or not str(value).strip():
-                continue
-            sep = str(col_config.get('separator') or ',')
-            codes = [c.strip() for c in str(value).split(sep) if c.strip()]
+            items = row_rules.cell_items(
+                row_dict.get(col_name), str(col_config.get('separator') or ','))
+            codes = [c for c in items if row_rules.is_code(c, col_config)]
+            # MICRO-PYA1 (E.D., 29 Dec 2026): a code is a sample taken and
+            # recorded; the name of a material is not — it makes no node and
+            # does not move by itself, it is said at the end
+            for word in items:
+                if word not in codes:
+                    said = self.__dict__.setdefault('not_sample_codes', {})
+                    rows = said.setdefault((col_name, word), [])
+                    rows.append(strat_node.name)
             if not codes:
                 continue
             if not Graph.validate_connection('sample', getattr(
@@ -881,6 +907,45 @@ class PyArchInitImporter(BaseImporter):
                         edge_id=edge_id, edge_source=sample_id,
                         edge_target=strat_node.node_id,
                         edge_type="sampled_from")
+
+    def _process_group_memberships(self, row_dict: Dict[str, Any],
+                                   strat_node: Node) -> None:
+        """MICRO-PYA1 (E.D., 29 Dec 2026) · a column with ``node_type:
+        ActivityNodeGroup`` (and no ``act_kind``: that is a person's act) or
+        ``FunctionalUnitNodeGroup`` names the GROUP the unit is in —
+        ``attivita`` the activity, ``struttura`` the work. One shared node per
+        name and column (``group::<column>::<site>::<name>``), several when
+        the cell names several (``separator``)."""
+        from ..nodes.group_node import ActivityNodeGroup, FunctionalUnitNodeGroup
+        classes = {"ActivityNodeGroup": ActivityNodeGroup,
+                   "FunctionalUnitNodeGroup": FunctionalUnitNodeGroup}
+        site = row_rules.slug(row_dict.get('sito') or '') or '_'
+        for col_name, col_config in self._columns_for(strat_node).items():
+            klass = classes.get(col_config.get('node_type'))
+            if klass is None or any(col_config.get(k) for k in ("is_id", "act_kind")):
+                continue
+            names = row_rules.cell_items(row_dict.get(col_name), col_config.get('separator'))
+            edge_type = row_rules.GROUP_EDGES[klass.__name__]
+            if not names or not self._link_allowed(strat_node, klass.node_type, edge_type):
+                continue
+            for name in names:
+                group_id = f"group::{col_name}::{site}::{name}"
+                if self.graph.find_node_by_id(group_id) is None:
+                    self.graph.add_node(klass(node_id=group_id, name=name))
+                edge_id = f"{strat_node.node_id}_{edge_type}_{group_id}"
+                if not self.graph.find_edge_by_id(edge_id):
+                    self.graph.add_edge(edge_id=edge_id, edge_source=strat_node.node_id,
+                                        edge_target=group_id, edge_type=edge_type)
+
+    def _sample_word_lines(self) -> List[str]:
+        """One line per word of a sample column that is not a code."""
+        out = []
+        for (col, word), units in sorted((self.__dict__.get('not_sample_codes') or {}).items()):
+            out.append(
+                f"{col}: «{word}» ({len(units)} rows: {', '.join(units[:5])}"
+                f"{'…' if len(units) > 5 else ''}) non è un codice di campione: se è un "
+                f"materiale, va negli inclusi")
+        return out
 
     def _get_periodization_index(
             self, join_cfg: Dict[str, Any]) -> Dict[Tuple[str, str, str],
@@ -1456,6 +1521,8 @@ class PyArchInitImporter(BaseImporter):
                     "Columns the mapping excludes stay in the database "
                     "(excluded_columns; see their notes): " + ", ".join(
                         f"{c} ({n} rows)" for c, n in sorted(counts.items())))
+
+            self.warnings.extend(self._sample_word_lines())
 
             self._read_footprints(conn)
             self._finish_relative_chronology("imported")

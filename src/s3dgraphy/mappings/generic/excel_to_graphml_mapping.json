@@ -1,7 +1,8 @@
 {
   "name": "Excel to s3dgraphy Mapping (AI Data Collection)",
   "description": "Maps Excel tabular data to s3dgraphy Graph format. The Graph can then be exported to Extended Matrix GraphML via GraphMLExporter. IMPORTANT: This mapping creates s3dgraphy nodes (StratigraphicNode with attributes), NOT Extended Matrix nodes (which include ParadataNodeGroup). The transformation Excel→s3dgraphy→GraphML involves three different formalizations: (1) Excel: tabular structure for data entry/AI extraction, (2) s3dgraphy: extended graph with 3D nodes + EM concepts, (3) Extended Matrix GraphML: hypergraph with groups for paradata. The GraphMLExporter handles s3dgraphy→GraphML transformation (e.g., extractor/document attributes → ParadataNodeGroup + ExtractorNode + DocumentNode).",
-  "version": "2.1",
+  "version": "1.6.0",
+  "version_equivalences": {"2.1": "1.6.0"},
   "project": "AI-powered Stratigraphic Data Collection",
   "table_settings": {
     "format_type": "xlsx",

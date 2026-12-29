@@ -18,7 +18,15 @@ column                    read from
 ``saggio`` ``ambient``    (the place's ``level``, a key of em-place-level, says
 ``quad_par``              the column — ``quadrato`` → quad_par, ``ambiente`` →
                           ambient: :func:`place_columns`; else its id)
-``d_stratigrafica``       the unit's ``description``
+``descrizione``           the unit's ``description`` (mapping 1.6.12; until
+                          1.6.11 it was ``d_stratigrafica``)
+``d_stratigrafica``       the value of its property ``definition``
+``interpretazione``       the description of that property
+``altezza_min`` /         the limits of its property ``height`` / ``depth``
+``altezza_max`` …         (``data.range``; one value alone is the maximum)
+``inclusi`` …             its properties ``inclusions``…, one per item
+``attivita``              its ActivityNodeGroup (one with no ``act_kind``)
+``struttura``             its FunctionalUnitNodeGroup
 ``d_interpretativa``,     its properties, ``has_property`` → ``PropertyNode``
 the measures, ``quota_*``, (every PropertyNode column of the mapping, read by
 ``colore``, ``consistenza``,  its id ``<unit>_<property_name>`` or by its
@@ -66,7 +74,8 @@ from __future__ import annotations
 import ast
 import re
 from typing import Any, Dict, Iterable, List, Optional, Tuple
-from .value_range import shown_value
+from .mappings import row_rules
+from .value_range import own_value, range_of, shown_value
 
 #: The place columns of us_table that the importer maps to LocationNodeGroup.
 PLACE_COLUMNS: Tuple[str, ...] = ("area", "settore", "saggio", "ambient",
@@ -88,7 +97,7 @@ PLACE_LEVELS: Dict[str, str] = {
 #: The us_table columns this module rebuilds from the graph.
 ROW_COLUMNS: Tuple[str, ...] = (
     "us", "unita_tipo", "area", "settore", "saggio", "ambient", "quad_par",
-    "d_stratigrafica", "d_interpretativa", "attivita", "struttura",
+    "descrizione", "d_stratigrafica", "d_interpretativa", "attivita", "struttura",
     "documentazione", "doc_usv",
     "periodo_iniziale", "fase_iniziale", "periodo_finale", "fase_finale",
     "schedatore", "direttore_us", "responsabile_us",
@@ -104,7 +113,7 @@ PERSON_COLUMNS: Dict[str, Tuple[str, Optional[str]]] = {
     "responsabile_us": ("revision", None),
 }
 
-def person_columns() -> Dict[str, Tuple[str, Optional[str]]]:
+def person_columns(mapping: Optional[Dict[str, Any]] = None) -> Dict[str, Tuple[str, Optional[str]]]:
     """``{column: (act_kind, person_role)}`` of the person columns of the
     pyArchInit mapping the importer uses (``pyarchinit_us_mapping`` through
     the mapping registry, so a project's own copy counts): a column with
@@ -114,9 +123,7 @@ def person_columns() -> Dict[str, Tuple[str, Optional[str]]]:
     mapping cannot be read."""
     found: Dict[str, Tuple[str, Optional[str]]] = {}
     try:
-        from .mappings import mapping_registry
-        mapping = mapping_registry.load_mapping("pyarchinit_us_mapping",
-                                                "pyarchinit") or {}
+        mapping = _mapping() if mapping is None else mapping
         for col, cfg in (mapping.get("column_mappings") or {}).items():
             if cfg.get("node_type") == "AuthorNode" and cfg.get("act_kind"):
                 found[col] = (cfg["act_kind"], cfg.get("person_role") or None)
@@ -124,7 +131,7 @@ def person_columns() -> Dict[str, Tuple[str, Optional[str]]]:
         found = {}
     return found or dict(PERSON_COLUMNS)
 
-def place_levels() -> Dict[str, str]:
+def place_levels(mapping: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
     """``{column: level}`` of the place columns of the pyArchInit mapping
     the importer uses (``pyarchinit_us_mapping`` through the mapping
     registry, so a project's own copy counts): a column with ``node_type:
@@ -132,11 +139,10 @@ def place_levels() -> Dict[str, str]:
     column the mapping does not say, or when it cannot be read."""
     found: Dict[str, str] = dict(PLACE_LEVELS)
     try:
-        from .mappings import mapping_registry
-        mapping = mapping_registry.load_mapping("pyarchinit_us_mapping",
-                                                "pyarchinit") or {}
+        mapping = _mapping() if mapping is None else mapping
         for col, cfg in (mapping.get("column_mappings") or {}).items():
-            if col in PLACE_COLUMNS and cfg.get("node_type") == "LocationNodeGroup" \
+            # MICRO-PYA1 · any place column the file names, not the five of 2026
+            if cfg.get("node_type") == "LocationNodeGroup" \
                     and cfg.get("place_level"):
                 found[col] = str(cfg["place_level"])
     except Exception:
@@ -160,7 +166,7 @@ def place_columns(levels: Optional[Dict[str, str]] = None) -> Dict[str, str]:
 #: (``rapporti``). ``node_uuid`` is NOT here: it is the technical key that stays.
 #: Nor are the person columns: no projector wrote them on the node.
 LEGACY_ROW_KEYS: Tuple[str, ...] = tuple(
-    c for c in ROW_COLUMNS if c not in PERSON_COLUMNS) + (
+    c for c in ROW_COLUMNS if c not in PERSON_COLUMNS and c != "descrizione") + (
     "sito", "rapporti", "datazione_estesa", "documentazione")
 
 #: Placeholder descriptions the importer writes when the row has none.
@@ -186,10 +192,6 @@ LEGACY_PROPERTY_NAMES: Dict[str, Tuple[str, ...]] = {
     "inclusi": ("Inclusions",),
 }
 
-_FLAGS_NOT_A_PROPERTY = ("is_id", "is_filter", "is_passthrough", "is_relation",
-                         "is_description", "is_linked_entity")
-
-
 def _mapping() -> Dict[str, Any]:
     try:
         from .mappings import mapping_registry
@@ -209,18 +211,102 @@ def property_columns(mapping: Optional[Dict[str, Any]] = None) -> Dict[str, Tupl
     mapping = _mapping() if mapping is None else mapping
     found: Dict[str, Tuple[str, ...]] = {}
     for col, cfg in (mapping.get("column_mappings") or {}).items():
-        if not isinstance(cfg, dict) or not cfg.get("property_name"):
-            continue
-        if cfg.get("node_type") not in (None, "", "PropertyNode"):
-            continue
-        if any(cfg.get(f) for f in _FLAGS_NOT_A_PROPERTY):
-            continue
-        found[col] = (str(cfg["property_name"]),)
+        if goes_back(col, cfg) and row_rules.makes_property(cfg):
+            found[col] = (str(cfg["property_name"]),)
     if not found:
         found = {c: (n,) for c, n in PROPERTY_COLUMNS.items()}
     for col, names in LEGACY_PROPERTY_NAMES.items():
         found[col] = tuple(dict.fromkeys(found.get(col, ()) + names))
     return found
+
+
+def goes_back(name: str, cfg: Any) -> bool:
+    """Whether an entry of ``column_mappings`` is a column of the table: not a
+    composed arrival (``compose``: a label is composed, never decomposed —
+    E.D., 29 Dec 2026) nor the second arrival of a column (``name#2``)."""
+    return isinstance(cfg, dict) and not str(name).startswith("_") \
+        and "compose" not in cfg and "source_column" not in cfg
+
+
+#: What the way back reads by hand, declared by name (MICRO-PYA1): every other
+#: column of the file is the reverse of its own rule.
+IDENTITY_COLUMNS: Tuple[str, ...] = ("node_uuid", "sito", "us", "unita_tipo")
+RELATION_COLUMN = "rapporti"
+EPOCH_COLUMNS: Tuple[str, ...] = ("periodo_iniziale", "fase_iniziale",
+                                  "periodo_finale", "fase_finale")
+BY_HAND: Dict[str, str] = {
+    **{c: "identity" for c in IDENTITY_COLUMNS},
+    RELATION_COLUMN: "relation",
+    **{c: "epoch" for c in EPOCH_COLUMNS},
+}
+
+
+def way_back(mapping: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
+    """``{column: rule}`` — every us_table column the way back may write, READ
+    FROM THE MAPPING FILE (MICRO-PYA1, E.D. 29 Dec 2026: a hand-written list
+    beside the file was a second source), and the rule that reverses it:
+
+    ``place`` · ``property`` · ``limit`` (one limit of a range) ·
+    ``property_description`` · ``list`` (one property per item) ·
+    ``description`` · ``sample`` · ``group`` · ``person`` · ``act_date`` ·
+    ``document`` · ``legacy_property`` (an excluded column an older graph has
+    a property for) — and, by hand (:data:`BY_HAND`), ``identity``,
+    ``relation``, ``epoch``. ``none`` is a rule the way back cannot reverse (a
+    linked entity…): the column is never written. A column the file does not
+    name is not here, and is not touched."""
+    mapping = _mapping() if mapping is None else mapping
+    columns = mapping.get("column_mappings") or {}
+    excluded = mapping.get("excluded_columns") or {}
+    out: Dict[str, str] = {c: "identity" for c in IDENTITY_COLUMNS}
+    for col, cfg in columns.items():
+        if col in out or not goes_back(col, cfg):
+            continue
+        node_type = cfg.get("node_type")
+        if cfg.get("is_relation"):
+            out[col] = "none"          # rapporti, by hand, is set below
+        elif cfg.get("is_id") or cfg.get("is_passthrough"):
+            out[col] = "identity"
+        elif cfg.get("is_description"):
+            out[col] = "description"
+        elif row_rules.makes_property(cfg):
+            out[col] = ("list" if cfg.get("cell_format") == "list"
+                        else "limit" if cfg.get("range_limit")
+                        else "property_description" if cfg.get("property_part")
+                        else "property")
+        elif node_type == "LocationNodeGroup":
+            out[col] = "place"
+        elif node_type == "AuthorNode" and cfg.get("act_kind"):
+            out[col] = "person"
+        elif node_type in row_rules.GROUP_EDGES:
+            out[col] = "group"
+        elif node_type == "SampleNode":
+            out[col] = "sample"
+        elif node_type == "DocumentNode":
+            out[col] = "document"
+        else:
+            out[col] = "none"
+        for key in ("act_date_column", "act_year_column"):
+            if cfg.get("act_kind") and cfg.get(key):
+                out.setdefault(str(cfg[key]), "act_date")
+    out.update({c: rule for c, rule in BY_HAND.items() if rule != "identity"})
+    for col in LEGACY_PROPERTY_NAMES:
+        if col in excluded:
+            out.setdefault(col, "legacy_property")
+    return out
+
+
+def returned_columns(mapping: Optional[Dict[str, Any]] = None) -> Tuple[str, ...]:
+    """The columns of :func:`way_back` that are written."""
+    return tuple(c for c, rule in way_back(mapping).items() if rule != "none")
+
+
+def _document_columns(mapping: Dict[str, Any]) -> Dict[str, str]:
+    """``{doc_format: column}`` of the document columns."""
+    out: Dict[str, str] = {}
+    for col, cfg in (mapping.get("column_mappings") or {}).items():
+        if goes_back(col, cfg) and cfg.get("node_type") == "DocumentNode":
+            out.setdefault(str(cfg.get("doc_format") or "path"), col)
+    return out or {"pyarchinit_checklist": "documentazione", "path": "doc_usv"}
 
 
 def act_date_columns(mapping: Optional[Dict[str, Any]] = None) -> Dict[str, Tuple[str, bool]]:
@@ -330,10 +416,11 @@ def place_column(loc, columns: Optional[Dict[str, str]] = None) -> Optional[str]
     if v and str(v) in columns:
         return columns[str(v)]
     v = legacy_value(loc, "group_kind")
-    if v and str(v) in PLACE_COLUMNS:
+    known = set(PLACE_COLUMNS) | set(columns.values())
+    if v and str(v) in known:
         return str(v)
     m = _LOC_ID.match(str(getattr(loc, "node_id", "") or ""))
-    if m and m.group(1) in PLACE_COLUMNS:
+    if m and m.group(1) in known:
         return m.group(1)
     return None
 
@@ -554,8 +641,12 @@ class RowReader:
     Build it once per graph (it indexes nodes and edges), then call
     :meth:`columns` per node."""
 
-    def __init__(self, graph) -> None:
+    def __init__(self, graph, mapping: Optional[Dict[str, Any]] = None) -> None:
         self.graph = graph
+        #: the mapping whose rules are reversed (the registry's by default)
+        self.mapping: Dict[str, Any] = _mapping() if mapping is None else mapping
+        mapping = self.mapping
+        self.mapped: Dict[str, Any] = mapping.get("column_mappings") or {}
         self.by_id: Dict[str, Any] = {}
         for n in getattr(graph, "nodes", None) or []:
             nid = getattr(n, "node_id", None)
@@ -564,12 +655,26 @@ class RowReader:
         self.out: Dict[str, List[Tuple[str, Any, Any]]] = {}
         #: (act_kind, role) → the person column (MICRO ruoli persone)
         self.person_of: Dict[Tuple[str, Optional[str]], str] = {
-            v: k for k, v in person_columns().items()}
+            v: k for k, v in person_columns(mapping).items()}
         #: level → place column (27 Nov 2026, the keys of em-place-level)
-        self.place_column_of: Dict[str, str] = place_columns()
+        self.place_column_of: Dict[str, str] = place_columns(place_levels(mapping))
         #: MICRO-PT68 · the mapping's property / act-date / sample columns
-        mapping = _mapping()
         self.property_columns = property_columns(mapping)
+        self.document_columns = _document_columns(mapping)
+        #: MICRO-PYA1 · the column of the unit's description, of its definition
+        self.description_column = next(
+            (c for c, cfg in self.mapped.items() if goes_back(c, cfg)
+             and cfg.get("is_description")), "descrizione")
+        self.definition_column = next(
+            (c for c, cfg in self.mapped.items() if goes_back(c, cfg)
+             and row_rules.makes_property(cfg) and "property_part" not in cfg
+             and str(cfg["property_name"]).lower() == "definition"), None)
+        self.group_columns = [
+            (c, cfg) for c, cfg in self.mapped.items() if goes_back(c, cfg)
+            and cfg.get("node_type") in row_rules.GROUP_EDGES
+            and not cfg.get("act_kind") and not cfg.get("is_id")]
+        self._by_kind = any("by_unit_kind" in c for c in self.mapped.values()
+                            if isinstance(c, dict))
         self.act_date_columns = act_date_columns(mapping)
         self.sample_columns = sample_columns(mapping)
         from .mappings.contract import known_property_names
@@ -621,23 +726,140 @@ class RowReader:
         found: Dict[str, str] = {}
         nid = getattr(node, "node_id", "")
         props = list(self._targets(node, "has_property", "PropertyNode"))
-        for col, names in self.property_columns.items():
+        if not props:
+            return found
+        columns, names_of = self.mapped, self.property_columns
+        if self._by_kind:
+            columns = row_rules.columns_for(self.mapped, row_rules.kind_of(node))
+            names_of = {c: (str(cfg["property_name"]),) for c, cfg in columns.items()
+                        if goes_back(c, cfg) and row_rules.makes_property(cfg)}
+            # by the kind only what the kind changes: the older names stay
+            names_of = {**self.property_columns,
+                        **{c: n for c, n in names_of.items() if c not in self.property_columns}}
+        for col, names in names_of.items():
+            cfg = columns.get(col) if isinstance(columns.get(col), dict) else {}
             ids = {f"{nid}_{n}" for n in names}
             types = {n.lower() for n in names}
             types |= {self._quale_of[t] for t in list(types) if t in self._quale_of}
             # the importer's own node first, then one of the same quale
             ordered = sorted(props, key=lambda p: str(getattr(p, "node_id", "")) not in ids)
-            for prop in ordered:
-                pid = str(getattr(prop, "node_id", "") or "")
-                ptype = str(getattr(prop, "property_type", "") or "").lower()
-                if pid in ids or ptype in types:
-                    value = shown_value(prop)
-                    if value in (None, ""):
-                        value = getattr(prop, "description", None)
-                    if value not in (None, ""):
-                        found[col] = str(value)
-                        break
+            mine = [p for p in ordered
+                    if str(getattr(p, "node_id", "") or "") in ids
+                    or str(getattr(p, "property_type", "") or "").lower() in types]
+            if cfg.get("cell_format") == "list":
+                items: List[str] = []
+                for prop in mine:
+                    # an older graph has the whole cell in one property
+                    items += [i for i in row_rules.cell_items(_said(prop)) if i not in items]
+                if items:
+                    found[col] = row_rules.write_items(items, as_list=True)
+                continue
+            for prop in mine:
+                if cfg.get("range_limit"):
+                    value = self._limit(prop, cfg["range_limit"])
+                elif cfg.get("property_part") == "description":
+                    value = getattr(prop, "description", None)
+                    if value == own_value(prop):
+                        value = None          # the two are one: no text of its own
+                else:
+                    value = _said(prop)
+                if value not in (None, ""):
+                    found[col] = str(value)
+                    break
         return found
+
+    @staticmethod
+    def _limit(prop, side: str) -> Any:
+        """One limit of a property. A plain value goes back as the MAXIMUM
+        (the column pyArchInit's sheet calls by the measure's name): never as
+        a minimum, which nobody said."""
+        rng = range_of(prop)
+        if rng is not None:
+            return rng.get(side)
+        return _said(prop) if side == "max" else None
+
+    def has_definition(self, node) -> bool:
+        """Whether the graph says the unit's definition (a graph made with a
+        mapping up to 1.6.11 does not: it is the unit's description there)."""
+        return any(str(getattr(p, "property_type", "") or getattr(p, "name", "")
+                       ).lower() == "definition"
+                   for p in self._targets(node, "has_property", "PropertyNode"))
+
+    def groups(self, node) -> Dict[str, str]:
+        """MICRO-PYA1 · the groups the unit is in, by their names: the
+        activity (an ActivityNodeGroup that is not an ACT of documentation),
+        the work (a FunctionalUnitNodeGroup). With one name per cell the first
+        one, in edge order; with a ``separator`` all of them."""
+        found: Dict[str, str] = {}
+        for col, cfg in self.group_columns:
+            klass = str(cfg["node_type"])
+            names: List[str] = []
+            for grp in self._targets(node, row_rules.GROUP_EDGES[klass], klass):
+                if (getattr(grp, "data", None) or {}).get("act_kind"):
+                    continue
+                name = str(getattr(grp, "name", "") or "").strip()
+                if name and name not in names:
+                    names.append(name)
+            if names:
+                sep = cfg.get("separator")
+                found[col] = row_rules.write_items(names, as_list=False, separator=sep) \
+                    if sep else names[0]
+        return found
+
+    def settle(self, node, row: Dict[str, Any], db_row: Optional[Dict[str, Any]]) -> None:
+        """MICRO-PYA1 · *row* (what the graph says) beside the row the database
+        already has, in place: a cell that says the same thing in another form
+        («2» and 2.0, a list in another order) is left as the database wrote
+        it, and nothing the graph does not know is lost —
+
+        - the words of a sample column that are not codes («Carboni») stay
+          beside the codes;
+        - a graph made with a mapping up to 1.6.11 has the DEFINITION in the
+          unit's description: it is never written over ``descrizione``, the
+          long text that graph never had. The sign is that the graph says no
+          definition where the database has one."""
+        if db_row is None:
+            return
+        desc, defn = self.description_column, self.definition_column
+        if defn and desc in row and not self.has_definition(node):
+            in_db = str(db_row.get(defn) or "").strip()
+            text = str(row[desc]).strip()
+            if in_db and text != str(db_row.get(desc) or "").strip():
+                if text not in (in_db, str(row.get(defn) or "").strip()) and _allowed(
+                        node, "property", "has_property"):
+                    row[defn] = row[desc]
+                row.pop(desc)
+        if defn and not str(db_row.get(defn) or "").strip():
+            # an interpretation alone is read as the definition: said already
+            for col, cfg in self.mapped.items():
+                if isinstance(cfg, dict) and cfg.get("property_part") == "description" \
+                        and str(cfg.get("property_name")).lower() == "definition" \
+                        and row.get(defn) and str(db_row.get(col) or "") == str(row[defn]):
+                    row.pop(defn)
+        for col, cfg in self.mapped.items():
+            if col not in row or not goes_back(col, cfg) or row_rules.is_empty(db_row.get(col)):
+                continue
+            old, sep = db_row[col], cfg.get("separator")
+            if cfg.get("node_type") == "SampleNode":
+                had = row_rules.cell_items(old, sep or ",")
+                codes = [i for i in had if row_rules.is_code(i, cfg)]
+                now = row_rules.cell_items(row[col], sep or ",")
+                if set(codes) == set(now):
+                    row[col] = old
+                else:
+                    row[col] = row_rules.write_items(
+                        now + [i for i in had if i not in codes and i not in now],
+                        as_list=row_rules.is_list_cell(old), separator=sep)
+            elif cfg.get("cell_format") == "list" or (
+                    sep and cfg.get("node_type") in row_rules.GROUP_EDGES):
+                if set(row_rules.cell_items(old, sep)) == set(
+                        row_rules.cell_items(row[col], sep)):
+                    row[col] = old
+            elif row_rules.makes_property(cfg) and _same_number(old, row[col]):
+                row[col] = old
+            elif cfg.get("node_type") == "LocationNodeGroup" and \
+                    str(old).strip() == str(row[col]).strip():
+                row[col] = old
 
     def acts(self, node) -> Dict[str, str]:
         """The dates of the unit's acts (MICRO-PT68): the ``act_start`` of
@@ -684,22 +906,24 @@ class RowReader:
         found: Dict[str, str] = {}
         nid = str(getattr(node, "node_id", "") or "")
         checklist: List[List[str]] = []
+        listed = self.document_columns.get("pyarchinit_checklist", "documentazione")
+        by_path = self.document_columns.get("path", "doc_usv")
         for doc in self._targets(node, "has_documentation", "DocumentNode"):
             did = str(getattr(doc, "node_id", "") or "")
             if did.startswith(f"{nid}_doc_"):
                 label = str(getattr(doc, "name", "") or "").strip()
                 if label and [label, "Si"] not in checklist:
                     checklist.append([label, "Si"])
-            elif did.startswith("doc::path::") and "doc_usv" not in found:
+            elif did.startswith("doc::path::") and by_path not in found:
                 url = getattr(doc, "url", None) or did[len("doc::path::"):]
                 if url:
-                    found["doc_usv"] = str(url)
+                    found[by_path] = str(url)
         if checklist:
-            found["documentazione"] = str(checklist)
-        if type(node).__name__ == "DocumentNode" and "doc_usv" not in found:
+            found[listed] = str(checklist)
+        if type(node).__name__ == "DocumentNode" and by_path not in found:
             url = getattr(node, "url", None)
             if url:
-                found["doc_usv"] = str(url)
+                found[by_path] = str(url)
         return found
 
     def epochs(self, node) -> Dict[str, str]:
@@ -766,8 +990,9 @@ class RowReader:
         row.update(self.places(node))
         desc = getattr(node, "description", None)
         if desc is not None and str(desc).strip().lower() not in _EMPTY_DESCRIPTIONS:
-            row["d_stratigrafica"] = str(desc)
+            row[self.description_column] = str(desc)
         row.update(self.properties(node))
+        row.update(self.groups(node))
         row.update(self.documents(node))
         row.update(self.epochs(node))
         row.update(self.persons(node))
@@ -780,6 +1005,12 @@ class RowReader:
             v = legacy_value(node, key)
             if v is not None:
                 row[key] = str(v)
+        # a graph up to mapping 1.6.11, hydrated from its GraphML: the text in
+        # its description is the definition, not descrizione
+        defn, desc_col = self.definition_column, self.description_column
+        if defn and row.get(defn) and row.get(defn) == row.get(desc_col) \
+                and not self.has_definition(node):
+            row.pop(desc_col)
         # an older graph's own unita_tipo wins over the class (the class may
         # be the generic one the old projector gave every row)
         old_code = legacy_value(node, "unita_tipo")
@@ -789,6 +1020,19 @@ class RowReader:
         if old_us:
             row["us"] = str(old_us)
         return row
+
+
+def _said(prop) -> Any:
+    value = shown_value(prop)
+    return getattr(prop, "description", None) if value in (None, "") else value
+
+
+def _same_number(a: Any, b: Any) -> bool:
+    try:
+        return float(str(a).strip().replace(",", ".")) == float(
+            str(b).strip().replace(",", "."))
+    except ValueError:
+        return False
 
 
 def documentation_entries(value: Any) -> List[str]:

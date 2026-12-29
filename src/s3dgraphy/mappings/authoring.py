@@ -243,6 +243,12 @@ from typing import Any, Dict, List, Optional, Tuple
 #: correspondences where a value without an entry does not enter
 #: (:func:`s3dgraphy.mappings.value_terms.fields_for`). A 1.9 reader refuses
 #: the entry as a term without a concept and imports the value as text.
+#: MICRO-PYA1 (E.D., 29 Dec 2026) adds the optional keys of :mod:`.row_rules`
+#: (``range_limit``, ``property_part``, ``cell_format``, ``code_pattern``,
+#: ``by_unit_kind``) and a group as an arrival (``ActivityNodeGroup`` without
+#: an act, ``FunctionalUnitNodeGroup``), read from a database table. The number
+#: stays 1.10, as E.D. wrote: a reader that does not know the keys imports the
+#: column's own arrival.
 SCHEMA_VERSION = "1.10"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
@@ -618,6 +624,7 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
     # MICRO-PT94 · grammar 1.9: the compositions (label, arrivals) and the
     # source's lists
     from . import compose as _compose
+    from . import row_rules as _row_rules
     _compose.check_settings(settings, errors)
     _compose.check_columns(columns, errors)
     check_source_lists(mapping, errors)
@@ -712,6 +719,8 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
         _check_pt72_column(name, column, columns, fmt, errors, warnings)
         # MICRO-PT75 · a value the mapping states, an entity linked to an entity
         _check_pt75_column(name, column, columns, errors, warnings)
+        # MICRO-PYA1 · the rules of a table column (limits, lists, kinds)
+        _row_rules.check(name, column, columns, errors, warnings, fmt)
         # MICRO-PT66 · a source value mapped onto a term of a vocabulary
         from .value_terms import check as _check_terms
         _terr, _twarn = _check_terms(name, column)

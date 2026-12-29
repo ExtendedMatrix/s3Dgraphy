@@ -105,7 +105,7 @@ def test_pg_importer_builds_strat_node_from_mock_row():
     prop_names_absent = {
         spec["property_name"] for spec in prop_specs.values()
     } - prop_names_expected
-    assert prop_names_expected == {"Interpretation"}
+    assert prop_names_expected == {"Interpretation", "definition"}  # MICRO-PYA1
     found_prop_names = {
         getattr(n, "name", None)
         for n in graph.nodes

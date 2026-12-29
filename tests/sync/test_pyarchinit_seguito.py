@@ -129,7 +129,10 @@ def test_3_quad_par_is_a_place_and_not_a_field(tmp_path):
     assert len(units) == 5
     for u in units:
         assert set(u.attributes) == {"node_uuid"}, u.attributes
-        assert reader.places(u)["quad_par"] in ("Q1", "Q2")
+        # MICRO-PYA1: a square, but on masonry the face of the wall
+        said = (reader.properties if getattr(u, "stratigraphic_kind", None) == "masonry"
+                else reader.places)(u)
+        assert said["quad_par"] in ("Q1", "Q2")
     doc, g2, _w = _via_emjson(graph)
     for n in _nodes(doc):
         assert "quad_par" not in (n.get("data") or {}), n["name"]
