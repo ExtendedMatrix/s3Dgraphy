@@ -42,7 +42,7 @@ def _quale(qid):
 
 def test_1_the_rule_is_declared():
     q = _qualia()
-    assert q["metadata"]["version"] == "1.6.39"
+    assert q["metadata"]["version"] == "1.6.40"
     rule = q["metadata"]["term_rule"]
     assert rule["rdf"] == {"from_property": "crm:P2_has_type", "term_class": "crm:E55_Type"}
     assert set(rule["not_for"]) == {"type", "layer_nature", "conservation_state"}
@@ -53,7 +53,9 @@ def test_1_the_rule_is_declared():
     # the function (P103) and the depicted subject (P62), on a functional unit
     others = [x["id"] for c in q["qualia_categories"] for s in c["subcategories"].values()
               for x in s["qualia"] if (x.get("mappings") or {}).get("term_unit_predicate")]
-    assert sorted(others) == ["iconographic_subject", "material_type", "primary_function",
+    # and since 1.6.40 (MICRO-PYA1) the inclusions and the components
+    assert sorted(others) == ["iconographic_subject", "inclusions", "inorganic_components",
+                              "material_type", "organic_components", "primary_function",
                               "secondary_functions"]
 
 

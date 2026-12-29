@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.51",
+ "version": "1.52",
  "languages": [
   "en",
   "it",
@@ -5398,6 +5398,153 @@
     "fr": "Largeur",
     "de": "Breite"
    }
+  },
+  "inclusions": {
+    "label": {
+      "en": "Inclusions",
+      "validated_it": false,
+      "validated_el": false,
+      "validated_he": false,
+      "validated_es": false,
+      "validated_pl": false,
+      "validated_ro": false,
+      "validated_fr": false,
+      "validated_de": false,
+      "it": "Inclusi",
+      "el": "Εγκλείσματα",
+      "he": "תכלילים",
+      "es": "Inclusiones",
+      "pl": "Inkluzje",
+      "ro": "Incluziuni",
+      "fr": "Inclusions",
+      "de": "Einschlüsse"
+    }
+  },
+  "organic_components": {
+    "label": {
+      "en": "Organic Components",
+      "validated_it": false,
+      "validated_el": false,
+      "validated_he": false,
+      "validated_es": false,
+      "validated_pl": false,
+      "validated_ro": false,
+      "validated_fr": false,
+      "validated_de": false,
+      "it": "Componenti organici",
+      "el": "Οργανικά συστατικά",
+      "he": "רכיבים אורגניים",
+      "es": "Componentes orgánicos",
+      "pl": "Składniki organiczne",
+      "ro": "Componente organice",
+      "fr": "Composants organiques",
+      "de": "Organische Bestandteile"
+    }
+  },
+  "inorganic_components": {
+    "label": {
+      "en": "Inorganic Components",
+      "validated_it": false,
+      "validated_el": false,
+      "validated_he": false,
+      "validated_es": false,
+      "validated_pl": false,
+      "validated_ro": false,
+      "validated_fr": false,
+      "validated_de": false,
+      "it": "Componenti inorganici",
+      "el": "Ανόργανα συστατικά",
+      "he": "רכיבים אנאורגניים",
+      "es": "Componentes inorgánicos",
+      "pl": "Składniki nieorganiczne",
+      "ro": "Componente anorganice",
+      "fr": "Composants inorganiques",
+      "de": "Anorganische Bestandteile"
+    }
+  },
+  "formation_mode": {
+    "label": {
+      "en": "Mode of Formation",
+      "validated_it": false,
+      "validated_el": false,
+      "validated_he": false,
+      "validated_es": false,
+      "validated_pl": false,
+      "validated_ro": false,
+      "validated_fr": false,
+      "validated_de": false,
+      "it": "Modo di formazione",
+      "el": "Τρόπος σχηματισμού",
+      "he": "אופן ההיווצרות",
+      "es": "Modo de formación",
+      "pl": "Sposób powstania",
+      "ro": "Mod de formare",
+      "fr": "Mode de formation",
+      "de": "Entstehungsweise"
+    }
+  },
+  "wall_face": {
+    "label": {
+      "en": "Wall Face",
+      "validated_it": false,
+      "validated_el": false,
+      "validated_he": false,
+      "validated_es": false,
+      "validated_pl": false,
+      "validated_ro": false,
+      "validated_fr": false,
+      "validated_de": false,
+      "it": "Paramento",
+      "el": "Όψη τοίχου",
+      "he": "פני הקיר",
+      "es": "Paramento",
+      "pl": "Lico muru",
+      "ro": "Paramentul zidului",
+      "fr": "Parement",
+      "de": "Mauerseite"
+    }
+  },
+  "criteria_of_distinction": {
+    "label": {
+      "en": "Criteria of Distinction",
+      "validated_it": false,
+      "validated_el": false,
+      "validated_he": false,
+      "validated_es": false,
+      "validated_pl": false,
+      "validated_ro": false,
+      "validated_fr": false,
+      "validated_de": false,
+      "it": "Criteri di distinzione",
+      "el": "Κριτήρια διάκρισης",
+      "he": "קריטריוני הבחנה",
+      "es": "Criterios de distinción",
+      "pl": "Kryteria wyróżnienia",
+      "ro": "Criterii de distincție",
+      "fr": "Critères de distinction",
+      "de": "Unterscheidungskriterien"
+    }
+  },
+  "observations": {
+    "label": {
+      "en": "Observations",
+      "validated_it": false,
+      "validated_el": false,
+      "validated_he": false,
+      "validated_es": false,
+      "validated_pl": false,
+      "validated_ro": false,
+      "validated_fr": false,
+      "validated_de": false,
+      "it": "Osservazioni",
+      "el": "Παρατηρήσεις",
+      "he": "הערות",
+      "es": "Observaciones",
+      "pl": "Uwagi",
+      "ro": "Observații",
+      "fr": "Observations",
+      "de": "Bemerkungen"
+    }
   },
   "existence": {
    "label": {
