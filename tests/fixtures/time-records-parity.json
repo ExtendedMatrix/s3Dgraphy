@@ -1,0 +1,3345 @@
+{
+ "about": "MICRO-WRN1: what api.time_records says of each study. An interface that repeats the rule answers alike: codes, levels, chains, sentences in Italian and English, cures. Written by make_time_records_parity.py.",
+ "cases": [
+  {
+   "name": "Basilica: ordered, and bonded through three others",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "USM36",
+      "node_type": "US",
+      "name": "USM36",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "USM44",
+      "node_type": "US",
+      "name": "USM44",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "USM46",
+      "node_type": "US",
+      "name": "USM46",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "USM52",
+      "node_type": "US",
+      "name": "USM52",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "USM53",
+      "node_type": "US",
+      "name": "USM53",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "USM44__is_after__USM53",
+      "source": "USM44",
+      "target": "USM53",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "USM46__bonded_to__USM44",
+      "source": "USM46",
+      "target": "USM44",
+      "edge_type": "bonded_to"
+     },
+     {
+      "id": "USM46__bonded_to__USM52",
+      "source": "USM46",
+      "target": "USM52",
+      "edge_type": "bonded_to"
+     },
+     {
+      "id": "USM36__bonded_to__USM52",
+      "source": "USM36",
+      "target": "USM52",
+      "edge_type": "bonded_to"
+     },
+     {
+      "id": "USM36__bonded_to__USM53",
+      "source": "USM36",
+      "target": "USM53",
+      "edge_type": "bonded_to"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "code": "time.contemporary_and_ordered",
+     "level": "error",
+     "node": "USM44",
+     "nodes": [
+      "USM44",
+      "USM53",
+      "USM36",
+      "USM52",
+      "USM46"
+     ],
+     "names": [
+      "USM44",
+      "USM53",
+      "USM36",
+      "USM52",
+      "USM46"
+     ],
+     "chain": [
+      {
+       "from": "USM44",
+       "to": "USM53",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "USM44__is_after__USM53",
+         "source": "USM44",
+         "target": "USM53",
+         "edge_type": "is_after"
+        }
+       ]
+      },
+      {
+       "from": "USM53",
+       "to": "USM36",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "USM36__bonded_to__USM53",
+         "source": "USM36",
+         "target": "USM53",
+         "edge_type": "bonded_to"
+        }
+       ]
+      },
+      {
+       "from": "USM36",
+       "to": "USM52",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "USM36__bonded_to__USM52",
+         "source": "USM36",
+         "target": "USM52",
+         "edge_type": "bonded_to"
+        }
+       ]
+      },
+      {
+       "from": "USM52",
+       "to": "USM46",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "USM46__bonded_to__USM52",
+         "source": "USM46",
+         "target": "USM52",
+         "edge_type": "bonded_to"
+        }
+       ]
+      },
+      {
+       "from": "USM46",
+       "to": "USM44",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "USM46__bonded_to__USM44",
+         "source": "USM46",
+         "target": "USM44",
+         "edge_type": "bonded_to"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "USM36",
+      "USM44",
+      "USM46",
+      "USM52",
+      "USM53"
+     ],
+     "others": 0,
+     "message": "USM44 viene dopo USM53, ma le due sono contemporanee per la catena USM44 = USM46 = USM52 = USM36 = USM53. Una di queste relazioni è sbagliata",
+     "message_en": "USM44 comes after USM53, but the two are contemporary through the chain USM44 = USM46 = USM52 = USM36 = USM53. One of these relations is wrong",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "USM44__is_after__USM53"
+       ],
+       "units": [
+        "USM44",
+        "USM53"
+       ],
+       "resolves": true,
+       "label": "Togli «USM44 — È posteriore a → USM53»",
+       "label_en": "Remove «USM44 — Is after → USM53»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "USM44__is_after__USM53"
+       ],
+       "units": [
+        "USM44",
+        "USM53"
+       ],
+       "edge_type": "has_same_time",
+       "source": "USM44",
+       "target": "USM53",
+       "resolves": true,
+       "label": "Cambia «USM44 — È posteriore a → USM53»: USM44 e USM53 sono contemporanee",
+       "label_en": "Change «USM44 — Is after → USM53»: USM44 and USM53 are contemporary"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "USM36__bonded_to__USM53"
+       ],
+       "units": [
+        "USM53",
+        "USM36"
+       ],
+       "resolves": true,
+       "label": "Togli «USM36 — In legame con → USM53»",
+       "label_en": "Remove «USM36 — Bonded to → USM53»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "USM36__bonded_to__USM53"
+       ],
+       "units": [
+        "USM53",
+        "USM36"
+       ],
+       "edge_type": "is_after",
+       "source": "USM36",
+       "target": "USM53",
+       "resolves": true,
+       "label": "Cambia «USM36 — In legame con → USM53»: USM36 viene dopo USM53",
+       "label_en": "Change «USM36 — Bonded to → USM53»: USM36 comes after USM53"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "USM36__bonded_to__USM52"
+       ],
+       "units": [
+        "USM36",
+        "USM52"
+       ],
+       "resolves": true,
+       "label": "Togli «USM36 — In legame con → USM52»",
+       "label_en": "Remove «USM36 — Bonded to → USM52»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "USM36__bonded_to__USM52"
+       ],
+       "units": [
+        "USM36",
+        "USM52"
+       ],
+       "edge_type": "is_after",
+       "source": "USM52",
+       "target": "USM36",
+       "resolves": true,
+       "label": "Cambia «USM36 — In legame con → USM52»: USM52 viene dopo USM36",
+       "label_en": "Change «USM36 — Bonded to → USM52»: USM52 comes after USM36"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "USM46__bonded_to__USM52"
+       ],
+       "units": [
+        "USM52",
+        "USM46"
+       ],
+       "resolves": true,
+       "label": "Togli «USM46 — In legame con → USM52»",
+       "label_en": "Remove «USM46 — Bonded to → USM52»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "USM46__bonded_to__USM52"
+       ],
+       "units": [
+        "USM52",
+        "USM46"
+       ],
+       "edge_type": "is_after",
+       "source": "USM46",
+       "target": "USM52",
+       "resolves": true,
+       "label": "Cambia «USM46 — In legame con → USM52»: USM46 viene dopo USM52",
+       "label_en": "Change «USM46 — Bonded to → USM52»: USM46 comes after USM52"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "USM46__bonded_to__USM44"
+       ],
+       "units": [
+        "USM46",
+        "USM44"
+       ],
+       "resolves": true,
+       "label": "Togli «USM46 — In legame con → USM44»",
+       "label_en": "Remove «USM46 — Bonded to → USM44»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "USM46__bonded_to__USM44"
+       ],
+       "units": [
+        "USM46",
+        "USM44"
+       ],
+       "edge_type": "is_after",
+       "source": "USM44",
+       "target": "USM46",
+       "resolves": true,
+       "label": "Cambia «USM46 — In legame con → USM44»: USM44 viene dopo USM46",
+       "label_en": "Change «USM46 — Bonded to → USM44»: USM44 comes after USM46"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Aiano: the two are bonded to each other",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "A__is_after__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "A__bonded_to__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "bonded_to"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "code": "time.contemporary_and_ordered",
+     "level": "error",
+     "node": "A",
+     "nodes": [
+      "A",
+      "B"
+     ],
+     "names": [
+      "A",
+      "B"
+     ],
+     "chain": [
+      {
+       "from": "A",
+       "to": "B",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "A__is_after__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "is_after"
+        }
+       ]
+      },
+      {
+       "from": "B",
+       "to": "A",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "A__bonded_to__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "bonded_to"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "A",
+      "B"
+     ],
+     "others": 0,
+     "message": "A viene dopo B, ma le due sono dette contemporanee. Una delle due relazioni è sbagliata",
+     "message_en": "A comes after B, but the two are said to be contemporary. One of the two relations is wrong",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "A__is_after__B"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "resolves": true,
+       "label": "Togli «A — È posteriore a → B»",
+       "label_en": "Remove «A — Is after → B»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "A__is_after__B"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "edge_type": "has_same_time",
+       "source": "A",
+       "target": "B",
+       "resolves": true,
+       "label": "Cambia «A — È posteriore a → B»: A e B sono contemporanee",
+       "label_en": "Change «A — Is after → B»: A and B are contemporary"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "A__bonded_to__B"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "resolves": true,
+       "label": "Togli «A — In legame con → B»",
+       "label_en": "Remove «A — Bonded to → B»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "A__bonded_to__B"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "edge_type": "is_after",
+       "source": "A",
+       "target": "B",
+       "resolves": true,
+       "label": "Cambia «A — In legame con → B»: A viene dopo B",
+       "label_en": "Change «A — Bonded to → B»: A comes after B"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Aiano: a unit between two bonded ones",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "X",
+      "node_type": "US",
+      "name": "X",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "P",
+      "node_type": "US",
+      "name": "P",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "Q",
+      "node_type": "US",
+      "name": "Q",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "R",
+      "node_type": "US",
+      "name": "R",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "X__is_after__P",
+      "source": "X",
+      "target": "P",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "R__is_after__X",
+      "source": "R",
+      "target": "X",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "Q__bonded_to__P",
+      "source": "Q",
+      "target": "P",
+      "edge_type": "bonded_to"
+     },
+     {
+      "id": "Q__bonded_to__R",
+      "source": "Q",
+      "target": "R",
+      "edge_type": "bonded_to"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "code": "time.contemporary_and_ordered",
+     "level": "error",
+     "node": "X",
+     "nodes": [
+      "X",
+      "P",
+      "Q",
+      "R"
+     ],
+     "names": [
+      "X",
+      "P",
+      "Q",
+      "R"
+     ],
+     "chain": [
+      {
+       "from": "X",
+       "to": "P",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "X__is_after__P",
+         "source": "X",
+         "target": "P",
+         "edge_type": "is_after"
+        }
+       ]
+      },
+      {
+       "from": "P",
+       "to": "Q",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "Q__bonded_to__P",
+         "source": "Q",
+         "target": "P",
+         "edge_type": "bonded_to"
+        }
+       ]
+      },
+      {
+       "from": "Q",
+       "to": "R",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "Q__bonded_to__R",
+         "source": "Q",
+         "target": "R",
+         "edge_type": "bonded_to"
+        }
+       ]
+      },
+      {
+       "from": "R",
+       "to": "X",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "R__is_after__X",
+         "source": "R",
+         "target": "X",
+         "edge_type": "is_after"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "X",
+      "P",
+      "Q",
+      "R"
+     ],
+     "others": 0,
+     "message": "Legami e sequenza si contraddicono: X → P = Q = R → X (→ viene dopo, = contemporanea a). Una di queste relazioni è sbagliata",
+     "message_en": "Bonds and sequence contradict each other: X → P = Q = R → X (→ comes after, = contemporary with). One of these relations is wrong",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "X__is_after__P"
+       ],
+       "units": [
+        "X",
+        "P"
+       ],
+       "resolves": true,
+       "label": "Togli «X — È posteriore a → P»",
+       "label_en": "Remove «X — Is after → P»"
+      },
+      {
+       "action": "reverse",
+       "edges": [
+        "X__is_after__P"
+       ],
+       "units": [
+        "X",
+        "P"
+       ],
+       "resolves": true,
+       "label": "Gira «X — È posteriore a → P»: P viene dopo X",
+       "label_en": "Reverse «X — Is after → P»: P comes after X"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "Q__bonded_to__P"
+       ],
+       "units": [
+        "P",
+        "Q"
+       ],
+       "resolves": true,
+       "label": "Togli «Q — In legame con → P»",
+       "label_en": "Remove «Q — Bonded to → P»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "Q__bonded_to__P"
+       ],
+       "units": [
+        "P",
+        "Q"
+       ],
+       "edge_type": "is_after",
+       "source": "Q",
+       "target": "P",
+       "resolves": true,
+       "label": "Cambia «Q — In legame con → P»: Q viene dopo P",
+       "label_en": "Change «Q — Bonded to → P»: Q comes after P"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "Q__bonded_to__R"
+       ],
+       "units": [
+        "Q",
+        "R"
+       ],
+       "resolves": true,
+       "label": "Togli «Q — In legame con → R»",
+       "label_en": "Remove «Q — Bonded to → R»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "Q__bonded_to__R"
+       ],
+       "units": [
+        "Q",
+        "R"
+       ],
+       "edge_type": "is_after",
+       "source": "R",
+       "target": "Q",
+       "resolves": true,
+       "label": "Cambia «Q — In legame con → R»: R viene dopo Q",
+       "label_en": "Change «Q — Bonded to → R»: R comes after Q"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "R__is_after__X"
+       ],
+       "units": [
+        "R",
+        "X"
+       ],
+       "resolves": true,
+       "label": "Togli «R — È posteriore a → X»",
+       "label_en": "Remove «R — Is after → X»"
+      },
+      {
+       "action": "reverse",
+       "edges": [
+        "R__is_after__X"
+       ],
+       "units": [
+        "R",
+        "X"
+       ],
+       "resolves": true,
+       "label": "Gira «R — È posteriore a → X»: X viene dopo R",
+       "label_en": "Reverse «R — Is after → X»: X comes after R"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "contemporary, and a long sequence",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "C",
+      "node_type": "US",
+      "name": "C",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D",
+      "node_type": "US",
+      "name": "D",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "A__cuts__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "cuts"
+     },
+     {
+      "id": "B__fills__C",
+      "source": "B",
+      "target": "C",
+      "edge_type": "fills"
+     },
+     {
+      "id": "C__is_after__D",
+      "source": "C",
+      "target": "D",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "D__equals__A",
+      "source": "D",
+      "target": "A",
+      "edge_type": "equals"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "code": "time.contemporary_and_ordered",
+     "level": "error",
+     "node": "A",
+     "nodes": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "names": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "chain": [
+      {
+       "from": "A",
+       "to": "B",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "A__cuts__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "cuts"
+        }
+       ]
+      },
+      {
+       "from": "B",
+       "to": "C",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "B__fills__C",
+         "source": "B",
+         "target": "C",
+         "edge_type": "fills"
+        }
+       ]
+      },
+      {
+       "from": "C",
+       "to": "D",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "C__is_after__D",
+         "source": "C",
+         "target": "D",
+         "edge_type": "is_after"
+        }
+       ]
+      },
+      {
+       "from": "D",
+       "to": "A",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "D__equals__A",
+         "source": "D",
+         "target": "A",
+         "edge_type": "equals"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "A",
+      "B",
+      "C",
+      "D"
+     ],
+     "others": 0,
+     "message": "A e D sono dette contemporanee, ma A viene dopo D per la catena A → B → C → D. Una di queste relazioni è sbagliata",
+     "message_en": "A and D are said to be contemporary, but A comes after D through the chain A → B → C → D. One of these relations is wrong",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "A__cuts__B"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "resolves": true,
+       "label": "Togli «A — Taglia → B»",
+       "label_en": "Remove «A — Cuts → B»"
+      },
+      {
+       "action": "reverse",
+       "edges": [
+        "A__cuts__B"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "resolves": true,
+       "label": "Gira «A — Taglia → B»: B viene dopo A",
+       "label_en": "Reverse «A — Cuts → B»: B comes after A"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "B__fills__C"
+       ],
+       "units": [
+        "B",
+        "C"
+       ],
+       "resolves": true,
+       "label": "Togli «B — Riempie → C»",
+       "label_en": "Remove «B — Fills → C»"
+      },
+      {
+       "action": "reverse",
+       "edges": [
+        "B__fills__C"
+       ],
+       "units": [
+        "B",
+        "C"
+       ],
+       "resolves": true,
+       "label": "Gira «B — Riempie → C»: C viene dopo B",
+       "label_en": "Reverse «B — Fills → C»: C comes after B"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "C__is_after__D"
+       ],
+       "units": [
+        "C",
+        "D"
+       ],
+       "resolves": true,
+       "label": "Togli «C — È posteriore a → D»",
+       "label_en": "Remove «C — Is after → D»"
+      },
+      {
+       "action": "reverse",
+       "edges": [
+        "C__is_after__D"
+       ],
+       "units": [
+        "C",
+        "D"
+       ],
+       "resolves": true,
+       "label": "Gira «C — È posteriore a → D»: D viene dopo C",
+       "label_en": "Reverse «C — Is after → D»: D comes after C"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "D__equals__A"
+       ],
+       "units": [
+        "D",
+        "A"
+       ],
+       "resolves": true,
+       "label": "Togli «D — Uguale a → A»",
+       "label_en": "Remove «D — Equals → A»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "D__equals__A"
+       ],
+       "units": [
+        "D",
+        "A"
+       ],
+       "edge_type": "is_after",
+       "source": "A",
+       "target": "D",
+       "resolves": true,
+       "label": "Cambia «D — Uguale a → A»: A viene dopo D",
+       "label_en": "Change «D — Equals → A»: A comes after D"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a relation read from the older",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "B__is_cut_by__A",
+      "source": "B",
+      "target": "A",
+      "edge_type": "is_cut_by"
+     },
+     {
+      "id": "A__has_same_time__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "has_same_time"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "code": "time.contemporary_and_ordered",
+     "level": "error",
+     "node": "A",
+     "nodes": [
+      "A",
+      "B"
+     ],
+     "names": [
+      "A",
+      "B"
+     ],
+     "chain": [
+      {
+       "from": "A",
+       "to": "B",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "B__is_cut_by__A",
+         "source": "B",
+         "target": "A",
+         "edge_type": "is_cut_by"
+        }
+       ]
+      },
+      {
+       "from": "B",
+       "to": "A",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "A__has_same_time__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "has_same_time"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "A",
+      "B"
+     ],
+     "others": 0,
+     "message": "A viene dopo B, ma le due sono dette contemporanee. Una delle due relazioni è sbagliata",
+     "message_en": "A comes after B, but the two are said to be contemporary. One of the two relations is wrong",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "B__is_cut_by__A"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "resolves": true,
+       "label": "Togli «A — Taglia → B»",
+       "label_en": "Remove «A — Cuts → B»"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "A__has_same_time__B"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "resolves": true,
+       "label": "Togli «A — Contemporaneo a → B»",
+       "label_en": "Remove «A — Has same time → B»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "A__has_same_time__B"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "edge_type": "is_after",
+       "source": "A",
+       "target": "B",
+       "resolves": true,
+       "label": "Cambia «A — Contemporaneo a → B»: A viene dopo B",
+       "label_en": "Change «A — Has same time → B»: A comes after B"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nothing wrong",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "C",
+      "node_type": "US",
+      "name": "C",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D",
+      "node_type": "US",
+      "name": "D",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "A__is_after__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "B__bonded_to__C",
+      "source": "B",
+      "target": "C",
+      "edge_type": "bonded_to"
+     },
+     {
+      "id": "C__is_after__D",
+      "source": "C",
+      "target": "D",
+      "edge_type": "is_after"
+     }
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "the bonds alone contradict nothing",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "C",
+      "node_type": "US",
+      "name": "C",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "A__bonded_to__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "bonded_to"
+     },
+     {
+      "id": "B__equals__C",
+      "source": "B",
+      "target": "C",
+      "edge_type": "equals"
+     },
+     {
+      "id": "C__has_same_time__A",
+      "source": "C",
+      "target": "A",
+      "edge_type": "has_same_time"
+     }
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "contrasts_with says nothing in time",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "A__is_after__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "A__contrasts_with__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "contrasts_with"
+     }
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "one step said by two edges",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "A__is_after__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "A__cuts__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "cuts"
+     },
+     {
+      "id": "A__bonded_to__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "bonded_to"
+     },
+     {
+      "id": "B__bonded_to__A",
+      "source": "B",
+      "target": "A",
+      "edge_type": "bonded_to"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "code": "time.contemporary_and_ordered",
+     "level": "error",
+     "node": "A",
+     "nodes": [
+      "A",
+      "B"
+     ],
+     "names": [
+      "A",
+      "B"
+     ],
+     "chain": [
+      {
+       "from": "A",
+       "to": "B",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "A__is_after__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "is_after"
+        },
+        {
+         "id": "A__cuts__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "cuts"
+        }
+       ]
+      },
+      {
+       "from": "B",
+       "to": "A",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "A__bonded_to__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "bonded_to"
+        },
+        {
+         "id": "B__bonded_to__A",
+         "source": "B",
+         "target": "A",
+         "edge_type": "bonded_to"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "A",
+      "B"
+     ],
+     "others": 0,
+     "message": "A viene dopo B, ma le due sono dette contemporanee. Una delle due relazioni è sbagliata",
+     "message_en": "A comes after B, but the two are said to be contemporary. One of the two relations is wrong",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "A__is_after__B",
+        "A__cuts__B"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "resolves": true,
+       "label": "Togli «A — È posteriore a → B» + «A — Taglia → B»",
+       "label_en": "Remove «A — Is after → B» + «A — Cuts → B»"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "A__bonded_to__B",
+        "B__bonded_to__A"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "resolves": true,
+       "label": "Togli «A — In legame con → B» + «B — In legame con → A»",
+       "label_en": "Remove «A — Bonded to → B» + «B — Bonded to → A»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "A__bonded_to__B",
+        "B__bonded_to__A"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "edge_type": "is_after",
+       "source": "A",
+       "target": "B",
+       "resolves": true,
+       "label": "Cambia «A — In legame con → B» + «B — In legame con → A»: A viene dopo B",
+       "label_en": "Change «A — Bonded to → B» + «B — Bonded to → A»: A comes after B"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "one bond, two sequences that lean on it: one record, the other relations counted",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "P",
+      "node_type": "US",
+      "name": "P",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "Q",
+      "node_type": "US",
+      "name": "Q",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "A__bonded_to__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "bonded_to"
+     },
+     {
+      "id": "A__is_after__P",
+      "source": "A",
+      "target": "P",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "P__is_after__B",
+      "source": "P",
+      "target": "B",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "A__is_after__Q",
+      "source": "A",
+      "target": "Q",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "Q__is_after__B",
+      "source": "Q",
+      "target": "B",
+      "edge_type": "is_after"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "code": "time.contemporary_and_ordered",
+     "level": "error",
+     "node": "A",
+     "nodes": [
+      "A",
+      "P",
+      "B"
+     ],
+     "names": [
+      "A",
+      "P",
+      "B"
+     ],
+     "chain": [
+      {
+       "from": "A",
+       "to": "P",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "A__is_after__P",
+         "source": "A",
+         "target": "P",
+         "edge_type": "is_after"
+        }
+       ]
+      },
+      {
+       "from": "P",
+       "to": "B",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "P__is_after__B",
+         "source": "P",
+         "target": "B",
+         "edge_type": "is_after"
+        }
+       ]
+      },
+      {
+       "from": "B",
+       "to": "A",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "A__bonded_to__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "bonded_to"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "A",
+      "B",
+      "P",
+      "Q"
+     ],
+     "others": 2,
+     "message": "A e B sono dette contemporanee, ma A viene dopo B per la catena A → P → B. Una di queste relazioni è sbagliata; nello stesso nodo ci sono altre 2 relazioni di sequenza",
+     "message_en": "A and B are said to be contemporary, but A comes after B through the chain A → P → B. One of these relations is wrong; the same knot holds 2 more relations of sequence",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "A__is_after__P"
+       ],
+       "units": [
+        "A",
+        "P"
+       ],
+       "resolves": false,
+       "label": "Togli «A — È posteriore a → P»",
+       "label_en": "Remove «A — Is after → P»"
+      },
+      {
+       "action": "reverse",
+       "edges": [
+        "A__is_after__P"
+       ],
+       "units": [
+        "A",
+        "P"
+       ],
+       "resolves": false,
+       "label": "Gira «A — È posteriore a → P»: P viene dopo A",
+       "label_en": "Reverse «A — Is after → P»: P comes after A"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "P__is_after__B"
+       ],
+       "units": [
+        "P",
+        "B"
+       ],
+       "resolves": false,
+       "label": "Togli «P — È posteriore a → B»",
+       "label_en": "Remove «P — Is after → B»"
+      },
+      {
+       "action": "reverse",
+       "edges": [
+        "P__is_after__B"
+       ],
+       "units": [
+        "P",
+        "B"
+       ],
+       "resolves": false,
+       "label": "Gira «P — È posteriore a → B»: B viene dopo P",
+       "label_en": "Reverse «P — Is after → B»: B comes after P"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "A__bonded_to__B"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "resolves": true,
+       "label": "Togli «A — In legame con → B»",
+       "label_en": "Remove «A — Bonded to → B»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "A__bonded_to__B"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "edge_type": "is_after",
+       "source": "A",
+       "target": "B",
+       "resolves": true,
+       "label": "Cambia «A — In legame con → B»: A viene dopo B",
+       "label_en": "Change «A — Bonded to → B»: A comes after B"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two orders in one set of contemporaries, each against its own bond: two records",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "C",
+      "node_type": "US",
+      "name": "C",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "A__bonded_to__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "bonded_to"
+     },
+     {
+      "id": "B__bonded_to__C",
+      "source": "B",
+      "target": "C",
+      "edge_type": "bonded_to"
+     },
+     {
+      "id": "A__is_after__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "B__is_after__C",
+      "source": "B",
+      "target": "C",
+      "edge_type": "is_after"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "code": "time.contemporary_and_ordered",
+     "level": "error",
+     "node": "A",
+     "nodes": [
+      "A",
+      "B"
+     ],
+     "names": [
+      "A",
+      "B"
+     ],
+     "chain": [
+      {
+       "from": "A",
+       "to": "B",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "A__is_after__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "is_after"
+        }
+       ]
+      },
+      {
+       "from": "B",
+       "to": "A",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "A__bonded_to__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "bonded_to"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "A",
+      "B",
+      "C"
+     ],
+     "others": 0,
+     "message": "A viene dopo B, ma le due sono dette contemporanee. Una delle due relazioni è sbagliata",
+     "message_en": "A comes after B, but the two are said to be contemporary. One of the two relations is wrong",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "A__is_after__B"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "resolves": false,
+       "label": "Togli «A — È posteriore a → B»",
+       "label_en": "Remove «A — Is after → B»"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "A__bonded_to__B"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "resolves": false,
+       "label": "Togli «A — In legame con → B»",
+       "label_en": "Remove «A — Bonded to → B»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "A__bonded_to__B"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "edge_type": "is_after",
+       "source": "A",
+       "target": "B",
+       "resolves": false,
+       "label": "Cambia «A — In legame con → B»: A viene dopo B",
+       "label_en": "Change «A — Bonded to → B»: A comes after B"
+      }
+     ]
+    },
+    {
+     "code": "time.contemporary_and_ordered",
+     "level": "error",
+     "node": "B",
+     "nodes": [
+      "B",
+      "C"
+     ],
+     "names": [
+      "B",
+      "C"
+     ],
+     "chain": [
+      {
+       "from": "B",
+       "to": "C",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "B__is_after__C",
+         "source": "B",
+         "target": "C",
+         "edge_type": "is_after"
+        }
+       ]
+      },
+      {
+       "from": "C",
+       "to": "B",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "B__bonded_to__C",
+         "source": "B",
+         "target": "C",
+         "edge_type": "bonded_to"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "A",
+      "B",
+      "C"
+     ],
+     "others": 0,
+     "message": "B viene dopo C, ma le due sono dette contemporanee. Una delle due relazioni è sbagliata",
+     "message_en": "B comes after C, but the two are said to be contemporary. One of the two relations is wrong",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "B__is_after__C"
+       ],
+       "units": [
+        "B",
+        "C"
+       ],
+       "resolves": false,
+       "label": "Togli «B — È posteriore a → C»",
+       "label_en": "Remove «B — Is after → C»"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "B__bonded_to__C"
+       ],
+       "units": [
+        "C",
+        "B"
+       ],
+       "resolves": false,
+       "label": "Togli «B — In legame con → C»",
+       "label_en": "Remove «B — Bonded to → C»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "B__bonded_to__C"
+       ],
+       "units": [
+        "C",
+        "B"
+       ],
+       "edge_type": "is_after",
+       "source": "B",
+       "target": "C",
+       "resolves": false,
+       "label": "Cambia «B — In legame con → C»: B viene dopo C",
+       "label_en": "Change «B — Bonded to → C»: B comes after C"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two contradictions apart: two records",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "C",
+      "node_type": "US",
+      "name": "C",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "D",
+      "node_type": "US",
+      "name": "D",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "A__bonded_to__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "bonded_to"
+     },
+     {
+      "id": "A__is_after__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "C__equals__D",
+      "source": "C",
+      "target": "D",
+      "edge_type": "equals"
+     },
+     {
+      "id": "D__overlies__C",
+      "source": "D",
+      "target": "C",
+      "edge_type": "overlies"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "code": "time.contemporary_and_ordered",
+     "level": "error",
+     "node": "A",
+     "nodes": [
+      "A",
+      "B"
+     ],
+     "names": [
+      "A",
+      "B"
+     ],
+     "chain": [
+      {
+       "from": "A",
+       "to": "B",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "A__is_after__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "is_after"
+        }
+       ]
+      },
+      {
+       "from": "B",
+       "to": "A",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "A__bonded_to__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "bonded_to"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "A",
+      "B"
+     ],
+     "others": 0,
+     "message": "A viene dopo B, ma le due sono dette contemporanee. Una delle due relazioni è sbagliata",
+     "message_en": "A comes after B, but the two are said to be contemporary. One of the two relations is wrong",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "A__is_after__B"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "resolves": true,
+       "label": "Togli «A — È posteriore a → B»",
+       "label_en": "Remove «A — Is after → B»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "A__is_after__B"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "edge_type": "has_same_time",
+       "source": "A",
+       "target": "B",
+       "resolves": true,
+       "label": "Cambia «A — È posteriore a → B»: A e B sono contemporanee",
+       "label_en": "Change «A — Is after → B»: A and B are contemporary"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "A__bonded_to__B"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "resolves": true,
+       "label": "Togli «A — In legame con → B»",
+       "label_en": "Remove «A — Bonded to → B»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "A__bonded_to__B"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "edge_type": "is_after",
+       "source": "A",
+       "target": "B",
+       "resolves": true,
+       "label": "Cambia «A — In legame con → B»: A viene dopo B",
+       "label_en": "Change «A — Bonded to → B»: A comes after B"
+      }
+     ]
+    },
+    {
+     "code": "time.contemporary_and_ordered",
+     "level": "error",
+     "node": "D",
+     "nodes": [
+      "D",
+      "C"
+     ],
+     "names": [
+      "D",
+      "C"
+     ],
+     "chain": [
+      {
+       "from": "D",
+       "to": "C",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "D__overlies__C",
+         "source": "D",
+         "target": "C",
+         "edge_type": "overlies"
+        }
+       ]
+      },
+      {
+       "from": "C",
+       "to": "D",
+       "rel": "same",
+       "edges": [
+        {
+         "id": "C__equals__D",
+         "source": "C",
+         "target": "D",
+         "edge_type": "equals"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "C",
+      "D"
+     ],
+     "others": 0,
+     "message": "D viene dopo C, ma le due sono dette contemporanee. Una delle due relazioni è sbagliata",
+     "message_en": "D comes after C, but the two are said to be contemporary. One of the two relations is wrong",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "D__overlies__C"
+       ],
+       "units": [
+        "D",
+        "C"
+       ],
+       "resolves": true,
+       "label": "Togli «D — Copre → C»",
+       "label_en": "Remove «D — Overlies → C»"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "C__equals__D"
+       ],
+       "units": [
+        "C",
+        "D"
+       ],
+       "resolves": true,
+       "label": "Togli «C — Uguale a → D»",
+       "label_en": "Remove «C — Equals → D»"
+      },
+      {
+       "action": "change",
+       "edges": [
+        "C__equals__D"
+       ],
+       "units": [
+        "C",
+        "D"
+       ],
+       "edge_type": "is_after",
+       "source": "D",
+       "target": "C",
+       "resolves": true,
+       "label": "Cambia «C — Uguale a → D»: D viene dopo C",
+       "label_en": "Change «C — Equals → D»: D comes after C"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "the order alone goes round",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "C",
+      "node_type": "US",
+      "name": "C",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "A__is_after__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "B__is_after__C",
+      "source": "B",
+      "target": "C",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "C__is_after__A",
+      "source": "C",
+      "target": "A",
+      "edge_type": "is_after"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "code": "time.order_cycle",
+     "level": "error",
+     "node": "A",
+     "nodes": [
+      "A",
+      "B",
+      "C"
+     ],
+     "names": [
+      "A",
+      "B",
+      "C"
+     ],
+     "chain": [
+      {
+       "from": "A",
+       "to": "B",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "A__is_after__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "is_after"
+        }
+       ]
+      },
+      {
+       "from": "B",
+       "to": "C",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "B__is_after__C",
+         "source": "B",
+         "target": "C",
+         "edge_type": "is_after"
+        }
+       ]
+      },
+      {
+       "from": "C",
+       "to": "A",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "C__is_after__A",
+         "source": "C",
+         "target": "A",
+         "edge_type": "is_after"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "A",
+      "B",
+      "C"
+     ],
+     "others": 0,
+     "message": "La sequenza gira in tondo: A → B → C → A (→ viene dopo). Una di queste relazioni è sbagliata",
+     "message_en": "The sequence goes round in a circle: A → B → C → A (→ comes after). One of these relations is wrong",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "A__is_after__B"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "resolves": true,
+       "label": "Togli «A — È posteriore a → B»",
+       "label_en": "Remove «A — Is after → B»"
+      },
+      {
+       "action": "reverse",
+       "edges": [
+        "A__is_after__B"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "resolves": true,
+       "label": "Gira «A — È posteriore a → B»: B viene dopo A",
+       "label_en": "Reverse «A — Is after → B»: B comes after A"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "B__is_after__C"
+       ],
+       "units": [
+        "B",
+        "C"
+       ],
+       "resolves": true,
+       "label": "Togli «B — È posteriore a → C»",
+       "label_en": "Remove «B — Is after → C»"
+      },
+      {
+       "action": "reverse",
+       "edges": [
+        "B__is_after__C"
+       ],
+       "units": [
+        "B",
+        "C"
+       ],
+       "resolves": true,
+       "label": "Gira «B — È posteriore a → C»: C viene dopo B",
+       "label_en": "Reverse «B — Is after → C»: C comes after B"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "C__is_after__A"
+       ],
+       "units": [
+        "C",
+        "A"
+       ],
+       "resolves": true,
+       "label": "Togli «C — È posteriore a → A»",
+       "label_en": "Remove «C — Is after → A»"
+      },
+      {
+       "action": "reverse",
+       "edges": [
+        "C__is_after__A"
+       ],
+       "units": [
+        "C",
+        "A"
+       ],
+       "resolves": true,
+       "label": "Gira «C — È posteriore a → A»: A viene dopo C",
+       "label_en": "Reverse «C — Is after → A»: A comes after C"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a cycle, and a bond that hangs on it: the cycle is said, once",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "C",
+      "node_type": "US",
+      "name": "C",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "A__is_after__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "B__is_after__A",
+      "source": "B",
+      "target": "A",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "A__bonded_to__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "bonded_to"
+     },
+     {
+      "id": "C__bonded_to__A",
+      "source": "C",
+      "target": "A",
+      "edge_type": "bonded_to"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "code": "time.order_cycle",
+     "level": "error",
+     "node": "A",
+     "nodes": [
+      "A",
+      "B"
+     ],
+     "names": [
+      "A",
+      "B"
+     ],
+     "chain": [
+      {
+       "from": "A",
+       "to": "B",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "A__is_after__B",
+         "source": "A",
+         "target": "B",
+         "edge_type": "is_after"
+        }
+       ]
+      },
+      {
+       "from": "B",
+       "to": "A",
+       "rel": "after",
+       "edges": [
+        {
+         "id": "B__is_after__A",
+         "source": "B",
+         "target": "A",
+         "edge_type": "is_after"
+        }
+       ]
+      }
+     ],
+     "knot": [
+      "A",
+      "B"
+     ],
+     "others": 0,
+     "message": "La sequenza gira in tondo: A → B → A (→ viene dopo). Una di queste relazioni è sbagliata",
+     "message_en": "The sequence goes round in a circle: A → B → A (→ comes after). One of these relations is wrong",
+     "cures": [
+      {
+       "action": "remove",
+       "edges": [
+        "A__is_after__B"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "resolves": true,
+       "label": "Togli «A — È posteriore a → B»",
+       "label_en": "Remove «A — Is after → B»"
+      },
+      {
+       "action": "reverse",
+       "edges": [
+        "A__is_after__B"
+       ],
+       "units": [
+        "A",
+        "B"
+       ],
+       "resolves": true,
+       "label": "Gira «A — È posteriore a → B»: B viene dopo A",
+       "label_en": "Reverse «A — Is after → B»: B comes after A"
+      },
+      {
+       "action": "remove",
+       "edges": [
+        "B__is_after__A"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "resolves": true,
+       "label": "Togli «B — È posteriore a → A»",
+       "label_en": "Remove «B — Is after → A»"
+      },
+      {
+       "action": "reverse",
+       "edges": [
+        "B__is_after__A"
+       ],
+       "units": [
+        "B",
+        "A"
+       ],
+       "resolves": true,
+       "label": "Gira «B — È posteriore a → A»: A viene dopo B",
+       "label_en": "Reverse «B — Is after → A»: A comes after B"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a removed relation is not read",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "A",
+      "node_type": "US",
+      "name": "A",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "B",
+      "node_type": "US",
+      "name": "B",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "A__is_after__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "A__bonded_to__B",
+      "source": "A",
+      "target": "B",
+      "edge_type": "bonded_to",
+      "attributes": {
+       "removed": true
+      }
+     }
+    ]
+   },
+   "expect": []
+  },
+  {
+   "name": "the date and the first epoch (check-pt150-page)",
+   "graph": {
+    "graph_id": "wrn1",
+    "name": "wrn1",
+    "nodes": [
+     {
+      "id": "EP_R",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": 0,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "EP_L",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "EP_M",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {
+       "start_time": 600,
+       "end_time": 1400
+      }
+     },
+     {
+      "id": "EP_L2",
+      "node_type": "EpochNode",
+      "name": "late II",
+      "description": "",
+      "data": {
+       "start_time": 400,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "EP_X",
+      "node_type": "EpochNode",
+      "name": "undated",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "450",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 450
+      }
+     },
+     {
+      "id": "US2",
+      "node_type": "US",
+      "name": "US2",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US2_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "120",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 120
+      }
+     },
+     {
+      "id": "US3",
+      "node_type": "US",
+      "name": "US3",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US3_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "100",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 100
+      }
+     },
+     {
+      "id": "US3_absolute_time_end",
+      "node_type": "property",
+      "name": "absolute_time_end",
+      "description": "450",
+      "data": {
+       "property_type": "absolute_time_end",
+       "value": 450
+      }
+     },
+     {
+      "id": "US4",
+      "node_type": "US",
+      "name": "US4",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US4_absolute_time_end",
+      "node_type": "property",
+      "name": "absolute_time_end",
+      "description": "450",
+      "data": {
+       "property_type": "absolute_time_end",
+       "value": 450
+      }
+     },
+     {
+      "id": "US5",
+      "node_type": "US",
+      "name": "US5",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US5_absolute_time_end",
+      "node_type": "property",
+      "name": "absolute_time_end",
+      "description": "200",
+      "data": {
+       "property_type": "absolute_time_end",
+       "value": 200
+      }
+     },
+     {
+      "id": "US6",
+      "node_type": "US",
+      "name": "US6",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US6_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "300",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 300
+      }
+     },
+     {
+      "id": "US7",
+      "node_type": "US",
+      "name": "US7",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US7_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "450",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 450
+      }
+     },
+     {
+      "id": "USV8",
+      "node_type": "USVs",
+      "name": "USV8",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "USV8_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "5000",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 5000
+      }
+     },
+     {
+      "id": "SF9",
+      "node_type": "SF",
+      "name": "SF9",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SF9_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "450",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": "450"
+      }
+     },
+     {
+      "id": "US10",
+      "node_type": "US",
+      "name": "US10",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1",
+      "node_type": "SE",
+      "name": "SE1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "SE1_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "450",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 450
+      }
+     },
+     {
+      "id": "BR1",
+      "node_type": "BR",
+      "name": "BR1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "BR1_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "450",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 450
+      }
+     },
+     {
+      "id": "US11",
+      "node_type": "US",
+      "name": "US11",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US11_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "450",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 450
+      }
+     },
+     {
+      "id": "US12",
+      "node_type": "US",
+      "name": "US12",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US12_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "450",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 450
+      }
+     },
+     {
+      "id": "US13",
+      "node_type": "US",
+      "name": "US13",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US13_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "900",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 900
+      }
+     },
+     {
+      "id": "US14",
+      "node_type": "US",
+      "name": "US14",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US14_absolute_time_start",
+      "node_type": "property",
+      "name": "absolute_time_start",
+      "description": "-50.5",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": -50.5
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "EP_L__has_sub_epoch__EP_L2",
+      "source": "EP_L",
+      "target": "EP_L2",
+      "edge_type": "has_sub_epoch"
+     },
+     {
+      "id": "US1__has_first_epoch__EP_R",
+      "source": "US1",
+      "target": "EP_R",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1__has_property__US1_absolute_time_start",
+      "source": "US1",
+      "target": "US1_absolute_time_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US2__has_first_epoch__EP_R",
+      "source": "US2",
+      "target": "EP_R",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US2__has_property__US2_absolute_time_start",
+      "source": "US2",
+      "target": "US2_absolute_time_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US3__has_first_epoch__EP_L",
+      "source": "US3",
+      "target": "EP_L",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US3__has_property__US3_absolute_time_start",
+      "source": "US3",
+      "target": "US3_absolute_time_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US3__has_property__US3_absolute_time_end",
+      "source": "US3",
+      "target": "US3_absolute_time_end",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US4__has_first_epoch__EP_R",
+      "source": "US4",
+      "target": "EP_R",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US4__has_property__US4_absolute_time_end",
+      "source": "US4",
+      "target": "US4_absolute_time_end",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US5__has_first_epoch__EP_L",
+      "source": "US5",
+      "target": "EP_L",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US5__has_property__US5_absolute_time_end",
+      "source": "US5",
+      "target": "US5_absolute_time_end",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US6__has_first_epoch__EP_R",
+      "source": "US6",
+      "target": "EP_R",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US6__has_property__US6_absolute_time_start",
+      "source": "US6",
+      "target": "US6_absolute_time_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US7__has_first_epoch__EP_X",
+      "source": "US7",
+      "target": "EP_X",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US7__has_property__US7_absolute_time_start",
+      "source": "US7",
+      "target": "US7_absolute_time_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "USV8__has_first_epoch__EP_R",
+      "source": "USV8",
+      "target": "EP_R",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "USV8__has_property__USV8_absolute_time_start",
+      "source": "USV8",
+      "target": "USV8_absolute_time_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "SF9__has_first_epoch__EP_M",
+      "source": "SF9",
+      "target": "EP_M",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "SF9__has_property__SF9_absolute_time_start",
+      "source": "SF9",
+      "target": "SF9_absolute_time_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US10__has_first_epoch__EP_R",
+      "source": "US10",
+      "target": "EP_R",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "SE1__has_first_epoch__EP_R",
+      "source": "SE1",
+      "target": "EP_R",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "SE1__has_property__SE1_absolute_time_start",
+      "source": "SE1",
+      "target": "SE1_absolute_time_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "BR1__has_first_epoch__EP_R",
+      "source": "BR1",
+      "target": "EP_R",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "BR1__has_property__BR1_absolute_time_start",
+      "source": "BR1",
+      "target": "BR1_absolute_time_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US11__has_property__US11_absolute_time_start",
+      "source": "US11",
+      "target": "US11_absolute_time_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US12__has_first_epoch__EP_R",
+      "source": "US12",
+      "target": "EP_R",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12__has_first_epoch__EP_L",
+      "source": "US12",
+      "target": "EP_L",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US12__has_property__US12_absolute_time_start",
+      "source": "US12",
+      "target": "US12_absolute_time_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US13__has_first_epoch__EP_R",
+      "source": "US13",
+      "target": "EP_R",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US13__has_first_epoch__EP_L",
+      "source": "US13",
+      "target": "EP_L",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US13__has_property__US13_absolute_time_start",
+      "source": "US13",
+      "target": "US13_absolute_time_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US14__has_first_epoch__EP_R",
+      "source": "US14",
+      "target": "EP_R",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US14__has_property__US14_absolute_time_start",
+      "source": "US14",
+      "target": "US14_absolute_time_start",
+      "edge_type": "has_property"
+     }
+    ]
+   },
+   "expect": [
+    {
+     "code": "time.date_outside_first_epoch",
+     "level": "warning",
+     "node": "US1",
+     "nodes": [
+      "US1",
+      "EP_R"
+     ],
+     "names": [
+      "US1",
+      "roman"
+     ],
+     "property": "US1_absolute_time_start",
+     "year": 450.0,
+     "quale": "absolute_time_start",
+     "epoch": "EP_R",
+     "lo": 0.0,
+     "hi": 300.0,
+     "holding": [
+      "EP_L2",
+      "EP_L"
+     ],
+     "message": "US1 comincia nel 450, fuori da roman (0–300), la sua prima epoca: cambia l'epoca o la data",
+     "message_en": "US1 begins in 450, outside roman (0–300), its first epoch: change the epoch or the date",
+     "cures": [
+      {
+       "action": "change_epoch",
+       "epoch": "EP_L2",
+       "label": "Cambia l'epoca: late II",
+       "label_en": "Change the epoch: late II"
+      },
+      {
+       "action": "change_epoch",
+       "epoch": "EP_L",
+       "label": "Cambia l'epoca: late",
+       "label_en": "Change the epoch: late"
+      },
+      {
+       "action": "change_date",
+       "property": "US1_absolute_time_start",
+       "label": "Un'altra data al posto di 450",
+       "label_en": "Another date instead of 450"
+      }
+     ]
+    },
+    {
+     "code": "time.date_outside_first_epoch",
+     "level": "warning",
+     "node": "US3",
+     "nodes": [
+      "US3",
+      "EP_L"
+     ],
+     "names": [
+      "US3",
+      "late"
+     ],
+     "property": "US3_absolute_time_start",
+     "year": 100.0,
+     "quale": "absolute_time_start",
+     "epoch": "EP_L",
+     "lo": 300.0,
+     "hi": 600.0,
+     "holding": [
+      "EP_R"
+     ],
+     "message": "US3 comincia nel 100, fuori da late (300–600), la sua prima epoca: cambia l'epoca o la data",
+     "message_en": "US3 begins in 100, outside late (300–600), its first epoch: change the epoch or the date",
+     "cures": [
+      {
+       "action": "change_epoch",
+       "epoch": "EP_R",
+       "label": "Cambia l'epoca: roman",
+       "label_en": "Change the epoch: roman"
+      },
+      {
+       "action": "change_date",
+       "property": "US3_absolute_time_start",
+       "label": "Un'altra data al posto di 100",
+       "label_en": "Another date instead of 100"
+      }
+     ]
+    },
+    {
+     "code": "time.date_outside_first_epoch",
+     "level": "warning",
+     "node": "US5",
+     "nodes": [
+      "US5",
+      "EP_L"
+     ],
+     "names": [
+      "US5",
+      "late"
+     ],
+     "property": "US5_absolute_time_end",
+     "year": 200.0,
+     "quale": "absolute_time_end",
+     "epoch": "EP_L",
+     "lo": 300.0,
+     "hi": 600.0,
+     "holding": [
+      "EP_R"
+     ],
+     "message": "US5 finisce nel 200, prima di late (300–600), la sua prima epoca: cambia l'epoca o la data",
+     "message_en": "US5 ends in 200, before late (300–600), its first epoch: change the epoch or the date",
+     "cures": [
+      {
+       "action": "change_epoch",
+       "epoch": "EP_R",
+       "label": "Cambia l'epoca: roman",
+       "label_en": "Change the epoch: roman"
+      },
+      {
+       "action": "change_date",
+       "property": "US5_absolute_time_end",
+       "label": "Un'altra data al posto di 200",
+       "label_en": "Another date instead of 200"
+      }
+     ]
+    },
+    {
+     "code": "time.date_outside_first_epoch",
+     "level": "warning",
+     "node": "USV8",
+     "nodes": [
+      "USV8",
+      "EP_R"
+     ],
+     "names": [
+      "USV8",
+      "roman"
+     ],
+     "property": "USV8_absolute_time_start",
+     "year": 5000.0,
+     "quale": "absolute_time_start",
+     "epoch": "EP_R",
+     "lo": 0.0,
+     "hi": 300.0,
+     "holding": [],
+     "message": "USV8 comincia nel 5000, fuori da roman (0–300), la sua prima epoca: cambia l'epoca o la data",
+     "message_en": "USV8 begins in 5000, outside roman (0–300), its first epoch: change the epoch or the date",
+     "cures": [
+      {
+       "action": "change_date",
+       "property": "USV8_absolute_time_start",
+       "label": "Un'altra data al posto di 5000",
+       "label_en": "Another date instead of 5000"
+      }
+     ]
+    },
+    {
+     "code": "time.date_outside_first_epoch",
+     "level": "warning",
+     "node": "SF9",
+     "nodes": [
+      "SF9",
+      "EP_M"
+     ],
+     "names": [
+      "SF9",
+      "medieval"
+     ],
+     "property": "SF9_absolute_time_start",
+     "year": 450.0,
+     "quale": "absolute_time_start",
+     "epoch": "EP_M",
+     "lo": 600.0,
+     "hi": 1400.0,
+     "holding": [
+      "EP_L2",
+      "EP_L"
+     ],
+     "message": "SF9 comincia nel 450, fuori da medieval (600–1400), la sua prima epoca: cambia l'epoca o la data",
+     "message_en": "SF9 begins in 450, outside medieval (600–1400), its first epoch: change the epoch or the date",
+     "cures": [
+      {
+       "action": "change_epoch",
+       "epoch": "EP_L2",
+       "label": "Cambia l'epoca: late II",
+       "label_en": "Change the epoch: late II"
+      },
+      {
+       "action": "change_epoch",
+       "epoch": "EP_L",
+       "label": "Cambia l'epoca: late",
+       "label_en": "Change the epoch: late"
+      },
+      {
+       "action": "change_date",
+       "property": "SF9_absolute_time_start",
+       "label": "Un'altra data al posto di 450",
+       "label_en": "Another date instead of 450"
+      }
+     ]
+    },
+    {
+     "code": "time.date_outside_first_epoch",
+     "level": "warning",
+     "node": "US13",
+     "nodes": [
+      "US13",
+      "EP_R"
+     ],
+     "names": [
+      "US13",
+      "roman"
+     ],
+     "property": "US13_absolute_time_start",
+     "year": 900.0,
+     "quale": "absolute_time_start",
+     "epoch": "EP_R",
+     "lo": 0.0,
+     "hi": 300.0,
+     "holding": [
+      "EP_M"
+     ],
+     "message": "US13 comincia nel 900, fuori da roman (0–300), la sua prima epoca: cambia l'epoca o la data",
+     "message_en": "US13 begins in 900, outside roman (0–300), its first epoch: change the epoch or the date",
+     "cures": [
+      {
+       "action": "change_epoch",
+       "epoch": "EP_M",
+       "label": "Cambia l'epoca: medieval",
+       "label_en": "Change the epoch: medieval"
+      },
+      {
+       "action": "change_date",
+       "property": "US13_absolute_time_start",
+       "label": "Un'altra data al posto di 900",
+       "label_en": "Another date instead of 900"
+      }
+     ]
+    },
+    {
+     "code": "time.date_outside_first_epoch",
+     "level": "warning",
+     "node": "US14",
+     "nodes": [
+      "US14",
+      "EP_R"
+     ],
+     "names": [
+      "US14",
+      "roman"
+     ],
+     "property": "US14_absolute_time_start",
+     "year": -50.5,
+     "quale": "absolute_time_start",
+     "epoch": "EP_R",
+     "lo": 0.0,
+     "hi": 300.0,
+     "holding": [],
+     "message": "US14 comincia nel -50.5, fuori da roman (0–300), la sua prima epoca: cambia l'epoca o la data",
+     "message_en": "US14 begins in -50.5, outside roman (0–300), its first epoch: change the epoch or the date",
+     "cures": [
+      {
+       "action": "change_date",
+       "property": "US14_absolute_time_start",
+       "label": "Un'altra data al posto di -50.5",
+       "label_en": "Another date instead of -50.5"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

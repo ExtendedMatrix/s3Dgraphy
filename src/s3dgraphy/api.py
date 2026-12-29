@@ -150,7 +150,7 @@ def chronology(graph: Graph) -> Dict[str, Any]:
 # ── validate ────────────────────────────────────────────────────────────────
 def validate(graph: Graph) -> Dict[str, Any]:
     """Read-only structural check of a Graph. Returns
-    ``{ok, stats, warnings, issues, info}`` — surfaces the graph's own accumulated
+    ``{ok, stats, warnings, issues, info, records}`` — surfaces the graph's own accumulated
     warnings plus a cheap dangling-edge scan and the paradata-group coherence
     rule (a PropertyNode in X's ParadataNodeGroup must also be X's
     ``has_property``; see :func:`diagnostics.paradata_group_incoherences`).
@@ -170,6 +170,11 @@ def validate(graph: Graph) -> Dict[str, Any]:
     an edge whose ``attributes.source`` is not the id of a node is an INFO
     with the action «turn it into a document»
     (:func:`diagnostics.edge_source_hints`), never a refusal.
+    MICRO-WRN1: relations in time that cannot be true together (contemporary
+    units put in sequence, an order that goes round) are ISSUES, with the whole
+    chain; a unit whose own date is outside its first epoch is a WARNING.
+    ``records`` holds the same ones with code, nodes, both languages and the
+    cures (:func:`time_records`).
     Minimal and extensible; adds no side effects."""
     nodes = list(getattr(graph, "nodes", []) or [])
     edges = list(getattr(graph, "edges", []) or [])
@@ -251,6 +256,9 @@ def validate(graph: Graph) -> Dict[str, Any]:
     # MICRO-COL10: a value between two limits, badly written or not usable
     from .value_range import range_warnings as _ranges
     warnings.extend(f"[range] {w['message_en']}" for w in _ranges(graph))
+    records = time_records(graph)
+    for r in records:
+        (issues if r["level"] == "error" else warnings).append(record_sentence(r))
     warnings.extend(_dtc_warnings(graph))
     warnings.extend(_license_warnings(graph))
     warnings.extend(_camera_gps_warnings(graph))
@@ -269,7 +277,25 @@ def validate(graph: Graph) -> Dict[str, Any]:
         "warnings": warnings,
         "issues": issues,
         "info": info,
+        "records": records,
     }
+
+
+def time_records(graph: Graph) -> List[Dict[str, Any]]:
+    """What the graph says about time and cannot be true together, as records
+    ``{code, level, node, nodes, names, message (Italian), message_en, cures,
+    …}``. Codes: ``time.contemporary_and_ordered`` and ``time.order_cycle``
+    (level ``error``), ``time.date_outside_first_epoch`` (``warning``).
+    Read-only: a cure is proposed, never applied. See
+    :mod:`s3dgraphy.temporal.contradictions`."""
+    from .temporal.contradictions import time_records as _records
+    return _records(graph)
+
+
+def record_sentence(record: Dict[str, Any]) -> str:
+    """The sentence :func:`validate` writes for a record, among its issues or
+    its warnings: who shows the records leaves these out."""
+    return f"[{record['code']}] {record['message_en']} ({record['node']})"
 
 
 def _dtc_warnings(graph: Graph) -> List[str]:

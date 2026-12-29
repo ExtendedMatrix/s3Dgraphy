@@ -28,15 +28,20 @@ def _node_temporal_property_found(graph, node, property_type):
     node name, and falls back to ``description`` when ``value`` is empty
     (GraphML imports sometimes put the numeric value in description).
     """
-    from ..nodes.property_node import PropertyNode  # local import breaks cycle
-
     try:
         edges = graph.get_connected_edges(node.node_id)
     except Exception:
         return None
+    return _dated_property(graph, edges, node.node_id, property_type)
+
+
+def _dated_property(graph, edges, node_id, property_type):
+    """:func:`_node_temporal_property_found` among ``edges``: who walks many
+    nodes gives the edges of an index, instead of asking the whole graph."""
+    from ..nodes.property_node import PropertyNode  # local import breaks cycle
 
     for edge in edges:
-        if edge.edge_type != "has_property" or edge.edge_source != node.node_id:
+        if edge.edge_type != "has_property" or edge.edge_source != node_id:
             continue
         prop = graph.find_node_by_id(edge.edge_target)
         if not isinstance(prop, PropertyNode):
