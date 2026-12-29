@@ -5,6 +5,18 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **A WKT literal in RDF follows the EPSG register and says so** (MICRO-CRS2, decisions of E.D., 29 December
+  2026; docs `docs/s3dgraphy_import_export.rst`, Coordinates in RDF, `docs/control-points.md`). (1) **Changed**:
+  the numbers of a `geo:wktLiteral` in an EPSG system leave in the axis order of the register, as GeoSPARQL 1.1
+  asks (requirement 16): north, east for 3844, 31700, 6708, 4326; until dev251 they were always east, north.
+  Positions, footprints, 3D readings in an EPSG system and control points. (2) Beside each,
+  `dcterms:conformsTo <http://www.opengis.net/doc/IS/geosparql/1.1>`. (3) The importer reads with the sign by
+  the register, without it east, north as before, with one warning per system when the register has the north
+  first. (4) `crm:P90_has_value` of a footprint stays east, north, and the em.json does not change. (5) A code
+  whose order is not known leaves as before, without the sign, and is counted in the export report
+  (`axis_order_unknown`). (6) **Beware**: a release up to dev251 reads the control points and the 3D
+  readings of a new file with the two numbers exchanged. New `s3dgraphy.geometry.axis_order`,
+  `JSON_config/epsg_axis_order.json`; no new dependency. `tests/test_crs2_il_wkt_dichiara_il_suo_ordine.py`.
 - **The label of a yEd line is read** (MICRO-LAB1, decision of E.D., 29 December 2026; connections 1.6.94;
   docs `docs/s3dgraphy_import_export.rst`, What Is Written on a yEd Line). (1) **Changed**: the GraphML importer
   takes the relation written on a line, when `s3dgraphy.rapporti` knows it, before the style of the line: «si

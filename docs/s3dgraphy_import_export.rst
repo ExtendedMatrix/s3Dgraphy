@@ -187,7 +187,8 @@ From dev251 on, a version that does not know it keeps it.
 
    print(report.sentence())
    # Not carried by GraphML: 2 nodes of type 'stat:volto', 1 edge of type 'stat:tocca'.
-   report.as_dict()     # format, not_carried, without_type, by_choice, set_aside
+   report.as_dict()     # format, not_carried, without_type, by_choice, set_aside,
+                        # axis_order_unknown (RDF, see Coordinates in RDF)
 
 ``not_carried`` is a loss; ``without_type`` leaves with its name and not with its type
 (a type unknown to RDF, a relation yEd has no line for); ``by_choice`` is not a loss: the working notes, the deleted,
@@ -963,6 +964,50 @@ and nothing of a study, and joins them in one member, last in the list of
 ``RDFImporter.parse``. They are never poured into the study of ``into_graph``. Which
 periodization is active, which horizons are enabled and their colours are not in RDF. The
 documentation member of the project (``Container.corpus``) is not written.
+
+Coordinates in RDF
+------------------
+
+A graph and its em.json always hold a coordinate as **east, north**. GeoSPARQL 1.1 asks
+that a ``geo:wktLiteral`` follow the axis order of its system in the EPSG register, and for
+some systems that is north, east: 3844 and 31700 (Stereo 70), 6708, 3035, 4326. In RDF the
+literal follows the register, and ``dcterms:conformsTo`` beside it, with the IRI the OGC
+gives to GeoSPARQL 1.1, says so:
+
+.. code-block:: turtle
+
+   <position/geometry> a geo:Geometry ;
+       dcterms:conformsTo <http://www.opengis.net/doc/IS/geosparql/1.1> ;
+       geo:asWKT "<http://www.opengis.net/def/crs/EPSG/0/3844> POINT (448594.6188 327274.6675)"^^geo:wktLiteral .
+
+This holds for a position, a footprint, a 3D reading in an EPSG system and the control
+points (there the literal is on ``crm:P168_place_is_defined_by`` and the sign on the
+point). A system whose register order is east, north (32633, 3004, 7791) keeps its numbers
+and has the sign too. The local frame of the scene is not in the register: no change and no
+sign.
+
+.. warning::
+
+   ``crm:P90_has_value`` of a footprint and of a position is the value of the em.json, so it
+   stays **east, north**. The text of a footprint in EPSG:3844 is therefore in the file
+   twice, in two orders. For a GeoSPARQL engine, use ``geo:asWKT``.
+
+On reading:
+
+- **with the sign**, the numbers are in the order of the register and come back east, north;
+- **without it**, they are read east, north, as s3dgraphy wrote them up to 1.6.0.dev251. When
+  the system has the north first there is one warning per system, with how many geometries: an
+  RDF of other software may follow the register without saying it. The warning counts only the
+  geometries whose numbers come from the WKT (3D readings, control points): those of a
+  position and of a footprint come from ``crm:P90_has_value``.
+
+A release up to 1.6.0.dev251 does not know the sign, and reads the 3D readings and the
+control points of a new file with the two numbers exchanged.
+
+The order of each code is in ``JSON_config/epsg_axis_order.json``, written from the register
+by ``python -m s3dgraphy.tools.epsg_axis_order``; pyproj is not needed to export. A code that
+is not there, or whose axes run south or west or both north (polar systems), leaves as east,
+north without the sign, and the export report counts it (``axis_order_unknown``).
 
 Future Export Formats
 ---------------------

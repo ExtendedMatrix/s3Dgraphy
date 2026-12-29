@@ -93,7 +93,7 @@ ring_problems(rings)   # [] or the sentences above
 | Form | One ring (as before) | Several rings |
 |---|---|---|
 | em.json | `data.coords` | `data.coords` + `data.rings` |
-| WKT (RDF `geo:asWKT` of `<region>/geometry`) | `POLYGON Z ((…))` | `MULTIPOLYGON Z (((island), (hole), …), ((island), …))` |
+| WKT (RDF `geo:asWKT` of `<region>/geometry`; an EPSG system in its register's axis order) | `POLYGON Z ((…))` | `MULTIPOLYGON Z (((island), (hole), …), ((island), …))` |
 | glTF (`geometry_to_gltf`) | one `LINE_LOOP` | one `LINE_LOOP` per ring, in the order of `rings` |
 | `.glb` above `coords.inline_max_vertices` | one primitive | one primitive per ring; the node keeps `vertex_count`, `area`, `perimeter` |
 

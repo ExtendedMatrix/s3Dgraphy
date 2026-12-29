@@ -91,13 +91,16 @@ do not: the set says the same CRS.
 
 <set/point/1> a crm:E53_Place ; rdfs:label "P01" ;
     crm:P168_place_is_defined_by
-        "<http://www.opengis.net/def/crs/EPSG/0/31700> POINT Z (327274.6675 448594.6188 494.792)"^^geo:wktLiteral ;
+        "<http://www.opengis.net/def/crs/EPSG/0/31700> POINT Z (448594.6188 327274.6675 494.792)"^^geo:wktLiteral ;
+    dcterms:conformsTo <http://www.opengis.net/doc/IS/geosparql/1.1> ;
     crm:P3_has_note "{\"excluded\": true, \"observations\": [...]}"^^rdf:JSON .
 ```
 
-- **The order of the numbers** is the graph's: east, north, height. For some
-  codes (3844, 31700) the EPSG register lists the north first: a GeoSPARQL
-  engine that applies the axis order of the register swaps them.
+- **The order of the numbers** is the one the EPSG register gives to the
+  system, as GeoSPARQL 1.1 asks, and `dcterms:conformsTo` on the point says so:
+  north first for 3844 and 31700, as above. In the em.json `world` stays east,
+  north, height. See «Coordinates in RDF» in
+  [Import and export](s3dgraphy_import_export.rst).
 - **A system with no EPSG code** is a blank SP4 with its name. **An undeclared
   one** is not written. In both cases the position is a plain text, not a
   `geo:wktLiteral`: with no IRI that would mean WGS 84.
