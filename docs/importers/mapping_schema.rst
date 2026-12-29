@@ -256,6 +256,28 @@ no other entry has), with ``source_column: colore``
 An XML field could already have two arrivals (a second entry ``name#2`` on the
 same ``source_path``): that form stays valid.
 
+The rules of the other tables, and a number of their own (schema 1.11)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MICRO-PYA5 (E.D., 29 December 2026). Additions only, every key optional. 1.11
+is the number of the keys described in `Rules that reverse themselves`_ and in
+`Tables that are not the units'`_, and adds two:
+
+* ``when_empty`` on a column: the older columns to read when it is empty;
+* ``source_list.scheme``: the URI of the ``skos:ConceptScheme`` the source's own
+  list is published as. See `Words that become concepts`_.
+
+A 1.10 reader imports a column's own arrival, refuses ``source_list.scheme``
+when it validates, and reads the rows of a table with
+``table_settings.reader`` as units: such a mapping needs a 1.11 reader.
+
+**A newer grammar does not stop a reader.** From 1.11 on, a reader that meets a
+number newer than its own (same major) says it in a warning, ignores the keys it
+does not know, each one named, and reads the rest. It still refuses a file it
+finds nothing to read in. A ``table_settings.reader`` it does not know makes no
+rows at all, never units. The number is ``_validated_against.schema_version``;
+the ``version`` of a mapping is another thing (see *The version of a mapping*).
+
 Transformations
 ~~~~~~~~~~~~~~~
 
@@ -977,7 +999,7 @@ Rules that reverse themselves
 
 .. versionadded:: 1.6
    29 Dec 2026 (MICRO-PYA1). Optional keys of a column of a **database table**
-   (``format_type: sqlite``); the grammar stays 1.10, and a reader that does not
+   (``format_type: sqlite``); grammar 1.11, and a 1.10 reader that does not
    know a key reads the column as before. ``s3dgraphy.mappings.row_rules``.
 
 ==========================================  ==================================================
@@ -994,6 +1016,9 @@ Key                                         Meaning
 ``code_pattern``: a regular expression      which items of a ``SampleNode`` column are codes;
                                             the others make no sample, stay in the database
                                             and are said in a warning
+``when_empty``: ``[columns]``                the older columns read when this one is empty, by the
+                                            same rule; the way back writes this column and never
+                                            those
 ``by_unit_kind``: ``{"masonry": {…}}``      another arrival when the unit is of that
                                             ``stratigraphic_kind``
 ``node_type``: ``ActivityNodeGroup`` /      with no ``act_kind``: the unit is in the group the
@@ -1011,12 +1036,43 @@ not go back. The update is selective: a column the file does not map, or that
 the graph says nothing of, is not touched; a cell that says the same thing in
 another form (``2`` and ``2.0``) is left as the database wrote it.
 
+**A group is of the class the mapping says**, in the import and in the optional
+grouping of the sync. ``struttura`` makes a ``FunctionalUnitNodeGroup`` joined by
+``is_in_functional_unit``; before 1.6.14 of the mapping the sync made a
+``LocationNodeGroup`` of kind ``struttura``. A graph that has that place is still
+read: its units go back with their structure, and nothing is converted on disk.
+
+Words that become concepts
+--------------------------
+
+.. versionadded:: 1.6
+   29 Dec 2026 (MICRO-PYA5), grammar 1.11. ``s3dgraphy.mappings.source_lists``.
+
+When the vocabulary of ``source_list.scheme`` is installed, the word of a cell is
+looked for among the labels of the list, in every language, and the PropertyNode
+gets ``data.concept``, written as ``value_terms`` writes it. ``value`` stays the
+word of the source.
+
+* A word outside the list stays a word. Nothing is guessed: neither a plural nor
+  a gender (``Antropico`` is not ``Antropica``).
+* A word that names two concepts is counted as ambiguous and gets none.
+* A withdrawn concept (``owl:deprecated``) is followed to its
+  ``dct:isReplacedBy``; one with no replacement stays as it is.
+* ``importer.list_report`` counts, for each list, the words found, not found and
+  ambiguous, and the lists that are not installed.
+
+``GraphIngestor.populate_list(…, language="en")`` and ``TableIngestor(…,
+language="en")`` write the label the concept has in that language; without a
+label in it, the word stays. With no ``language``, it is the one of the
+destination's thesaurus when that has only one. A cell that already names the
+same concept in another language is not rewritten.
+
 Tables that are not the units'
 ------------------------------
 
 .. versionadded:: 1.6
    29 Dec 2026 (MICRO-PYA2). Optional keys of a mapping of a **database table**;
-   the grammar stays 1.10, and a mapping without ``reader`` is read as before.
+   grammar 1.11, and a mapping without ``reader`` is read as before.
    ``s3dgraphy.importer.table_records``.
 
 ``table_settings.reader: "records"`` says that a row is a **record** of the class
@@ -1088,8 +1144,13 @@ warnings). :mod:`s3dgraphy.undeclared` lists the keys of a graph
 (``undeclared_data``), of a file (``undeclared_in_document``), and takes them
 out on request (``remove_undeclared``). Not reported: the technical keys
 (``node_uuid``, the clocks), a name with the prefix of an extension
-(``simx:mass``), and ``LIBRARY_KEYS`` — the keys this library writes and the
-datamodel does not list yet.
+(``simx:mass``), and the ``technical_keys`` of the type of node: keys the library
+needs to work, which say nothing about the object, each with one line of
+explanation in the node datamodel (1.6.108, MICRO-PYA5).
+``undeclared.LIBRARY_KEYS`` is a reading of those blocks and is no longer written
+by hand. The keys the library writes that DO say something about the object
+(the author of an extractor, the camera of an acquisition) are not among them, so
+the warning names them until they have a place.
 
 Worked examples
 ---------------

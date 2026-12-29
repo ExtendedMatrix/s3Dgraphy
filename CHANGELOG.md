@@ -5,6 +5,21 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The words of pyArchInit's lists become concepts, and the technical keys are declared** (MICRO-PYA5, decisions of
+  E.D., 29 December 2026; docs `docs/importers/mapping_schema.rst`; node datamodel 1.6.108). (1) **Mapping grammar
+  1.11**: the number of the keys of MICRO-PYA1 and PYA2, plus `when_empty` (the older columns read when a column is
+  empty) and `source_list.scheme`. A reader that meets a newer grammar says it, ignores what it does not know and
+  reads the rest. (2) New `s3dgraphy.mappings.source_lists`: with the vocabulary installed, the word of a cell gets
+  `data.concept`; a word outside the list stays a word; a withdrawn concept is followed to its replacement;
+  `importer.list_report` counts by list. `GraphIngestor.populate_list` and `TableIngestor` take `language`. (3) The
+  index of a vocabulary keeps the scheme of each concept, `deprecated` and `replaced_by`; a required scheme is met by
+  a module that lists it. (4) **Changed**: the optional grouping by `struttura` in the sync makes a
+  `FunctionalUnitNodeGroup`, as the mapping says, and no longer a `LocationNodeGroup`; a graph with the old place is
+  still read. (5) **Changed**: `technical_keys` in the node datamodel, 145 keys by type of node;
+  `undeclared.LIBRARY_KEYS` is read from there. (6) **Beware**: 44 keys the library itself writes are data and not
+  technical (the camera of an acquisition, the author of an extractor): they are not declared, so
+  `UndeclaredDataWarning` now names them, for instance after a Metashape import. The mappings are in the community
+  package `pyarchinit` 0.3.0 (em-profiles). `tests/sync/test_pya5_le_sei_risposte.py`.
 - **The validation says the bonds and the sequence that contradict each other, and the date outside the first epoch**
   (MICRO-WRN1, E.D., 29 December 2026; docs `docs/data-quality.rst`; no datamodel changes). (1) New
   `api.time_records` (`s3dgraphy.temporal.contradictions`): records with a stable code, nodes, a sentence in Italian
