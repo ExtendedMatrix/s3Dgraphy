@@ -12,7 +12,7 @@ Generated 2026-12-29 from s3dgraphy 1.6.0.dev251 by `python -m s3dgraphy.tools.d
 | s3dgraphy (library) | 1.6.0.dev251 |
 | nodes datamodel | 1.6.107 |
 | connections datamodel | 1.6.94 |
-| qualia datamodel | 1.6.39 |
+| qualia datamodel | 1.6.40 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
 | CRMsci | 3.2 |
@@ -64,7 +64,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | --- | --- |
 | public API callables | 393 |
 | test modules in tests/ | 410 |
-| test modules in tests/*/ | 85 |
+| test modules in tests/*/ | 86 |
 
 ## Alignment by ontology
 

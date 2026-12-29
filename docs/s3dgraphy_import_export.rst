@@ -569,7 +569,7 @@ PyArchInit mapping example:
                "is_id": true,
                "node_attribute": "node_id"
            },
-           "d_stratigrafica": {
+           "descrizione": {
                "node_attribute": "description"
            },
            "interpretazione": {

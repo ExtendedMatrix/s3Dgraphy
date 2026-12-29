@@ -352,7 +352,9 @@ only when someone decides it should.
   it. So a datamodel change reaches the server only after a release on PyPI.
 * **PyArchInit.** A contributor. Its US table enters the graph in two ways:
   * as the graph itself, through `importer/pyarchinit_importer.py`
-    (`PyArchInitImporter`, mapping `mappings/pyarchinit/pyarchinit_us_mapping.json`),
+    (`PyArchInitImporter`, mapping `pyarchinit_us_mapping` of the community
+    package `pyarchinit`, em-profiles; the file of the same name in this library
+    is a generated copy),
     and from there to em.json;
   * as an **auxiliary file** that only enriches existing units
     (`transforms/aux_tracking.py`; in EMtools, `aux_import.py`

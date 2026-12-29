@@ -291,7 +291,7 @@ For pyArchInit database format:
                "is_id": true,
                "node_attribute": "us_number"
            },
-           "d_stratigrafica": {
+           "descrizione": {
                "node_attribute": "description"
            },
            "interpretazione": {

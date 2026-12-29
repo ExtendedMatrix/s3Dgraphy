@@ -539,7 +539,7 @@ JSON example:
        "display_name": "Excavation Area"
      },
      "us": { "is_id": true, "node_type": "US" },
-     "d_stratigrafica": { "is_description": true }
+     "descrizione": { "is_description": true }
    }
 
 Consumer-side flow:
@@ -928,6 +928,96 @@ Run it on a file, or on every mapping in the package::
 The CIDOC-family registry it reads is generated from the official RDFS that
 travel in the package (``JSON_config/ontologies/``) by
 ``python -m s3dgraphy.tools.cidoc_registry``; see :mod:`s3dgraphy.cidoc_registry`.
+
+Where a mapping lives
+---------------------
+
+.. versionchanged:: 1.6
+   29 Dec 2026 (MICRO-PYA1, E.D.).
+
+The **grammar** lives in s3Dgraphy. The mapping of a **data provider** — the
+columns of its table, its vocabularies, its decisions — lives in the community
+package of that provider, in ``em-profiles/profiles/<id>/data/mappings``, and
+its ``profile.json`` declares it::
+
+   "mappings": [{"id": "pyarchinit:pyarchinit_us_mapping",
+                 "path": "mappings/pyarchinit_us_mapping.json",
+                 "kind": "pyarchinit", "format": "sqlite"}]
+
+The provider changes that file with a pull request to ``em-profiles``;
+s3Dgraphy is not touched. Whoever uses it installs the package
+(``python -m s3dgraphy.extensions install <archive or folder>``, or *Tools ▸
+Extensions* in EMStudio), and the registry finds it by its name. The search
+order of ``mapping_registry`` is: the directories an application registered,
+the **installed packages**, the built-in directory, the low-priority ones.
+
+**The transition copy.** ``mappings/pyarchinit/pyarchinit_us_mapping.json``
+inside s3Dgraphy is no longer a source: it is generated from the package, for
+the tools that still open that path. It carries ``_generated_from`` (package,
+version, digest) and ``_deprecated``, and reading it through the registry gives
+a ``DeprecationWarning``. After a change in the package::
+
+   python -m s3dgraphy.tools.transition_mappings            # writes the copy
+   python -m s3dgraphy.tools.transition_mappings --check    # exits 1 if it differs
+
+**The version of a mapping** follows the s3Dgraphy series, ``1.6.x``. A file
+that had a number outside the series says what it was in
+``version_equivalences`` (``{"1.7.0": "1.6.11"}``). It is not the version of the
+grammar (``_validated_against.schema_version``).
+
+Rules that reverse themselves
+-----------------------------
+
+.. versionadded:: 1.6
+   29 Dec 2026 (MICRO-PYA1). Optional keys of a column of a **database table**
+   (``format_type: sqlite``); the grammar stays 1.10, and a reader that does not
+   know a key reads the column as before. ``s3dgraphy.mappings.row_rules``.
+
+==========================================  ==================================================
+Key                                         Meaning
+==========================================  ==================================================
+``range_limit``: ``min`` | ``max``          the column is one limit of the value of its
+                                            ``property_name``; two columns make one
+                                            PropertyNode with ``data.range``, one alone is
+                                            admitted
+``property_part``: ``description``          the column is the description of the PropertyNode
+                                            another column gives the value of
+``cell_format``: ``list``                   the cell is a list (``[['Ghiaia'], ['Malta']]``):
+                                            one PropertyNode per item
+``code_pattern``: a regular expression      which items of a ``SampleNode`` column are codes;
+                                            the others make no sample, stay in the database
+                                            and are said in a warning
+``by_unit_kind``: ``{"masonry": {…}}``      another arrival when the unit is of that
+                                            ``stratigraphic_kind``
+``node_type``: ``ActivityNodeGroup`` /      with no ``act_kind``: the unit is in the group the
+``FunctionalUnitNodeGroup``                 value names (``is_in_activity`` /
+                                            ``is_in_functional_unit``); ``separator`` when a
+                                            cell names several
+==========================================  ==================================================
+
+**The way back reads the same file.** ``GraphIngestor`` has no list of columns
+of its own: ``s3dgraphy.unit_row.way_back(mapping)`` derives it, reversing each
+rule. By hand are written, and declared by name in ``unit_row.BY_HAND``, only
+the identity (``node_uuid``, ``sito``, ``us``, ``unita_tipo``), ``rapporti`` and
+the epochs. A ``compose`` column is composed and never decomposed, so it does
+not go back. The update is selective: a column the file does not map, or that
+the graph says nothing of, is not touched; a cell that says the same thing in
+another form (``2`` and ``2.0``) is left as the database wrote it.
+
+Data nobody declares
+--------------------
+
+A datum has a place in the graph: a PropertyNode, a node, an edge. A key
+written in ``node.data`` that the datamodel does not list for that type of node
+is read by no other tool. s3Dgraphy keeps it and says it, in one warning
+grouped by type of node and key, when it writes an em.json, exports to GraphML
+or RDF (``UndeclaredDataWarning``) and imports an em.json (in the list of
+warnings). :mod:`s3dgraphy.undeclared` lists the keys of a graph
+(``undeclared_data``), of a file (``undeclared_in_document``), and takes them
+out on request (``remove_undeclared``). Not reported: the technical keys
+(``node_uuid``, the clocks), a name with the prefix of an extension
+(``simx:mass``), and ``LIBRARY_KEYS`` — the keys this library writes and the
+datamodel does not list yet.
 
 Worked examples
 ---------------
