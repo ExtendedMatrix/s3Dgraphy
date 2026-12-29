@@ -57,6 +57,7 @@ except ImportError as _e:  # pragma: no cover
 from .. import foreign
 from ..graph import Graph as S3DGraph
 from ..multigraph.multigraph import get_all_graph_ids, get_graph
+from .rdf_genesis import PROPOSED_UNITS, SEQUENCE, write_sequence
 from .rdf_geometry import emit_wkt
 from .report import ExportReport
 
@@ -1122,6 +1123,8 @@ class RDFExporter:
         self._study_lang: Optional[str] = None
         #: node id → its TranslationNodes, in the graph being serialised
         self._translations_of: Dict[str, List[Any]] = {}
+        #: (subject id, AP28 | AP22, object id) of the graph being serialised
+        self._sequence: List[Tuple[str, URIRef, str]] = []
 
     @staticmethod
     def _normalize_iri(value: Optional[str]) -> Optional[str]:
@@ -1508,6 +1511,7 @@ class RDFExporter:
             self._serialize_node(g, node, ctx)
 
         # Edges
+        self._sequence = []
         for edge in g.edges:
             self._serialize_edge(g, edge, ctx)
 
@@ -1602,6 +1606,10 @@ class RDFExporter:
         # CRMinf belief propositions (J4 → I17) — needs the full edge
         # topology, so it runs as a post-pass after nodes and edges.
         self._emit_belief_propositions(g, ctx)
+
+        # MICRO-CID5 · is_after and has_same_time, between the events the units
+        # were born of: last, so that a birth already written is reused
+        write_sequence(self, g, self._sequence, ctx)
 
     def _emit_qualia_terms(self, g: S3DGraph, ctx) -> None:
         """MICRO-PT84 (E.D., 19 Dec 2026, decision 1; qualia 1.6.33,
@@ -1931,8 +1939,6 @@ class RDFExporter:
           justifies a confidence_level property (typed I6_Belief_Value
           via the qualia catalogue), the belief links J5 to it.
         """
-        VIRTUAL_TYPES = {"USVs", "USVn", "USD", "VSF",
-                         "serUSVs", "serUSVn", "serUSD", "serVSF"}
         ARG_TYPES = {"extractor", "combiner"}
 
         node_by_id = {n.node_id: n for n in g.nodes}
@@ -1981,7 +1987,7 @@ class RDFExporter:
                 # property may be claimed by more than one.
                 virtual_units = [
                     uid for uid in unit_ids
-                    if getattr(node_by_id.get(uid), "node_type", None) in VIRTUAL_TYPES
+                    if getattr(node_by_id.get(uid), "node_type", None) in PROPOSED_UNITS
                 ]
                 # MICRO-PT102 · the quale existence (qualia 1.6.35), read by its
                 # name as before and under the Italian «esistenza» of the graphs
@@ -3837,6 +3843,14 @@ class RDFExporter:
         ext_inverted = inverted != self.datamodel.mapping_inverts(edge_type)
         ext_source = self._node_iri(g.graph_id, edge.edge_target if ext_inverted else edge.edge_source)
         ext_target = self._node_iri(g.graph_id, edge.edge_source if ext_inverted else edge.edge_target)
+
+        if predicate in SEQUENCE:
+            # MICRO-CID5 · between the births of the two units (rdf_genesis)
+            ends = (edge.edge_source, edge.edge_target)
+            first, second = reversed(ends) if inverted else ends
+            self._sequence.append((first, predicate, second))
+            self.stats["edges_emitted"] += 1
+            return
 
         if type_tag and type_tag in AP11_SUBPROPS:
             specific = AP11_SUBPROPS[type_tag]

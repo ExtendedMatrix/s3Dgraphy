@@ -36,10 +36,13 @@ def _unit_triples(graph, path):
     RDFExporter(str(path), format="turtle").export_single_graph(graph)
     g = rdflib.Graph()
     g.parse(str(path), format="turtle")
+    # the sequence is said between the geneses of the units (MICRO-CID5): each
+    # is read here as the unit it produced
+    unit_of = {s: o for s, o in g.subject_objects(rdflib.URIRef(CRMARCHAEO_NS + "AP7_produced"))}
     return {
         (str(s).rsplit("/", 1)[-1], str(p), str(o).rsplit("/", 1)[-1])
-        for s, p, o in g
-        if "/node/" in str(s) and "/node/" in str(o)
+        for s, p, o in ((unit_of.get(s, s), p, unit_of.get(o, o)) for s, p, o in g)
+        if "/node/" in str(s) and "/node/" in str(o) and "AP7_" not in str(p)
     }
 
 

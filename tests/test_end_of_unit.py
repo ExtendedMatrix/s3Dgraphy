@@ -97,9 +97,12 @@ def test_each_type_leaves_with_its_class_and_its_property(reason, tmp_path):
     for other in ("P123_resulted_in", "P112_diminished", "P27_moved_from"):
         objs = [str(o).rsplit("/", 1)[-1] for o in store.objects(br, rdflib.URIRef(CRM + other))]
         assert objs == ([expect_also[other]] if other == also else [])
-    # an ordinary is_after is untouched
-    assert (_node(store, "us0"), rdflib.URIRef(CRMARCHAEO + "AP28_occurs_before"),
-            _node(store, "us2")) in store
+    # an ordinary is_after is a relation between the two births (MICRO-CID5);
+    # a transformation IS the birth of the unit it resulted in
+    birth = lambda u: rdflib.URIRef(str(_node(store, u)).replace("/node/", "/genesis/"))
+    born = br if reason == "transformed" else birth("us2")
+    assert (birth("us0"), rdflib.URIRef(CRMARCHAEO + "AP28_occurs_before"), born) in store
+    assert ((birth("us2"), None, None) in store) == (reason != "transformed")
 
 
 @pytest.mark.parametrize("reason", list(TABLE))

@@ -71,6 +71,7 @@ except ImportError as _e:  # pragma: no cover
 
 from ..graph import Graph as S3DGraph
 from ..nodes.base_node import Node
+from ..exporter.rdf_genesis import BEFORE, SAME_TIME, read_sequence
 from ..exporter.rdf_exporter import (
     AP11_SUBPROPS,
     CRM,
@@ -2133,6 +2134,18 @@ class RDFImporter:
         and the core predicate they imply is marked as already accounted for;
         only the leftover core triples are resolved on their own.
         """
+        # MICRO-CID5 · the sequence said between the geneses of the units
+        by_predicate = {str(BEFORE): "is_after", str(SAME_TIME): "has_same_time"}
+        admitted = {n for e in by_predicate.values() for side in ("source", "target")
+                    for n in self.inverse.dm.connections_datamodel["edge_types"][e]
+                    ["allowed_connections"][side]}
+
+        def stands(iri: str) -> bool:
+            cls = class_of.get(iri)
+            return cls is not None and self.inverse._accepts(sorted(admitted), cls)
+        sequence, consumed = read_sequence(store, id_of, stands)
+        tied = {frozenset((s, o)) for s, _p, o in sequence}
+
         # (source_iri, target_iri) → {predicate}
         pairs: Dict[Tuple[str, str], Set[str]] = {}
         for s, p, o in store:
@@ -2140,6 +2153,8 @@ class RDFImporter:
                 continue
             s_text, o_text = str(s), str(o)
             if s_text not in id_of or o_text not in id_of:
+                continue
+            if (s_text, str(p), o_text) in consumed:
                 continue
             if (p in ARTEFACT_PREDICATES
                     or str(p) in self.inverse.inverse_extension_predicates):
@@ -2151,6 +2166,16 @@ class RDFImporter:
 
         counter = 0
         added: Set[Tuple[str, str, str]] = set()
+        for s_text, pred, o_text in sequence:
+            edge_type = by_predicate[pred]
+            a, b = id_of[s_text], id_of[o_text]
+            if self.inverse.emits_inverted(edge_type):
+                a, b = b, a
+            if (a, b, edge_type) not in added:
+                added.add((a, b, edge_type))
+                counter += 1
+                g.add_edge(f"rdf_e{counter}", a, b, edge_type)
+                self.stats["edges"] += 1
         for (s_text, o_text), preds in sorted(pairs.items()):
             src_class = class_of.get(s_text)
             tgt_class = class_of.get(o_text)
@@ -2196,7 +2221,8 @@ class RDFImporter:
             #     derived when the two are tied by a relation of their own too,
             #     else a statement of whoever wrote the file, read below
             restated = preds & self.inverse.event_genesis if src_class == "StratigraphicEventNode" else set()
-            if restated and (preds - restated or pairs.get((o_text, s_text))):
+            if restated and (preds - restated or pairs.get((o_text, s_text))
+                             or frozenset((s_text, o_text)) in tied):
                 self.stats["artefacts_skipped"] += len(restated)
                 preds = preds - restated
                 if not preds:
