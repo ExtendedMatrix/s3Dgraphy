@@ -13,9 +13,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -27,7 +27,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -390,9 +390,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -404,7 +404,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -753,9 +753,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -767,7 +767,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -1116,9 +1116,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -1130,7 +1130,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -1506,9 +1506,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -1520,7 +1520,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -1908,9 +1908,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -1922,7 +1922,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -2327,9 +2327,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -2341,7 +2341,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -2857,9 +2857,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -2871,7 +2871,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -3562,9 +3562,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -3576,7 +3576,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -3946,9 +3946,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -3960,7 +3960,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -4479,9 +4479,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -4493,7 +4493,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -4750,9 +4750,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -4764,7 +4764,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -5140,9 +5140,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -5154,7 +5154,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -5544,9 +5544,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -5558,7 +5558,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -5934,9 +5934,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -5948,7 +5948,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -6338,9 +6338,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -6352,7 +6352,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {
@@ -6741,9 +6741,9 @@
       "version": "1.6.0.dev252"
      },
      "datamodel_versions": {
-      "nodes": "1.6.109",
-      "connections": "1.6.95",
-      "qualia": "1.6.41"
+      "nodes": "1.6.110",
+      "connections": "1.6.96",
+      "qualia": "1.6.42"
      },
      "ontology_versions": {
       "CIDOC-CRM": "7.1.3",
@@ -6755,7 +6755,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.62"
+      "CRMem": "1.6.63"
      }
     },
     "graph": {

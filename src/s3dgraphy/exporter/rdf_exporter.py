@@ -1937,6 +1937,8 @@ class RDFExporter:
           (qualia id 'existence'), the proposition IS the unit itself —
           em:VirtualSU is declared subclass of crminf:I4 in em.ttl — so
           the belief links J4 directly to the unit and no I17 is minted.
+          The existence of a USD is a property claim like any other: since
+          em.ttl 1.6.63 it is an A8 and not a proposition set.
 
         * J5 holds to be: when the same argumentation node also
           justifies a confidence_level property (typed I6_Belief_Value

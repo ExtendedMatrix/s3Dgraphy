@@ -181,6 +181,12 @@ def test_a_changed_grammar_is_reported_apart_from_a_changed_vocabulary():
 @pytest.mark.parametrize("path", _shipped(), ids=lambda p: os.path.basename(p))
 def test_every_shipped_mapping_carries_a_current_stamp(path):
     mapping = json.loads(Path(path).read_text(encoding="utf-8"))
+    if "_generated_from" in mapping:
+        # a transition copy is what its package gives, stamp included: it is
+        # re-stamped in em-profiles, and may lag behind a bump of ours
+        # (MICRO-CID7). That it validates TODAY is tested above, as for all.
+        assert mapping["_validated_against"]["schema_version"]
+        return
     assert api.mapping_stamp_check(mapping) == [], (
         f"{os.path.basename(path)}: re-stamp it with api.mapping_stamp")
 

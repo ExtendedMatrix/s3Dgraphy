@@ -85,9 +85,10 @@ E93 = CRM.E93_Presence
 PRESENCE_OF, HAD_PRESENCE = CRM.P195_was_a_presence_of, CRM.P195i_had_presence
 
 #: the units that are a proposition set in em.ttl (em:VirtualSU, the VSF): a
-#: belief about their existence concludes the unit itself. The USD too, that the
-#: datamodel counts among the real ones
-PROPOSED_UNITS = frozenset({"USVs", "USVn", "USD", "VSF", "serUSVs", "serUSVn", "serUSD", "serVSF"})
+#: belief about their existence concludes the unit itself. Not the USD, which is
+#: documented and not hypothesized (em.ttl 1.6.63, MICRO-CID7): the range of
+#: crminf:J4_that would make it a proposition set again
+PROPOSED_UNITS = frozenset({"USVs", "USVn", "VSF", "serUSVs", "serUSVn", "serVSF"})
 
 #: the class of the event and its property towards the unit, most specific
 #: first: the first whose range one class of the unit is in
