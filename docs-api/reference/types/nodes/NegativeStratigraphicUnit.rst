@@ -5,7 +5,7 @@ NegativeStratigraphicUnit
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.107, connections 1.6.92) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.107, connections 1.6.93) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Negative Stratigraphic Unit (US negativa, displayed 'US-') — a lacuna produced by a SUBTRACTION of matter: a pit cut, an opening broken through a wall, an erosion surface, a levelling.*
 

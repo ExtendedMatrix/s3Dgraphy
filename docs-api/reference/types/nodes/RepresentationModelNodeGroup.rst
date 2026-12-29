@@ -5,7 +5,7 @@ RepresentationModelNodeGroup
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.107, connections 1.6.92) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.107, connections 1.6.93) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Typed aggregation of the representation models that form ONE named set published under a single Document — «Survey 2015» under D.01, «Reconstruction» under D.09 (EM16-RMNG, meeting of 2026-09-10).*
 

@@ -5,6 +5,21 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The generic connections are reconciled** (MICRO-GEN1, decision of E.D., 28 December 2026; connections
+  1.6.93, em.json specification, Editor's Draft 1.2, §2.1; docs `docs/s3dgraphy_import_export.rst`, Reconciling
+  the Generic Connections). A `generic_connection` is a waiting state, with no new sign in the language.
+  (1) New `s3dgraphy.reconcile`: `api.to_reconcile` lists the decisions to take, one per role-less group and one
+  per pair of types and yEd line, with why, the type asked, the types the rules admit, and a proposal only
+  when one answer alone is possible; `api.reconcile` applies the answers in one step (type, role, layout only,
+  drop, leave), `api.undo_reconcile` takes them back; the ids of the nodes do not change. «Layout only» and
+  «it is an activity» are on the same footing, and neither is applied by itself. (2) New edge attribute
+  `yed_line`, written only by the GraphML importer: the line, the arrows and the label of what it could not
+  interpret. (3) **Changed**: the GraphML exporter draws a generic edge with its original line and signs it in
+  the file key `_s3d_generic`; read again it is generic and no longer `is_after`. A GraphML without the key is
+  read as before. (4) **Changed**: one sentence at the opening, «N connections to reconcile, M decisions», in
+  place of one per edge and one per group, in GraphML and in em.json; `graph.warning_records` keeps the record of each.
+  (5) A second, different node or edge with the same id is set aside as before, and the message says that the
+  file is damaged. `tests/test_gen1_le_generiche_si_riconciliano.py`.
 - **The periodizations leave with the project, and two links say what they mean** (MICRO-CID4, decisions of
   E.D., 28 December 2026, 17:04; connections 1.6.92; docs `docs/s3dgraphy_import_export.rst`, Periodizations
   in RDF, `docs/crmem.rst`, `docs/dtc-profile.md`). (1) **Changed**: `api.container_to_ttl` also writes the

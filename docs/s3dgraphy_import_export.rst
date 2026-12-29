@@ -42,6 +42,66 @@ computations, and writes its result with the nodes and edges of the datamodel;
 types of its own are allowed by the format and discouraged (em.json
 specification, Editor's Draft 1.2, §6).
 
+Reconciling the Generic Connections
+-----------------------------------
+
+Since MICRO-GEN1 (28 December 2026). A ``generic_connection`` is a **waiting state**: somebody
+drew a line, and its meaning is not said yet. It has no sign of its own in the language. At the
+opening, a file with some says it in one sentence, *1492 connections to reconcile, 71
+decisions*; ``graph.warning_records`` keeps the record of each group and of each refused connection.
+
+``api.to_reconcile(graph)`` lists the **decisions**, not the edges: one for every group without a
+role, whatever the number of its members, and one for every pair of node types joined by the
+same yEd line. Each says why it waits (``reason``, ``why``), the type that was asked, if any,
+and only the types the rules admit for all of its connections. ``proposal`` is there **only when
+one answer alone is possible**; a group never has one.
+
+``api.reconcile(graph, answers)`` applies the answers of a person in one step;
+``api.undo_reconcile`` takes them back. The ids of the nodes do not change, and either all the
+answers hold or nothing is touched (``ReconcileError`` says which one does not).
+
+.. code-block:: python
+
+   from s3dgraphy import api
+
+   for d in api.to_reconcile(graph)["decisions"]:
+       print(d["key"], d["count"], d["why"], d["proposal"])
+
+   done = api.reconcile(graph, [
+       {"key": "group:<id>", "answer": "role", "role": "ActivityNodeGroup"},
+       {"key": "group:<id>", "answer": "layout_only", "box": "keep"},
+       {"key": "connection:<...>", "answer": "type", "edge_type": "is_after"},
+   ])
+   api.undo_reconcile(graph, done)
+
+===============  ==========  ==================================================================
+Answer           For         What it does
+===============  ==========  ==================================================================
+``type``         connection  gives ``edge_type`` to the connections
+``role``         group       the group becomes an activity, a paradata group, …; its members get
+                             the membership edge of the role, and the lines that touch it and
+                             remember their type get it back when the rules admit it
+``layout_only``  group       the group only arranged the drawing: its generic edges go and state
+                             nothing. ``box`` ``keep`` leaves the group empty, ``dissolve`` takes
+                             it away (refused while anything else touches it)
+``drop``         connection  takes the connections away
+``leave``        both        as it is, and not asked again (``data.left_generic`` of the graph)
+``ask``          both        takes back a ``leave``
+===============  ==========  ==================================================================
+
+*Layout only* and *it is an activity* are answers on the same footing, and nothing chooses
+between them. In a room, ``done.ops()`` and ``done.inverse_ops()`` are the operations of the
+two directions; what is left as it is has no operation yet, and travels in the file only.
+
+**What yEd drew stays.** The GraphML importer keeps the line it could not interpret in one edge
+attribute, ``yed_line`` (type, width, colour, arrows, label), which nobody else writes. The
+GraphML exporter draws the edge again with that line and signs it in a key of the file,
+``_s3d_generic``; read again it is generic, and never ``is_after``, unless the style of the line
+was changed in yEd meanwhile: then the drawing counts. Groups without a role, nodes without a
+type and generic edges that GraphML cannot draw are in ``_s3d_to_reconcile``. A GraphML without
+these keys is read as before. A connection whose end GraphML does not write is not carried, and
+the export report counts it.
+
 Nothing Is Lost in Silence
 --------------------------
 

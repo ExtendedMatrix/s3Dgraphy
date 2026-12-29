@@ -87,6 +87,13 @@ this file), with an optional read-only `copy` of the element's chain for
 working offline. A reader reads the reference whether the other file is
 there or not; the truth stays in the file of the element.
 
+**What was left to reconcile (optional; 28 December 2026).** A
+`generic_connection` is a waiting state: a line somebody drew, whose meaning
+nobody has said yet. A member graph may list in `data.left_generic` what a
+person looked at and left as it is, so that it is not asked again:
+`{"groups": [<node ids>], "edges": [<edge ids>]}`. It states nothing about the
+nodes and the edges; a reader that does not know it asks again.
+
 ### 2.2 Nodes
 
 A node has an **identifier**, a **type** and, optionally, a **name**, a
@@ -590,7 +597,8 @@ last resort.
   graph (§2.7; §3, rule 7; §4, rules 3 and 8); a relation that is not admitted
   keeps its type (§3, rule 8); the optional `prefix` of an entry of
   `header.profiles` (§2.7). Decided at 17:04 (MICRO-COL12): the optional top-level
-  `imported_notes` and `data.imported_from` of a note (§2.7). Added on 18 December
+  `imported_notes` and `data.imported_from` of a note (§2.7). Still on the 28th
+  (MICRO-GEN1): the optional `data.left_generic` of a member graph (§2.1). Added on 18 December
   2026 (decided by E.D. on 13 December, MICRO-PT56): §2.1, the main study in
   the shelf and the sub-studies of the graphs (`includes_study`, connections
   1.6.74), a member graph's `data.em_kind`, `data.external_links` towards an
