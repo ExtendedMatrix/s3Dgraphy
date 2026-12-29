@@ -145,7 +145,7 @@ def test_rdf_takes_the_declared_crs_when_the_node_has_none(tmp_path):
     p.data.pop("crs", None)
     _out, tg, rdflib = _rdf(g, tmp_path)
     assert _wkts_of(tg, rdflib, "sond.C.C04.head.absolute_position") == [
-        f"<{EPSG_IRI}6708> POINT (2313319.57 4640069.51)"]
+        f"<{EPSG_IRI}6708> POINT (4640069.51 2313319.57)"]      # north first: MICRO-CRS2
     # a node with its own CRS keeps it, the declared one does not override
     assert _wkts_of(tg, rdflib, "sond.C.PMT_S5.head.absolute_position")[0].startswith(f"<{EPSG_IRI}3004>")
 

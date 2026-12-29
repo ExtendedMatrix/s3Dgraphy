@@ -52,6 +52,9 @@ class ExportReport:
         self.by_choice: Counter = Counter()
         #: what the em.json keeps outside its graphs: in no export
         self.set_aside: Counter = Counter()
+        #: RDF only: EPSG code → the geometries written east, north because the
+        #: order of its axes is not known (exporter/rdf_geometry.py)
+        self.axis_order_unknown: Counter = Counter()
 
     def __bool__(self) -> bool:
         return bool(self.nodes or self.edges or self.untyped_nodes or self.untyped_edges)
@@ -80,7 +83,8 @@ class ExportReport:
                 "without_type": {"nodes": table(self.untyped_nodes),
                                  "edges": table(self.untyped_edges)},
                 "by_choice": table(self.by_choice),
-                "set_aside": table(self.set_aside)}
+                "set_aside": table(self.set_aside),
+                "axis_order_unknown": table(self.axis_order_unknown)}
 
     def sentences(self) -> List[str]:
         out = []
@@ -98,6 +102,11 @@ class ExportReport:
             out.append("Set aside in the em.json, in no export: " + ", ".join(
                 foreign._count(self.set_aside[k], k[:-1]) for k in aside.KINDS
                 if self.set_aside[k]) + ".")
+        if self.axis_order_unknown:
+            out.append("Written as east, north, because the axis order of the system is not "
+                       "known: " + ", ".join(
+                           f"{n} {'geometry' if n == 1 else 'geometries'} in {k}"
+                           for k, n in sorted(self.axis_order_unknown.items())) + ".")
         return out
 
     def sentence(self) -> str:

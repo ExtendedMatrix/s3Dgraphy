@@ -13,7 +13,9 @@ a point of ``points``       ``<set> crm:P67_refers_to <set>/point/<n>`` (E53
                             same label
 its ``world``               ``crm:P168_place_is_defined_by "<CRS IRI> POINT Z
                             (x y z)"^^geo:wktLiteral``, the numbers in the
-                            order of the graph. When the set has no EPSG code
+                            order of the EPSG register, said on the place by
+                            ``dcterms:conformsTo`` (:mod:`.rdf_geometry`,
+                            MICRO-CRS2). When the set has no EPSG code
                             the literal is a plain text, ``"POINT Z (x y
                             z)"``: a ``geo:wktLiteral`` with no IRI would mean
                             WGS 84
@@ -49,11 +51,11 @@ from rdflib import BNode, Literal, Namespace, URIRef
 from rdflib.namespace import RDF, RDFS
 
 from ..geometry.wkt import EPSG_PREFIX, WktError, crs_of_iri, position_to_wkt, wkt_point
+from .rdf_geometry import GEO, emit_wkt, graph_order
 
 CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
 CRMGEO = Namespace("http://www.cidoc-crm.org/extensions/crmgeo/")
 CRMSCI = Namespace("http://www.cidoc-crm.org/extensions/crmsci/")
-GEO = Namespace("http://www.opengis.net/ont/geosparql#")
 
 #: what a set says of itself beside its points and its system
 SET_KEYS = ("control", "accuracy_m")
@@ -138,14 +140,17 @@ def _json(value: Any) -> Literal:
     return Literal(json.dumps(value, ensure_ascii=False, sort_keys=True), datatype=RDF.JSON)
 
 
-def _position(world, code: Optional[str]) -> Literal:
+def _emit_position(place: URIRef, world, code: Optional[str], ctx, report) -> Literal:
     text = position_to_wkt(world, code)
-    if epsg_iri(code) is None:
-        return Literal(text.split("> ", 1)[1])
-    return Literal(text, datatype=GEO.wktLiteral)
+    if epsg_iri(code) is not None:
+        return emit_wkt(place, CRM.P168_place_is_defined_by, text, ctx, report)
+    where = Literal(text.split("> ", 1)[1])
+    ctx.add((place, CRM.P168_place_is_defined_by, where))
+    return where
 
 
-def emit_control_set(graph: Any, node: Any, node_iri: URIRef, node_iri_of, ctx) -> None:
+def emit_control_set(graph: Any, node: Any, node_iri: URIRef, node_iri_of, ctx,
+                     report=None) -> None:
     """The points of a GCPSetNode, their system, and the act that measured
     them when it is known."""
     data = getattr(node, "data", None) or {}
@@ -163,12 +168,9 @@ def emit_control_set(graph: Any, node: Any, node_iri: URIRef, node_iri_of, ctx) 
         ctx.add((place, RDF.type, CRM.E53_Place))
         ctx.add((place, RDFS.label, Literal(str(point.get("id")))))
         try:
-            where = _position(point.get("world"), code)
+            positions.append(_emit_position(place, point.get("world"), code, ctx, report))
         except WktError:        # not three numbers: no position is asserted
-            where = None
-        if where is not None:
-            positions.append(where)
-            ctx.add((place, CRM.P168_place_is_defined_by, where))
+            pass
         rest = _rest(point)
         if rest:
             ctx.add((place, CRM.P3_has_note, _json(rest)))
@@ -219,10 +221,11 @@ def _note(store, ref) -> Dict[str, Any]:
     return {}
 
 
-def read_control_set(store, ref, warn=lambda text: None) -> Dict[str, Any]:
+def read_control_set(store, ref, warn=lambda text: None, doubt=None) -> Dict[str, Any]:
     """The inverse of :func:`emit_control_set`: ``points`` in their order,
     ``crs``, ``control``, ``accuracy_m``. A point that cannot be read is said
-    (``warn``), never dropped in silence."""
+    (``warn``), never dropped in silence; ``doubt`` as in
+    :func:`.rdf_geometry.graph_order`."""
     out: Dict[str, Any] = {k: v for k, v in _note(store, ref).items() if k in SET_KEYS}
     prefix = f"{ref}/point/"
     places = []
@@ -238,7 +241,7 @@ def read_control_set(store, ref, warn=lambda text: None) -> Dict[str, Any]:
         where = next(iter(store.objects(place, CRM.P168_place_is_defined_by)), None)
         label = next(iter(store.objects(place, RDFS.label)), None)
         try:
-            world = wkt_point(str(where or ""))[1]
+            world = wkt_point(graph_order(store, place, str(where or ""), doubt))[1]
         except (WktError, ValueError):
             world = []
         if len(world) != 3 or label is None:

@@ -57,6 +57,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
@@ -724,6 +725,8 @@ class RDFImporter:
         self.base_uri = base_uri.rstrip("/") + "/"
         self.inverse = _InverseDatamodel(config_dir=config_dir)
         self.warnings: List[str] = []
+        #: (crs, signed) → geometries whose axis order the file does not settle
+        self._axis_doubts: Counter = Counter()
         self.stats: Dict[str, int] = {
             "graphs": 0, "nodes": 0, "edges": 0,
             "nodes_unmapped": 0, "edges_unmapped": 0,
@@ -802,6 +805,7 @@ class RDFImporter:
 
         out: List[S3DGraph] = []
         shared: List[S3DGraph] = []
+        from ..exporter.rdf_geometry import doubt_sentence
         for graph_iri in graph_iris:
             graph_id = self._graph_id_from_iri(graph_iri)
             fresh = into_graph is None
@@ -816,6 +820,9 @@ class RDFImporter:
             out.append(target)
             if multigraph is not None:
                 multigraph.graphs[target.graph_id] = target
+        for (crs, signed), n in sorted(self._axis_doubts.items()):
+            self.warnings.append(doubt_sentence(crs, signed, n))
+        self._axis_doubts.clear()
         if into_graph is not None:
             return [into_graph]
         if shared:
@@ -2042,7 +2049,7 @@ class RDFImporter:
         if node_type == "gcp_set":
             from ..exporter.rdf_control_points import read_control_set
             return read_control_set(store, ref, lambda text: self.warnings.append(
-                f"node '{node_id}': {text}"))
+                f"node '{node_id}': {text}"), self._axis_doubt)
 
         if node_type == "registration_transform":
             # the four components of a placement and the sensor of a prior
@@ -2593,10 +2600,15 @@ class RDFImporter:
                 continue
         return out
 
+    def _axis_doubt(self, crs: str, signed: bool) -> None:
+        self._axis_doubts[(crs, signed)] += 1
+
     def _point_crs(self, store: ConjunctiveGraph, ref: URIRef,
                    node_id: str) -> Optional[str]:
         """The CRS of a position from ``geo:hasGeometry → geo:asWKT`` (the
-        inverse of the exporter's absolute_position branch, MICRO-PT23)."""
+        inverse of the exporter's absolute_position branch, MICRO-PT23). The
+        numbers come from P90, always east, north: their order in the WKT does
+        not matter here."""
         from ..exporter.rdf_exporter import GEO
         from ..geometry.wkt import WktError, wkt_point
         for geom in store.objects(ref, GEO.hasGeometry):
@@ -2614,14 +2626,17 @@ class RDFImporter:
                     node_id: str) -> Dict[str, Any]:
         """coords / crs from ``geo:hasGeometry → geo:asWKT`` — the inverse of
         the exporter's 3D-reading branch (see geometry/wkt.py). Absent when the
-        vertices are a .glb resource (above the threshold)."""
+        vertices are a .glb resource (above the threshold). The numbers come
+        back east, north (exporter/rdf_geometry.py, MICRO-CRS2)."""
         from ..exporter.rdf_exporter import GEO
+        from ..exporter.rdf_geometry import graph_order
         from ..geometry.wkt import WktError, wkt_to_coords, wkt_to_rings
         for geom in store.objects(ref, GEO.hasGeometry):
             wkt = self._one_literal(store, geom, GEO.asWKT)
             if wkt is None:
                 continue
             try:
+                wkt = graph_order(store, geom, wkt, self._axis_doubt)
                 crs, shape, coords = wkt_to_coords(wkt)
                 if shape == "MULTIPOLYGON" or (shape == "POLYGON" and str(wkt).count("(") > 2):
                     # 1.6.93 (MICRO-RIP5): a surface of several rings

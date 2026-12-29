@@ -76,7 +76,8 @@ def test_the_anchor_leaves_with_the_same_triples_and_comes_back(tmp_path):
 def test_every_em_term_the_exporter_names_is_declared(ttl):
     declared = {str(s)[len(EM):] for s in ttl.subjects() if str(s).startswith(str(EM))}
     named = set()
-    for module in ("rdf_exporter.py", "rdf_reading_act.py", "rdf_control_points.py"):
+    for module in ("rdf_exporter.py", "rdf_reading_act.py", "rdf_control_points.py",
+                   "rdf_geometry.py"):
         for n in ast.walk(ast.parse((EXPORTER / module).read_text(encoding="utf-8"))):
             if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name) and n.value.id == "EM":
                 named.add(n.attr)

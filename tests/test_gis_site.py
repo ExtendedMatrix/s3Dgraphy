@@ -280,7 +280,7 @@ def test_rdf_carries_the_footprint_and_the_virtual_site(tmp_path):
     GEO = rdflib.Namespace("http://www.opengis.net/ont/geosparql#")
     EM = rdflib.Namespace("https://w3id.org/em/ontology#")
     wkts = [str(o) for o in tg.objects(None, GEO.asWKT)]
-    assert wkts == ["<http://www.opengis.net/def/crs/EPSG/0/3844> POLYGON ((0 0, 10 0, 10 10, 0 0))"]
+    assert wkts == ["<http://www.opengis.net/def/crs/EPSG/0/3844> POLYGON ((0 0, 0 10, 10 10, 0 0))"]      # north first: MICRO-CRS2
     assert any(True for _ in tg.subjects(rdflib.RDF.type, EM.VirtualSite))
     graphs, _ = import_rdf(out, fmt="turtle")
     back = next(n for gg in graphs for n in gg.nodes if n.node_type == "LocationNodeGroup")

@@ -18,6 +18,11 @@ so the frame travels INSIDE the value and cannot be separated from the numbers:
 * ``"EPSG:<n>"`` → ``http://www.opengis.net/def/crs/EPSG/0/<n>``;
 * anything else → ``s3d:crs_<slug>`` (minted, and read back as the slug).
 
+Every function here writes and reads **east, north**, the order of a graph and
+of its em.json. The order of the EPSG register, that GeoSPARQL asks of an RDF,
+is given at the border with RDF only (:mod:`s3dgraphy.geometry.axis_order`,
+MICRO-CRS2).
+
 Since 1.6.39 (MICRO lab sito Sarmizegetusa, 30 Oct 2026) the module also
 writes and reads the FOOTPRINT of a place — a ``PropertyNode`` of qualia
 ``footprint`` whose value IS the literal (``<CRS IRI> POLYGON ((x y, …))``):

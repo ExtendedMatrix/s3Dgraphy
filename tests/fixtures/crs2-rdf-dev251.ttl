@@ -1,0 +1,121 @@
+@prefix crm: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix crmgeo: <http://www.cidoc-crm.org/extensions/crmgeo/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix em: <https://w3id.org/em/ontology#> .
+@prefix geo: <http://www.opengis.net/ont/geosparql#> .
+@prefix hdto: <http://ontology.culturalheritagecloud.eu/hdto/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/em/id/graph/crs2> a hdto:HC16_Heritage_Proposition_Set,
+        crm:E73_Information_Object,
+        prov:Bundle,
+        em:EMGraph .
+
+<https://w3id.org/em/id/graph/crs2/node/foot> a crm:E1_CRM_Entity,
+        crmgeo:SP5_Geometric_Place_Expression ;
+    rdfs:label "footprint" ;
+    dcterms:description "<http://www.opengis.net/def/crs/EPSG/0/3844> POLYGON ((327274.6675 448594.6188, 327306.6675 448594.6188, 327306.6675 448618.6188, 327274.6675 448594.6188), (327290.6675 448598.6188, 327298.6675 448598.6188, 327298.6675 448602.6188, 327290.6675 448598.6188))" ;
+    dcterms:identifier "foot" ;
+    crm:P90_has_value "<http://www.opengis.net/def/crs/EPSG/0/3844> POLYGON ((327274.6675 448594.6188, 327306.6675 448594.6188, 327306.6675 448618.6188, 327274.6675 448594.6188), (327290.6675 448598.6188, 327298.6675 448598.6188, 327298.6675 448602.6188, 327290.6675 448598.6188))" ;
+    geo:hasGeometry <https://w3id.org/em/id/graph/crs2/node/foot/geometry> ;
+    em:hasQualiaType "footprint" .
+
+<https://w3id.org/em/id/graph/crs2/node/geo_crs2> a crm:E53_Place,
+        em:GeoPositionNode ;
+    rdfs:label "geo_position" ;
+    dcterms:identifier "geo_crs2" ;
+    em:rotation 0e+00 ;
+    em:shift_x 0e+00 ;
+    em:shift_y 0e+00 ;
+    em:shift_z 0e+00 .
+
+<https://w3id.org/em/id/graph/crs2/node/line> a crm:E36_Visual_Item,
+        em:AnnotationRegion ;
+    rdfs:label "line" ;
+    dcterms:identifier "line" ;
+    crm:P2_has_type "line" ;
+    crm:P43_has_dimension <https://w3id.org/em/id/graph/crs2/node/line/length> ;
+    geo:hasGeometry <https://w3id.org/em/id/graph/crs2/node/line/geometry> ;
+    em:vertexCount "2"^^xsd:nonNegativeInteger .
+
+<https://w3id.org/em/id/graph/crs2/node/points> a crm:E36_Visual_Item,
+        em:AnnotationRegion ;
+    rdfs:label "points" ;
+    dcterms:identifier "points" ;
+    crm:P2_has_type "point" ;
+    geo:hasGeometry <https://w3id.org/em/id/graph/crs2/node/points/geometry> ;
+    em:vertexCount "1"^^xsd:nonNegativeInteger .
+
+<https://w3id.org/em/id/graph/crs2/node/pos> a crm:E1_CRM_Entity,
+        crm:E53_Place ;
+    rdfs:label "absolute_position" ;
+    dcterms:identifier "pos" ;
+    crm:P90_has_value "[327274.6675, 448594.6188]" ;
+    geo:hasGeometry <https://w3id.org/em/id/graph/crs2/node/pos/geometry> ;
+    em:hasQualiaType "absolute_position" .
+
+<https://w3id.org/em/id/graph/crs2/node/set> a crm:E73_Information_Object,
+        em:GCPSet ;
+    rdfs:label "Markers" ;
+    dcterms:identifier "set" ;
+    crm:P67_refers_to <http://www.opengis.net/def/crs/EPSG/0/3844>,
+        <https://w3id.org/em/id/graph/crs2/node/set/point/1>,
+        <https://w3id.org/em/id/graph/crs2/node/set/point/2> .
+
+<https://w3id.org/em/id/graph/crs2/node/surface> a crm:E36_Visual_Item,
+        em:AnnotationRegion ;
+    rdfs:label "surface" ;
+    dcterms:identifier "surface" ;
+    crm:P2_has_type "surface" ;
+    crm:P43_has_dimension <https://w3id.org/em/id/graph/crs2/node/surface/area>,
+        <https://w3id.org/em/id/graph/crs2/node/surface/perimeter> ;
+    geo:hasGeometry <https://w3id.org/em/id/graph/crs2/node/surface/geometry> ;
+    em:vertexCount "8"^^xsd:nonNegativeInteger .
+
+<https://w3id.org/em/id/graph/crs2/node/foot/geometry> a geo:Geometry ;
+    geo:asWKT "<http://www.opengis.net/def/crs/EPSG/0/3844> POLYGON ((327274.6675 448594.6188, 327306.6675 448594.6188, 327306.6675 448618.6188, 327274.6675 448594.6188), (327290.6675 448598.6188, 327298.6675 448598.6188, 327298.6675 448602.6188, 327290.6675 448598.6188))"^^geo:wktLiteral .
+
+<https://w3id.org/em/id/graph/crs2/node/line/geometry> a geo:Geometry ;
+    geo:asWKT "<http://www.opengis.net/def/crs/EPSG/0/3844> LINESTRING Z (327274.6675 448594.6188 494.792, 327282.6675 448610.6188 495.5)"^^geo:wktLiteral .
+
+<https://w3id.org/em/id/graph/crs2/node/line/length> a crm:E54_Dimension ;
+    crm:P2_has_type <http://www.opengis.net/def/crs/EPSG/0/3844>,
+        "length" ;
+    crm:P90_has_value 1.790255e+01 ;
+    crm:P91_has_unit <http://qudt.org/vocab/unit/M> .
+
+<https://w3id.org/em/id/graph/crs2/node/points/geometry> a geo:Geometry ;
+    geo:asWKT "<http://www.opengis.net/def/crs/EPSG/0/3844> POINT Z (327274.6675 448594.6188 494.792)"^^geo:wktLiteral .
+
+<https://w3id.org/em/id/graph/crs2/node/pos/geometry> a geo:Geometry ;
+    geo:asWKT "<http://www.opengis.net/def/crs/EPSG/0/3844> POINT (327274.6675 448594.6188)"^^geo:wktLiteral .
+
+<https://w3id.org/em/id/graph/crs2/node/set/point/1> a crm:E53_Place ;
+    rdfs:label "P01" ;
+    crm:P168_place_is_defined_by "<http://www.opengis.net/def/crs/EPSG/0/3844> POINT Z (327274.6675 448594.6188 494.792)"^^geo:wktLiteral .
+
+<https://w3id.org/em/id/graph/crs2/node/set/point/2> a crm:E53_Place ;
+    rdfs:label "P02" ;
+    crm:P168_place_is_defined_by "<http://www.opengis.net/def/crs/EPSG/0/3844> POINT Z (327282.6675 448610.6188 495.5)"^^geo:wktLiteral .
+
+<https://w3id.org/em/id/graph/crs2/node/surface/area> a crm:E54_Dimension ;
+    crm:P2_has_type <http://www.opengis.net/def/crs/EPSG/0/3844>,
+        "area" ;
+    crm:P90_has_value 9.6e+02 ;
+    crm:P91_has_unit <http://qudt.org/vocab/unit/M2> .
+
+<https://w3id.org/em/id/graph/crs2/node/surface/geometry> a geo:Geometry ;
+    geo:asWKT "<http://www.opengis.net/def/crs/EPSG/0/3844> MULTIPOLYGON Z (((327274.6675 448594.6188 1, 327306.6675 448594.6188 1, 327306.6675 448626.6188 1, 327274.6675 448626.6188 1, 327274.6675 448594.6188 1), (327282.6675 448602.6188 1, 327282.6675 448610.6188 1, 327290.6675 448610.6188 1, 327290.6675 448602.6188 1, 327282.6675 448602.6188 1)))"^^geo:wktLiteral .
+
+<https://w3id.org/em/id/graph/crs2/node/surface/perimeter> a crm:E54_Dimension ;
+    crm:P2_has_type <http://www.opengis.net/def/crs/EPSG/0/3844>,
+        "perimeter" ;
+    crm:P90_has_value 1.6e+02 ;
+    crm:P91_has_unit <http://qudt.org/vocab/unit/M> .
+
+<http://www.opengis.net/def/crs/EPSG/0/3844> a crm:E55_Type,
+        crmgeo:SP4_Spatial_Coordinate_Reference_System ;
+    rdfs:label "EPSG:3844" .
+

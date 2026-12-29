@@ -57,6 +57,7 @@ except ImportError as _e:  # pragma: no cover
 from .. import foreign
 from ..graph import Graph as S3DGraph
 from ..multigraph.multigraph import get_all_graph_ids, get_graph
+from .rdf_geometry import emit_wkt
 from .report import ExportReport
 
 
@@ -2712,12 +2713,14 @@ class RDFExporter:
                     geom = URIRef(str(node_iri) + "/geometry")
                     ctx.add((node_iri, GEO.hasGeometry, geom))
                     ctx.add((geom, RDF.type, GEO.Geometry))
-                    ctx.add((geom, GEO.asWKT, Literal(raw_value.strip(),
-                                                      datatype=GEO.wktLiteral)))
+                    # MICRO-CRS2: here in the order of the EPSG register; the
+                    # P90 above stays the value of the em.json, east, north
+                    emit_wkt(geom, GEO.asWKT, raw_value.strip(), ctx, self.report)
             # MICRO-PT23 (PT19 §8b) · absolute_position, ONE value [E, N] with
             # data.crs, left as P90 Literal(list) and LOST its CRS: it leaves
             # also on the footprint's road — <prop> geo:hasGeometry
-            # <prop/geometry>, geo:asWKT "<CRS IRI> POINT (E N)". The CRS is
+            # <prop/geometry>, geo:asWKT "<CRS IRI> POINT (E N)", the numbers
+            # in the order of the EPSG register (MICRO-CRS2). The CRS is
             # the node's data.crs (the head's, written by the place combiner),
             # else the coordinate system the graph declares (its geo_position
             # EPSG); with neither, no geometry (no CRS is asserted that nobody
@@ -2734,7 +2737,7 @@ class RDFExporter:
                         geom = URIRef(str(node_iri) + "/geometry")
                         ctx.add((node_iri, GEO.hasGeometry, geom))
                         ctx.add((geom, RDF.type, GEO.Geometry))
-                        ctx.add((geom, GEO.asWKT, Literal(wkt, datatype=GEO.wktLiteral)))
+                        emit_wkt(geom, GEO.asWKT, wkt, ctx, self.report)
             # MICRO-PT75 · a DIMENSION quale (its class is crm:E54_Dimension:
             # length, width, thickness …) leaves whole, as CIDOC writes a
             # measure (ECHOES D7.1 Fig. 11): <dim> P2 has type → an E55 named
@@ -3026,10 +3029,10 @@ class RDFExporter:
                     # 1.6.93 (MICRO-RIP5): a surface of several rings leaves
                     # as one MULTIPOLYGON Z literal
                     rings = getattr(node, "rings", None) or data.get("rings")
-                    ctx.add((geom, GEO.asWKT, Literal(
-                        coords_to_wkt(geometry_kind, coords, getattr(node, "crs", None),
-                                      rings=rings if geometry_kind == "surface" else None),
-                        datatype=GEO.wktLiteral)))
+                    emit_wkt(geom, GEO.asWKT,
+                             coords_to_wkt(geometry_kind, coords, getattr(node, "crs", None),
+                                           rings=rings if geometry_kind == "surface" else None),
+                             ctx, self.report)
                 vc = getattr(node, "vertex_count", None)
                 if vc is not None:
                     ctx.add((node_iri, EM.vertexCount,
@@ -3143,7 +3146,8 @@ class RDFExporter:
             # MICRO-CAP2 · the points, their system, who measured them if known
             from .rdf_control_points import emit_control_set
             emit_control_set(self._current_graph, node, node_iri,
-                             lambda nid: self._node_iri(graph_id, nid), ctx)
+                             lambda nid: self._node_iri(graph_id, nid), ctx,
+                             self.report)
 
         elif node_type == "registration_transform":
             # MICRO fotogrammetria (23 Dec 2026): where the scale comes from,
