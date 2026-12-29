@@ -1639,6 +1639,10 @@ class GraphMLPatcher:
             from .generic_xml import EDGE_ATTR_NAME, EDGE_KEY_ID, declare, dress
             declare(ET, self.root, EDGE_ATTR_NAME, EDGE_KEY_ID, "edge")
             dress(ET, edge_elem, edge)
+        else:
+            from ...yed_labels import label_of
+            from .generic_xml import write_label
+            write_label(ET, edge_elem, label_of(edge))
 
         return edge_elem
 

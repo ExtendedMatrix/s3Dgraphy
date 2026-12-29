@@ -665,6 +665,11 @@ class GraphMLImporter:
             e for e in self.graph.edges
             if e.edge_id not in getattr(self, "_edges_before", set())])
         self._say_generic_once()
+        # MICRO-LAB1 · label against style: both readings, for the lines that are
+        # still there (the side channels may have replaced the drawn ones)
+        for edge_id, sentence in self._label_contradictions.items():
+            if self.graph.find_edge_by_id(edge_id) is not None:
+                self.graph.add_warning(sentence)
         return self.graph
 
     def _restore_generic_from_side_channel(self, tree):
@@ -969,6 +974,8 @@ class GraphMLImporter:
         from ..exporter.graphml.generic_xml import EDGE_ATTR_NAME, drawn_line, sign_of
         from ..graph import REQUESTED_EDGE_TYPE
         from ..reconcile import YED_LINE
+        from ..yed_labels import contradiction, contradiction_sentence, written_relation
+        self._label_contradictions = {}      # edge id -> the sentence with the two readings
         edge_original_mappings = []
         
         for edge in alledges:
@@ -1037,13 +1044,25 @@ class GraphMLImporter:
                         source_node, target_node = target_node, source_node
 
                     # Enhance the edge type based on node types
-                    signed = mapping['generic']
+                    signed, line = mapping['generic'], mapping['line']
+                    # MICRO-LAB1 · a relation written on the line counts more than
+                    # its style; a line that touches a note is the note's
+                    written = (None if getattr(source_node, 'node_type', None) == 'comment'
+                               else written_relation(line.get('label')))
                     if signed is not None:
+                        if line.get('label') and line['label'] != (signed.get(YED_LINE) or {}).get('label'):
+                            signed[YED_LINE] = line       # written in yEd meanwhile
                         # MICRO-GEN1 · it left as generic: it is judged again only
                         # with the type it was asked with, never by its line
-                        enhanced_edge_type = signed.pop(REQUESTED_EDGE_TYPE, None) or "generic_connection"
+                        asked = signed.pop(REQUESTED_EDGE_TYPE, None)
+                        enhanced_edge_type = written or asked or "generic_connection"
                     else:
-                        enhanced_edge_type = self.enhance_edge_type(base_edge_type, source_node, target_node)
+                        by_style = self.enhance_edge_type(base_edge_type, source_node, target_node)
+                        enhanced_edge_type = written or by_style
+                        drawn = contradiction(line, by_style, written) if written else None
+                        if drawn:
+                            self._label_contradictions[edge_uuid] = contradiction_sentence(
+                                source_node, target_node, line['label'], written, drawn)
 
                     # Crea l'arco con il tipo avanzato
                     edge = self.graph.add_edge(edge_uuid, source_uuid, target_uuid, enhanced_edge_type)
@@ -1052,11 +1071,12 @@ class GraphMLImporter:
                     edge.attributes = edge.attributes if hasattr(edge, 'attributes') else {}
                     if signed is not None:
                         edge.attributes.update((k, v) for k, v in signed.items()
-                                               if k != YED_LINE or edge.edge_type == "generic_connection")
-                    elif edge.edge_type == "generic_connection" and mapping['line']:
+                                               if k != YED_LINE or edge.edge_type == "generic_connection"
+                                               or v.get('label'))
+                    elif line and (edge.edge_type == "generic_connection" or line.get('label')):
                         # what yEd said of a line nobody could interpret, for
-                        # whoever reconciles it
-                        edge.attributes[YED_LINE] = mapping['line']
+                        # whoever reconciles it; and what somebody wrote on one
+                        edge.attributes[YED_LINE] = line
                     edge.attributes['original_edge_id'] = original_edge_id
                     edge.attributes['original_source_id'] = original_source_id
                     edge.attributes['original_target_id'] = original_target_id
@@ -1355,12 +1375,16 @@ class GraphMLImporter:
         # «Copre» the old writer made of it. A body is_after that merely
         # reduces a restored physical relation is dropped after step 5.
         from ..edges.connections_loader import get_connections_datamodel
+        from ..yed_labels import label_of
         physical = get_connections_datamodel().physical_relations()
         before = len(self.graph.edges)
+        # a relation WRITTEN on a line of the body stays (MICRO-LAB1), unless
+        # the strings relate the same two units: judged in step 5
         self.graph.edges = [
             e for e in self.graph.edges
-            if e.edge_type not in physical
+            if e.edge_type not in physical or label_of(e)
         ]
+        written = [e for e in self.graph.edges if e.edge_type in physical]
         dropped = before - len(self.graph.edges)
         if hasattr(self.graph, "_indices_dirty"):
             self.graph._indices_dirty = True
@@ -1428,6 +1452,8 @@ class GraphMLImporter:
         # draws the physical set as lines): drop it, keep the relation.
         reduced = {id(e) for pair, es in body_temporal.items()
                    if frozenset(pair) in physical_pairs for e in es}
+        reduced |= {id(e) for e in written
+                    if frozenset((e.edge_source, e.edge_target)) in physical_pairs}
         if reduced:
             self.graph.edges = [e for e in self.graph.edges
                                 if id(e) not in reduced]

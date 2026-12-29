@@ -60,6 +60,36 @@ def line_of(edge: Any) -> Dict[str, Any]:
             "arrows": tuple(str(a) for a in arrows), "label": str(line.get("label") or "")}
 
 
+def write_label(ET: Any, edge_elem: Any, text: str) -> None:
+    poly = edge_elem.find(f".//{NS_Y}PolyLineEdge")
+    if poly is not None and text:
+        label = ET.Element(f"{NS_Y}EdgeLabel")
+        label.text = text
+        bend = poly.find(f"{NS_Y}BendStyle")        # yEd wants it before the bends
+        poly.insert(list(poly).index(bend) if bend is not None else len(poly), label)
+
+
+def labels_of_the_drawing(graph: Any) -> Dict[Tuple[str, str, str], str]:
+    """The labels of the relations the exporter draws as ``is_after`` or
+    ``has_same_time`` (MICRO-LAB1): ``(drawn type, source, target) → label``. An
+    order drawn from the other end has none, because a label is read from the
+    source of its line; its relation is in the side channel, label included."""
+    from ...temporal.no_cycle import relation_kind
+    from ...yed_labels import label_of
+    out: Dict[Tuple[str, str, str], str] = {}
+    for e in graph.edges:
+        kind, text = relation_kind(e.edge_type), label_of(e)
+        if not (kind and text):
+            continue
+        s, t = e.edge_source, e.edge_target
+        if kind[0] == "same":
+            out.setdefault(("has_same_time", s, t), text)
+            out.setdefault(("has_same_time", t, s), text)
+        elif kind[1]:
+            out.setdefault(("is_after", s, t), text)
+    return out
+
+
 def dress(ET: Any, edge_elem: Any, edge: Any) -> None:
     """Give an ``<edge>`` just drawn the original line, and the sign."""
     line = line_of(edge)
@@ -71,12 +101,7 @@ def dress(ET: Any, edge_elem: Any, edge: Any) -> None:
     if arrows is not None:
         arrows.set("source", line["arrows"][0])
         arrows.set("target", line["arrows"][1])
-    poly = edge_elem.find(f".//{NS_Y}PolyLineEdge")
-    if poly is not None and line["label"]:
-        label = ET.Element(f"{NS_Y}EdgeLabel")
-        label.text = line["label"]
-        bend = poly.find(f"{NS_Y}BendStyle")        # yEd wants it before the bends
-        poly.insert(list(poly).index(bend) if bend is not None else len(poly), label)
+    write_label(ET, edge_elem, line["label"])
     sign = ET.SubElement(edge_elem, f"{NS_G}data")
     sign.set("key", EDGE_KEY_ID)
     sign.text = _dump({"line": line["type"], "attributes": _attributes(edge)})

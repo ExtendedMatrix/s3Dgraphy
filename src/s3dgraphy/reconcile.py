@@ -44,7 +44,8 @@ from .edges.connection_resolver import (GENERIC_CONNECTION, candidate_edge_types
 from .graph import REQUESTED_EDGE_TYPE
 
 #: The edge attribute with what yEd drew: ``{type, width, color, arrows, label}``.
-#: Written by the GraphML importer alone, on a line it could not interpret.
+#: Written by the GraphML importer alone, on a line it could not interpret and
+#: on every line with a label (MICRO-LAB1).
 YED_LINE = "yed_line"
 
 #: ``graph.data`` key: what a person left as it is, ``{groups: [ids], edges: [ids]}``.
@@ -453,9 +454,10 @@ class _Work:
     def drop(self, edge: Any) -> None:
         self.now[id(edge)] = None
 
-    def typed(self, edge: Any, edge_type: str) -> bool:
+    def typed(self, edge: Any, edge_type: str, like: Any = None) -> bool:
         """Give the edge its type. False when the graph says it already: then
-        the generic one goes, and nothing is said twice."""
+        the generic one goes, and nothing is said twice. ``like``: the edge whose
+        attributes it takes, when they are not its own."""
         from .edges import Edge
         s, t = edge.edge_source, edge.edge_target
         if (s, edge_type, t) in self.said:
@@ -470,8 +472,10 @@ class _Work:
             eid, n = f"{base}_{n}", n + 1
         self.ids.add(eid)
         new = Edge(eid, s, t, edge_type)
-        new.attributes = {k: copy.deepcopy(v) for k, v in (edge.attributes or {}).items()
-                          if k not in (REQUESTED_EDGE_TYPE, YED_LINE)}
+        # the line goes with the waiting, unless something is written on it
+        gone = (REQUESTED_EDGE_TYPE,) if _line(like or edge).get("label") else (REQUESTED_EDGE_TYPE, YED_LINE)
+        new.attributes = {k: copy.deepcopy(v) for k, v in ((like or edge).attributes or {}).items()
+                          if k not in gone}
         if getattr(edge, "foreign", None):
             new.foreign = copy.deepcopy(edge.foreign)
         self.now[id(edge)] = new

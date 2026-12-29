@@ -5424,6 +5424,23 @@ def undo_reconcile(graph: Graph, result):
     return _undo(graph, result)
 
 
+def yed_label_plan(graph: Graph, graphml: "str | bytes") -> Dict[str, Any]:
+    """The edges of ``graph`` that came from ``graphml`` by the style of their
+    line, against the relation written on it («si lega a» read as ``is_after``):
+    ``{changes, kept, counts}``. For a graph converted before MICRO-LAB1.
+    Read-only. See :func:`s3dgraphy.yed_labels.label_plan`."""
+    from .yed_labels import label_plan
+    return label_plan(graph, graphml)
+
+
+def apply_yed_label_plan(graph: Graph, plan: Dict[str, Any], *, edges=None):
+    """Apply :func:`yed_label_plan`, or only the changes of the ids ``edges``,
+    in one step. Returns the ``Reconciliation`` that :func:`undo_reconcile` takes
+    back; its ``ops()`` are the operations of a room."""
+    from .yed_labels import apply_label_plan
+    return apply_label_plan(graph, plan, edges=edges)
+
+
 def resolve_edge_type(source_node: Any, target_node: Any, declared_type: str) -> str:
     """The type an edge WOULD carry under correct resolution — the declared type
     when the datamodel allows it, else ``generic_connection``. Pure; does not

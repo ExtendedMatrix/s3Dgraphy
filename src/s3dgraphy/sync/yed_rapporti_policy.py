@@ -66,9 +66,15 @@ _Y_NS = "{http://www.yworks.com/xml/graphml}"
 
 
 def yed_line_edge_type(edge) -> "str | None":
-    """The EM edge an yEd ``<edge>`` draws, from its ``y:LineStyle``;
-    ``generic_connection`` for a style the palette does not know, ``None``
-    when the edge has no LineStyle at all."""
+    """The EM edge an yEd ``<edge>`` draws: the relation written in its label
+    when there is one (MICRO-LAB1, as the GraphML importer), else the one of its
+    ``y:LineStyle``; ``generic_connection`` for a style the palette does not
+    know, ``None`` when the edge has no LineStyle at all."""
+    from ..exporter.graphml.generic_xml import drawn_line
+    from ..yed_labels import written_relation
+    written = written_relation(drawn_line(edge).get("label"))
+    if written:
+        return written
     style = edge.find(f".//{_Y_NS}LineStyle")
     if style is None:
         return None

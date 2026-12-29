@@ -815,7 +815,10 @@ class GraphMLExporter:
         # so that it is read back as generic and never as is_after; the groups
         # without a role, their members, the nodes without a type beside it
         from .generic_xml import (EDGE_ATTR_NAME, EDGE_KEY_ID, declare, dress,
-                                  payload, write_payload)
+                                  labels_of_the_drawing, payload, write_label,
+                                  write_payload)
+        from ...yed_labels import label_of
+        written = labels_of_the_drawing(self.graph)
         signed = False
         drawn_edges = set()
         for edge in export_edges:
@@ -829,6 +832,9 @@ class GraphMLExporter:
                 if edge.edge_type == 'generic_connection':
                     dress(ET, edge_xml, edge)
                     signed = True
+                else:                   # MICRO-LAB1 · what was written on it
+                    write_label(ET, edge_xml, label_of(edge) or written.get(
+                        (edge.edge_type, edge.edge_source, edge.edge_target), ""))
                 swimlane_graph.append(edge_xml)
                 drawn_edges.add(id(edge))
 
