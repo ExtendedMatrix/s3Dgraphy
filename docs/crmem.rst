@@ -90,12 +90,37 @@ an observed one does. That double parentage is the two-tier structure of the
 Extended Matrix written as one axiom. ``crmarchaeo:A2_Stratigraphic_Volume_Unit``
 would have been wrong: A2 is a physical volume, and a virtual unit has none.
 
-Beneath it sit the three kinds the method distinguishes — ``em:StructuralVirtualSU``
-(USVs), ``em:NonStructuralVirtualSU`` (USVn), ``em:DocumentaryVirtualSU`` (USD) —
-which differ by *what sustains them*, not by their standing in the sequence.
+Beneath it sit the two kinds the method distinguishes — ``em:StructuralVirtualSU``
+(USVs) and ``em:NonStructuralVirtualSU`` (USVn) — and their series. They differ by *what
+sustains them*, not by their standing in the sequence.
 ``em:VirtualSpecialFind`` repeats the pattern one level down, at once
 ``crm:E89_Propositional_Object`` and ``crm:E19_Physical_Object``, and names the
 argued reassembly of a fragmented artefact.
+
+The documentary unit
+~~~~~~~~~~~~~~~~~~~~
+
+``em:DocumentaryVirtualSU`` (USD) is **not** of that family. It sits directly beneath
+``crmarchaeo:A8_Stratigraphic_Unit``, with its series beneath it (E.D., 29 December 2026,
+em.ttl 1.6.63; until 1.6.62 it was an ``em:VirtualSU``, and the IRI keeps the old name). A
+unit known from an excavation report or an archive drawing is *documented*, not
+hypothesised, so it is not a proposition set:
+
+* its evidence is the document, ``em:derivedFromDocument``;
+* ``em:hypothesizedBy`` is not for it: nobody supposes it. What is argued about it, its
+  existence included, leaves as propositions about the unit (``crminf:I17``), as for an
+  observed one;
+* ``em:reconstructsAbsent`` is not for it: it reconstructs nothing, it *is* the unit the
+  document attests, lost as it may be. It may be the object of the property, when a virtual
+  unit reconstructs what a document attests.
+
+It is not an ``A2`` either: a volume nobody has in front of them is not measured.
+
+.. note::
+
+   A query that asked for ``em:VirtualSU`` used to find the USD too. Now it finds only the
+   hypothesised units; ask for ``em:DocumentaryVirtualSU`` to have the others. A Turtle
+   written up to 1.6.0.dev252 still says ``em:VirtualSU`` on a USD, and is read as before.
 
 The units that are not volumes
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

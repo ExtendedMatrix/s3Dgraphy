@@ -60,14 +60,14 @@ Physical and virtual archaeological units:
 
 .. sync: manual
 
-**Virtual stratigraphic units (USVs · USVn · USD)**
+**Virtual stratigraphic units (USVs · USVn)**
    Units that are *not* physically observed and are argued to have been there.
-   There is no single ``USV`` type: the datamodel declares the three kinds
+   There is no single ``USV`` type: the datamodel declares the two kinds
    separately, and the abstract parent lives in the ontology.
    
-   - Types: ``USVs`` (structural), ``USVn`` (non-structural), ``USD`` (documentary)
+   - Types: ``USVs`` (structural), ``USVn`` (non-structural)
    - CRMem: ``em:StructuralVirtualSU``, ``em:NonStructuralVirtualSU``,
-     ``em:DocumentaryVirtualSU``, all beneath ``em:VirtualSU``
+     both beneath ``em:VirtualSU``
    - CIDOC-CRM: ``crmarchaeo:A8_Stratigraphic_Unit`` **and**
      ``crminf:I4_Proposition_Set`` — both, which is the point: see :doc:`crmem`
    - Not ``A2_Stratigraphic_Volume_Unit``: A2 is a physical volume and a virtual
@@ -89,6 +89,8 @@ Physical and virtual archaeological units:
    Units known only from historical documents
    
    - CIDOC-CRM: ``A8 Stratigraphic Unit``
+   - CRMem: ``em:DocumentaryVirtualSU``, directly beneath A8: documented, not hypothesised,
+     so not an ``em:VirtualSU`` (em.ttl 1.6.63)
    - Abbreviation: ``USD``
 
 Paradata Nodes
@@ -470,7 +472,8 @@ Epoch Relations
 ^^^^^^^^^^^^^^^
 
 **has_first_epoch**
-   Initial appearance epoch
+   From which epoch the unit is in that position: its birth, for a unit never moved; its
+   arrival there, for a find or a piece put up again
    
    - CIDOC-CRM: ``P10_falls_within``
    - CRMem: ``em:firstAttestedInEpoch``

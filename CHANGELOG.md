@@ -5,6 +5,19 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The USD is documented, not hypothesized; what «first epoch» means** (MICRO-CID7, decisions of E.D., 29 December
+  2026; docs `docs/crmem.rst`, The documentary unit; em.ttl 1.6.63, node datamodel 1.6.110, connections 1.6.96, qualia
+  1.6.42; no term added, no IRI renamed). (1) **Changed**: `em:DocumentaryVirtualSU` is directly under
+  `crmarchaeo:A8_Stratigraphic_Unit` and no longer under `em:VirtualSU`; its series follows it. In RDF a USD has the
+  type A8 where it had `em:VirtualSU`: a query on `em:VirtualSU` no longer finds it. (2) `em:hypothesizedBy` and
+  `em:reconstructsAbsent` stay with the domain `em:VirtualSU` and so are not for a USD; `em:derivedFromDocument` is its
+  evidence. (3) **Changed**: the quale `existence` of a USD (or of a series of USD) leaves as a proposition about the
+  unit (`crminf:I17`, with its words) and no longer as a belief that holds the unit itself, whose property has a
+  proposition set as its range. `rdf_genesis.PROPOSED_UNITS` no longer has USD and serUSD, and is now the virtual
+  family of the datamodel. (4) The comment of `em:firstAttestedInEpoch` says that the unit is in that position from
+  that epoch on; for a unit never moved this coincides with its birth. Same triples. (5) The note of
+  `projection_when_it_produces` (SE) says what the event produces since MICRO-CID6. A Turtle of 1.6.0.dev252 is read as
+  before. `tests/test_cid7_la_usd_e_la_prima_epoca.py`.
 - **Nothing that says something stays in `node.data`** (MICRO-PYA8, rule of E.D., 27 November and 29 December 2026;
   docs `docs/data-to-nodes.md`; node datamodel 1.6.109, connections 1.6.95, translations 1.54). (1) New
   `s3dgraphy.data_to_nodes`: the 44 keys the library wrote and nobody declared (MICRO-PYA5) are nodes, relations or

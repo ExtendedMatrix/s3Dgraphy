@@ -1041,8 +1041,9 @@ IRI comes from the unit, ``<graph>/genesis/<id>`` for ``<graph>/node/<id>``.
   ``crmsci:S17_Physical_Genesis`` with ``O17_generated``, a person ``crm:E67_Birth`` with
   ``P98_brought_into_life``, a document ``crm:E63_Beginning_of_Existence`` with ``P92``. What
   has no official beginning (an AI, a place) stays at its end of the relation as it is.
-- **A virtual unit** (USV, USD, VSF and their series) is in the sequence like a real one,
-  with the same geneses and the same ``AP28``. That it is supposed is said by its type.
+- **A unit nobody has in front of them** (USV, USD, VSF and their series) is in the sequence
+  like an observed one, with the same geneses and the same ``AP28``. That a USV or a VSF is
+  supposed, and a USD documented, is said by its type.
 
 **An instance of an object.** A find (SF, RSF, VSF and its series) and any unit with a
 ``changed_from`` are instances of an object in space and time. Their sequence says when the
@@ -1086,7 +1087,7 @@ One query finds the whole sequence, real and virtual:
 To keep the supposed units out, filter on the type of ``?older`` and ``?newer``:
 ``em:StructuralVirtualSU``, ``em:NonStructuralVirtualSU``, ``em:VirtualSpecialFind`` and
 their series (``em:SeriesOf…``). ``em:DocumentaryVirtualSU`` is the USD, documented by a
-source. An event of the graph (SE, TSU, BR) is found by its own IRI, without ``AP7``.
+source: since em.ttl 1.6.63 it is not an ``em:VirtualSU``. An event of the graph (SE, TSU, BR) is found by its own IRI, without ``AP7``.
 
 A file written up to 1.6.0.dev251, with ``AP28`` between the units, is read as before, and
 so is its ``changed_from`` (``crm:P123i`` and ``crmarchaeo:AP4``). A release up to dev251 does

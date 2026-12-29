@@ -70,7 +70,7 @@ How a node type declares its projection
    "USD": {
      "mapping":      { "cidoc": "A8 Stratigraphic Unit" },
      "em_extension": { "uri": "em:DocumentaryVirtualSU",
-                       "subclass_of": ["em:VirtualSU"] }
+                       "subclass_of": ["crmarchaeo:A8_Stratigraphic_Unit"] }
    }
 
 ``em_extension.uri`` is preferred and ``mapping.cidoc`` is the fallback; every

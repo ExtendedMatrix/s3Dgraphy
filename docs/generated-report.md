@@ -2,18 +2,17 @@
 
 # Generated figures
 
-<!-- GENERATED, do not edit by hand. Regenerated on every documentation build; see docs/conf.py. -->
-
-Every figure on this page is read off the datamodels and the installed package at build time. **No count in this documentation is written by hand**; where another page needs one, it links here.
+<!-- GENERATED, do not edit by hand -->
+Generated 2026-12-29 from s3dgraphy 1.6.0.dev252 by `python -m s3dgraphy.tools.deliverable_report --freeze`.
 
 ## Declared coherence horizon
 
 | Component | Version |
 | --- | --- |
 | s3dgraphy (library) | 1.6.0.dev252 |
-| nodes datamodel | 1.6.109 |
-| connections datamodel | 1.6.95 |
-| qualia datamodel | 1.6.41 |
+| nodes datamodel | 1.6.110 |
+| connections datamodel | 1.6.96 |
+| qualia datamodel | 1.6.42 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
 | CRMsci | 3.2 |
@@ -23,7 +22,7 @@ Every figure on this page is read off the datamodels and the installed package a
 | HDT-O | 1.1 |
 | PROV-O | W3C Recommendation 2013-04-30 |
 | DLN | 2.0 |
-| CRMem | 1.6.62 |
+| CRMem | 1.6.63 |
 
 ## Node types
 
@@ -64,7 +63,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 404 |
-| test modules in tests/ | 414 |
+| test modules in tests/ | 415 |
 | test modules in tests/*/ | 89 |
 
 ## Alignment by ontology
