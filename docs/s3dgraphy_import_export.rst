@@ -70,6 +70,12 @@ by itself**, not even when the missing end is there again: ``s3dgraphy.repair``
 lists the items and proposes the cure (``graph.set_aside_node``, ``_edge``,
 ``_link``).
 
+**The notes already taken.** ``imported_notes``, beside ``set_aside``, lists the ids of the
+working notes read from a GraphML, those deleted since included, so that
+``recover-notes`` does not bring them back (MICRO-COL12). In memory it is
+``graph.imported_notes`` and ``Container.imported_notes``; a merge joins the two lists.
+From dev251 on, a version that does not know it keeps it.
+
 **Every export says what it did not carry.** The exporters fill the same
 :class:`~s3dgraphy.exporter.report.ExportReport`:
 

@@ -3,14 +3,14 @@
 # Generated figures
 
 <!-- GENERATED, do not edit by hand -->
-Generated 2026-12-28 from s3dgraphy 1.6.0.dev250 by `python -m s3dgraphy.tools.deliverable_report --freeze`.
+Generated 2026-12-29 from s3dgraphy 1.6.0.dev251 by `python -m s3dgraphy.tools.deliverable_report --freeze`.
 
 ## Declared coherence horizon
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev250 |
-| nodes datamodel | 1.6.106 |
+| s3dgraphy (library) | 1.6.0.dev251 |
+| nodes datamodel | 1.6.107 |
 | connections datamodel | 1.6.91 |
 | qualia datamodel | 1.6.39 |
 | CIDOC-CRM | 7.1.3 |
@@ -63,7 +63,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 387 |
-| test modules in tests/ | 404 |
+| test modules in tests/ | 405 |
 | test modules in tests/*/ | 85 |
 
 ## Alignment by ontology

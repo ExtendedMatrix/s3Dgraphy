@@ -571,8 +571,8 @@ below), and its functions are memberships in functional units (connections 1.6.5
 2026 (MICRO-COL9) each record says two things apart: ``epochs``, the epochs the unit
 **lives** in, computed by ``unit_life`` as EMStudio shows them, and ``written_epochs``,
 those the edges say (``has_first_epoch``, ``survive_in_epoch``). Where the two differ
-there may be something to clean: a survival written beyond the unit that took its place,
-or in an epoch without dates, which no computation can place. A unit with no birth epoch
+there may be something to clean: a survival written beyond the unit that took its place. A
+survival written towards an epoch without dates is lived (MICRO-COL12, below). A unit with no birth epoch
 has only what is written. The edges are never changed by this reading.
 
 **No instance node, as a rule** (decision of E.D., 22 Nov 2026): the membership of a
@@ -704,6 +704,24 @@ Units, finds and series follow it; a functional unit (FunctionalUnitNodeGroup) k
 rules it had. The chronology (rule ``successor``), the epochs of a unit, the life table, the
 provenance and the cleaning of the redundant lanes all read this one rule. The shared cases
 are in ``tests/fixtures/unit-successor-parity.json``.
+
+**A survival towards an epoch without dates holds** (MICRO-COL12, decision of E.D., 28 Dec
+2026, 17:04). No computation can place an epoch without dates, so a ``survive_in_epoch``
+written towards it is the only word there is:
+
+- the epoch is one the unit lives in, last in the list because where it falls is not known;
+  the survival is neither contradicting nor redundant, and «Pulisci» leaves it;
+- nobody wrote it: the unit is not said to be there;
+- it is denied, and is then contradicting, only when the order of the epochs says so: the unit
+  ended in the epoch it was born in; the newer unit is born in the epoch without dates, with no
+  dated event between the two; the epoch does have a bound, its own end or the dates of its
+  mother (``has_sub_epoch``), that puts it before the birth or after the end;
+- where the order is not known, what is written holds, also for a unit that ended.
+
+No date is made up and no edge is touched; between epochs with dates nothing changes. The
+order of the lanes in a drawing is not in the graph and is not read; only the GraphML importer,
+that has the sheet before it, uses it to leave out the survivals of its own default rule. The
+shared cases are in ``tests/fixtures/undated-epochs-parity.json``.
 
 **A stratigraphic event dates the passage** (MICRO-COL7, decisions of E.D., 28 Dec 2026;
 node datamodel 1.6.101). A ceiling (VSF1), its fall (SE1), the collapse layer (USM1)::
@@ -980,6 +998,13 @@ its connections, as before 28 December 2026, and now a warning names it. The exp
 back; state, date, author and the links yEd cannot draw (an epoch is a lane) travel in the graph-level
 key ``_s3d_notes``. ``api.note_boxes(graph)`` gives size, and offset from the node beside.
 
+**Where a note comes from** (MICRO-COL12; node datamodel 1.6.107) is ``data.imported_from``: ``file``,
+the name of the GraphML and never its path, ``digest``, ``sha256:`` of its bytes, ``yed_id``, the id of
+the note in it. Only an importer writes it; an editor shows it, and a note written in an editor has
+none. Who hands the importer the text of a file says its name:
+``api.graphml_to_graph(raw, filename="sheet.graphml")``; without it ``file`` is absent. A GraphML
+written by s3dgraphy carries the first origin back. It is not written in RDF.
+
 **The notes lost before 28 December 2026** come back into a study already open (MICRO-COL11)::
 
    python -m s3dgraphy.api recover-notes study.em.json sheet.graphml               # says what it would do
@@ -987,7 +1012,8 @@ key ``_s3d_notes``. ``api.note_boxes(graph)`` gives size, and offset from the no
 
 ``api.plan_notes_recovery(doc, graphml)`` and ``api.recover_notes(doc, graphml)`` do the same on the
 em.json document. It takes the notes of the GraphML and nothing else; nodes, edges, layout and header
-stay as written, and the version of the file, if it has one, goes up by one.
+stay as written, and the version of the file, if it has one, goes up by one. ``filename`` is the
+name the notes will keep.
 
 - A link is rebuilt only where the GraphML has the line and the node is found without doubt: by its id,
   else by type and name when one node only has them on each side. Otherwise the note comes in without
@@ -996,10 +1022,15 @@ stay as written, and the version of the file, if it has one, goes up by one.
 - Run again it adds nothing. A note is known by its id, else by an identical text; edited, resolved or
   attached in the study, it stays as the study has it. A note both moved and rewritten in yEd is known
   only if yEd kept its ``EMID``.
-- When some notes of the file are in the study and others are not, the others were removed there or
-  written in yEd later. They are ``withheld``, and ``--include ID`` (or ``all``) takes them. A note
-  removed in a room, that left its trace, never comes back. If all the notes were removed and left no
-  trace, they come in again: read the plan first.
+- **A note deleted by hand does not come back**, also when all were (MICRO-COL12, decision of E.D.,
+  28 Dec 2026, 17:04). The file keeps the ids of the notes already taken from a GraphML in
+  ``imported_notes``, a list beside the graphs, outside the digest of the version; the importer and
+  this command write it. A note of the list that the study no longer has is ``withheld``
+  (``why_withheld`` ``taken_before``), and ``--include ID`` (or ``all``) takes it again. A note the list
+  does not have was written in yEd later, and comes in. When nobody can tell, it is withheld
+  (``not_known``): a study with notes taken before the list existed, or a list with ids the GraphML no
+  longer has, because a note without an ``EMID``, moved in yEd, gets another id. A note removed in a
+  room, that left its trace, never comes back.
 - With fewer than one node in ten found in the study the file is refused as another study's;
   ``--graph ID`` takes its notes all the same, and says which graph when there are several.
 - ``boxes`` in the plan (``--json``) is what ``note_boxes`` gives, with the ids of the study, also once

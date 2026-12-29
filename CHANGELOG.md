@@ -5,6 +5,24 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **A survival towards an epoch without dates holds, and a note knows its file** (MICRO-COL12, decisions of
+  E.D., 28 December 2026, 17:04; node datamodel 1.6.107, em.json specification, Editor's Draft 1.2, §2.7;
+  docs `docs/s3dgraphy_core_concepts.rst`, Instance Chains and Working Notes). (1) **Changed**: a
+  `survive_in_epoch` written towards an epoch without dates was contradicting whenever the unit was born in
+  a dated one; now the epoch is one the unit lives in, last in `epochs`, and the survival is neither
+  contradicting nor redundant, unless the order of the epochs denies it (`s3dgraphy.unit_life`: ended in its
+  birth epoch, the newer unit born there, an end or a dated mother that puts the epoch outside the life).
+  `epoch_presence`, `epoch_instances`, `life_table` and the cleaning follow. No date is made up, no edge is
+  touched, and between dated epochs nothing changes. Shared cases:
+  `tests/fixtures/undated-epochs-parity.json` (new, 20), `epoch-instances-parity.json` (one changed).
+  (2) `CommentNode.data.imported_from` `{file, digest, yed_id}`, written only by the GraphML importer: the
+  name of the file, never its path. New parameter `filename` of `api.graphml_to_graph`,
+  `graphml_to_emjson`, `convert_graphml_to_emjson`, `plan_notes_recovery`, `recover_notes`; `source_name` of
+  `GraphMLImporter`. (3) **Changed**: the em.json keeps in the top-level `imported_notes` the ids of the
+  notes already taken from a GraphML, so `recover-notes` does not bring back one deleted by hand, also when
+  all were; a note written in yEd later now comes in without `--include` when the list can tell. New
+  `why_withheld` in the plan. Outside the digest; dev251 keeps the list.
+  `tests/test_col12_sopravvivenza_e_origine.py`.
 - **Nothing is lost in silence** (MICRO-EXT2, decisions of E.D., 28 December 2026, 15:19; connections 1.6.91,
   em.json specification, Editor's Draft 1.2, §2.7, §3 and §4; no new node, edge or rule; docs
   `docs/s3dgraphy_import_export.rst`, Nothing Is Lost in Silence, and `docs/repair.md`). (1) **Changed**: an

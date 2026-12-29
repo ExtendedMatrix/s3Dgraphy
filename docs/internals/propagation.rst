@@ -216,7 +216,9 @@ event (SE) is between the two, or is linked to the unit's continuity, the unit
 ends when the event begins and the newer is born when it ends (MICRO-COL7:
 ``end_kind == "event"``, ``end_event``, ``start_event``, ``start_value``;
 :func:`~s3dgraphy.unit_life.unit_state` for a year, ``in_progress`` in between).
-An event above a unit does not end it by itself.
+An event above a unit does not end it by itself. A ``survive_in_epoch`` written
+towards an epoch without dates holds, until the order of the epochs denies it
+(MICRO-COL12).
 
 **The limit of an epoch is not an end** (MICRO-C-CORREZIONI-ED): when a
 unit «ends» because its epoch ends, the year is the limit of the epoch —

@@ -279,6 +279,21 @@ computation, drawing or export, nor in the digest of the work. It goes back in a
 graph only by an explicit decision of a person, never because what was missing
 is there again.
 
+**Notes already taken (optional).** The top-level `imported_notes` lists the
+identifiers of the working notes that were read from another file (today a
+GraphML), those deleted from the study since included:
+
+```json
+"imported_notes": ["553c3ec3-d3a3-45e0-a8fb-50cbf5a49ce4"]
+```
+
+A tool that reads the notes of that file again does not bring back by itself a
+note of the list that is no longer in the study: a person took it away. The list
+is of the file, not of a graph; each identifier once, in a stable order. It is
+not content: the digest of the work does not include it. A note says itself
+which file it comes from, in `data.imported_from` (`file`, a name and never a
+path; `digest`; `yed_id`), written only by importers.
+
 ### 2.8 Presentation (optional)
 
 Ways of *looking* at the graphs, kept apart from them: an optional top-level
@@ -429,7 +444,7 @@ A conforming writer:
 8. **Loses nothing it did not understand.** When it rewrites a file it writes
    back, as they were: nodes and edges of unknown types; unknown keys of the
    document, of a graph, of a node, of an edge, of a link; a member it could not
-   read; what is set aside (§2.7); the vocabularies (§2.9) no value it can read uses; the entries of
+   read; what is set aside and the notes already taken (§2.7); the vocabularies (§2.9) no value it can read uses; the entries of
    `header.profiles`, with any key of theirs; the versions an extension
    declares for itself in `header.datamodel_versions` and `ontology_versions`.
    Its own `generator` replaces the one of the file.
@@ -574,7 +589,8 @@ last resort.
   (MICRO-EXT2): the optional top-level `set_aside`, for what cannot stand in a
   graph (§2.7; §3, rule 7; §4, rules 3 and 8); a relation that is not admitted
   keeps its type (§3, rule 8); the optional `prefix` of an entry of
-  `header.profiles` (§2.7). Added on 18 December
+  `header.profiles` (§2.7). Decided at 17:04 (MICRO-COL12): the optional top-level
+  `imported_notes` and `data.imported_from` of a note (§2.7). Added on 18 December
   2026 (decided by E.D. on 13 December, MICRO-PT56): §2.1, the main study in
   the shelf and the sub-studies of the graphs (`includes_study`, connections
   1.6.74), a member graph's `data.em_kind`, `data.external_links` towards an
