@@ -33,6 +33,11 @@ the root of the ``mappings/`` folder and exist only as reference.
 
 .. seealso::
 
+   - `The data provider's guide <https://github.com/ExtendedMatrix/em-profiles/blob/main/docs/data-provider.md>`__
+     (`in Italian <https://github.com/ExtendedMatrix/em-profiles/blob/main/docs/data-provider.it.md>`__)
+     — if you are bringing your own data, start there: the package, the
+     mapping, the checks, the way back, with pyArchInit and STARC as worked
+     examples. This page is the reference of the grammar.
    - :doc:`/s3dgraphy_mapping_system` — narrative guide and tutorial.
    - :doc:`/s3dgraphy_import_export` — end-to-end import/export overview.
    - :doc:`/api/s3dgraphy_edges_reference` — edge-type catalogue used
@@ -841,8 +846,8 @@ The mapping file as a contract
 .. versionadded:: 1.6
    18 Dec 2026 (E.D., decision of 15 Dec 2026).
 
-Every data provider lives in its own mapping file inside s3Dgraphy
-(``mappings/<provider>/``). **The file is the only contract**: a column the
+Every data provider has its own mapping file, in its community package
+(see :ref:`where-a-mapping-lives`). **The file is the only contract**: a column the
 file does not name does not travel and stays in the database it came from;
 ``node.data`` carries technical keys only. A provider proposes new rows to its
 file with a pull request.
@@ -929,6 +934,8 @@ The CIDOC-family registry it reads is generated from the official RDFS that
 travel in the package (``JSON_config/ontologies/``) by
 ``python -m s3dgraphy.tools.cidoc_registry``; see :mod:`s3dgraphy.cidoc_registry`.
 
+.. _where-a-mapping-lives:
+
 Where a mapping lives
 ---------------------
 
@@ -946,7 +953,7 @@ its ``profile.json`` declares it::
 
 The provider changes that file with a pull request to ``em-profiles``;
 s3Dgraphy is not touched. Whoever uses it installs the package
-(``python -m s3dgraphy.extensions install <archive or folder>``, or *Tools ▸
+(``python -m s3dgraphy.extensions install <archive or folder>``, or *Settings… ▸
 Extensions* in EMStudio), and the registry finds it by its name. The search
 order of ``mapping_registry`` is: the directories an application registered,
 the **installed packages**, the built-in directory, the low-priority ones.
