@@ -5,6 +5,16 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The validation says the bonds and the sequence that contradict each other, and the date outside the first epoch**
+  (MICRO-WRN1, E.D., 29 December 2026; docs `docs/data-quality.rst`; no datamodel changes). (1) New
+  `api.time_records` (`s3dgraphy.temporal.contradictions`): records with a stable code, nodes, a sentence in Italian
+  and in English, and the cures, never applied. `time.contemporary_and_ordered`: units contemporary through
+  `bonded_to`, `equals`, `has_same_time` and put in sequence, with the whole chain, one record for a contradiction.
+  `time.order_cycle`: the sequence alone goes round. `time.date_outside_first_epoch`: the rule of EMStudio's
+  MICRO-PT150. (2) **Changed**: `api.validate` has a new key `records`; the first two are errors (`issues`, so `ok`
+  is False on a study with a stratigraphic cycle, which it did not say before), the third is a warning. (3)
+  `api.record_sentence` gives the string `validate` writes for a record. `tests/test_wrn1_legami_e_cronologie.py`,
+  parity cases in `tests/fixtures/time-records-parity.json`.
 - **The other tables of pyArchInit: a row is a record of its class, and it goes back** (MICRO-PYA2, decisions of
   E.D., 29 December 2026; docs `docs/importers/mapping_schema.rst`, Tables that are not the units'; no datamodel nor
   qualia changes, grammar 1.10 unchanged). (1) `table_settings.reader: "records"`: a row is a node of the class its

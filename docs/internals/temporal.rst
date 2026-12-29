@@ -98,6 +98,10 @@ per-node attribution. The propagation BFS already survived cycles via
 a visited set, but the user must be notified — AI extractors
 occasionally close these loops.
 
+The contradictions that pass through a contemporaneity (``bonded_to``,
+``equals``, ``has_same_time``) are not among these: they are read by
+:mod:`s3dgraphy.temporal.contradictions` and said by ``api.validate``.
+
 Worked example — temporal closure
 ---------------------------------
 

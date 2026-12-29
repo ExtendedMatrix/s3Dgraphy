@@ -68,12 +68,61 @@ After the import: what is in this graph
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 A read-only structural check of a graph, returning
-``{ok, stats, warnings, issues}``. It surfaces the graph's own accumulated
-warnings and adds a cheap scan for dangling edges — an edge whose source or
-target is not in the graph. Minimal, extensible, and with no side effects.
+``{ok, stats, warnings, issues, info, records}``. It surfaces the graph's own
+accumulated warnings and adds a cheap scan for dangling edges — an edge whose
+source or target is not in the graph. Minimal, extensible, and with no side
+effects.
 
 This is the floor, not the ceiling: ``ok`` here means the graph is structurally
 coherent, not that its archaeology is right.
+
+``api.time_records`` — bonds, sequence and dates that contradict each other
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The ``records`` of ``api.validate`` (MICRO-WRN1), also on their own as
+``api.time_records(graph)``. Each has a stable ``code``, a ``level``, the
+``nodes``, a sentence in Italian (``message``) and in English
+(``message_en``), and the ``cures``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 36 12 52
+
+   * - ``code``
+     - ``level``
+     - What it says
+   * - ``time.contemporary_and_ordered``
+     - ``error``
+     - Two units are contemporary (``bonded_to``, ``equals``,
+       ``has_same_time``) and one comes after the other (``is_after``, or a
+       physical relation that implies it).
+   * - ``time.order_cycle``
+     - ``error``
+     - The sequence alone goes round in a circle.
+   * - ``time.date_outside_first_epoch``
+     - ``warning``
+     - A unit's own date begins outside its first epoch, or, with an end only,
+       ends before it. An epoch without dates, several first epochs of which
+       one holds the date, an SE and a BR give no warning.
+
+An error is among the ``issues`` (``ok`` is False), a warning among the
+``warnings``: the same sentence, written by ``api.record_sentence(record)``, so
+an interface that shows the records can leave the strings out.
+
+A contradiction is one record with its whole ``chain`` (``USM44 = USM46 = USM52
+= USM36 = USM53``), not one for each pair. Two records never share a relation,
+so each needs a correction of its own; ``others`` counts the relations of
+sequence of the same knot that lean on a relation already said. What hangs on
+an ``order_cycle`` is asked again once the cycle is cured.
+
+``cures`` are proposals and nothing applies them: ``remove`` the ``edges`` of a
+step, ``reverse`` them, ``change`` them to ``edge_type`` from ``source`` to
+``target``; for a date, ``change_epoch`` or ``change_date``. ``resolves`` says
+whether the knot is then free of contradictions: when many sequences lean on
+one wrong bond, it is the cure that has it True.
+
+``tests/fixtures/time-records-parity.json`` holds the cases an interface that
+repeats the rule must answer alike.
 
 ``api.graph_warnings`` — warnings as records
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

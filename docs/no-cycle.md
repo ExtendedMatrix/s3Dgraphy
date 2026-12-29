@@ -8,7 +8,9 @@ is accepted: *would this relation close a cycle in time, and by which road?*
 It is a pure function: it reads the graph and writes nothing. It blocks
 nobody by itself, and nobody who **imports** is blocked: a file opens with
 its cycle, and `diagnostics.detect_stratigraphic_cycles` and the repairer
-(`graph.order_cycle`, see [repair](repair.md)) say it.
+(`graph.order_cycle`, see [repair](repair.md)) say it. So does the
+validation: `api.time_records` gives each contradiction already in the graph,
+bonds included, with its chain and its cures (see [data quality](data-quality.rst)).
 
 It is the twin of EMStudio's `frontend/src/no-cycle.ts` (MICRO-PT124): the
 same rule, the same roads. `tests/fixtures/no-cycle-parity.json` holds the
