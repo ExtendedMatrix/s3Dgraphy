@@ -5,6 +5,18 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **In RDF the sequence is said between the geneses of the units** (MICRO-CID5, principle of E.D., 29 December
+  2026: a unit is the result of an event; docs `docs/s3dgraphy_import_export.rst`, The Sequence in RDF).
+  (1) **Changed**: `is_after` and `has_same_time` leave as `crmarchaeo:AP28` and `AP22` between two
+  `crmarchaeo:A4_Stratigraphic_Genesis`, each with `AP7_produced` its unit; until dev251 between the units, which
+  are not temporal entities. The IRI is `<graph>/genesis/<id>`. SE, TSU and BR stand for themselves; a find takes
+  `crmsci:S17` with `O17`, a person `crm:E67` with `P98`, a document `crm:E63` with `P92`. (2) A birth the RDF
+  already says (the SE that produced the unit, a transformation, a production drawn in the graph) is reused.
+  (3) The birth of a virtual unit is not stated: it and its relations are `crminf:I17_One-Proposition_Set`,
+  components (`crm:P148`) of the unit. (4) Datamodels, em.json and graph do not change; reading gives back the edges
+  as drawn, and a file of dev251 is read as before. (5) **Beware**: a query for `AP28` between units finds nothing
+  in a new file, and a release up to dev251 does not read these two edges from it. New
+  `s3dgraphy.exporter.rdf_genesis`. `tests/test_cid5_lunita_e_il_risultato_di_un_evento.py`.
 - **A WKT literal in RDF follows the EPSG register and says so** (MICRO-CRS2, decisions of E.D., 29 December
   2026; docs `docs/s3dgraphy_import_export.rst`, Coordinates in RDF, `docs/control-points.md`). (1) **Changed**:
   the numbers of a `geo:wktLiteral` in an EPSG system leave in the axis order of the register, as GeoSPARQL 1.1

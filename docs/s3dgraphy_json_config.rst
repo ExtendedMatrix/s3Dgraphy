@@ -292,13 +292,14 @@ Temporal Relations
    Chronological sequence (A after B)
    
    - CIDOC-CRM: ``crmarchaeo:AP28_occurs_before``
-   - CRMarchaeo: ``AP28_occurs_after``
+   - CRMarchaeo: ``AP28_occurs_before``, in RDF between the geneses of the two units
+     (:doc:`s3dgraphy_import_export`, The Sequence in RDF)
 
 **has_same_time**
    Contemporaneous elements
    
    - CIDOC-CRM: ``crmarchaeo:AP22_is_equal_in_time_to``
-   - CRMarchaeo: ``AP22_is_equal_in_time_to``
+   - CRMarchaeo: ``AP22_is_equal_in_time_to``, between the geneses like ``is_after``
 
 **changed_from**
    Temporal transformation (one unit becoming another), from the NEW unit to the
