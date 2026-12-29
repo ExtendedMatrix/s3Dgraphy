@@ -5410,7 +5410,7 @@ def to_reconcile(graph: Graph, *, include_left: bool = False) -> Dict[str, Any]:
 def reconcile(graph: Graph, decisions):
     """Apply the answers of a person to :func:`to_reconcile`, each to all its
     connections, in one step: ``[{"key": …, "answer": "type" | "role" |
-    "layout_only" | "drop" | "leave" | "ask", …}]``. All of them hold or nothing
+    "layout_group" | "dissolve" | "drop" | "leave" | "ask", …}]``. All of them hold or nothing
     changes (``s3dgraphy.reconcile.ReconcileError``). Returns the
     ``Reconciliation`` that :func:`undo_reconcile` takes back; its ``ops()`` and
     ``inverse_ops()`` are the operations of a room."""
@@ -5422,6 +5422,70 @@ def undo_reconcile(graph: Graph, result):
     """Take a reconciliation back."""
     from .reconcile import undo as _undo
     return _undo(graph, result)
+
+
+# ── the layout groups (MICRO-LAY1): drawing, in the layout of the graph ──────
+
+def layout_groups(graph: Graph) -> List[Dict[str, Any]]:
+    """The layout groups of ``graph``, ``[{id, name, members, parent?}]``: nodes
+    kept together on the screen, which states nothing. They are written in
+    ``layout.groups``, never in the graph. See :mod:`s3dgraphy.layout_groups`."""
+    from .layout_groups import groups
+    return groups(graph)
+
+
+def layout_group_of(graph: Graph, node_id: str) -> Optional[Dict[str, Any]]:
+    """The one layout group a node is in, or None. Read-only."""
+    from .layout_groups import group_of
+    return group_of(graph, node_id)
+
+
+def create_layout_group(graph: Graph, name: str, members=(), *, parent: Optional[str] = None,
+                        group_id: Optional[str] = None, move: bool = False) -> Dict[str, Any]:
+    """A new layout group with these nodes. A node that is already in one is
+    refused (``LayoutGroupError``), unless ``move``. Returns the group."""
+    from .layout_groups import create
+    return create(graph, name, members, parent=parent, group_id=group_id, move=move)
+
+
+def rename_layout_group(graph: Graph, group_id: str, name: str) -> Dict[str, Any]:
+    """Give a layout group another name. Returns the group."""
+    from .layout_groups import rename
+    return rename(graph, group_id, name)
+
+
+def add_to_layout_group(graph: Graph, group_id: str, node_ids, *, move: bool = False) -> Dict[str, Any]:
+    """Put nodes in a layout group: ``{"group", "moved_from": {node: group}}``.
+    A node in another one is refused, unless ``move``: then it leaves that one."""
+    from .layout_groups import add_members
+    return add_members(graph, group_id, node_ids, move=move)
+
+
+def remove_from_layout_group(graph: Graph, group_id: str, node_ids) -> Dict[str, Any]:
+    """Take nodes out of a layout group, which stays even when empty."""
+    from .layout_groups import remove_members
+    return remove_members(graph, group_id, node_ids)
+
+
+def set_layout_group_parent(graph: Graph, group_id: str, parent: Optional[str]) -> Dict[str, Any]:
+    """Put a layout group inside another; ``None`` takes it out."""
+    from .layout_groups import set_parent
+    return set_parent(graph, group_id, parent)
+
+
+def dissolve_layout_group(graph: Graph, group_id: str) -> Dict[str, Any]:
+    """Take a layout group away; its nodes stay (in the group that held it, if
+    there is one). Returns the group that was."""
+    from .layout_groups import dissolve
+    return dissolve(graph, group_id)
+
+
+def layout_group_to_activity(graph: Graph, group_id: str):
+    """«It is an activity»: the layout group becomes an ``ActivityNodeGroup``
+    with the same id, its members ``is_in_activity``. Returns the
+    ``Reconciliation`` that :func:`undo_reconcile` takes back."""
+    from .reconcile import layout_group_to_activity as _l
+    return _l(graph, group_id)
 
 
 def yed_label_plan(graph: Graph, graphml: "str | bytes") -> Dict[str, Any]:

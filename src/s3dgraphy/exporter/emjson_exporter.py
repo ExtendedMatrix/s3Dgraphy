@@ -382,6 +382,8 @@ def build_emjson(graph: Graph, layout: Optional[Dict[str, Any]] = None) -> Dict[
     }
     if getattr(graph, "declared_profiles", None):
         doc["header"]["profiles"] = list(graph.declared_profiles)
+    from ..layout_groups import into_layout
+    layout = into_layout(layout, graph)             # MICRO-LAY1
     if layout:
         doc["layout"] = layout
     # MICRO-EXT2 · what cannot stand in the graph stays in the file

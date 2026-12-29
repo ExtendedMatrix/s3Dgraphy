@@ -78,6 +78,10 @@ class Graph:
         #: the rapporti towards nodes of OTHER graphs of the container — see
         #: :mod:`s3dgraphy.links` (E.D., 11 Oct 2026)
         self.links = []
+        #: the layout groups (:mod:`s3dgraphy.layout_groups`, MICRO-LAY1):
+        #: drawing, written in the layout and never in the graph. None = nobody
+        #: said anything of them
+        self.layout_groups = None
 
         # Initialize graph indices
         self._indices = None
@@ -639,6 +643,9 @@ class Graph:
                     target_id=node_id)
         self.nodes = [node for node in self.nodes if node.node_id != node_id]
         self.edges = [edge for edge in self.edges if edge.edge_source != node_id and edge.edge_target != node_id]
+        if self.layout_groups:
+            from .layout_groups import forget
+            forget(self, node_id)
 
     def remove_edge(self, edge_id):
         """Removes an edge from the graph, and from what the indices answer.

@@ -213,6 +213,15 @@ class _Journal:
             self.r.journal.append(("set_aside", member, getattr(graph, "set_aside", None)))
             aside.fold_graphs(graph, other)
 
+    def layout_groups(self, member: str, other: Any) -> None:
+        """The layout groups of a graph that leaves whole go with its nodes
+        (MICRO-LAY1)."""
+        from .layout_groups import fold
+        graph = _member(self.c, member)
+        before = graph.layout_groups
+        if fold(graph, other):
+            self.r.journal.append(("layout_groups", member, before))
+
     def make_shelf(self) -> None:
         if self.c.shelf is None:
             from .shelf import new_shelf
@@ -295,6 +304,8 @@ def undo(container: Any, result: MoveResult) -> MoveResult:
             container.shelf = None
         elif kind == "set_aside":
             _member(container, member).set_aside = payload
+        elif kind == "layout_groups":
+            _member(container, member).layout_groups = payload
     for gid, before in result.links_before.items():
         if gid in container.graphs:
             container.graphs[gid].links = copy.deepcopy(before)
@@ -593,6 +604,8 @@ def merge_graphs(container: Any, into: str, others: Iterable[str]) -> MoveResult
     j = _Journal(container, result)
     for gid in others:
         frame_from = len(result.dropped_frame)
+        groups_from = copy.copy(container.graphs[gid])      # its own list of nodes
+        groups_from.nodes = list(groups_from.nodes)
         units = [n.node_id for n in container.graphs[gid].nodes
                  if _is_unit(n)]
         _move(container, gid, (), into, result, j, whole=True)
@@ -609,6 +622,7 @@ def merge_graphs(container: Any, into: str, others: Iterable[str]) -> MoveResult
             j.links(gid).remove(link)
             j.links(into).append(link)
         j.set_aside(into, container.graphs[gid])
+        j.layout_groups(into, groups_from)
         j.remove_graph(gid)
     # links of the remaining graphs that still name a gathered graph
     for gid in list(container.graphs):

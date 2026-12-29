@@ -532,6 +532,14 @@ class GraphMLImporter:
         # ed è indipendente dall'ordine XML.
         self.canonical_emids_by_name = self._collect_canonical_document_emids(tree)
 
+        # MICRO-LAY1 · the layout groups the file declares, by id; their folders
+        # as they are met; the ends of the lines
+        from ..exporter.graphml import layout_xml
+        self._layout_records = {r["id"]: r for r in layout_xml.read(tree.getroot())}
+        self._layout_folders = {}
+        self._line_ends = {e.get(k) for e in tree.iter(f'{_G_NS}edge') for k in ('source', 'target')
+                           } if self._layout_records else set()
+
         # Prosegui con il parsing normale
         self.parse_nodes(tree)
         self.parse_edges(tree)
@@ -649,6 +657,7 @@ class GraphMLImporter:
 
         # MICRO-GEN1 · the groups without a role that our exporter does not draw
         self._restore_generic_from_side_channel(tree)
+        self._finish_layout_groups()
 
         # MICRO-COL8 · the notes: state, date, author, and where they are drawn
         self._finish_notes(tree)
@@ -693,6 +702,35 @@ class GraphMLImporter:
             edge.attributes.update(attrs or {})
         if payload.get("left"):
             self.graph.data[LEFT] = payload["left"]
+
+    def _finish_layout_groups(self):
+        """The layout groups (MICRO-LAY1), once every node is there: the key of
+        the file, corrected by what the folders hold now."""
+        if not self._layout_records:
+            return
+        from .. import layout_groups
+        from ..exporter.graphml import layout_xml
+        around = {child: gid for gid, _name, inside in self._layout_folders.values()
+                  for child in inside if child in self._layout_folders}
+        folders = {}
+        for original_id, (gid, name, inside) in self._layout_folders.items():
+            listed = set(self._layout_records[gid].get('members') or [])
+            here = []
+            for child in inside:
+                node = self.graph.find_node_by_id(self.id_mapping.get(child))
+                # a paradata box and a note stand there beside their unit
+                if node is not None and (node.node_id in listed or getattr(node, 'node_type', '')
+                                         not in ('ParadataNodeGroup', 'comment')):
+                    here.append(node.node_id)
+            folders[gid] = (name, here, around.get(original_id))
+        holder = type(self.graph)(self.graph.graph_id)
+        holder.nodes = self.graph.nodes
+        self.graph.warnings.extend(layout_groups.read(holder, {
+            layout_groups.GROUPS_KEY: layout_xml.as_drawn(self._layout_records.values(), folders)}))
+        if self.graph.layout_groups is None:
+            self.graph.layout_groups = holder.layout_groups
+        else:                               # a file read into a graph with its own
+            layout_groups.fold(self.graph, holder)
 
     def _say_generic_once(self):
         """One sentence for all that is to reconcile (MICRO-GEN1), in place of
@@ -2185,6 +2223,17 @@ class GraphMLImporter:
             uuid_id = self._deterministic_id(
                 'group', self.EM_extract_group_node_name(node_element), _gx, _gy)
             print(f"[GraphML Parser] Generated deterministic UUID for group node: {uuid_id} for node {original_id}")
+
+        if uuid_id in self._layout_records and original_id not in self._line_ends:
+            # MICRO-LAY1 · the sign is in the file: a layout group, not a node.
+            # parse_nodes meets the nodes inside by itself. A folder that a line
+            # touches says something: it is a group to reconcile.
+            subgraph = node_element.find('{http://graphml.graphdrawing.org/xmlns}graph')
+            self._layout_folders[original_id] = (
+                uuid_id, self.EM_extract_group_node_name(node_element),
+                [] if subgraph is None else
+                [self.getnode_id(n) for n in subgraph.findall('{http://graphml.graphdrawing.org/xmlns}node')])
+            return
 
         self.id_mapping[original_id] = uuid_id
 

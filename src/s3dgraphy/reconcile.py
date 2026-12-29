@@ -21,13 +21,19 @@ answer     to          what it does
 type       connection  gives ``edge_type`` to the connections
 role       group       the group becomes a ``role`` (:data:`ROLES`), with its id;
                        its members get the membership edge of the role
-layout_only group      the group only arranged the drawing: its generic edges
-                       go, and state nothing. ``box="keep"`` leaves the group as
-                       an empty box, ``"dissolve"`` takes it away
+layout_group group     the group only arranged the drawing: the node and its
+                       generic edges leave the graph, its name and its members
+                       go to ``layout.groups`` with the same id
+                       (:mod:`s3dgraphy.layout_groups`, MICRO-LAY1). A group
+                       drawn inside another gets it as its ``parent``
+dissolve    group      the group goes, and nothing of it is kept
 drop       connection  takes the connections away
 leave      both        as it is, remembered: it is not asked again
 ask        both        takes back a ``leave``
 ========== =========== =========================================================
+
+The other way round, :func:`layout_group_to_activity` makes an activity of a
+layout group.
 
 What is left as it is stays in the graph's own ``data`` (:data:`LEFT`), not on
 the nodes nor on the edges.
@@ -42,6 +48,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Set, Tuple
 from .edges.connection_resolver import (GENERIC_CONNECTION, candidate_edge_types,
                                         connection_allowed_by_type, connection_read_only)
 from .graph import REQUESTED_EDGE_TYPE
+from .layout_groups import groups as layout_groups, without as without_layout_group
 
 #: The edge attribute with what yEd drew: ``{type, width, color, arrows, label}``.
 #: Written by the GraphML importer alone, on a line it could not interpret and
@@ -75,7 +82,7 @@ REASONS = {
     "not_said": "nothing says which relation it is",
 }
 
-ANSWERS = {"group": ("role", "layout_only", "leave", "ask"),
+ANSWERS = {"group": ("role", "layout_group", "dissolve", "leave", "ask"),
            "connection": ("type", "drop", "leave", "ask")}
 
 
@@ -206,7 +213,9 @@ def to_reconcile(graph: Any, *, include_left: bool = False) -> Dict[str, Any]:
     ``kind`` ``group``: ``group`` (the id), ``name``, ``members`` (by type),
     ``roles`` (each with how many members its edge ``admits``) and ``lines``
     (the keys of the decisions that touch the group). It never has a proposal: a
-    group may always be there for the layout only.
+    group may always be there for the layout only. While ``lines`` is not empty
+    something else speaks of the group, and it can become neither a layout group
+    nor nothing before those decisions are taken.
 
     ``kind`` ``connection``: ``source_type``, ``target_type``, ``requested``,
     ``line`` (what yEd drew), ``labels``, ``allowed`` (the types the rules admit
@@ -348,17 +357,23 @@ class Reconciliation:
     edges: List[Tuple[int, Any, Any]] = field(default_factory=list)
     left_before: Dict[str, List[str]] = field(default_factory=dict)
     left_after: Dict[str, List[str]] = field(default_factory=dict)
+    #: ``graph.layout_groups`` (before, after) when they changed (MICRO-LAY1)
+    layout_groups: Optional[Tuple[Any, Any]] = None
     undone: bool = False
 
     def as_dict(self) -> Dict[str, Any]:
-        return {"applied": [dict(a) for a in self.applied], "followed": dict(self.followed),
-                "warnings": list(self.warnings), "left": copy.deepcopy(self.left_after)}
+        out = {"applied": [dict(a) for a in self.applied], "followed": dict(self.followed),
+               "warnings": list(self.warnings), "left": copy.deepcopy(self.left_after)}
+        if self.layout_groups is not None:
+            out["layout_groups"] = copy.deepcopy(self.layout_groups[1])
+        return out
 
     def ops(self, *, ts: Optional[str] = None, author: Optional[str] = None
             ) -> List[Dict[str, Any]]:
         """The operations of a room (:data:`s3dgraphy.crdt.OPS`) that make the
         same change. What is left as it is (:data:`LEFT`) has no operation: it
-        travels with the graph's ``data``."""
+        travels with the graph's ``data``; the layout groups have none either,
+        like every position: ``layout_groups`` has them, for the layout."""
         return _ops(self.nodes, self.edges, ts, author)
 
     def inverse_ops(self, *, ts: Optional[str] = None, author: Optional[str] = None
@@ -439,6 +454,8 @@ class _Work:
                 self.touching.setdefault(end, []).append(e)
             self.said[(e.edge_source, e.edge_type, e.edge_target)] = id(e)
         self.ids = set(self.by_id)
+        self.groups = layout_groups(graph)       # copies, MICRO-LAY1
+        self.groups_changed = False
 
     def waiting(self, edge: Any) -> bool:
         """Still the generic edge it was when the answers were asked."""
@@ -502,6 +519,9 @@ class _Work:
             g.nodes = [m for m in (self.node_now.get(id(n), n) for n in g.nodes) if m is not None]
         if result.edges:
             g.edges = [m for m in (self.now[id(e)] for e in g.edges) if m is not None]
+        if self.groups_changed:
+            result.layout_groups = (g.layout_groups, self.groups)
+            g.layout_groups = self.groups
 
 
 def _write_left(graph: Any, value: Mapping[str, Iterable[str]]) -> None:
@@ -517,13 +537,15 @@ def reconcile(graph: Any, decisions: Iterable[Mapping[str, Any]]) -> Reconciliat
 
     Each answer is ``{"key": <key of the decision>, "answer": …}`` with, by
     answer, ``edge_type`` (``type``), ``role`` and, for a location, ``kind``
-    (``role``), ``box`` ``"keep"`` or ``"dissolve"`` (``layout_only``, required).
+    (``role``).
     A ``connection`` may also carry ``edges``, some of its ids, to answer for
     those only. The ids of the nodes do not change. Everything holds or nothing
     is applied: :class:`ReconcileError` says which answer does not.
 
     The roles come first, whatever the order given: a connection that remembers
-    its type gets it when a role makes the rules admit it (``followed``).
+    its type gets it when a role makes the rules admit it (``followed``). A group
+    leaves the graph (``layout_group``, ``dissolve``) only when nothing else
+    touches it, all the answers applied.
     """
     asked = [dict(d) for d in decisions]
     known = {d["key"]: d for d in to_reconcile(graph, include_left=True)["decisions"]}
@@ -546,7 +568,7 @@ def reconcile(graph: Any, decisions: Iterable[Mapping[str, Any]]) -> Reconciliat
     work = _Work(graph)
     result = Reconciliation(left_before=left(graph))
     kept = {k: set(v) for k, v in result.left_before.items()}
-    first = {"role": 0, "layout_only": 2}
+    first = {"role": 0, "layout_group": 2, "dissolve": 2}
     done: List[Tuple[Dict[str, Any], Dict[str, Any]]] = []
 
     for a in sorted(asked, key=lambda a: first.get(a["answer"], 1)):
@@ -561,16 +583,10 @@ def reconcile(graph: Any, decisions: Iterable[Mapping[str, Any]]) -> Reconciliat
         elif answer == "drop":
             for e in edges:
                 work.drop(e)
-        elif answer == "layout_only":
-            if a.get("box") not in ("keep", "dissolve"):
-                raise ReconcileError(f"{a['key']}: say what becomes of the box, "
-                                     f"'keep' or 'dissolve'")
-            row["box"] = a["box"]
+        elif answer in ("layout_group", "dissolve"):
             for e in edges:
                 work.drop(e)
             kept["groups"].discard(d["group"])
-            if a["box"] == "keep":
-                kept["groups"].add(d["group"])
         elif d["kind"] == "group":
             (kept["groups"].add if answer == "leave" else kept["groups"].discard)(d["group"])
         else:
@@ -578,9 +594,10 @@ def reconcile(graph: Any, decisions: Iterable[Mapping[str, Any]]) -> Reconciliat
                 (kept["edges"].add if answer == "leave" else kept["edges"].discard)(e.edge_id)
         done.append((d, row))
 
-    # a box goes only when nothing else speaks of it, all the answers applied
+    # a group leaves only when nothing else speaks of it, all the answers applied
+    leaving = {d["group"]: row for d, row in done if row["answer"] in ("layout_group", "dissolve")}
     for d, row in done:
-        if row.get("box") != "dissolve":
+        if d.get("group") not in leaving:
             continue
         gid = d["group"]
         others = Counter(m.edge_type for m in (work.now[id(e)] for e in work.touching.get(gid, []))
@@ -590,7 +607,10 @@ def reconcile(graph: Any, decisions: Iterable[Mapping[str, Any]]) -> Reconciliat
         if others:
             what = ", ".join(f"{n} {t}" for t, n in sorted(others.items()))
             raise ReconcileError(f"{row['key']}: the group '{d['name']}' has other connections "
-                                 f"({what}): decide those first, or keep the box")
+                                 f"({what}): decide those first, or in the same step")
+    _to_layout(work, [d for d, row in done if row["answer"] == "layout_group"],
+               [d["group"] for d, row in done if row["answer"] == "dissolve"])
+    for gid in leaving:
         work.set_node(work.nodes[gid], None)
 
     work.write(result)
@@ -600,6 +620,97 @@ def reconcile(graph: Any, decisions: Iterable[Mapping[str, Any]]) -> Reconciliat
     kept["edges"] -= changed
     _write_left(graph, kept)
     result.left_after = left(graph)
+    return result
+
+
+def _to_layout(work: _Work, chosen: List[Mapping[str, Any]], dissolved: List[str]) -> None:
+    """The groups that become layout groups, and what the layout groups lose
+    with the nodes that go."""
+    new = {d["group"] for d in chosen}
+    inside: Dict[str, str] = {}                 # a group of this step → the one it is drawn in
+    held = {m: r["id"] for r in work.groups for m in r["members"]}
+    for d in chosen:
+        old = work.nodes[d["group"]]
+        rec: Dict[str, Any] = {"id": d["group"], "name": str(old.name or "") or d["group"], "members": []}
+        if old.description:
+            rec["description"] = str(old.description)
+        for eid in d["edges"]:
+            member = work.by_id[eid].edge_source
+            if member in new:
+                inside.setdefault(member, d["group"])
+            elif member in dissolved or member in rec["members"]:
+                continue
+            elif member in held:
+                other = next(r["name"] for r in work.groups if r["id"] == held[member])
+                raise ReconcileError(f"group:{d['group']}: '{_name(work.nodes[member])}' is already in the "
+                                     f"layout group '{other}': a node is in one layout group only")
+            else:
+                rec["members"].append(member)
+                held[member] = d["group"]
+        work.groups.append(rec)
+        work.groups_changed = True
+    by_id = {r["id"]: r for r in work.groups}
+    for r in work.groups:
+        # a group that was a member, as a node, of a group already of the layout
+        for m in [m for m in r["members"] if m in new or m in dissolved]:
+            r["members"].remove(m)
+            if m in new:
+                inside.setdefault(m, r["id"])
+            work.groups_changed = True
+    for child, parent in inside.items():
+        up: Optional[str] = parent
+        while up is not None and up != child:
+            up = by_id[up].get("parent")
+        if up is None:                          # never inside itself
+            by_id[child]["parent"] = parent
+
+
+def layout_group_to_activity(graph: Any, group_id: str) -> Reconciliation:
+    """«It is an activity»: a layout group becomes an ``ActivityNodeGroup`` with
+    the same id and name, its members are ``is_in_activity``. In one step, that
+    :func:`undo` takes back.
+
+    A member the rules do not admit in an activity stops everything. The layout
+    groups inside it go to the group that held it, which gets the activity as a
+    member; their own members are not put in the activity, and a warning says so."""
+    from .edges import Edge
+    from .nodes.group_node import ActivityNodeGroup
+    work, result = _Work(graph), Reconciliation(left_before=left(graph), left_after=left(graph))
+    rec = next((r for r in work.groups if r["id"] == group_id), None)
+    if rec is None:
+        raise ReconcileError(f"no layout group {group_id!r} in this graph")
+    role, edge_type = "ActivityNodeGroup", ROLES["ActivityNodeGroup"]
+    refused = [m for m in rec["members"]
+               if not connection_allowed_by_type(_type_of(work.nodes[m]), role, edge_type)]
+    if refused:
+        who = ", ".join(f"'{_name(work.nodes[m])}' ({_type_of(work.nodes[m])})" for m in refused[:5])
+        raise ReconcileError(f"'{rec['name']}': {len(refused)} of its members cannot be in an activity "
+                             f"({who}): take them out of the group first")
+    children = [r["name"] for r in work.groups if r.get("parent") == group_id]
+    without_layout_group(work.groups, group_id, members_up=False)
+    if rec.get("parent"):
+        next(r for r in work.groups if r["id"] == rec["parent"])["members"].append(group_id)
+    work.groups_changed = True
+    activity = ActivityNodeGroup(group_id, rec["name"], description=str(rec.get("description") or ""))
+    born = []
+    for m in rec["members"]:
+        base = eid = f"{m}_{edge_type}_{group_id}"
+        n = 2
+        while eid in work.ids:
+            eid, n = f"{base}_{n}", n + 1
+        work.ids.add(eid)
+        born.append(Edge(eid, m, group_id, edge_type))
+    before = len(graph.nodes), len(graph.edges)
+    work.write(result)
+    graph.nodes = [*graph.nodes, activity]
+    graph.edges = [*graph.edges, *born]
+    result.nodes = [(before[0], None, activity)]
+    result.edges = [(before[1] + i, None, e) for i, e in enumerate(born)]
+    result.applied = [{"key": f"layout_group:{group_id}", "answer": "role", "role": role,
+                       "edge_type": edge_type, "connections": len(born)}]
+    if children:
+        result.warnings.append(f"'{rec['name']}' held {len(children)} layout group(s) ({', '.join(children[:5])}): "
+                               f"their members are not in the activity")
     return result
 
 
@@ -665,15 +776,17 @@ def undo(graph: Any, result: Reconciliation) -> Reconciliation:
         if not rows:
             continue
         back = {id(new): old for _i, old, new in rows if new is not None}
-        out = [back.get(id(x), x) for x in getattr(graph, attr)]
+        out = [y for y in (back.get(id(x), x) for x in getattr(graph, attr)) if y is not None]
         for i, old, new in rows:            # in the order they had
             if new is None:
                 out.insert(min(i, len(out)), old)
         setattr(graph, attr, out)
     _write_left(graph, result.left_before)
+    if result.layout_groups is not None:
+        graph.layout_groups = result.layout_groups[0]
     result.undone = True
     return result
 
 
 __all__ = ["ANSWERS", "LEFT", "REASONS", "ROLES", "ReconcileError", "Reconciliation",
-           "YED_LINE", "asked_type", "left", "notice", "reconcile", "to_reconcile", "undo"]
+           "YED_LINE", "asked_type", "layout_group_to_activity", "left", "notice", "reconcile", "to_reconcile", "undo"]

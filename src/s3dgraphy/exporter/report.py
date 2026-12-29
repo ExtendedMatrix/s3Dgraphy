@@ -9,7 +9,8 @@ type, measured on what it wrote and never on a list of what it should support;
 
 Three things are kept apart: what the format does not carry (a loss), what is
 written without its type, and what is left out **by choice** (the working notes,
-the deleted, what no person verified, what may only be studied), which is not
+the deleted, what no person verified, what may only be studied, the layout
+groups, that state nothing), which is not
 a loss. The report counts nodes and edges, not the single fields of a node.
 """
 from __future__ import annotations
@@ -25,6 +26,7 @@ CHOICES = {
     "removed": ("deleted item", "deleted items"),
     "unvalidated": ("AI text no person verified", "AI texts no person verified"),
     "study_only": ("node for study only", "nodes for study only"),
+    "layout_groups": ("layout group (drawing only)", "layout groups (drawing only)"),
     "auxiliary": ("item read from an auxiliary file", "items read from auxiliary files"),
 }
 
@@ -70,6 +72,11 @@ class ExportReport:
 
     def aside_of(self, graph: Any) -> None:
         self.set_aside.update(aside.count(aside.held(graph)))
+
+    def layout_groups_of(self, graph: Any) -> None:
+        """The layout groups of ``graph`` stay in its layout (MICRO-LAY1)."""
+        from ..layout_groups import groups
+        self.choice("layout_groups", len(groups(graph)))
 
     def choice(self, reason: str, n: int) -> None:
         if n:

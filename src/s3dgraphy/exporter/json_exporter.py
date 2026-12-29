@@ -117,6 +117,7 @@ class JSONExporter:
         self.report.choice("removed", hidden.nodes + hidden.edges)
         self.report.choice("study_only", len(withheld))
         self.report.choice("working_notes", notes)
+        self.report.layout_groups_of(graph)
 
 
         #print(f"\nProcessing graph for JSON export:")

@@ -292,12 +292,14 @@ class Container:
         """
         if graph_id is None:
             return None
+        own = None
         if graph_id in self.layouts:
-            return self.layouts[graph_id]
-        active = self.active_graph_id or next(iter(self.graphs), None)
-        if graph_id == active and self.layout:
-            return self.layout
-        return None
+            own = self.layouts[graph_id]
+        elif self.layout and graph_id == (self.active_graph_id or next(iter(self.graphs), None)):
+            own = self.layout
+        # MICRO-LAY1 · with the layout groups as the graph has them now
+        from .layout_groups import into_layout
+        return into_layout(own, self.graphs.get(graph_id))
 
 
 def is_container(doc: Any) -> bool:
@@ -550,6 +552,9 @@ def parse_container(doc: Dict[str, Any], *,
         node_ids)
     if fresh:
         warnings.append(layout_fresh_warning(fresh))
+    from .layout_groups import read as read_layout_groups
+    for gid, its_layout in container.layouts.items():        # MICRO-LAY1
+        warnings.extend(read_layout_groups(container.graphs[gid], its_layout))
 
     if not container.graphs and (container.shelf is not None
                                  or container.corpus is not None):
@@ -1209,6 +1214,8 @@ def _merge_graph_into(target: Graph, incoming: Graph, report: MergeReport) -> No
         report.added_edges += 1
     _fold_foreign(target, incoming)
     aside.fold_graphs(target, incoming)
+    from .layout_groups import fold as fold_layout_groups
+    fold_layout_groups(target, incoming)
     taken = imported_notes(target, incoming)
     if taken:
         target.imported_notes = taken

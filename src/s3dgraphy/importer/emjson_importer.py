@@ -638,6 +638,11 @@ def parse_emjson(doc: Dict[str, Any], *,
     from ..names import trim_unit_names
     trim_unit_names(graph, when="load")
 
+    # MICRO-LAY1 · the layout groups of a single-graph document; those of a
+    # container's member come from its own layout (container.parse_container)
+    from ..layout_groups import read as read_layout_groups
+    warnings.extend(read_layout_groups(graph, doc.get("layout")))
+
     if alone:
         from ..reconcile import notice
         from ..undeclared import sentence, undeclared_data

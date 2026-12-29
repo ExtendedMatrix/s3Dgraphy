@@ -20,6 +20,9 @@ GROUP_COLORS = {
     'VSFContainer': '#B19F61'            # VSF group (virtual special find container)
 }
 
+# MICRO-LAY1 · yEd's own grey for a group: no role in the EM palette
+LAYOUT_GROUP_COLOR = '#EBEBEB'
+
 
 class GroupNodeGenerator:
     """Generates ProxyAutoBoundsNode for group nodes."""
@@ -169,7 +172,9 @@ class GroupNodeGenerator:
                                 y: float = 100.0,
                                 parent_id: str = None,
                                 width: float = 260.0,
-                                height: float = 240.0) -> ET.Element:
+                                height: float = 240.0,
+                                color: str = GROUP_COLORS['ActivityNodeGroup'],
+                                line: str = 'dashed') -> ET.Element:
         """
         Generate the yEd group node for an ActivityNodeGroup.
 
@@ -186,6 +191,9 @@ class GroupNodeGenerator:
                 description)
             x, y: position coordinates
             parent_id: parent nested id (the swimlane)
+            color, line: background of the label and border. A layout group
+                (MICRO-LAY1) is the same box with LAYOUT_GROUP_COLOR, that is
+                no colour of the palette
 
         Returns:
             node XML element with an (initially empty) nested graph
@@ -223,11 +231,16 @@ class GroupNodeGenerator:
 
         label_text = getattr(activity_node, 'name', 'Activity')
         self._add_container_realizer(
-            realizers, label_text, GROUP_COLORS['ActivityNodeGroup'],
+            realizers, label_text, color,
             x, y, closed=False, width=width, height=height)
         self._add_container_realizer(
-            realizers, label_text, GROUP_COLORS['ActivityNodeGroup'],
+            realizers, label_text, color,
             x, y, closed=True, width=140.0, height=70.0)
+        if color == LAYOUT_GROUP_COLOR:
+            for border in realizers.iter(f'{{{self.ns_y}}}BorderStyle'):
+                border.set('type', line)
+            for label in realizers.iter(f'{{{self.ns_y}}}NodeLabel'):
+                label.set('textColor', '#000000')
 
         graph_elem = ET.SubElement(node_elem, '{http://graphml.graphdrawing.org/xmlns}graph')
         graph_elem.set('edgedefault', 'directed')

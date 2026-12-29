@@ -251,6 +251,10 @@ def notes_out_of_emjson(doc: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
         if isinstance(layout.get("anchors"), list):
             layout["anchors"] = [a for a in layout["anchors"]
                                  if not (isinstance(a, dict) and ids & {a.get("node"), a.get("to")})]
+        if isinstance(layout.get("groups"), list):          # MICRO-LAY1
+            for g in layout["groups"]:
+                if isinstance(g, dict) and isinstance(g.get("members"), list):
+                    g["members"] = [i for i in g["members"] if i not in ids]
 
     clean_layout(doc.get("layout"))
     for s in sections(doc):

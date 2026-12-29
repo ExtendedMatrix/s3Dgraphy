@@ -189,6 +189,7 @@ class UnifiedXLSXExporter:
         from ..dissemination import notes_view
         said, notes = notes_view(self.graph)    # no sheet for a working note
         self.report.choice("working_notes", notes)
+        self.report.layout_groups_of(said)
         self.report.measure(said, said.nodes, said.edges,
                             lambda n: n.node_id in self._carried, self._has_edge)
         if not self.include_unvalidated:

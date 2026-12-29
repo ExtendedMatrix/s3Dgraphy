@@ -871,6 +871,17 @@ class GraphMLPatcher:
             self.graph, lambda e: e.edge_type == ABOUT and e.edge_target not in epochs
             and self._resolve_node_xml_id(e.edge_target) is not None))
 
+    def _write_layout_groups(self):
+        """The sign of the layout groups (MICRO-LAY1): with it a folder that is
+        already in the file is read back as one. No folder is added, and who is
+        in one is not moved: the key says it."""
+        from ...layout_groups import groups
+        from . import layout_xml
+        graph_elem = self.root.find(f'{{{NS_GRAPHML}}}graph')
+        if graph_elem is None or self.graph.layout_groups is None:
+            return
+        layout_xml.write(ET, self.root, graph_elem, groups(self.graph), {})
+
     def _create_stratigraphic_node_xml(self, node: StratigraphicNode,
                                         xml_id: str,
                                         x: float = 0.0,
@@ -1837,6 +1848,7 @@ class GraphMLPatcher:
         nodes_added = self.add_new_nodes()
         edges_added = self.add_new_edges()
         self._write_notes()
+        self._write_layout_groups()
         self.ensure_svg_resources()
         self.save(output_path)
         return nodes_updated, nodes_added, edges_added, problems

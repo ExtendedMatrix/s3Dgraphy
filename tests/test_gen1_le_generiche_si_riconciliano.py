@@ -86,7 +86,7 @@ def test_the_connections_become_few_decisions():
     assert (b["name"], b["count"], b["members"], b["proposal"]) == ("B", 3, {"SF": 3}, None)
     assert "ParadataNodeGroup" not in {r["role"] for r in b["roles"]}   # no SF is a paradata
     assert {"role": "ActivityNodeGroup", "edge_type": "is_in_activity", "admits": 3} in b["roles"]
-    assert "layout_only" in b["answers"] and "role" in b["answers"]
+    assert "layout_group" in b["answers"] and "role" in b["answers"]
     u = by_key(g)["group:u"]
     assert len(u["lines"]) == 2
     waiting = [d for d in found["decisions"] if d["reason"] == "waits_for_group"]
@@ -155,13 +155,14 @@ def test_a_member_the_role_does_not_admit_stays_and_is_asked_again():
     assert (again["requested"], again["reason"]) == ("is_in_timebranch", "refused")
 
 
-@pytest.mark.parametrize("box", ["keep", "dissolve"])
-def test_layout_only_states_nothing(box):
+@pytest.mark.parametrize("answer", ["layout_group", "dissolve"])      # MICRO-LAY1
+def test_layout_only_states_nothing(answer):
     g, _ = load()
     before = state(g)
-    r = api.reconcile(g, [{"key": "group:b", "answer": "layout_only", "box": box}])
+    r = api.reconcile(g, [{"key": "group:b", "answer": answer}])
     assert not [e for e in g.edges if "b" in (e.edge_source, e.edge_target)]
-    assert (g.find_node_by_id("b") is None) == (box == "dissolve")
+    assert g.find_node_by_id("b") is None
+    assert [x["id"] for x in api.layout_groups(g)] == (["b"] if answer == "layout_group" else [])
     assert all(g.find_node_by_id(f"sf{i}") for i in range(3))
     assert "group:b" not in by_key(g)
     api.undo_reconcile(g, r)
@@ -171,7 +172,7 @@ def test_layout_only_states_nothing(box):
 def test_a_box_something_speaks_of_does_not_dissolve_in_silence():
     g, _ = load()
     before = state(g)
-    dissolve = {"key": "group:u", "answer": "layout_only", "box": "dissolve"}
+    dissolve = {"key": "group:u", "answer": "dissolve"}
     with pytest.raises(ReconcileError, match="2 generic_connection"):
         api.reconcile(g, [dissolve])
     assert state(g) == before
@@ -211,7 +212,7 @@ def test_all_holds_or_nothing_changes():
             ({"key": "group:zz", "answer": "leave"}, "no decision"),
             ({"key": "group:u", "answer": "role", "role": "ParadataNodeGroup"}, "the rules admit"),
             ({"key": "group:u", "answer": "role", "role": "LocationNodeGroup"}, "needs its kind"),
-            ({"key": "group:u", "answer": "layout_only"}, "what becomes of the box"),
+            ({"key": "group:u", "answer": "layout_only"}, "the answer is one of"),
             (good, "answered twice")]:
         with pytest.raises(ReconcileError, match=said):
             api.reconcile(g, [good, bad])
@@ -247,7 +248,7 @@ def test_the_same_step_in_a_room_and_back():
     section = copy.deepcopy(d["graph"])
     lines = by_key(g)["group:u"]["lines"]
     r = api.reconcile(g, [{"key": "group:b", "answer": "role", "role": "ActivityNodeGroup"},
-                          {"key": "group:u", "answer": "layout_only", "box": "dissolve"},
+                          {"key": "group:u", "answer": "dissolve"},
                           *({"key": k, "answer": "drop"} for k in lines)])
 
     def seen():

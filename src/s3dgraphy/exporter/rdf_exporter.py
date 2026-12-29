@@ -1444,6 +1444,7 @@ class RDFExporter:
         g, left = notes_view(g, self.include_notes)
         self.stats["notes_left_out"] += left
         self.report.choice("working_notes", left)
+        self.report.layout_groups_of(g)
         self.report.aside_of(g)
         graph_iri = self._graph_iri(g)
         # D1 · the level of each version, computed from its chain: written

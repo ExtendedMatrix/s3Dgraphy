@@ -406,7 +406,7 @@ class GraphMLExporter:
         # directly; a ParadataNodeGroup member is realised through its PD
         # group's placement (step 7, keyed on the PD group's us_node, which
         # shares the activity).
-        from ...nodes.group_node import ActivityNodeGroup
+        from ...nodes.group_node import ActivityNodeGroup, GroupNode
         # 27 Nov 2026 (MICRO ruoli persone): an ACT of the documentation
         # (data.act_kind: the recording, the excavation, the revision of a
         # unit — nodes 1.6.47) is not a narrative activity and is not drawn
@@ -446,19 +446,65 @@ class GraphMLExporter:
         # reassign the whole activity — and its members — to the wrong epoch.
         _NW, _NH, _PAD, _HDR = 130.0, 34.0, 24.0, 16.0
 
-        activity_graph_of = {}  # activity id -> nested <graph> element
-        for aid in activity_members_present:
-            pts = activity_member_pos.get(aid) or [(60.0, 60.0)]
+        def _box(pts):
+            """x, y, width, height of a box around its members."""
             xs = [p[0] for p in pts]
             ys = [p[1] for p in pts]
-            gx = min(xs) - _PAD
-            gy = min(ys) - _HDR  # room for the group header above members
-            gw = (max(xs) + _NW) - min(xs) + 2 * _PAD
-            gh = (max(ys) + _NH) - min(ys) + _HDR + _PAD
+            return (min(xs) - _PAD,
+                    min(ys) - _HDR,  # room for the group header above members
+                    (max(xs) + _NW) - min(xs) + 2 * _PAD,
+                    (max(ys) + _NH) - min(ys) + _HDR + _PAD)
+
+        # MICRO-LAY1 · the layout groups, as folders with a sign. A member goes
+        # in the folder only when no box that says something holds it (its
+        # container, its activity); the others are in the key of the file
+        from ...layout_groups import groups as layout_groups_of
+        from . import layout_xml
+        from .group_node_generator import LAYOUT_GROUP_COLOR
+        layout_groups = layout_groups_of(self.graph)
+        layout_plan = layout_xml.plan(
+            layout_groups,
+            {n.node_id for n in strat_nodes if n.node_id not in member_ids
+             and n.node_id not in activity_of} | activity_members_present) if layout_groups else []
+        layout_pos = {}                 # group id -> positions, those inside it too
+        for g in reversed(layout_plan):
+            own = [p for m in g[layout_xml.DRAWN] for p in (
+                activity_member_pos.get(m) or ([positions[m]] if m in positions else []))]
+            layout_pos.setdefault(g['id'], []).extend(own)
+            if g.get('parent'):
+                layout_pos.setdefault(g['parent'], []).extend(layout_pos[g['id']])
+        layout_graph_of = {}            # group id -> nested <graph> element
+        layout_of = {}                  # drawn member -> its group id
+        for g in layout_plan:
+            gx, gy, gw, gh = _box(layout_pos[g['id']] or [(60.0, 60.0)])
+            up = g.get('parent')
+            folder = group_gen.generate_activity_group(
+                GroupNode(g['id'], g['name'], g.get('description') or ''),
+                x=gx, y=gy, width=gw, height=gh,
+                parent_id=self.id_manager.uuid_to_nested[up] if up else swimlane_id,
+                color=LAYOUT_GROUP_COLOR, line='dotted')
+            (layout_graph_of[up] if up else swimlane_graph).append(folder)
+            layout_graph_of[g['id']] = folder.find(
+                './/{http://graphml.graphdrawing.org/xmlns}graph')
+            layout_of.update((m, g['id']) for m in g[layout_xml.DRAWN])
+        layout_xml.write(ET, root, graph_elem, layout_groups,
+                         {g['id']: g[layout_xml.DRAWN] for g in layout_plan})
+
+        def _outer_slot(node_id):
+            """The layout folder of a node, else the swimlane."""
+            gid = layout_of.get(node_id)
+            if gid is None:
+                return swimlane_graph, swimlane_id
+            return layout_graph_of[gid], self.id_manager.uuid_to_nested[gid]
+
+        activity_graph_of = {}  # activity id -> nested <graph> element
+        for aid in activity_members_present:
+            gx, gy, gw, gh = _box(activity_member_pos.get(aid) or [(60.0, 60.0)])
+            slot_graph, slot_id = _outer_slot(aid)
             act_xml = group_gen.generate_activity_group(
-                activity_by_id[aid], x=gx, y=gy, parent_id=swimlane_id,
+                activity_by_id[aid], x=gx, y=gy, parent_id=slot_id,
                 width=gw, height=gh)
-            swimlane_graph.append(act_xml)
+            slot_graph.append(act_xml)
             activity_graph_of[aid] = act_xml.find(
                 './/{http://graphml.graphdrawing.org/xmlns}graph')
         if activity_members_present:
@@ -467,13 +513,13 @@ class GraphMLExporter:
 
         def _slot_for(node_id):
             """Parent (graph element, nested id) for a top-level swimlane
-            child: its activity box when it is an activity member, else the
-            swimlane itself."""
+            child: its activity box when it is an activity member, else its
+            layout folder, else the swimlane itself."""
             aid = activity_of.get(node_id)
             if aid is not None and aid in activity_graph_of:
                 return (activity_graph_of[aid],
                         self.id_manager.uuid_to_nested[aid])
-            return swimlane_graph, swimlane_id
+            return _outer_slot(node_id)
 
         # 6. Generate stratigraphic nodes INSIDE the swimlane. Container
         # nodes (emitted as groups in 6b) and their members (nested inside
