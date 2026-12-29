@@ -5,7 +5,7 @@ cuts
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.107, connections 1.6.93) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.107, connections 1.6.94) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *This stratigraphic unit cuts the target stratigraphic unit.*
 

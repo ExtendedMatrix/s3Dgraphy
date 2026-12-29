@@ -94,13 +94,49 @@ between them. In a room, ``done.ops()`` and ``done.inverse_ops()`` are the opera
 two directions; what is left as it is has no operation yet, and travels in the file only.
 
 **What yEd drew stays.** The GraphML importer keeps the line it could not interpret in one edge
-attribute, ``yed_line`` (type, width, colour, arrows, label), which nobody else writes. The
+attribute, ``yed_line`` (type, width, colour, arrows, label), which nobody else writes (a line
+with a label keeps it whatever its type, see below). The
 GraphML exporter draws the edge again with that line and signs it in a key of the file,
 ``_s3d_generic``; read again it is generic, and never ``is_after``, unless the style of the line
 was changed in yEd meanwhile: then the drawing counts. Groups without a role, nodes without a
 type and generic edges that GraphML cannot draw are in ``_s3d_to_reconcile``. A GraphML without
 these keys is read as before. A connection whose end GraphML does not write is not carried, and
 the export report counts it.
+
+What Is Written on a yEd Line
+-----------------------------
+
+Since MICRO-LAB1 (29 December 2026). The GraphML importer reads the **label** of a line before
+its style. When the label says a relation that ``s3dgraphy.rapporti`` knows, in any of its
+languages, the edge is that relation, from the source of the line to its target: *si lega a* is
+``bonded_to``, *copre* ``overlies``. The EM palette draws *si lega a* as a plain line without
+arrows; by the style alone it was read as ``is_after``, a chronology nobody had stated.
+
+* When label and style **do not agree** (a dotted line or an arrow with *si lega a*, an arrow
+  with *coperto da*) the label is followed, and a warning gives the two readings. A plain line
+  without arrows orders nothing, and agrees with *si lega a*.
+* A label nobody knows changes nothing. Any label stays on its edge, in ``yed_line``, and the
+  exporter writes it on the line again. An order that the exporter draws from the other end has
+  no label on the line, where it would say the opposite; the side channel keeps it.
+* When the rules do not admit the relation between the two nodes, the connection is generic and
+  ``api.to_reconcile`` lists it with that relation as ``requested``. It takes it by itself when
+  a group gets a role that admits it.
+* A line that touches a note is the note's, whatever its label.
+
+An em.json converted before is **not corrected by itself**. With its GraphML at hand,
+``api.yed_label_plan`` lists the edges that came in by the style against the label, and changes
+nothing; ``api.apply_yed_label_plan`` applies the plan, or the edges chosen; an edge that a
+person has given another type since, or stated as their own, is in ``kept`` and is not touched.
+
+.. code-block:: python
+
+   plan = api.yed_label_plan(graph, open("study.graphml", "rb").read())
+   print(plan["counts"])
+   done = api.apply_yed_label_plan(graph, plan)      # or edges=[...]
+   api.undo_reconcile(graph, done)
+
+The plan does not write the epochs again: a unit that a ``changed_from`` had closed keeps the
+survivals it has in the file, while a new import of the GraphML gives it the default ones.
 
 Nothing Is Lost in Silence
 --------------------------

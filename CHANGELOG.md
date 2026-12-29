@@ -5,6 +5,17 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The label of a yEd line is read** (MICRO-LAB1, decision of E.D., 29 December 2026; connections 1.6.94;
+  docs `docs/s3dgraphy_import_export.rst`, What Is Written on a yEd Line). (1) **Changed**: the GraphML importer
+  takes the relation written on a line, when `s3dgraphy.rapporti` knows it, before the style of the line: «si
+  lega a», that the EM palette draws as a plain line without arrows, is `bonded_to` and no longer `is_after`. When
+  label and style do not agree the label is followed, with a warning that gives both readings; when the rules do not
+  admit the relation the connection is generic and asks for it. `sync.yed_rapporti_policy` reads the lines the
+  same way. (2) **Changed**: `yed_line` is kept on every edge whose line has a label, and the exporter and the
+  patcher write the label again. (3) New `api.yed_label_plan` and `api.apply_yed_label_plan`
+  (`s3dgraphy.yed_labels`): the edges of a graph converted before that came in by the style against the label, and
+  their correction, all or some, that `api.undo_reconcile` takes back. Nothing is corrected by itself.
+  `tests/test_lab1_letichetta_della_linea_si_legge.py`.
 - **The generic connections are reconciled** (MICRO-GEN1, decision of E.D., 28 December 2026; connections
   1.6.93, em.json specification, Editor's Draft 1.2, §2.1; docs `docs/s3dgraphy_import_export.rst`, Reconciling
   the Generic Connections). A `generic_connection` is a waiting state, with no new sign in the language.
