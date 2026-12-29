@@ -1420,6 +1420,8 @@ class RDFExporter:
     # ── graph-level serialization ───────────────────────────────────────────
 
     def _serialize_graph(self, g: S3DGraph, ctx) -> None:
+        from .. import undeclared
+        undeclared.warn(undeclared.undeclared_data(g))
         # `publish` is a dissemination surface, so the dead are dropped ONCE
         # here — before nodes, before edges, before the belief post-pass, which
         # all read `g` and would otherwise each need their own filter.

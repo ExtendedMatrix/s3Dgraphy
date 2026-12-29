@@ -178,7 +178,8 @@ def test_the_earth_is_su051_with_its_paradata(tg):
     g, names, by, warns = tg
     # MICRO-RS1 (4 Dec 2026): the cantiere's two tilesets carry their address
     # on the RM too — read away at load, one line; nothing else is said
-    assert not [w for w in warns if not w.startswith("RM address:")]
+    # MICRO-PYA1: the file's undeclared data keys are said, not judged here
+    assert not [w for w in warns if not w.startswith(("RM address:", "DATI NON DICHIARATI"))]
     earth = g.find_node_by_id(by["SU051"])
     assert "unnumbered" not in (earth.data or {})
     assert not any(n.startswith("US non numerata") for n in by)

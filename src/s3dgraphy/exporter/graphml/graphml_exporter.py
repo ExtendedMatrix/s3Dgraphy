@@ -126,6 +126,8 @@ class GraphMLExporter:
         self.graph, hidden = live_view(self.graph, surface="graphml")
         # before the synthetic diamonds: what the caller's graph holds
         own_nodes, own_edges = list(self.graph.nodes), list(self.graph.edges)
+        from ... import undeclared
+        undeclared.warn(undeclared.undeclared_data(self.graph))
         self.report.choice("removed", hidden.nodes + hidden.edges)
         if hidden.total:
             logger.debug(f"  [dissemination] left out {hidden.nodes} removed nodes, "

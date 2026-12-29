@@ -431,6 +431,7 @@ def parse_container(doc: Dict[str, Any], *,
         warnings.extend(graph_warnings)
         _say_unknown(unknown, header, profiles, warnings)
         from .reconcile import notice
+        warnings.extend(_say_undeclared([graph]))
         waiting = notice([graph])
         if waiting:
             warnings.append(waiting)
@@ -562,14 +563,23 @@ def parse_container(doc: Dict[str, Any], *,
     container.set_aside = copy.deepcopy(apart)
     _say_unknown(unknown, header, profiles, warnings)
     from .reconcile import notice
-    waiting = notice([*container.graphs.values(), container.shelf, container.corpus,
-                      container.periodizations])
+    everyone = [*container.graphs.values(), container.shelf, container.corpus,
+                container.periodizations]
+    warnings.extend(_say_undeclared(everyone))
+    waiting = notice(everyone)
     if waiting:
         warnings.append(waiting)
     said = aside.sentence(was_aside)
     if said:
         warnings.append(said)
     return container, warnings
+
+
+def _say_undeclared(graphs: List[Any]) -> List[str]:
+    """MICRO-PYA1 · one warning for the file, its graphs together."""
+    from .undeclared import joined, sentence, undeclared_data
+    said = sentence(joined(undeclared_data(g) for g in graphs if g is not None))
+    return [said] if said else []
 
 
 def _keep_document(doc: Dict[str, Any], unknown: Any) -> Dict[str, Any]:

@@ -314,6 +314,10 @@ def build_emjson(graph: Graph, layout: Optional[Dict[str, Any]] = None) -> Dict[
     trim_unit_names(graph, when="save")
     nodes: List[Dict[str, Any]] = [_node_payload(n) for n in graph.nodes]
     edges: List[Dict[str, Any]] = [_edge_payload(e) for e in graph.edges]
+    # MICRO-PYA1 · the data keys the datamodel does not declare are written,
+    # and said
+    from .. import undeclared
+    undeclared.warn(undeclared.undeclared_in_payloads(nodes))
     # D1 (E.D., 4 Oct 2026) · the LEVEL of a version is computed from its chain
     # and written only here, when the graph leaves, for whoever reads one
     # resource alone; the importer computes it again and compares

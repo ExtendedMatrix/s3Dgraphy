@@ -640,7 +640,9 @@ def parse_emjson(doc: Dict[str, Any], *,
 
     if alone:
         from ..reconcile import notice
+        from ..undeclared import sentence, undeclared_data
         warnings.extend(s for s in (
+            sentence(undeclared_data(graph)),
             unknown.sentence(unknown.authors(header.get("profiles"))),
             unknown.refused_sentence(), notice([graph]), aside.sentence([was_aside])) if s)
     return graph, warnings
