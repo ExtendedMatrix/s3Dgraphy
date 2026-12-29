@@ -8,8 +8,9 @@ out.
 ## Read this first
 
 > **The DTC profile is a usage profile of CRMdig. It introduces zero classes and
-> zero properties of its own. Its RDF projection is entirely CRMdig, with a
-> parallel PROV-O projection, and its declared status is
+> zero properties of its own. Its RDF projection is CRMdig (and plain CIDOC CRM
+> where CRMdig has no property between two objects), with a parallel PROV-O
+> projection, and its declared status is
 > `profile-DTC-ECHOES`.**
 
 This has to be stated at the top, and stated flatly, because it is the first
@@ -21,7 +22,7 @@ an accident of implementation.
 
 The measurement behind the claim: the DTC node types declare `em_extension.uri`
 values that point straight at `crmdig:D7`, `crmdig:D12` and `crmdig:D8`; the four
-chain edges map to `crmdig:L10`, `L11`, `L21` and `L12`; and no `em:` term is
+chain edges map to `crmdig:L10`, `L11`, `L12` and `crm:P67`; and no `em:` term is
 declared or emitted anywhere in the profile.
 
 Contrast with {doc}`crmem`, which *is* an extension and says why for each of its
@@ -70,8 +71,15 @@ on purpose: it is not a step of the chain.
 |---|---|---|---|
 | `dtc_had_input` | event → resource | `crmdig:L10_had_input` | `prov:used` |
 | `dtc_had_output` | event → resource | `crmdig:L11_had_output` | `prov:generated` |
-| `dtc_derived_from` | resource → resource | `crmdig:L21_used_as_derivation_source` | `prov:wasDerivedFrom` |
+| `dtc_derived_from` | resource → resource | *(none)*; `crm:P67_refers_to` | `prov:wasDerivedFrom` |
 | `dtc_happened_on_device` | event → device | `crmdig:L12_happened_on_device` | *(none, deliberately)* |
+
+`dtc_derived_from` runs between two objects, and CRMdig has no property for that:
+`crmdig:L21_used_as_derivation_source` starts from an event
+(`D3_Formal_Derivation`). The derivation is said by PROV-O, and `crm:P67_refers_to`
+is what a reader of the CRM alone gets. `was_revision_of` leaves the same way, with
+`prov:wasRevisionOf`. Until connections 1.6.91 both left as L21, and such a file is
+still read; P67 alone between two resources is a reference, not a derivation.
 
 `dtc_had_input` also accepts another event as its target, so a declared
 derivation can name a whole acquisition as its input — one edge instead of five

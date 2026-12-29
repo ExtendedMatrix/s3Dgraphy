@@ -5,6 +5,19 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The periodizations leave with the project, and two links say what they mean** (MICRO-CID4, decisions of
+  E.D., 28 December 2026, 17:04; connections 1.6.92; docs `docs/s3dgraphy_import_export.rst`, Periodizations
+  in RDF, `docs/crmem.rst`, `docs/dtc-profile.md`). (1) **Changed**: `api.container_to_ttl` also writes the
+  periodizations, each as a graph of its own; the triples of the studies do not change. `api.project_ttl`,
+  `project_ttl_with_report` and `RDFExporter.export_single_graph` take `container=` and write with the study
+  the periodizations it uses (`s3dgraphy.periodization.used_periodizations`: a dated thing falls in a horizon,
+  or the study names one); without it they write the study alone, as before. `emjson_to_ttl` and the
+  `project-ttl` command do it by themselves. (2) The importer recognises a periodization, gives it the marker
+  back and joins them in one member, that `list_periodizations` reads; new `api.ttl_to_container` and
+  `RDFImporter.parse_container`. Which one is active and `enabled` stay out of RDF, like the colour.
+  (3) **Changed**: `dtc_derived_from` and `was_revision_of` leave as `prov:wasDerivedFrom` and
+  `prov:wasRevisionOf` with `crm:P67_refers_to` beside, no longer with `crmdig:L21`, whose domain is an
+  event; an RDF written before is still read. `tests/test_cid4_periodizzazioni_e_due_legami.py`.
 - **A survival towards an epoch without dates holds, and a note knows its file** (MICRO-COL12, decisions of
   E.D., 28 December 2026, 17:04; node datamodel 1.6.107, em.json specification, Editor's Draft 1.2, §2.7;
   docs `docs/s3dgraphy_core_concepts.rst`, Instance Chains and Working Notes). (1) **Changed**: a

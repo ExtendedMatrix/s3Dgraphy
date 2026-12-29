@@ -5,7 +5,7 @@ was_revision_of
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.107, connections 1.6.91) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.107, connections 1.6.92) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *A RESOURCE is a REVISION of an earlier resource (E.D.*
 
@@ -23,7 +23,7 @@ was_revision_of
    * - Target
      - :ref:`ResourceNode <type-ResourceNode>`, :ref:`TranslationNode <type-TranslationNode>`
    * - CIDOC
-     - ``crmdig:L21_used_as_derivation_source · prov:wasRevisionOf``
+     - ``crm:P67_refers_to · prov:wasRevisionOf``
 
 Description
 -----------

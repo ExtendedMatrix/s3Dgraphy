@@ -5,7 +5,7 @@ dtc_derived_from
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.107, connections 1.6.91) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.107, connections 1.6.92) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *DTC chain: the produced RESOURCE (ResourceNode) was derived from an acquisition (DTCInput) — the direct provenance shortcut alongside the process.*
 
@@ -23,7 +23,7 @@ dtc_derived_from
    * - Target
      - :ref:`ResourceNode <type-ResourceNode>`, :ref:`ResourceFileNode <type-ResourceFileNode>`
    * - CIDOC
-     - ``crmdig:L21_used_as_derivation_source · prov:wasDerivedFrom``
+     - ``crm:P67_refers_to · prov:wasDerivedFrom``
 
 Description
 -----------

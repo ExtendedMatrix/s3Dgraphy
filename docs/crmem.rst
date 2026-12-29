@@ -194,9 +194,9 @@ non-observed, as a virtual unit is. Everything else stays outside:
   ``crm:P70i_is_documented_in`` a ``crm:E31_Document``: the web address when the
   source is one, else a document labelled with its text. The importer reads them
   back. The colour, the order and the ``enabled`` flag are of the screen and stay
-  in the em.json. The periodizations are a member of their own of the container:
-  ``project_ttl`` writes the graph it is given, and ``container_to_ttl`` does not
-  add them to the study graphs.
+  in the em.json. Each periodization leaves as a graph of its own, with the
+  project and with a study that uses it (:doc:`s3dgraphy_import_export`,
+  Periodizations in RDF).
 
 The paradata triad is why **CRMinf is a formal dependency of CRMem** and not
 merely a neighbour: three CRMem classes are declared directly beneath three

@@ -842,6 +842,32 @@ The combination of GraphML import (with UUID slipback) and GraphML export enable
    exporter = GraphMLExporter(graph)
    exporter.export("site_data_processed.graphml")
 
+Periodizations in RDF
+---------------------
+
+The periodizations are shared by the studies of a project, so each leaves as a named
+graph of its own, ``<base>/graph/periodizations/<periodization id>``, and the triples of
+the studies do not change:
+
+.. code-block:: python
+
+   api.container_to_ttl(container, "project.ttl")            # every periodization
+   api.project_ttl(graph, container=container)               # those this study uses
+   container, warnings = api.ttl_to_container("project.ttl")  # and back
+
+A study **uses** a periodization when one of its dated things falls in a horizon (the
+overlap rule of :mod:`s3dgraphy.periodization`), or when it names the periodization or a
+horizon (``used_periodizations``). ``container=`` also takes the periodizations member
+alone; without it ``project_ttl`` writes the study only. What is tied to a periodization
+by an edge (an author) goes with it; a horizon in no periodization is counted in the
+report.
+
+The importer gives the marker ``em_collection`` back to a graph that holds a periodization
+and nothing of a study, and joins them in one member, last in the list of
+``RDFImporter.parse``. They are never poured into the study of ``into_graph``. Which
+periodization is active, which horizons are enabled and their colours are not in RDF. The
+documentation member of the project (``Container.corpus``) is not written.
+
 Future Export Formats
 ---------------------
 
