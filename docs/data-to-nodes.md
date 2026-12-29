@@ -71,3 +71,21 @@ said (`s3dgraphy.undeclared`): only the person who owns the graph takes it out.
   `is_in_horizon` is in the em.json, and not yet in the Turtle.
 - A declared horizon that names no horizon of the periodizations stays a field of the
   record, as it is written.
+
+## The value and its reason
+
+A property keeps its value in `data.value` and, for yEd and the older readers,
+repeats it in `description`. When the description says something else, it is the
+reason of the value, and it stays (MICRO-LOS1):
+
+| written | `data.value` | `description` |
+|---|---|---|
+| in the file | `1400` | `1400 — Set by the office: to be checked.` |
+| the value becomes 1450 | `1450` | `1450 — Set by the office: to be checked.` |
+| the description becomes another text | `1450` | the new text |
+| the description is a bare number, 1500, over a reason | `1500` | the reason stays |
+
+The value a description begins with is followed only when a dash (`—`) parts it
+from the reason. A bare number that disagrees with the value when the file is
+opened is an old copy: `value` wins. `PropertyNode.own_text()` gives the reason,
+or an empty text when the description only repeats the value.

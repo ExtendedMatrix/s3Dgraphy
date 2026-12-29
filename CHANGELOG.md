@@ -5,6 +5,20 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **Opening an em.json and saving it takes away no word a person wrote** (MICRO-LOS1, E.D., 29 December 2026; docs
+  `docs/data-to-nodes.md`, The value and its reason; no datamodel change). (1) **Changed**: a property whose
+  `description` says something else than its `value` («1400 — Data messa d'ufficio…», «post 180 d.C. (TPQ dal capitello
+  RSF1)») keeps both. Until now the description was overwritten with the value, for every property but `definition`.
+  A new value moves only the value the description begins with («1450 — Data messa d'ufficio…»); writing the reason does
+  not touch the value; a bare number that disagrees is still a stale mirror, and `value` wins. New
+  `PropertyNode.own_text()` and `write_reason()`; the reason travels in the GraphML side channel and in RDF. The
+  importers that overwrite a property, `em.write.set_property`, `terms.set_term` and `sampling.set_property` keep it too.
+  (2) **Fixed**: the name and the description of a `geo_position`, the `data.name` of an author named by its iD, the
+  `unit` of a spot height and the type `generic` of a semantic shape were lost on opening or saving. (3) **Fixed**: the
+  `rapporti` left in `node.data` by an older pyArchInit projector were dropped even when the file had no edge for them.
+  They become the relations when the file has none; in a file that has others, the text stays in the row and is counted.
+  Not changed: a separator in a unit's name is still replaced by `_` (MICRO-PX11).
+  `tests/test_los1_riaprire_senza_perdere.py`.
 - **The USD is documented, not hypothesized; what «first epoch» means** (MICRO-CID7, decisions of E.D., 29 December
   2026; docs `docs/crmem.rst`, The documentary unit; em.ttl 1.6.63, node datamodel 1.6.110, connections 1.6.96, qualia
   1.6.42; no term added, no IRI renamed). (1) **Changed**: `em:DocumentaryVirtualSU` is directly under
