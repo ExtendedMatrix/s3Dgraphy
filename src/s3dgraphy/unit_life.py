@@ -86,6 +86,17 @@ is born there: a ceiling destroyed in 410 is seen in the epoch 300–600. An
 event that begins exactly with an epoch leaves O out of that epoch. The same by
 ``changed_from`` and by a BR linked to the SE. Computed: no edge is written.
 
+**An epoch without dates** (E.D., MICRO-COL12, 28 Dec 2026, 17:04): the rule
+cannot reach it, so a ``survive_in_epoch`` written towards it is the only word
+there is, and it holds: the epoch is one the unit lives in, last in the list
+(where it falls is not known), and the survival is neither contradicting nor
+redundant — «Pulisci» leaves it. Unless the order of the epochs denies it
+(:func:`_denied`): the unit ended in the epoch it was born in, the epoch is the
+one the newer unit is born in, or the bounds the epoch does have — an end, the
+dates of its mother — put it before the birth or after the end. Where the order
+is not known, what is written holds. No date is made up; between epochs with
+dates nothing changes.
+
 The epochs are ordered by their start (the swimlane getters of the resolver); an epoch
 belongs to the life when it begins between the birth and the end epoch; a
 mother epoch (``has_sub_epoch``) belongs to it when one of its daughters does.
@@ -126,6 +137,17 @@ def _starts_ends(graph, ix: EdgeIndex):
                 store[nid] = float(v)
     ix._epoch_bounds = (starts, ends)
     return starts, ends
+
+
+def _undated_bounds(graph, epoch: str, ix: EdgeIndex):
+    """``(earliest start, latest end)`` of an epoch without a start, as far as
+    the graph says: its own end, the dates of its mother (``has_sub_epoch``).
+    None where nothing says it."""
+    cached = getattr(ix, "_epoch_intervals", None)
+    if cached is None:
+        cached = ix._epoch_intervals = graph.epoch_intervals()
+    iv = cached.get(epoch) or {}
+    return tuple(None if iv.get(k) is None else float(iv[k]) for k in ("start", "end"))
 
 
 def continuities_of(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> List[str]:
@@ -572,6 +594,31 @@ def _lives_in(epoch: str, succ: Dict[str, Any], until: Optional[float], starts, 
             or (until is not None and epoch in starts and starts[epoch] < until))
 
 
+def _denied(graph, unit_id: str, epoch: str, birth: Optional[str], succ: Optional[Dict[str, Any]],
+            until: Optional[float], end_epoch: Optional[str], end: Optional[float],
+            ix: EdgeIndex) -> bool:
+    """Does the order of the epochs deny a survival written towards ``epoch``,
+    which has no dates (MICRO-COL12)? Only what is known denies: with no bound
+    of the epoch and no closure in the birth epoch, it does not."""
+    starts, ends = _starts_ends(graph, ix)
+    low, high = _undated_bounds(graph, epoch, ix)
+    b0 = starts.get(birth)
+    if b0 is not None and high is not None and high <= b0:
+        return True                       # over before the unit is born
+    if succ is not None:
+        if epoch == succ["epoch"] and until is not None and not succ["together"]:
+            return False                  # the event falls in it: before it, the unit may be there
+        known = starts if low is None else {**starts, epoch: low}
+        return not _lives_in(epoch, succ, until, known, ends)
+    if any(_birth_of(ix, new, starts) == epoch for new in moves(graph, index=ix).get(unit_id, ())):
+        return True                       # there the newer unit is in its place
+    if end_epoch is not None and end_epoch == birth:
+        return True                       # closed in the epoch it is born in
+    top = starts.get(end_epoch)
+    return low is not None and ((end is not None and low >= end)
+                                or (until is None and top is not None and low > top))
+
+
 def _continuity_side(graph, unit_id: str, br: str, succ: Dict[str, Any], ix: EdgeIndex) -> str:
     """Where a continuity of the older unit falls against the beginning of the
     newer: ``before`` (it stands), ``after`` (it contradicts), ``same`` (one
@@ -605,6 +652,17 @@ def _continuity_side(graph, unit_id: str, br: str, succ: Dict[str, Any], ix: Edg
     return "after" if ref is not None and starts[ep] > ref else "same"
 
 
+def _closing_year(graph, unit_id: str, br: str, event, ix: EdgeIndex) -> Optional[float]:
+    """The year a continuity closes a unit in: its date, its event's, its cut's."""
+    date = _continuity_date(graph, br, ix)
+    if date is None and event is not None:
+        date = event[1]
+    if date is None:
+        cut = removal_cut_of(graph, unit_id, br, index=ix)
+        date = cut[1] if cut else None
+    return None if date is None else float(date)
+
+
 def closed_by(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Optional[str]:
     """What closes the life of a unit: its continuity (BR), or the unit that
     takes its place (``changed_from``); None for a unit nothing closes."""
@@ -635,7 +693,8 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
     ``epochs`` the epochs of the
     life, oldest first, mothers included. ``declared`` the ``survive_in_epoch``
     written on the unit; ``redundant`` those the rule implies; ``contradicting``
-    those it does not reach. ``end_value`` the year the life ends, for the
+    those it does not reach (towards an epoch without dates: only those the
+    order denies, MICRO-COL12). ``end_value`` the year the life ends, for the
     resolver (the continuity's date — or the date of the cut it is one act
     with —, else the end of its epoch; None for a unit still existing: its
     end is OPEN, it reaches today). ``end_kind`` ``dated`` (a dated
@@ -721,11 +780,13 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
     if not firsts:
         # a real unit with no birth: its survivals are its only word (alive
         # then — observed in a campaign), not contradicting (MICRO-LG3)
-        out["contradicting"] = [] if out["real"] else list(declared)
+        out["contradicting"] = [] if out["real"] else [d for d in declared if d in starts]
         if succ is not None:
             close_by_successor("viva")
-            out["contradicting"] = [d for d in declared if not out["real"]
-                                    or not _lives_in(d, succ, until, starts, ends)]
+            out["contradicting"] = [
+                d for d in declared
+                if (_denied(graph, unit_id, d, None, succ, until, None, None, ix) if d not in starts
+                    else not out["real"] or not _lives_in(d, succ, until, starts, ends))]
             return out
         # no birth, but a BR linked to a dated event: the end is known
         for b in brs:
@@ -788,21 +849,28 @@ def unit_life(graph, unit_id: str, *, index: Optional[EdgeIndex] = None) -> Dict
             event is None or end_epoch not in starts or starts[end_epoch] < event[1]):
         epochs.append(end_epoch)
     # a mother is there when a daughter is
-    mothers = {}
-    for e in ix.nodes:
-        for t in ix.targets(e, SUB):
-            mothers.setdefault(t, []).append(e)
-    grow = True
-    while grow:
-        grow = False
-        for eid in list(epochs):
-            for m in mothers.get(eid, ()):
-                if m not in epochs:
-                    epochs.append(m)
-                    grow = True
+    mothers = getattr(ix, "_mothers", None)
+    if mothers is None:                   # read once per index
+        mothers = ix._mothers = {}
+        for e in ix.nodes:
+            for t in ix.targets(e, SUB):
+                mothers.setdefault(t, []).append(e)
+
+    def with_mothers():
+        for eid in epochs:                # it grows while it is read
+            epochs.extend([m for m in mothers.get(eid, ()) if m not in epochs])
+
+    with_mothers()
+    out["redundant"] = [] if undated_lanes else [d for d in declared if d in epochs and d != birth]
+    if not undated_lanes:
+        # MICRO-COL12: towards an epoch without dates, what is written holds
+        # until the order of the epochs denies it; never redundant
+        end = _closing_year(graph, unit_id, br, event, ix) if br is not None and succ is None else None
+        epochs += [d for d in declared if d not in starts and d not in epochs
+                   and not _denied(graph, unit_id, d, birth, succ, until, end_epoch, end, ix)]
+        with_mothers()
     epochs.sort(key=lambda e: (starts.get(e, float("inf")), e))
     out["epochs"] = epochs
-    out["redundant"] = [] if undated_lanes else [d for d in declared if d in epochs and d != birth]
     out["contradicting"] = [] if undated_lanes else [d for d in declared if d not in epochs]
 
     def limit(e):

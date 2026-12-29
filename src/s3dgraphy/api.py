@@ -2622,22 +2622,26 @@ def note_boxes(graph: Graph) -> Dict[str, Dict[str, Any]]:
 
 
 def plan_notes_recovery(doc: EmJson, graphml: "str | bytes", *, graph_id: Optional[str] = None,
-                        include: "str | Iterable[str]" = ()) -> Dict[str, Any]:
+                        include: "str | Iterable[str]" = (), filename: Optional[str] = None
+                        ) -> Dict[str, Any]:
     """What :func:`recover_notes` would do, note by note, and ``boxes``: where
     each was drawn, beside which node of the study, as :func:`note_boxes`.
     Writes nothing. See :func:`s3dgraphy.notes_recovery.plan`."""
     from .notes_recovery import plan as _plan
-    return _plan(doc, graphml, graph_id=graph_id, include=include)
+    return _plan(doc, graphml, graph_id=graph_id, include=include, filename=filename)
 
 
 def recover_notes(doc: EmJson, graphml: "str | bytes", *, graph_id: Optional[str] = None,
-                  include: "str | Iterable[str]" = (), at: Optional[str] = None
+                  include: "str | Iterable[str]" = (), at: Optional[str] = None,
+                  filename: Optional[str] = None
                   ) -> Tuple[EmJson, Dict[str, Any]]:
     """The working notes of a GraphML, and nothing else of it, added to a copy
     of a study's em.json → ``(document, plan)``. Run again it adds nothing: the
-    study wins. See :func:`s3dgraphy.notes_recovery.recover`."""
+    study wins, and a note removed there does not come back. ``filename``: the
+    name of the GraphML, that the notes keep. See
+    :func:`s3dgraphy.notes_recovery.recover`."""
     from .notes_recovery import recover as _recover
-    return _recover(doc, graphml, graph_id=graph_id, include=include, at=at)
+    return _recover(doc, graphml, graph_id=graph_id, include=include, at=at, filename=filename)
 
 
 def _recover_notes_cli(args: Any) -> int:
@@ -2661,12 +2665,13 @@ def _recover_notes_cli(args: Any) -> int:
     try:
         with open(study, encoding="utf-8", newline="") as f:
             raw = f.read()
-        doc, report = recover_notes(json.loads(raw), sheet.read_bytes(), graph_id=args.graph,
+        before = json.loads(raw)
+        doc, report = recover_notes(before, sheet.read_bytes(), graph_id=args.graph, filename=sheet.name,
                                     include="all" if "all" in args.include else args.include)
     except (OSError, ValueError, SyntaxError) as exc:       # SyntaxError: XML that does not parse
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    write = out is not None and bool(report["counts"].get("add"))
+    write = out is not None and doc != before        # notes, or the list of those already taken
     if write:
         out.parent.mkdir(parents=True, exist_ok=True)
         tmp = out.with_name(out.name + ".part")
@@ -2677,7 +2682,8 @@ def _recover_notes_cli(args: Any) -> int:
         print(json.dumps(dict(report, output=str(out) if write else None), ensure_ascii=False, indent=2))
     else:
         print(format_plan(report, done=write))
-        print("\n" + (f"wrote {out}" if write else "nothing to add: no file written" if out is not None
+        only_list = " (no note added: only the list of those already taken)" if not report["counts"].get("add") else ""
+        print("\n" + (f"wrote {out}{only_list}" if write else "nothing to add: no file written" if out is not None
                       else "nothing written: this is what would be done (-o FILE to do it)"))
     return 0
 
@@ -2704,9 +2710,11 @@ def graph_to_graphml_with_report(graph: Graph, *, persist_auxiliary: bool = Fals
         tmp_path.unlink(missing_ok=True)
 
 
-def graphml_to_graph(graphml: "str | bytes", *, graph_id: str = "imported_graph"
-                     ) -> Tuple[Graph, List[str]]:
-    """Parse yEd GraphML into a Graph. Returns ``(graph, warnings)``."""
+def graphml_to_graph(graphml: "str | bytes", *, graph_id: str = "imported_graph",
+                     filename: Optional[str] = None) -> Tuple[Graph, List[str]]:
+    """Parse yEd GraphML into a Graph. Returns ``(graph, warnings)``.
+    ``filename``: the name of the file, that its notes keep in
+    ``data.imported_from`` (only its last part, never the path)."""
     from .graph import Graph as _Graph
     from .importer.import_graphml import GraphMLImporter
     data = graphml.encode("utf-8") if isinstance(graphml, str) else graphml
@@ -2715,7 +2723,7 @@ def graphml_to_graph(graphml: "str | bytes", *, graph_id: str = "imported_graph"
         tmp_path = Path(tmp.name)
     try:
         g = _Graph(graph_id=graph_id)
-        graph = GraphMLImporter(str(tmp_path), g).parse()
+        graph = GraphMLImporter(str(tmp_path), g, filename or "").parse()
         return graph, list(getattr(graph, "warnings", []) or [])
     finally:
         tmp_path.unlink(missing_ok=True)
@@ -2739,10 +2747,10 @@ def emjson_to_graphml_with_report(doc: EmJson):
     return graph_to_graphml_with_report(graph)
 
 
-def graphml_to_emjson(graphml: "str | bytes") -> EmJson:
+def graphml_to_emjson(graphml: "str | bytes", *, filename: Optional[str] = None) -> EmJson:
     """Convenience: parse GraphML → em.json document (layout=None; the client
     re-lays-out via em-core)."""
-    graph, _warnings = graphml_to_graph(graphml)
+    graph, _warnings = graphml_to_graph(graphml, filename=filename)
     return graph_to_emjson(graph)
 
 
@@ -2822,7 +2830,7 @@ def _conversion_report(graph: Graph, warnings: List[str],
     }
 
 
-def convert_graphml_to_emjson(graphml: "str | bytes"
+def convert_graphml_to_emjson(graphml: "str | bytes", *, filename: Optional[str] = None
                               ) -> Tuple[EmJson, Dict[str, Any]]:
     """GraphML → ``(em.json document, conversion report)``.
 
@@ -2837,7 +2845,7 @@ def convert_graphml_to_emjson(graphml: "str | bytes"
     and convert again. Nothing is guessed here.
     """
     data = graphml.encode("utf-8") if isinstance(graphml, str) else graphml
-    graph, warnings = graphml_to_graph(data)
+    graph, warnings = graphml_to_graph(data, filename=filename)
     return graph_to_emjson(graph), _conversion_report(graph, warnings, data)
 
 
@@ -5603,10 +5611,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         out_path.write_bytes(blob)
         print(out_path)
     elif args.op == "import-graphml":
-        print(json.dumps(graphml_to_emjson(Path(args.path).read_bytes())))
+        print(json.dumps(graphml_to_emjson(Path(args.path).read_bytes(), filename=Path(args.path).name)))
     elif args.op == "convert":
         src = Path(args.path)
-        doc, report = convert_graphml_to_emjson(src.read_bytes())
+        doc, report = convert_graphml_to_emjson(src.read_bytes(), filename=src.name)
         if args.output == "-":
             # Document on stdout, report on stderr, so the two can be piped
             # apart. Same serialisation as the file branch — a conversion must

@@ -82,6 +82,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from . import aside, crdt, foreign
 from .graph import REQUESTED_EDGE_TYPE, Graph
+from .notes import IMPORTED_NOTES, imported_notes
 
 #: The key that makes a document a container.
 GRAPHS_KEY = "graphs"
@@ -262,6 +263,11 @@ class Container:
     #: are not here as graphs; those of a graph stay with it
     #: (``graph.set_aside``, :mod:`s3dgraphy.aside`).
     set_aside: Dict[str, Any] = field(default_factory=dict)
+    #: MICRO-COL12 (E.D., 28 Dec 2026) · the ids of the notes already taken from
+    #: a GraphML, those deleted since included (``imported_notes`` in the file,
+    #: :data:`s3dgraphy.notes.IMPORTED_NOTES`). A graph just imported has its
+    #: own (``graph.imported_notes``); the file has one list for all.
+    imported_notes: List[str] = field(default_factory=list)
     #: the count of what the reading met and does not know
     #: (:class:`s3dgraphy.foreign.Unknown`), for a panel that lists it
     unknown: Any = None
@@ -415,6 +421,7 @@ def parse_container(doc: Dict[str, Any], *,
     profiles, profiles_missing = _activate_profiles(header, warnings)
     unknown = foreign.Unknown()
     kept = _keep_document(doc, unknown)
+    kept["imported_notes"] = imported_notes(doc)
 
     if not is_container(doc):
         # LEGACY single-graph: read it with the reader that has always read it,
@@ -567,6 +574,8 @@ def _keep_document(doc: Dict[str, Any], unknown: Any) -> Dict[str, Any]:
                 aside.SET_ASIDE_KEY):
         if doc.get(key) is not None and not isinstance(doc[key], dict):
             extra[key] = doc[key]
+    if doc.get(IMPORTED_NOTES) is not None and not isinstance(doc[IMPORTED_NOTES], list):
+        extra[IMPORTED_NOTES] = doc[IMPORTED_NOTES]
     unknown.sections.extend(extra)
     vocabularies: Dict[str, Any] = {}
     if isinstance(doc.get(VOCABULARIES_KEY), dict):
@@ -728,6 +737,10 @@ def build_container(container: Container) -> Dict[str, Any]:
                           + list(container.set_aside.items()))
     if apart:
         doc[aside.SET_ASIDE_KEY] = apart
+    # MICRO-COL12 · the notes already taken from a GraphML, one list for the file
+    taken = imported_notes(container, *(g for _i, g in members))
+    if taken:
+        doc[IMPORTED_NOTES] = taken
     # MICRO-EXT1 · …and what was not understood goes back as it was
     foreign.put_back(graphs, container.unread_members)
     return foreign.put_back(doc, container.foreign)
@@ -1177,6 +1190,9 @@ def _merge_graph_into(target: Graph, incoming: Graph, report: MergeReport) -> No
         report.added_edges += 1
     _fold_foreign(target, incoming)
     aside.fold_graphs(target, incoming)
+    taken = imported_notes(target, incoming)
+    if taken:
+        target.imported_notes = taken
 
 
 def _fold_foreign(mine: Any, theirs: Any) -> None:
@@ -1343,6 +1359,7 @@ def _merge_unread(container: Container, other: Container, report: MergeReport) -
     foreign.fold(container.foreign, other.foreign)
     container.set_aside = aside.section([*container.set_aside.items(),
                                          *other.set_aside.items()])
+    container.imported_notes = imported_notes(container, other)
     from .terms import with_unread
     container.vocabularies_unread = with_unread(container.vocabularies_unread,
                                                 other.vocabularies_unread)
@@ -1367,6 +1384,7 @@ def apart_from_graphs(loaded: Container, before: Optional[Container] = None) -> 
         layouts=dict(loaded.layouts), foreign=copy.deepcopy(loaded.foreign),
         unread_members=dict(loaded.unread_members),
         set_aside=copy.deepcopy(loaded.set_aside),
+        imported_notes=list(loaded.imported_notes),
         vocabularies_unread=copy.deepcopy(loaded.vocabularies_unread))
     if before is None:
         return apart

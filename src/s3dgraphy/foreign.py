@@ -30,7 +30,7 @@ GRAPH_KEYS = frozenset({"graph_id", "name", "description", "data", "nodes",
                         "edges", "links", "code", "code_proposed", "layout"})
 DOCUMENT_KEYS = frozenset({"header", "graph", "graphs", "active_graph_id",
                            "layout", "version", "presentation", "vocabularies",
-                           "set_aside"})
+                           "set_aside", "imported_notes"})
 
 
 def node_type_known(node_type: Any) -> bool:

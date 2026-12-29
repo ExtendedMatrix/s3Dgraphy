@@ -29,7 +29,7 @@ def _datamodel():
 
 def test_the_datamodel_declares_it_with_its_mapping():
     dm = _datamodel()
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.106"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.107"
     p = dm["reference_nodes"]["ResourceNode"]["properties"]["origin_site"]
     assert p["kind"] == "node_element"
     assert p["em_json"] == "data.origin_site"

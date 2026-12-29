@@ -1,0 +1,2148 @@
+{
+ "about": "MICRO-COL12 (E.D. 28 Dec 2026): a survival written towards an epoch without dates holds until the order of the epochs denies it; the epochs without dates are last in `epochs`. Written by make_undated_epochs_parity.py.",
+ "cases": [
+  {
+   "name": "still existing: the epoch written is lived, neither redundant nor contradicting",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_today",
+      "source": "US1",
+      "target": "today",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "still_existing",
+    "epochs": [
+     "roman",
+     "late",
+     "today",
+     "dark"
+    ],
+    "declared": [
+     "dark",
+     "today"
+    ],
+    "redundant": [
+     "today"
+    ],
+    "contradicting": []
+   }
+  },
+  {
+   "name": "not written: nobody says it was there",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_today",
+      "source": "US1",
+      "target": "today",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "still_existing",
+    "epochs": [
+     "roman",
+     "late",
+     "today"
+    ],
+    "declared": [
+     "today"
+    ],
+    "redundant": [
+     "today"
+    ],
+    "contradicting": []
+   }
+  },
+  {
+   "name": "two epochs without dates, one written",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_medieval",
+      "source": "US1",
+      "target": "medieval",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "still_existing",
+    "epochs": [
+     "roman",
+     "late",
+     "today",
+     "medieval"
+    ],
+    "declared": [
+     "medieval"
+    ],
+    "redundant": [],
+    "contradicting": []
+   }
+  },
+  {
+   "name": "a virtual unit: nothing it says of its order denies it",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "USVs",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_late",
+      "source": "US1",
+      "target": "late",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "birth_only",
+    "epochs": [
+     "roman",
+     "dark"
+    ],
+    "declared": [
+     "dark",
+     "late"
+    ],
+    "redundant": [],
+    "contradicting": [
+     "late"
+    ]
+   }
+  },
+  {
+   "name": "closed by a continuity in a later epoch: the order is not known, it holds",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1_br",
+      "node_type": "BR",
+      "name": "US1_br",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_br_is_after_US1",
+      "source": "US1_br",
+      "target": "US1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "US1_br_has_first_epoch_late",
+      "source": "US1_br",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "ended_undated",
+    "epochs": [
+     "roman",
+     "late",
+     "dark"
+    ],
+    "declared": [
+     "dark"
+    ],
+    "redundant": [],
+    "contradicting": []
+   }
+  },
+  {
+   "name": "closed by a continuity in the epoch it is born in: denied",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1_br",
+      "node_type": "BR",
+      "name": "US1_br",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_late",
+      "source": "US1",
+      "target": "late",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_br_is_after_US1",
+      "source": "US1_br",
+      "target": "US1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "US1_br_has_first_epoch_roman",
+      "source": "US1_br",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "ended_undated",
+    "epochs": [
+     "roman"
+    ],
+    "declared": [
+     "dark",
+     "late"
+    ],
+    "redundant": [],
+    "contradicting": [
+     "dark",
+     "late"
+    ]
+   }
+  },
+  {
+   "name": "closed by a dated continuity in the epoch it is born in: denied",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1_br",
+      "node_type": "BR",
+      "name": "US1_br",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1_br_end",
+      "node_type": "property",
+      "name": "US1_br_end",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_end",
+       "value": 250
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_br_is_after_US1",
+      "source": "US1_br",
+      "target": "US1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "US1_br_has_first_epoch_roman",
+      "source": "US1_br",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_br_has_property_US1_br_end",
+      "source": "US1_br",
+      "target": "US1_br_end",
+      "edge_type": "has_property"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "ended",
+    "epochs": [
+     "roman"
+    ],
+    "declared": [
+     "dark"
+    ],
+    "redundant": [],
+    "contradicting": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "name": "moved: the newer born in a later dated epoch, it holds",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1b",
+      "node_type": "US",
+      "name": "US1b",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_today",
+      "source": "US1",
+      "target": "today",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1b_has_first_epoch_late",
+      "source": "US1b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1b_changed_from_US1",
+      "source": "US1b",
+      "target": "US1",
+      "edge_type": "changed_from"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "moved",
+    "epochs": [
+     "roman",
+     "dark"
+    ],
+    "declared": [
+     "dark",
+     "today"
+    ],
+    "redundant": [],
+    "contradicting": [
+     "today"
+    ]
+   }
+  },
+  {
+   "name": "moved in the epoch it is born in: denied",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1b",
+      "node_type": "US",
+      "name": "US1b",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1b_has_first_epoch_roman",
+      "source": "US1b",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1b_changed_from_US1",
+      "source": "US1b",
+      "target": "US1",
+      "edge_type": "changed_from"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "moved_undated",
+    "epochs": [
+     "roman"
+    ],
+    "declared": [
+     "dark"
+    ],
+    "redundant": [],
+    "contradicting": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "name": "the newer is born in the epoch without dates: denied there",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1b",
+      "node_type": "US",
+      "name": "US1b",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_medieval",
+      "source": "US1",
+      "target": "medieval",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1b_has_first_epoch_dark",
+      "source": "US1b",
+      "target": "dark",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1b_changed_from_US1",
+      "source": "US1b",
+      "target": "US1",
+      "edge_type": "changed_from"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "still_existing",
+    "epochs": [
+     "roman",
+     "late",
+     "today",
+     "medieval"
+    ],
+    "declared": [
+     "dark",
+     "medieval"
+    ],
+    "redundant": [],
+    "contradicting": [
+     "dark"
+    ]
+   }
+  },
+  {
+   "name": "a dated event closes it: it holds",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1b",
+      "node_type": "US",
+      "name": "US1b",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "quake",
+      "node_type": "SE",
+      "name": "quake",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "quake_start",
+      "node_type": "property",
+      "name": "quake_start",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 410
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1b_has_first_epoch_late",
+      "source": "US1b",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1b_changed_from_US1",
+      "source": "US1b",
+      "target": "US1",
+      "edge_type": "changed_from"
+     },
+     {
+      "id": "quake_has_property_quake_start",
+      "source": "quake",
+      "target": "quake_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "quake_is_after_US1",
+      "source": "quake",
+      "target": "US1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "US1b_is_after_quake",
+      "source": "US1b",
+      "target": "quake",
+      "edge_type": "is_after"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "moved",
+    "epochs": [
+     "roman",
+     "late",
+     "dark"
+    ],
+    "declared": [
+     "dark"
+    ],
+    "redundant": [],
+    "contradicting": []
+   }
+  },
+  {
+   "name": "a continuity linked to a dated event: it holds",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1_br",
+      "node_type": "BR",
+      "name": "US1_br",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "quake",
+      "node_type": "SE",
+      "name": "quake",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "quake_start",
+      "node_type": "property",
+      "name": "quake_start",
+      "description": "",
+      "data": {
+       "property_type": "absolute_time_start",
+       "value": 410
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_br_is_after_US1",
+      "source": "US1_br",
+      "target": "US1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "US1_br_has_first_epoch_late",
+      "source": "US1_br",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "quake_has_property_quake_start",
+      "source": "quake",
+      "target": "quake_start",
+      "edge_type": "has_property"
+     },
+     {
+      "id": "US1_br_generic_connection_quake",
+      "source": "US1_br",
+      "target": "quake",
+      "edge_type": "generic_connection"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "ended",
+    "epochs": [
+     "roman",
+     "late",
+     "dark"
+    ],
+    "declared": [
+     "dark"
+    ],
+    "redundant": [],
+    "contradicting": []
+   }
+  },
+  {
+   "name": "the mother is dated, and begins after the end: denied",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "phase",
+      "node_type": "EpochNode",
+      "name": "phase",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1_br",
+      "node_type": "BR",
+      "name": "US1_br",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_phase",
+      "source": "US1",
+      "target": "phase",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "today_has_sub_epoch_phase",
+      "source": "today",
+      "target": "phase",
+      "edge_type": "has_sub_epoch"
+     },
+     {
+      "id": "US1_br_is_after_US1",
+      "source": "US1_br",
+      "target": "US1",
+      "edge_type": "is_after"
+     },
+     {
+      "id": "US1_br_has_first_epoch_late",
+      "source": "US1_br",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "ended_undated",
+    "epochs": [
+     "roman",
+     "late"
+    ],
+    "declared": [
+     "phase"
+    ],
+    "redundant": [],
+    "contradicting": [
+     "phase"
+    ]
+   }
+  },
+  {
+   "name": "the mother is dated, and is within the life: it holds",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "phase",
+      "node_type": "EpochNode",
+      "name": "phase",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_phase",
+      "source": "US1",
+      "target": "phase",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "late_has_sub_epoch_phase",
+      "source": "late",
+      "target": "phase",
+      "edge_type": "has_sub_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "still_existing",
+    "epochs": [
+     "roman",
+     "late",
+     "today",
+     "phase"
+    ],
+    "declared": [
+     "phase"
+    ],
+    "redundant": [],
+    "contradicting": []
+   }
+  },
+  {
+   "name": "the mother is dated, and ends before the birth: denied",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "phase",
+      "node_type": "EpochNode",
+      "name": "phase",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_late",
+      "source": "US1",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_phase",
+      "source": "US1",
+      "target": "phase",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "roman_has_sub_epoch_phase",
+      "source": "roman",
+      "target": "phase",
+      "edge_type": "has_sub_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "late",
+    "status": "still_existing",
+    "epochs": [
+     "late",
+     "today"
+    ],
+    "declared": [
+     "phase"
+    ],
+    "redundant": [],
+    "contradicting": [
+     "phase"
+    ]
+   }
+  },
+  {
+   "name": "only the end is known, and it is before the birth: denied",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "old",
+      "node_type": "EpochNode",
+      "name": "old",
+      "description": "",
+      "data": {
+       "end_time": 200
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_late",
+      "source": "US1",
+      "target": "late",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_old",
+      "source": "US1",
+      "target": "old",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "late",
+    "status": "still_existing",
+    "epochs": [
+     "late",
+     "today"
+    ],
+    "declared": [
+     "old"
+    ],
+    "redundant": [],
+    "contradicting": [
+     "old"
+    ]
+   }
+  },
+  {
+   "name": "only the end is known, after the birth: it holds",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "old",
+      "node_type": "EpochNode",
+      "name": "old",
+      "description": "",
+      "data": {
+       "end_time": 500
+      }
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_roman",
+      "source": "US1",
+      "target": "roman",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_old",
+      "source": "US1",
+      "target": "old",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "roman",
+    "status": "still_existing",
+    "epochs": [
+     "roman",
+     "late",
+     "today",
+     "old"
+    ],
+    "declared": [
+     "old"
+    ],
+    "redundant": [],
+    "contradicting": []
+   }
+  },
+  {
+   "name": "born in an epoch without dates: every survival holds, as before",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_has_first_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "has_first_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_late",
+      "source": "US1",
+      "target": "late",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_medieval",
+      "source": "US1",
+      "target": "medieval",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": "dark",
+    "status": "still_existing",
+    "epochs": [
+     "late",
+     "dark",
+     "medieval"
+    ],
+    "declared": [
+     "late",
+     "medieval"
+    ],
+    "redundant": [],
+    "contradicting": []
+   }
+  },
+  {
+   "name": "no birth epoch, a real unit: its only word",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "US",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_survive_in_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_late",
+      "source": "US1",
+      "target": "late",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": null,
+    "status": "undated",
+    "epochs": [],
+    "declared": [
+     "dark",
+     "late"
+    ],
+    "redundant": [],
+    "contradicting": []
+   }
+  },
+  {
+   "name": "no birth epoch, a virtual unit: the epoch without dates is not contradicted",
+   "graph": {
+    "graph_id": "g1",
+    "name": "g",
+    "nodes": [
+     {
+      "id": "roman",
+      "node_type": "EpochNode",
+      "name": "roman",
+      "description": "",
+      "data": {
+       "start_time": -100,
+       "end_time": 300
+      }
+     },
+     {
+      "id": "late",
+      "node_type": "EpochNode",
+      "name": "late",
+      "description": "",
+      "data": {
+       "start_time": 300,
+       "end_time": 600
+      }
+     },
+     {
+      "id": "today",
+      "node_type": "EpochNode",
+      "name": "today",
+      "description": "",
+      "data": {
+       "start_time": 1900,
+       "end_time": 2100
+      }
+     },
+     {
+      "id": "dark",
+      "node_type": "EpochNode",
+      "name": "dark",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "medieval",
+      "node_type": "EpochNode",
+      "name": "medieval",
+      "description": "",
+      "data": {}
+     },
+     {
+      "id": "US1",
+      "node_type": "USVs",
+      "name": "US1",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [
+     {
+      "id": "US1_survive_in_epoch_dark",
+      "source": "US1",
+      "target": "dark",
+      "edge_type": "survive_in_epoch"
+     },
+     {
+      "id": "US1_survive_in_epoch_late",
+      "source": "US1",
+      "target": "late",
+      "edge_type": "survive_in_epoch"
+     }
+    ]
+   },
+   "ask": "US1",
+   "expect": {
+    "birth": null,
+    "status": "undated",
+    "epochs": [],
+    "declared": [
+     "dark",
+     "late"
+    ],
+    "redundant": [],
+    "contradicting": [
+     "late"
+    ]
+   }
+  }
+ ]
+}

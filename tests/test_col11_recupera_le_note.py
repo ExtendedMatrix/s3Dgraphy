@@ -43,6 +43,7 @@ def make_study(sheet=SHEET):
         g.remove_node(n.node_id)
     g.warnings.clear()
     doc = json.loads(json.dumps(api.container_to_emjson(api.container_of(g))))
+    doc.pop("imported_notes", None)                       # nor the list of MICRO-COL12
     doc["version"] = {"number": 3, "id": content_digest(doc), "modified_at": "2026-10-01T00:00:00Z"}
     return doc
 
@@ -89,12 +90,15 @@ def test_only_the_notes_are_added(doc):
     # a content that changes is a new version of the file
     assert rest.pop("version") == {"number": 4, "id": content_digest(out), "modified_at": "2026-12-28T16:00:00Z",
                                    "was_revision_of": before.pop("version")["id"]}
+    # and the file remembers which it took (MICRO-COL12)
+    assert rest.pop("imported_notes") == sorted(ids)
     assert rest == before
 
 
 def test_the_note_has_only_the_fields_a_note_has(doc):
     out, _ = api.recover_notes(doc, SHEET)
-    assert all(set(n) == {"id", "node_type", "description", "data"} and n["data"] == {"state": "open"}
+    assert all(set(n) == {"id", "node_type", "description", "data"} and set(n["data"]) == {"state", "imported_from"}
+               and n["data"]["state"] == "open"
                for n in notes_of(out).values())
 
 
@@ -180,6 +184,8 @@ def test_a_note_moved_in_yed_is_known_by_its_text(doc):
     moved = SHEET.replace('width="80" x="130" y="390"', 'width="80" x="1300" y="999"')
     assert moved != SHEET
     again, report = api.recover_notes(out, moved)
+    # its new id is one more note already taken (MICRO-COL12)
+    assert len(again.pop("imported_notes")) == len(out.pop("imported_notes")) + 1
     assert again == out and rows(report)["alone"]["recognised_by"] == "text"
 
 
@@ -255,6 +261,7 @@ def test_state_date_author_of_our_own_graphml_come_too():
     r = rows(report)["check the join\nwith the drawing"]
     assert [a["name"] for a in r["authors"]] == ["Maria"] and {a["id"] for a in r["about"]} >= {"a", "act"}
     n = notes_of(out)["a free note"]
+    assert n["data"].pop("imported_from")["yed_id"]                      # MICRO-COL12
     assert n["data"] == {"state": "resolved", "date": "2026-12-01"}
     # an author the study has not is said, not added
     section(doc)["nodes"] = [n for n in section(doc)["nodes"] if n["id"] != "p"]
@@ -283,7 +290,7 @@ def test_the_command_says_then_writes_a_new_file(files, capsys):
     assert s.read_bytes() == before and len(notes_of(json.loads(new.read_text("utf-8")))) == 4
     # laid out as the original: only lines of the notes and of the version differ
     old = before.decode("utf-8").splitlines()
-    assert sum(l not in set(new.read_text("utf-8").splitlines()) for l in old) <= 3
+    assert sum(l not in set(new.read_text("utf-8").splitlines()) for l in old) <= 4
     capsys.readouterr()
     assert api.main(["recover-notes", str(new), str(g), "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["counts"] == {"present": 4}

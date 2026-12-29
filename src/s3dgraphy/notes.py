@@ -27,6 +27,7 @@ from __future__ import annotations
 import copy
 import csv
 import datetime
+import hashlib
 import uuid
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -43,6 +44,39 @@ KIND_NOTE_DETACHED = "note_detached"
 #: layout: ``{box: {x, y, w, h}, beside: {node, dx, dy}, group}``. Drawing, not
 #: data: the em.json leaves it out (``emjson_exporter.drawing_keys``).
 DRAWING = "note_drawing"
+
+
+#: ``data[IMPORTED_FROM]`` of a note an importer made (MICRO-COL12, E.D. 28 Dec
+#: 2026, 17:04): ``{file, digest, yed_id}`` — the name of the file, never its
+#: path; ``sha256:<hex>`` of its bytes; the id the note has there. Written by
+#: the importers only: no function here takes it, and an editor shows it.
+IMPORTED_FROM = "imported_from"
+
+#: The top-level section of the em.json (specification 1.2, §2.7) with the ids
+#: of the notes already taken from a GraphML, those deleted since included: a
+#: note deleted by hand does not come back (:mod:`s3dgraphy.notes_recovery`).
+#: In memory ``graph.imported_notes`` / ``Container.imported_notes``.
+IMPORTED_NOTES = "imported_notes"
+
+
+def imported_from(raw: bytes, yed_id: str, filename: Optional[str] = None) -> Dict[str, str]:
+    """Where a note comes from. ``filename``: only its last part is kept, and
+    nothing is written for a file whose name nobody gave."""
+    name = str(filename or "").replace("\\", "/").rstrip("/").rsplit("/", 1)[-1]
+    return {**({"file": name} if name else {}),
+            "digest": "sha256:" + hashlib.sha256(raw).hexdigest(), "yed_id": str(yed_id)}
+
+
+def imported_notes(*holders: Any) -> List[str]:
+    """The ids of the notes already taken, of every holder together (a graph, a
+    container, an em.json document or the list itself), in a stable order."""
+    out = set()
+    for h in holders:
+        ids = h if isinstance(h, (list, tuple, set)) else (
+            h.get(IMPORTED_NOTES) if isinstance(h, dict) else getattr(h, IMPORTED_NOTES, None))
+        if isinstance(ids, (list, tuple, set)):
+            out.update(i for i in ids if isinstance(i, str) and i)
+    return sorted(out)
 
 
 # ── who is a note ────────────────────────────────────────────────────────────
@@ -348,6 +382,6 @@ def set_note_boxes(graph: Any, positions: Dict[str, Dict[str, Any]],
     return done
 
 
-__all__ = ["NOTE_TYPE", "ABOUT", "OPEN", "RESOLVED", "STATES", "COLUMNS", "is_note", "note_ids",
+__all__ = ["NOTE_TYPE", "IMPORTED_FROM", "IMPORTED_NOTES", "imported_from", "imported_notes", "ABOUT", "OPEN", "RESOLVED", "STATES", "COLUMNS", "is_note", "note_ids",
            "without_notes", "add_note", "set_state", "attach", "detach", "note_title", "notes",
            "notes_table", "write_notes", "note_boxes", "set_note_boxes"]

@@ -18,11 +18,17 @@ without that link, and the plan says the name looked for and why.
 
 **Again does not double.** A note is recognised by its id (the EMID yEd keeps,
 else the id computed from text and place), whatever the study made of it since;
-else by an identical text. The study wins, nothing of it is touched. When some
-notes of the file are in the study, those that are not were taken away by hand,
-or written in yEd later: nobody can tell, so they are WITHHELD until asked for
-by ``include``. If ALL were taken away and left no trace, they look like notes
-never taken, and come in.
+else by an identical text. The study wins, nothing of it is touched.
+
+**A note taken away by hand does not come back** (MICRO-COL12, E.D. 28 Dec 2026,
+17:04). The file keeps the ids of the notes already taken
+(:data:`s3dgraphy.notes.IMPORTED_NOTES`): one of them that is no longer in the
+study was removed there, also when all were, and is WITHHELD until asked for by
+``include``. A note the list has not is new, written in yEd later, and comes in
+— unless nobody can tell: a study with notes taken before the list existed, or a
+list with ids this file no longer has (a note without an EMID, moved in yEd, gets
+another id). Then it is withheld as well. :func:`recover` puts every note of the
+GraphML in the list.
 """
 
 from __future__ import annotations
@@ -35,7 +41,8 @@ import tempfile
 from collections import Counter
 from typing import Any, Dict, Iterable, List, Optional, Tuple, Union
 
-from .notes import ABOUT, AUTHOR, NOTE_TYPE, note_boxes, note_title, set_note_boxes
+from .notes import (ABOUT, AUTHOR, IMPORTED_NOTES, NOTE_TYPE, imported_notes, note_boxes,
+                    note_title, set_note_boxes)
 
 #: What happens to a note of the GraphML.
 ADD, PRESENT, REMOVED, WITHHELD, TAKEN = "add", "present", "removed", "withheld", "id_taken"
@@ -70,7 +77,7 @@ class _Sheet:
     """The GraphML, read by the importer: the graph, and every line that
     touches a note, those to a node the importer left out included."""
 
-    def __init__(self, graphml: Union[str, bytes]):
+    def __init__(self, graphml: Union[str, bytes], filename: Optional[str] = None):
         from .graph import Graph
         from .importer.import_graphml import GraphMLImporter, _G_NS
         raw = graphml.encode("utf-8") if isinstance(graphml, str) else graphml
@@ -78,7 +85,7 @@ class _Sheet:
         try:
             with os.fdopen(fd, "wb") as fh:
                 fh.write(raw)
-            imp = GraphMLImporter(path, Graph(graph_id="imported_graph"))
+            imp = GraphMLImporter(path, Graph(graph_id="imported_graph"), filename or "")
             with contextlib.redirect_stdout(io.StringIO()):      # it narrates
                 self.graph = imp.parse()
         finally:
@@ -229,9 +236,10 @@ def _choose_graph(sheet: _Sheet, study: _Study, graph_id: Optional[str]) -> Tupl
 # ── the plan ─────────────────────────────────────────────────────────────────
 
 def _work(doc: Dict[str, Any], graphml: Union[str, bytes], graph_id: Optional[str],
-          include: Union[str, Iterable[str]]) -> Tuple[Dict[str, Any], Dict[str, Dict[str, List[Any]]]]:
+          include: Union[str, Iterable[str]], filename: Optional[str]
+          ) -> Tuple[Dict[str, Any], Dict[str, Dict[str, List[Any]]]]:
     from .exporter.emjson_exporter import _node_payload
-    study, sheet = _Study(doc), _Sheet(graphml)
+    study, sheet = _Study(doc), _Sheet(graphml, filename)
     ids = [n.node_id for n in sheet.notes]
     wanted = set(ids) if include == ALL else {include} if isinstance(include, str) else set(include)
     if wanted - set(ids):
@@ -267,9 +275,16 @@ def _work(doc: Dict[str, Any], graphml: Union[str, bytes], graph_id: Optional[st
             known[n.node_id], how[n.node_id] = same.pop(0), "text"
     for nid, at in known.items():
         status[nid] = REMOVED if at in study.gone else PRESENT
+    taken = set(imported_notes(doc))                 # MICRO-COL12
+    met = bool(known) or bool(taken & set(ids))      # was this file taken before?
+    doubt = met and bool(set(known) - taken or taken - set(ids))
+    why_withheld: Dict[str, str] = {}
     for nid in ids:
         if nid not in status:
-            status[nid] = WITHHELD if known and nid not in wanted else ADD
+            why = "taken_before" if nid in taken else "not_known" if doubt else ""
+            status[nid] = WITHHELD if why and nid not in wanted else ADD
+            if status[nid] == WITHHELD:
+                why_withheld[nid] = why
 
     # 2 · what the new ones are about
     used = {e.get("id") for s in study.sections.values()
@@ -281,6 +296,7 @@ def _work(doc: Dict[str, Any], graphml: Union[str, bytes], graph_id: Optional[st
         row: Dict[str, Any] = {"id": nid, "status": status[nid], "title": note_title(n),
                                "text": n.description, "state": n.data.get("state"),
                                "date": n.data.get("date"), "study_id": None, "recognised_by": how.get(nid),
+                               "why_withheld": why_withheld.get(nid),
                                "about": [], "authors": [], "not_linked": []}
         rows.append(row)
         if nid in known:
@@ -350,13 +366,14 @@ def _work(doc: Dict[str, Any], graphml: Union[str, bytes], graph_id: Optional[st
 
 
 def plan(doc: Dict[str, Any], graphml: Union[str, bytes], *, graph_id: Optional[str] = None,
-         include: Union[str, Iterable[str]] = ()) -> Dict[str, Any]:
+         include: Union[str, Iterable[str]] = (), filename: Optional[str] = None) -> Dict[str, Any]:
     """What :func:`recover` would do. Writes nothing::
 
         {graph_id, nodes_found, nodes_in_graphml,   # of those drawn: is it the right file?
          counts: {add, present, withheld, removed, id_taken},   # those not zero
          notes: [{id, status, title, text, state, date,
                   study_id, recognised_by,          # "id" | "text", if in the study
+                  why_withheld,                     # "taken_before" | "not_known"
                   about, authors: [{id, name, node_type, graph_id, found_by}],
                   not_linked: [{name, node_type, edge_type, why, reason}]}],
          boxes}                                     # as notes.note_boxes, ids of the study
@@ -367,19 +384,24 @@ def plan(doc: Dict[str, Any], graphml: Union[str, bytes], *, graph_id: Optional[
     of the file, so an editor can ask again after the notes are in.
 
     ``graph_id``: the graph of the study, when more than one could be it.
-    ``include``: the ids of withheld notes to take all the same, or ``"all"``."""
-    return _work(doc, graphml, graph_id, include)[0]
+    ``include``: the ids of withheld notes to take all the same, or ``"all"``.
+    ``filename``: the name of the GraphML, that the notes keep in
+    ``data.imported_from``."""
+    return _work(doc, graphml, graph_id, include, filename)[0]
 
 
 def recover(doc: Dict[str, Any], graphml: Union[str, bytes], *, graph_id: Optional[str] = None,
-            include: Union[str, Iterable[str]] = (), at: Optional[str] = None
+            include: Union[str, Iterable[str]] = (), at: Optional[str] = None,
+            filename: Optional[str] = None
             ) -> Tuple[Dict[str, Any], Dict[str, Any]]:
     """The document with the notes marked ``add`` by :func:`plan` → ``(new
     document, plan)``. ``doc`` is not touched. A document that counts its
     versions gets the next one (``at``: its instant), as at every save that
-    changes the content; with nothing to add the copy is equal to ``doc``."""
+    changes the content. The list of the notes already taken gains every note of
+    the GraphML, and is not content: with nothing to add, the first time, only
+    the list changes; then the copy is equal to ``doc``."""
     from .container import GRAPHS_KEY, VERSION_KEY, content_digest, is_container
-    report, additions = _work(doc, graphml, graph_id, include)
+    report, additions = _work(doc, graphml, graph_id, include, filename)
     out = copy.deepcopy(doc)
     for gid, new in additions.items():
         section = out[GRAPHS_KEY][gid] if is_container(out) else out["graph"]
@@ -394,6 +416,9 @@ def recover(doc: Dict[str, Any], graphml: Union[str, bytes], *, graph_id: Option
         version.update(number=old.number + 1, id=content_digest(out), modified_at=at or now_iso())
         if old.id:
             version["was_revision_of"] = old.id
+    seen = imported_notes(doc, [r["id"] for r in report["notes"] if r["status"] != TAKEN])
+    if seen != imported_notes(doc) and isinstance(out.get(IMPORTED_NOTES, []), list):
+        out[IMPORTED_NOTES] = seen
     return out, report
 
 
@@ -420,15 +445,17 @@ def format_plan(report: Dict[str, Any], *, done: bool = False) -> str:
     if not report["notes"]:
         return "The GraphML has no notes."
     words = {ADD: "added" if done else "to add", PRESENT: "already in the study, left as it is",
-             WITHHELD: "withheld: other notes of this file are in the study, this one is not; removed "
-                       "there, or written in the GraphML later (--include to take it)",
+             "taken_before": "withheld: already taken once and no longer in the study, so removed there "
+                             "(--include to take it again)",
+             "not_known": "withheld: not in the study, and nobody can tell whether it was removed there "
+                          "or written in the GraphML later (--include to take it)",
              REMOVED: "removed from the study: it does not come back",
              TAKEN: "its id belongs to another node of the study: left out"}
     out = [f"graph {report['graph_id']}: {report['nodes_found']} of the "
            f"{report['nodes_in_graphml']} nodes of the GraphML are in it",
            ", ".join(f"{v} {k}" for k, v in report["counts"].items())]
     for r in report["notes"]:
-        out += ["", f"[{r['status']}] {r['id']}  {words[r['status']]}"]
+        out += ["", f"[{r['status']}] {r['id']}  {words[r['why_withheld'] or r['status']]}"]
         out += ["    " + l for l in str(r["text"] or "").splitlines()]
         if r["study_id"]:
             continue

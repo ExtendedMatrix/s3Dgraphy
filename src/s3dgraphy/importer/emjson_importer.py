@@ -326,6 +326,8 @@ def parse_emjson(doc: Dict[str, Any], *,
         if active is None:
             raise EmJsonImportError(
                 "this em.json container holds no graph at all")
+        if container.imported_notes:
+            active.imported_notes = list(container.imported_notes)
         if len(container.graphs) > 1:
             # Said, not hidden: the reader IS dropping content here, and the
             # caller may well have a way to open the rest.
@@ -379,6 +381,11 @@ def parse_emjson(doc: Dict[str, Any], *,
     was_aside = aside.entry_of(doc, gsec["graph_id"])
     if was_aside:
         graph.set_aside = was_aside
+    # the notes already taken from a GraphML, a list of the file (MICRO-COL12)
+    from ..notes import imported_notes
+    taken = imported_notes(doc)
+    if taken:
+        graph.imported_notes = taken
 
     def set_aside(kind: str, raw: Any, what: str, why: str) -> None:
         if not isinstance(getattr(graph, "set_aside", None), dict):

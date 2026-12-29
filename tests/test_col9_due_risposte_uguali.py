@@ -57,8 +57,8 @@ def test_what_is_lived_and_what_is_only_written():
     assert said("a virtual unit lives in its epoch: the survival written is not lived") == (["roman"], ["roman", "late"])
     assert said("closed by a continuity: the epochs between are lived") == (["roman", "late"], ["roman", "today"])
     assert said("no birth epoch: what is written is its only word") == (["late"], ["late"])
-    assert said("a survival in an epoch without dates is written, not lived") == \
-        (["roman", "late", "today"], ["roman", "undated", "today"])
+    assert said("a survival written towards an epoch without dates is lived: it is the only word") == \
+        (["roman", "late", "today", "undated"], ["roman", "undated", "today"])      # MICRO-COL12
 
 
 def test_a_functional_unit_has_no_life_of_its_own_only_what_is_written():

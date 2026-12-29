@@ -49,6 +49,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 from . import aside, foreign
+from .notes import imported_notes
 from .crdt import EDGE_EXTRA_KEY
 
 #: the member id the journal uses for the shelf
@@ -195,6 +196,8 @@ class _Journal:
         self.r.journal.append(("add_graph", graph.graph_id, graph))
 
     def remove_graph(self, gid: str) -> None:
+        # the list of the notes already taken is the file's (MICRO-COL12)
+        self.c.imported_notes = imported_notes(self.c, self.c.graphs[gid])
         graph = self.c.graphs.pop(gid)
         layout = self.c.layouts.pop(gid, None)
         was_active = self.c.active_graph_id == gid

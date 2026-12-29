@@ -384,6 +384,11 @@ def build_emjson(graph: Graph, layout: Optional[Dict[str, Any]] = None) -> Dict[
     apart = aside.section([(graph.graph_id, aside.held(graph))])
     if apart:
         doc[aside.SET_ASIDE_KEY] = apart
+    # MICRO-COL12 · the notes already taken from a GraphML
+    from ..notes import IMPORTED_NOTES, imported_notes
+    taken = imported_notes(graph)
+    if taken:
+        doc[IMPORTED_NOTES] = taken
     return doc
 
 

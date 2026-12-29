@@ -3587,7 +3587,7 @@
    }
   },
   {
-   "name": "a survival in an epoch without dates is written, not lived",
+   "name": "a survival written towards an epoch without dates is lived: it is the only word",
    "graph": {
     "graph_id": "g1",
     "name": "g",
@@ -3668,7 +3668,8 @@
      "epochs": [
       "roman",
       "late",
-      "today"
+      "today",
+      "undated"
      ],
      "written_epochs": [
       "roman",

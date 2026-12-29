@@ -112,7 +112,8 @@ def cases():
          [units(("US1", "US", "roman")), continuity("US1", "late"), lanes("US1", "today")]),
         ("no birth epoch: what is written is its only word", "US1",
          [([N("US1", "US")], []), lanes("US1", "late")]),
-        ("a survival in an epoch without dates is written, not lived", "US1",
+        # MICRO-COL12: until then written and not lived
+        ("a survival written towards an epoch without dates is lived: it is the only word", "US1",
          [units(("US1", "US", "roman")), ([N("undated", "EpochNode")], []), lanes("US1", "undated", "today")]),
     ]
 

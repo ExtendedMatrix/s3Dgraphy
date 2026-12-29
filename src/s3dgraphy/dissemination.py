@@ -47,6 +47,7 @@ from typing import Any, Dict, Iterable, Tuple
 
 from .aside import SET_ASIDE_KEY
 from .crdt import Clock, REMOVED_KEY, is_removed
+from .notes import IMPORTED_NOTES
 
 #: Surfaces that MUST carry tombstones. Named, so that "should this one keep
 #: them?" is answered by reading a list rather than by reading an exporter.
@@ -234,7 +235,8 @@ def notes_out_of_emjson(doc: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
     loose = [n for e in held for n in _records(e, "nodes") if n.get("node_type") == "comment"]
     ids |= {n["id"] for n in loose if n.get("id")}
     if not ids and not loose:
-        return doc, 0
+        return ({k: v for k, v in doc.items() if k != IMPORTED_NOTES}
+                if IMPORTED_NOTES in doc else doc), 0
     doc = copy.deepcopy(doc)
 
     def clean_layout(layout):
@@ -275,6 +277,7 @@ def notes_out_of_emjson(doc: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
             del section[gid]
     if section == {}:
         del doc[SET_ASIDE_KEY]
+    doc.pop(IMPORTED_NOTES, None)          # it speaks of the notes only
     return doc, len(ids) + sum(1 for n in loose if not n.get("id"))
 
 

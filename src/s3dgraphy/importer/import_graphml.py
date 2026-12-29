@@ -182,9 +182,12 @@ class GraphMLImporter:
     Attributes:
         filepath (str): Percorso del file GraphML da importare.
         graph (Graph): Istanza della classe Graph in cui verrà caricato il grafo.
+        source_name (str): how the notes call the file they come from; the name
+            of ``filepath`` when None, nothing when empty (a temporary copy of
+            text whose file nobody named).
     """
 
-    def __init__(self, filepath, graph=None):
+    def __init__(self, filepath, graph=None, source_name=None):
         self.filepath = filepath
         self.graph = graph if graph is not None else Graph(graph_id="imported_graph")
         #: edges already there: the origin is written only on what is read here
@@ -208,6 +211,9 @@ class GraphMLImporter:
         self._det_id_counts = {}
         # MICRO-COL8 — the yEd ids of the notes
         self._note_originals = set()
+        # MICRO-COL12 — the name of the file as the notes will say it: the
+        # file's own, unless the caller read it from somewhere else
+        self.source_name = os.path.basename(str(filepath)) if source_name is None else source_name
         # MICRO-COL11 — the rectangles of the sheet and the group of each note
         self.note_rects, self.note_groups = {}, {}
 
@@ -1544,7 +1550,18 @@ class GraphMLImporter:
         """Once everything is read: what the side channel says of the notes
         (state, date, authors, what they are about that yEd cannot link), and
         where each was drawn."""
-        from ..notes import set_note_boxes
+        from ..notes import IMPORTED_FROM, imported_from, imported_notes, set_note_boxes
+        if self._note_originals:
+            # MICRO-COL12 · where each note comes from, and that it was taken
+            with open(self.filepath, 'rb') as fh:
+                raw = fh.read()
+            here = {self.id_mapping[oid]: oid for oid in self._note_originals}
+            for uid, oid in here.items():
+                note = self.graph.find_node_by_id(uid)
+                if note is not None:
+                    note.data[IMPORTED_FROM] = imported_from(raw, oid, self.source_name)
+            self.graph.imported_notes = imported_notes(self.graph, list(here))
+        # a GraphML we wrote says where its notes came from first: that stays
         self._restore_notes_from_side_channel(tree)
         if not self._note_originals:
             return
@@ -2569,15 +2586,26 @@ class GraphMLImporter:
         # until the newer takes its place. The survivals the default wrote past
         # that point are not kept (nobody drew them).
         from ..resolvers.provenance import EdgeIndex
+        from ..resolvers.builtin_rules import _epoch_start
         from ..unit_life import MOVED, moves, unit_life
         index = EdgeIndex(self.graph)
         for nid in moves(self.graph, index=index):
             life = unit_life(self.graph, nid, index=index)
             if life["status"] not in MOVED:
                 continue
+            # MICRO-COL12: an epoch without dates is not contradicted by the
+            # rule, but here the sheet says the order: the lanes above the one
+            # the newer unit is born in, that one included, are past it
+            new_lane = next((e.max_y for e in epochs for f in self.graph.edges
+                             if f.edge_type == "has_first_epoch" and f.edge_source == life["successor"]
+                             and f.edge_target == e.node_id), None)
+            dated = {e.node_id for e in epochs if _epoch_start(self.graph, e) is not None}
+            past = {e.node_id for e in epochs if e.node_id not in dated
+                    and (new_lane is None or e.max_y <= new_lane)}
             for edge_id in implicit.get(nid, ()):
                 edge = self.graph.find_edge_by_id(edge_id)
-                if edge is not None and edge.edge_target in life["contradicting"]:
+                if edge is not None and (edge.edge_target in life["contradicting"]
+                                         or edge.edge_target in past):
                     self.graph.remove_edge(edge_id)
 
     # Funzioni di supporto per l'estrazione dei dati dai nodi
