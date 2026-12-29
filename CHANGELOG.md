@@ -5,6 +5,19 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The other tables of pyArchInit: a row is a record of its class, and it goes back** (MICRO-PYA2, decisions of
+  E.D., 29 December 2026; docs `docs/importers/mapping_schema.rst`, Tables that are not the units'; no datamodel nor
+  qualia changes, grammar 1.10 unchanged). (1) `table_settings.reader: "records"`: a row is a node of the class its
+  id column names, an EM type or a CIDOC class, and not a stratigraphic unit. New optional keys: `record_id`,
+  `same_as`, `site_column`, `place_chain`, `study_link`; on a column `row_link`, `is_own`, `required`,
+  `property_element`, `property_part: value`, `cell_format: measures`, `unit`. (2) `row_link` ties a record to the
+  node of a row of another table, found with that table's own mapping; what is not there is counted and said, never
+  invented. (3) The way back: `s3dgraphy.sync.TableIngestor`, derived from the same file; it writes only what
+  changed, and lists what was emptied, what does not fit one cell and what has no row. (4) `apply_mapping` takes
+  `options={"site": …}`: the rows of one site into a graph that is there. (5) **Changed**: `cidoc_direct: true` on a
+  column whose class an EM type implements keeps the CIDOC class (a worker is an `E21_Person`, not an AuthorNode);
+  it was overridden by the default EM type. The mappings are in the community package `pyarchinit` 0.2.0
+  (em-profiles). `tests/sync/test_pya2_le_altre_tabelle.py`.
 - **The layout group: in the layout, not in the graph** (MICRO-LAY1, decisions of E.D., 29 December 2026; docs
   `docs/s3dgraphy_import_export.rst`, Layout Groups; em.json Editor's Draft 1.2, §2.6; no datamodel changes). (1)
   `layout.groups` holds `{id, name, members, parent?}`: nodes kept together on the screen, in one group each. It

@@ -1004,6 +1004,71 @@ not go back. The update is selective: a column the file does not map, or that
 the graph says nothing of, is not touched; a cell that says the same thing in
 another form (``2`` and ``2.0``) is left as the database wrote it.
 
+Tables that are not the units'
+------------------------------
+
+.. versionadded:: 1.6
+   29 Dec 2026 (MICRO-PYA2). Optional keys of a mapping of a **database table**;
+   the grammar stays 1.10, and a mapping without ``reader`` is read as before.
+   ``s3dgraphy.importer.table_records``.
+
+``table_settings.reader: "records"`` says that a row is a **record** of the class
+its ``is_id`` column names — an EM type (``SampleNode``, ``FindsBagNode``) or a
+class of the CIDOC registry (``cidoc`` with ``cidoc_direct: true``) — and not a
+stratigraphic unit. Properties, places, epochs, groups, persons and linked
+entities are written with the same keys as for the units.
+
+==========================================  ==================================================
+Key                                         Meaning
+==========================================  ==================================================
+``table_settings.record_id``                the template of the node's id, when no
+                                            ``is_passthrough`` column gives one:
+                                            ``sample::{sito:key}::{@name:key}``. ``{column}``
+                                            as written, ``{@name}`` the record's name, with a
+                                            format: ``key``, ``slug``, ``code``, ``site``
+``table_settings.same_as``                  the template of the id of a node that, when it is
+                                            in the graph, IS the record (a worker who is
+                                            already an author)
+``table_settings.site_column``              the column that names the site, when it is not
+                                            ``sito``
+``place_chain``: ``[columns]``              the administrative places, broadest first: each in
+                                            the one before it, the record in the last
+``study_link``: ``{edge_type | cidoc}``     the record hangs off the study of the graph; a
+                                            graph with none gets one, and it is said
+column ``row_link``                         the cell names a **row of another table**, and the
+                                            record is linked to its node: ``{table,
+                                            target_column, match, mapping, edge_type |
+                                            cidoc, reverse, separator, range, required}``
+column ``is_own``                           a linked entity of this record only, never found by
+                                            its name (an amount of money)
+column ``required``                         ``true``: no value, no record;
+                                            ``{"except": [values]}``: these make no record
+column ``property_part: "value"``,          when the record is itself a PropertyNode (the
+``property_element``                        count of a bag): its value; ``find_class`` or
+                                            ``find_part``
+column ``cell_format: "measures"``          the cell is a list of measures; ``measures`` gives
+                                            the positions of ``name``, ``unit``, ``value`` in
+                                            each and the quale of each name
+column ``unit``                             the unit of the value, in ``data.unit``
+==========================================  ==================================================
+
+**A link invents nothing.** ``match`` (``{column of the other table: column of
+this one}``) places the row, and an empty cell is not asked. The other row is
+found with *its own* mapping, looked up in the registry, so its node has the id
+that mapping gives it: import that table first, in the same graph
+(``apply_mapping(mapping, db, graph=graph, options={"site": …})`` reads one
+site). A row that is not there, a node that is not in the graph, a cell that
+names more than one row are counted and said, and no edge is drawn.
+
+**The way back** is ``s3dgraphy.sync.TableIngestor(mapping).update(graph, db,
+site=…)``, derived from the same file. The table is read again into an empty
+graph, both graphs are read back with one function, and a column is written when
+the two readings differ: a graph nobody touched writes nothing. A value the
+graph no longer has is listed (``cleared``) and written only with
+``clear=True``; two values for one cell are listed (``unsaid``) and not chosen;
+the nodes with no row are listed (``new``) and a row is made for the ids
+``insert`` names. ``dry_run=True`` answers without writing.
+
 Data nobody declares
 --------------------
 
