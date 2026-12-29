@@ -705,8 +705,7 @@ class PyArchInitImporter(BaseImporter):
         """What a row says of one property: its value (mirrored in the
         description), its limits, or its own description."""
         if item["value"] is not None:
-            prop.value = item["value"]
-            prop.description = item["value"]
+            prop.value = item["value"]          # the description follows it
         if item["description"] is not None:
             # an interpretation with no definition is read as the definition:
             # a PropertyNode mirrors its description into an empty value

@@ -118,7 +118,7 @@ def set_property(graph: Any, owner_id: str, quale: str, value: Any, *, key: str 
     else:
         pn.value = value
         if description:
-            pn.description = description
+            pn.write_reason(description)        # the value stays the value
         pn.data.update(data or {})
     _edge(graph, owner_id, pid, "has_property")
     return pn

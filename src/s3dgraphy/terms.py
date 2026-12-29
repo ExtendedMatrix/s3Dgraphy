@@ -243,8 +243,11 @@ def set_term(node: Any, term: Mapping[str, Any], *, write_value: bool = True) ->
         data = node.setdefault("data", {})
         data[TERM_KEY] = t
         if write_value and t["label"]:
+            # as PropertyNode: a description that says something of its own stays
+            old, said = str(data.get("value") or ""), str(node.get("description") or "")
             data["value"] = t["label"]
-            node["description"] = t["label"]
+            if not said or not old or said == old:
+                node["description"] = t["label"]
         return t
     data = getattr(node, "data", None)
     if not isinstance(data, dict):

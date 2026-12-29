@@ -31,9 +31,10 @@ def test_only_the_description_arrives_and_the_value_copies_it():
     assert (p.value, p.description) == ("tufo", "tufo")
 
 
-def test_two_different_at_birth_the_value_wins():
+def test_two_different_at_birth_the_value_is_the_datum_and_the_note_stays():
+    # the note was thrown away until MICRO-LOS1 (29 Dec 2026)
     p = PropertyNode("p", "material", description="a note", value="tufo")
-    assert (p.value, p.description) == ("tufo", "tufo")
+    assert (p.value, p.description) == ("tufo", "a note")
 
 
 def test_a_number_mirrors_as_its_text_and_stays_a_number():

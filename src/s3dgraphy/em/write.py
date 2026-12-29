@@ -465,8 +465,8 @@ class Transaction:
             from ..api import set_field
             from ..value_range import drop_range
             drop_range(prop)
-            set_field(prop, "description", value, author=self._author())
-            prop.value = value
+            prop.value = value      # the reason written beside it stays (MICRO-LOS1)
+            set_field(prop, "description", prop.description, author=self._author())
         if concept is not None:
             from .vocab import Concept, Vocab
             from ..language import working_language

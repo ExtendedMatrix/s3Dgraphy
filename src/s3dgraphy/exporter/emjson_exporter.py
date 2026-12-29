@@ -223,6 +223,9 @@ def _node_payload(node: Any) -> Dict[str, Any]:
                 data[k] = v
     if "instances" in data:
         data["instances"] = _without_drawing(data["instances"])
+    if (getattr(node, "node_type", None) == "semantic_shape"
+            and getattr(node, "type", None) == "generic"):
+        data.setdefault("type", "generic")   # else it reads back as a proxy
     for attr in _LIFTED_ATTRS:
         if attr in data:
             continue

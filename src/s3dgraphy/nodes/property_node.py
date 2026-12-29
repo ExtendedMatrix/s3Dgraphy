@@ -36,6 +36,33 @@ def _as_text(value):
     return None
 
 
+def _number(text):
+    try:
+        return float(text)
+    except (TypeError, ValueError):
+        return None
+
+
+def _same(a, b):
+    """The two texts say the same value: equal, or one number (200, 200.0)."""
+    if a.strip() == b.strip():
+        return True
+    x, y = _number(a), _number(b)
+    return x is not None and x == y
+
+
+#: what parts the value from its reason in a description: «1400 — a reason»
+REASON_MARK = "—"
+
+
+def _reason_after(text, value):
+    """The part of ``text`` after ``value`` («1400 — a reason» → « — a
+    reason»), or None when the text does not begin with it."""
+    if value and text.startswith(value) and text[len(value):].lstrip().startswith(REASON_MARK):
+        return text[len(value):]
+    return None
+
+
 # PropertyNode Class - Subclass of ParadataNode
 class PropertyNode(ParadataNode):
     """
@@ -57,9 +84,18 @@ class PropertyNode(ParadataNode):
     ``description`` (yEd/GraphML, i lettori vecchi); ``value`` (``data.value``
     in em.json) lo specchia. Ogni assegnazione di uno dei due riscrive l'altro;
     alla nascita, se arriva uno solo, l'altro lo copia; se arrivano tutti e due
-    diversi vince ``value`` (chi passa entrambi diversi usa ``description``
-    come commento: il dato è ``value``). Svuotare uno svuota l'altro se erano
-    allineati. Eccezioni: la proprietà ``geometry`` (il valore è l'uuid della
+    diversi il dato è ``value`` e ``description`` è un commento. Svuotare uno
+    svuota l'altro se erano allineati.
+
+    Il commento non si perde (MICRO-LOS1, E.D. 29 dic 2026: riaprire e salvare
+    non toglie una parola). Una ``description`` che dice altro dal valore, come
+    «1400 — Data messa d'ufficio: da ricontrollare.», resta com'è
+    (:meth:`own_text`). Se il valore cambia, cambia solo il valore scritto in
+    testa: «1450 — Data messa d'ufficio…». Scrivere il commento non tocca il
+    valore. Un numero nudo diverso dal valore non è un commento, è uno specchio
+    rimasto indietro: vince ``value``, come prima.
+
+    Eccezioni: la proprietà ``geometry`` (il valore è l'uuid della
     shape) e ogni ``value`` che è un uuid nudo (un puntatore): lì i due campi
     restano indipendenti. Se ``data`` porta già una chiave ``value`` (la
     esporta l'em.json al posto dell'attributo) la si tiene uguale a ``value``.
@@ -221,6 +257,19 @@ class PropertyNode(ParadataNode):
         return DEFINITION_PROPERTY in (str(d.get("property_type") or "").strip().lower(),
                                        str(d.get("name") or "").strip().lower())
 
+    def own_text(self) -> str:
+        """The description when it says something of its own (why this value,
+        an interpretation), else ``""`` when it only mirrors the value."""
+        d = self.__dict__
+        tv, td = _as_text(d.get("value")), _as_text(d.get("description"))
+        if not td or tv == "":
+            return ""
+        return "" if tv is not None and _same(tv, td) else td
+
+    def write_reason(self, text: str) -> None:
+        """Write the description as a text of its own; the value stays."""
+        object.__setattr__(self, "description", text)
+
     def _raw(self, attr, value):
         object.__setattr__(self, attr, value)
         if attr == "value":
@@ -240,6 +289,8 @@ class PropertyNode(ParadataNode):
         if tv and td and self.interpreted():
             # a definition and its interpretation: two texts, both kept
             return
+        if tv and td and not _same(tv, td) and _number(td) is None:
+            return      # the value, and a text of a person beside it: both kept
         if tv and tv != td:
             self._raw("description", tv)
         elif td and not tv:
@@ -258,7 +309,7 @@ class PropertyNode(ParadataNode):
         if self.mirror_exempt():
             return
         tv_old, td_old = _as_text(old_v), _as_text(old_d)
-        was_aligned = tv_old is not None and tv_old == (td_old or "")
+        was_aligned = tv_old is not None and _same(tv_old, td_old or "")
         if self.interpreted():
             # the value is the definition, the description its interpretation:
             # a new value carries the description along only while the two are
@@ -280,6 +331,13 @@ class PropertyNode(ParadataNode):
             t = _as_text(value)
             if t is None:
                 return
+            if tv_old and td_old and not was_aligned and not is_uuid_pointer(old_v):
+                # a text of its own stays; only the value it begins with moves
+                reason = _reason_after(td_old, tv_old)
+                if reason is not None:
+                    object.__setattr__(self, "description",
+                                       t + reason if t else reason.lstrip(f" {REASON_MARK}"))
+                return
             if t:
                 object.__setattr__(self, "description", t)
             elif was_aligned:
@@ -291,6 +349,17 @@ class PropertyNode(ParadataNode):
             t = _as_text(value)
             if t is None:
                 return
+            if t and tv_old and not _same(tv_old, t):
+                if _reason_after(t, tv_old) is not None:
+                    return      # the same value, and now its reason
+                if td_old and not was_aligned:
+                    if _number(t) is None or _number(tv_old) is None:
+                        return  # one text of its own for another
+                    # a bare number written where EM keeps the value: a new
+                    # value, and the reason that was there stays
+                    object.__setattr__(self, "description", old_d)
+                    self.value = t
+                    return
             if t:
                 if tv_old != t:
                     self._raw("value", t)

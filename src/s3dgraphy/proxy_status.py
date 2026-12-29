@@ -440,8 +440,7 @@ def declare(graph: Any, unit_id: str, state: Optional[str] = None, *,
         created = True
     else:
         if st is not None:
-            p.value = st
-            p.description = st
+            p.value = st                        # the description follows it
         if placeholder is not None:
             p.data = dict(getattr(p, "data", None) or {})
             if placeholder.strip():

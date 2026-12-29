@@ -983,8 +983,7 @@ class BaseImporter(ABC):
         if prop is not None:
             old = str(getattr(prop, 'value', '') or '')
             if key_matches(old, key) and len(key) > len(old):
-                prop.value = key
-                prop.description = key
+                prop.value = key                # the description follows it
             return
         # a node that may not carry a property (has_property not allowed from
         # its type: a DTC device) keeps no key — said, never a generic edge

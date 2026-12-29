@@ -233,6 +233,9 @@ def _instantiate(node_type: str, payload: Dict[str, Any],
         # node into an untyped one.
         node.node_type = node_type
 
+    if not refused:
+        _keep_what_the_class_left(node, payload, data, kwargs)
+
     # Aux-lifecycle bookkeeping keys live in node.attributes (where
     # is_injected / bake_injector / the volatile-save policy read them), not in
     # node.data. The emjson exporter lifts node.attributes into data{}, so on
@@ -270,6 +273,33 @@ def _instantiate(node_type: str, payload: Dict[str, Any],
                 node.data[k] = v
     foreign.keep(node, payload, foreign.NODE_KEYS)
     return node
+
+
+def _keep_what_the_class_left(node: Any, payload: Dict[str, Any], data: Dict[str, Any],
+                              kwargs: Dict[str, Any]) -> None:
+    """MICRO-LOS1 (E.D., 29 Dec 2026): opening and saving takes away no word.
+    What the file says and the constructor did not keep goes back on the node:
+
+    * a name or a description its class has no argument for (the
+      ``geo_position``: «Shift from the laboratory's SHIFT.txt…» was lost);
+    * ``data.name`` / ``data.description`` that say something else than the
+      node's own (an author named by the iD, with the person's name in data);
+    * a key the constructor took and dropped (the unit of a spot height).
+    """
+    for k in ("name", "description"):
+        if payload.get(k) and k not in kwargs:
+            setattr(node, k, payload[k])
+    own = getattr(node, "data", None)
+    if not isinstance(own, dict):
+        return
+    for k in ("name", "description"):
+        if data.get(k) and payload.get(k) and data[k] != payload[k]:
+            own[k] = data[k]
+    for k in kwargs:
+        if k in ("name", "description") or k not in data or k in own:
+            continue
+        if data[k] not in (None, "", [], {}) and getattr(node, k, None) is None:
+            own[k] = data[k]
 
 
 def _check_header_code(graph: Graph, gsec: Dict[str, Any]) -> List[str]:

@@ -1078,9 +1078,9 @@ _PLACE_KIND = {"area": "study", "settore": "study", "saggio": "study",
                "quad_par": "study", "ambient": "functional"}
 
 #: the keys that are dropped once the graph says them (or that were only a
-#: copy: the site is the graph's, the epoch's label is the epoch's, the
-#: rapporti are the edges the same file carries)
-_COPIES = ("sito", "datazione_estesa", "rapporti")
+#: copy: the site is the graph's, the epoch's label is the epoch's). The
+#: rapporti are not here: see :func:`_rows_relations` (MICRO-LOS1)
+_COPIES = ("sito", "datazione_estesa")
 
 
 def _row_bag(node) -> Optional[dict]:
@@ -1113,6 +1113,73 @@ def _reclass(graph, node, klass, **extra):
     return new
 
 
+def _rows_relations(graph, rows: Dict[str, tuple]) -> set:
+    """MICRO-LOS1 (E.D., 29 Dec 2026) · the ``rapporti`` of the rows, as
+    edges. → the ids of the units whose rapporti the graph now says.
+
+    Until then they were dropped as a copy of the file's edges, and a file
+    without those edges lost its stratigraphy at the first save. ``rows`` is
+    ``{node id: (us, area, rapporti)}``, read before the row was emptied.
+
+    - Two units already tied by a stratigraphic relation: the edge wins.
+    - No stratigraphic relation in the whole file: the rows are all there is,
+      and they become the edges.
+    - Some there and this one not: a person may have deleted it. The edge is
+      not made again, and the row keeps its text."""
+    from .rapporti import (_REVERSE_EDGE_TYPE, PARADATA_RAPPORTI_EDGE_TYPES,
+                           _coerce_to_list, parse_rapporti, rapporti_edge_types,
+                           strip_us_prefix)
+    known = rapporti_edge_types()
+    tied = {frozenset((e.edge_source, e.edge_target)) for e in graph.edges
+            if e.edge_type in known}
+    rebuild = not any(e.edge_type in known - PARADATA_RAPPORTI_EDGE_TYPES
+                      for e in graph.edges)
+    made = set()
+    by_us: Dict[str, list] = {}
+    for nid, (us, area, _raw) in rows.items():
+        by_us.setdefault(us, []).append((area, nid))
+    for n in graph.nodes:
+        if n.node_id not in rows and _is_unit(n):
+            by_us.setdefault(strip_us_prefix(str(n.name)), []).append((None, n.node_id))
+    said = set()
+    for nid, (_us, _area, raw) in rows.items():
+        unread: List[str] = []
+        relations = parse_rapporti(raw, unread)
+        # nothing to read, or every entry read
+        whole = (len(relations) == len(_coerce_to_list(raw)) and not unread
+                 and (bool(relations) or not str(raw or "").strip("[]() ")))
+        for edge_type, us, area, _sito, swap in relations:
+            ends = [i for _a, i in by_us.get(us, [])]
+            if len(ends) > 1:
+                ends = [i for a, i in by_us[us] if a == area]
+            if len(ends) != 1 or ends[0] == nid:
+                whole = False
+                continue
+            src, dst = (ends[0], nid) if swap else (nid, ends[0])
+            if frozenset((src, dst)) in tied:
+                continue
+            if (src, edge_type, dst) in made or \
+                    (dst, _REVERSE_EDGE_TYPE.get(edge_type, edge_type), src) in made:
+                continue        # the other row says the same relation
+            if not rebuild:
+                whole = False
+                continue
+            try:
+                graph.add_edge(f"rap_{src}_{dst}_{edge_type}", src, dst, edge_type)
+            except ValueError:
+                whole = False
+                continue
+            made.add((src, edge_type, dst))
+        if whole:
+            said.add(nid)
+    return said
+
+
+def _is_unit(node) -> bool:
+    from .nodes.stratigraphic_node import StratigraphicNode
+    return isinstance(node, StratigraphicNode) and isinstance(node.name, str)
+
+
 def migrate_legacy_row_fields(graph) -> Dict[str, Any]:
     """An em.json written before 27 Nov 2026 by pyArchInit's projector
     carries a unit's row columns in its ``data`` (sito, area, settore,
@@ -1130,8 +1197,10 @@ def migrate_legacy_row_fields(graph) -> Dict[str, Any]:
     - ``d_interpretativa`` / ``attivita`` / ``struttura`` → the properties;
     - ``periodo_iniziale`` / ``fase_iniziale`` → ``has_first_epoch`` to the
       epoch of that code, when the file has it;
-    - ``sito``, ``rapporti``, ``datazione_estesa``, ``us`` → dropped when
-      the graph already says them (the site, the edges, the epoch, the name).
+    - ``rapporti`` → the relations between the units, when the file has none;
+      dropped when the edges already say them (:func:`_rows_relations`);
+    - ``sito``, ``datazione_estesa``, ``us`` → dropped, the graph says them
+      (the site, the epoch, the name).
 
     A field the graph cannot say (an epoch code the file has no epoch for, a
     number that is not the name's) stays where it was, and is counted. The
@@ -1161,6 +1230,14 @@ def migrate_legacy_row_fields(graph) -> Dict[str, Any]:
         eid = f"{src}_{et}_{tgt}"
         if graph.find_edge_by_id(eid) is None:
             graph.add_edge(eid, src, tgt, et)
+
+    from .rapporti import strip_us_prefix as _bare
+    rows: Dict[str, tuple] = {}         # read now: the loop empties the rows
+    for node in candidates:
+        bag = _row_bag(node)
+        rows[node.node_id] = (str(bag.get("us") or _bare(str(node.name))).strip(),
+                              str(bag.get("area") or "").strip() or None,
+                              bag.get("rapporti"))
 
     for node in candidates:
         out["units"] += 1
@@ -1284,6 +1361,18 @@ def migrate_legacy_row_fields(graph) -> Dict[str, Any]:
                 _count(moved, "us")
             else:
                 _count(kept, "us")
+    # 8. the rapporti, once every unit has its class
+    done = _rows_relations(graph, rows)
+    for nid, (_us, _area, raw) in rows.items():
+        if raw is None:
+            continue
+        node = graph.find_node_by_id(nid)
+        for bag in (getattr(node, "data", None), getattr(node, "attributes", None)):
+            if isinstance(bag, dict) and "rapporti" in bag:
+                if nid in done:
+                    bag.pop("rapporti")
+                _count(moved if nid in done else kept, "rapporti")
+                break
     said = ", ".join(f"{k} {v}" for k, v in sorted(moved.items()))
     line = (f"pyArchInit row fields in node.data: {out['units']} unit(s) read "
             f"as nodes and edges ({said or 'nothing to move'})")

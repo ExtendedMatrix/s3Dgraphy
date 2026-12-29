@@ -137,7 +137,7 @@ def add_observation(graph: Any, unit_id: str, year: Optional[float], *,
             data["origin"] = origin
             data["rule"] = IMPORTER_RULE
         prop = PropertyNode(node_id=pid, name=PROPERTY, value=text,
-                            description=f"observed in {text}", property_type=PROPERTY, data=data)
+                            property_type=PROPERTY, data=data)
         graph.add_node(prop)
         if author:
             from .data_to_nodes import set_author

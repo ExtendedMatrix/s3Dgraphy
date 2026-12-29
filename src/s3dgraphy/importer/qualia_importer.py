@@ -660,8 +660,7 @@ class QualiaImporter:
                     if self.overwrite:
                         # Overwrite mode: update value and rebuild provenance chain
                         drop_range(existing_prop)
-                        existing_prop.value = value
-                        existing_prop.description = value
+                        existing_prop.value = value     # the description follows it
                         self.overwritten_properties += 1
                         # Remove old provenance edges (preserves has_property US→Prop)
                         self._remove_provenance_chain(existing_prop)

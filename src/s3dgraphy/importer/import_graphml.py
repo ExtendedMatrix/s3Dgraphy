@@ -1632,6 +1632,9 @@ class GraphMLImporter:
                 node.description = entry.get("description") or ""
             if "value" in entry:
                 node.value = entry["value"]
+                if entry.get("description") and not entry.get("range"):
+                    # the text beside the value (MICRO-LOS1)
+                    node.write_reason(entry["description"])
             if "property_type" in entry:
                 node.property_type = entry["property_type"]
             attrs = entry.get("attributes") or {}

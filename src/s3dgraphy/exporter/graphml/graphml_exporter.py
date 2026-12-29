@@ -1153,6 +1153,9 @@ class GraphMLExporter:
                 if node_data.get("unit"):
                     entry["unit"] = node_data["unit"]
                 entry["description"] = getattr(node, "description", "") or ""
+            elif node.own_text() and "value" in entry:
+                # MICRO-LOS1: the reason of a value is not its value
+                entry["description"] = node.own_text()
             property_type = getattr(node, "property_type", None)
             if property_type:
                 entry["property_type"] = property_type

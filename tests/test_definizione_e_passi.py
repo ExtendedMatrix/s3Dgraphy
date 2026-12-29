@@ -77,7 +77,8 @@ def test_both_texts_survive_birth_and_the_em_writer_with_the_value_in_the_descri
     q = PropertyNode("Q", "definition", description="Muro", property_type="definition")
     assert q.value == "Muro"                                   # the EM writer: value copied
     other = PropertyNode("R", "material", value="marmo", description="altro")
-    assert other.description == "marmo"                         # the rule of 28 Oct elsewhere
+    # elsewhere too the text beside the value stays (MICRO-LOS1, 29 Dec 2026)
+    assert (other.value, other.description) == ("marmo", "altro")
 
 
 def test_a_term_classifies_the_definition_on_the_same_node():
