@@ -183,7 +183,9 @@ def test_what_the_graph_changes_comes_back(tmp_path):
          and n.name == "Attività 1").name = "Attività 9"
     _write(graph, db)
     after = _rows(db)["1"]
-    changed = {c: after[c] for c in after if after[c] != before[c]}
+    # last_modified_timestamp is the database's own clock, at the second
+    changed = {c: after[c] for c in after if after[c] != before[c]
+               and c != "last_modified_timestamp"}
     assert {c: str(v) for c, v in changed.items()} == {
         "descrizione": "Strato riletto", "d_stratigrafica": "Strato di sabbia",
         "interpretazione": "Scarico", "altezza_min": "0.2", "altezza_max": "0.5",

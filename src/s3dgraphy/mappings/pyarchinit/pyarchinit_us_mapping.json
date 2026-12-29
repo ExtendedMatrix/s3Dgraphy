@@ -3150,7 +3150,7 @@
   },
   "_generated_from": {
     "package": "pyarchinit",
-    "package_version": "0.1.0",
+    "package_version": "0.2.0",
     "path": "mappings/pyarchinit_us_mapping.json",
     "digest": "sha256:6b67b5014b97829cd1ab3c3500e05e9cf922ca7657867c8c46aae69cfb4de1c1"
   },

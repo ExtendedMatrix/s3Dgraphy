@@ -95,6 +95,7 @@ from .graph_ingestor import (
 )
 from .graph_projector import GraphProjector
 from .ingest_result import ConflictRecord, ConflictResolution, IngestResult
+from .table_ingestor import TableIngestor, TableReport
 from .vocab_provider_core import VocabProviderCore
 from .vocab_types import (
     EdgeType,
@@ -121,6 +122,8 @@ __all__ = [
     "UnsupportedBackendError",
     # Ingestion
     "GraphIngestor",
+    "TableIngestor",
+    "TableReport",
     "IngestResult",
     "ConflictRecord",
     "ConflictResolution",

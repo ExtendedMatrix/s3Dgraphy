@@ -27,7 +27,7 @@ def test_public_surface_imports():
         "DbHandle", "DbHandleError",
         "PgConnectionError", "UnsupportedBackendError",
         # Ingestion
-        "GraphIngestor", "IngestResult",
+        "GraphIngestor", "IngestResult", "TableIngestor", "TableReport",
         "ConflictRecord", "ConflictResolution", "ConflictResolver",
         # yEd override hook
         "YedOverrideResult",

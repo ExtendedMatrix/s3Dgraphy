@@ -538,8 +538,11 @@ def normalize_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
             continue
         if not cidoc:
             continue
-        if column.get("node_type"):
-            continue                                # the author was explicit; leave it
+        if column.get("node_type") or column.get("cidoc_direct"):
+            # the author was explicit; leave it (MICRO-PYA2: cidoc_direct asks the
+            # CIDOC class itself, although an EM type implements it — a worker is
+            # an E21 Person, not an author)
+            continue
         candidates = _candidates_of(index, cidoc)
         chosen = default_candidate(candidates)
         if chosen:
@@ -730,6 +733,9 @@ def validate_mapping(mapping: Dict[str, Any]) -> Dict[str, Any]:
         if target and target not in columns:
             errors.append(f"column {name!r}: target_id_column {target!r} is not "
                           f"a mapped column")
+    # MICRO-PYA2 · a table that is not the units': its reader and its keys
+    from ..importer import table_records as _table_records
+    _table_records.check(mapping, columns, errors, warnings, fmt)
     keys = [name for name, c in columns.items() if isinstance(c, dict) and c.get("is_key")]
     if len(keys) > 1:
         errors.append(f"more than one is_key column ({', '.join(sorted(keys))}): a record "
@@ -891,12 +897,14 @@ def _check_pt72_column(name: str, column: Dict[str, Any], columns: Dict[str, Any
         m = column["measures"]
         from .contract import known_property_names
         known = known_property_names()
-        if not isinstance(m, dict) or not all(isinstance(m.get(k), str) and m.get(k)
-                                              for k in ("name", "value")):
+        in_cell = column.get("cell_format") == "measures"      # MICRO-PYA2 · positions
+        if not isinstance(m, dict) or not all(
+                (isinstance(m.get(k), int) if in_cell else
+                 isinstance(m.get(k), str) and m.get(k)) for k in ("name", "value")):
             errors.append(f"column {name!r}: measures is {{name, value, unit?, qualia}} — "
                           f"name and value the paths, in the element of one measure")
         else:
-            if fmt and fmt != "xml":
+            if fmt and fmt != "xml" and not in_cell:
                 warnings.append(f"column {name!r}: measures is read in an XML (an element "
                                 f"per measure) — in a table use property_name with unit or "
                                 f"unit_column")
@@ -2063,7 +2071,8 @@ def _entity_type(column: Dict[str, Any], index: Dict[str, Any]) -> str:
     if column.get("node_type"):
         return str(column["node_type"])
     cidoc = str(column.get("cidoc") or "").strip()
-    chosen = default_candidate(_candidates_of(index, cidoc)) if cidoc else None
+    chosen = default_candidate(_candidates_of(index, cidoc)) \
+        if cidoc and not column.get("cidoc_direct") else None
     if chosen:
         return chosen["em_type"]
     # MICRO-PT65 · no EM type: a CIDOC entity, whose type is its class
@@ -2538,7 +2547,12 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                            f"(have: {', '.join(sorted(_IMPORTERS))})"]}
 
     from ..graph import Graph
+    from ..importer.table_records import site_column
 
+    # MICRO-PYA2 · the rows of ONE site into a graph that is there (the other
+    # tables of a site, after its units)
+    if fmt == "sqlite" and _site is None and (options or {}).get("site"):
+        _site = str(options["site"])
     if (fmt == "sqlite" and graph is None and _site is None and not enrich_only
             and not is_package(normalized)):
         sites = _pyarchinit_sites(normalized, source, mapping_name)
@@ -2588,8 +2602,9 @@ def apply_mapping(mapping: Dict[str, Any], source: str, *,
                                    f"registry) — save the mapping first, then apply"]}
             importer = importer_class(source, mapping_name,
                                       existing_graph=target,
-                                      **({"filters": {"sito": _site}}
-                                         if _site is not None else {}))
+                                      **({"filters": {site_column(normalized): _site}}
+                                         if _site is not None and site_column(normalized)
+                                         in normalized["column_mappings"] else {}))
             importer.mapping = normalized
             # WHERE to write vs whether to CREATE — the same two things the XML
             # and csv importers keep apart, and the table importers do not:
@@ -2802,13 +2817,15 @@ def _pyarchinit_sites(normalized: Dict[str, Any], source: str,
     """The distinct ``sito`` of a pyArchInit source, in the database's order
     (MICRO-PT79). ``[]`` when the mapping has no ``sito`` column or the source
     cannot be read: the import then stays one graph, as before."""
-    if "sito" not in (normalized.get("column_mappings") or {}):
+    from ..importer.table_records import site_column
+    column = site_column(normalized)
+    if column not in (normalized.get("column_mappings") or {}):
         return []
     try:
         from ..importer.pyarchinit_importer import PyArchInitImporter
         probe = PyArchInitImporter(source, mapping_name or "pyarchinit_us_mapping")
         probe.mapping = normalized
-        values = probe.get_distinct_values("sito")
+        values = probe.get_distinct_values(column)
     except Exception:                              # noqa: BLE001 — one graph, as before
         return []
     out: List[str] = []
