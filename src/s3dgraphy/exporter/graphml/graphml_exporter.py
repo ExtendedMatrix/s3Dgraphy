@@ -811,22 +811,40 @@ class GraphMLExporter:
               f"{same_time_count} has_same_time, {pd_count} has_paradata_nodegroup, "
               f"{internal_edge_total} internal PD edges)...")
 
+        # MICRO-GEN1 · a generic connection leaves with its own line and a sign,
+        # so that it is read back as generic and never as is_after; the groups
+        # without a role, their members, the nodes without a type beside it
+        from .generic_xml import (EDGE_ATTR_NAME, EDGE_KEY_ID, declare, dress,
+                                  payload, write_payload)
+        signed = False
         drawn_edges = set()
         for edge in export_edges:
             edge_xml = edge_gen.generate_edge(
                 edge, edge_prefix=swimlane_id,
                 # a note's line keeps its id
-                edge_uuid=edge.edge_id if edge.edge_type == 'is_about' else None
+                # and so does a generic one, that somebody still has to read
+                edge_uuid=edge.edge_id if edge.edge_type in ('is_about', 'generic_connection') else None
             )
             if edge_xml is not None:
+                if edge.edge_type == 'generic_connection':
+                    dress(ET, edge_xml, edge)
+                    signed = True
                 swimlane_graph.append(edge_xml)
                 drawn_edges.add(id(edge))
+
+        if signed:
+            declare(ET, root, EDGE_ATTR_NAME, EDGE_KEY_ID, "edge")
+        waiting, beside_nodes, beside_edges = payload(
+            self.graph, drawn_edges, self.id_manager.uuid_to_nested)
+        if waiting:
+            write_payload(ET, root, graph_elem, waiting)
 
         # 10. Append the complete swimlane to the top-level graph
         graph_elem.append(swimlane_xml)
 
         self._measure(own_nodes, own_edges, epoch_nodes, container_members,
-                      activity_of, activity_graph_of, paradata_groups, sl_pd_groups, drawn_edges)
+                      activity_of, activity_graph_of, paradata_groups, sl_pd_groups, drawn_edges,
+                      beside_nodes, beside_edges)
 
         # 11. Add SVG resources for ExtractorNode icons, then append palette
         # PNG resources for any AuthorNode / AuthorAINode / LicenseNode /
@@ -865,7 +883,8 @@ class GraphMLExporter:
         logger.info(f"  - ParadataGroups: {len(paradata_groups)}")
 
     def _measure(self, own_nodes, own_edges, epoch_nodes, container_members, activity_of,
-                 activity_graph_of, paradata_groups, sl_pd_groups, drawn_edges) -> None:
+                 activity_graph_of, paradata_groups, sl_pd_groups, drawn_edges,
+                 beside_nodes=(), beside_edges=()) -> None:
         """What the drawing and its side channels do not hold (MICRO-EXT2),
         read off what was generated. A relation the drawing says in its own way
         (a nesting, a row of the swimlane, the order reduced to the minimum) is
@@ -880,7 +899,7 @@ class GraphMLExporter:
 
         cidoc = {n.node_id for n in entities(self.graph)}
         epochs = {n.node_id for n in epoch_nodes}
-        held = set(cidoc) | epochs
+        held = set(cidoc) | epochs | set(beside_nodes)
         pairs = set()           # (source, target) said inside a paradata group
         units_with_group = {}
         for data in paradata_groups:
@@ -923,7 +942,8 @@ class GraphMLExporter:
                 return True
             if s not in by_id or t not in by_id or not (has_node(by_id[s]) and has_node(by_id[t])):
                 return False
-            if typ in PHYSICAL_STRATIGRAPHIC_TYPES or id(edge) in drawn_edges or (s, t) in pairs:
+            if (typ in PHYSICAL_STRATIGRAPHIC_TYPES or id(edge) in drawn_edges
+                    or id(edge) in beside_edges or (s, t) in pairs):
                 return True
             if typ in ('has_first_epoch', 'survive_in_epoch'):
                 return t in epochs and isinstance(by_id[s], StratigraphicNode)
@@ -941,6 +961,7 @@ class GraphMLExporter:
         self.report.untyped_edges.update(
             e.edge_type for e in own_edges
             if id(e) in drawn_edges and e.edge_type not in EDGE_TYPE_TO_LINE_STYLE
+            and e.edge_type != 'generic_connection'      # it has its sign
             and e.edge_type not in PHYSICAL_STRATIGRAPHIC_TYPES)
 
     def _add_notes(self, root, graph_elem, swimlane_graph, swimlane_id, activity_graph_of) -> int:

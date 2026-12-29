@@ -53,7 +53,15 @@ def _with_state_warnings(graph: Graph, warnings: List[str]) -> Tuple[Graph, List
     see :func:`graph_warnings`.
     """
     from .edges.connection_resolver import recompute_warnings
+    from .reconcile import notice, said_by_the_notice
     fresh = recompute_warnings(graph)
+    # MICRO-GEN1 · what waits for a decision is one sentence, not one per edge
+    # and per group: `to_reconcile` lists it, `warning_records` keeps each
+    waiting = said_by_the_notice(graph)
+    fresh = [w for w in fresh if w not in waiting]
+    said = notice([graph])
+    graph.warnings = ([w for w in graph.warnings if w not in waiting and w != said]
+                      + ([said] if said else []))
     merged = list(warnings)
     merged.extend(w for w in fresh if w not in warnings)
     return graph, merged
@@ -5388,6 +5396,32 @@ def diagnose_generic_connections(graph: Graph, *, max_cases: int = 0) -> Dict[st
     nothing is re-typed and no graph is mutated."""
     from .edges.connection_resolver import diagnose_generic as _d
     return _d(graph, max_cases=max_cases)
+
+
+def to_reconcile(graph: Graph, *, include_left: bool = False) -> Dict[str, Any]:
+    """The generic connections of ``graph`` as decisions a person has to take:
+    one per yEd group without a role, one per pair of types and line for the
+    others. ``{connections, decisions, left}``. Read-only; a proposal is there
+    only when one answer alone is possible. See :mod:`s3dgraphy.reconcile`."""
+    from .reconcile import to_reconcile as _t
+    return _t(graph, include_left=include_left)
+
+
+def reconcile(graph: Graph, decisions):
+    """Apply the answers of a person to :func:`to_reconcile`, each to all its
+    connections, in one step: ``[{"key": …, "answer": "type" | "role" |
+    "layout_only" | "drop" | "leave" | "ask", …}]``. All of them hold or nothing
+    changes (``s3dgraphy.reconcile.ReconcileError``). Returns the
+    ``Reconciliation`` that :func:`undo_reconcile` takes back; its ``ops()`` and
+    ``inverse_ops()`` are the operations of a room."""
+    from .reconcile import reconcile as _r
+    return _r(graph, decisions)
+
+
+def undo_reconcile(graph: Graph, result):
+    """Take a reconciliation back."""
+    from .reconcile import undo as _undo
+    return _undo(graph, result)
 
 
 def resolve_edge_type(source_node: Any, target_node: Any, declared_type: str) -> str:

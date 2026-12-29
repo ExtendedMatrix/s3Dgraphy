@@ -40,9 +40,9 @@ def _conn():
 
 def test_1d_requested_edge_type_is_declared_on_generic_connection():
     c = _conn()
-    assert c["s3Dgraphy_connections_model_version"] == "1.6.92"
+    assert c["s3Dgraphy_connections_model_version"] == "1.6.93"
     attrs = c["edge_types"]["generic_connection"]["attributes"]
-    assert set(attrs) == {REQUESTED_EDGE_TYPE}
+    assert set(attrs) == {REQUESTED_EDGE_TYPE, "yed_line"}   # yed_line: MICRO-GEN1
     spec = attrs[REQUESTED_EDGE_TYPE]
     assert spec["type"] == "string" and spec["required"] is False
     assert "PT73" in spec["description"] and "promote" in spec["description"]

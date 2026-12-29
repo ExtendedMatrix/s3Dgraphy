@@ -430,6 +430,10 @@ def parse_container(doc: Dict[str, Any], *,
                                              unknown=unknown)
         warnings.extend(graph_warnings)
         _say_unknown(unknown, header, profiles, warnings)
+        from .reconcile import notice
+        waiting = notice([graph])
+        if waiting:
+            warnings.append(waiting)
         apart = doc.get(aside.SET_ASIDE_KEY)
         apart = dict(apart) if isinstance(apart, dict) else {}
         said = aside.sentence(v for v in apart.values() if isinstance(v, dict))
@@ -557,6 +561,11 @@ def parse_container(doc: Dict[str, Any], *,
             f"there is no matrix to draw")
     container.set_aside = copy.deepcopy(apart)
     _say_unknown(unknown, header, profiles, warnings)
+    from .reconcile import notice
+    waiting = notice([*container.graphs.values(), container.shelf, container.corpus,
+                      container.periodizations])
+    if waiting:
+        warnings.append(waiting)
     said = aside.sentence(was_aside)
     if said:
         warnings.append(said)

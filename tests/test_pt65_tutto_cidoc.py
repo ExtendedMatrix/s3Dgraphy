@@ -207,7 +207,8 @@ def test_pyarchinit_full_round_trip(pyarchinit_graph, tmp_path):
     want = _signature(g)
     # em.json
     g1, warnings = parse_emjson(json.loads(json.dumps(build_emjson(g))))
-    assert _signature(g1) == want and not warnings
+    assert _signature(g1) == want
+    assert warnings == ["3 connections to reconcile, 1 decision"]   # MICRO-GEN1
     # RDF
     ttl = tmp_path / "p.ttl"
     export_single_graph_to_rdf(g1, str(ttl))

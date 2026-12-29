@@ -201,8 +201,12 @@ def test_loading_an_emjson_recomputes_its_warnings():
     """The point of F: a converted document is no longer silent."""
     graph, warnings = load_emjson(_doc_with_problems())
     assert _has(warnings, UNTYPED)
-    assert _has(warnings, ROLELESS)
-    assert _has(warnings, DEGRADED)
+    # MICRO-GEN1: what is to reconcile is one sentence, and a record each; the
+    # empty group is no decision and keeps its own
+    assert "1 connection to reconcile, 1 decision" in warnings
+    assert _has(warnings, ROLELESS) and not _has(warnings, DEGRADED)
+    messages = [r["message"] for r in graph.warning_records]
+    assert _has(messages, ROLELESS) and _has(messages, DEGRADED)
 
 
 def test_both_channels_agree():
@@ -356,7 +360,8 @@ def test_the_api_surface_returns_records():
     graph, _warnings = load_emjson(_doc_with_problems())
     records = graph_warnings(graph)
     assert records and all(r["kind"] and r["node_id"] for r in records)
-    assert [r["message"] for r in records] == list(graph.warnings)
+    said = [r["message"] for r in records if r["kind"] != "degraded_edge"]
+    assert said + ["1 connection to reconcile, 1 decision"] == list(graph.warnings)
 
 
 def test_the_api_can_recompute_after_a_mutation():

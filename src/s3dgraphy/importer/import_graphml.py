@@ -29,6 +29,9 @@ import json
 _Y_NS = '{http://www.yworks.com/xml/graphml}'
 _G_NS = '{http://graphml.graphdrawing.org/xmlns}'
 
+#: the EMID of the sheet the GraphML exporter draws for a graph without epochs
+SIMPLE_SWIMLANE = 'simple_swimlane'
+
 # IMPKEYS · header-key aliases → canonical keys (single normalisation point).
 # The graphml header vocabulary (e.g. "Site [ID:GT16; LICENCE:CC-BY; ...]") is
 # authored by humans with US/UK spellings and casing; real files use e.g. UK
@@ -192,6 +195,7 @@ class GraphMLImporter:
         self.graph = graph if graph is not None else Graph(graph_id="imported_graph")
         #: edges already there: the origin is written only on what is read here
         self._edges_before = {e.edge_id for e in self.graph.edges}
+        self._warnings_before = len(self.graph.warnings)
         # Dizionario per la deduplicazione dei nodi documento
         self.document_nodes_map = {}  # nome documento -> node_id
         self.duplicate_id_map = {}    # id originale -> id deduplicated
@@ -643,6 +647,9 @@ class GraphMLImporter:
             from ..hdto import propose_study_code
             propose_study_code(self.graph)
 
+        # MICRO-GEN1 · the groups without a role that our exporter does not draw
+        self._restore_generic_from_side_channel(tree)
+
         # MICRO-COL8 · the notes: state, date, author, and where they are drawn
         self._finish_notes(tree)
 
@@ -657,7 +664,57 @@ class GraphMLImporter:
         mark_origin(self.graph, "imported", edges=[
             e for e in self.graph.edges
             if e.edge_id not in getattr(self, "_edges_before", set())])
+        self._say_generic_once()
         return self.graph
+
+    def _restore_generic_from_side_channel(self, tree):
+        """``_s3d_to_reconcile`` (MICRO-GEN1): the groups without a role, the
+        nodes without a type, their generic edges, and what a person left as it is. An edge with an end that
+        was taken away in yEd stays away."""
+        from ..exporter.graphml.generic_xml import read_payload
+        from ..reconcile import LEFT
+        from .emjson_importer import _asked_type_if_it_holds, _instantiate
+        payload = read_payload(tree.getroot())
+        for raw in payload.get("nodes") or []:
+            if self.graph.find_node_by_id(raw.get("id")) is None:
+                self.graph.add_node(_instantiate(raw["node_type"], raw, self.graph.warnings))
+        for raw in payload.get("edges") or []:
+            ends = (raw.get("source"), raw.get("target"))
+            if self.graph.find_edge_by_id(raw.get("id")) or not all(
+                    self.graph.find_node_by_id(i) for i in ends):
+                continue
+            edge_type, attrs = _asked_type_if_it_holds(self.graph, raw)
+            edge = self.graph.add_edge(raw["id"], *ends, edge_type)
+            edge.attributes.update(attrs or {})
+        if payload.get("left"):
+            self.graph.data[LEFT] = payload["left"]
+
+    def _say_generic_once(self):
+        """One sentence for all that is to reconcile (MICRO-GEN1), in place of
+        one per edge and one per group: ``api.to_reconcile`` has the detail, and
+        ``warning_records`` keeps its record per group and per connection, the
+        same an em.json has."""
+        from ..edges.connection_resolver import (KIND_DEGRADED_EDGE, KIND_UNCLASSIFIED_GROUP,
+                                                 _ADD_EDGE_DEGRADATION_MARK,
+                                                 state_warning_records)
+        from ..reconcile import notice, said_by_the_notice
+        seen, records = set(), []
+        for r in self.graph.warning_records:      # a nested group is met twice
+            if r.get("kind") != KIND_UNCLASSIFIED_GROUP:
+                records.append(r)
+            elif r["node_id"] not in seen:
+                seen.add(r["node_id"])
+                records.append(r)
+        known = {r.get("edge_id") for r in records if r.get("kind") == KIND_DEGRADED_EDGE}
+        records.extend(r for r in state_warning_records(self.graph)
+                       if r["kind"] == KIND_DEGRADED_EDGE and r["edge_id"] not in known)
+        self.graph.warning_records = records
+        waiting = said_by_the_notice(self.graph)
+        before, here = (self.graph.warnings[:self._warnings_before],
+                        self.graph.warnings[self._warnings_before:])
+        here = [w for w in here if w not in waiting and _ADD_EDGE_DEGRADATION_MARK not in str(w)]
+        said = notice([self.graph])
+        self.graph.warnings = before + here + ([said] if said else [])
 
     def slipback_uuids_to_graphml(self):
         """
@@ -909,6 +966,9 @@ class GraphMLImporter:
         #print(f"Found {len(alledges)} edges in GraphML")
         
         # Prima traccia tutti gli ID originali e le loro relazioni
+        from ..exporter.graphml.generic_xml import EDGE_ATTR_NAME, drawn_line, sign_of
+        from ..graph import REQUESTED_EDGE_TYPE
+        from ..reconcile import YED_LINE
         edge_original_mappings = []
         
         for edge in alledges:
@@ -935,7 +995,10 @@ class GraphMLImporter:
                 'original_source_id': original_source_id,
                 'original_target_id': original_target_id,
                 'edge_type': edge_type,
-                'custom_fields': edge_custom_fields
+                'custom_fields': edge_custom_fields,
+                # MICRO-GEN1 · signed as generic by the exporter, and the line as drawn
+                'generic': sign_of(edge, self.key_map['edge'].get(EDGE_ATTR_NAME)),
+                'line': drawn_line(edge),
             })
         
         # Ora crea gli archi usando gli UUID
@@ -974,13 +1037,26 @@ class GraphMLImporter:
                         source_node, target_node = target_node, source_node
 
                     # Enhance the edge type based on node types
-                    enhanced_edge_type = self.enhance_edge_type(base_edge_type, source_node, target_node)
+                    signed = mapping['generic']
+                    if signed is not None:
+                        # MICRO-GEN1 · it left as generic: it is judged again only
+                        # with the type it was asked with, never by its line
+                        enhanced_edge_type = signed.pop(REQUESTED_EDGE_TYPE, None) or "generic_connection"
+                    else:
+                        enhanced_edge_type = self.enhance_edge_type(base_edge_type, source_node, target_node)
 
                     # Crea l'arco con il tipo avanzato
                     edge = self.graph.add_edge(edge_uuid, source_uuid, target_uuid, enhanced_edge_type)
 
                     # Aggiungi attributi di tracciamento
                     edge.attributes = edge.attributes if hasattr(edge, 'attributes') else {}
+                    if signed is not None:
+                        edge.attributes.update((k, v) for k, v in signed.items()
+                                               if k != YED_LINE or edge.edge_type == "generic_connection")
+                    elif edge.edge_type == "generic_connection" and mapping['line']:
+                        # what yEd said of a line nobody could interpret, for
+                        # whoever reconciles it
+                        edge.attributes[YED_LINE] = mapping['line']
                     edge.attributes['original_edge_id'] = original_edge_id
                     edge.attributes['original_source_id'] = original_source_id
                     edge.attributes['original_target_id'] = original_target_id
@@ -2065,6 +2141,13 @@ class GraphMLImporter:
 
         # Estrai campi custom EMID e URI
         custom_fields = self.extract_custom_fields(node_element, 'node')
+
+        if custom_fields.get('EMID') == SIMPLE_SWIMLANE:
+            # MICRO-GEN1 · the sheet our exporter draws around a graph without
+            # epochs: not a group of the study, or every node of it would come
+            # back with a generic connection nobody made. parse_nodes meets the
+            # nodes inside by itself.
+            return
 
         # FASE 3: Se esiste EMID, riutilizzalo come UUID, altrimenti generane uno nuovo
         if 'EMID' in custom_fields and custom_fields['EMID']:
@@ -3807,15 +3890,10 @@ class GraphMLImporter:
             # the DTC chain (property<-combiner<-extractor->document), which the
             # importer cannot synthesise. Rather than assert a relation the model
             # does not support (and NOT the now-illegal has_visual_reference), the
-            # edge is left as a generic_connection with a warning so the author
-            # can reclassify it; the import stays non-destructive.
+            # edge is left as a generic_connection, for a person to reconcile
+            # (api.to_reconcile); the import stays non-destructive.
             elif (isinstance(source_node, (CombinerNode, ParadataNode))
                   and isinstance(target_node, DocumentNode)):
-                self.graph.add_warning(
-                    f"{source_type} -> DocumentNode has no single datamodel "
-                    f"relation (a combiner/paradata does not 'document' a "
-                    f"source); left as generic_connection — reclassify if needed."
-                )
                 edge_type = "generic_connection"
         
         # Post-processing per generic_connection

@@ -1634,6 +1634,12 @@ class GraphMLPatcher:
             bend = ET.SubElement(polyline, f'{{{NS_Y}}}BendStyle')
             bend.set('smoothed', 'false')
 
+        if edge.edge_type == 'generic_connection':
+            # MICRO-GEN1 · its own line, and the sign that says it is generic
+            from .generic_xml import EDGE_ATTR_NAME, EDGE_KEY_ID, declare, dress
+            declare(ET, self.root, EDGE_ATTR_NAME, EDGE_KEY_ID, "edge")
+            dress(ET, edge_elem, edge)
+
         return edge_elem
 
     # -------------------------------------------------------------------------

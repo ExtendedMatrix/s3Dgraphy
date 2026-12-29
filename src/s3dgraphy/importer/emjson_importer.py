@@ -437,7 +437,7 @@ def parse_emjson(doc: Dict[str, Any], *,
             # dropped without a word
             if payload != first[payload["id"]]:
                 set_aside("nodes", payload, f"node {payload['id']!r}",
-                          "another node of this graph has the same id")
+                          "another node of this graph has the same id, so the file is damaged")
             continue
         first[payload["id"]] = payload
         node = _instantiate(payload["node_type"], payload, warnings, unknown)
@@ -484,7 +484,9 @@ def parse_emjson(doc: Dict[str, Any], *,
             if e.get("id") in seen and seen[e["id"]] == e:
                 warnings.append(f"edge {e['id']!r} is written twice, identical: read once")
             else:
-                set_aside("edges", e, f"edge {e.get('id')!r}", str(exc))
+                why = (f"another edge of this graph has the same id, so the file is damaged"
+                       if e.get("id") in seen else str(exc))
+                set_aside("edges", e, f"edge {e.get('id')!r}", why)
             continue
         seen[e.get("id")] = e
         # schema 1+: per-edge attributes (e.g. the paradata propagation's
@@ -637,9 +639,10 @@ def parse_emjson(doc: Dict[str, Any], *,
     trim_unit_names(graph, when="load")
 
     if alone:
+        from ..reconcile import notice
         warnings.extend(s for s in (
             unknown.sentence(unknown.authors(header.get("profiles"))),
-            unknown.refused_sentence(), aside.sentence([was_aside])) if s)
+            unknown.refused_sentence(), notice([graph]), aside.sentence([was_aside])) if s)
     return graph, warnings
 
 

@@ -89,17 +89,17 @@ def test_document_to_its_property_is_has_property(importer):
     assert connection_allowed(DocumentNode("D10", "D.10"), dating, got)
 
 
-def test_combiner_to_document_is_left_generic_with_a_warning(importer):
+def test_combiner_to_document_is_left_generic(importer):
     """BUGFIX-CONN3: a CombinerNode/bare ParadataNode → Document has no honest
     single relation (a combiner aggregates extractors; it cites no document, and
     the DTC chain is not synthesised at import). It is left as `generic_connection`
-    with a warning rather than asserting a relation — and never the now-illegal
-    `has_visual_reference`."""
+    rather than asserting a relation — and never the now-illegal
+    `has_visual_reference`. MICRO-GEN1: the file says it once, with the others
+    (`reconcile.notice`), not one warning per edge."""
     got = importer.enhance_edge_type(
         "has_data_provenance", CombinerNode("C1", "C.01"), DocumentNode("D1", "D.1")
     )
     assert got == "generic_connection"
-    assert any("generic_connection" in w for w in importer.graph.warnings)
 
 
 # ── Se3: a mis-endpointed `is_after` is re-read from its endpoints ────────────
