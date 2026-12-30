@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: The mapping of a data provider (a column to add or to correct)
+    url: https://github.com/ExtendedMatrix/em-profiles/blob/main/docs/data-provider.md
+    about: The mappings live in em-profiles. The guide says how to correct one.
+  - name: A list of terms
+    url: https://github.com/ExtendedMatrix/vocabularies/blob/main/CONTRIBUTING.md
+    about: The vocabularies have their own repository.
