@@ -1,6 +1,9 @@
 """MICRO-SF253c (E.D., 30 Dec 2026, 10:35) · a model is a SUPPORT, never an author:
 the author of the text it wrote is the person who holds for the node, until who
-checks it becomes the author."""
+checks it becomes the author. The D7 of 29 and 30 December 2026 with the act in
+``software`` are corrected, and the file saved after it is a new version."""
+import json
+
 import pytest
 
 from s3dgraphy import api, data_to_nodes as D
@@ -171,3 +174,63 @@ def test_the_other_readers_do_not_name_a_model_as_the_author():
     D.sign_new(g, note, ai)
     row = api.notes(g)[0]
     assert row["authors"] == [] and [a["name"] for a in row["supported_by"]] == [MODEL]
+
+
+# ── 5 · the D7 of 29 and 30 December ─────────────────────────────────────────
+
+def _d7(name="create_su", **data):
+    return _load(([_n("S1", "dtc_process", name, **data)], []))
+
+
+def _migrated(g):
+    done = D.migrate(g)
+    assert D.migrate(g)["moved"] == {}
+    return g.find_node_by_id("S1").data, done
+
+
+def test_the_act_in_software_goes_to_act_name_and_the_program_takes_its_place():
+    s, done = _migrated(_d7(software=[{"name": "create_su"}], source="stratigraph-chatbot"))
+    assert s["act_name"] == "create_su" and s["software"] == [{"name": "stratigraph-chatbot"}]
+    assert done["noted"] == [] and done["moved"] == {("dtc_process", "software"): 1}
+
+
+def test_a_program_beside_the_act_stays():
+    s, done = _migrated(_d7(software=[{"name": "create_su"}, {"name": "StratiField", "version": "1.6.0"}],
+                            source="StratiField"))
+    assert s["software"] == [{"name": "StratiField", "version": "1.6.0"}] and done["noted"] == []
+
+
+def test_a_program_nobody_says_leaves_a_note():
+    g = _d7(software=[{"name": "create_su"}])
+    s, done = _migrated(g)
+    assert s["act_name"] == "create_su" and "software" not in s and done["noted"] == [("S1", "software")]
+    assert [n.description for n in g.nodes if n.node_type == "comment"] == [
+        "software: create_su (the act; the program is not recorded)"]
+
+
+@pytest.mark.parametrize("name, data", [
+    ("create_su", {"act_name": "create_su", "software": [{"name": "StratiField", "version": "1.6.0"}]}),
+    ("Tiling", {"software": [{"name": "py3d_tiles"}], "source": "EMStudio"}),       # a program EMStudio runs
+    ("py3d_tiles", {"software": [{"name": "py3d_tiles", "version": "7"}]}),
+    ("Metashape", {"software": [{"name": "Metashape"}]}),
+])
+def test_a_program_in_software_is_not_touched(name, data):
+    s, done = _migrated(_d7(name, **data))
+    assert done["moved"] == {} and {k: s.get(k) for k in data} == data
+
+
+def test_the_corrected_file_is_a_new_version(tmp_path):
+    from s3dgraphy.container import load_container_file, save_container_file
+    p = tmp_path / "room.em.json"
+    old = _d7(software=[{"name": "create_su"}], source="stratigraph-chatbot")
+    c = api.container_of(old)
+    save_container_file(c, str(p))
+    first = json.loads(p.read_text("utf-8"))["version"]
+    assert "act_name" not in json.dumps(json.loads(p.read_text("utf-8"))["graphs"])
+    opened, warnings = load_container_file(str(p))
+    assert any("dtc_process.software" in w for w in warnings)
+    save_container_file(opened, str(p))
+    second = json.loads(p.read_text("utf-8"))["version"]
+    assert (second["number"], second["was_revision_of"]) == (first["number"] + 1, first["id"])
+    save_container_file(load_container_file(str(p))[0], str(p))           # nothing left to correct
+    assert json.loads(p.read_text("utf-8"))["version"] == second

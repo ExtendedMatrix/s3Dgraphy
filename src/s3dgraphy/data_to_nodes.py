@@ -45,6 +45,8 @@ DTC acquisition         rights_holder               crm:P105_right_held_by, from
 DTC acquisition         method; tool                data.technique; data.software
 DTC process             tool                        data.software, a program;
                                                     data.act_name, an act
+DTC process             software, the name of an    data.act_name; data.software
+                        act (29-30 Dec 2026)        the program its source names
 DTC process             performed_at; notes         data.date; the description
 DocumentNode            date, year,                 has_property
                         absolute_time_start         absolute_time_start
@@ -969,6 +971,42 @@ def is_act_name(node: Any, tool: Any) -> bool:
     return name == str(getattr(node, "name", "") or "") or _text(_data(node).get("source") or name) != name
 
 
+def act_in_software(node: Any) -> Any:
+    """The entry of ``software`` that names the ACT, in a D7 of 29 or 30 December
+    2026 (MICRO-SF253c, E.D. 30 Dec 2026), else None. Stricter than
+    :func:`is_act_name`, because ``software`` is the right place of a program: the
+    step has to have that same name and not say its ``act_name`` elsewhere."""
+    data = _data(node)
+    listed = data.get("software")
+    if not isinstance(listed, list) or not _empty(data.get("act_name")):
+        return None
+    name = str(getattr(node, "name", "") or "")
+    for entry in listed:
+        said = entry.get("name") if isinstance(entry, dict) else entry
+        if name and said == name and is_act_name(node, entry):
+            return entry
+    return None
+
+
+def _act_out_of_software(g: Any, node: Any) -> Optional[bool]:
+    """``software: [{name: create_su}]`` → ``act_name``, and in ``software`` the
+    program. None when there is nothing to correct, False when the step does not say
+    which program it was: a working note keeps that."""
+    entry = act_in_software(node)
+    if entry is None:
+        return None
+    data = _data(node)
+    data["act_name"] = str(node.name)
+    data["software"] = [s for s in data["software"] if s is not entry]
+    if _text(data.get("source") or node.name) != node.name:
+        add_software(data, data["source"], first=True)
+    if data["software"]:
+        return True
+    del data["software"]
+    add_note(g, node, f"software: {node.name} (the act; the program is not recorded)")
+    return False
+
+
 def _process_tool(g: Any, n: Any, v: Any) -> bool:
     if not is_act_name(n, v):
         return _tool(g, n, v)
@@ -1134,6 +1172,12 @@ def migrate(graph: Any, keys: Optional[Iterable[Tuple[str, str]]] = None, *,
             table[kind] = moves_of(kind)
         stores = [s for s in (getattr(node, "data", None), getattr(node, "attributes", None))
                   if isinstance(s, dict)]
+        if kind == "dtc_process" and (only is None or (kind, "software") in only):
+            done = _act_out_of_software(graph, node)
+            if done is not None:
+                moved[(kind, "software")] = moved.get((kind, "software"), 0) + 1
+                if not done:
+                    noted.append((node.node_id, "software"))
         for entry, make in table[kind].items():
             family = entry.endswith(".*")
             names = ([entry] if not family else
@@ -1177,7 +1221,7 @@ def sentence_of(graphs: Iterable[Any]) -> Optional[str]:
 
 __all__ = [
     "MOVES", "HORIZON_EDGE", "RIGHT_HELD_BY", "CONTENT_FIELDS", "REVISER", "ROLE_AUTHOR", "ROLE_RESPONSIBLE", "add_note", "add_reviser", "add_software", "author_name", "authors_of", "cited_of", "date_of", "declared_horizon",
-    "ensure_ai_author", "ensure_author", "is_act_name", "kind_of_entity", "link_horizons", "migrate", "movable", "moves_of", "property_payload",
+    "act_in_software", "ensure_ai_author", "ensure_author", "is_act_name", "kind_of_entity", "link_horizons", "migrate", "movable", "moves_of", "property_payload",
     "qualifier_of", "record_field", "rights_holders", "sentence", "sentence_of", "set_author", "set_date",
     "set_device", "set_kind", "set_license", "set_qualifier", "set_record_field",
     "set_rights_holder", "set_site_position", "settle", "sign_check", "sign_new", "site_position", "software_name",
