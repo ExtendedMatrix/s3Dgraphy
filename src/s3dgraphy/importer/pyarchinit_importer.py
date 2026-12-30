@@ -165,6 +165,9 @@ class PyArchInitImporter(BaseImporter):
         #: MICRO-PYA9 · unit → the entries of its documentation checklist kept
         #: as working notes, neither a yes nor a reference
         self.checklist_notes: Dict[str, List[str]] = {}
+        #: MICRO-PYA11 · type of row (DOC, Extractor, Combinar…) → how many
+        #: entries of its checklist make nothing: it admits no document
+        self.checklist_aside: Dict[str, int] = {}
 
         #: MICRO-PYA5 · the lists of the source in SKOS, opened at the first
         #: column that names one
@@ -1312,8 +1315,14 @@ class PyArchInitImporter(BaseImporter):
             # has_documentation goes out of a unit (connections datamodel:
             # StratigraphicNode / SpecialFindUnit / VirtualStratigraphicUnit);
             # a paradata row (Combinar, Extractor, DOC, property) has no edge
-            # for its checklist — said, not drawn.
+            # for its checklist — said, not drawn: one line for each type of
+            # row at the end of the import (MICRO-PYA11).
             if not isinstance(strat_node, StratigraphicNode):
+                if doc_format == 'pyarchinit_checklist':
+                    documentation_checklist.set_aside(
+                        self.checklist_aside, strat_node,
+                        documentation_checklist.read(value))
+                    continue
                 self.warnings.append(
                     f"'{strat_node.name}' ({type(strat_node).__name__}): "
                     f"{col_name} not linked — has_documentation does not go "
@@ -1596,6 +1605,7 @@ class PyArchInitImporter(BaseImporter):
 
             self.warnings.extend(self._sample_word_lines())
             self.warnings.extend(documentation_checklist.warning(self.checklist_notes))
+            self.warnings.extend(documentation_checklist.aside_warning(self.checklist_aside))
             if self._list_lookup is not None:
                 self.warnings.extend(self._list_lookup.lines())
 

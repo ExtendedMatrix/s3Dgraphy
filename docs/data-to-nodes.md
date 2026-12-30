@@ -173,6 +173,12 @@ older em.json that has the cell in `node.data`, and for the way back.
 | a reference: it has a number («Tav. 3»), a numeral or a letter after a word («Tavola III»), or it is a file or an address | the same DocumentNode; the reference is its `description` |
 | any other («No», «forse»), or a cell that is not a list | CommentNode `is_about` the unit, and one warning |
 
+That is the rule of the units. A row that is not one (DOC, Extractor, Combinar) admits no
+`has_documentation`: a yes or a reference makes there neither a document nor a note, and the
+import says how many there are, one line for each type of row. The row in the database keeps
+its cell; a table that was emptied does not get those answers back. In an older em.json an
+unclear answer on such a row is still a note, because the file is its only place.
+
 The id is `<unit>_doc_<entry>`. An entry that keeps no Latin letter is written in its own
 alphabet; a second entry with the same name and another answer has a short digest at the end.
 

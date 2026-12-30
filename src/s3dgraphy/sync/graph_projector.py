@@ -418,9 +418,14 @@ class GraphProjector:
         self._rows: dict = {}
         #: what the projection could not settle (#40), said here
         self.warnings: list = []
-        # MICRO-PYA9 · the answers of the documentation that became notes
-        from ..documentation_checklist import warning as checklist_warning
-        for line in checklist_warning(getattr(importer, "checklist_notes", None) or {}):
+        # MICRO-PYA9 · the answers of the documentation that became notes, and
+        # (MICRO-PYA11) those of the rows that admit no document
+        from .. import documentation_checklist
+        for line in (
+                documentation_checklist.warning(
+                    getattr(importer, "checklist_notes", None) or {})
+                + documentation_checklist.aside_warning(
+                    getattr(importer, "checklist_aside", None) or {})):
             logging.getLogger(__name__).warning("%s", line)
             self.warnings.append(line)
 

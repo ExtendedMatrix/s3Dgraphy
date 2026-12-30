@@ -1369,6 +1369,7 @@ def migrate_legacy_row_fields(graph) -> Dict[str, Any]:
 
     from .rapporti import strip_us_prefix as _bare
     noted: Dict[str, List[str]] = {}
+    aside: Dict[str, int] = {}          # by type of row: they admit no document
     rows: Dict[str, tuple] = {}         # read now: the loop empties the rows
     for node in candidates:
         bag = _row_bag(node)
@@ -1448,12 +1449,14 @@ def migrate_legacy_row_fields(graph) -> Dict[str, Any]:
         if v in (None, ""):
             bag.pop("documentazione", None)
         else:
+            before = sum(aside.values())
             notes = documentation_checklist.write(
-                graph, node, v, content_nature="2d_object")
+                graph, node, v, content_nature="2d_object", aside=aside)
             if notes:
                 noted[str(node.name or node.node_id)] = notes
             bag.pop("documentazione", None)
-            if documentation_checklist.read(v) != []:
+            entries = documentation_checklist.read(v)
+            if entries is None or len(entries) > sum(aside.values()) - before:
                 _count(moved, "documentazione")
         # 6. the first epoch
         p = bag.get("periodo_iniziale")
@@ -1508,6 +1511,7 @@ def migrate_legacy_row_fields(graph) -> Dict[str, Any]:
             f"{k} {v}" for k, v in sorted(kept.items()))
     out["warnings"].append(line + " — the next save writes the nodes.")
     out["warnings"].extend(documentation_checklist.warning(noted))
+    out["warnings"].extend(documentation_checklist.aside_warning(aside))
     return out
 
 

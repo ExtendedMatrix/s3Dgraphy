@@ -5,6 +5,13 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The `documentazione` checklist on the rows that are not units opens no note** (MICRO-PYA11, issue #51 of Enzo Cocca,
+  30 December 2026; docs `docs/data-to-nodes.md`; no datamodel change). **Changed**: on a DOC, Extractor or Combinar row,
+  which admits no `has_documentation`, a yes or a reference makes neither a document nor a working note (15 open notes in
+  pyArchInit's sample site when the rows came in `node.data`). One warning for each type of row says how many answers
+  there are, in the import, in the `GraphProjector` and in the reading of an older em.json; it was one line for each row
+  in the import, and none in the projector. A row in the database keeps its cell; an emptied table does not get those
+  answers back, and the warning says so. The rule of the units does not change. `tests/sync/test_pya9_documentazione.py`.
 - **The mapping grammar 1.12: the parts of a unit, a column of one type of unit, an entity that comes back** (MICRO-PYA10,
   decisions of E.D. of 30 December 2026 on the pull request #2 of em-profiles; docs `docs/importers/mapping_schema.rst`; no
   datamodel change, no new quale, nothing in `node.data`). For any provider's database table, in the import and on the way

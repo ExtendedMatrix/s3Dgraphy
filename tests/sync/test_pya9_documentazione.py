@@ -163,11 +163,68 @@ def test_an_entry_without_an_answer_is_a_yes_and_a_blank_row_is_nothing():
     assert [d.name for d in _docs(g)] == ["Fotografie", "Sezioni"] and _notes(g) == []
 
 
-def test_a_row_that_admits_no_document_keeps_its_entries_as_notes():
+def _paradata_rows():
     from s3dgraphy.nodes.combiner_node import CombinerNode
-    g, u = _old("[['Fotografie', 'Si']]", CombinerNode("u1", "C1", ""))
-    migrate_legacy_row_fields(g)
-    assert _docs(g) == [] and len(_notes(g)) == 1 and "documentazione" not in u.data
+    from s3dgraphy.nodes.extractor_node import ExtractorNode
+    return [("DOC", DocumentNode("u1", "DOC4001", "")),
+            ("Extractor", ExtractorNode("u1", "Extractor400", "")),
+            ("Combinar", CombinerNode("u1", "Combinar900", ""))]
+
+
+@pytest.mark.parametrize("code, node", _paradata_rows(), ids=lambda x: str(x)[:9])
+def test_a_row_that_is_no_unit_has_neither_a_document_nor_a_note(code, node):
+    """MICRO-PYA11: a yes and a reference are counted in one warning."""
+    g, u = _old("[['Fotografie', 'Si'], ['Piante', ''], ['Sezioni', 'Tav. 3']]", node)
+    out = migrate_legacy_row_fields(g)
+    assert _docs(g) == [] and _notes(g) == [] and "documentazione" not in u.data
+    line, = [w for w in out["warnings"] if w.startswith("pyArchInit documentation")]
+    assert f"3 answer(s) on the {code} rows" in line and "emptied table" in line
+    assert "documentazione" not in out["moved"]
+
+
+def test_an_unclear_answer_in_an_old_file_is_a_note_on_any_row():
+    """The file is the only place of those words."""
+    _, node = _paradata_rows()[2]
+    g, u = _old("[['Fotografie', 'forse'], ['Piante', 'Si']]", node)
+    said = migrate_legacy_row_fields(g)["warnings"]
+    note, = _notes(g)
+    assert "forse" in note and "documentazione" not in u.data
+    assert any("1 answer(s) on the Combinar rows" in w for w in said)
+
+
+def test_the_rows_that_are_no_units_in_an_import(tmp_path):
+    """The rows of the sample site: two DOC, two Extractor, one Combinar, three
+    yes each. One line for each type; the cells stay, an emptied table does not
+    get them back."""
+    yes = "[['Fotografie', 'Si'], ['Planimetrie', 'Si'], ['Sezioni', 'Si']]"
+    db = _db(tmp_path, {"1": yes})
+    con = sqlite3.connect(db)
+    top = con.execute("SELECT max(id_us) FROM us_table").fetchone()[0]
+    rows = [("DOC", "4001"), ("DOC", "4002"), ("Extractor", "400"),
+            ("Extractor", "402"), ("Combinar", "900")]
+    for i, (code, us) in enumerate(rows, 1):
+        con.execute("INSERT INTO us_table (id_us, sito, area, us, unita_tipo, documentazione,"
+                    " node_uuid) VALUES (?,?,'1',?,?,?,?)",
+                    (top + i, SITO, us, code, yes, f"0190a000-0000-7000-8000-00000000000{i}"))
+    con.commit()
+    con.close()
+    imp = PyArchInitImporter(filepath=str(db), mapping_name="pyarchinit_us_mapping")
+    graph, p = imp.parse(), GraphProjector()
+    projected = p.populate_graph(db, sito=SITO)
+    for g, said in ((graph, imp.warnings), (projected, p.warnings)):
+        lines = [w for w in said if "ocumentation" in w or "documentazione" in w]
+        assert [w.split(" make")[0] for w in lines] == [
+            "pyArchInit documentation: 3 answer(s) on the Combinar rows",
+            "pyArchInit documentation: 6 answer(s) on the DOC rows",
+            "pyArchInit documentation: 6 answer(s) on the Extractor rows"]
+        assert not [n for n in g.nodes if type(n).__name__ == "CommentNode"]
+        assert len(_docs(g, _unit(g, "1.US1").node_id)) == 3
+        assert not any("documentazione" in (n.data or {}) for n in g.nodes
+                       if isinstance(getattr(n, "data", None), dict))
+    GraphIngestor().populate_list(projected, db, sito=SITO, dry_run=False)
+    assert all(_cells(db)[us] == yes for _, us in rows)
+    back = _there_and_back(db, tmp_path)
+    assert back["1"] == yes and not any(C.read(back[us]) for _, us in rows)
 
 
 def test_the_import_says_it_and_the_database_keeps_it(tmp_path):

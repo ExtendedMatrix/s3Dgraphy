@@ -18,9 +18,13 @@ anything else         no document: a working note ``is_about`` the unit, with
 («No», «forse»)       the entry and the answer
 ====================  =========================================================
 
-Nothing is left in ``node.data`` and no entry disappears. The notes are not read
-on the way back (a note is not a datum): there :func:`fit` keeps the entries
-the database already has and the graph has no document for.
+A row that is not a unit (DOC, Extractor, Combinar) admits no
+``has_documentation``: there a yes or a reference makes neither a document nor a
+note, it is counted in one warning for each type of row (MICRO-PYA11).
+
+Nothing is left in ``node.data`` and no entry of a unit disappears. The notes
+are not read on the way back (a note is not a datum): there :func:`fit` keeps
+the entries the database already has and the graph has no document for.
 """
 from __future__ import annotations
 
@@ -157,9 +161,13 @@ def _note(graph: Any, node: Any, text: str) -> str:
 
 
 def write(graph: Any, node: Any, value: Any, *, content_nature: Optional[str] = None,
-          overwrite: bool = False) -> List[str]:
+          overwrite: bool = False,
+          aside: Optional[Dict[str, int]] = None) -> List[str]:
     """Every entry of the cell *value* of the unit *node*, as a document or as
     a note. → what became a note, for the warning. Idempotent.
+
+    On a row that admits no document a yes or a reference makes nothing: it is
+    added to *aside*, by type of row, for the warning.
 
     A document that is there already keeps the text a person gave it: the
     reference it does not say becomes a note, or its description with
@@ -175,8 +183,12 @@ def write(graph: Any, node: Any, value: Any, *, content_nature: Optional[str] = 
     taken: Dict[str, Tuple[str, str]] = {}
     for entry in entries:
         said = f"«{entry.label}»: «{entry.answer}»"
-        if entry.kind == OTHER or not admits:
+        if entry.kind == OTHER:
             noted.append(_note(graph, node, said))
+            continue
+        if not admits:
+            if aside is not None:
+                set_aside(aside, node, [entry])
             continue
         did = f"{node.node_id}_doc_{slug(entry.label)}"
         if taken.get(did, entry.key) != entry.key:
@@ -197,6 +209,25 @@ def write(graph: Any, node: Any, value: Any, *, content_nature: Optional[str] = 
         if graph.find_edge_by_id(edge_id) is None:
             graph.add_edge(edge_id, node.node_id, did, "has_documentation")
     return noted
+
+
+def set_aside(aside: Dict[str, int], node: Any,
+              entries: Optional[Iterable[Entry]]) -> None:
+    """Count in *aside*, ``{type of row: number}``, the entries of a row that
+    admits no document; ``None`` is a cell that is not a list, one entry."""
+    from .unit_row import row_code
+    n = 1 if entries is None else len(list(entries))
+    if n:
+        code = row_code(node) or type(node).__name__
+        aside[code] = aside.get(code, 0) + n
+
+
+def aside_warning(aside: Dict[str, int]) -> List[str]:
+    """One line for each type of row whose entries were set aside."""
+    return [f"pyArchInit documentation: {n} answer(s) on the {code} rows make "
+            f"no document and no note, has_documentation does not go out of them. A row "
+            f"that is in the database keeps its cell; an emptied table does not get "
+            f"these answers back" for code, n in sorted(aside.items())]
 
 
 def warning(noted: Dict[str, List[str]]) -> List[str]:
