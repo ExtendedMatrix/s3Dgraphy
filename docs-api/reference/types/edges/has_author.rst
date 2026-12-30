@@ -5,7 +5,7 @@ has_author
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.111, connections 1.6.98) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.111, connections 1.6.99) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Represents the connection of a node with its author.*
 
@@ -28,7 +28,7 @@ has_author
 Description
 -----------
 
-Represents the connection of a node with its author. Target can be an AuthorNode (human) or AuthorAINode (AI-assisted authoring). Source covers the full range of EM node types so that the resolver can walk from any scope level down to the author. SOURCE WIDENED 2026-08-16 (asset DTC protocol): ResourceNode joins the list. 'Who took this photograph' is exactly prov:wasAttributedTo on an information object, and the mapping is already domain-neutral — the omission was an oversight of scope, not a semantic boundary: the list exists so the resolver can walk from ANY scope down to the author, and a resource is a scope somebody attributes. It is also the shape the asset enrichment protocol needs, where the AUTHOR of the bytes (possibly absent, possibly dead) is declared by an ATTRIBUTOR who is somebody else (s3dgraphy.rights.enrich\_asset\_dtc, docs/asset-dtc-protocol.md).
+Represents the connection of a node with its author. Target can be an AuthorNode (human), an author, or an AuthorAINode, a support (1.6.99): a model never answers for a node. Source covers the full range of EM node types so that the resolver can walk from any scope level down to the author. SOURCE WIDENED 2026-08-16 (asset DTC protocol): ResourceNode joins the list. 'Who took this photograph' is exactly prov:wasAttributedTo on an information object, and the mapping is already domain-neutral — the omission was an oversight of scope, not a semantic boundary: the list exists so the resolver can walk from ANY scope down to the author, and a resource is a scope somebody attributes. It is also the shape the asset enrichment protocol needs, where the AUTHOR of the bytes (possibly absent, possibly dead) is declared by an ATTRIBUTOR who is somebody else (s3dgraphy.rights.enrich\_asset\_dtc, docs/asset-dtc-protocol.md).
 
 From em
 -------
