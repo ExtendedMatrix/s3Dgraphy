@@ -670,6 +670,13 @@ def select_rapporti_label(edge_type: str,
     return None
 
 
+def _never_a_row(node) -> bool:
+    """A node no row stands for, whatever edge reaches it: a sub-unit made
+    from the columns of its unit's row, a CIDOC entity."""
+    from .mappings.sub_units import is_sub_unit
+    return type(node).__name__ == "CidocEntityNode" or is_sub_unit(node)
+
+
 def rapporti_edge_types() -> frozenset:
     """Every edge name that goes into the ``rapporti`` column — a WHITE
     list (MICRO-LG7): the physical relations that have a voice (every one
@@ -1062,6 +1069,11 @@ def serialize_rapporti_from_edges(graph, default_sito: str, report=None,
             continue
         if is_generated_document(tgt_node) or reader.is_layer_document(tgt_node):
             excluded["generated_document"] = excluded.get("generated_document", 0) + 1
+            continue
+        # MICRO-PYA10 · nor does a sub-unit born from the columns of a row, nor
+        # an entity a column names (a group, a place of CIDOC)
+        if _never_a_row(src_node) or _never_a_row(tgt_node):
+            excluded["not_a_row"] = excluded.get("not_a_row", 0) + 1
             continue
         src_unita_tipo = resolve_unita_tipo_for_dispatch(src_node)
         tgt_unita_tipo = resolve_unita_tipo_for_dispatch(tgt_node)

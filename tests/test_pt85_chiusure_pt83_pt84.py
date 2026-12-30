@@ -55,11 +55,13 @@ def _props(graph):
 # ── 2 · the grammar ──────────────────────────────────────────────────────────
 
 def test_2_the_grammar_is_1_8():
-    assert A.SCHEMA_VERSION == "1.11"  # PYA5
+    assert A.SCHEMA_VERSION == "1.12"  # PYA10
     for f in (ROOT / "src/s3dgraphy/mappings").rglob("*.json"):
         m = json.loads(f.read_text("utf-8"))
         if isinstance(m, dict) and "_validated_against" in m:
-            assert m["_validated_against"]["schema_version"] == "1.11", f.name  # PYA5
+            # the transition copy has the number of its package (PYA10)
+            grammar = "1.11" if f.name == "pyarchinit_us_mapping.json" else "1.12"
+            assert m["_validated_against"]["schema_version"] == grammar, f.name
 
 
 def test_2_also_expands_into_entries_reading_the_column():

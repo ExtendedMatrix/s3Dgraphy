@@ -75,7 +75,7 @@ from __future__ import annotations
 import re
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from . import documentation_checklist
-from .mappings import row_rules
+from .mappings import row_rules, sub_units
 from .mappings.source_lists import Words
 from .value_range import own_value, range_of, shown_value
 
@@ -251,13 +251,19 @@ def way_back(mapping: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
     ``place`` · ``property`` · ``limit`` (one limit of a range) ·
     ``property_description`` · ``list`` (one property per item) ·
     ``description`` · ``sample`` · ``group`` · ``person`` · ``act_date`` ·
-    ``document`` · ``legacy_property`` (an excluded column an older graph has
+    ``document`` · ``entity`` (a linked entity: its name) ·
+    ``legacy_property`` (an excluded column an older graph has
     a property for) — and, by hand (:data:`BY_HAND`), ``identity``,
-    ``relation``, ``epoch``. ``none`` is a rule the way back cannot reverse (a
-    linked entity…): the column is never written. A column the file does not
-    name is not here, and is not touched."""
+    ``relation``, ``epoch``. ``none`` is a rule the way back cannot reverse (an
+    entity the record is not linked to…): the column is never written. A column
+    the file does not name is not here, and is not touched. The columns of a
+    sub-unit (:mod:`s3dgraphy.mappings.sub_units`) are here with the others:
+    they are cells of the same row."""
+    from .mappings.authoring import entities_alike, expand_also
     mapping = _mapping() if mapping is None else mapping
-    columns = mapping.get("column_mappings") or {}
+    columns = {**expand_also(mapping.get("column_mappings") or {}),
+               **sub_units.columns_in(mapping)}
+    alike = entities_alike(mapping)
     excluded = mapping.get("excluded_columns") or {}
     out: Dict[str, str] = {c: "identity" for c in IDENTITY_COLUMNS}
     for col, cfg in columns.items():
@@ -275,6 +281,9 @@ def way_back(mapping: Optional[Dict[str, Any]] = None) -> Dict[str, str]:
                         else "limit" if cfg.get("range_limit")
                         else "property_description" if cfg.get("property_part")
                         else "property")
+        elif cfg.get("is_linked_entity"):
+            out[col] = "none" if (col in alike or "constant" in cfg
+                                  or cfg.get("link") is False) else "entity"
         elif node_type == "LocationNodeGroup":
             out[col] = "place"
         elif node_type == "AuthorNode" and cfg.get("act_kind"):
@@ -679,8 +688,14 @@ class RowReader:
             (c, cfg) for c, cfg in self.mapped.items() if goes_back(c, cfg)
             and cfg.get("node_type") in row_rules.GROUP_EDGES
             and not cfg.get("act_kind") and not cfg.get("is_id")]
-        self._by_kind = any("by_unit_kind" in c for c in self.mapped.values()
-                            if isinstance(c, dict))
+        self._by_kind = any("by_unit_kind" in c or row_rules.WHEN_UNIT_TYPE in c
+                            for c in self.mapped.values() if isinstance(c, dict))
+        #: MICRO-PYA10 · every cell the file reads, the sub-units' too; the
+        #: linked entities, their class resolved as the import does
+        from .mappings.authoring import linked_columns
+        self.cells = {**self.mapped, **sub_units.columns_in(mapping)}
+        self.entity_columns = linked_columns(mapping)
+        self._rules = way_back(mapping)
         self.act_date_columns = act_date_columns(mapping)
         self.sample_columns = sample_columns(mapping)
         from .mappings.contract import known_property_names
@@ -713,10 +728,85 @@ class RowReader:
             if et == edge_type and (cls is None or type(tgt).__name__ == cls):
                 yield tgt
 
+    def _own(self, node) -> Dict[str, Any]:
+        """The mapping's columns as this unit reads them (by its kind, by its
+        type)."""
+        return row_rules.columns_of_unit(self.mapped, node) if self._by_kind else self.mapped
+
+    def _instead_of(self, node) -> Dict[str, List[str]]:
+        """``{column: [columns]}``: the columns of this type of unit
+        (``when_unit_type``) and those of every unit they take the place of."""
+        if not self._by_kind:
+            return {}
+        own = self._own(node)
+        return {c: [o for o, other in self.mapped.items()
+                    if o not in own and row_rules.makes_property(other)
+                    and row_rules.WHEN_UNIT_TYPE not in other
+                    and row_rules.takes_the_place(cfg, other)]
+                for c, cfg in own.items()
+                if row_rules.WHEN_UNIT_TYPE in cfg and row_rules.makes_property(cfg)}
+
+    def entities(self, node) -> Dict[str, str]:
+        """MICRO-PYA10 · the entities the unit is linked to (``soprintendenza``:
+        a group, E74), by their names: of the class and by the edge the column
+        names, the same the import makes. Several in a cell with a
+        ``separator``; without one, the first in edge order."""
+        from .importer.base_importer import linked_entity_class, linked_entity_edge
+        found: Dict[str, str] = {}
+        nodes: Dict[str, List[Any]] = {}
+
+        def of(col: str, path=()) -> List[Any]:
+            cfg = self.entity_columns.get(col)
+            if cfg is None or col in path:
+                return []
+            if col not in nodes:
+                klass, name = linked_entity_class(cfg)
+                parents = of(cfg["link_from"], path + (col,)) if cfg.get("link_from") else [node]
+                got: List[Any] = []
+                for parent in parents if klass is not None else ():
+                    edge, _why = linked_entity_edge(cfg, parent, name)
+                    side = self.inc if cfg.get("link_reverse") else self.out
+                    got += [n for et, n, _e in side.get(parent.node_id, ())
+                            if et == edge and type(n) is klass and n not in got
+                            and (klass.__name__ != "CidocEntityNode" or n.node_type == name)]
+                nodes[col] = got
+            return nodes[col]
+
+        own = self._own(node) if self.entity_columns else {}
+        for col, cfg in self.entity_columns.items():
+            if self._rules.get(col) != "entity" or col not in own:
+                continue
+            names = [str(n.name).strip() for n in of(col) if str(n.name or "").strip()]
+            if names:
+                sep = cfg.get("separator")
+                found[col] = row_rules.write_items(
+                    list(dict.fromkeys(names)), as_list=False, separator=sep) if sep else names[0]
+        return found
+
+    def sub_units(self, node) -> Dict[str, str]:
+        """MICRO-PYA10 · the columns the sub-units of this unit say: each is
+        read as a unit of its own, and its qualia go into the row of the unit
+        it is part of."""
+        found: Dict[str, str] = {}
+        for sub, applies in sub_units.for_unit(self.mapping, node):
+            if not applies:
+                continue
+            sid = sub_units.sub_id(node.node_id, sub["name"])
+            part = self.by_id.get(sid)
+            if part is not None:
+                columns = sub["column_mappings"]
+                found.update(self._properties_in(part, columns, {
+                    c: (str(cfg["property_name"]),) for c, cfg in columns.items()
+                    if goes_back(c, cfg) and row_rules.makes_property(cfg)}))
+        return found
+
     def places(self, node) -> Dict[str, str]:
         found: Dict[str, str] = {}
+        columns = self.place_column_of
+        if self._by_kind:
+            columns = place_columns(place_levels({"column_mappings": self._own(node)}))
         for loc in self._targets(node, "is_in_location", "LocationNodeGroup"):
-            col = place_column(loc, self.place_column_of)
+            col = place_column(loc, columns)
             if col and col not in found:
                 name = str(getattr(loc, "name", "") or "").strip()
                 if name:
@@ -729,19 +819,26 @@ class RowReader:
         whose id is ``<unit>_<property_name>`` (as the importer makes it), or
         whose ``property_type`` is the column's name or its quale (a property
         born in EMStudio as ``color`` goes back to ``colore``)."""
+        columns, names_of = self.mapped, self.property_columns
+        if self._by_kind:
+            columns = self._own(node)
+            names_of = {c: (str(cfg["property_name"]),) for c, cfg in columns.items()
+                        if goes_back(c, cfg) and row_rules.makes_property(cfg)}
+            # by the kind only what the kind changes: the older names stay
+            names_of = {**{c: n for c, n in self.property_columns.items()
+                           if c in columns or c not in self.mapped},
+                        **{c: n for c, n in names_of.items() if c not in self.property_columns}}
+        return self._properties_in(node, columns, names_of)
+
+    def _properties_in(self, node, columns: Dict[str, Any],
+                       names_of: Dict[str, Tuple[str, ...]]) -> Dict[str, str]:
+        """``{column: cell}`` of the property columns ``columns``, read from
+        the PropertyNodes of ``node``; ``names_of`` the names of each."""
         found: Dict[str, str] = {}
         nid = getattr(node, "node_id", "")
         props = list(self._targets(node, "has_property", "PropertyNode"))
         if not props:
             return found
-        columns, names_of = self.mapped, self.property_columns
-        if self._by_kind:
-            columns = row_rules.columns_for(self.mapped, row_rules.kind_of(node))
-            names_of = {c: (str(cfg["property_name"]),) for c, cfg in columns.items()
-                        if goes_back(c, cfg) and row_rules.makes_property(cfg)}
-            # by the kind only what the kind changes: the older names stay
-            names_of = {**self.property_columns,
-                        **{c: n for c, n in names_of.items() if c not in self.property_columns}}
         for col, names in names_of.items():
             cfg = columns.get(col) if isinstance(columns.get(col), dict) else {}
             ids = {f"{nid}_{n}" for n in names}
@@ -770,6 +867,10 @@ class RowReader:
                     value = getattr(prop, "description", None)
                     if value == own_value(prop):
                         value = None          # the two are one: no text of its own
+                elif row_rules.WHEN_UNIT_TYPE in cfg and range_of(prop) is not None:
+                    # two limits have no single cell: an older graph read them
+                    # from the columns of every unit
+                    value = None
                 else:
                     value = self.words.of(prop, cfg, _said(prop))
                 if value not in (None, ""):
@@ -800,7 +901,10 @@ class RowReader:
         the work (a FunctionalUnitNodeGroup). With one name per cell the first
         one, in edge order; with a ``separator`` all of them."""
         found: Dict[str, str] = {}
+        own = self._own(node) if self.group_columns else {}
         for col, cfg in self.group_columns:
+            if col not in own:
+                continue
             klass = str(cfg["node_type"])
             names: List[str] = []
             for grp in self._targets(node, row_rules.GROUP_EDGES[klass], klass):
@@ -851,10 +955,17 @@ class RowReader:
                         and str(cfg.get("property_name")).lower() == "definition" \
                         and row.get(defn) and str(db_row.get(col) or "") == str(row[defn]):
                     row.pop(defn)
+        for col, others in self._instead_of(node).items():
+            # MICRO-PYA10 · a graph made before the column was of this type
+            # alone has here the value of the column of every unit: it says
+            # what that one says, and is not written over the unit's own
+            if col in row and not _same_cell(row[col], db_row.get(col)) and any(
+                    _same_cell(row[col], db_row.get(o)) for o in others):
+                row.pop(col)
         listed = self.document_columns.get("pyarchinit_checklist", "documentazione")
         if row.get(listed) and db_row.get(listed):
             row[listed] = documentation_checklist.fit(row[listed], db_row[listed])
-        for col, cfg in self.mapped.items():
+        for col, cfg in self.cells.items():
             if col not in row or not goes_back(col, cfg) or row_rules.is_empty(db_row.get(col)):
                 continue
             old, sep = db_row[col], cfg.get("separator")
@@ -882,6 +993,9 @@ class RowReader:
             elif row_rules.makes_property(cfg) and (
                     _same_number(old, row[col]) or self.words.same(cfg, old, row[col])):
                 row[col] = old
+            elif col in self.entity_columns:
+                if row_rules.cell_items(old, sep) == row_rules.cell_items(row[col], sep):
+                    row[col] = old
             elif cfg.get("node_type") == "LocationNodeGroup" and \
                     str(old).strip() == str(row[col]).strip():
                 row[col] = old
@@ -1015,6 +1129,8 @@ class RowReader:
         on."""
         from .rapporti import us_number_of, strip_us_prefix
         row: Dict[str, Any] = {}
+        if sub_units.is_sub_unit(node):
+            return row                  # not a row: see sub_units()
         uuid = node_uuid_of(node)
         if uuid:
             row["node_uuid"] = uuid
@@ -1031,6 +1147,8 @@ class RowReader:
         if desc is not None and str(desc).strip().lower() not in _EMPTY_DESCRIPTIONS:
             row[self.description_column] = str(desc)
         row.update(self.properties(node))
+        row.update(self.sub_units(node))
+        row.update(self.entities(node))
         row.update(self.groups(node))
         row.update(self.documents(node))
         row.update(self.epochs(node))
@@ -1064,6 +1182,12 @@ class RowReader:
 def _said(prop) -> Any:
     value = shown_value(prop)
     return getattr(prop, "description", None) if value in (None, "") else value
+
+
+def _same_cell(a: Any, b: Any) -> bool:
+    if row_rules.is_empty(a) or row_rules.is_empty(b):
+        return False
+    return str(a).strip() == str(b).strip() or _same_number(a, b)
 
 
 def _same_number(a: Any, b: Any) -> bool:

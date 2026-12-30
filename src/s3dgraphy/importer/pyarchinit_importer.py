@@ -21,7 +21,7 @@ def _settings_of(mapping) -> Dict[str, Any]:
 from ..utils.utils import apply_legacy_kind, get_stratigraphic_node_class
 from ..multigraph.multigraph import multi_graph_manager
 from .. import documentation_checklist
-from ..mappings import row_rules, source_lists
+from ..mappings import row_rules, source_lists, sub_units
 from ..terms import clear_term
 from . import table_records
 from ..value_range import drop_range, set_range
@@ -568,11 +568,9 @@ class PyArchInitImporter(BaseImporter):
 
     def _columns_for(self, node: Node) -> Dict[str, Any]:
         """The mapping's columns as a unit of this kind reads them
-        (``by_unit_kind``: a wall's ``quad_par`` is its face, not a square)."""
-        columns = self.mapping.get('column_mappings') or {}
-        if not any(isinstance(c, dict) and "by_unit_kind" in c for c in columns.values()):
-            return columns
-        return row_rules.columns_for(columns, row_rules.kind_of(node))
+        (``by_unit_kind``: a wall's ``quad_par`` is its face, not a square) and
+        as one of its type does (``when_unit_type``: the length of a wall)."""
+        return row_rules.columns_of_unit(self.mapping.get('column_mappings') or {}, node)
 
     def _number_unit(self, row_dict: Dict[str, Any], node: Node) -> None:
         """The row CLASSIFIED (15 Nov 2026, unit_numbers): ``unita_tipo`` and
@@ -633,10 +631,12 @@ class PyArchInitImporter(BaseImporter):
             f"positive-unit polygons left to the proxy; {r['layers_registered']} layers")
         self.warnings += r["warnings"]
 
-    def _process_pyarchinit_properties(self, row_dict: Dict[str, Any], strat_node: Node):
+    def _process_pyarchinit_properties(self, row_dict: Dict[str, Any], strat_node: Node,
+                                       columns: Optional[Dict[str, Any]] = None):
         """
         Process property columns for a stratigraphic node.
         Only creates properties if they have non-empty values.
+        ``columns``: the ones of a sub-unit of the row (MICRO-PYA10).
         """
         # print(f"\n  Processing properties for node: {strat_node.name}")
         if not self._link_allowed(strat_node, "property", "has_property"):
@@ -655,7 +655,7 @@ class PyArchInitImporter(BaseImporter):
         # unit's kind) are read by row_rules, the same for the way back. A
         # property is made only for a cell that says something; a 0 is a value.
         own = None
-        columns, to_concepts = self._columns_for(strat_node), []
+        columns, to_concepts = columns or self._columns_for(strat_node), []
         for item in row_rules.property_rows(columns, row_dict):
             listed = columns.get(item["column"])
             property_id = f"{strat_node.node_id}_{item['suffix']}"
@@ -869,7 +869,45 @@ class PyArchInitImporter(BaseImporter):
         self._process_author_memberships(row_dict, strat_node)
         self._process_sample_memberships(row_dict, strat_node)
         self._process_group_memberships(row_dict, strat_node)
+        self._process_unit_entities(row_dict, strat_node)
+        sub_units.make(self, row_dict, strat_node)
+        own = self._columns_for(strat_node)
+        self._not_of_this_type(strat_node, row_dict, {
+            c: cfg for c, cfg in (self.mapping.get('column_mappings') or {}).items()
+            if c not in own})
         self._count_excluded(row_dict)
+
+    def _process_unit_entities(self, row_dict: Dict[str, Any], strat_node: Node) -> None:
+        """MICRO-PYA10 · a column whose value is a CIDOC entity of its own
+        (``soprintendenza``: a group, E74) makes or finds it and links the unit
+        to it, as the other tables' columns do. Until then the units' table
+        accepted such a column when it validated, and made nothing of it."""
+        if self.__dict__.get('_entities_of') is not self.mapping:
+            from ..mappings.authoring import linked_columns
+            self._entities_of, self._entity_columns = self.mapping, linked_columns(self.mapping)
+        if not self._entity_columns:
+            return
+        own = self._columns_for(strat_node)
+        self._process_linked_entities(row_dict, strat_node, {
+            c: cfg for c, cfg in self._entity_columns.items() if c in own})
+
+    def _linked_entity_id(self, value: str, node_class, cidoc_class=None) -> Optional[str]:
+        """An entity the units name has a stable id: projecting the same table
+        again gives the same node. The records keep the ids they had."""
+        if table_records.is_records(self.mapping):
+            return None
+        return f"entity::{cidoc_class or node_class.__name__}::{value}"
+
+    def _not_of_this_type(self, node: Node, row_dict: Dict[str, Any],
+                          columns: Dict[str, Any]) -> None:
+        """MICRO-PYA10 · the columns with a value that are not of a unit of this
+        type (``when_unit_type``): not read, counted, said at the end."""
+        code = None
+        for col in columns:
+            if not row_rules.is_empty(row_dict.get(col)) and not str(col).startswith('_'):
+                code = code or row_rules.type_of(node) or '?'
+                said = self.__dict__.setdefault('not_of_type', {})
+                said[(col, code)] = said.get((col, code), 0) + 1
 
     def _count_excluded(self, row_dict: Dict[str, Any]) -> None:
         """MICRO-PT68 · a column the mapping EXCLUDES (``excluded_columns``,
@@ -1547,6 +1585,14 @@ class PyArchInitImporter(BaseImporter):
                     "Columns the mapping excludes stay in the database "
                     "(excluded_columns; see their notes): " + ", ".join(
                         f"{c} ({n} rows)" for c, n in sorted(counts.items())))
+
+            counts = self.__dict__.get('not_of_type') or {}
+            if counts:
+                self.warnings.append(
+                    "Values not read, because the mapping gives the column to units of "
+                    "another type, or gives this type a column of its own "
+                    "(when_unit_type); they stay in the database: " + ", ".join(
+                        f"{c} on {code} ({n} rows)" for (c, code), n in sorted(counts.items())))
 
             self.warnings.extend(self._sample_word_lines())
             self.warnings.extend(documentation_checklist.warning(self.checklist_notes))

@@ -10,7 +10,7 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev253 |
+| s3dgraphy (library) | 1.6.0.dev254 |
 | nodes datamodel | 1.6.111 |
 | connections datamodel | 1.6.98 |
 | qualia datamodel | 1.6.42 |
@@ -65,7 +65,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | --- | --- |
 | public API callables | 404 |
 | test modules in tests/ | 418 |
-| test modules in tests/*/ | 90 |
+| test modules in tests/*/ | 91 |
 
 ## Alignment by ontology
 

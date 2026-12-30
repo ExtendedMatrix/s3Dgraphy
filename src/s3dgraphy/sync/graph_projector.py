@@ -225,6 +225,9 @@ def _canonical_reading(edge_type, swap):
 
 def _is_us_node(node) -> bool:
     """Return True if *node* is a stratigraphic unit (US/USM/USVs/...)."""
+    from ..mappings.sub_units import is_sub_unit
+    if is_sub_unit(node):       # MICRO-PYA10: part of a unit, counted with it
+        return False
     cls_name = type(node).__name__
     if cls_name == "USNode" or cls_name.startswith("Stratigraphic"):
         return True
@@ -1628,15 +1631,19 @@ def _part_graph(full, members: set, other_places: set, graph_id: str):
     import copy
     graph = copy.deepcopy(full)
     graph.graph_id = graph_id
+    # MICRO-PYA10 · a sub-unit goes where the unit it is part of goes
+    from ..mappings.sub_units import unit_id_of
+    parts = {n.node_id: unit_id_of(n) for n in graph.nodes if unit_id_of(n)}
+    members = set(members) | {p for p, unit in parts.items() if unit in members}
     drop = {n.node_id for n in graph.nodes
-            if _is_us_node(n) and n.node_id not in members}
+            if (_is_us_node(n) or n.node_id in parts) and n.node_id not in members}
     drop |= set(other_places)
     keep = {n.node_id for n in graph.nodes
             if type(n).__name__ in _SHARED_CLASSES
             or (type(n).__name__ == "LocationNodeGroup"
                 and (getattr(n, "attributes", None) or {}).get("group_kind")
                 == "toponym")}
-    units = ({n.node_id for n in graph.nodes if _is_us_node(n)} | set(members)
+    units = ({n.node_id for n in graph.nodes if _is_us_node(n)} | set(members) | set(parts)
              | {e.edge_source for e in graph.edges
                 if e.edge_type == "is_in_location"
                 and e.edge_target in other_places})

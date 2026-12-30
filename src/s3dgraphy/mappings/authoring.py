@@ -264,7 +264,15 @@ from typing import Any, Dict, List, Optional, Tuple
 #: table with ``reader`` as units: such a mapping needs a 1.11 reader. From
 #: here on a reader that meets a NEWER number says it and ignores what it does
 #: not know (:func:`newer_grammar`).
-SCHEMA_VERSION = "1.11"
+#: "1.12" (MICRO-PYA10, E.D. 30 Dec 2026): three things, all optional.
+#: ``sub_units`` (:mod:`.sub_units`), the parts of a unit that some columns of
+#: its row describe, each a unit of its own type inside it; ``when_unit_type``
+#: on a column (:mod:`.row_rules`), read and written back on the units of those
+#: types only; and the way back of a linked entity in the units' table — with
+#: ``cidoc`` and ``link_cidoc`` (or ``link_edge_type``) and no other role a
+#: column is one also without ``is_linked_entity``. A 1.11 reader makes no
+#: sub-unit, and reads and writes a ``when_unit_type`` column on every unit.
+SCHEMA_VERSION = "1.12"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -354,6 +362,28 @@ def also_entry_names(columns: Dict[str, Any], name: str) -> List[str]:
     return out
 
 
+def _is_entity_by_its_link(column: Any) -> bool:
+    """MICRO-PYA10 (grammar 1.12) · a column that names a CIDOC class AND the
+    property the record holds it by, and says no other role, is a linked entity
+    also without ``is_linked_entity``: nothing else has a link."""
+    return (isinstance(column, dict) and bool(column.get("cidoc"))
+            and bool(column.get("link_cidoc") or column.get("link_edge_type"))
+            and "is_linked_entity" not in column
+            and not any(column.get(k) for k in (
+                "node_type", "property_name", "property_element", "is_id", "is_filter",
+                "is_passthrough", "is_relation", "is_description", "is_attribute")))
+
+
+def linked_columns(mapping: Dict[str, Any]) -> Dict[str, Any]:
+    """The linked entities of a mapping, their class RESOLVED as
+    :func:`normalize_mapping` does, whether the file was normalised or not: the
+    import and the way back make and look for the same class."""
+    columns = expand_also((mapping or {}).get("column_mappings") or {})
+    linked = {n: c for n, c in columns.items()
+              if isinstance(c, dict) and c.get("is_linked_entity")}
+    return normalize_mapping({"column_mappings": linked})["column_mappings"] if linked else {}
+
+
 def expand_also(columns: Dict[str, Any]) -> Dict[str, Any]:
     """``column_mappings`` with every ``also`` arrival as an entry of its own
     (grammar 1.8) — a new dict, the input untouched. The column keeps its
@@ -361,8 +391,12 @@ def expand_also(columns: Dict[str, Any]) -> Dict[str, Any]:
     after it, with ``source_column: name`` (and the column's ``source_path``,
     for an XML), the keys of :data:`ALSO_REFUSED` dropped. A block without
     ``also`` comes back equal."""
-    if not isinstance(columns, dict) or not any(
-            isinstance(c, dict) and "also" in c for c in columns.values()):
+    if not isinstance(columns, dict):
+        return columns
+    if any(_is_entity_by_its_link(c) for c in columns.values()):
+        columns = {n: {**c, "is_linked_entity": True} if _is_entity_by_its_link(c) else c
+                   for n, c in columns.items()}
+    if not any(isinstance(c, dict) and "also" in c for c in columns.values()):
         return columns
     out: Dict[str, Any] = {}
     for name, column in columns.items():
@@ -382,6 +416,40 @@ def expand_also(columns: Dict[str, Any]) -> Dict[str, Any]:
             if column.get("source_path"):
                 entry["source_path"] = column["source_path"]
             out[key] = entry
+    return out
+
+
+def entities_alike(mapping: Dict[str, Any], record: Any = None) -> Dict[str, str]:
+    """``{column: another column}``: the linked entities that hang from the
+    same node, of one class and by one edge. ``record`` is the node they hang
+    from (by default one of the type of the id column)."""
+    from ..importer.base_importer import linked_entity_class, linked_entity_edge
+    linked = linked_columns(mapping)
+    if len(linked) < 2:
+        return {}
+    if record is None:
+        from ..utils.utils import get_stratigraphic_node_class
+        idc = _id_column(mapping.get("column_mappings") or {}) or {}
+        klass, _name = linked_entity_class(normalize_mapping(
+            {"column_mappings": {"id": idc}})["column_mappings"]["id"]) if (
+            idc.get("node_type") or idc.get("cidoc")) else (get_stratigraphic_node_class("US"), "")
+        if klass is None or klass.__name__ == "CidocEntityNode":
+            return {}
+        record = klass.__new__(klass)
+    first: Dict[Any, str] = {}
+    out: Dict[str, str] = {}
+    for col, cfg in linked.items():
+        if cfg.get("link") is False or cfg.get("link_from") or "constant" in cfg:
+            continue
+        klass, name = linked_entity_class(cfg)
+        if klass is None:
+            continue
+        key = (klass, name, linked_entity_edge(cfg, record, name)[0],
+               bool(cfg.get("link_reverse")))
+        twin = first.setdefault(key, col)
+        if twin != col:
+            out[col] = twin
+            out.setdefault(twin, col)
     return out
 
 
@@ -444,8 +512,10 @@ def check_source_lists(mapping: Dict[str, Any], errors: List[str]) -> None:
     """The shape of ``source_list`` on a column, mapped or excluded:
     ``{code, name, open?, scheme?}`` — the source's own list the column is
     chosen from, and the SKOS scheme it is published as (grammar 1.11)."""
+    from . import sub_units as _sub_units
     blocks = [("column", mapping.get("column_mappings") or {}),
-              ("excluded column", mapping.get("excluded_columns") or {})]
+              ("excluded column", mapping.get("excluded_columns") or {}),
+              ("sub-unit column", _sub_units.columns_in(mapping))]
     for kind, block in blocks:
         if not isinstance(block, dict):
             continue
@@ -472,7 +542,8 @@ def check_source_lists(mapping: Dict[str, Any], errors: List[str]) -> None:
 
 def _source_side_columns(mapping: Dict[str, Any]) -> set:
     """The columns a mapping reads beside its entries (excluded, epochs, acts)."""
-    out = set((mapping.get("excluded_columns") or {}).keys())
+    from .sub_units import columns_in
+    out = set((mapping.get("excluded_columns") or {}).keys()) | set(columns_in(mapping))
     for col in (mapping.get("column_mappings") or {}).values():
         if isinstance(col, dict):
             for key in ("act_date_column", "act_year_column"):
@@ -791,9 +862,22 @@ def _validate(mapping: Dict[str, Any]) -> Dict[str, Any]:
         if target and target not in columns:
             errors.append(f"column {name!r}: target_id_column {target!r} is not "
                           f"a mapped column")
+    # MICRO-PYA10 · the sub-units of a row, and the entities the way back
+    # could not tell apart
+    from . import sub_units as _sub_units
+    _sub_units.check(mapping, columns, errors, warnings, fmt)
+    for col, twin in entities_alike(mapping).items():
+        warnings.append(f"column {col!r}: {twin!r} makes an entity of the same class linked "
+                        f"in the same way: the way back could not tell which of the two "
+                        f"columns a name is of, and writes neither")
     # MICRO-PYA2 · a table that is not the units': its reader and its keys
     from ..importer import table_records as _table_records
     _table_records.check(mapping, columns, errors, warnings, fmt)
+    if _table_records.is_records(mapping):
+        errors += [f"column {n!r}: when_unit_type is of a table of units; the rows of this "
+                   f"one are records (table_settings.reader)"
+                   for n, c in columns.items()
+                   if isinstance(c, dict) and _row_rules.WHEN_UNIT_TYPE in c]
     keys = [name for name, c in columns.items() if isinstance(c, dict) and c.get("is_key")]
     if len(keys) > 1:
         errors.append(f"more than one is_key column ({', '.join(sorted(keys))}): a record "
@@ -3168,7 +3252,8 @@ def check_stamp(mapping: Dict[str, Any]) -> List[str]:
             f"excluded columns since 1.1, value_terms since 1.2, voices since "
                 f"1.7, also since 1.8, compose since 1.9, the datamodel's "
             f"fields in value_terms since 1.10, the rules of a table and "
-            f"source_list.scheme since 1.11), the descriptor "
+            f"source_list.scheme since 1.11, sub_units and when_unit_type "
+            f"since 1.12), the descriptor "
             f"reads as before — "
             f"re-validate it to record the grammar it was checked against")
     for field, label in (("node_datamodel", "node"),

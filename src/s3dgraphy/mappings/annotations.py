@@ -108,6 +108,13 @@ def entries(mapping: Dict[str, Any]) -> Iterator[Tuple[str, Optional[str], Dict[
                 yield f"column_mappings.{name}", name, col
                 yield from _voice_entries(f"column_mappings.{name}", name, col)
                 yield from _also_entries(f"column_mappings.{name}", name, col)
+        from .sub_units import of as sub_units_of
+        for sub in sub_units_of(mapping):                         # MICRO-PYA10
+            base = f"sub_units[{sub['name']!r}]"
+            yield base, None, sub
+            for name, col in sub["column_mappings"].items():
+                if isinstance(col, dict) and not str(name).startswith("_"):
+                    yield f"{base}.column_mappings.{name}", name, col
         for key in _ITEM_LISTS:
             for i, item in enumerate(mapping.get(key) or []):
                 if isinstance(item, dict):
@@ -207,12 +214,14 @@ def check_notes(mapping: Dict[str, Any]) -> List[str]:
             continue
         for i, note in enumerate(raw):
             errors += check_note(note, f"{where}.notes[{i}]")
-    mapped = set((mapping.get("column_mappings") or {}).keys())
+    from .sub_units import columns_in
+    mapped = {**dict.fromkeys(columns_in(mapping), "sub_units"),
+              **dict.fromkeys(mapping.get("column_mappings") or {}, "column_mappings")}
     for name in (excluded or {}):
         if str(name).startswith("_"):
             continue
         if name in mapped:
-            errors.append(f"excluded_columns.{name}: the column is also in column_mappings")
+            errors.append(f"excluded_columns.{name}: the column is also in {mapped[name]}")
         if not notes_of((excluded or {}).get(name) or {}):
             errors.append(f"excluded_columns.{name}: an excluded column says why, in a note")
     return errors
@@ -230,9 +239,10 @@ def mapped_columns(mapping: Dict[str, Any]) -> List[str]:
     ones it reads on the side (``epoch_mappings`` period/phase, an act's year or
     date column)."""
     from .authoring import is_package
+    from .sub_units import columns_in
     blocks = ([r.get("column_mappings") or {} for r in mapping.get("records") or []
                if isinstance(r, dict)] if is_package(mapping)
-              else [mapping.get("column_mappings") or {}])
+              else [mapping.get("column_mappings") or {}, columns_in(mapping)])
     out: List[str] = []
     for block in blocks:
         for name, col in block.items():
@@ -514,10 +524,12 @@ def capabilities(mapping: Dict[str, Any]) -> Dict[str, Any]:
     A class that is not in the registry, or a quale em_qualia_types does not
     declare, is ``missing``: the mapper offers to mark it as a request."""
     from .authoring import is_package
+    from .sub_units import of as sub_units_of
     cols: Dict[str, List[Dict[str, Any]]] = {}
     blocks = ([(r.get("key"), r.get("column_mappings") or {}) for r in mapping.get("records") or []
                if isinstance(r, dict)] if is_package(mapping)
-              else [(None, mapping.get("column_mappings") or {})])
+              else [(None, mapping.get("column_mappings") or {})]
+              + [(s["name"], s["column_mappings"]) for s in sub_units_of(mapping)])
     for key, block in blocks:
         for name, column in block.items():
             if str(name).startswith("_") or not isinstance(column, dict):

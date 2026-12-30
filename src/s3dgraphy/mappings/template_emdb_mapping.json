@@ -45,10 +45,10 @@
   },
   "relations": [],
   "_validated_against": {
-    "s3dgraphy": "1.6.0.dev232",
-    "schema_version": "1.11",
+    "s3dgraphy": "1.6.0.dev254",
+    "schema_version": "1.12",
     "node_datamodel": "1.6.111",
     "connections_datamodel": "1.6.98",
-    "on": "2026-12-23"
+    "on": "2026-12-30"
   }
 }

@@ -387,6 +387,14 @@ def check_targets(mapping: Dict[str, Any]) -> List[str]:
         errors += _check_edge_list(mapping.get("record_links"), "record_links", "")
         return errors
     errors += check_columns(mapping.get("column_mappings") or {})
+    # mapping schema 1.12 (MICRO-PYA10) · the qualia of the sub-units
+    from .sub_units import of as sub_units_of
+    for sub in sub_units_of(mapping):
+        errors += check_columns(sub["column_mappings"], f"sub-unit {sub['name']!r}: ")
+        edge = sub.get("edge_type")
+        if edge and str(edge) not in known_edges():
+            errors.append(f"sub-unit {sub['name']!r}: edge_type {edge!r} is not an edge of "
+                          f"the connections datamodel")
     errors += _check_edge_list(mapping.get("relations"), "relations", "")
     errors += _check_edge_list(mapping.get("epoch_mappings"), "epoch_mappings", "")
     return errors

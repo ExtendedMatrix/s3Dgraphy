@@ -5,6 +5,20 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The mapping grammar 1.12: the parts of a unit, a column of one type of unit, an entity that comes back** (MICRO-PYA10,
+  decisions of E.D. of 30 December 2026 on the pull request #2 of em-profiles; docs `docs/importers/mapping_schema.rst`; no
+  datamodel change, no new quale, nothing in `node.data`). For any provider's database table, in the import and on the way
+  back. (1) `sub_units` (new module `mappings.sub_units`): the columns that describe a part of the unit (the bricks, the
+  stones, the binder of a wall) make a unit inside it, `serSU` `is_part_of` the unit, id `<unit>::sub::<name>`, only when
+  one of them has a value; its qualia go back into the columns of the row. It is no row, no `rapporti`, and is not counted
+  among the units of the site. (2) `when_unit_type` on a column (`lunghezza_usm`, a wall's length): read and written on the
+  units of those types only, where it takes the place of the column of every unit with the same quale. On pyArchInit's
+  sample database 44 units a site, not walls, received a wall's length and height; now none. A value not read is counted
+  in a warning. (3) **Fixed**: a column of the units' table that makes a CIDOC entity (`soprintendenza`) validated and made
+  nothing; it now makes the entity, with a stable id, and goes back. `cidoc` with `link_cidoc` and no other role is enough.
+  (4) **Fixed**: in the GraphML of the sync a unit with units inside was taken for a paradata group: its relations came
+  back as `generic_connection`, and its members took its label. The mappings of the library are re-stamped; the transition
+  copy of pyArchInit keeps the number of its package. `tests/sync/test_pya10_sottounita.py`.
 - **The `documentazione` checklist of pyArchInit loses no entry** (MICRO-PYA9, issue #51 of Enzo Cocca, 30 December
   2026; docs `docs/data-to-nodes.md`, The documentation checklist of pyArchInit; no datamodel change). New module
   `documentation_checklist`, the one reading for the importer, the older em.json and the way back. (1) **Fixed**: the

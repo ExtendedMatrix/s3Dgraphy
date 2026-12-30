@@ -26,9 +26,10 @@ def pya():
 
 
 def test_grammar_is_1_7_and_the_shipped_mappings_carry_it(pya):
-    assert SCHEMA_VERSION == "1.11"  # PYA5; PT94: compose; PT85: also
+    assert SCHEMA_VERSION == "1.12"  # PYA10; PYA5; PT94: compose; PT85: also
     assert pya["_validated_against"]["schema_version"] == "1.11"  # PYA5; PT94
-    assert not [w for w in check_stamp(pya) if "grammar" in w]
+    # the copy keeps the grammar of its package: additions only (PYA10)
+    assert all("additions only" in w for w in check_stamp(pya) if "grammar" in w)
 
 
 def test_the_counters_are_the_notes_not_closed_by_status(pya):

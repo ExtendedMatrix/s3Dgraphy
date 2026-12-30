@@ -1555,6 +1555,7 @@ def _row_payload(reader, node, sito, unnumbered):
     the Combinar / Extractor / property / CON rows, now of their own class,
     when they carry ``node_uuid``. The columns are read from the graph
     (:class:`unit_row.RowReader`), the site is the caller's."""
+    from ..mappings.sub_units import is_sub_unit
     from ..unit_row import is_generated_document, is_row_born
     from ..nodes.stratigraphic_node import StratigraphicNode
     type_name = type(node).__name__
@@ -1567,6 +1568,8 @@ def _row_payload(reader, node, sito, unnumbered):
             or is_row_born(node)):
         return None
     if _is_synthetic_node(node):
+        return None
+    if is_sub_unit(node):           # MICRO-PYA10: cells of the unit it is part of
         return None
     if is_generated_document(node) or reader.is_layer_document(node):
         return None

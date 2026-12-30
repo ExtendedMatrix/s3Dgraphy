@@ -28,6 +28,13 @@ them imports the column as before):
 ``by_unit_kind``: ``{"masonry": {arrival}}``
     Another arrival when the unit is of that ``stratigraphic_kind``
     (``quad_par``: the square of a layer, the face of a wall).
+``when_unit_type``: ``["USM"]`` (grammar 1.12, MICRO-PYA10)
+    The column is of the units of those types only (``lunghezza_usm``, the
+    length of a wall). The codes are the source's or EM's, and a code stands
+    for its translations (USM: WSU, MSE, UEM…). On those units it takes the
+    place of the column of every unit that gives the same quale
+    (``lunghezza_max``); on the others it is not read. The way back writes the
+    one of the two that is of the unit's type, never the other.
 
 ``node_type: ActivityNodeGroup`` / ``FunctionalUnitNodeGroup`` with no
 ``act_kind``: the unit is in the group the value names (``is_in_activity`` /
@@ -43,7 +50,8 @@ import re
 from typing import Any, Dict, List, Optional
 
 KEYS = ("range_limit", "property_part", "cell_format", "code_pattern", "by_unit_kind",
-        "when_empty")
+        "when_empty", "when_unit_type")
+WHEN_UNIT_TYPE = "when_unit_type"
 UNIT_KINDS = ("masonry", "coating")
 
 #: group node type → the edge from the unit to it
@@ -114,6 +122,55 @@ def is_code(item: str, column: Dict[str, Any]) -> bool:
 def kind_of(node: Any) -> Optional[str]:
     kind = getattr(node, "stratigraphic_kind", None)
     return str(kind) if kind else None
+
+
+def type_of(node: Any) -> Optional[str]:
+    """The type of a unit as ``when_unit_type`` names it: the code its row has,
+    in its canonical form (a ``WSU`` is a USM)."""
+    from ..rapporti import canonical_unita_tipo
+    from ..unit_row import row_code
+    code = row_code(node)
+    return canonical_unita_tipo(code) if code else None
+
+
+def is_of_type(entry: Any, code: Optional[str]) -> bool:
+    """Whether a column (or a sub-unit) is of the units of type ``code``
+    (:func:`type_of`): one that names no type is of all of them."""
+    if not isinstance(entry, dict) or WHEN_UNIT_TYPE not in entry:
+        return True
+    from ..rapporti import canonical_unita_tipo
+    wanted = entry[WHEN_UNIT_TYPE]
+    wanted = [wanted] if isinstance(wanted, str) else wanted or ()
+    return code is not None and code in {canonical_unita_tipo(str(c)) for c in wanted}
+
+
+def part_of_value(column: Dict[str, Any]) -> str:
+    """Which part of the PropertyNode a column gives: ``value``, ``min``,
+    ``max`` or ``description``."""
+    return str(column.get("range_limit") or column.get("property_part") or "value")
+
+
+def takes_the_place(own: Dict[str, Any], other: Dict[str, Any]) -> bool:
+    """Whether two columns of one ``property_name`` give the same thing: the
+    same part of it, or one the value and the other a limit of it."""
+    a, b = part_of_value(own), part_of_value(other)
+    return (str(own["property_name"]).lower() == str(other["property_name"]).lower()
+            and (a == b or "description" not in (a, b) and "value" in (a, b)))
+
+
+def columns_of_unit(columns: Dict[str, Any], node: Any) -> Dict[str, Any]:
+    """``column_mappings`` as this unit reads it: by its kind
+    (:func:`columns_for`) and by its type (``when_unit_type``)."""
+    if any(isinstance(c, dict) and "by_unit_kind" in c for c in (columns or {}).values()):
+        columns = columns_for(columns, kind_of(node))
+    if not any(isinstance(c, dict) and WHEN_UNIT_TYPE in c for c in (columns or {}).values()):
+        return columns
+    code = type_of(node)
+    out = {n: c for n, c in columns.items() if is_of_type(c, code)}
+    own = [c for c in out.values() if WHEN_UNIT_TYPE in c and makes_property(c)]
+    return {n: c for n, c in out.items()
+            if not makes_property(c) or WHEN_UNIT_TYPE in c
+            or not any(takes_the_place(o, c) for o in own)}
 
 
 def columns_for(columns: Dict[str, Any], kind: Optional[str]) -> Dict[str, Any]:
@@ -200,6 +257,62 @@ def property_rows(columns: Dict[str, Any], row: Dict[str, Any]) -> List[Dict[str
     return list(out.values())
 
 
+def known_unit_types() -> frozenset:
+    """The codes ``when_unit_type`` may name."""
+    from ..rapporti import S3DGRAPHY_TYPE_TO_UNITA_TIPO, UNITA_TIPO_CANONICAL
+    from ..utils.utils import KIND_OF_CODE, STRATIGRAPHIC_CLASS_MAP
+    return frozenset(UNITA_TIPO_CANONICAL) | frozenset(KIND_OF_CODE) | frozenset(
+        STRATIGRAPHIC_CLASS_MAP) | frozenset(S3DGRAPHY_TYPE_TO_UNITA_TIPO.values())
+
+
+def check_unit_types(where: str, entry: Dict[str, Any], errors: List[str]) -> None:
+    """The shape of ``when_unit_type`` on a column or a sub-unit."""
+    if WHEN_UNIT_TYPE not in entry:
+        return
+    codes = entry[WHEN_UNIT_TYPE]
+    codes = [codes] if isinstance(codes, str) else codes
+    if not isinstance(codes, list) or not codes or not all(
+            isinstance(c, str) and c for c in codes):
+        errors.append(f"{where}: when_unit_type is the code of a unit type, or a list of "
+                      f"them ([\"USM\"])")
+        return
+    unknown = [c for c in codes if c not in known_unit_types()]
+    if unknown:
+        errors.append(f"{where}: when_unit_type: {', '.join(unknown)} is not a unit type "
+                      f"(US, USM, USR, USD, SF, USVs… or a translation of theirs): the "
+                      f"column would never be read")
+
+
+def _check_when_unit_type(name: str, column: Dict[str, Any], columns: Dict[str, Any],
+                          errors: List[str]) -> None:
+    where = f"column {name!r}"
+    check_unit_types(where, column, errors)
+    if "by_unit_kind" in column:
+        errors.append(f"{where}: when_unit_type and by_unit_kind say two different things "
+                      f"of one column: keep one of the two")
+    elif not (makes_property(column) or column.get("is_linked_entity")
+              or column.get("node_type") == "LocationNodeGroup"
+              or column.get("node_type") in GROUP_EDGES and not column.get("act_kind")):
+        errors.append(f"{where}: when_unit_type is of a column that gives a quale, a place, "
+                      f"a group or a linked entity; this one is read on every row")
+    if not makes_property(column):
+        return
+    mine = _canonical_types(column)
+    for other, cfg in columns.items():
+        if other != name and makes_property(cfg) and WHEN_UNIT_TYPE in cfg \
+                and mine & _canonical_types(cfg) and takes_the_place(column, cfg):
+            errors.append(f"{where}: {other!r} already gives {column['property_name']!r} on "
+                          f"{', '.join(sorted(mine & _canonical_types(cfg)))}: the way back "
+                          f"could not tell which of the two columns the value is of")
+
+
+def _canonical_types(column: Dict[str, Any]) -> set:
+    from ..rapporti import canonical_unita_tipo
+    codes = column.get(WHEN_UNIT_TYPE)
+    return {canonical_unita_tipo(str(c))
+            for c in ([codes] if isinstance(codes, str) else codes or ())}
+
+
 def check(name: str, column: Dict[str, Any], columns: Dict[str, Any],
           errors: List[str], warnings: List[str], fmt: str = "sqlite") -> None:
     """The shape of the keys of this module on one column."""
@@ -217,7 +330,9 @@ def check(name: str, column: Dict[str, Any], columns: Dict[str, Any],
             errors.append(f"{where}: range_limit is a limit of a property_name")
         twins = [n for n, c in columns.items() if n != name and makes_property(c)
                  and c.get("property_name") == column.get("property_name")
-                 and c.get("range_limit") == column["range_limit"]]
+                 and c.get("range_limit") == column["range_limit"]
+                 # by the unit's type: see _check_when_unit_type
+                 and WHEN_UNIT_TYPE not in c and WHEN_UNIT_TYPE not in column]
         if twins:
             errors.append(f"{where}: {twins[0]!r} is already the {column['range_limit']} "
                           f"of {column.get('property_name')!r}")
@@ -257,6 +372,8 @@ def check(name: str, column: Dict[str, Any], columns: Dict[str, Any],
         if column.get("node_type") != "SampleNode":
             errors.append(f"{where}: code_pattern says which items are samples "
                           f"(node_type SampleNode)")
+    if WHEN_UNIT_TYPE in column:
+        _check_when_unit_type(name, column, columns, errors)
     if "by_unit_kind" in column:
         kinds = column["by_unit_kind"]
         if not isinstance(kinds, dict) or not kinds:

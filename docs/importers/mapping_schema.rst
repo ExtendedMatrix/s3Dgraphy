@@ -67,6 +67,8 @@ Key                         Required    Purpose
                                         may carry its own — see below.
 ``excluded_columns``        optional    (schema 1.1) The source columns said NOT
                                         to travel, each with a note that says why.
+``sub_units``               optional    (schema 1.12) The parts of the unit that
+                                        some columns of its row describe.
 ==========================  ==========  ==========================================
 
 Repeated siblings of an XML (schema 1.3)
@@ -277,6 +279,88 @@ does not know, each one named, and reads the rest. It still refuses a file it
 finds nothing to read in. A ``table_settings.reader`` it does not know makes no
 rows at all, never units. The number is ``_validated_against.schema_version``;
 the ``version`` of a mapping is another thing (see *The version of a mapping*).
+
+The parts of a unit, a column of one type, an entity that comes back (schema 1.12)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MICRO-PYA10 (E.D., 30 December 2026). Three things a mapping of a **database
+table** can say, in the import and on the way back. They are of the grammar, not
+of one database: any provider may use them. Nothing they make is written in
+``node.data``.
+
+**1. The parts of a unit** (``sub_units``). The sheet of a wall describes the
+wall, and then its bricks, its stones and its binder, each with a material, a
+shape, a colour. Written on the wall, three materials would become one property
+written three times. ``sub_units`` says that those columns are of a part:
+
+.. code-block:: json
+
+   "sub_units": [
+     {"name": "laterizi", "display_name": "Laterizi",
+      "node_type": "serSU", "edge_type": "is_part_of",
+      "when_unit_type": ["USM"],
+      "column_mappings": {
+        "materiali_lat": {"property_name": "material_type"},
+        "colore_lat": {"property_name": "color"}}}
+   ]
+
+From a wall ``USM6`` whose bricks are described comes a second unit, «USM6
+Laterizi», a series (``serSU``) that ``is_part_of`` the wall and has the two
+qualia. A wall whose bricks nobody described has no such part.
+
+* ``name`` ends the id of the part, ``<unit>::sub::laterizi``: importing again
+  finds the same node. That id is the sign by which the part is known, so a unit
+  a person draws by hand inside a wall stays a unit of its own.
+* ``node_type`` and ``edge_type`` are ``serSU`` and ``is_part_of`` when not said;
+  the datamodel must allow the edge. ``when_unit_type`` is optional.
+* Each column is a quale of the part, with the keys a property column has
+  (``source_list``, ``cell_format``, ``unit``, ``range_limit``…). A column is of
+  the unit or of one part, never of both.
+* On the way back the qualia of the part fill the columns of the wall's row. The
+  part makes no row, enters no ``rapporti`` and is not counted among the units of
+  the site.
+
+**2. A column of one type of unit** (``when_unit_type``). A table may keep the
+length of every unit in one column and the length of a wall in another. Both are
+the same quale:
+
+.. code-block:: json
+
+   "lunghezza_max": {"property_name": "Length"},
+   "lunghezza_usm": {"property_name": "Length", "when_unit_type": ["USM"]}
+
+On a wall the length is read from ``lunghezza_usm`` and goes back there; on any
+other unit it is read from ``lunghezza_max`` and goes back there. The codes are
+the source's or EM's, and a code stands for its translations (``USM`` for
+``WSU``, ``MSE``, ``UEM``…).
+
+A unit has one length. When a wall has a value in both columns, the one of its
+type is read; the other stays in the database, and a warning at the end of the
+import counts it. The key is for a column that gives a quale, a place, a group or
+a linked entity.
+
+**3. An entity that comes back.** A column may name something with a life of its
+own, not a quality of the unit: the office in charge of the site is a group.
+
+.. code-block:: json
+
+   "soprintendenza": {"cidoc": "crm:E74_Group",
+                      "link_cidoc": "crm:P14_carried_out_by"}
+
+The import makes one node per name and links every unit to it. The way back
+follows the same link and writes the name of the entity in the column: if the
+office changes name in the graph, every row that cites it changes. A column with
+a class (``cidoc``) and a link (``link_cidoc`` or ``link_edge_type``), and no
+other role, is a linked entity also without ``is_linked_entity``.
+
+* When neither the datamodel nor CIDOC allows the link from a unit, the edge is a
+  ``generic_connection`` and a warning says why. Here ``P14`` starts from an
+  activity, and a unit is not one. The column goes back all the same.
+* Two columns with the same class and the same edge cannot be told apart in the
+  graph: the validation says so, and neither is written back.
+
+A 1.11 reader makes no part, and reads and writes a ``when_unit_type`` column on
+every unit: such a mapping needs a 1.12 reader.
 
 Transformations
 ~~~~~~~~~~~~~~~
@@ -1019,6 +1103,9 @@ Key                                         Meaning
 ``when_empty``: ``[columns]``                the older columns read when this one is empty, by the
                                             same rule; the way back writes this column and never
                                             those
+``when_unit_type``: ``["USM"]``              the column is of the units of those types only, and on
+                                            them takes the place of the column of every unit with
+                                            the same ``property_name`` (schema 1.12)
 ``by_unit_kind``: ``{"masonry": {…}}``      another arrival when the unit is of that
                                             ``stratigraphic_kind``
 ``node_type``: ``ActivityNodeGroup`` /      with no ``act_kind``: the unit is in the group the

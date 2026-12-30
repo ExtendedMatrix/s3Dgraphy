@@ -114,7 +114,7 @@ def import_from_pg(
         except Exception:
             pass
 
-        columns = row_rules.columns_for(col_mappings, row_rules.kind_of(strat_node))
+        columns = row_rules.columns_of_unit(col_mappings, strat_node)
         for item in row_rules.property_rows(columns, dict(row)):
             name = item["name"]
             prop_id = f"{node_name}_{item['suffix']}"
