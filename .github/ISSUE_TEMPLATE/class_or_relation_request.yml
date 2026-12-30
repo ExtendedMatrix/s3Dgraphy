@@ -1,0 +1,73 @@
+name: Ask for a class or a relation
+description: A kind of thing (a node) or a link between two things (an edge) that the language does not have.
+title: "[Class or relation] "
+labels: ["enhancement", "datamodel-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A **class** is a kind of node (a stratigraphic unit, a sample, a bag of finds); a **relation** is an edge between two of them (*overlies*, *sampled from*).
+        The ones Extended Matrix already has are in the
+        [node datamodel](https://github.com/ExtendedMatrix/s3Dgraphy/blob/main/src/s3dgraphy/JSON_config/s3Dgraphy_node_datamodel.json) and in the
+        [connections datamodel](https://github.com/ExtendedMatrix/s3Dgraphy/blob/main/src/s3dgraphy/JSON_config/s3Dgraphy_connections_datamodel.json).
+
+        Is it a characteristic of a thing (a measure, a colour, a state)? Then it is a quale: use the other form.
+  - type: dropdown
+    id: what
+    attributes:
+      label: What are you asking for?
+      options:
+        - A class (a kind of node)
+        - A relation (an edge between two nodes)
+        - An existing relation, allowed between two more kinds of node
+        - A class and the relations it needs
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: In English. For a relation, a verb read from the first node to the second.
+      placeholder: remains of
+    validations:
+      required: true
+  - type: textarea
+    id: definition
+    attributes:
+      label: Definition
+      description: What it is, when to use it, and when **not** to use it.
+    validations:
+      required: true
+  - type: textarea
+    id: ends
+    attributes:
+      label: For a relation, what it links
+      description: From which kind of node, to which kind of node, and how many on each side.
+      placeholder: "from human remains (crm:E20) to a person (crm:E21); many remains, one person"
+  - type: textarea
+    id: cidoc
+    attributes:
+      label: Proposed equivalent in CIDOC CRM, CRMarchaeo or CRMsci
+      description: The class or the property, and whether it says the same or something wider. «I do not know» is a good answer.
+      placeholder: "crm:P46 is composed of, which is wider"
+  - type: textarea
+    id: users
+    attributes:
+      label: Who uses it
+      description: The package, the tool or the recording sheet that needs it, and the table or the column it comes from.
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Two or three real cases, in words. A small drawing helps.
+    validations:
+      required: true
+  - type: textarea
+    id: existing
+    attributes:
+      label: How you do it today
+      description: The nearest class or relation, and what it fails to say.
+    validations:
+      required: true
