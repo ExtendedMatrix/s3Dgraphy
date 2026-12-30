@@ -43,7 +43,7 @@ from . import events
 from .errors import Refused
 from .graph import NodeView, node_id_of
 from .messages import both, message
-from ..data_to_nodes import set_author
+from ..data_to_nodes import add_reviser, sign_new
 
 #: The four refusals of the core, in Italian (the interface's second language).
 REFUSALS_IT = Refusals(
@@ -117,8 +117,9 @@ def diff(before: Tuple[Dict[str, Dict[str, Any]], Dict[Tuple[str, str, str], str
     gone = set(removed)
     for triple, eid in a_edges.items():
         if triple not in b_edges:
+            said = dict(getattr(after_graph.find_edge_by_id(eid), "attributes", None) or {})
             delta.edges.append({"id": eid, "source": triple[0], "edge_type": triple[1],
-                                "target": triple[2]})
+                                "target": triple[2], **({"attributes": said} if said else {})})
     for triple, eid in b_edges.items():
         # a relation of a removed node goes with it (remove_node takes its relations)
         if triple not in a_edges and triple[0] not in gone and triple[2] not in gone:
@@ -446,20 +447,19 @@ class Transaction:
         from ..terms import make_term, set_term
         uid = self._id(unit)
         g = self.graph
-        prop = None
+        prop, born, before = None, False, None
         for p in g.get_property_nodes_for_node(uid):
             if quale in (getattr(p, "name", None), getattr(p, "property_type", None)):
                 prop = p
+                before = _payload(p)
                 break
         if prop is None:
             pid = stable_id("em-property", uid, quale)
             prop = g.find_node_by_id(pid)
             if prop is None:
                 prop = PropertyNode(pid, quale, value=value, property_type=quale)
-                author = self._author()
                 g.add_node(prop)
-                if author:
-                    set_author(g, prop, author)
+                born = True
             g.add_edge(f"{uid}__has_property__{pid}", uid, pid, "has_property", validate=False)
         elif value is not None and concept is None:
             from ..api import set_field
@@ -479,6 +479,12 @@ class Transaction:
             else:                       # not installed here: the URI, with the label given
                 term = make_term(str(concept), "" if value is None else str(value), lang)
             set_term(prop, term)
+        # who creates it signs it, who changes the value of another is its reviser (MICRO-SF253b)
+        author = self._author()
+        if author and born:
+            sign_new(g, prop, author)
+        elif author and before is not None and not _same(before, _payload(prop)):
+            add_reviser(g, prop, author)
         return prop.node_id
 
     def start_pose(self, landmark_set: str, on: Any, *, subject: Any = None,

@@ -806,6 +806,8 @@ def apply_delta_to_graph(graph: Any, descriptor: ConnectorDescriptor,
         except ValueError as exc:
             refused.append({"edge": label, "why": str(exc)})
             continue
+        if isinstance(edge.get("attributes"), dict):     # as on a section (MICRO-SF253b: the role)
+            made.attributes.update(edge["attributes"])
         if delta.author:
             made.attributes.update({"created_by": normalize_orcid(delta.author),
                                     "created_at": stamp_at})
