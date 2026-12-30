@@ -2,8 +2,9 @@
 
 # Generated figures
 
-<!-- GENERATED, do not edit by hand -->
-Generated 2026-12-30 from s3dgraphy 1.6.0.dev253 by `python -m s3dgraphy.tools.deliverable_report --freeze`.
+<!-- GENERATED, do not edit by hand. Regenerated on every documentation build; see docs/conf.py. -->
+
+Every figure on this page is read off the datamodels and the installed package at build time. **No count in this documentation is written by hand**; where another page needs one, it links here.
 
 ## Declared coherence horizon
 
@@ -11,7 +12,7 @@ Generated 2026-12-30 from s3dgraphy 1.6.0.dev253 by `python -m s3dgraphy.tools.d
 | --- | --- |
 | s3dgraphy (library) | 1.6.0.dev253 |
 | nodes datamodel | 1.6.111 |
-| connections datamodel | 1.6.97 |
+| connections datamodel | 1.6.98 |
 | qualia datamodel | 1.6.42 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
@@ -63,7 +64,7 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 404 |
-| test modules in tests/ | 417 |
+| test modules in tests/ | 418 |
 | test modules in tests/*/ | 89 |
 
 ## Alignment by ontology

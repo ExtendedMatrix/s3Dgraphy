@@ -41,6 +41,22 @@ from typing import Any, Dict, Optional
 #: The four field names, in the order a reader wants them.
 FIELDS = ("created_by", "created_at", "modified_by", "modified_at")
 
+#: the role, on a ``has_author`` edge, of who CHANGED the content of a node
+#: (MICRO-SF253b, E.D. 30 Dec 2026; in English «reviser»). Not an author: it adds
+#: up, never takes the author's place, is not inherited, and does not answer
+#: «whose is this node». To be looked at again for 1.7.
+REVISER = "revisore"
+
+
+def is_revision(edge: Any) -> bool:
+    """Whether this ``has_author`` says who changed the node, and not whose it
+    is. Whoever reads the authors of a node leaves these edges aside. An edge
+    object or its dictionary."""
+    get = edge.get if isinstance(edge, dict) else lambda k: getattr(edge, k, None)
+    kind = get("edge_type") or get("type")
+    return kind == "has_author" and (get("attributes") or {}).get("role") == REVISER
+
+
 _ORCID_SHAPE = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")
 
 #: HOW the hand of a stamp had entered (dev27, E.D. 2026-10-01, *l'accesso sul
