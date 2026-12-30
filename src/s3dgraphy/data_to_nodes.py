@@ -38,8 +38,9 @@ DTC acquisition         license                     has_license
 DTC acquisition         rights_holder               crm:P105_right_held_by, from
                                                     what the acquisition gave
 DTC acquisition         method; tool                data.technique; data.software
-DTC process             tool; performed_at; notes   data.software; data.date;
-                                                    the description
+DTC process             tool                        data.software, a program;
+                                                    data.act_name, an act
+DTC process             performed_at; notes         data.date; the description
 DocumentNode            date, year,                 has_property
                         absolute_time_start         absolute_time_start
 EmbargoNode             until_date                  data.embargo_end
@@ -650,6 +651,31 @@ def _tool(g: Any, n: Any, v: Any) -> bool:
     return add_software(_data(n), v)
 
 
+#: the name of an act as a tool calls it: ``create_su``, ``attach_photo_to_su``
+_ACT = re.compile(r"[a-z][a-z0-9]*(_[a-z0-9]+)+")
+
+
+def is_act_name(node: Any, tool: Any) -> bool:
+    """Whether the ``tool`` of an older D7 names the ACT and not the program
+    (MICRO-SF253, E.D. 30 Dec 2026). All three: a bare name, with no version
+    nor anything else beside it; lower case words tied by ``_``; and the step
+    confirms it, because it has that same name or because its ``source`` names
+    another program. When in doubt it is a program."""
+    entry = {k: v for k, v in tool.items() if not _empty(v)} if isinstance(tool, dict) else {"name": tool}
+    name = _text(entry.get("name") or "")
+    if set(entry) != {"name"} or not _ACT.fullmatch(name):
+        return False
+    return name == str(getattr(node, "name", "") or "") or _text(_data(node).get("source") or name) != name
+
+
+def _process_tool(g: Any, n: Any, v: Any) -> bool:
+    if not is_act_name(n, v):
+        return _tool(g, n, v)
+    data = _data(n)
+    add_software(data, data.get("source"))       # the program, where the step says it
+    return _put_text("act_name")(g, n, v["name"] if isinstance(v, dict) else v)
+
+
 def _description(g: Any, n: Any, v: Any) -> bool:
     lines = [_text(x) for x in (v if isinstance(v, list) else [v]) if not _empty(x)]
     have = str(getattr(n, "description", "") or "")
@@ -742,7 +768,7 @@ MOVES: Dict[str, Dict[str, Move]] = {
         "taken_to": _put("act_end"), "date_last": _put("act_end"),
         "license": _license, "rights_holder": _holder,
         "method": _method, "tool": _tool},
-    "DTCProcessNode": {"operator": _author, "tool": _tool, "performed_at": _put("date"),
+    "DTCProcessNode": {"operator": _author, "tool": _process_tool, "performed_at": _put("date"),
                        "notes": _description},
     "DocumentNode": {START: _date, "date": _date, "year": _date},
     "EmbargoNode": {"until_date": _put("embargo_end")},
@@ -842,7 +868,7 @@ def sentence_of(graphs: Iterable[Any]) -> Optional[str]:
 
 __all__ = [
     "MOVES", "HORIZON_EDGE", "RIGHT_HELD_BY", "add_note", "add_software", "author_name", "cited_of", "date_of", "declared_horizon",
-    "ensure_author", "kind_of_entity", "link_horizons", "migrate", "movable", "moves_of", "property_payload",
+    "ensure_author", "is_act_name", "kind_of_entity", "link_horizons", "migrate", "movable", "moves_of", "property_payload",
     "qualifier_of", "record_field", "rights_holders", "sentence", "sentence_of", "set_author", "set_date",
     "set_device", "set_kind", "set_license", "set_qualifier", "set_record_field",
     "set_rights_holder", "set_site_position", "settle", "site_position", "software_name",
