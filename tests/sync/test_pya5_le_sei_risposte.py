@@ -255,7 +255,7 @@ def test_6_the_technical_keys_are_the_datamodel_s_and_the_list_is_their_reading(
     declared = {e["class"]: e["technical_keys"] for e in _entries(doc) if "technical_keys" in e}
     assert {c: set(k) for c, k in undeclared.LIBRARY_KEYS.items()} \
         == {c: set(k) for c, k in declared.items()}
-    assert sum(map(len, declared.values())) == 145
+    assert sum(map(len, declared.values())) == 148
     for entry in _entries(doc):
         keys = entry.get("technical_keys") or {}
         assert all(isinstance(v, str) and v and "\n" not in v for v in keys.values())

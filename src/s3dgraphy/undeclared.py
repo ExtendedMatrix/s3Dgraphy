@@ -22,6 +22,9 @@ A key is NOT reported when it is
   says nothing about the thing: identity, bookkeeping of a synchronisation,
   facts of a file, drawing, how a tool computed. :data:`LIBRARY_KEYS` is the
   reading of those entries, not a second list;
+* of a declared family of flat keys: ``written_in.description`` is one of
+  ``written_in.*``, an entry whose name ends in ``.*``, or one that says
+  ``flat_keys`` (``scheda_links``) (MICRO-SF253, node datamodel 1.6.111);
 * of an extension: a name with a prefix (``simx:mass``; ``pyarchinit.saggio``,
   which the group projector writes), or any key of a node whose type is not of
   this datamodel.
@@ -83,8 +86,12 @@ def _keys_by_class(*blocks: str) -> Dict[str, FrozenSet[str]]:
             for block in blocks:
                 rows = entry.get(block)
                 if isinstance(rows, dict):
-                    # «removed.ts» declares the object «removed»
-                    keys.update(str(k).split(".", 1)[0] for k in rows)
+                    # «removed.ts» declares the object «removed»;
+                    # «written_in.*» the flat keys «written_in.<field>»
+                    keys.update(k if k.endswith(".*") else k.split(".", 1)[0]
+                                for k in map(str, rows))
+                    keys.update(f"{k}.*" for k, spec in rows.items()
+                                if isinstance(spec, dict) and spec.get("flat_keys"))
         for value in entry.values():
             walk(value)
 
@@ -128,7 +135,8 @@ def _group(rows: Iterable[Tuple[Any, Any, Any, Any]]) -> List[Dict[str, Any]]:
         if ours is None:
             continue
         for key, value in data.items():
-            if key in ours or value in (None, "", [], {}) \
+            if key in ours or f"{str(key).split('.', 1)[0]}.*" in ours \
+                    or value in (None, "", [], {}) \
                     or ":" in str(key) or str(key).startswith("pyarchinit."):
                 continue
             entry = found.setdefault((kind, str(key)), {

@@ -5,7 +5,7 @@ StratigraphicNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.110, connections 1.6.96) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.111, connections 1.6.96) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Base class for all stratigraphic units within the graph structure.*
 
@@ -49,6 +49,10 @@ Fields
      - 1.6.55 (MICRO-LG11, E.D.
    * - ``definition``
      - DEPRECATED 1.6.48 (MICRO-K §A, E.D. (deprecated 1.6.48)
+   * - ``record_status``
+     - 1.6.47 (MICRO-J §B7, E.D.
+   * - ``scheda_links``
+     - —
 
 Edges
 -----
