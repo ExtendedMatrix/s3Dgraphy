@@ -161,8 +161,8 @@ to `dtc_had_input` / `dtc_had_output` for the same reason.
 ## The chain is DECLARED
 
 `s3dgraphy.api.declare_derivation` records that an output came out of its inputs,
-with the tool **named and nothing more** (`data.tool = {"name": …}`, a dict so
-version and parameters are additions rather than a migration). Nobody infers a
+with the program **named** in `data.software` (a list of `{name, version, variant,
+commit}`; only the name is needed). Nobody infers a
 derivation from matching timestamps: somebody says it, and the graph records who
 and when.
 
@@ -172,6 +172,33 @@ the reason the serial node exists: one input edge for a campaign of five hundred
 photographs, not five hundred. In RDF that case projects as `prov:wasInformedBy`
 (activity → activity) rather than `prov:used` / `crmdig:L10_had_input`, which
 range over digital objects and would be a false statement about a class.
+
+## How a program declares itself
+
+A program that writes in a graph says who it is, once for each act, in the
+`software` of the D7 of that act (`DTCProcessNode`). Nobody else can say it for it.
+
+| part | what it says | example |
+|---|---|---|
+| `name` | the program, always written the same way | `EMStudio` |
+| `version` | the release that is running, read from the program, never written by hand | `1.6.1` |
+| `variant` | the edition, when there is more than one | `desktop` |
+| `commit` | the build, when the version does not say it | |
+
+```json
+{"node_type": "dtc_process", "name": "create_su",
+ "data": {"act_name": "create_su",
+          "software": [{"name": "stratigraph-chatbot", "version": "1.6.0.dev19"}]}}
+```
+
+- **The act is not the program.** What was done is `act_name`; what did it is
+  `software`. An act that two programs made (a tool and a library) lists both.
+- **A version that is not known is left out**, never guessed.
+- **A program is not an author.** Who answers for the act is `has_author`, a person.
+  A model that wrote a text is an `AuthorAINode`.
+- **Each thing once.** The program is not repeated on the nodes the act wrote, nor in
+  the posture. `written_in.<field>` says only the place a field was written from
+  (`trench`, `desk`), as the device declares it; the D7 says with what.
 
 ## What this is not
 

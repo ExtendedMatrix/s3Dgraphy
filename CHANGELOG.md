@@ -5,6 +5,18 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **Where the keys of StratiField go** (MICRO-SF253, decisions of E.D., 30 December 2026; docs `docs/data-to-nodes.md`,
+  and `docs/asset-dtc-protocol.md`, How a program declares itself; node datamodel 1.6.111, connections 1.6.97; no new
+  node, edge or property). (1) `authorship.<box>` is `has_author`: of the property the box wrote, else of the unit, with
+  `role` on the edge (`author`, `responsible`). A model is its `AuthorAINode`; its help on a property is `ai_assisted`,
+  with `validated_by` and `validated_at`. `migrate` moves it (`authorship.*`), and so does opening a file; an open
+  document is read as it is. `set_author` takes `role`; new `ensure_ai_author`. (2) `written_in.*` on a unit, `serie`
+  and `subjects` on an acquisition are declared technical keys. An entry that ends in `.*`, or says `flat_keys`,
+  declares a family of flat keys. (3) **Fixed**: `record_status` and `scheda_links` had been written inside the entry
+  `definition` of the datamodel since 1.6.47, so they were reported as undeclared and `remove_undeclared` took them out.
+  (4) **Changed**: the `tool` of an older D7 that names an act (`create_su`) goes to `act_name`, and the program its
+  `source` names to `software`; it went to `software`. (5) A program says its `name`, `version` and `variant` in the
+  `software` of the D7. `tests/test_sf253_le_chiavi_di_stratifield.py`.
 - **Opening an em.json and saving it takes away no word a person wrote** (MICRO-LOS1, E.D., 29 December 2026; docs
   `docs/data-to-nodes.md`, The value and its reason; no datamodel change). (1) **Changed**: a property whose
   `description` says something else than its `value` («1400 — Data messa d'ufficio…», «post 180 d.C. (TPQ dal capitello

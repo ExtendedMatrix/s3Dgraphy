@@ -113,6 +113,12 @@ do not: the set says the same CRS.
 - **An RDF written before** has no points. Its `has_gcp_set`, written as
   `crm:P130_shows_features_of`, is read as `has_gcp_set`.
 
+## A survey shot as a source
+
+The set is part of the DTC: it says how a model was placed. When a single shot of the
+total station is the source of a piece of reasoning (the level of a floor, read by an
+extractor), it is a **DocumentNode**, as any other source.
+
 ## An EPSG code is a type
 
 `GeoPositionNode.epsg`, and the `crs` of the length, area and perimeter of a 3D
