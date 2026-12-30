@@ -41,6 +41,7 @@ from typing import Dict, List, Optional, Set, Tuple
 
 from ..resolvers.property_resolver import _iter_connected_epochs, _is_epoch_node
 from ..resolvers import get_rule
+from ..editorial import is_revision
 
 
 # Rule id → edge_type that carries the node-level declaration.
@@ -218,7 +219,7 @@ def prune_redundant_propagative_edges(graph) -> Dict[str, int]:
         # --- author / license / embargo ---
         for rule_id, edge_type in _EDGE_RULES.items():
             node_edges = [e for e in graph.edges
-                          if e.edge_source == node.node_id and e.edge_type == edge_type]
+                          if e.edge_source == node.node_id and e.edge_type == edge_type and not is_revision(e)]
             if not node_edges:
                 continue
 

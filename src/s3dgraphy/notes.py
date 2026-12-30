@@ -30,6 +30,7 @@ import datetime
 import hashlib
 import uuid
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from .editorial import is_revision
 
 NOTE_TYPE = "comment"
 ABOUT = "is_about"
@@ -248,6 +249,8 @@ def notes(graph: Any, *, state: Optional[str] = None) -> List[Dict[str, Any]]:
         for e in out.get(nid, ()):
             other = graph.find_node_by_id(e.edge_target)
             if other is None:
+                continue
+            if is_revision(e):
                 continue
             if e.edge_type == AUTHOR:
                 authors.append({"id": other.node_id, "name": _person(other)})

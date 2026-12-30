@@ -92,6 +92,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .contract.core import Delta, stable_id
 from .nodes.georeferencing_node import RegistrationTransformNode as _RT
+from .editorial import is_revision
 
 #: how a model was made — the card's ``method``. ``lidar`` and
 #: ``photogrammetry`` are captures (an acquisition is written); ``existing``
@@ -1068,7 +1069,7 @@ def model_card_of(graph: Any, model_id: str) -> Optional[ModelCard]:
 
     def targets_of(source: str, edge_type: str) -> List[str]:
         return [e.edge_target for e in edges
-                if e.edge_type == edge_type and e.edge_source == source]
+                if e.edge_type == edge_type and e.edge_source == source and not is_revision(e)]
 
     acquisitions: List[Any] = []
     processes: List[Any] = []

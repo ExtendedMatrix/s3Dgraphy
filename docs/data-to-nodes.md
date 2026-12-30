@@ -13,7 +13,7 @@ of E.D. (27 November and 29 December 2026, MICRO-PYA8).
 | node | key an older file has | where it is now |
 |---|---|---|
 | any that admits `has_author` | `author` | `has_author` → AuthorNode |
-| any that admits `has_author` | `authorship.<box>` | `has_author`: see «Who wrote a box» |
+| any that admits `has_author` | `authorship.<box>` | `has_author` of the nodes: see «Who wrote a box» |
 | AuthorNode | `role` | `role`, an attribute of `has_author` |
 | DTC acquisition | `agent`, `operator` | `has_author` |
 | DTC acquisition | `camera`, `device`, `sensor` | `dtc_happened_on_device` → DTCDeviceNode |
@@ -62,31 +62,66 @@ acquisition. The inventory number of a find is its property `inventory_number`.
 
 ## Who wrote a box
 
-StratiField kept in the unit, for each box of the sheet, whether a person or a model
-wrote it: `authorship.<box>` = `{by, model, composed_by, validated_by, validated_at}`.
-It is `has_author`, on what the box wrote:
+The author belongs to the **nodes**, never to the boxes of a sheet: a box depends on
+how the sheet is laid out, and the same unit read with two sheets has the same authors.
+`has_author` says two different things, kept apart by the `role` on the edge:
 
-| the box wrote | who has the author | role on the edge |
+| | role | how it behaves |
 |---|---|---|
-| a property (`data.scheda.field` of the property says which box) | that property; each of them, for a box with several rows | none |
-| a field of the unit (name, description), a relation, a place | the unit | `author` |
+| **author**: whose the node is (an interpretation taken from a book is of the author of the book) | `author`, `responsible`, or none | takes the place of the inherited author |
+| **reviser**: who changed the content of a node of another | `revisore` | adds up; never takes the place of the author; is not inherited |
 
-A unit has its **author**, who coined the number and filled in the sheet, and may
-have the **responsible** person beside: `set_author(graph, unit, who,
-role="responsible")`. No role means author. An edge that is already there keeps its
-role.
+A node without an author of its own inherits: a property from its unit, a unit from its
+epoch, else from the general author of the graph. `authors_of(graph, node)` is the one
+place where this rule is written, and it answers with the two things apart:
 
-- **The person** is the one the clock of the mark names; without a clock, who made
-  the property, then who made the unit. Never who touched the unit last: that person
-  may have changed something else. When nobody is recorded, a mark `human` says what
-  its absence says, and goes.
-- **A model** is an `AuthorAINode`. On a property its help is also `ai_assisted`, so
-  the public exports leave the value out until a person checks it. Once checked, the
-  person is the author, and `validated_by` and `validated_at` say so.
-- **A model on a field of the unit** gives the unit its AI author, and the mark stays
-  in a working note: the library does not know which field the box writes, and
-  `ai_assisted` without a field would hold back the whole unit. The tool that knows
-  the field writes `ai_assisted` with `fields: ["description"]` itself.
+```python
+from s3dgraphy.data_to_nodes import add_reviser, authors_of, set_author, sign_new
+
+said = authors_of(graph, "P4")
+said["authors"]      # whose it is: said["explicit"], else said["inherited"]
+said["origin"]       # the node the inherited author is written on
+said["revisers"]     # who changed it
+```
+
+Who writes calls one of three:
+
+- `sign_new(graph, node, who)`, who **creates** a node. An edge is written only when
+  `who` is not who the node inherits already; a model (`AuthorAINode`) always. Call it
+  once the node is linked, because a property inherits only from the unit it hangs from.
+- `add_reviser(graph, node, who, field=…)`, who **changes** the node of another. Only the
+  content counts: value, description, name (`CONTENT_FIELDS`). Position, colour and
+  layout add nobody.
+- `set_author(graph, node, who)`, what a source or a person **declares**. It is written as
+  declared; `replace=True`, which takes an author away, is for the explicit gesture of a
+  person.
+
+One person has one author node, known by the ORCID iD. RDF and GraphML have no place
+for the role and would make an author of a reviser, so they leave the revisers out; the
+em.json keeps them.
+
+**A relation** has no author node of its own. Who wrote it, or confirmed it when a model
+proposed it, is in the stamp of the edge (`attributes.created_by`), which a room and the
+em.json keep.
+
+### The key `authorship.<box>`
+
+StratiField kept in the unit, for each box, whether a person or a model wrote it:
+`{by, model, composed_by, validated_by, validated_at}`. The conversion reads the people
+from the nodes and not from the boxes: who created each node (`created_by`), when it is
+not who the node inherits, and who last wrote its content (`field_clocks`), a reviser.
+So a mark `human` adds nothing, and goes. A mark of a **model**:
+
+- on a property the model created, its `AuthorAINode` is the author; on what it changed,
+  the description of a unit for one, it is a reviser;
+- `ai_assisted` says what the model wrote (for a unit, with `fields`), so the public
+  exports leave it out until a person checks it. Who checked it is `validated_by`: a
+  check does not make an author;
+- a node has one check. With a text checked and one not, the node is not checked, both
+  stay out of the public exports, and a working note keeps the check;
+- when the file does not say which text the box wrote, all the texts of the unit are
+  taken as written by the model, and the mark stays in a working note;
+- on a relation or a place there is no node to sign: the mark stays in a working note.
 
 ## Opening an older file
 

@@ -33,6 +33,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from typing import Any, Dict, List, Optional
+from .editorial import is_revision
 
 
 @lru_cache(maxsize=1)
@@ -187,6 +188,8 @@ def view_instances(graph, group_id: str) -> List[Dict[str, Any]]:
         if not author_masters:
             return
         for e in out_edges(node_id, author_edge):
+            if is_revision(e):
+                continue
             author = graph.find_node_by_id(e.edge_target)
             cls = _class_of(author, author_masters)
             if cls is None or author.node_id in member_set:

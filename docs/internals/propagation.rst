@@ -52,9 +52,9 @@ Every propagative property is declared once as a
     AUTHOR_RULE = PropagationRule(
         id="author",
         label="Author",
-        node_getter=_author_node_level,
-        swimlane_getter=_author_swimlane_level,
-        graph_getter=_author_graph_level,
+        node_getter=_author_level,
+        swimlane_getter=_author_level,
+        graph_getter=lambda graph: _join_authors(_graph_authors(graph)),
     )
     register_rule(AUTHOR_RULE)
 
@@ -70,6 +70,11 @@ Rule id                            What it returns                Aggregate
 ``license``                        license string                  none
 ``embargo``                        embargo end date                none
 ================================  ============================  ==========
+
+:func:`~s3dgraphy.resolvers.authors_of` gives the same answer as author nodes
+instead of text, the explicit and the inherited ones apart, and beside them the
+revisers: an edge with the role ``revisore`` says who changed the content of the
+node, is not followed by the author rule and is never inherited.
 
 The author rule follows **every** ``has_author`` edge (not just the
 first one) and joins the display values with ``" ; "``. Duplicates are

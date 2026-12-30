@@ -33,6 +33,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from typing import Any, Dict, Iterable, List, Optional
+from .editorial import is_revision
 
 QUALE = "layer_nature"
 
@@ -132,7 +133,7 @@ def proposal_of(graph: Any, property_id: str) -> Optional[Dict[str, Any]]:
         out = [f for f in graph.edges if f.edge_source == x.node_id]
         sources = {f.edge_target for f in out if f.edge_type == "extracted_from"}
         if (len(sources) == 1 and sources <= owners
-                and not any(f.edge_type == "has_author" for f in out)):
+                and not any(f.edge_type == "has_author" and not is_revision(f) for f in out)):
             from .nodes.stratigraphic_node import STRATIGRAPHIC_KIND
             unit = graph.find_node_by_id(next(iter(sources)))
             kind = getattr(unit, STRATIGRAPHIC_KIND, None) or \

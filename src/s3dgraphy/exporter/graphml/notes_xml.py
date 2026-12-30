@@ -14,6 +14,7 @@ import json
 from typing import Any, Callable, Dict, Optional, Tuple
 
 from ...notes import ABOUT, AUTHOR, DRAWING, is_note
+from ...editorial import is_revision
 
 NS_G = "{http://graphml.graphdrawing.org/xmlns}"
 NS_Y = "{http://www.yworks.com/xml/graphml}"
@@ -93,7 +94,7 @@ def notes_payload(graph: Any, drawn: Callable[[Any], bool]) -> Optional[Dict[str
     edges: Dict[str, list] = {}
     authors: Dict[str, Dict[str, Any]] = {}
     for e in graph.edges:
-        if e.edge_source not in ids or e.edge_type not in (ABOUT, AUTHOR) or drawn(e):
+        if e.edge_source not in ids or e.edge_type not in (ABOUT, AUTHOR) or is_revision(e) or drawn(e):
             continue
         target = graph.find_node_by_id(e.edge_target)
         if target is None:

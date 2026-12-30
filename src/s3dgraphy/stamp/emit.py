@@ -61,6 +61,7 @@ from typing import Any, Dict, List, Optional, Sequence
 from dtcstamp import (STAMP_VERSION, clean_stamp, identity_strength,
                       is_verifiable, is_verifiable_stamp, split_identity,
                       stamp_filename, stamp_identity, write_stamp)
+from ..editorial import is_revision
 
 #: Gli archi della catena, con i nomi che il substrato usa già. Importati e non
 #: riscritti: sono l'unica definizione di «questo processo ha prodotto quello».
@@ -709,7 +710,7 @@ def _author_of(graph: Any, node: Any) -> Optional[Dict[str, Any]]:
         return None
     by_id = {n.node_id: n for n in _nodes(graph)}
     for edge in _edges(graph):
-        if getattr(edge, "edge_type", None) != "has_author":
+        if getattr(edge, "edge_type", None) != "has_author" or is_revision(edge):
             continue
         source = str(getattr(edge, "edge_source", "") or "")
         target = str(getattr(edge, "edge_target", "") or "")

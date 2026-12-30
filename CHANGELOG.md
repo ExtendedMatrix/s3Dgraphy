@@ -5,6 +5,20 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The author belongs to the nodes; who changes them is a reviser** (MICRO-SF253b, decisions of E.D., 30 December 2026,
+  corrected at 09:28; docs `docs/data-to-nodes.md`, Who wrote a box; connections 1.6.98; no new node, edge or property;
+  replaces point (1) of MICRO-SF253 below). (1) New `authors_of(graph, node)`: the authors that hold (explicit, else
+  inherited) and, apart, the revisers. `AUTHOR_RULE` answers from the same code, and two author nodes with one ORCID iD
+  count as one person. (2) New `sign_new` (who creates: an edge only when not the inherited author, a model always) and
+  `add_reviser` (who changes the value, description or name of a node of another: role `revisore`, which adds up, is
+  not inherited and never takes the author's place). (3) **Changed**: `authorship.<box>` is read from the nodes, not
+  from the boxes. A mark `human` leaves no edge of its own; a model's text on a unit is `ai_assisted` with `fields`, and
+  so stays out of the public exports, where it went out until now; who checks is `validated_by` and no longer an author.
+  (4) **Changed**: `em.write.set_property` signs with these two; it no longer writes an edge for the general author.
+  (5) The readers of authors (diagnostics, rights, RDF, GraphML, XLSX, merge, stamps, notes, tables) leave the revisers
+  aside; RDF and GraphML do not carry them. (6) **Fixed**: a delta applied to an open graph lost the attributes of its
+  edges; a `definition` a model wrote stayed in the public exports when `ai_assisted` named it.
+  `tests/test_sf253b_l_autore_dei_nodi.py`.
 - **Where the keys of StratiField go** (MICRO-SF253, decisions of E.D., 30 December 2026; docs `docs/data-to-nodes.md`,
   and `docs/asset-dtc-protocol.md`, How a program declares itself; node datamodel 1.6.111, connections 1.6.97; no new
   node, edge or property). (1) `authorship.<box>` is `has_author`: of the property the box wrote, else of the unit, with

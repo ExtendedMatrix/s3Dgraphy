@@ -64,6 +64,7 @@ import os
 import re
 import uuid
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
+from .editorial import is_revision
 
 PROPERTY = "proxy_status"
 DRAWN = "drawn"
@@ -207,7 +208,8 @@ def _status_property(graph: Any, unit_id: str, ix: _Index) -> Optional[Any]:
 
 def _authors(ix: _Index, xid: str) -> List[Dict[str, Any]]:
     out = []
-    for aid in ix.targets(xid, "has_author"):
+    for aid in [e.edge_target for e in ix.out.get(xid, ())
+                if e.edge_type == "has_author" and not is_revision(e)]:
         a = ix.node(aid)
         if a is None:
             continue

@@ -60,6 +60,7 @@ from ..multigraph.multigraph import get_all_graph_ids, get_graph
 from .rdf_genesis import PROPOSED_UNITS, SEQUENCE, write_embedding, write_same_object, write_sequence
 from .rdf_geometry import emit_wkt
 from .report import ExportReport
+from ..editorial import is_revision
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -3609,7 +3610,7 @@ class RDFExporter:
             if e.edge_source != sample_id:
                 continue
             other = g.find_node_by_id(e.edge_target)
-            if e.edge_type == "has_author" and type(other).__name__ == "AuthorNode":
+            if e.edge_type == "has_author" and not is_revision(e) and type(other).__name__ == "AuthorNode":
                 ctx.add((taking, CRM.P14_carried_out_by,
                          self._node_iri(g.graph_id, e.edge_target)))
             elif e.edge_type == "has_property" and other is not None \
@@ -3813,6 +3814,10 @@ class RDFExporter:
 
     def _serialize_edge(self, g: S3DGraph, edge: Any, ctx) -> None:
         edge_type = edge.edge_type
+        if is_revision(edge):
+            # prov:wasAttributedTo says whose it is: of who changed it, false
+            self.stats["edges_skipped_revision"] = self.stats.get("edges_skipped_revision", 0) + 1
+            return
         # MICRO-PT65 · a CIDOC relation: the property IS the predicate, the edge's
         # own direction, nothing beside it
         from ..cidoc_entities import is_cidoc_property_type

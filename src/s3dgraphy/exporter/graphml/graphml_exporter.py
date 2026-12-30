@@ -18,6 +18,7 @@ from .group_node_generator import GroupNodeGenerator
 from .edge_generator import EDGE_TYPE_TO_LINE_STYLE, EdgeGenerator
 from .utils import IDManager, generate_uuid
 from ..report import ExportReport
+from ...editorial import is_revision
 
 #: Everything the export used to print — progress, the per-pass counts, the
 #: summary — goes here (#27): a server exporting GraphML must not find thirty
@@ -1903,7 +1904,7 @@ class GraphMLExporter:
                 # Path A: SL_PD outgoing edges to the paradata image.
                 if edge.edge_source == node.node_id:
                     accepted = edge_to_class.get(edge.edge_type)
-                    if accepted is not None:
+                    if accepted is not None and not is_revision(edge):
                         tgt = id_to_node.get(edge.edge_target)
                         if tgt is not None and isinstance(tgt, accepted):
                             _register(tgt)
@@ -2009,7 +2010,7 @@ class GraphMLExporter:
         def _collect(source_local, original_uuid):
             for e in edges_by_source.get(original_uuid, []):
                 accepted = edge_type_classes.get(e.edge_type)
-                if accepted is None:
+                if accepted is None or is_revision(e):   # the role does not travel in a GraphML
                     continue
                 tgt = self.graph.find_node_by_id(e.edge_target)
                 if tgt is None or not isinstance(tgt, accepted):

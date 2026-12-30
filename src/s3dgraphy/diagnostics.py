@@ -121,7 +121,7 @@ def _has_author_target(graph, origin_uuid):
     ``origin_uuid`` via ``has_author``, or None.
     """
     for edge in graph.edges:
-        if edge.edge_source != origin_uuid or edge.edge_type != "has_author":
+        if edge.edge_source != origin_uuid or edge.edge_type != "has_author" or is_revision(edge):
             continue
         tgt = graph.find_node_by_id(edge.edge_target)
         if _is_author_node(tgt):
@@ -608,6 +608,7 @@ def unnumbered_hints(graph) -> List[dict]:
 # ---------------------------------------------------------------------------
 
 import re as _re
+from .editorial import is_revision
 
 #: the series a document's name follows: D.<n> (D.01, D.115)
 DOCUMENT_SERIES_RE = _re.compile(r"^D\.(\d+)$")

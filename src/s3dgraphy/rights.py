@@ -45,6 +45,7 @@ from typing import Any, Dict, List, Optional
 
 from .crdt import is_removed
 from .study import DEFAULT_LICENSE, embargo_active
+from .editorial import is_revision
 
 #: How a resource reaches the DTC step that carries its rights. `has_linked_resource`
 #: is the generic reference (P67); the two `dtc_*` edges are the chain's own
@@ -300,7 +301,7 @@ def _collect(node_id: str, by_id: Dict[str, Any],
     for edge in edges:
         kind = _text(_field(edge, "edge_type", "type"))
         role = _RIGHTS_EDGES.get(kind or "")
-        if not role:
+        if not role or is_revision(edge):
             continue
         source = str(_field(edge, "source", "edge_source") or "")
         target = str(_field(edge, "target", "edge_target") or "")
@@ -574,7 +575,7 @@ def _statement(graph: Any, resource_id: str, kind: str) -> Optional[Any]:
                  "embargo": "embargo"}[kind]
     by_id = {n.node_id: n for n in _alive_nodes(graph)}
     for edge in getattr(graph, "edges", []):
-        if _text(_field(edge, "edge_type", "type")) != edge_type:
+        if _text(_field(edge, "edge_type", "type")) != edge_type or is_revision(edge):
             continue
         source = str(_field(edge, "edge_source", "source") or "")
         target = str(_field(edge, "edge_target", "target") or "")

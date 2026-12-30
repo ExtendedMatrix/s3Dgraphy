@@ -28,6 +28,7 @@ from .functional_units import (Interval, _intersect, _targets_of, children,
 from .functional_units import horizons_of_life as FU_horizons_of_life
 from .functional_units import span_horizons as FU_span_horizons
 from .value_range import range_of, shown_value
+from .editorial import is_revision
 
 
 # The view (E.D., 22 Nov 2026, «la scrivania»): the lanes shared with the
@@ -165,6 +166,11 @@ def _out(graph: Any, node_id: str, edge_type: str) -> List[str]:
     return _targets_of(graph, node_id, edge_type)
 
 
+def _authors(graph: Any, node_id: str) -> List[str]:
+    return [e.edge_target for e in graph.edges if e.edge_source == node_id
+            and e.edge_type == "has_author" and not is_revision(e)]
+
+
 def _named(graph: Any, nid: str) -> Dict[str, Any]:
     node = graph.find_node_by_id(nid)
     return {"id": nid, "name": getattr(node, "name", None) or nid,
@@ -192,7 +198,7 @@ def _sources_of_property(graph: Any, prop_id: str) -> List[Dict[str, Any]]:
             todo.extend(combined)
         out.append({"extractor": xid, "name": getattr(node, "name", None) or xid,
                     "type": getattr(node, "node_type", None),
-                    "authors": [_named(graph, a)["name"] for a in _out(graph, xid, "has_author")],
+                    "authors": [_named(graph, a)["name"] for a in _authors(graph, xid)],
                     "sources": [_named(graph, s) for s in _out(graph, xid, "extracted_from")]})
     return out
 

@@ -52,6 +52,7 @@ from rdflib.namespace import RDF, RDFS
 
 from ..geometry.wkt import EPSG_PREFIX, WktError, crs_of_iri, position_to_wkt, wkt_point
 from .rdf_geometry import GEO, emit_wkt, graph_order
+from ..editorial import is_revision
 
 CRM = Namespace("http://www.cidoc-crm.org/cidoc-crm/")
 CRMGEO = Namespace("http://www.cidoc-crm.org/extensions/crmgeo/")
@@ -200,7 +201,7 @@ def _measuring_acts(graph: Any, set_id: str):
             continue
         if "D11_" not in json.dumps(get_dtc_kind_mapping(data.get("dtc_kind")) or {}):
             continue
-        if any(a.edge_type == "has_author" and a.edge_source == act.node_id
+        if any(a.edge_type == "has_author" and a.edge_source == act.node_id and not is_revision(a)
                and type(graph.find_node_by_id(a.edge_target)).__name__ == "AuthorNode"
                for a in graph.edges):
             found.add(act.node_id)

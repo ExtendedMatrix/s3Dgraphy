@@ -39,6 +39,7 @@ from ..nodes.property_node import PropertyNode
 from ..ownership import original_owner
 from ..value_range import range_of, range_unit, shown_value
 from .report import ExportReport
+from ..editorial import is_revision
 
 
 # Only the canonical direction for each pair gets emitted. Reverse edges
@@ -304,7 +305,8 @@ class UnifiedXLSXExporter:
             # Collect has_author edges from the document (doc-level authors)
             author_ids = []
             for edge in self.graph.edges:
-                if edge.edge_source == node.node_id and edge.edge_type == "has_author":
+                if edge.edge_source == node.node_id and edge.edge_type == "has_author" \
+                        and not is_revision(edge):
                     aid = self._auth_id_by_uuid.get(edge.edge_target)
                     if aid:
                         author_ids.append(aid)
@@ -578,7 +580,7 @@ class UnifiedXLSXExporter:
         via ``has_author``, or None.
         """
         for edge in self.graph.edges:
-            if edge.edge_source != origin_uuid or edge.edge_type != "has_author":
+            if edge.edge_source != origin_uuid or edge.edge_type != "has_author" or is_revision(edge):
                 continue
             tgt = self.graph.find_node_by_id(edge.edge_target)
             if isinstance(tgt, AuthorNode):

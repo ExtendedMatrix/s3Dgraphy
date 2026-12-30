@@ -30,6 +30,7 @@ from ..nodes.document_node import DocumentNode
 from ..nodes.property_node import PropertyNode
 from ..edges.edge import Edge
 from ..value_range import shown_value
+from ..editorial import is_revision
 
 
 # Stratigraphic edge types that define relationships between units.
@@ -1058,7 +1059,8 @@ class GraphMerger:
         sources: Set[str] = set()
         # Direct has_author on the PN (author-only claim, no extractor)
         for edge in graph.edges:
-            if edge.edge_source == pn.node_id and edge.edge_type == 'has_author':
+            if edge.edge_source == pn.node_id and edge.edge_type == 'has_author' \
+                    and not is_revision(edge):
                 tgt = graph.find_node_by_id(edge.edge_target)
                 if isinstance(tgt, AuthorNode):
                     sources.add(f'{tgt.name or ""}|')
@@ -1077,7 +1079,7 @@ class GraphMerger:
             doc_name = ''
             for e in graph.edges:
                 if e.edge_source == ext_node.node_id:
-                    if e.edge_type == 'has_author':
+                    if e.edge_type == 'has_author' and not is_revision(e):
                         tgt = graph.find_node_by_id(e.edge_target)
                         if isinstance(tgt, AuthorNode):
                             author_name = tgt.name or ''

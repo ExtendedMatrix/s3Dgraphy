@@ -40,6 +40,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence
 from .files import _data, _is_resource, _node, resource_files
 from .versions import (EDGE_HAD_OUTPUT, EDGE_HAS_LINKED, asset_of, choose_version,
                        versions_of)
+from ..editorial import is_revision
 
 # ── profiles ────────────────────────────────────────────────────────────────
 
@@ -149,7 +150,7 @@ def made_by(graph, res_id: str) -> Dict[str, Any]:
         out["tool"] = str(params.get("tool") or software_name(pd) or "")
         out["how"] = "step"
         for e in graph.edges:
-            if e.edge_type == "has_author" and e.edge_source == proc.node_id:
+            if e.edge_type == "has_author" and e.edge_source == proc.node_id and not is_revision(e):
                 a = _node(graph, e.edge_target)
                 if a is not None:
                     out["by"].append(str(getattr(a, "name", "") or e.edge_target))
