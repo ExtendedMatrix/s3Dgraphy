@@ -8,7 +8,7 @@ and the node elements the datamodel declares.
 The library itself used to write 44 such keys. Three things are here, so that
 nobody else has to know where a fact went:
 
-* **the writers** — :func:`set_author`, :func:`sign_new`, :func:`add_reviser`, :func:`set_date`, :func:`set_device`,
+* **the writers** — :func:`set_author`, :func:`sign_new`, :func:`sign_check`, :func:`add_reviser`, :func:`set_date`, :func:`set_device`,
   :func:`set_license`, :func:`set_rights_holder`, :func:`set_record_field`,
   :func:`set_kind`, :func:`set_site_position`, :func:`set_qualifier`,
   :func:`add_software`: every importer and tool of the library goes through them;
@@ -321,6 +321,20 @@ def sign_new(graph: Any, node: Any, who: Any, *, role: Optional[str] = None) -> 
             if one not in known or not said["explicit"]:
                 _attribute(graph, node.node_id, aid, role)
     return authors_of(graph, node)["authors"]
+
+
+def sign_check(graph: Any, node: Any, who: Any) -> List[str]:
+    """Who CHECKED the text of a model becomes an author of the node: authorship
+    passes to them (MICRO-SF253c, E.D. 30 Dec 2026). The rule of :func:`sign_new`:
+    an edge only when they are not an author of the node already; the model stays,
+    a support. A node that admits no author is left alone. → the authors now."""
+    from .graph import Graph
+    node = _node_of(graph, node)
+    found, said = _author_ids(graph, who), authors_of(graph, node)
+    if set(_persons(graph, found)) <= set(_persons(graph, said["authors"])) \
+            or not Graph.validate_connection(node.node_type, "author", "has_author"):
+        return said["authors"]
+    return sign_new(graph, node, who)
 
 
 #: what counts as changing a node (E.D., 30 Dec 2026): its value, its
@@ -859,7 +873,7 @@ def _authorship(box: str) -> Move:
     it and goes. A model: its AuthorAINode is always written, a support, whether it
     created the node or changed it (MICRO-SF253c); ``ai_assisted`` keeps the text out
     of the public exports until a person checks it, and who checked it is
-    ``validated_by``. A mark of a model on a
+    ``validated_by`` and an author (:func:`sign_check`). A mark of a model on a
     relation has no node: it is kept in a working note."""
     def move(g: Any, owner: Any, mark: Any) -> bool:
         if not isinstance(mark, dict) or mark.get("by") not in ("human", "ai"):
@@ -878,6 +892,8 @@ def _authorship(box: str) -> Move:
                     if fields is None:
                         _sign_creator(g, node)
                 _support(g, node.node_id, [ai])
+                if not _empty(mark.get("validated_by")):
+                    sign_check(g, node, mark["validated_by"])
                 fits = _model_helped(g, node, fields, ai, mark) and fits
         _sign_record(g, owner)
         return fits
@@ -1164,5 +1180,5 @@ __all__ = [
     "ensure_ai_author", "ensure_author", "is_act_name", "kind_of_entity", "link_horizons", "migrate", "movable", "moves_of", "property_payload",
     "qualifier_of", "record_field", "rights_holders", "sentence", "sentence_of", "set_author", "set_date",
     "set_device", "set_kind", "set_license", "set_qualifier", "set_record_field",
-    "set_rights_holder", "set_site_position", "settle", "sign_new", "site_position", "software_name",
+    "set_rights_holder", "set_site_position", "settle", "sign_check", "sign_new", "site_position", "software_name",
 ]

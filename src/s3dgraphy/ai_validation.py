@@ -18,8 +18,10 @@ The marker, in ``data`` of any node
 * ``fields`` — the fields the AI touched, in the CRDT's field vocabulary
   (``name``, ``description``, ``data.<key>``). ABSENT means the whole node.
 
-The node's author stays the person (``created_by`` / ``has_author``): the
-marker says the person had help, not that the model wrote it.
+The node's author is a person, the one who holds for it (explicit or inherited:
+:func:`s3dgraphy.resolvers.authors_of`). The model is a SUPPORT, in
+``supported_by`` of the same answer, never an author (MICRO-SF253c, E.D. 30 Dec
+2026): responsibility is human.
 
 The verification
 ----------------
@@ -28,6 +30,11 @@ The verification
 ``data.orcid``; ``data.validated_at`` = when (ISO 8601 UTC). A node with
 ``ai_assisted`` and no ``validated_by`` is NOT VALIDATED. Marking a node again
 clears a previous verification: the new help has not been checked by anyone.
+
+Who checks the text of a model becomes its author (MICRO-SF253c, E.D. 30 Dec
+2026): :func:`validate_node` and :func:`verify` write ``has_author`` to them, unless
+they are an author of the node already (:func:`s3dgraphy.data_to_nodes.sign_check`).
+A review asked for on the text of a person changes no author.
 
 Node or field
 -------------
@@ -203,10 +210,17 @@ def resolve_validator(graph: Any, author_id: str):
     return author
 
 
+def _becomes_author(graph: Any, node: Any, author_id: str) -> None:
+    if graph is not None and is_ai_assisted(node) and graph.find_node_by_id(node.node_id) is node:
+        from .data_to_nodes import sign_check
+        sign_check(graph, node, author_id)
+
+
 def validate_node(graph: Any, node: Any, author_id: str, *,
                   at: Optional[str] = None, auth: Any = None) -> Dict[str, Any]:
     """A person verifies an AI-assisted node: ``validated_by`` + ``validated_at``
-    (+ ``validated_auth``, how the person had entered — dev27).
+    (+ ``validated_auth``, how the person had entered — dev27), and becomes an
+    author of it, unless they are already.
 
     Only AI-assisted content needs it; a node without the marker is refused
     rather than silently stamped (a verification of nothing is noise that
@@ -226,6 +240,7 @@ def validate_node(graph: Any, node: Any, author_id: str, *,
         data["validated_auth"] = how
     else:
         data.pop("validated_auth", None)
+    _becomes_author(graph, node, author_id)
     out = {VALIDATED_BY: data[VALIDATED_BY], VALIDATED_AT: data[VALIDATED_AT]}
     if how:
         out["validated_auth"] = how
@@ -480,6 +495,7 @@ def verify(graph: Any, node: Any, author_id: str, *,
         data["validated_auth"] = how
     else:
         data.pop("validated_auth", None)
+    _becomes_author(graph, node, author_id)
     out = {VALIDATED_BY: data[VALIDATED_BY], VALIDATED_AT: data[VALIDATED_AT]}
     if how:
         out["validated_auth"] = how

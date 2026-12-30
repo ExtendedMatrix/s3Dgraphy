@@ -279,7 +279,8 @@ def test_who_checks_is_validated_by_and_the_model_stays():
                "validated_at": DAY.format(4)}
     g = _converted(_room(n=2, box0=checked, box1={"by": "human"}))
     p = g.find_node_by_id("P0")
-    assert _arcs(g) == {"P0": {"qwen3-8b"}} and g.said["noted"] == []
+    assert _arcs(g) == {"P0": {"qwen3-8b", BRU}} and g.said["noted"] == []      # MICRO-SF253c
+    assert _authors(g, "P0") == {BRU}
     assert _who(g, p.data["validated_by"]) == BRU and p.data["validated_at"] == DAY.format(4)
     assert _public(g).find_node_by_id("P0") is not None
 
@@ -348,7 +349,7 @@ def test_an_unchecked_text_is_not_checked_by_the_check_of_another():
         g = _converted(room)
         out = _public(g).find_node_by_id("US1")
         assert not out.description and not out.definition
-        assert _arcs(g)["US1"] == {"qwen3-8b"}
+        assert _arcs(g)["US1"] == {"qwen3-8b", BRU}          # who checked one of the two (MICRO-SF253c)
 
 
 # ── a relation, a place, what is not of the form ─────────────────────────────

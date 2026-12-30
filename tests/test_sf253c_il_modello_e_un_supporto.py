@@ -71,6 +71,44 @@ def test_who_writes_with_a_model_writes_a_support():
     assert _authors(g, "P0") == {GEN} and _revisers(g, "P0") == {BRU}
 
 
+# ── 2 · who checks becomes the author ────────────────────────────────────────
+
+@pytest.mark.parametrize("sign", [api.validate_ai, api.verify])
+@pytest.mark.parametrize("who, arcs", [(GEN, {MODEL}), (BRU, {MODEL, BRU})])
+def test_who_checks_is_the_author_and_the_edge_only_when_different(sign, who, arcs):
+    g = _by_a_model()
+    person = D.ensure_author(g, who, "Bru").node_id
+    sign(g, "P0", person, at=DAY.format(5))
+    assert _arcs(g) == {"P0": arcs} and _authors(g, "P0") == {who} and _support(g, "P0") == [MODEL]
+    assert g.find_node_by_id("P0").data["validated_by"] == person
+    assert export_view(g)[0].find_node_by_id("P0") is not None
+    sign(g, "P0", person)
+    assert _arcs(g) == {"P0": arcs}
+    again = _load_doc(api.graph_to_emjson(g))
+    assert _authors(again, "P0") == {who} and _support(again, "P0") == [MODEL]
+
+
+@pytest.mark.parametrize("who, arcs", [(GEN, {MODEL}), (BRU, {MODEL, BRU})])
+def test_the_conversion_says_the_same(who, arcs):
+    g = _by_a_model(validated_by=who, validated_at=DAY.format(4))
+    assert _arcs(g) == {"P0": arcs} and _authors(g, "P0") == {who} and _support(g, "P0") == [MODEL]
+
+
+def test_a_reviser_who_checks_becomes_the_author_with_one_edge():
+    g = _by_a_model()
+    D.add_reviser(g, "P0", BRU)
+    api.validate_ai(g, "P0", D.ensure_author(g, BRU, None).node_id)
+    assert _authors(g, "P0") == {BRU} and _revisers(g, "P0") == set()
+    assert len(_edges(g, "P0")) == 2
+
+
+def test_the_review_of_a_text_of_a_person_gives_nobody_an_author():
+    g = _load(_room(n=1))
+    g.find_node_by_id("P0").data["review_requested"] = True
+    api.verify(g, "P0", D.ensure_author(g, BRU, None).node_id)
+    assert _arcs(g) == {} and _authors(g, "P0") == {GEN}
+
+
 # ── 3 · an author who changes the node stays the author ──────────────────────
 
 @pytest.mark.parametrize("unit_by", [GEN, ADA])
