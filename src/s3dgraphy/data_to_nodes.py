@@ -29,6 +29,9 @@ same old file make the same nodes.
 node                    key                         where it goes
 ======================  ==========================  ==============================
 any that has_author     author                      has_author → AuthorNode
+any that has_author     authorship.<box>            has_author of the property
+                                                    the box wrote, else of the
+                                                    node, attributes.role author
 AuthorNode              role                        attributes.role of has_author
 DTC acquisition         agent, operator             has_author
 DTC acquisition         camera, device, sensor      dtc_happened_on_device
@@ -205,22 +208,53 @@ def ensure_author(graph: Any, orcid: Optional[str], name: Optional[str]) -> Any:
     return graph.add_node(node)
 
 
-def set_author(graph: Any, node: Any, who: Any, *, replace: bool = False) -> List[str]:
+#: the role of a person beside a unit (connections 1.6.97, MICRO-SF253): who
+#: coined its number and filled in its sheet, and who answers for it
+ROLE_AUTHOR, ROLE_RESPONSIBLE = "author", "responsible"
+
+
+def _author_ids(g: Any, who: Any) -> List[str]:
+    """The author nodes of who is named, by id or as somebody wrote them."""
+    known = g.find_node_by_id(who) if isinstance(who, str) else None
+    if getattr(known, "node_type", None) in ("author", "author_ai"):
+        return [known.node_id]
+    return [ensure_author(g, o, n).node_id for o, n in _people(who)]
+
+
+def ensure_ai_author(graph: Any, model: Any) -> Any:
+    """The AuthorAINode of this model: the one that says it, else a new one. A
+    mark that names no model has the one node of «a model, not said which»."""
+    from .model_card import stable_id
+    from .nodes.author_node import AuthorAINode
+    model = _text(model or "")
+    for n in graph.get_nodes_by_type("author_ai"):
+        if model and model in (_data(n).get("model"), n.name):
+            return n
+    node_id = stable_id("author", f"ai|{model.lower()}")
+    there = graph.find_node_by_id(node_id)
+    if there is not None:
+        return there
+    node = AuthorAINode(node_id, name=model or "AI (model not recorded)", model=model)
+    node.data.pop("orcid", None)
+    return graph.add_node(node)
+
+
+def set_author(graph: Any, node: Any, who: Any, *, replace: bool = False,
+               role: Optional[str] = None) -> List[str]:
     """Who made what this node says: ``has_author`` → an AuthorNode, one per
     person. ``who`` an ORCID iD, a name, ``{id, label}`` or a list of them; the
     id of an author node of the graph too. ``replace`` takes the former authors
-    away. → the ids of the author nodes."""
+    away; ``role`` is written on the edge (:data:`ROLE_AUTHOR`,
+    :data:`ROLE_RESPONSIBLE` beside a unit). → the ids of the author nodes."""
     node = _node_of(graph, node)
-    known = graph.find_node_by_id(who) if isinstance(who, str) else None
-    if getattr(known, "node_type", None) in ("author", "author_ai"):
-        found = [known.node_id]
-    else:
-        found = [ensure_author(graph, o, n).node_id for o, n in _people(who)]
+    found = _author_ids(graph, who)
     if replace and found:
         graph.remove_edges([e.edge_id for e in _out(graph, node.node_id, "has_author")
                             if e.edge_target not in found])
     for aid in found:
-        _link(graph, node.node_id, "has_author", aid)
+        edge = _link(graph, node.node_id, "has_author", aid)
+        if role:
+            edge.attributes["role"] = role
     return found
 
 
@@ -599,6 +633,78 @@ def _author(g: Any, n: Any, v: Any) -> bool:
     return bool(set_author(g, n, v))
 
 
+def _box_properties(g: Any, owner: Any, box: str) -> List[Any]:
+    """The PropertyNodes a box of the sheet wrote: ``data.scheda.field`` says
+    which box, ``data.scheda.of`` of which node; properties of a property too."""
+    seen, queue, out = {owner.node_id}, [owner.node_id], []
+    while queue:
+        for p in _targets(g, queue.pop(), "has_property"):
+            if p.node_id in seen or getattr(p, "node_type", None) != "property":
+                continue
+            seen.add(p.node_id)
+            queue.append(p.node_id)
+            sign = _data(p).get("scheda")
+            if isinstance(sign, dict) and sign.get("field") == box and sign.get("of") in (None, *seen):
+                out.append(p)
+    return out
+
+
+def _who_wrote(node: Any, key: str, owner: Any) -> Any:
+    """The person of a mark that says only «human»: the clock of the mark, else
+    who made the node the box wrote, else who made the record. Never the last
+    hand on the record, which may have changed something else."""
+    clocks = _data(owner).get("field_clocks")
+    clock = clocks.get(f"data.{key}") if isinstance(clocks, dict) else None
+    for who in (clock.get("by") if isinstance(clock, dict) else None,
+                _data(node).get("created_by"), _data(owner).get("created_by")):
+        if not _empty(who) and _text(who).lower() != "noorcid":
+            return who
+    return None
+
+
+def _authorship(box: str) -> Move:
+    """``authorship.<box>`` of StratiField (MICRO-SF253, E.D. 30 Dec 2026):
+    ``{by: human | ai, model?, composed_by?, validated_by?, validated_at?}``.
+
+    ``has_author`` of the properties the box wrote; of the record, with the role
+    author, for a box that wrote a field of the record or a relation. A person is
+    their AuthorNode, a model its AuthorAINode. On a property the help of a model
+    is ``ai_assisted`` and the check ``validated_by``/``validated_at``, as for any
+    node (:mod:`s3dgraphy.ai_validation`). On the record these two would speak of
+    the whole record: the mark is kept in a working note. A mark that says
+    «human» where nobody is recorded says what its absence says: it goes."""
+    def move(g: Any, owner: Any, mark: Any) -> bool:
+        if not isinstance(mark, dict) or mark.get("by") not in ("human", "ai"):
+            return False
+        by_ai = mark["by"] == "ai"
+        helped = by_ai or mark.get("composed_by") == "ai"
+        checked = mark.get("validated_by")
+        written = _box_properties(g, owner, box)
+        fits = True
+        for node in written or [owner]:
+            who = checked if helped and checked else _who_wrote(node, f"authorship.{box}", owner)
+            ai = ensure_ai_author(g, mark.get("model")).node_id if helped else None
+            for one in ([ai] if by_ai else [] if _empty(who) else _author_ids(g, who)):
+                there = any(e.edge_target == one for e in _out(g, node.node_id, "has_author"))
+                edge = _link(g, node.node_id, "has_author", one)
+                if not there and node is owner:
+                    edge.attributes["role"] = ROLE_AUTHOR
+            if not helped and _empty(checked):
+                continue
+            data = _data(node)
+            if node is owner or data.get("ai_assisted") or data.get("validated_by"):
+                fits = False
+                continue
+            if helped:
+                data["ai_assisted"] = {"by": ai, **({"model": mark["model"]} if mark.get("model") else {})}
+            if checked:
+                data["validated_by"] = _author_ids(g, checked)[0]
+                if mark.get("validated_at"):
+                    data["validated_at"] = mark["validated_at"]
+        return fits
+    return move
+
+
 def _author_role(g: Any, n: Any, v: Any) -> bool:
     edges = _in(g, n.node_id, "has_author")
     if any(e.attributes.get("role") not in (None, "", v) for e in edges):
@@ -787,7 +893,8 @@ MOVES: Dict[str, Dict[str, Move]] = {
 
 def moves_of(node_type: Any) -> Dict[str, Move]:
     """``{key: move}`` for the nodes of a type: what the conversion takes out of
-    their ``data``."""
+    their ``data``. A key that ends in ``.*`` is a family of flat keys, and has
+    the maker of the move of one of them (``authorship.*``)."""
     from .graph import Graph
     from .nodes.cidoc_entity_node import node_class_for_type
     from .undeclared import known_keys
@@ -801,19 +908,21 @@ def moves_of(node_type: Any) -> Dict[str, Move]:
     if "author" not in (known_keys(node_type) or ()) \
             and Graph.validate_connection(node_type, "author", "has_author"):
         out["author"] = _author
+        out["authorship.*"] = _authorship
     return out
 
 
 def movable(node_type: Any, key: str) -> bool:
     """Whether :func:`migrate` has a place for this key of these nodes."""
-    return key in moves_of(node_type)
+    moves = moves_of(node_type)
+    return key in moves or ("." in key and f"{key.split('.', 1)[0]}.*" in moves)
 
 
 def migrate(graph: Any, keys: Optional[Iterable[Tuple[str, str]]] = None, *,
             nodes: Optional[Iterable[Any]] = None) -> Dict[str, Any]:
     """The information an older file keeps in ``node.data``, moved to nodes and
-    edges, in place. ``keys`` limits it to some ``(node_type, key)``, ``nodes`` to
-    some nodes.
+    edges, in place. ``keys`` limits it to some ``(node_type, key)`` (a family is
+    ``authorship.*``, one of it ``authorship.colore``), ``nodes`` to some nodes.
 
     → ``{moved: {(node_type, key): how many}, noted: [(node id, key)], warnings}``:
     ``noted`` are the values whose place held another value, or that are not of
@@ -830,15 +939,20 @@ def migrate(graph: Any, keys: Optional[Iterable[Tuple[str, str]]] = None, *,
             table[kind] = moves_of(kind)
         stores = [s for s in (getattr(node, "data", None), getattr(node, "attributes", None))
                   if isinstance(s, dict)]
-        for key, move in table[kind].items():
-            if only is not None and (kind, key) not in only:
-                continue
-            values = [s.pop(key) for s in stores if key in s]
-            for value in [v for i, v in enumerate(values) if not _empty(v) and v not in values[:i]]:
-                if not move(graph, node, value):
-                    add_note(graph, node, f"{key}: {_text(value)}")
-                    noted.append((node.node_id, key))
-                moved[(kind, key)] = moved.get((kind, key), 0) + 1
+        for entry, make in table[kind].items():
+            family = entry.endswith(".*")
+            names = ([entry] if not family else
+                     list(dict.fromkeys(k for s in stores for k in s if str(k).startswith(entry[:-1]))))
+            for key in names:
+                if only is not None and not {(kind, key), (kind, entry)} & only:
+                    continue
+                move = make(key[len(entry) - 1:]) if family else make
+                values = [s.pop(key) for s in stores if key in s]
+                for value in [v for i, v in enumerate(values) if not _empty(v) and v not in values[:i]]:
+                    if not move(graph, node, value):
+                        add_note(graph, node, f"{key}: {_text(value)}")
+                        noted.append((node.node_id, key))
+                    moved[(kind, entry)] = moved.get((kind, entry), 0) + 1
     return {"moved": moved, "noted": noted, "warnings": [sentence(moved, noted)] if moved else []}
 
 
@@ -867,8 +981,8 @@ def sentence_of(graphs: Iterable[Any]) -> Optional[str]:
 
 
 __all__ = [
-    "MOVES", "HORIZON_EDGE", "RIGHT_HELD_BY", "add_note", "add_software", "author_name", "cited_of", "date_of", "declared_horizon",
-    "ensure_author", "is_act_name", "kind_of_entity", "link_horizons", "migrate", "movable", "moves_of", "property_payload",
+    "MOVES", "HORIZON_EDGE", "RIGHT_HELD_BY", "ROLE_AUTHOR", "ROLE_RESPONSIBLE", "add_note", "add_software", "author_name", "cited_of", "date_of", "declared_horizon",
+    "ensure_ai_author", "ensure_author", "is_act_name", "kind_of_entity", "link_horizons", "migrate", "movable", "moves_of", "property_payload",
     "qualifier_of", "record_field", "rights_holders", "sentence", "sentence_of", "set_author", "set_date",
     "set_device", "set_kind", "set_license", "set_qualifier", "set_record_field",
     "set_rights_holder", "set_site_position", "settle", "site_position", "software_name",
