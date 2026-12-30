@@ -8,7 +8,7 @@ and the node elements the datamodel declares.
 The library itself used to write 44 such keys. Three things are here, so that
 nobody else has to know where a fact went:
 
-* **the writers** — :func:`set_author`, :func:`set_date`, :func:`set_device`,
+* **the writers** — :func:`set_author`, :func:`sign_new`, :func:`add_reviser`, :func:`set_date`, :func:`set_device`,
   :func:`set_license`, :func:`set_rights_holder`, :func:`set_record_field`,
   :func:`set_kind`, :func:`set_site_position`, :func:`set_qualifier`,
   :func:`add_software`: every importer and tool of the library goes through them;
@@ -29,9 +29,11 @@ same old file make the same nodes.
 node                    key                         where it goes
 ======================  ==========================  ==============================
 any that has_author     author                      has_author → AuthorNode
-any that has_author     authorship.<box>            has_author of the property
-                                                    the box wrote, else of the
-                                                    node, attributes.role author
+any that has_author     authorship.<box>            has_author of the NODES of
+                                                    the record: who created one,
+                                                    when not who it inherits; who
+                                                    changed it, role revisore;
+                                                    ai_assisted
 AuthorNode              role                        attributes.role of has_author
 DTC acquisition         agent, operator             has_author
 DTC acquisition         camera, device, sensor      dtc_happened_on_device
@@ -73,6 +75,9 @@ import json
 import re
 import uuid
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+
+from .editorial import REVISER, is_revision
+from .resolvers.builtin_rules import authors_of
 
 _NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://w3id.org/em/data-to-nodes")
 
@@ -180,15 +185,20 @@ def _people(who: Any) -> List[Tuple[Optional[str], Optional[str]]]:
 def ensure_author(graph: Any, orcid: Optional[str], name: Optional[str]) -> Any:
     """The AuthorNode of this person: the one with the same iD, else the only
     one with exactly this name, else a new one (id from the iD or the name, as
-    :mod:`s3dgraphy.model_card` makes it)."""
+    :mod:`s3dgraphy.model_card` makes it). The iD may be written on the author or
+    be its ``crm:E42_Identifier``: one person, one node (MICRO-SF253b)."""
     from .editorial import normalize_orcid
     from .model_card import stable_id
     from .nodes.author_node import AuthorAINode, AuthorNode
-    from .person_identity import _fold, _names_of_author
+    from .person_identity import ID_RELATIONS, _fold, _names_of_author, persistent_ids
     known = graph.get_nodes_by_type("author") + graph.get_nodes_by_type("author_ai")
     if orcid:
         for n in known:
             if normalize_orcid(_data(n).get("orcid")) == orcid:
+                return n
+        for n in known:
+            if any(_out(graph, n.node_id, rel) for rel in ID_RELATIONS) \
+                    and f"orcid:{orcid}" in persistent_ids(graph, n):
                 return n
     elif name:
         same = [n for n in known if _fold(name) in _names_of_author(n)]
@@ -206,11 +216,6 @@ def ensure_author(graph: Any, orcid: Optional[str], name: Optional[str]) -> Any:
     if not orcid:
         node.data.pop("orcid", None)          # «no iD», said by the key being absent
     return graph.add_node(node)
-
-
-#: the role of a person beside a unit (connections 1.6.97, MICRO-SF253): who
-#: coined its number and filled in its sheet, and who answers for it
-ROLE_AUTHOR, ROLE_RESPONSIBLE = "author", "responsible"
 
 
 def _author_ids(g: Any, who: Any) -> List[str]:
@@ -239,23 +244,92 @@ def ensure_ai_author(graph: Any, model: Any) -> Any:
     return graph.add_node(node)
 
 
+#: the roles of ``has_author`` beside a node that is not an act: whose it is, who
+#: answers for it; and :data:`~s3dgraphy.editorial.REVISER`, who changed it
+ROLE_AUTHOR, ROLE_RESPONSIBLE = "author", "responsible"
+
+
+def _attribute(graph: Any, node_id: str, author_id: str, role: Optional[str] = None) -> None:
+    """``has_author`` as an attribution. Between two nodes there is one edge: of
+    who had only changed the node and is now its author, the author is said."""
+    edge = _link(graph, node_id, "has_author", author_id)
+    if is_revision(edge):
+        edge.attributes.pop("role")
+    if role and not edge.attributes.get("role"):
+        edge.attributes["role"] = role
+
+
 def set_author(graph: Any, node: Any, who: Any, *, replace: bool = False,
                role: Optional[str] = None) -> List[str]:
-    """Who made what this node says: ``has_author`` → an AuthorNode, one per
-    person. ``who`` an ORCID iD, a name, ``{id, label}`` or a list of them; the
-    id of an author node of the graph too. ``replace`` takes the former authors
-    away; ``role`` is written on the edge (:data:`ROLE_AUTHOR`,
-    :data:`ROLE_RESPONSIBLE` beside a unit). → the ids of the author nodes."""
+    """What a source, or a person, DECLARES about whose this node is:
+    ``has_author`` → an AuthorNode, one per person, written as declared; it takes
+    the place of the author the node inherits. ``who`` an ORCID iD, a name,
+    ``{id, label}`` or a list of them; the id of an author node of the graph too.
+    ``replace`` takes the former authors away (not who changed the node): only for
+    the explicit gesture of a person. ``role`` is written on the edge
+    (:data:`ROLE_AUTHOR`, :data:`ROLE_RESPONSIBLE`). → the ids of the author nodes.
+
+    Who signs what they do does not declare: :func:`sign_new` for the node they
+    create, :func:`add_reviser` for the node of another they change."""
     node = _node_of(graph, node)
     found = _author_ids(graph, who)
     if replace and found:
         graph.remove_edges([e.edge_id for e in _out(graph, node.node_id, "has_author")
-                            if e.edge_target not in found])
+                            if e.edge_target not in found and not is_revision(e)])
     for aid in found:
-        edge = _link(graph, node.node_id, "has_author", aid)
+        _attribute(graph, node.node_id, aid)
         if role:
-            edge.attributes["role"] = role
+            _link(graph, node.node_id, "has_author", aid).attributes["role"] = role
     return found
+
+
+def _is_model(graph: Any, author_id: str) -> bool:
+    return getattr(graph.find_node_by_id(author_id), "node_type", None) == "author_ai"
+
+
+def _persons(graph: Any, ids: Iterable[str]) -> List[str]:
+    from .resolvers.builtin_rules import person_key
+    return [person_key(graph.find_node_by_id(i)) for i in ids]
+
+
+def sign_new(graph: Any, node: Any, who: Any, *, role: Optional[str] = None) -> List[str]:
+    """Who CREATED this node (MICRO-SF253b, E.D. 30 Dec 2026): ``has_author`` only
+    when it is not who the node inherits already; a model, always. To be called
+    when the node has its place: a property inherits from its unit once the unit
+    ``has_property`` it. → the ids of the authors that hold now."""
+    node = _node_of(graph, node)
+    found, said = _author_ids(graph, who), authors_of(graph, node)
+    known, new = set(_persons(graph, said["authors"])), set(_persons(graph, found))
+    if found and (any(_is_model(graph, a) for a in found)
+                  or (new - known if said["explicit"] else new != known)):
+        for aid, one in zip(found, _persons(graph, found)):
+            if one not in known or not said["explicit"]:
+                _attribute(graph, node.node_id, aid, role)
+    return authors_of(graph, node)["authors"]
+
+
+#: what counts as changing a node (E.D., 30 Dec 2026): its value, its
+#: description, its name. Never where it stands, its colour, its layout.
+CONTENT_FIELDS = ("name", "description", "value", "data.value", "data.definition")
+
+
+def add_reviser(graph: Any, node: Any, who: Any, *, field: Optional[str] = None) -> List[str]:
+    """Who CHANGED the content of a node of another (MICRO-SF253b, E.D. 30 Dec
+    2026, 09:28): ``has_author`` with the role ``revisore``. It adds up, never takes
+    the author's place, is not inherited; the author the node inherits stays
+    implicit. Whoever is an author of the node, or created it, is not a reviser of
+    it. ``field`` the field changed: one that is not content
+    (:data:`CONTENT_FIELDS`) adds nobody. → the ids of the revisers now."""
+    node = _node_of(graph, node)
+    said = authors_of(graph, node)
+    if field is None or field in CONTENT_FIELDS:
+        creator = _person(_data(node).get("created_by"))
+        own = said["authors"] or (_author_ids(graph, creator) if creator is not None else [])
+        known = set(_persons(graph, [*own, *said["revisers"]]))
+        for aid in _author_ids(graph, who):
+            if _persons(graph, [aid])[0] not in known:
+                _link(graph, node.node_id, "has_author", aid).attributes["role"] = REVISER
+    return authors_of(graph, node)["revisers"]
 
 
 def set_rights_holder(graph: Any, node: Any, who: Any) -> List[str]:
@@ -579,7 +653,8 @@ def property_payload(owner_id: str, value: Any, quale: str = START) -> Tuple[Dic
 
 def author_name(graph: Any, node: Any) -> Optional[str]:
     """Who made it, as one text («A; B»), else what an older file writes."""
-    names = [str(a.name) for a in _targets(graph, node.node_id, "has_author") if a.name] if graph is not None else []
+    names = [str(a.name) for e in _out(graph, node.node_id, "has_author") if not is_revision(e)
+             for a in [graph.find_node_by_id(e.edge_target)] if a is not None and a.name] if graph is not None else []
     old = _data(node).get("author")
     return "; ".join(names) or (_text(old) if not _empty(old) else None)
 
@@ -633,80 +708,170 @@ def _author(g: Any, n: Any, v: Any) -> bool:
     return bool(set_author(g, n, v))
 
 
-def _box_properties(g: Any, owner: Any, box: str) -> List[Any]:
-    """The PropertyNodes a box of the sheet wrote: ``data.scheda.field`` says
-    which box, ``data.scheda.of`` of which node; properties of a property too."""
+def _record_properties(g: Any, owner: Any) -> List[Any]:
+    """The properties of a record, and the properties of these."""
     seen, queue, out = {owner.node_id}, [owner.node_id], []
     while queue:
-        for p in _targets(g, queue.pop(), "has_property"):
-            if p.node_id in seen or getattr(p, "node_type", None) != "property":
-                continue
-            seen.add(p.node_id)
-            queue.append(p.node_id)
-            sign = _data(p).get("scheda")
-            if isinstance(sign, dict) and sign.get("field") == box and sign.get("of") in (None, *seen):
+        for p in _targets(g, queue.pop(0), "has_property"):
+            if p.node_id not in seen and getattr(p, "node_type", None) == "property":
+                seen.add(p.node_id)
+                queue.append(p.node_id)
                 out.append(p)
     return out
 
 
-def _who_wrote(node: Any, key: str, owner: Any) -> Any:
-    """The person of a mark that says only «human»: the clock of the mark, else
-    who made the node the box wrote, else who made the record. Never the last
-    hand on the record, which may have changed something else."""
-    clocks = _data(owner).get("field_clocks")
-    clock = clocks.get(f"data.{key}") if isinstance(clocks, dict) else None
-    for who in (clock.get("by") if isinstance(clock, dict) else None,
-                _data(node).get("created_by"), _data(owner).get("created_by")):
-        if not _empty(who) and _text(who).lower() != "noorcid":
-            return who
-    return None
+def _clock(node: Any, field: str) -> Dict[str, Any]:
+    clocks = _data(node).get("field_clocks")
+    clock = clocks.get(field) if isinstance(clocks, dict) else None
+    return clock if isinstance(clock, dict) else {}
+
+
+def _person(who: Any) -> Any:
+    return None if _empty(who) or _text(who).lower() == "noorcid" else who
+
+
+def _said_by_model(mark: Any) -> bool:
+    return isinstance(mark, dict) and "ai" in (mark.get("by"), mark.get("composed_by"))
+
+
+#: the texts a unit keeps on itself
+_OWN_TEXTS = ("description", "data.definition")
+
+
+def _written_by(g: Any, owner: Any, box: str) -> Tuple[List[Tuple[Any, Optional[List[str]]]], bool]:
+    """What a box of the sheet wrote, ``[(node, fields or None for all of it)]``,
+    and whether the file says so. The property that carries the box's sign
+    (``data.scheda.field``); else the text written in the same instant as the
+    mark, on the record or on a property of it (a box may rewrite the property of
+    another); else, for a box that is no link and no relation, any text the record
+    keeps on itself, and this is a guess."""
+    from .rapporti import RAPPORTI_TO_EDGE_TYPE
+    properties = _record_properties(g, owner)
+    ids = {owner.node_id, *(p.node_id for p in properties)}
+    signed = [p for p in properties for s in [_data(p).get("scheda")]
+              if isinstance(s, dict) and s.get("field") == box and s.get("of") in (None, *ids)]
+    if signed:
+        return [(p, None) for p in signed], True
+    if f"scheda_links.{box}" in _data(owner) or box.replace("_", " ").lower() in RAPPORTI_TO_EDGE_TYPE:
+        return [], False
+    clock = _clock(owner, f"data.authorship.{box}")
+    if clock.get("ts"):
+        own = [f for f in _OWN_TEXTS if _clock(owner, f) == clock]
+        if own:
+            return [(owner, own)], True
+        same = [p for p in properties if any(_clock(p, f) == clock for f in CONTENT_FIELDS)]
+        if same:
+            return [(p, None) for p in same], True
+    own = [f for f in _OWN_TEXTS
+           if not _empty(getattr(owner, f.replace("data.", ""), None) or _data(owner).get(f.replace("data.", "")))]
+    return ([(owner, own)] if own else []), False
+
+
+def _sign_creator(g: Any, node: Any, role: Optional[str] = None) -> None:
+    """Who created a node whose author nobody has written yet."""
+    creator = _person(_data(node).get("created_by"))
+    written = [e.attributes.get("role") for e in _out(g, node.node_id, "has_author") if not is_revision(e)]
+    if creator is not None and all(said == ROLE_RESPONSIBLE for said in written):
+        sign_new(g, node, creator, role=role)
+
+
+def _sign_record(g: Any, owner: Any) -> None:
+    """The people of a record and of its properties, from the NODES and never from
+    the boxes, so that two sheets on the same unit say the same: who created each
+    node, when it is not who it inherits; then who last wrote its content, a
+    reviser. The hand a model wrote with is neither."""
+    from .ai_validation import ai_marker, touched_fields
+    helped: Dict[str, Optional[List[str]]] = {}        # the fields a model wrote, None = all
+
+    def model_wrote(node: Any, fields: Optional[List[str]]) -> None:
+        there = helped.get(node.node_id, [])
+        helped[node.node_id] = None if fields is None or there is None else there + fields
+
+    nodes = [owner, *_record_properties(g, owner)]
+    for node in nodes:
+        if ai_marker(node) is not None:
+            model_wrote(node, touched_fields(node))
+    for key, mark in _data(owner).items():             # the marks not converted yet
+        if str(key).startswith("authorship.") and _said_by_model(mark):
+            for node, fields in _written_by(g, owner, key.split(".", 1)[1])[0]:
+                model_wrote(node, fields)
+    for node in nodes:
+        if helped.get(node.node_id, ()) is not None:
+            _sign_creator(g, node, ROLE_AUTHOR if node is owner else None)
+    for node in nodes:
+        touched = helped.get(node.node_id, ())
+        clocks = [] if touched is None else [_clock(node, f) for f in CONTENT_FIELDS if f not in touched]
+        for clock in sorted((c for c in clocks if _person(c.get("by"))), key=lambda c: str(c.get("ts") or "")):
+            add_reviser(g, node, clock["by"])
+
+
+def _model_helped(g: Any, node: Any, fields: Optional[List[str]], ai: str, mark: Dict[str, Any]) -> bool:
+    """``ai_assisted`` of a node, and its check. False when the node says
+    something else already and the mark has to be kept beside. A node has ONE check:
+    with a text checked and one not, the node is not checked, so the public exports
+    go on leaving both out."""
+    from .ai_validation import ai_marker
+    data, there = _data(node), ai_marker(node)
+    checked = None if _empty(mark.get("validated_by")) else _author_ids(g, mark["validated_by"])[0]
+    was_checked = data.get("validated_by")
+    new = {"by": ai, **({"model": mark["model"]} if mark.get("model") else {}),
+           **({"fields": sorted(fields)} if fields else {})}
+    fits = there is None or there.get("by") == ai
+    if there is not None:
+        both = there.get("fields") and fields and sorted({*there["fields"], *fields})
+        new = {**{k: v for k, v in there.items() if k != "fields"}, **({"fields": both} if both else {})}
+    data["ai_assisted"] = new
+    if there is None and checked and not was_checked:
+        data["validated_by"] = checked
+        if mark.get("validated_at"):
+            data["validated_at"] = mark["validated_at"]
+    elif was_checked and not checked:                  # one check for a node: this text has not had it
+        add_note(g, node, f"validated_by: {_text(was_checked)} {_text(data.get('validated_at') or '')}".strip())
+        for key in ("validated_by", "validated_at", "validated_auth"):
+            data.pop(key, None)
+    elif checked != was_checked:                       # the check there is stays as it is
+        return False
+    return fits
 
 
 def _authorship(box: str) -> Move:
-    """``authorship.<box>`` of StratiField (MICRO-SF253, E.D. 30 Dec 2026):
+    """``authorship.<box>`` of StratiField (MICRO-SF253b, E.D. 30 Dec 2026):
     ``{by: human | ai, model?, composed_by?, validated_by?, validated_at?}``.
 
-    ``has_author`` of the properties the box wrote; of the record, with the role
-    author, for a box that wrote a field of the record or a relation. A person is
-    their AuthorNode, a model its AuthorAINode. On a property the help of a model
-    is ``ai_assisted`` and the check ``validated_by``/``validated_at``, as for any
-    node (:mod:`s3dgraphy.ai_validation`). On the record these two would speak of
-    the whole record: the mark is kept in a working note. A mark that says
-    «human» where nobody is recorded says what its absence says: it goes."""
+    The author belongs to the NODES, never to the box, which depends on how the
+    sheet is laid out. People: :func:`_sign_record`; a mark «human» adds nothing to
+    it and goes. A model: its AuthorAINode is always written, the author of a
+    property it created, a reviser of what it changed; ``ai_assisted`` keeps the
+    text out of the public exports until a person checks it, and who checked it is
+    ``validated_by``. A mark of a model on a relation has no node: it is kept in a
+    working note."""
     def move(g: Any, owner: Any, mark: Any) -> bool:
         if not isinstance(mark, dict) or mark.get("by") not in ("human", "ai"):
             return False
-        by_ai = mark["by"] == "ai"
-        helped = by_ai or mark.get("composed_by") == "ai"
-        checked = mark.get("validated_by")
-        written = _box_properties(g, owner, box)
-        fits = True
-        for node in written or [owner]:
-            who = checked if helped and checked else _who_wrote(node, f"authorship.{box}", owner)
-            ai = ensure_ai_author(g, mark.get("model")).node_id if helped else None
-            for one in ([ai] if by_ai else [] if _empty(who) else _author_ids(g, who)):
-                there = any(e.edge_target == one for e in _out(g, node.node_id, "has_author"))
-                edge = _link(g, node.node_id, "has_author", one)
-                if not there and node is owner:
-                    edge.attributes["role"] = ROLE_AUTHOR
-            if not helped and _empty(checked):
-                continue
-            data = _data(node)
-            if node is owner or data.get("ai_assisted") or data.get("validated_by"):
-                fits = False
-                continue
-            if helped:
-                data["ai_assisted"] = {"by": ai, **({"model": mark["model"]} if mark.get("model") else {})}
-            if checked:
-                data["validated_by"] = _author_ids(g, checked)[0]
-                if mark.get("validated_at"):
-                    data["validated_at"] = mark["validated_at"]
+        fits = _said_by_model(mark) or _empty(mark.get("validated_by"))
+        if _said_by_model(mark):
+            _data(owner)[f"authorship.{box}"] = mark    # still pending, for _sign_record
+            try:
+                _sign_record(g, owner)
+            finally:
+                del _data(owner)[f"authorship.{box}"]
+            written, fits = _written_by(g, owner, box)
+            ai = ensure_ai_author(g, mark.get("model")).node_id if written else None
+            for node, fields in written:
+                if node is owner or any(_clock(node, f) for f in CONTENT_FIELDS):
+                    if fields is None:
+                        _sign_creator(g, node)
+                    add_reviser(g, node, ai)            # it changed what was there
+                else:
+                    sign_new(g, node, ai)
+                fits = _model_helped(g, node, fields, ai, mark) and fits
+        _sign_record(g, owner)
         return fits
     return move
 
 
 def _author_role(g: Any, n: Any, v: Any) -> bool:
-    edges = _in(g, n.node_id, "has_author")
+    edges = [e for e in _in(g, n.node_id, "has_author") if not is_revision(e)]
     if any(e.attributes.get("role") not in (None, "", v) for e in edges):
         return False
     for e in edges:
@@ -981,9 +1146,9 @@ def sentence_of(graphs: Iterable[Any]) -> Optional[str]:
 
 
 __all__ = [
-    "MOVES", "HORIZON_EDGE", "RIGHT_HELD_BY", "ROLE_AUTHOR", "ROLE_RESPONSIBLE", "add_note", "add_software", "author_name", "cited_of", "date_of", "declared_horizon",
+    "MOVES", "HORIZON_EDGE", "RIGHT_HELD_BY", "CONTENT_FIELDS", "REVISER", "ROLE_AUTHOR", "ROLE_RESPONSIBLE", "add_note", "add_reviser", "add_software", "author_name", "authors_of", "cited_of", "date_of", "declared_horizon",
     "ensure_ai_author", "ensure_author", "is_act_name", "kind_of_entity", "link_horizons", "migrate", "movable", "moves_of", "property_payload",
     "qualifier_of", "record_field", "rights_holders", "sentence", "sentence_of", "set_author", "set_date",
     "set_device", "set_kind", "set_license", "set_qualifier", "set_record_field",
-    "set_rights_holder", "set_site_position", "settle", "site_position", "software_name",
+    "set_rights_holder", "set_site_position", "settle", "sign_new", "site_position", "software_name",
 ]

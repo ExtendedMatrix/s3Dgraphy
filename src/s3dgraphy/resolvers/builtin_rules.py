@@ -279,19 +279,18 @@ def _first_connected_target(graph, node, edge_type, target_cls_name):
     return None
 
 
-def _all_connected_targets(graph, node, edge_type, target_cls_name):
+def _all_connected_targets(graph, node, edge_type, target_cls_name, wanted=None):
     """All nodes connected via ``edge_type`` matching ``target_cls_name``
-    (or any of its superclasses). Yields in stable edge order.
+    (or any of its superclasses), by the edges ``wanted`` accepts when given.
+    Yields in stable edge order.
     """
     try:
-        edges = graph.get_connected_edges(node.node_id)
+        edges = list(graph.indices.edges_by_source_type.get((node.node_id, edge_type), ()))
     except Exception:
         return
     for edge in edges:
-        if getattr(edge, "edge_type", None) != edge_type or edge.edge_source != node.node_id:
-            continue
         target = graph.find_node_by_id(edge.edge_target)
-        if target is None:
+        if target is None or (wanted is not None and not wanted(edge)):
             continue
         for base in type(target).__mro__:
             if base.__name__ == target_cls_name:
@@ -342,39 +341,52 @@ def _format_author(author_node):
 _AUTHOR_SEPARATOR = " ; "
 
 
-def _collect_authors(graph, origin, edge_type="has_author"):
-    """Return the joined display string for all AuthorNodes reachable from
-    ``origin`` through ``edge_type``. Returns None if there are none.
-
-    Multi-author handling: authors are joined with ``_AUTHOR_SEPARATOR``.
-    Duplicate display strings are deduplicated while preserving order.
-    """
-    seen = set()
-    parts = []
-    for target in _all_connected_targets(graph, origin, edge_type, "AuthorNode"):
-        text = _format_author(target)
-        if not text or text in seen:
-            continue
-        seen.add(text)
-        parts.append(text)
-    if not parts:
-        return None
-    return _AUTHOR_SEPARATOR.join(parts)
+def person_key(author_node):
+    """What makes two author nodes ONE person: the same ORCID iD, else the node
+    itself (a name alone never does: :mod:`s3dgraphy.person_identity`)."""
+    from ..editorial import normalize_orcid
+    data = getattr(author_node, "data", None) or {}
+    return normalize_orcid(data.get("orcid")) or author_node.node_id
 
 
-def _author_node_level(graph, node):
-    """Follow has_author edges from the node; join multiple authors."""
-    if hasattr(node, "attributes") and node.attributes.get("author"):
-        return node.attributes["author"]
-    return _collect_authors(graph, node)
+def _one_per_person(authors):
+    """The author nodes in their order, one per person; None when there is none."""
+    first = {}
+    for author in authors:
+        first.setdefault(person_key(author), author)
+    return list(first.values()) or None
 
 
-def _author_swimlane_level(graph, epoch):
-    """Follow has_author edges from the EpochNode; join multiple authors."""
-    attrs = getattr(epoch, "attributes", {}) or {}
-    if attrs.get("author"):
-        return attrs["author"]
-    return _collect_authors(graph, epoch)
+def _explicit_authors(graph, origin):
+    """The authors written ON ``origin`` (``has_author``); who only changed it is
+    not one (:func:`~s3dgraphy.editorial.is_revision`)."""
+    from ..editorial import is_revision
+    return _one_per_person(_all_connected_targets(graph, origin, "has_author", "AuthorNode",
+                                                  lambda e: not is_revision(e)))
+
+
+def _revisers(graph, origin):
+    """Who changed the content of ``origin``, one per person."""
+    from ..editorial import is_revision
+    return _one_per_person(_all_connected_targets(graph, origin, "has_author", "AuthorNode", is_revision))
+
+
+def _graph_authors(graph):
+    """The general authors of the graph: the AuthorNode members of the
+    graph-scope PDG (DP-65). MIG1-A clean cut: ``graph.attributes`` is not read."""
+    return _one_per_person(_graph_scope_members(graph, "AuthorNode"))
+
+
+def _join_authors(authors):
+    """The display string of some authors (several: ``_AUTHOR_SEPARATOR``)."""
+    return _AUTHOR_SEPARATOR.join(dict.fromkeys(
+        text for text in map(_format_author, authors or ()) if text)) or None
+
+
+def _author_level(graph, node):
+    """The authors of a node, or of an epoch, as text."""
+    attrs = getattr(node, "attributes", None) or {}
+    return attrs.get("author") or _join_authors(_explicit_authors(graph, node))
 
 
 def _graph_scope_members(graph, target_cls_name):
@@ -392,17 +404,11 @@ def _graph_scope_members(graph, target_cls_name):
     except Exception:
         return
     for root in roots:
-        for edge in graph.get_connected_edges(root.node_id):
-            if getattr(edge, "edge_type", None) != "has_paradata_nodegroup" \
-                    or edge.edge_source != root.node_id:
-                continue
+        for edge in graph.indices.edges_by_source_type.get((root.node_id, "has_paradata_nodegroup"), ()):
             pdg = graph.find_node_by_id(edge.edge_target)
             if pdg is None:
                 continue
-            for medge in graph.get_connected_edges(pdg.node_id):
-                if getattr(medge, "edge_type", None) != "is_in_paradata_nodegroup" \
-                        or medge.edge_target != pdg.node_id:
-                    continue
+            for medge in graph.indices.edges_by_target_type.get((pdg.node_id, "is_in_paradata_nodegroup"), ()):
                 member = graph.find_node_by_id(medge.edge_source)
                 if member is None:
                     continue
@@ -412,31 +418,51 @@ def _graph_scope_members(graph, target_cls_name):
                         break
 
 
-def _author_graph_level(graph):
-    """Graph-scope author = ``AuthorNode`` members of the graph-scope PDG (DP-65).
-
-    MIG1-A clean cut: the legacy ``graph.attributes['author_name']`` read is
-    gone; the canvas tier is the graph-scope PDG member nodes (one reader per
-    scope). Multiple authors are joined like the node/swimlane levels.
-    """
-    seen = set()
-    parts = []
-    for author in _graph_scope_members(graph, "AuthorNode"):
-        text = _format_author(author)
-        if not text or text in seen:
-            continue
-        seen.add(text)
-        parts.append(text)
-    return _AUTHOR_SEPARATOR.join(parts) if parts else None
-
-
 AUTHOR_RULE = PropagationRule(
     id="author",
     label="Author",
-    node_getter=_author_node_level,
-    swimlane_getter=_author_swimlane_level,
-    graph_getter=_author_graph_level,
+    node_getter=_author_level,
+    swimlane_getter=_author_level,
+    graph_getter=lambda graph: _join_authors(_graph_authors(graph)),
 )
+
+
+def authors_of(graph, node):
+    """Who the authors of a node are: THE rule, written here once (MICRO-SF253b,
+    E.D. 30 Dec 2026). The levels are those of :data:`AUTHOR_RULE`, which gives
+    the same answer as text.
+
+    ``{authors, explicit, inherited, revisers, level, origin, chain}``, the first
+    four lists of author node ids, one per person:
+
+    * ``explicit`` — the ``has_author`` of the node itself;
+    * ``inherited`` — what the node says when it has none: a property takes the
+      authors of its unit, a unit those of its epoch, else the general authors
+      of the graph. ``level``, ``origin`` and ``chain`` say from where, as
+      :func:`~s3dgraphy.resolvers.provenance.resolve_provenance` does;
+    * ``authors`` — whose the node is: the explicit, which take the place of the
+      inherited, else the inherited;
+    * ``revisers`` — who changed its content (role ``revisore``): apart, never
+      inherited, never in the place of an author.
+
+    Accepts a node or an id. Read only."""
+    from .provenance import LiveEdgeIndex, resolve_provenance
+    nid = node if isinstance(node, str) else node.node_id
+    node = graph.find_node_by_id(nid)
+    if node is None:
+        raise KeyError(f"no node {nid!r} in this graph")
+
+    def above(g, n):
+        return None if n.node_id == nid else _explicit_authors(g, n)
+
+    said = resolve_provenance(graph, node, PropagationRule(
+        id="authors_above", node_getter=above, swimlane_getter=above,
+        graph_getter=_graph_authors), index=LiveEdgeIndex(graph))
+    explicit = [a.node_id for a in _explicit_authors(graph, node) or ()]
+    inherited = [a.node_id for a in said["value"] or ()]
+    return {"authors": explicit or inherited, "explicit": explicit, "inherited": inherited,
+            "revisers": [a.node_id for a in _revisers(graph, node) or ()],
+            "level": said["level"], "origin": said["origin"], "chain": said["chain"]}
 
 
 # ---------------------------------------------------------------------------

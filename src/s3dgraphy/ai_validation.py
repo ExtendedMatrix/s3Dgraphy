@@ -261,13 +261,18 @@ def unvalidated_ai(graph: Any) -> List[Dict[str, Any]]:
 
 def _get(node: Any, field: str):
     if field.startswith("data."):
-        return (getattr(node, "data", None) or {}).get(field[5:])
+        found = (getattr(node, "data", None) or {}).get(field[5:])
+        return getattr(node, "definition", None) if found is None and field == "data.definition" else found
     return getattr(node, field, None)
 
 
 def _set(node: Any, field: str, value: Any) -> None:
     if field.startswith("data."):
         data = _data(node)
+        if field == "data.definition" and getattr(node, "definition", None) is not None:
+            node.definition = value         # a unit keeps it beside its data
+            if field[5:] not in data:
+                return
         if value is None:
             data.pop(field[5:], None)
         else:

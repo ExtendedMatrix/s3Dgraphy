@@ -88,6 +88,9 @@ class EdgeIndex:
     def node(self, nid):
         return self.nodes.get(nid)
 
+    def graph_node(self):
+        return next((n for n in self.nodes.values() if getattr(n, "node_type", "") == "graph"), None)
+
     def targets(self, nid, et) -> List[str]:
         return list(dict.fromkeys(e.edge_target for e in self.out.get(nid, ()) if e.edge_type == et))
 
@@ -99,6 +102,20 @@ class EdgeIndex:
 
     def is_epoch(self, nid) -> bool:
         return self.nt(nid) == EPOCH_TYPE
+
+
+class LiveEdgeIndex(EdgeIndex):
+    """The same reading on the indices the graph keeps by itself: nothing to
+    build, for one question about one node of a graph that is being written."""
+
+    def __init__(self, graph):
+        self.graph = graph
+        self.out = graph.indices.edges_by_source
+        self.inn = graph.indices.edges_by_target
+        self.nodes = graph.indices.nodes_by_id
+
+    def graph_node(self):
+        return next(iter(self.graph.indices.nodes_by_type.get("graph", ())), None)
 
 
 def _ix(graph, index):
@@ -348,7 +365,7 @@ def _walk(graph, ix, node, nid, rule, seen) -> Dict[str, Any]:
         v = rule.graph_getter(graph)
         if v is None:
             return dict(_NONE)
-        gnode = next((n for n in ix.nodes.values() if getattr(n, "node_type", "") == "graph"), None)
+        gnode = ix.graph_node()
         origin = gnode.node_id if gnode is not None else None
         return _rec(v, "graph", origin, [nid] + ([origin] if origin else []))
 

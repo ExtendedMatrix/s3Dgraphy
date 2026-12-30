@@ -35,9 +35,11 @@ from .provenance import (
 
 # Importing builtin_rules has the side effect of registering the default rules.
 from . import builtin_rules  # noqa: F401
+from .builtin_rules import authors_of
 
 __all__ = [
     "PropagationRule",
+    "authors_of",
     "resolve",
     "resolve_with_source",
     "register_rule",
