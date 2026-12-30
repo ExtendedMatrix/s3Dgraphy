@@ -284,10 +284,10 @@ def test_who_checks_is_validated_by_and_the_model_stays():
     assert _public(g).find_node_by_id("P0") is not None
 
 
-def test_a_model_that_changes_the_property_of_a_person_is_its_reviser():
+def test_a_model_that_changes_the_property_of_a_person_is_a_support():
     room = _room(n=2, box0=QWEN)
     _node(room, "P0")["data"]["field_clocks"] = _clocks(BRU, 2, "description")   # the hand it wrote with
-    assert _arcs(_converted(room)) == {"P0": {_rev("qwen3-8b")}}
+    assert _arcs(_converted(room)) == {"P0": {"qwen3-8b"}}
 
 
 def test_a_model_that_changes_what_is_of_a_book_leaves_it_of_the_book():
@@ -295,7 +295,7 @@ def test_a_model_that_changes_what_is_of_a_book_leaves_it_of_the_book():
     room[0].append(_n("BOOK", "author", "Livio"))
     room[1].append(_e("P0", "has_author", "BOOK"))
     _node(room, "P0")["data"]["field_clocks"] = _clocks(GEN, 2, "description")
-    assert _arcs(_converted(room)) == {"P0": {"Livio", _rev("qwen3-8b")}}
+    assert _arcs(_converted(room)) == {"P0": {"Livio", "qwen3-8b"}}
 
 
 def test_two_texts_checked_by_two_persons_stay_checked():
@@ -317,7 +317,7 @@ def test_the_description_a_model_wrote_stays_out_and_the_unit_does_not():
         room = _room(n=1, **{k: marks[k] for k in sorted(marks, key=lambda k: k != first)})
         _node(room, "US1")["data"]["field_clocks"] = _clocks(BRU, 2, "description", "data.authorship.descrizione")
         g = _converted(room)
-        assert g.said["noted"] == [] and _arcs(g) == {"US1": {_rev("qwen3-8b")}}
+        assert g.said["noted"] == [] and _arcs(g) == {"US1": {"qwen3-8b"}}
         assert g.find_node_by_id("US1").data["ai_assisted"]["fields"] == ["description"]
         out = _public(g).find_node_by_id("US1")
         assert out is not None and not out.description
@@ -334,7 +334,7 @@ def test_a_box_that_rewrites_the_property_of_another_is_found():
     _node(room, "US1")["data"]["field_clocks"] = _clocks(BRU, 2, "data.authorship.interpretazione")
     _node(room, "P0")["data"]["field_clocks"] = _clocks(BRU, 2, "description")
     g = _converted(room)
-    assert _arcs(g) == {"P0": {_rev("qwen3-8b")}} and _public(g).find_node_by_id("P0") is None
+    assert _arcs(g) == {"P0": {"qwen3-8b"}} and _public(g).find_node_by_id("P0") is None
 
 
 def test_an_unchecked_text_is_not_checked_by_the_check_of_another():
@@ -348,7 +348,7 @@ def test_an_unchecked_text_is_not_checked_by_the_check_of_another():
         g = _converted(room)
         out = _public(g).find_node_by_id("US1")
         assert not out.description and not out.definition
-        assert _arcs(g)["US1"] == {_rev("qwen3-8b")}
+        assert _arcs(g)["US1"] == {"qwen3-8b"}
 
 
 # ── a relation, a place, what is not of the form ─────────────────────────────

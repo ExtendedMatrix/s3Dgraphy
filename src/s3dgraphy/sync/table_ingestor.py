@@ -32,7 +32,7 @@ from ..importer import table_records as tr
 from ..mappings import compose, row_rules
 from ..mappings.authoring import newer_grammar
 from ..mappings.source_lists import Words, database_language
-from ..editorial import is_revision
+from ..editorial import is_model, is_revision
 
 
 @dataclass
@@ -75,7 +75,7 @@ class RecordReader:
         edges = (self._in if reverse else self._out).get(node.node_id, ())
         found = [self.graph.find_node_by_id(e.edge_source if reverse else e.edge_target)
                  for e in edges if e.edge_type == edge_type and not is_revision(e)]
-        return [n for n in found if n is not None]
+        return [n for n in found if n is not None and not (edge_type == "has_author" and is_model(n))]
 
     @staticmethod
     def _one(values: List[Any]) -> Any:

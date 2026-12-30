@@ -92,7 +92,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .contract.core import Delta, stable_id
 from .nodes.georeferencing_node import RegistrationTransformNode as _RT
-from .editorial import is_revision
+from .editorial import is_model, is_revision
 
 #: how a model was made — the card's ``method``. ``lidar`` and
 #: ``photogrammetry`` are captures (an acquisition is written); ``existing``
@@ -1110,7 +1110,7 @@ def model_card_of(graph: Any, model_id: str) -> Optional[ModelCard]:
             break
 
     for sid in [s.node_id for s in (acq, proc) if s is not None] + [model_id]:
-        found = targets_of(sid, EDGE_HAS_AUTHOR)
+        found = [a for a in targets_of(sid, EDGE_HAS_AUTHOR) if not is_model(_node(graph, a))]
         if found:
             who = _node(graph, found[0])
             wd = _data(who)

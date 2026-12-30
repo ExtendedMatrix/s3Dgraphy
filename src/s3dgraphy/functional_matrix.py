@@ -28,7 +28,7 @@ from .functional_units import (Interval, _intersect, _targets_of, children,
 from .functional_units import horizons_of_life as FU_horizons_of_life
 from .functional_units import span_horizons as FU_span_horizons
 from .value_range import range_of, shown_value
-from .editorial import is_revision
+from .editorial import says_author
 
 
 # The view (E.D., 22 Nov 2026, «la scrivania»): the lanes shared with the
@@ -168,7 +168,7 @@ def _out(graph: Any, node_id: str, edge_type: str) -> List[str]:
 
 def _authors(graph: Any, node_id: str) -> List[str]:
     return [e.edge_target for e in graph.edges if e.edge_source == node_id
-            and e.edge_type == "has_author" and not is_revision(e)]
+            and says_author(graph, e)]
 
 
 def _named(graph: Any, nid: str) -> Dict[str, Any]:

@@ -32,8 +32,8 @@ any that has_author     author                      has_author → AuthorNode
 any that has_author     authorship.<box>            has_author of the NODES of
                                                     the record: who created one,
                                                     when not who it inherits; who
-                                                    changed it, role revisore;
-                                                    ai_assisted
+                                                    changed it, role revisore; a
+                                                    model, a support; ai_assisted
 AuthorNode              role                        attributes.role of has_author
 DTC acquisition         agent, operator             has_author
 DTC acquisition         camera, device, sensor      dtc_happened_on_device
@@ -76,7 +76,7 @@ import re
 import uuid
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
-from .editorial import REVISER, is_revision
+from .editorial import REVISER, is_model, is_revision, says_author
 from .resolvers.builtin_rules import authors_of
 
 _NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://w3id.org/em/data-to-nodes")
@@ -251,8 +251,12 @@ ROLE_AUTHOR, ROLE_RESPONSIBLE = "author", "responsible"
 
 def _attribute(graph: Any, node_id: str, author_id: str, role: Optional[str] = None) -> None:
     """``has_author`` as an attribution. Between two nodes there is one edge: of
-    who had only changed the node and is now its author, the author is said."""
+    who had only changed the node and is now its author, the author is said. A
+    model is a support, said by its own type: its edge has no role."""
     edge = _link(graph, node_id, "has_author", author_id)
+    if _is_model(graph, author_id):
+        edge.attributes.pop("role", None)
+        return
     if is_revision(edge):
         edge.attributes.pop("role")
     if role and not edge.attributes.get("role"):
@@ -265,26 +269,37 @@ def set_author(graph: Any, node: Any, who: Any, *, replace: bool = False,
     ``has_author`` → an AuthorNode, one per person, written as declared; it takes
     the place of the author the node inherits. ``who`` an ORCID iD, a name,
     ``{id, label}`` or a list of them; the id of an author node of the graph too.
-    ``replace`` takes the former authors away (not who changed the node): only for
-    the explicit gesture of a person. ``role`` is written on the edge
+    ``replace`` takes the former authors away (not who changed the node, nor the
+    models that helped): only for the explicit gesture of a person. ``role`` is written on the edge
     (:data:`ROLE_AUTHOR`, :data:`ROLE_RESPONSIBLE`). → the ids of the author nodes.
 
     Who signs what they do does not declare: :func:`sign_new` for the node they
     create, :func:`add_reviser` for the node of another they change."""
     node = _node_of(graph, node)
     found = _author_ids(graph, who)
-    if replace and found:
+    if replace and not all(_is_model(graph, a) for a in found):
         graph.remove_edges([e.edge_id for e in _out(graph, node.node_id, "has_author")
-                            if e.edge_target not in found and not is_revision(e)])
+                            if e.edge_target not in found and says_author(graph, e)])
     for aid in found:
         _attribute(graph, node.node_id, aid)
-        if role:
+        if role and not _is_model(graph, aid):
             _link(graph, node.node_id, "has_author", aid).attributes["role"] = role
     return found
 
 
 def _is_model(graph: Any, author_id: str) -> bool:
-    return getattr(graph.find_node_by_id(author_id), "node_type", None) == "author_ai"
+    return is_model(graph.find_node_by_id(author_id))
+
+
+def _support(graph: Any, node_id: str, ids: Iterable[str]) -> List[str]:
+    """The models among ``ids`` written as supports; → the persons left."""
+    persons = []
+    for aid in ids:
+        if _is_model(graph, aid):
+            _attribute(graph, node_id, aid)
+        else:
+            persons.append(aid)
+    return persons
 
 
 def _persons(graph: Any, ids: Iterable[str]) -> List[str]:
@@ -294,14 +309,14 @@ def _persons(graph: Any, ids: Iterable[str]) -> List[str]:
 
 def sign_new(graph: Any, node: Any, who: Any, *, role: Optional[str] = None) -> List[str]:
     """Who CREATED this node (MICRO-SF253b, E.D. 30 Dec 2026): ``has_author`` only
-    when it is not who the node inherits already; a model, always. To be called
+    when it is not who the node inherits already. A model always, and as a support:
+    the author stays the person who holds for the node (MICRO-SF253c). To be called
     when the node has its place: a property inherits from its unit once the unit
     ``has_property`` it. → the ids of the authors that hold now."""
     node = _node_of(graph, node)
-    found, said = _author_ids(graph, who), authors_of(graph, node)
+    found, said = _support(graph, node.node_id, _author_ids(graph, who)), authors_of(graph, node)
     known, new = set(_persons(graph, said["authors"])), set(_persons(graph, found))
-    if found and (any(_is_model(graph, a) for a in found)
-                  or (new - known if said["explicit"] else new != known)):
+    if found and (new - known if said["explicit"] else new != known):
         for aid, one in zip(found, _persons(graph, found)):
             if one not in known or not said["explicit"]:
                 _attribute(graph, node.node_id, aid, role)
@@ -317,8 +332,8 @@ def add_reviser(graph: Any, node: Any, who: Any, *, field: Optional[str] = None)
     """Who CHANGED the content of a node of another (MICRO-SF253b, E.D. 30 Dec
     2026, 09:28): ``has_author`` with the role ``revisore``. It adds up, never takes
     the author's place, is not inherited; the author the node inherits stays
-    implicit. Whoever is an author of the node, or created it, is not a reviser of
-    it. ``field`` the field changed: one that is not content
+    implicit. Whoever is an author of the node, or created it, stays that and is not
+    a reviser of it too; a model that changes a text is a support. ``field`` the field changed: one that is not content
     (:data:`CONTENT_FIELDS`) adds nobody. → the ids of the revisers now."""
     node = _node_of(graph, node)
     said = authors_of(graph, node)
@@ -326,7 +341,7 @@ def add_reviser(graph: Any, node: Any, who: Any, *, field: Optional[str] = None)
         creator = _person(_data(node).get("created_by"))
         own = said["authors"] or (_author_ids(graph, creator) if creator is not None else [])
         known = set(_persons(graph, [*own, *said["revisers"]]))
-        for aid in _author_ids(graph, who):
+        for aid in _support(graph, node.node_id, _author_ids(graph, who)):
             if _persons(graph, [aid])[0] not in known:
                 _link(graph, node.node_id, "has_author", aid).attributes["role"] = REVISER
     return authors_of(graph, node)["revisers"]
@@ -652,8 +667,9 @@ def property_payload(owner_id: str, value: Any, quale: str = START) -> Tuple[Dic
 
 
 def author_name(graph: Any, node: Any) -> Optional[str]:
-    """Who made it, as one text («A; B»), else what an older file writes."""
-    names = [str(a.name) for e in _out(graph, node.node_id, "has_author") if not is_revision(e)
+    """Who made it, as one text («A; B»), else what an older file writes. Persons:
+    a model is no author."""
+    names = [str(a.name) for e in _out(graph, node.node_id, "has_author") if says_author(graph, e)
              for a in [graph.find_node_by_id(e.edge_target)] if a is not None and a.name] if graph is not None else []
     old = _data(node).get("author")
     return "; ".join(names) or (_text(old) if not _empty(old) else None)
@@ -770,7 +786,7 @@ def _written_by(g: Any, owner: Any, box: str) -> Tuple[List[Tuple[Any, Optional[
 def _sign_creator(g: Any, node: Any, role: Optional[str] = None) -> None:
     """Who created a node whose author nobody has written yet."""
     creator = _person(_data(node).get("created_by"))
-    written = [e.attributes.get("role") for e in _out(g, node.node_id, "has_author") if not is_revision(e)]
+    written = [e.attributes.get("role") for e in _out(g, node.node_id, "has_author") if says_author(g, e)]
     if creator is not None and all(said == ROLE_RESPONSIBLE for said in written):
         sign_new(g, node, creator, role=role)
 
@@ -840,11 +856,11 @@ def _authorship(box: str) -> Move:
 
     The author belongs to the NODES, never to the box, which depends on how the
     sheet is laid out. People: :func:`_sign_record`; a mark «human» adds nothing to
-    it and goes. A model: its AuthorAINode is always written, the author of a
-    property it created, a reviser of what it changed; ``ai_assisted`` keeps the
-    text out of the public exports until a person checks it, and who checked it is
-    ``validated_by``. A mark of a model on a relation has no node: it is kept in a
-    working note."""
+    it and goes. A model: its AuthorAINode is always written, a support, whether it
+    created the node or changed it (MICRO-SF253c); ``ai_assisted`` keeps the text out
+    of the public exports until a person checks it, and who checked it is
+    ``validated_by``. A mark of a model on a
+    relation has no node: it is kept in a working note."""
     def move(g: Any, owner: Any, mark: Any) -> bool:
         if not isinstance(mark, dict) or mark.get("by") not in ("human", "ai"):
             return False
@@ -861,9 +877,7 @@ def _authorship(box: str) -> Move:
                 if node is owner or any(_clock(node, f) for f in CONTENT_FIELDS):
                     if fields is None:
                         _sign_creator(g, node)
-                    add_reviser(g, node, ai)            # it changed what was there
-                else:
-                    sign_new(g, node, ai)
+                _support(g, node.node_id, [ai])
                 fits = _model_helped(g, node, fields, ai, mark) and fits
         _sign_record(g, owner)
         return fits

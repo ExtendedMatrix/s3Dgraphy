@@ -45,7 +45,7 @@ from typing import Any, Dict, List, Optional
 
 from .crdt import is_removed
 from .study import DEFAULT_LICENSE, embargo_active
-from .editorial import is_revision
+from .editorial import is_model, is_revision
 
 #: How a resource reaches the DTC step that carries its rights. `has_linked_resource`
 #: is the generic reference (P67); the two `dtc_*` edges are the chain's own
@@ -317,7 +317,7 @@ def _collect(node_id: str, by_id: Dict[str, Any],
         elif role == "embargo":
             found.setdefault("embargo", _embargo_of(node))
             _sign(found, node)
-        else:
+        elif not is_model(node):                   # a model is a support, not an author
             entry = _author_of(node)
             if entry.get("name") or entry.get("orcid"):
                 if entry not in authors:

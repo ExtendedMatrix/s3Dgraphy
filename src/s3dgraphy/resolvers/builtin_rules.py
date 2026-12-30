@@ -359,22 +359,35 @@ def _one_per_person(authors):
 
 def _explicit_authors(graph, origin):
     """The authors written ON ``origin`` (``has_author``); who only changed it is
-    not one (:func:`~s3dgraphy.editorial.is_revision`)."""
-    from ..editorial import is_revision
+    not one (:func:`~s3dgraphy.editorial.is_revision`), nor is a model."""
+    from ..editorial import says_author
     return _one_per_person(_all_connected_targets(graph, origin, "has_author", "AuthorNode",
-                                                  lambda e: not is_revision(e)))
+                                                  lambda e: says_author(graph, e)))
 
 
 def _revisers(graph, origin):
     """Who changed the content of ``origin``, one per person."""
-    from ..editorial import is_revision
-    return _one_per_person(_all_connected_targets(graph, origin, "has_author", "AuthorNode", is_revision))
+    from ..editorial import is_model, is_revision
+    return _one_per_person(a for a in _all_connected_targets(graph, origin, "has_author", "AuthorNode", is_revision)
+                           if not is_model(a))
+
+
+def _supports(graph, origin):
+    """The models that helped with ``origin``: its ``has_author`` to an
+    AuthorAINode, whatever role an older file wrote there, and ``ai_assisted.by``."""
+    from ..ai_validation import ai_marker
+    from ..editorial import is_model
+    said = [*_all_connected_targets(graph, origin, "has_author", "AuthorAINode"),
+            graph.find_node_by_id((ai_marker(origin) or {}).get("by") or "")]
+    return list(dict.fromkeys(a.node_id for a in said if a is not None and is_model(a)))
 
 
 def _graph_authors(graph):
     """The general authors of the graph: the AuthorNode members of the
-    graph-scope PDG (DP-65). MIG1-A clean cut: ``graph.attributes`` is not read."""
-    return _one_per_person(_graph_scope_members(graph, "AuthorNode"))
+    graph-scope PDG (DP-65), never a model. MIG1-A clean cut:
+    ``graph.attributes`` is not read."""
+    from ..editorial import is_model
+    return _one_per_person(a for a in _graph_scope_members(graph, "AuthorNode") if not is_model(a))
 
 
 def _join_authors(authors):
@@ -432,8 +445,8 @@ def authors_of(graph, node):
     E.D. 30 Dec 2026). The levels are those of :data:`AUTHOR_RULE`, which gives
     the same answer as text.
 
-    ``{authors, explicit, inherited, revisers, level, origin, chain}``, the first
-    four lists of author node ids, one per person:
+    ``{authors, explicit, inherited, revisers, supported_by, level, origin,
+    chain}``, the first five lists of author node ids, one per person:
 
     * ``explicit`` — the ``has_author`` of the node itself;
     * ``inherited`` — what the node says when it has none: a property takes the
@@ -443,7 +456,12 @@ def authors_of(graph, node):
     * ``authors`` — whose the node is: the explicit, which take the place of the
       inherited, else the inherited;
     * ``revisers`` — who changed its content (role ``revisore``): apart, never
-      inherited, never in the place of an author.
+      inherited, never in the place of an author;
+    * ``supported_by`` — the models that helped (MICRO-SF253c, E.D. 30 Dec 2026):
+      a model is a support and never an author, nor a reviser. The author of a
+      text a model wrote is the person who holds for the node; while the node is
+      ``ai_assisted`` without ``validated_by``, it waits to be checked. Apart and
+      never inherited, as the revisers.
 
     Accepts a node or an id. Read only."""
     from .provenance import LiveEdgeIndex, resolve_provenance
@@ -462,6 +480,7 @@ def authors_of(graph, node):
     inherited = [a.node_id for a in said["value"] or ()]
     return {"authors": explicit or inherited, "explicit": explicit, "inherited": inherited,
             "revisers": [a.node_id for a in _revisers(graph, node) or ()],
+            "supported_by": _supports(graph, node),
             "level": said["level"], "origin": said["origin"], "chain": said["chain"]}
 
 

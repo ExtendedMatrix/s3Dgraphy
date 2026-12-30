@@ -30,7 +30,7 @@ import datetime
 import hashlib
 import uuid
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
-from .editorial import is_revision
+from .editorial import is_model, is_revision
 
 NOTE_TYPE = "comment"
 ABOUT = "is_about"
@@ -245,7 +245,7 @@ def notes(graph: Any, *, state: Optional[str] = None) -> List[Dict[str, Any]]:
         st = data.get("state") if data.get("state") in STATES else OPEN
         if state is not None and st != state:
             continue
-        about, removed, authors = [], [], []
+        about, removed, authors, supports = [], [], [], []
         for e in out.get(nid, ()):
             other = graph.find_node_by_id(e.edge_target)
             if other is None:
@@ -253,7 +253,8 @@ def notes(graph: Any, *, state: Optional[str] = None) -> List[Dict[str, Any]]:
             if is_revision(e):
                 continue
             if e.edge_type == AUTHOR:
-                authors.append({"id": other.node_id, "name": _person(other)})
+                (supports if is_model(other) else authors).append(
+                    {"id": other.node_id, "name": _person(other)})
                 continue
             ref = {"id": other.node_id, "name": name_of(other),
                    "node_type": getattr(other, "node_type", None)}
@@ -265,7 +266,7 @@ def notes(graph: Any, *, state: Optional[str] = None) -> List[Dict[str, Any]]:
         rows.append({"id": nid, "title": note_title(node),
                      "text": str(getattr(node, "description", "") or ""),
                      "state": st, "date": data.get("date") or None, "authors": authors,
-                     "about": about, "removed": removed, "elsewhere": elsewhere,
+                     **({"supported_by": supports} if supports else {}), "about": about, "removed": removed, "elsewhere": elsewhere,
                      "attached": bool(about or elsewhere)})
     rows.sort(key=lambda r: (r["state"] != OPEN, r["date"] is None, str(r["date"] or ""),
                              r["title"].lower(), r["id"]))

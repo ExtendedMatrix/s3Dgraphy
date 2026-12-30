@@ -41,7 +41,7 @@ from typing import Dict, List, Optional, Set, Tuple
 
 from ..resolvers.property_resolver import _iter_connected_epochs, _is_epoch_node
 from ..resolvers import get_rule
-from ..editorial import is_revision
+from ..editorial import says_author
 
 
 # Rule id → edge_type that carries the node-level declaration.
@@ -173,9 +173,11 @@ def _create_sl_pd_for_epoch(graph, epoch):
 
 
 def _node_targets(graph, node_id, edge_type):
-    """UUIDs of all nodes reachable from ``node_id`` via ``edge_type``."""
+    """UUIDs of all nodes reachable from ``node_id`` via ``edge_type``; of
+    ``has_author`` only the authors, never a reviser or a model."""
     return {e.edge_target for e in graph.edges
-            if e.edge_source == node_id and e.edge_type == edge_type}
+            if e.edge_source == node_id and e.edge_type == edge_type
+            and (edge_type != "has_author" or says_author(graph, e))}
 
 
 def _node_temporal_propertynode_edges(graph, node, temporal_type):
@@ -219,7 +221,8 @@ def prune_redundant_propagative_edges(graph) -> Dict[str, int]:
         # --- author / license / embargo ---
         for rule_id, edge_type in _EDGE_RULES.items():
             node_edges = [e for e in graph.edges
-                          if e.edge_source == node.node_id and e.edge_type == edge_type and not is_revision(e)]
+                          if e.edge_source == node.node_id and e.edge_type == edge_type
+                          and (edge_type != "has_author" or says_author(graph, e))]
             if not node_edges:
                 continue
 

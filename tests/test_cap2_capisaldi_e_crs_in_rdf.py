@@ -148,7 +148,10 @@ def test_the_determination_is_written_only_when_who_and_when_are_known(tmp_path,
     assert "S21_Measurement" not in ttl
     back, _imp = _read(ttl)
     assert type(back.find_node_by_id("act")) is DTCAcquisitionNode
-    assert back.find_node_by_id("act").data["dtc_kind"] == kind and _edges(back) == _edges(g)
+    assert back.find_node_by_id("act").data["dtc_kind"] == kind
+    if author is AuthorAINode:                       # a support does not leave (MICRO-SF253c)
+        g.remove_edge("e4")
+    assert _edges(back) == _edges(g)
 
 
 # ── has_gcp_set ──────────────────────────────────────────────────────────────

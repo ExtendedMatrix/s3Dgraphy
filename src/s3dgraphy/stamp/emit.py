@@ -717,8 +717,7 @@ def _author_of(graph: Any, node: Any) -> Optional[Dict[str, Any]]:
         other = target if source == node.node_id else (
             source if target == node.node_id else None)
         author = by_id.get(other or "")
-        if author is None or getattr(author, "node_type", None) not in (
-                "author", "author_ai"):
+        if getattr(author, "node_type", None) != "author":     # a model is a support
             continue
         orcid = _text(_data(author).get("orcid"))
         entry: Dict[str, Any] = {}

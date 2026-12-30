@@ -57,6 +57,20 @@ def is_revision(edge: Any) -> bool:
     return kind == "has_author" and (get("attributes") or {}).get("role") == REVISER
 
 
+def is_model(node: Any) -> bool:
+    """Whether this author node is a model (AuthorAINode): a SUPPORT, never an
+    author (MICRO-SF253c, E.D. 30 Dec 2026). Responsibility is human."""
+    get = node.get if isinstance(node, dict) else lambda k: getattr(node, k, None)
+    return (get("node_type") or get("type")) == "author_ai"
+
+
+def says_author(graph: Any, edge: Any) -> bool:
+    """Whether this edge says whose its node is: a ``has_author`` that is not of
+    a reviser and does not reach a model."""
+    return edge.edge_type == "has_author" and not is_revision(edge) \
+        and not is_model(graph.find_node_by_id(edge.edge_target))
+
+
 _ORCID_SHAPE = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")
 
 #: HOW the hand of a stamp had entered (dev27, E.D. 2026-10-01, *l'accesso sul
