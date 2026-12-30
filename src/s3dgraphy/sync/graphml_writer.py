@@ -777,6 +777,7 @@ def _apply_pyarchinit_visual_overrides(
         meta_by_emid[emid] = {
             "unita_tipo": attrs.get("unita_tipo") or row.get("unita_tipo"),
             "name": getattr(n, "name", ""),
+            "is_unit": isinstance(n, StratigraphicNode),
             # the short text of the label: the unit's definition; a paradata
             # row has none, and says its description (MICRO-PYA1)
             "descrizione": (attrs.get("d_stratigrafica") or row.get("d_stratigrafica")
@@ -821,6 +822,10 @@ def _apply_pyarchinit_visual_overrides(
             continue
 
         meta = meta_by_emid[emid]
+        if meta["is_unit"]:
+            # MICRO-PYA10 · a unit with units inside is a container, not a
+            # paradata group: its relations keep their line
+            paradata_group_node_ids.discard(node_el.get("id"))
         unita_tipo = meta["unita_tipo"]
         if not unita_tipo:
             continue
@@ -834,7 +839,10 @@ def _apply_pyarchinit_visual_overrides(
             unita_tipo, us_number, language, descrizione)
 
         # Patch the ShapeNode block, if any
-        shape_nodes = list(node_el.iter(f"{{{NS_Y}}}ShapeNode"))
+        # (its own: a container's nested graph has the shapes of its members)
+        shape_nodes = [
+            s for s in node_el.iter(f"{{{NS_Y}}}ShapeNode")
+            if next(s.iterancestors(f"{{{NS_GRAPHML}}}node")) is node_el]
         for shape_el in shape_nodes:
             if visual:
                 fill_el = shape_el.find(f"{{{NS_Y}}}Fill")
