@@ -31,6 +31,18 @@ All notable changes to **s3dgraphy** are documented here.
   in the row. (5) **Fixed**: `RowReader.documents` reads every document the unit `has_documentation`, also one shared by
   several units. The transition copy of the pyArchInit mapping is the one of the package 0.6.0 (1.6.16, notes only).
   `tests/sync/test_pya9_documentazione.py`.
+- **A model is a support, not an author; who checks its text becomes the author** (MICRO-SF253c, decisions of E.D., 30
+  December 2026, 10:35; docs `docs/data-to-nodes.md`, Who wrote a box; connections 1.6.99; no new node, edge, role or
+  property). (1) **Changed**: `authors_of` answers `supported_by`, the `AuthorAINode`s of the node; a model is no longer
+  in `authors`, `explicit`, `inherited` or `revisers`, whatever role a file wrote, and does not take the place of the
+  person who holds for the node. Its edge is always written, with no role. The readers of authors (rights, stamps, model
+  card, notes, tables) follow. (2) **Changed**: `api.validate_ai`, `api.verify` and the conversion of `authorship.*` make
+  an author of who checks the text of a model (new `sign_check`: an edge only when they are not one already). (3) RDF
+  leaves out the edge to a model as it does a reviser's; GraphML keeps it, and it comes back as a support. (4) **Fixed**:
+  the compaction of a graph made an author of the epoch of a reviser, when all the units had the same one. (5) `migrate`
+  corrects the D7 of 29 and 30 December that name the act in `software`: `act_name`, and in `software` the program, or a
+  working note. The file saved after it has a new version. (6) StratiField declares itself `StratiField` in the manual.
+  `tests/test_sf253c_il_modello_e_un_supporto.py`.
 - **The author belongs to the nodes; who changes them is a reviser** (MICRO-SF253b, decisions of E.D., 30 December 2026,
   corrected at 09:28; docs `docs/data-to-nodes.md`, Who wrote a box; connections 1.6.98; no new node, edge or property;
   replaces point (1) of MICRO-SF253 below). (1) New `authors_of(graph, node)`: the authors that hold (explicit, else

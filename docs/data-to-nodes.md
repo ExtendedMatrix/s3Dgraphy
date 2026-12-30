@@ -23,6 +23,7 @@ of E.D. (27 November and 29 December 2026, MICRO-PYA8).
 | DTC acquisition | `method`; `tool` | `technique`; `software` (declared) |
 | DTC process | `tool`, a program | `software` (declared): `[{name, version, variant}]` |
 | DTC process | `tool`, the name of an act (`create_su`) | `act_name` (technical); the program its `source` names goes to `software` |
+| DTC process | `software`, the name of an act (D7 of 29 and 30 December 2026) | `act_name`; `software` keeps the program its `source` names, else a working note |
 | DTC process | `operator`; `performed_at`; `notes` | `has_author`; `date`; the description |
 | DocumentNode | `date`, `year`, `absolute_time_start` | `has_property` → `absolute_time_start` |
 | EmbargoNode | `until_date` | `embargo_end` (declared) |
@@ -39,7 +40,9 @@ of E.D. (27 November and 29 December 2026, MICRO-PYA8).
 A `tool` is the name of an act when all three hold: it is a bare name, with no
 version; it is lower case words tied by `_`; the step confirms it, because it has
 that same name or because its `source` names another program. In any other case it
-is a program (`data_to_nodes.is_act_name`).
+is a program (`data_to_nodes.is_act_name`). In `software`, which is the place of a
+program, the step has to have that same name and no `act_name` yet
+(`data_to_nodes.act_in_software`).
 
 ## What stays in `node.data`
 
@@ -70,10 +73,19 @@ how the sheet is laid out, and the same unit read with two sheets has the same a
 |---|---|---|
 | **author**: whose the node is (an interpretation taken from a book is of the author of the book) | `author`, `responsible`, or none | takes the place of the inherited author |
 | **reviser**: who changed the content of a node of another | `revisore` | adds up; never takes the place of the author; is not inherited |
+| **support**: a model that helped (an `AuthorAINode`) | none: the type of the node says it | never an author nor a reviser; is not inherited. An interface shows it as «supported by» |
+
+A model is a support because responsibility is human (E.D., 30 December 2026). The
+author of a text a model wrote is the person who holds for the node, explicit or
+inherited. While the node is `ai_assisted` without `validated_by`, the text waits to be
+checked. **Who checks it becomes its author**, and the model stays a support.
+
+A person has one role on a node. Who is already its author, explicit or inherited, and
+changes it stays the author, and is not a reviser too.
 
 A node without an author of its own inherits: a property from its unit, a unit from its
 epoch, else from the general author of the graph. `authors_of(graph, node)` is the one
-place where this rule is written, and it answers with the two things apart:
+place where this rule is written, and it answers with the three things apart:
 
 ```python
 from s3dgraphy.data_to_nodes import add_reviser, authors_of, set_author, sign_new
@@ -82,23 +94,29 @@ said = authors_of(graph, "P4")
 said["authors"]      # whose it is: said["explicit"], else said["inherited"]
 said["origin"]       # the node the inherited author is written on
 said["revisers"]     # who changed it
+said["supported_by"] # the models that helped
 ```
 
-Who writes calls one of three:
+Who writes calls one of four:
 
 - `sign_new(graph, node, who)`, who **creates** a node. An edge is written only when
-  `who` is not who the node inherits already; a model (`AuthorAINode`) always. Call it
+  `who` is not who the node inherits already; to a model always, as a support. Call it
   once the node is linked, because a property inherits only from the unit it hangs from.
 - `add_reviser(graph, node, who, field=…)`, who **changes** the node of another. Only the
   content counts: value, description, name (`CONTENT_FIELDS`). Position, colour and
-  layout add nobody.
+  layout add nobody. Nor does who is already an author of the node.
+- `sign_check(graph, node, who)`, who **checks** the text of a model. An edge is written
+  only when `who` is not an author of the node already. `api.validate_ai` and
+  `api.verify` call it, beside `validated_by` and `validated_at`.
 - `set_author(graph, node, who)`, what a source or a person **declares**. It is written as
   declared; `replace=True`, which takes an author away, is for the explicit gesture of a
   person.
 
 One person has one author node, known by the ORCID iD. RDF and GraphML have no place
 for the role and would make an author of a reviser, so they leave the revisers out; the
-em.json keeps them.
+em.json keeps them. RDF leaves out the edge to a model for the same reason
+(`em:aiAssistedBy` says the model of an `ai_assisted` node). GraphML keeps it, because
+there the model is drawn as a model and is read back as a support.
 
 **A relation** has no author node of its own. Who wrote it, or confirmed it when a model
 proposed it, is in the stamp of the edge (`attributes.created_by`), which a room and the
@@ -112,11 +130,10 @@ from the nodes and not from the boxes: who created each node (`created_by`), whe
 not who the node inherits, and who last wrote its content (`field_clocks`), a reviser.
 So a mark `human` adds nothing, and goes. A mark of a **model**:
 
-- on a property the model created, its `AuthorAINode` is the author; on what it changed,
-  the description of a unit for one, it is a reviser;
+- its `AuthorAINode` is a support of the node, whether it created it or changed it;
 - `ai_assisted` says what the model wrote (for a unit, with `fields`), so the public
-  exports leave it out until a person checks it. Who checked it is `validated_by`: a
-  check does not make an author;
+  exports leave it out until a person checks it. Who checked it is
+  `validated_by`, and an author of the node;
 - a node has one check. With a text checked and one not, the node is not checked, both
   stay out of the public exports, and a working note keeps the check;
 - when the file does not say which text the box wrote, all the texts of the unit are

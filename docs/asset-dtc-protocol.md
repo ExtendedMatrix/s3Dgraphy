@@ -188,14 +188,16 @@ A program that writes in a graph says who it is, once for each act, in the
 ```json
 {"node_type": "dtc_process", "name": "create_su",
  "data": {"act_name": "create_su",
-          "software": [{"name": "stratigraph-chatbot", "version": "1.6.0.dev19"}]}}
+          "software": [{"name": "StratiField", "version": "1.6.0.dev19"}]}}
 ```
 
 - **The act is not the program.** What was done is `act_name`; what did it is
   `software`. An act that two programs made (a tool and a library) lists both.
 - **A version that is not known is left out**, never guessed.
 - **A program is not an author.** Who answers for the act is `has_author`, a person.
-  A model that wrote a text is an `AuthorAINode`.
+  A model that wrote a text is an `AuthorAINode`, and is a support, not an author.
+- **StratiField is `StratiField`.** Graphs written until 30 December 2026 say
+  `stratigraph-chatbot`, its former name: it is the same program.
 - **Each thing once.** The program is not repeated on the nodes the act wrote, nor in
   the posture. `written_in.<field>` says only the place a field was written from
   (`trench`, `desk`), as the device declares it; the D7 says with what.
