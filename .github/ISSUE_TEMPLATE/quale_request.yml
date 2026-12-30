@@ -1,0 +1,98 @@
+name: Ask for a quale (a property)
+description: Something you need to say about a unit, a find, a document… and that no property of Extended Matrix says yet.
+title: "[Quale] "
+labels: ["enhancement", "quale-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A **quale** is a property of a thing: its weight, its colour, the diameter of its rim.
+        The ones Extended Matrix already has are in
+        [`em_qualia_types.json`](https://github.com/ExtendedMatrix/s3Dgraphy/blob/main/src/s3dgraphy/JSON_config/em_qualia_types.json).
+        Please look there first: the word you need may exist under another name.
+
+        You do not need to know CIDOC CRM, nor to fill every box. The definition and two or three real examples are what matters most.
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      description: In English, as short as possible.
+      placeholder: Rim diameter
+    validations:
+      required: true
+  - type: textarea
+    id: definition
+    attributes:
+      label: Definition
+      description: One or two sentences. Say also what it is **not**, when it can be confused with something else.
+      placeholder: The diameter of the rim of a vessel, whole or worked out from a sherd. Not the diameter of the vessel, which may be wider at the shoulder.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of value is it?
+      options:
+        - A number, with its unit of measure
+        - A number without a unit (a count, a percentage)
+        - A word chosen from a list
+        - Free text
+        - A date or an interval
+        - Yes or no
+        - Something else (say it below)
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: Values, or the vocabulary they come from
+      description: The admitted words, or the address of the list (a SKOS vocabulary, a thesaurus, a national standard). For a number, the range you expect.
+      placeholder: "from 2 to 80"
+    validations:
+      required: true
+  - type: input
+    id: unit
+    attributes:
+      label: Unit of measure
+      description: Only for a measure.
+      placeholder: cm
+  - type: textarea
+    id: carrier
+    attributes:
+      label: What does it describe?
+      description: The kinds of node that would carry it (a stratigraphic unit, a special find, a sample, a bag of finds, a document…).
+      placeholder: Special finds, bags of finds
+    validations:
+      required: true
+  - type: textarea
+    id: cidoc
+    attributes:
+      label: Proposed equivalent in CIDOC CRM, CRMarchaeo or CRMsci
+      description: The class of the value and, if you know it, the property that leads to it. «I do not know» is a good answer.
+      placeholder: "E54 Dimension, by P43 has dimension"
+  - type: textarea
+    id: users
+    attributes:
+      label: Who uses it
+      description: The package, the tool or the recording sheet that needs it, and the column or the field it comes from.
+      placeholder: "package pyarchinit of em-profiles: inventario_materiali_table.diametro_orlo"
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Two or three real ones.
+      placeholder: |
+        find 11, bowl: 14 cm
+        find 16, plate: 21.5 cm
+    validations:
+      required: true
+  - type: textarea
+    id: existing
+    attributes:
+      label: Why the existing qualia do not serve
+      description: The nearest one, and what it fails to say.
+      placeholder: "`diameter` is of the whole object."
+    validations:
+      required: true
