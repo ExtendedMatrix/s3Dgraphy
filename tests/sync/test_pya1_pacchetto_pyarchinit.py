@@ -202,7 +202,7 @@ def test_every_mapping_of_the_library_is_of_the_1_6_series():
         version = json.loads(Path(path).read_text(encoding="utf-8"))["version"]
         assert version.startswith("1.6."), (path, version)
     m = _mapping()
-    assert m["version"] == "1.6.15" and m["_validated_against"]["schema_version"] == SCHEMA_VERSION
+    assert m["version"] == "1.6.16" and m["_validated_against"]["schema_version"] == SCHEMA_VERSION
 
 
 def test_the_decisions_of_29_december_are_closed_in_the_file():
@@ -211,8 +211,10 @@ def test_the_decisions_of_29_december_are_closed_in_the_file():
     for col in ("altezza_max", "altezza_min", "spessore_usm", "descrizione", "d_stratigrafica",
                 "interpretazione", "campioni", "inclusi", "quad_par", "attivita", "struttura",
                 "modo_formazione", "criteri_distinzione", "osservazioni", "datazione"):
-        # MICRO-PYA6 asks the curator a new question on campioni: not one of these
-        notes = [n for n in entries[col]["notes"] if "MICRO-PYA6" not in n["text"]]
+        # MICRO-PYA6 asks the curator a new question on campioni, and he answers
+        # in 1.6.16: not one of these
+        notes = [n for n in entries[col]["notes"] if "MICRO-PYA6" not in n["text"]
+                 and not n["text"].startswith("Answer of the curator")]
         assert {n["status"] for n in notes} == {"certain"}, col
         assert (notes[-1]["author"], notes[-1]["date"]) == ("Emanuel Demetrescu", "2026-12-29"), col
 

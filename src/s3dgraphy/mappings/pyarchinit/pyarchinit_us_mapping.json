@@ -1,7 +1,7 @@
 {
   "name": "pyArchInit US Table",
   "description": "Mapping for pyArchInit us_table -> Extended Matrix graph. Tier 1: identity via node_uuid passthrough (#14; canonical UUID v7 column added by the pyArchInit node_uuid backfill migration), spatial via LocationNodeGroup (#24), and intrinsic qualia typed -> CIDOC (E54 Dimension / E55 Type / E57 Material) through em_qualia_types.json. Tier 2 (this version): periodo/fase -> EpochNode via has_first_epoch / survive_in_epoch (resolved against periodizzazione_table by epoch_mappings), documentazione/doc_usv -> DocumentNode via has_documentation, schedatore/direttore_us/responsabile_us -> AuthorNode, the author of an act (ActivityNodeGroup: recording / excavation / revision) via has_author, the unit is_in_activity of the act (1.6.7). 1.6.8: a place says its level with the key of em-place-level (place_level: quad_par → quadrato, ambient → ambiente), not the name of the column. 1.6.9 (MICRO-PT68): every column with a certain destination operates both ways (consistenza → texture, affidabilita → certainty_level, formazione → origin_type, the dates of the acts, campioni → SampleNode, rapporti named); every other column of us_table is in excluded_columns with a note that says why and what is needed to decide (mapping schema 1.1: notes, excluded_columns). 1.6.10 (MICRO-PT83): the voices of rapporti may carry their notes (mapping grammar 1.7, voices): «Uguale a» is to validate. 1.7.0 (MICRO-PT94, E.D. 22 Dec 2026): rebuilt on the dictionary of pyArchInit's fields by Enzo Cocca — his description and use on every column (a note), the thesaurus list it is chosen from (source_list, grammar 1.9), the system columns said as such, the columns to decide reviewed (funz_statica → structural_role, rifinitura_usm → finish, to validate), and the label composed with the site's code (name_compose). 1.6.12 (MICRO-PYA1, E.D. 29 Dec 2026): the versions of the mappings follow the s3Dgraphy series, 1.6.x — the file numbered 1.7.0 (22 Dec 2026) is the 1.6.11 and nothing else; this one is newer than it. The mapping lives in the community package «pyarchinit» of em-profiles. descrizione is the unit's description, d_stratigrafica its definition, interpretazione the description of that definition; heights and depths carry their limits; campioni reads codes only; inclusi, componenti organici and inorganici, modo_formazione, criteri_distinzione, osservazioni arrive on new qualia; quad_par is the wall face on masonry; attivita and struttura are groups. 1.6.14 (MICRO-PYA5, E.D. 29 Dec 2026): the older organici and inorganici are read when componenti_organici and componenti_inorganici are empty; every list that is a skos:ConceptScheme of the EM vocabularies says which (source_list.scheme, grammar 1.11), and the value is tied to its concept. 1.6.15 (MICRO-PYA6): the question on the code of a sample is written on campioni; no destination changes.",
-  "version": "1.6.15",
+  "version": "1.6.16",
   "table_settings": {
     "format_type": "sqlite",
     "table_name": "us_table",
@@ -1195,13 +1195,20 @@
           "status": "uncertain",
           "author": "MICRO-PYA6 (Claude Code, for E.D.)",
           "date": "2026-12-29",
-          "transient": false
+          "transient": true
         },
         {
           "text": "1.6.15 (MICRO-PYA6, proposal of E.D. for the curator, E. Cocca, to confirm or change): a proposed RULE, applied by nobody yet: the full code of a sample is a prefix and a number, «CS-» and the number on three digits, so 1 is CS-001. To be confirmed: the prefix, how many digits, and whether every site uses the same. Until then the two stay two samples.",
           "status": "to_validate",
           "author": "Emanuel Demetrescu",
           "orcid": "0000-0002-5065-7970",
+          "date": "2026-12-29",
+          "transient": true
+        },
+        {
+          "text": "Answer of the curator: «CS-001» in us_table.campioni and «1» in campioni_table.nr_campione are how the example database was filled in, not a convention of pyArchInit. No rule joins them: each site writes its codes as it likes.",
+          "status": "certain",
+          "author": "Enzo Cocca",
           "date": "2026-12-29",
           "transient": false
         }
@@ -3205,9 +3212,9 @@
   },
   "_generated_from": {
     "package": "pyarchinit",
-    "package_version": "0.5.0",
+    "package_version": "0.6.0",
     "path": "mappings/pyarchinit_us_mapping.json",
-    "digest": "sha256:292a7f84c2098bff2f5d5fbf0fab13771ec54777d461b0e9d8d260b7d74e90d6"
+    "digest": "sha256:3a603e83a9a8e634fef6cbfae675578dbe428b0ec625a084a7316527aafbdce2"
   },
   "_deprecated": "Transition copy, generated: do not edit. The mapping lives in the community package «pyarchinit» of em-profiles; install it with «python -m s3dgraphy.extensions install <the package's archive or folder>» and the registry reads it from there. This path will be removed once its readers open the package."
 }

@@ -162,7 +162,7 @@ def test_a_composed_arrival_is_derived_and_imported(tmp_path):
 
 def test_the_mapping_keeps_the_grammar_and_the_contract():
     m = _mapping()
-    assert m["version"] == "1.6.15"  # MICRO-PYA1: 1.7.0 was the 1.6.11
+    assert m["version"] == "1.6.16"  # MICRO-PYA1: 1.7.0 was the 1.6.11
     assert m["version_equivalences"] == {"1.7.0": "1.6.11"}
     assert SCHEMA_VERSION == "1.11"
     assert m["_validated_against"]["schema_version"] == "1.11"

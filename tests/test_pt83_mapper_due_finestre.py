@@ -38,10 +38,11 @@ def test_the_counters_are_the_notes_not_closed_by_status(pya):
     # 1.6.12 (MICRO-PYA1): E.D.'s decisions of 29 Dec close what they answer;
     # 1.6.14 (MICRO-PYA5): organici and inorganici decided, read when the new ones are empty;
     # 1.6.15 (MICRO-PYA6): the code of a sample, a question and a proposed rule
-    assert D.note_counts(pya) == {"certain": 189, "uncertain": 47, "to_validate": 26, "missing": 21}
+    # 1.6.16 (package 0.6.0): Enzo's answer on the code of a sample, one note more
+    assert D.note_counts(pya) == {"certain": 190, "uncertain": 47, "to_validate": 26, "missing": 21}
     old = copy.deepcopy(pya)
     del old["column_mappings"]["rapporti"]["voices"]
-    assert D.note_counts(old) == {"certain": 189, "uncertain": 47, "to_validate": 25, "missing": 21}
+    assert D.note_counts(old) == {"certain": 190, "uncertain": 47, "to_validate": 25, "missing": 21}
     closed = copy.deepcopy(pya)
     closed["column_mappings"]["rapporti"]["voices"]["Uguale a"]["notes"][0]["closed"] = "2026-12-20"
     assert D.note_counts(closed)["to_validate"] == 25
