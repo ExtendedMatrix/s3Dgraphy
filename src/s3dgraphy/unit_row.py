@@ -41,8 +41,9 @@ the measures, ``quota_*``, (every PropertyNode column of the mapping, read by
 ``campioni``              the samples ``sampled_from`` the unit (SampleNode,
                           their names joined by the mapping's separator,
                           MICRO-PT68)
-``documentazione``        the per-unit documents of the checklist,
-                          ``has_documentation`` → ``<unit>_doc_<label>``
+``documentazione``        the documents of the unit, ``has_documentation``,
+                          with the answer each one says
+                          (:mod:`s3dgraphy.documentation_checklist`)
 ``doc_usv``               the file document (``doc::path::<path>``) — or, for a
                           DOC row, the document's own ``url``
 ``periodo_iniziale`` /    ``has_first_epoch`` → the epoch's periodo / fase
@@ -71,9 +72,9 @@ No SQL, no Qt: a pure reading of a graph.
 """
 from __future__ import annotations
 
-import ast
 import re
 from typing import Any, Dict, Iterable, List, Optional, Tuple
+from . import documentation_checklist
 from .mappings import row_rules
 from .mappings.source_lists import Words
 from .value_range import own_value, range_of, shown_value
@@ -647,6 +648,7 @@ class RowReader:
         #: the word a value of a list goes back as (``words.lang``: the
         #: language of the database, MICRO-PYA5); as it is, by default
         self.words = Words()
+        self._yes: Optional[Tuple[Optional[str], str]] = None
         #: the mapping whose rules are reversed (the registry's by default)
         self.mapping: Dict[str, Any] = _mapping() if mapping is None else mapping
         mapping = self.mapping
@@ -849,6 +851,9 @@ class RowReader:
                         and str(cfg.get("property_name")).lower() == "definition" \
                         and row.get(defn) and str(db_row.get(col) or "") == str(row[defn]):
                     row.pop(defn)
+        listed = self.document_columns.get("pyarchinit_checklist", "documentazione")
+        if row.get(listed) and db_row.get(listed):
+            row[listed] = documentation_checklist.fit(row[listed], db_row[listed])
         for col, cfg in self.mapped.items():
             if col not in row or not goes_back(col, cfg) or row_rules.is_empty(db_row.get(col)):
                 continue
@@ -922,22 +927,36 @@ class RowReader:
         col, sep = next(iter(self.sample_columns.items()))
         return {col: (sep + " " if sep.strip() else sep).join(names)}
 
+    @property
+    def yes(self) -> str:
+        """The answer of a document that has none written."""
+        if self._yes is None or self._yes[0] != self.words.lang:
+            self._yes = (self.words.lang, documentation_checklist.yes_in(
+                self.words.lang, (n for n in self.by_id.values()
+                                  if type(n).__name__ == "DocumentNode")))
+        return self._yes[1]
+
     def documents(self, node) -> Dict[str, str]:
         found: Dict[str, str] = {}
-        nid = str(getattr(node, "node_id", "") or "")
         checklist: List[List[str]] = []
         listed = self.document_columns.get("pyarchinit_checklist", "documentazione")
         by_path = self.document_columns.get("path", "doc_usv")
         for doc in self._targets(node, "has_documentation", "DocumentNode"):
             did = str(getattr(doc, "node_id", "") or "")
-            if did.startswith(f"{nid}_doc_"):
-                label = str(getattr(doc, "name", "") or "").strip()
-                if label and [label, "Si"] not in checklist:
-                    checklist.append([label, "Si"])
-            elif did.startswith("doc::path::") and by_path not in found:
+            if did.startswith("doc::path::"):
                 url = getattr(doc, "url", None) or did[len("doc::path::"):]
                 if url:
-                    found[by_path] = str(url)
+                    found.setdefault(by_path, str(url))
+                continue
+            # a DOC row is said by the rapporti, the document of a GIS layer
+            # by the layer; any other is an entry, also one that several units
+            # share and that has the id of another unit (issue #51)
+            if is_row_born(doc) or self.is_layer_document(doc):
+                continue
+            label = str(getattr(doc, "name", "") or "").strip()
+            entry = [label, documentation_checklist.answer_of(doc) or self.yes]
+            if label and entry not in checklist:
+                checklist.append(entry)
         if checklist:
             found[listed] = str(checklist)
         if type(node).__name__ == "DocumentNode" and by_path not in found:
@@ -1056,17 +1075,10 @@ def _same_number(a: Any, b: Any) -> bool:
 
 
 def documentation_entries(value: Any) -> List[str]:
-    """The affirmative labels of a pyArchInit ``documentazione`` checklist."""
-    try:
-        entries = ast.literal_eval(str(value))
-    except (ValueError, SyntaxError):
-        return []
-    out = []
-    for entry in entries if isinstance(entries, (list, tuple)) else ():
-        if isinstance(entry, (list, tuple)) and len(entry) >= 2 \
-                and str(entry[1]).strip().lower() in {"si", "sì", "yes", "y", "true", "1", "x", "ja", "oui"}:
-            out.append(str(entry[0]).strip())
-    return out
+    """The labels of a pyArchInit ``documentazione`` checklist whose answer is
+    a yes, in any of its languages (:mod:`s3dgraphy.documentation_checklist`)."""
+    return [e.label for e in documentation_checklist.read(value) or ()
+            if e.kind == documentation_checklist.YES_ANSWER]
 
 
 # ---------------------------------------------------------------------------
@@ -1192,7 +1204,8 @@ def migrate_legacy_row_fields(graph) -> Dict[str, Any]:
     - ``unita_tipo`` → the class (a Combinar on a US becomes a CombinerNode,
       a USVs a StructuralVirtualStratigraphicUnit), a localized code kept as
       ``source_code``;
-    - ``documentazione`` → one document per «Si» (``has_documentation``);
+    - ``documentazione`` → one document per «Si» or reference
+      (``has_documentation``), a working note for any other answer;
     - ``d_stratigrafica`` → the description, when it has none;
     - ``d_interpretativa`` / ``attivita`` / ``struttura`` → the properties;
     - ``periodo_iniziale`` / ``fase_iniziale`` → ``has_first_epoch`` to the
@@ -1209,7 +1222,6 @@ def migrate_legacy_row_fields(graph) -> Dict[str, Any]:
 
     The epochs of such a file are read the same way
     (:func:`migrate_legacy_epoch_fields`)."""
-    from .nodes.stratigraphic_node import StratigraphicNode
     from .rapporti import canonical_unita_tipo, strip_us_prefix
     out: Dict[str, Any] = {"units": 0, "moved": {}, "kept": {}, "warnings": []}
     candidates = [n for n in list(getattr(graph, "nodes", None) or [])
@@ -1232,6 +1244,7 @@ def migrate_legacy_row_fields(graph) -> Dict[str, Any]:
             graph.add_edge(eid, src, tgt, et)
 
     from .rapporti import strip_us_prefix as _bare
+    noted: Dict[str, List[str]] = {}
     rows: Dict[str, tuple] = {}         # read now: the loop empties the rows
     for node in candidates:
         bag = _row_bag(node)
@@ -1308,26 +1321,16 @@ def migrate_legacy_row_fields(graph) -> Dict[str, Any]:
             _count(moved, col)
         # 5. the documentation checklist
         v = bag.get("documentazione")
-        if v not in (None, ""):
-            labels = documentation_entries(v)
-            if not labels:
-                bag.pop("documentazione", None)
-            elif isinstance(node, StratigraphicNode) and _allowed(
-                    node, "document", "has_documentation"):
-                from .nodes.document_node import DocumentNode
-                for label in labels:
-                    slug = re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
-                    did = f"{node.node_id}_doc_{slug}"
-                    if graph.find_node_by_id(did) is None:
-                        graph.add_node(DocumentNode(
-                            node_id=did, name=label,
-                            description=f"pyArchInit documentation present: {label}",
-                            content_nature="2d_object"))
-                    _edge(node.node_id, did, "has_documentation")
-                bag.pop("documentazione", None)
+        if v in (None, ""):
+            bag.pop("documentazione", None)
+        else:
+            notes = documentation_checklist.write(
+                graph, node, v, content_nature="2d_object")
+            if notes:
+                noted[str(node.name or node.node_id)] = notes
+            bag.pop("documentazione", None)
+            if documentation_checklist.read(v) != []:
                 _count(moved, "documentazione")
-            else:
-                _count(kept, "documentazione")
         # 6. the first epoch
         p = bag.get("periodo_iniziale")
         if p not in (None, ""):
@@ -1380,6 +1383,7 @@ def migrate_legacy_row_fields(graph) -> Dict[str, Any]:
         line += "; left in data, the graph cannot say them: " + ", ".join(
             f"{k} {v}" for k, v in sorted(kept.items()))
     out["warnings"].append(line + " — the next save writes the nodes.")
+    out["warnings"].extend(documentation_checklist.warning(noted))
     return out
 
 

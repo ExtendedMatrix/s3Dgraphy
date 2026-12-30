@@ -1141,13 +1141,13 @@ def _values_equal(col: str, a, b) -> bool:
         # letter. Read through parse_rapporti: (edge, target, direction).
         return _rapporti_relations(a) == _rapporti_relations(b)
     if col == "documentazione":
-        # the graph says the documentation PRESENT (one document per «Si»):
-        # a checklist whose «Si» are the same is the same checklist, its
-        # «No» entries untouched (27 Nov 2026)
-        from ..unit_row import documentation_entries
-        ea, eb = documentation_entries(a), documentation_entries(b)
-        if ea or eb:
-            return sorted(ea) == sorted(eb)
+        # the graph says the documentation PRESENT (one document per yes or
+        # reference): a checklist with the same ones is the same checklist,
+        # its «No» entries untouched (27 Nov 2026)
+        from ..documentation_checklist import same
+        verdict = same(a, b)
+        if verdict is not None:
+            return verdict
     if col in ("area", "settore", "saggio", "ambient", "quad_par"):
         # a place's name is the column's value without its padding
         return str(a).strip() == str(b).strip()

@@ -1,6 +1,5 @@
 # s3Dgraphy/importer/pyarchinit_importer.py
 
-import ast
 import re
 from typing import Dict, Any, List, Optional, Tuple
 from .base_importer import BaseImporter, redact_dsn
@@ -21,6 +20,7 @@ def _settings_of(mapping) -> Dict[str, Any]:
     return source_settings(mapping or {}) or {}
 from ..utils.utils import apply_legacy_kind, get_stratigraphic_node_class
 from ..multigraph.multigraph import multi_graph_manager
+from .. import documentation_checklist
 from ..mappings import row_rules, source_lists
 from ..terms import clear_term
 from . import table_records
@@ -162,6 +162,9 @@ class PyArchInitImporter(BaseImporter):
         #: (person_identity.merge_on_import): [{entity, entity_name, author,
         #: author_name, orcid}]
         self.persons_merged: List[Dict[str, Any]] = []
+        #: MICRO-PYA9 · unit → the entries of its documentation checklist kept
+        #: as working notes, neither a yes nor a reference
+        self.checklist_notes: Dict[str, List[str]] = {}
 
         #: MICRO-PYA5 · the lists of the source in SKOS, opened at the first
         #: column that names one
@@ -788,11 +791,9 @@ class PyArchInitImporter(BaseImporter):
     # mappings/pyarchinit/pyarchinit_us_mapping.json and issue #26.
     # ------------------------------------------------------------------
 
-    # Affirmative tokens for the pyArchInit 'documentazione' checklist
-    # (['Fotografie', 'Si'] -> photographic documentation is present).
-    # Italian 'Si'/'Sì' plus a few common variants so the same handler
-    # survives a localized DB.
-    _AFFIRMATIVE = {"si", "sì", "yes", "y", "true", "1", "x", "ja", "oui"}
+    #: The answers of the 'documentazione' checklist that are a yes, folded
+    #: (``documentation_checklist.fold``): the one list, not a copy of it.
+    _AFFIRMATIVE = documentation_checklist.YES_WORDS
 
     @staticmethod
     def _slug(text: Any) -> str:
@@ -1247,8 +1248,9 @@ class PyArchInitImporter(BaseImporter):
 
         - ``pyarchinit_checklist`` — value is a Python-literal list of
           ``[label, flag]`` pairs (the pyArchInit ``documentazione``
-          field). Each pair whose flag is affirmative (``'Si'``) yields one
-          *per-US* DocumentNode named after the documentation type. These
+          field). Each pair whose flag is a yes (``'Si'``) or a reference
+          (``'Tav. 3'``) yields one *per-US* DocumentNode named after the
+          documentation type, any other flag a working note on the US. These
           are presence assertions ("photographic documentation exists for
           this US"), so identity is (US, type) — node-scoped, not shared.
         - ``path`` — value is a single file reference (``doc_usv``). The
@@ -1302,20 +1304,10 @@ class PyArchInitImporter(BaseImporter):
     def _add_checklist_documents(self, value: Any,
                                  col_config: Dict[str, Any],
                                  strat_node: Node):
-        """Parse a pyArchInit ``documentazione`` checklist and create one
-        per-US DocumentNode per affirmative entry."""
-        from ..nodes.document_node import (
-            DocumentNode, DOCUMENT_CONTENT_NATURES)
-        try:
-            entries = ast.literal_eval(str(value))
-        except (ValueError, SyntaxError):
-            self.warnings.append(
-                f"Could not parse documentation checklist {value!r} "
-                f"(US '{strat_node.name}'); skipping.")
-            return
-        if not isinstance(entries, (list, tuple)):
-            return
-
+        """The entries of a pyArchInit ``documentazione`` cell: a document
+        for a yes or a reference, a working note for any other answer
+        (:func:`s3dgraphy.documentation_checklist.write`)."""
+        from ..nodes.document_node import DOCUMENT_CONTENT_NATURES
         content_nature = col_config.get('doc_content_nature_default')
         if (content_nature is not None
                 and content_nature not in DOCUMENT_CONTENT_NATURES):
@@ -1324,20 +1316,12 @@ class PyArchInitImporter(BaseImporter):
                 f"{DOCUMENT_CONTENT_NATURES}; ignoring.")
             content_nature = None
 
-        for entry in entries:
-            if not (isinstance(entry, (list, tuple)) and len(entry) >= 2):
-                continue
-            label = str(entry[0]).strip()
-            flag = str(entry[1]).strip().lower()
-            if not label or flag not in self._AFFIRMATIVE:
-                continue
-            doc_id = f"{strat_node.node_id}_doc_{self._slug(label)}"
-            self._link_document(
-                DocumentNode(
-                    node_id=doc_id, name=label,
-                    description=f"pyArchInit documentation present: {label}",
-                    content_nature=content_nature),
-                strat_node)
+        noted = documentation_checklist.write(
+            self.graph, strat_node, value, content_nature=content_nature,
+            overwrite=self.overwrite)
+        if noted:
+            self.checklist_notes.setdefault(
+                str(strat_node.name or strat_node.node_id), []).extend(noted)
 
     def _add_path_document(self, value: Any, col_config: Dict[str, Any],
                            strat_node: Node):
@@ -1565,6 +1549,7 @@ class PyArchInitImporter(BaseImporter):
                         f"{c} ({n} rows)" for c, n in sorted(counts.items())))
 
             self.warnings.extend(self._sample_word_lines())
+            self.warnings.extend(documentation_checklist.warning(self.checklist_notes))
             if self._list_lookup is not None:
                 self.warnings.extend(self._list_lookup.lines())
 

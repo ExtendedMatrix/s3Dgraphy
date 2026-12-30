@@ -415,6 +415,11 @@ class GraphProjector:
         self._rows: dict = {}
         #: what the projection could not settle (#40), said here
         self.warnings: list = []
+        # MICRO-PYA9 · the answers of the documentation that became notes
+        from ..documentation_checklist import warning as checklist_warning
+        for line in checklist_warning(getattr(importer, "checklist_notes", None) or {}):
+            logging.getLogger(__name__).warning("%s", line)
+            self.warnings.append(line)
 
         # MICRO-PT81 (E.D., 19 Dec 2026) · the graph's id is the slug of the
         # site (hdto.site_graph_id, the mapper's too), the site its name

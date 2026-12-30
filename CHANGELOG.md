@@ -5,6 +5,18 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The `documentazione` checklist of pyArchInit loses no entry** (MICRO-PYA9, issue #51 of Enzo Cocca, 30 December
+  2026; docs `docs/data-to-nodes.md`, The documentation checklist of pyArchInit; no datamodel change). New module
+  `documentation_checklist`, the one reading for the importer, the older em.json and the way back. (1) **Fixed**: the
+  yes is known in the 11 languages of pyArchInit, whatever the case and the accents; `Sí`, `Sim`, `Da`, `Ναι`, `نعم`
+  and `Tak` made no document. (2) **Fixed**: an answer that is not a yes no longer disappears: a reference («Tav. 3»)
+  makes the document and is its description, any other answer is a working note on the unit, with a warning. An entry
+  without an answer is a yes, as pyArchInit prints it. (3) **Fixed**: two entries of a unit never share an id, also in
+  Greek and Arabic; the Latin ids do not change. (4) **Fixed**: the way back writes the answer as it was read, or the
+  yes of the database's language; it always wrote «Si». The entries of a row the graph has no document for («No») stay
+  in the row. (5) **Fixed**: `RowReader.documents` reads every document the unit `has_documentation`, also one shared by
+  several units. The transition copy of the pyArchInit mapping is the one of the package 0.6.0 (1.6.16, notes only).
+  `tests/sync/test_pya9_documentazione.py`.
 - **The author belongs to the nodes; who changes them is a reviser** (MICRO-SF253b, decisions of E.D., 30 December 2026,
   corrected at 09:28; docs `docs/data-to-nodes.md`, Who wrote a box; connections 1.6.98; no new node, edge or property;
   replaces point (1) of MICRO-SF253 below). (1) New `authors_of(graph, node)`: the authors that hold (explicit, else

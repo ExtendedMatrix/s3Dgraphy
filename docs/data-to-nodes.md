@@ -144,6 +144,25 @@ migrate(graph, [("extractor", "note")])         # one key of one type of node
 
 `migrate` answers `{moved, noted, warnings}`.
 
+## The documentation checklist of pyArchInit
+
+A cell of `us_table.documentazione` is a list of `[entry, answer]`, in the language of
+the database. `s3dgraphy.documentation_checklist` reads it for the importer, for an
+older em.json that has the cell in `node.data`, and for the way back.
+
+| answer | in the graph |
+|---|---|
+| a yes in one of the 11 languages of pyArchInit, or no answer | a DocumentNode, the unit `has_documentation`; the yes as it was written is quoted in the generated description |
+| a reference: it has a number («Tav. 3»), a numeral or a letter after a word («Tavola III»), or it is a file or an address | the same DocumentNode; the reference is its `description` |
+| any other («No», «forse»), or a cell that is not a list | CommentNode `is_about` the unit, and one warning |
+
+The id is `<unit>_doc_<entry>`. An entry that keeps no Latin letter is written in its own
+alphabet; a second entry with the same name and another answer has a short digest at the end.
+
+On the way back the answer is the one the document says; without one, it is the yes of the
+database's language, else the yes the other documents quote most. An entry the row has and
+the graph has no document for stays in the row: the notes are not read, a note is not a datum.
+
 ## Writing
 
 An importer or a tool does not write these keys: it calls `set_author`, `set_date`,
