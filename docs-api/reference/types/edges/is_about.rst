@@ -5,7 +5,7 @@ is_about
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.114, connections 1.6.101) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.114, connections 1.6.102) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Links a working NOTE (CommentNode) to what it speaks of: a unit, a document, an epoch, a group, any node of the graph.*
 

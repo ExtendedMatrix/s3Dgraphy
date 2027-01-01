@@ -5,7 +5,7 @@ TopographicUnitNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.114, connections 1.6.101) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.114, connections 1.6.102) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Topographic unit: what a survey finds on the ground — a scatter of sherds, a structure cropping out, a concentration of building material.*
 
