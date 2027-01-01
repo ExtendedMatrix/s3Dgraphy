@@ -735,7 +735,7 @@ class UnifiedXLSXImporter:
                 continue
 
             value = row.get("VALUE")
-            value_str = _str(value)
+            value_str = _value_text(value)
             target2 = _str(row.get("TARGET2_ID"))
             if target_id in self._unit_by_id:
                 docs = self._unit_docs.setdefault(target_id, [])
@@ -935,11 +935,15 @@ class UnifiedXLSXImporter:
         self._annotate_edge_attribution(edge, row)
 
     def _handle_qualia(self, target_node, prop_type, value, row, line):
-        value_str = _str(value)
+        value_str = _value_text(value)
+        # The unit goes in data.unit, the key of the datamodel (PT72), and only
+        # when it differs from the unit of the graph (MICRO-SMK3, E.D. 1 Jan
+        # 2027, 17:06): «14.5» + «m» is 14.5 in metres, written without a unit;
+        # «60» + «cm» keeps data.unit = cm. Until 1.6.115 it went in
+        # attributes["units"] (em.json data.units), still read as the same key.
         units = _str(row.get("UNITS"))
-        # PropertyNode stores the value; units (if any) go into a
-        # dedicated attribute so consumers can render "14.5 m" or just
-        # "14.5" depending on context.
+        if units and _is_graph_unit(units, self.graph):
+            units = ""
         pn = PropertyNode(
             # The row's line number is part of the key: a target may legitimately
             # carry two claims of the same property_type (two measurements, two
@@ -954,7 +958,7 @@ class UnifiedXLSXImporter:
             description="",
         )
         if units:
-            pn.attributes["units"] = units
+            pn.data["unit"] = units
         self._keep_unvalidated_mark(pn, "value", line)
         self.graph.add_node(pn)
         # has_property edge from the target to the property
@@ -979,6 +983,34 @@ class UnifiedXLSXImporter:
 
         if not triples:
             return
+        self._build_attribution_chain(property_node, triples, row)
+        self._mark_value_of_models(property_node, triples, row)
+
+    def _mark_value_of_models(self, property_node, triples, row):
+        """The value above extractors ALL written by a model is the model's too
+        (MICRO-SMK3, E.D. 1 Jan 2027, 15:38, on question 1 of SMK1): the property
+        gets the mark, with the same ``by`` and, when the sheet says it, the
+        same ``launched_by`` (``Authors.LAUNCHED_BY``), so it stays unverified
+        and out of the public exports until a person verifies it. With one
+        extractor of a person, or without an author, or a person who declared
+        the property itself, no mark. Extractors of different models: the
+        model of the first extractor in the row is ``by`` (one model per mark);
+        the others stay the authors of their extractors."""
+        from ..ai_validation import is_ai_assisted
+        combined = len(triples) > 1 and bool(_str(row.get("COMBINER_REASONING")))
+        written = [t for t in triples if t["extractor_text"] or combined]   # each one an extractor
+        if not written or is_ai_assisted(property_node):
+            return
+        models = [self._author_by_id.get(t["author_id"]) if t["author_id"] else None for t in written]
+        if not all(isinstance(m, AuthorAINode) for m in models):
+            return
+        for t in triples:
+            if t not in written and t["author_id"]:
+                if not isinstance(self._author_by_id.get(t["author_id"]), AuthorAINode):
+                    return                                     # a person declared the value
+        self._mark_model_text(property_node, models[0])
+
+    def _build_attribution_chain(self, property_node, triples, row):
 
         # Case A: 1 triple → single-source chain.
         # Case B: 2 triples + COMBINER_REASONING → combiner chain.
@@ -1220,6 +1252,22 @@ def _str(v) -> str:
         pass
     s = str(v).strip()
     return "" if s.lower() in ("nan", "none") else s
+
+
+def _value_text(v) -> str:
+    """The text of a VALUE cell: an integer stays an integer. pandas reads a
+    column with empty cells as floats, and «60» arrived as «60.0» (MICRO-SMK3)."""
+    if isinstance(v, float) and not isinstance(v, bool) and v == v and v.is_integer() and abs(v) < 1e15:
+        return str(int(v))
+    return _str(v)
+
+
+def _is_graph_unit(unit: str, graph) -> bool:
+    """Is ``unit`` the unit of the graph for its dimension (m, m2, m3 by
+    default, MICRO-SMK3)? Then a value in it needs no unit written."""
+    from ..quantities import POWERS, UNITS, canonical, graph_unit
+    u = canonical(unit)
+    return u in UNITS and UNITS[u][0] in POWERS and u == graph_unit(graph) + POWERS[UNITS[u][0]]
 
 
 def _num(v) -> Optional[float]:

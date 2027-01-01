@@ -71,7 +71,11 @@ def test_stratiminer_marks_what_the_model_wrote(tmp_path):
                  and g.find_node_by_id(e.edge_source).node_type == "extractor")
     assert ai_marker(g.find_node_by_id(human)) is None
     assert D.authors_of(g, _by_name(g, "US", "U1").node_id)["authors"] == [gen]
-    assert {r["node"] for r in api.unvalidated_ai(g)} == {ext, prop}
+    # MICRO-SMK3 (E.D. 1 Jan 2027, 15:38): the value «14.5» above the extractor of
+    # the model is the model's too, so it waits for a person as well
+    length = next(n.node_id for n in g.nodes if n.node_type == "property" and n.name == "length")
+    assert ai_marker(g.find_node_by_id(length)) == {"by": ai}
+    assert {r["node"] for r in api.unvalidated_ai(g)} == {ext, prop, length}
 
 
 def test_a_person_verifies_and_becomes_the_author(tmp_path):
