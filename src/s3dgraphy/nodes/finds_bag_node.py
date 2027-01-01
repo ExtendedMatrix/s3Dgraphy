@@ -22,8 +22,8 @@ The CIDOC class is written in ONE place, the node datamodel
 (``sample_nodes.FindsBagNode.mapping.cidoc``, a proposal to discuss with
 Felicetti); nothing in the code names it.
 
-The glyph is a DRAFT (src/2D/bozze/finds_bag.svg): the graphic language of EM
-is E.D.'s.
+The glyph is src/2D/hdto/finds_bag.svg, approved by E.D. on 1 Jan 2027
+(MICRO-PYA13; a draft since 23 Dec 2026).
 """
 from typing import Any, Dict, Optional
 

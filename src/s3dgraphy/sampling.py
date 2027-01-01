@@ -77,7 +77,11 @@ NOT_MEASURED = "not measured"
 #: the unit, the cut and, since MICRO-DM2 (E.D. 15 Dec 2026), the find — real
 #: matter only, never a virtual unit.
 SAMPLE_SOURCES = ("StratigraphicUnit", "NegativeStratigraphicUnit",
-                  "SpecialFindUnit", "ReusedSpecialFind")
+                  "SpecialFindUnit", "ReusedSpecialFind",
+                  # connections 1.6.101 (MICRO-PYA13, E.D. 1 Jan 2027): the OBSERVED
+                  # component, COMP and its series serCOMP — the mortar of the binder;
+                  # never the documentary one (COMPD, serCOMPD, not a ComponentUnit)
+                  "ComponentUnit")
 
 Term = Union[str, Dict[str, Any]]
 
@@ -177,7 +181,7 @@ def add_sample(graph: Any, number: str, *, sampled_from: Iterable[str],
         raise ValueError("a sample is sampled_from at least one unit, cut or find")
     for uid in sources:
         if not _is_source(_node(graph, uid)):
-            raise KeyError(f"{uid!r} is not a stratigraphic unit, a cut or a find "
+            raise KeyError(f"{uid!r} is not a stratigraphic unit, a cut, a find or an observed component "
                            f"({', '.join(SAMPLE_SOURCES)})")
     authors = list(taken_by)
     for aid in authors:

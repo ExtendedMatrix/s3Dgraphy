@@ -5,7 +5,7 @@ DocumentaryComponentUnit
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.112, connections 1.6.100) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.113, connections 1.6.101) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Documentary component: a component known ONLY FROM DOCUMENTS (an excavation report, an archive drawing), as a USD is a unit known only from documents.*
 
@@ -17,7 +17,7 @@ DocumentaryComponentUnit
    * - node_type
      - ``COMPD``
    * - Parent
-     - :ref:`ComponentUnit <type-ComponentUnit>`
+     - :ref:`StratigraphicNode <type-StratigraphicNode>`
    * - Label (en)
      - Documentary component
    * - Label (it)

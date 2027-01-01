@@ -275,8 +275,10 @@ def test_the_hdto_family_plates_are_approved():
         assert not (CONFIG / f"src/2D/bozze/hdto_{fam}.svg").exists()
         fams = rules["2d_render_glyph_types"]["cidoc_glyphs"]["hdto_families"]
         assert fams[fam]["glyph"] == f"src/2D/hdto/hdto_{fam}.svg"
-    # the CIDOC family glyphs of PT66 stay drafts
-    assert gl["cidoc:physical"].get("draft") is True
+    # the CIDOC family glyphs of PT66 stayed drafts until 1.6.81 (MICRO-PYA13,
+    # E.D. 1 Jan 2027: every draft approved)
+    assert not gl["cidoc:physical"].get("draft")
+    assert gl["cidoc:physical"]["source"] == "src/2D/cidoc/cidoc_physical.svg"
     assert (ROOT / "docs/glyphs/hdto-glyphs.pdf").exists()
     assert not (ROOT / "docs/glyphs/hdto-glyphs-drafts.pdf").exists()
     sheet = (ROOT / "docs/glyphs/hdto-glyphs.svg").read_text(encoding="utf-8")

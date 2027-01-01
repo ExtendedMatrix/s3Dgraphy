@@ -5,7 +5,7 @@ has_file
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.112, connections 1.6.100) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.113, connections 1.6.101) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *A RESOURCE (the set, the handle a person stamps, cites and opens) has ONE OF ITS FILES (E.D.*
 

@@ -339,12 +339,17 @@ class ComponentUnit(StratigraphicNode):
     full node (proxy, qualia, highlighting); it stays out of the tabular lists
     of the units by default (:mod:`s3dgraphy.components`).
 
-    One type, whose series and documentary forms are its subclasses, as the
-    family does with US/serSU and US/USD: :class:`SeriesOfComponentUnit`
-    (``serCOMP``, the bricks of a wall), :class:`DocumentaryComponentUnit`
-    (``COMPD``, known only from documents) and
-    :class:`SeriesOfDocumentaryComponentUnit` (``serCOMPD``). Reused tiles and
-    a re-walled capital stay RSF.
+    Its series is its subclass, :class:`SeriesOfComponentUnit` (``serCOMP``,
+    the bricks of a wall). The documentary form is a SIBLING, as USD is of US
+    (MICRO-PYA13, E.D. 1 Jan 2027): :class:`DocumentaryComponentUnit`
+    (``COMPD``, known only from documents) and its series
+    :class:`SeriesOfDocumentaryComponentUnit` (``serCOMPD``) — em.ttl says the
+    same, an A2 for the observed component and an A8 for the documentary one.
+    So an edge that names ``ComponentUnit`` reaches the OBSERVED components
+    only: a sample is ``sampled_from`` a COMP or a serCOMP (the mortar taken
+    from the binder of a wall), never from a document. «Is it a component?»,
+    whatever its form, is :func:`s3dgraphy.components.is_component`. Reused
+    tiles and a re-walled capital stay RSF.
     """
     node_type = "COMP"
     def __init__(self, node_id, name, description=""):
@@ -369,9 +374,10 @@ class SeriesOfComponentUnit(ComponentUnit):
             "(the bricks of a wall).")
 
 
-class DocumentaryComponentUnit(ComponentUnit):
+class DocumentaryComponentUnit(StratigraphicNode):
     """Documentary component (``COMPD``): a component known only from
-    documents, as a USD is a unit known only from documents."""
+    documents, as a USD is a unit known only from documents. Not a subclass of
+    :class:`ComponentUnit` (MICRO-PYA13): a sibling, as USD is of US."""
     node_type = "COMPD"
     def __init__(self, node_id, name, description=""):
         super().__init__(node_id, name, description)

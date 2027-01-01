@@ -5,7 +5,7 @@ is_part_of
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.112, connections 1.6.100) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.113, connections 1.6.101) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Mereological (part–whole) PHYSICAL containment, not chronological or stratigraphic: a Special Find reused inside a wall, tile fragments inside a reconstructed roof (DP-36).*
 
@@ -19,7 +19,7 @@ is_part_of
    * - Reverse
      - ``has_part``
    * - Source
-     - :ref:`SpecialFindUnit <type-SpecialFindUnit>`, :ref:`VirtualSpecialFindUnit <type-VirtualSpecialFindUnit>`, :ref:`SeriesOfVirtualSpecialFindUnit <type-SeriesOfVirtualSpecialFindUnit>`, :ref:`SeriesOfStratigraphicUnit <type-SeriesOfStratigraphicUnit>`, :ref:`SeriesOfDocumentaryStratigraphicUnit <type-SeriesOfDocumentaryStratigraphicUnit>`, :ref:`SeriesOfStructuralVirtualStratigraphicUnit <type-SeriesOfStructuralVirtualStratigraphicUnit>`, :ref:`SeriesOfNonStructuralVirtualStratigraphicUnit <type-SeriesOfNonStructuralVirtualStratigraphicUnit>`, :ref:`ReusedSpecialFind <type-ReusedSpecialFind>`, :ref:`ComponentUnit <type-ComponentUnit>`, :ref:`StratigraphicUnit <type-StratigraphicUnit>`, :ref:`DocumentaryStratigraphicUnit <type-DocumentaryStratigraphicUnit>`, :ref:`VirtualStratigraphicUnit <type-VirtualStratigraphicUnit>`, :ref:`FunctionalUnitNodeGroup <type-FunctionalUnitNodeGroup>`
+     - :ref:`SpecialFindUnit <type-SpecialFindUnit>`, :ref:`VirtualSpecialFindUnit <type-VirtualSpecialFindUnit>`, :ref:`SeriesOfVirtualSpecialFindUnit <type-SeriesOfVirtualSpecialFindUnit>`, :ref:`SeriesOfStratigraphicUnit <type-SeriesOfStratigraphicUnit>`, :ref:`SeriesOfDocumentaryStratigraphicUnit <type-SeriesOfDocumentaryStratigraphicUnit>`, :ref:`SeriesOfStructuralVirtualStratigraphicUnit <type-SeriesOfStructuralVirtualStratigraphicUnit>`, :ref:`SeriesOfNonStructuralVirtualStratigraphicUnit <type-SeriesOfNonStructuralVirtualStratigraphicUnit>`, :ref:`ReusedSpecialFind <type-ReusedSpecialFind>`, :ref:`ComponentUnit <type-ComponentUnit>`, :ref:`DocumentaryComponentUnit <type-DocumentaryComponentUnit>`, :ref:`StratigraphicUnit <type-StratigraphicUnit>`, :ref:`DocumentaryStratigraphicUnit <type-DocumentaryStratigraphicUnit>`, :ref:`VirtualStratigraphicUnit <type-VirtualStratigraphicUnit>`, :ref:`FunctionalUnitNodeGroup <type-FunctionalUnitNodeGroup>`
    * - Target
      - :ref:`StratigraphicUnit <type-StratigraphicUnit>`, :ref:`DocumentaryStratigraphicUnit <type-DocumentaryStratigraphicUnit>`, :ref:`VirtualSpecialFindUnit <type-VirtualSpecialFindUnit>`, :ref:`SeriesOfVirtualSpecialFindUnit <type-SeriesOfVirtualSpecialFindUnit>`, :ref:`SeriesOfStratigraphicUnit <type-SeriesOfStratigraphicUnit>`, :ref:`SeriesOfComponentUnit <type-SeriesOfComponentUnit>`, :ref:`SeriesOfDocumentaryComponentUnit <type-SeriesOfDocumentaryComponentUnit>`, :ref:`SeriesOfDocumentaryStratigraphicUnit <type-SeriesOfDocumentaryStratigraphicUnit>`, :ref:`SeriesOfStructuralVirtualStratigraphicUnit <type-SeriesOfStructuralVirtualStratigraphicUnit>`, :ref:`SeriesOfNonStructuralVirtualStratigraphicUnit <type-SeriesOfNonStructuralVirtualStratigraphicUnit>`
    * - CIDOC

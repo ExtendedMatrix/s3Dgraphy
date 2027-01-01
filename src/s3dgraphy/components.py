@@ -2,11 +2,13 @@
 
 A component is a constituent element of a unit that is neither a special find
 (SF) nor a repositioned find (RSF): the binder of a wall, the bricks of a wall,
-a stone observed on its own. One type, :class:`~s3dgraphy.nodes.ComponentUnit`
-(``COMP``), whose forms are its subclasses, as the family does with US/serSU
-and US/USD: ``serCOMP`` (a series), ``COMPD`` (known only from documents),
-``serCOMPD``. It is part of the unit that holds it (``is_part_of``), as SF and
-RSF are.
+a stone observed on its own. Four forms: :class:`~s3dgraphy.nodes.ComponentUnit`
+(``COMP``) and its series ``serCOMP`` (its subclass), and the documentary
+sibling ``COMPD`` with its series ``serCOMPD`` — a sibling as USD is of US
+(MICRO-PYA13, E.D. 1 Jan 2027), so an edge naming ``ComponentUnit`` reaches
+the observed components only (``sampled_from``: a sample of the mortar from
+the binder). :func:`is_component` answers for all four. It is part of the
+unit that holds it (``is_part_of``), as SF and RSF are.
 
 **Out of the lists by default.** A component is a full node — proxy, qualia,
 highlighting — but it does not enter the TABULAR lists of the units: counts,
@@ -42,7 +44,17 @@ RESERVED_TYPES = ("COMPV", "serCOMPV")
 
 
 def is_component(node: Any) -> bool:
-    """Whether *node* is a component (any of its forms)."""
+    """Whether *node* is a component (any of its forms). A node or a class."""
+    from .nodes.stratigraphic_node import ComponentUnit, DocumentaryComponentUnit
+    kinds = (ComponentUnit, DocumentaryComponentUnit)
+    if isinstance(node, type):
+        return issubclass(node, kinds)
+    return isinstance(node, kinds)
+
+
+def is_observed(node: Any) -> bool:
+    """Whether *node* is an OBSERVED component (``COMP``, ``serCOMP``), the
+    ones a sample may be taken from (MICRO-PYA13); not the documentary ones."""
     from .nodes.stratigraphic_node import ComponentUnit
     return isinstance(node, ComponentUnit)
 
@@ -102,6 +114,6 @@ def class_of_marker(declared: Optional[str], fallback: Any) -> Any:
         return fallback
     from .nodes import stratigraphic_node as sn
     klass = getattr(sn, declared, None)
-    if isinstance(klass, type) and issubclass(klass, sn.ComponentUnit):
+    if isinstance(klass, type) and is_component(klass):
         return klass
     return fallback

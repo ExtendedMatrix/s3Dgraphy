@@ -54,7 +54,7 @@ def _edges(g, edge_type):
 
 def test_the_bag_is_a_node_type_of_the_datamodel():
     dm = _load("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.112"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.113"
     bag = dm["sample_nodes"]["FindsBagNode"]
     assert bag["parent"] == "Node" and bag["abbreviation"] == "BAG"
     for key in ("description", "scope_note", "symbol", "mapping", "properties_note"):
@@ -72,7 +72,7 @@ def test_the_bag_is_a_node_type_of_the_datamodel():
     walk(dm)
     assert abbreviations.count("BAG") == 1
     reg = _load("node_registry.generated.json")
-    assert reg["s3Dgraphy_data_model_version"] == "1.6.112"
+    assert reg["s3Dgraphy_data_model_version"] == "1.6.113"
     assert reg["node_types"]["FindsBagNode"]["parent"] == "Node"
     assert reg["node_types"]["FindsBagNode"]["node_type"] == "finds_bag"
     assert FindsBagNode.node_type == "finds_bag"
@@ -92,7 +92,7 @@ def test_the_cidoc_class_of_the_bag_is_said_in_one_place():
 
 def test_the_edges_of_the_bag():
     cd = _load("s3Dgraphy_connections_datamodel.json")
-    assert cd["s3Dgraphy_connections_model_version"] == "1.6.100"
+    assert cd["s3Dgraphy_connections_model_version"] == "1.6.101"
     et = cd["edge_types"]
     c = et["collected_from"]
     assert c["allowed_connections"] == {**c["allowed_connections"],
@@ -155,14 +155,16 @@ def test_the_translations_say_the_bag():
     assert t["entries"]["FindsBagNode"]["label"]["it"] == "Sacchetto di reperti"
 
 
-def test_the_glyph_of_the_bag_is_a_draft():
+def test_the_glyph_of_the_bag_is_approved():
+    """A draft from 1.6.76; approved by E.D. on 1 Jan 2027 (MICRO-PYA13)."""
     vr = _load("em_visual_rules.json")
-    assert vr["version"] == "1.6.80"
+    assert vr["version"] == "1.6.81"
     assert "finds_bag" in vr["2d_render_glyph_types"]["types"]
     glyph = vr["2d_glyphs"]["finds_bag"]
-    assert glyph["draft"] is True and glyph["source"] == "src/2D/bozze/finds_bag.svg"
-    assert vr["node_styles"]["BAG"]["2d_file_vect"] == "src/2D/bozze/finds_bag.svg"
-    assert "BOZZA" in (CFG / "src/2D/bozze/finds_bag.svg").read_text(encoding="utf-8")
+    assert not glyph.get("draft") and glyph["source"] == "src/2D/hdto/finds_bag.svg"
+    assert vr["node_styles"]["BAG"]["2d_file_vect"] == "src/2D/hdto/finds_bag.svg"
+    assert "BOZZA" not in (CFG / "src/2D/hdto/finds_bag.svg").read_text(encoding="utf-8")
+    assert not (CFG / "src/2D/bozze/finds_bag.svg").exists()
 
 
 # ── the bag in the graph ────────────────────────────────────────────────────

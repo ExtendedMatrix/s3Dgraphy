@@ -1,6 +1,6 @@
 {
  "_generated": "by `python -m s3dgraphy.tools.sync_node_datamodel` — DO NOT hand-edit. The flat class hierarchy (parent/node_type/description) is derived from the Python Node subclasses; hand-authored semantics and CIDOC mappings live in s3Dgraphy_node_datamodel.json.",
- "s3Dgraphy_data_model_version": "1.6.112",
+ "s3Dgraphy_data_model_version": "1.6.113",
  "node_types": {
   "ActivityNodeGroup": {
    "parent": "GroupNode",
@@ -83,7 +83,7 @@
    "description": "Represents a document in the Extended Matrix."
   },
   "DocumentaryComponentUnit": {
-   "parent": "ComponentUnit",
+   "parent": "StratigraphicNode",
    "node_type": "COMPD",
    "description": "Documentary component (``COMPD``): a component known only from"
   },

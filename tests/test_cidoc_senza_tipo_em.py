@@ -192,13 +192,14 @@ def test_one_entity_per_value_with_its_class_and_the_declared_edge(tmp_path):
     props = collections.Counter(getattr(n, "property_type", None) for n in g.nodes
                                 if type(n).__name__ == "PropertyNode")
     assert props == {"inventory_number": 3}
-    # the family glyph is drawn, and still a draft (E.D. decides the language)
+    # the family glyph is drawn; a draft until 1.6.81, approved by E.D. on
+    # 1 Jan 2027 (MICRO-PYA13)
     from s3dgraphy import api
     from importlib.resources import files
     rules = json.loads((files("s3dgraphy") / "JSON_config" / "em_visual_rules.json")
                        .read_text(encoding="utf-8"))
     key = api.cidoc_glyph_key("crm:E74_Group")
-    assert key and rules["2d_glyphs"][key].get("draft") is True
+    assert key and not rules["2d_glyphs"][key].get("draft")
 
 
 # ── the measure: no shipped mapping takes the branch ───────────────────────

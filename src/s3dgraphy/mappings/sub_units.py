@@ -25,10 +25,19 @@ written three times. The key ``sub_units`` of a mapping says so::
   ``definition``; the group's ``definition``, by default its display name): the
   import writes it, a person may write it on a component drawn by hand;
 * the way back RECOGNISES it FROM THE CONNECTOR (:func:`match`): a component
-  that ``is_part_of`` the unit of the row, whose definition is the group's (its
-  term, or its words); a component with no definition only when its type leaves
-  one group possible. Its qualia go into the columns of the row; it is not a
-  row, and no relation of it goes into the row's relations.
+  that ``is_part_of`` the unit of the row, OF THE GROUP'S TYPE, whose
+  definition is the group's (its term, or its words); a component with no
+  definition only when its type leaves one group possible. Its qualia go into
+  the columns of the row; it is not a row, and no relation of it goes into the
+  row's relations.
+
+MICRO-PYA13 (E.D. 1 Jan 2027): the binder is a SERIES (``serCOMP``: the
+courses of mortar of a facing come back the same along the wall), so in the
+pyArchInit piece bricks, stone and binder are all ``serCOMP`` and only their
+definition tells them apart; a component with no definition that no group can
+take stays loose, counted and said. The type counts: a single ``COMP`` — one
+joint measured on its own — is not the binder's series even when its
+definition says «Legante», and stays loose beside it.
 
 A serSU drawn by hand in a wall is a UNIT, not a component: it goes back as a
 row of its own (the family's serSU with a sheet of its own). A component the
@@ -110,16 +119,20 @@ def match(mapping: Any, unit: Any, parts: Sequence[Any],
     """``{group name: component}``: the components *parts* (those that
     ``is_part_of`` *unit*) recognised as the sub-units the mapping declares
     for a unit of this type. *says* gives ``(definition words, term)`` of a
-    component. First by the definition (the term, or the words, case and
-    spaces aside); then a component with no definition, only when its type
-    leaves one group possible. A component matches one group at most."""
+    component. Always of the group's node_type (MICRO-PYA13: a single COMP
+    is not a series); first by the definition (the term, or the words, case
+    and spaces aside); then a component with no definition, only when its
+    type leaves one group possible. A component matches one group at most."""
     subs = [s for s, applies in for_unit(mapping, unit) if applies]
     found: Dict[str, Any] = {}
     free = list(parts)
     said = {id(p): says(p) for p in free}
     for sub in subs:
         words, term = definition_of(sub)
+        kind = node_type_of(sub)
         for p in free:
+            if getattr(p, "node_type", None) != kind:
+                continue
             pw, pt = said[id(p)]
             if (term and pt and pt == term) or (pw and _fold(pw) == _fold(words)):
                 found[sub["name"]] = p
@@ -191,9 +204,8 @@ def check(mapping: Dict[str, Any], columns: Dict[str, Any], errors: List[str],
         node_type, edge = str(sub.get("node_type") or NODE_TYPE), \
             str(sub.get("edge_type") or EDGE_TYPE)
         klass = _class_of(node_type)
-        from ..nodes.stratigraphic_node import ComponentUnit
-        from ..components import COMPONENT_TYPES
-        if klass is None or not issubclass(klass, ComponentUnit):
+        from ..components import COMPONENT_TYPES, is_component
+        if klass is None or not is_component(klass):
             errors.append(f"{where}: node_type {node_type!r} is not a component: a sub-unit is "
                           f"a part of the unit that is neither a find nor a unit of its own — "
                           f"{', '.join(COMPONENT_TYPES)} (grammar 1.13; the serSU of 1.12 is "

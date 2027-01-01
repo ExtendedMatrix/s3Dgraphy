@@ -1,6 +1,6 @@
 {
   "formal_language": "EM",
-  "version": "1.6.80",
+  "version": "1.6.81",
   "_note_material_vs_qualia_color": [
     "DUE COSE DIVERSE CHE SI CHIAMANO ENTRAMBE color. Non confonderle: e gia successo.",
     "1) QUI, in node_styles.<tipo>.style.material.rgba_color — il COLORE DEL MATERIALE BLENDER del proxy 3D, in float LINEARI. UNA sola chiave: `rgba_color`. Fino a S8 il file ne usava due (`color` sui 13 tipi stratigrafici, `rgba_color` sugli altri) e get_material_color() ne leggeva una sola, restituendo None per 21 tipi su 38; ora sono unificate e la vecchia `color` e letta solo come tolleranza verso file scritti prima. Un tipo che non diventa mai una mesh NON ha material affatto (i contenitori di gruppo, e da S7 i dieci nodi che rendono per icona): per loro get_material_color() torna None, ed e corretto.",
@@ -87,6 +87,7 @@
     "1.6.72": "THE GLYPHS OF HDT-O, APPROVED (MICRO-PT77, E.D. 19 Dec 2026: «concordo con tutte le proposte e con i glifi»). The five square plates of the HDT-O families (hdto:physical, hdto:conceptual, hdto:information, hdto:event, hdto:entity) leave src/2D/bozze/ for src/2D/hdto/, without the word BOZZA: 2d_glyphs drops `draft` on them and their `source` is the definitive file; the HDT-O sheet (docs/glyphs/hdto-glyphs.{svg,pdf}) shows them and the drafts sheet is withdrawn. The CIDOC family glyphs of PT66 stay drafts. No key renamed, no drawing changed.",
     "1.6.71": "THE GLYPHS OF HDT-O, AS DRAFTS (MICRO-PT75, E.D. 19 Dec 2026: «tutte le classi e proprietà HDT-O devono stare dentro s3Dgraphy, come avviene per tutto il CIDOC, con i suoi glifi»). HDT-O 1.1 enters the CIDOC registry whole (nodes 1.6.81): an HDT-O class is drawn in the SQUARE plate of the HDT-O layer. cidoc_glyphs gains `hdto_classes` (the seven HDT-O classes that already have their glyph keep it: HC1, HC2, HC9, HC10, HC12, HC13, HC16) and `hdto_families` (five DRAFT plates, src/2D/bozze/hdto_<family>.svg: the CIDOC family pictogram of PT66 inside the square — physical for HC3, conceptual for HC4, information for HC5–HC8, HC14, HC15, HC18, event for HC11, HC17, HC19, HC20, entity as fallback). 2d_glyphs gains hdto:physical, hdto:conceptual, hdto:information, hdto:event, hdto:entity (glyphs_from_svg reads the table). The node types TangibleHeritageEntityNode (node_type hdto:HC3_Tangible_Heritage_Entity) and IntangibleHeritageEntityNode (hdto:HC4_…) are drawn this way: their node_type is the class. ADDITIVE: no key renamed, no style changed.",
     "1.6.75": "THE CLOSED WORK IS A NODE, THE BORDER SAYS THREE THINGS (MICRO-PT96, decisions of E.D. 22 Dec 2026 on the sketch «la cornice chiusa diventa un nodo»). `render_modes.work_crown.frame`: the gold of a crowned work is a SECOND, outer line (#c9a227, 3 px out, 2.4 px, solid) — it no longer replaces the border, which keeps the evidence's colour and the life's line (until now the gold lived only in EMStudio's code, FRAME_GOLD). `render_modes.work_life`: the line of a work's border is its LIFE — declared full, proposed dashed, missing dotted — and its colour the evidence (node_styles.FunctionalUnitNodeGroup.evidence_modifiers, the work's own from s3dgraphy.functional_units.work_evidence, sub-works included); the dotted line of the `symbol` modifier is not used for a work (grey and nothing else). `render_modes.work_closed`: a work closed in the Matrix is ONE node (pill) in the lane where it is born, its members, parts and paradata inside, one line per unit outside and per direction with ×N, physical relations keeping their style, the units in between with an amber dashed stroke (#b56a00), a life over more epochs drawn with the continuity node's sign (node_styles.BR, nothing written), nested works drawn once. Declarations only: EMStudio's Matrix (frames, closed works) and the Work facet's bands read them. ADDITIVE.",
+    "1.6.81": "EVERY DRAFT APPROVED (MICRO-PYA13, E.D. 1 Jan 2027: «tutto quello che era in bozza si può considerare approvato in s3Dgraphy»). Moved out of src/2D/bozze/, the word BOZZA removed from their comment, `draft` dropped, glyphs_from_svg --write rerun: (1) the COMPONENT (1.6.80): the sign src/2D/marks/component.svg beside hammer.svg and brush.svg, the four frames src/2D/COMP.svg, serCOMP.svg, COMPD.svg, serCOMPD.svg beside RSF, serSU and serUSD (the documentary ones renamed from COMP_doc/serCOMP_doc after USD/serUSD); (2) the 19 CIDOC family glyphs and the 3 class glyphs (E57, E30, E74) of 1.6.70: src/2D/cidoc/, where cidoc_glyphs already pointed; (3) the site (1.6.41): src/2D/site.svg; (4) the bag of finds (1.6.76): src/2D/hdto/finds_bag.svg; (5) the landscape units UT, UT0 and the district (1.6.43): src/2D/UT.svg, UT0.svg, district.svg, with their earth brown #8B5A2B. No drawing, colour, shape or key changed. What stays in src/2D/bozze/ is study material no rule names (the DLN and EMN sketches of PT79); the comparison sheet of the component is a document now, docs/glyphs/pya12-component.svg. No entry carries `draft: true` any more.",
     "1.6.80": "THE COMPONENT, AS DRAFTS (MICRO-PYA12, E.D. 1 Jan 2027). The node type COMPONENT (node datamodel 1.6.112: COMP, serCOMP, COMPD, serCOMPD) is drawn with NO NEW SHAPE: the frame and the colours of its family, and a SIGN in the corner (the grammar of corner_marks, 1.6.73–1.6.74, as the hammer of the UL and the brush of the pictorial US). node_styles: COMP = the RSF frame (octagon, border #9B3333, white), serCOMP = the serSU frame (ellipse, border #9B3333), COMPD = the octagon with the orange border #D86400 of the documentary family, serCOMPD = the serUSD frame (ellipse, #D86400). corner_marks: new sign mark:component (a stretch of masonry in staggered courses, one element in ink among the others in ground: a part inside a whole), by_type for the four types. The frames with their sign are the 2d_file_vect of each style, as src/2D/UL.svg is for the UL: they are TYPES of the datamodel, not variants chosen by data (nothing in node.data), so they are not in variant_glyphs. The reconstructive component is only RESERVED (node datamodel reserved_forms COMPV/serCOMPV: the black frame of the virtual family and the same sign), with no style. Every entry is a DRAFT (src/2D/bozze/componente/, the word BOZZA, draft: true on the sign's 2d_glyphs entry and on the four styles): approving is E.D.'s — move the files up (the sign to src/2D/marks/component.svg, the frames to src/2D/), drop the word, rerun glyphs_from_svg --write.",
     "1.6.79": "THE ICON OF THE NOTE, APPROVED (MICRO-COL11, E.D. 28 Dec 2026, 15:19). src/2D/bozze/note.svg moves to src/2D/note.svg, without the word BOZZA; node_styles.NOTE names it there. No drawing, colour or key changed.",
     "1.6.78": "THE NOTE (MICRO-COL8, E.D. 28 Dec 2026, 10:27). node_styles.NOTE: the CommentNode is a yellow BOX with its text written in it, as in the EM manual, pale (#FFF2B3) so that the text is read and the box does not outweigh the units; `resizable`: its width and height are the user's, kept in the layout. The box is the sign on the canvas; `2d_file_vect` is its icon for the menus and the lists, a DRAFT (src/2D/bozze/note.svg) to be approved by E.D. In GraphML it keeps the yellow of the EM palette, #FFCC00 (`graphml_fill`), the colour every EM 1.5 file has. No 3D.",
@@ -200,8 +201,8 @@
         "class": "FindsBagNode",
         "hdto": "none: the CIDOC class of the bag is said in the node datamodel only (FindsBagNode.mapping.cidoc, a proposal)",
         "description": {
-          "en": "A bag closed by a tie, with its tag: the bag of finds of a unit, holder of their counts by class and part. A DRAFT (src/2D/bozze/finds_bag.svg), to be approved or redrawn by E.D.",
-          "it": "Un sacchetto chiuso da un laccio, col suo cartellino: il sacchetto dei reperti di un'unità, che ne porta i conteggi per classe e parte. Una BOZZA (src/2D/bozze/finds_bag.svg), da approvare o ridisegnare da E.D."
+          "en": "A bag closed by a tie, with its tag: the bag of finds of a unit, holder of their counts by class and part.",
+          "it": "Un sacchetto chiuso da un laccio, col suo cartellino: il sacchetto dei reperti di un'unità, che ne porta i conteggi per classe e parte."
         }
       },
       "_comment_pt48": "1.6.66 (MICRO-PT48) · heritage_valuation and heritage_declaration APPROVED by E.D. (12 Dec 2026), in src/2D/hdto/. `community` is listed here because it belongs to the HDT-O layer (the group of HP12/HP13), though its glyph is the author's family (no plate) and its source is src/2D/community.svg; its `hdto` names the CIDOC class, HDT-O having none of its own.",
@@ -476,7 +477,7 @@
         ]
       },
       "site": {
-        "glyph": "src/2D/bozze/site.svg",
+        "glyph": "src/2D/site.svg",
         "label": "Site",
         "when": [
           {
@@ -595,12 +596,11 @@
           }
         },
         "mark:component": {
-          "glyph": "src/2D/bozze/componente/mark_component.svg",
+          "glyph": "src/2D/marks/component.svg",
           "label": "Sign · component",
-          "draft": true,
           "description": {
-            "en": "A stretch of masonry in staggered courses, one element in ink among the others in ground: a part inside a whole — the component (COMP, serCOMP, COMPD, serCOMPD). DRAFT.",
-            "it": "Un tratto di muratura a corsi sfalsati, un elemento in inchiostro fra gli altri in fondo: una parte dentro un tutto — il componente (COMP, serCOMP, COMPD, serCOMPD). BOZZA."
+            "en": "A stretch of masonry in staggered courses, one element in ink among the others in ground: a part inside a whole — the component (COMP, serCOMP, COMPD, serCOMPD).",
+            "it": "Un tratto di muratura a corsi sfalsati, un elemento in inchiostro fra gli altri in fondo: una parte dentro un tutto — il componente (COMP, serCOMP, COMPD, serCOMPD)."
           }
         }
       },
@@ -614,7 +614,7 @@
       "by_variant": {
         "US:pictorial": "mark:brush"
       },
-      "_comment_pya12": "1.6.80 (MICRO-PYA12, E.D. 1 Jan 2027) · mark:component, the sign of the COMPONENT, by_type on its four types; a DRAFT (draft: true) until E.D. approves it. RESERVED, not drawn: the reconstructive component (node datamodel reserved_forms COMPV, serCOMPV) — the black frame of the virtual family with the same sign."
+      "_comment_pya12": "1.6.80 (MICRO-PYA12, E.D. 1 Jan 2027) · mark:component, the sign of the COMPONENT, by_type on its four types; approved by E.D. on 1 Jan 2027 (MICRO-PYA13, src/2D/marks/component.svg). RESERVED, not drawn: the reconstructive component (node datamodel reserved_forms COMPV, serCOMPV) — the black frame of the virtual family with the same sign."
     },
     "cidoc_glyphs": {
       "_comment": "1.6.70 (MICRO-PT66, E.D. 13 and 18 Dec 2026) · the glyphs of the CIDOC ENTITIES: a node whose node_type is a compact class of the CIDOC-family registry (crm:E55_Type, crmarchaeo:A1_…; s3dgraphy.nodes.CidocEntityNode, nodes 1.6.78) has no EM type and no node_styles entry. It is drawn in a HEXAGONAL plate (white paper, #333333 ink stroke 7, #6E6E6E ground pictogram on the 128 grid: the ornaments' and HDT-O's grammar, with a frame of its own — the ring is an ornament, the square a node of the cultural context, the thin circle a DTC step, the HEXAGON «a CIDOC entity the EM language has no type for»). A consumer resolves such a node in this order: its class in `classes` (an OWN glyph) → the class's FAMILY in `families` (cidoc_registry/families.json; the generated registry writes `family` on every class, s3dgraphy.cidoc_registry.family_of) → `families.entity`. The 2d_glyphs key is `cidoc:<family>` or `cidoc:<class>`; `glyph` is the file once approved (src/2D/cidoc/…), the draft lives in src/2D/bozze/ under the same basename until E.D. approves it (move it up, drop the word BOZZA, rerun glyphs_from_svg --write). The label is written UNDER the glyph, as for every centred glyph; the box is height × aspect 1.0. Every entry is a DRAFT in 1.6.70.",
@@ -2063,8 +2063,7 @@
           "stroke_width": 3.0
         }
       ],
-      "source": "src/2D/bozze/finds_bag.svg",
-      "draft": true
+      "source": "src/2D/hdto/finds_bag.svg"
     },
     "document": {
       "viewBox": [
@@ -6602,14 +6601,13 @@
           "fill": "#E53935"
         }
       ],
-      "source": "src/2D/bozze/site.svg",
+      "source": "src/2D/site.svg",
       "frameless_box": [
         20.5,
         20.5,
         45.0,
         47.0
-      ],
-      "draft": true
+      ]
     },
     "heritage_valuation:pending": {
       "viewBox": [
@@ -6815,8 +6813,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_actor.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_actor.svg"
     },
     "cidoc:feature": {
       "viewBox": [
@@ -6853,8 +6850,7 @@
           "line_join": "round"
         }
       ],
-      "source": "src/2D/bozze/cidoc_feature.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_feature.svg"
     },
     "cidoc:place": {
       "viewBox": [
@@ -6884,8 +6880,7 @@
           "fill_rule": "evenodd"
         }
       ],
-      "source": "src/2D/bozze/cidoc_place.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_place.svg"
     },
     "cidoc:event": {
       "viewBox": [
@@ -6914,8 +6909,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_event.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_event.svg"
     },
     "cidoc:period": {
       "viewBox": [
@@ -6960,8 +6954,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_period.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_period.svg"
     },
     "cidoc:time": {
       "viewBox": [
@@ -7006,8 +6999,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_time.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_time.svg"
     },
     "cidoc:spacetime": {
       "viewBox": [
@@ -7047,8 +7039,7 @@
           "stroke_width": 4.0
         }
       ],
-      "source": "src/2D/bozze/cidoc_spacetime.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_spacetime.svg"
     },
     "cidoc:condition": {
       "viewBox": [
@@ -7090,8 +7081,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_condition.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_condition.svg"
     },
     "cidoc:belief": {
       "viewBox": [
@@ -7130,8 +7120,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_belief.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_belief.svg"
     },
     "cidoc:appellation": {
       "viewBox": [
@@ -7161,8 +7150,7 @@
           "fill_rule": "evenodd"
         }
       ],
-      "source": "src/2D/bozze/cidoc_appellation.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_appellation.svg"
     },
     "cidoc:type": {
       "viewBox": [
@@ -7208,8 +7196,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_type.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_type.svg"
     },
     "cidoc:information": {
       "viewBox": [
@@ -7245,8 +7232,7 @@
           "line_join": "round"
         }
       ],
-      "source": "src/2D/bozze/cidoc_information.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_information.svg"
     },
     "cidoc:conceptual": {
       "viewBox": [
@@ -7285,8 +7271,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_conceptual.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_conceptual.svg"
     },
     "cidoc:dimension": {
       "viewBox": [
@@ -7343,8 +7328,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_dimension.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_dimension.svg"
     },
     "cidoc:matter": {
       "viewBox": [
@@ -7406,8 +7390,7 @@
           "line_join": "round"
         }
       ],
-      "source": "src/2D/bozze/cidoc_matter.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_matter.svg"
     },
     "cidoc:object": {
       "viewBox": [
@@ -7436,8 +7419,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_object.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_object.svg"
     },
     "cidoc:physical": {
       "viewBox": [
@@ -7473,8 +7455,7 @@
           "line_join": "round"
         }
       ],
-      "source": "src/2D/bozze/cidoc_physical.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_physical.svg"
     },
     "cidoc:value": {
       "viewBox": [
@@ -7508,8 +7489,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_value.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_value.svg"
     },
     "cidoc:entity": {
       "viewBox": [
@@ -7538,8 +7518,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_entity.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_entity.svg"
     },
     "cidoc:crm:E57_Material": {
       "viewBox": [
@@ -7605,8 +7584,7 @@
           "fill": "#FFFFFF"
         }
       ],
-      "source": "src/2D/bozze/cidoc_crm_E57_Material.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_crm_E57_Material.svg"
     },
     "cidoc:crm:E30_Right": {
       "viewBox": [
@@ -7641,8 +7619,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_crm_E30_Right.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_crm_E30_Right.svg"
     },
     "cidoc:crm:E74_Group": {
       "viewBox": [
@@ -7708,8 +7685,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/cidoc_crm_E74_Group.svg",
-      "draft": true
+      "source": "src/2D/cidoc/cidoc_crm_E74_Group.svg"
     },
     "hdto:physical": {
       "viewBox": [
@@ -7959,8 +7935,7 @@
           "fill": "#6E6E6E"
         }
       ],
-      "source": "src/2D/bozze/componente/mark_component.svg",
-      "draft": true
+      "source": "src/2D/marks/component.svg"
     }
   },
   "node_styles": {
@@ -8287,10 +8262,9 @@
       "_comment": "Series of Virtual Special Finds (node datamodel 1.6.35): the series ellipse with the VSF colours; the drawings are the VSF's until a glyph of its own is approved."
     },
     "COMP": {
-      "_comment": "1.6.80 (MICRO-PYA12) · Component (COMP): the RSF frame — octagon, border #9B3333, white — with the sign mark:component in the corner. DRAFT.",
+      "_comment": "1.6.80 (MICRO-PYA12) · Component (COMP): the RSF frame — octagon, border #9B3333, white — with the sign mark:component in the corner. Approved by E.D. on 1 Jan 2027 (MICRO-PYA13).",
       "3d_file": "src/3D/RSF.glb",
-      "2d_file_vect": "src/2D/bozze/componente/COMP.svg",
-      "draft": true,
+      "2d_file_vect": "src/2D/COMP.svg",
       "corner_mark": "mark:component",
       "style": {
         "material": {
@@ -8316,10 +8290,9 @@
       "label_position": "over"
     },
     "serCOMP": {
-      "_comment": "1.6.80 (MICRO-PYA12) · Component series (serCOMP): the serSU frame — ellipse, border #9B3333 — with the sign mark:component. DRAFT.",
+      "_comment": "1.6.80 (MICRO-PYA12) · Component series (serCOMP): the serSU frame — ellipse, border #9B3333 — with the sign mark:component. Approved by E.D. on 1 Jan 2027 (MICRO-PYA13).",
       "3d_file": "src/3D/serSU.glb",
-      "2d_file_vect": "src/2D/bozze/componente/serCOMP.svg",
-      "draft": true,
+      "2d_file_vect": "src/2D/serCOMP.svg",
       "corner_mark": "mark:component",
       "style": {
         "material": {
@@ -8345,10 +8318,9 @@
       "label_position": "over"
     },
     "COMPD": {
-      "_comment": "1.6.80 (MICRO-PYA12) · Documentary component (COMPD): the octagon with the orange border #D86400 of the documentary family (as USD) and the sign mark:component. DRAFT.",
+      "_comment": "1.6.80 (MICRO-PYA12) · Documentary component (COMPD): the octagon with the orange border #D86400 of the documentary family (as USD) and the sign mark:component. Approved by E.D. on 1 Jan 2027 (MICRO-PYA13).",
       "3d_file": "src/3D/RSF.glb",
-      "2d_file_vect": "src/2D/bozze/componente/COMP_doc.svg",
-      "draft": true,
+      "2d_file_vect": "src/2D/COMPD.svg",
       "corner_mark": "mark:component",
       "style": {
         "material": {
@@ -8374,10 +8346,9 @@
       "label_position": "over"
     },
     "serCOMPD": {
-      "_comment": "1.6.80 (MICRO-PYA12) · Documentary component series (serCOMPD): the serUSD frame — ellipse, border #D86400 — with the sign mark:component. DRAFT.",
+      "_comment": "1.6.80 (MICRO-PYA12) · Documentary component series (serCOMPD): the serUSD frame — ellipse, border #D86400 — with the sign mark:component. Approved by E.D. on 1 Jan 2027 (MICRO-PYA13).",
       "3d_file": "src/3D/serUSD.glb",
-      "2d_file_vect": "src/2D/bozze/componente/serCOMP_doc.svg",
-      "draft": true,
+      "2d_file_vect": "src/2D/serCOMPD.svg",
       "corner_mark": "mark:component",
       "style": {
         "material": {
@@ -8799,9 +8770,8 @@
       "label_position": "over"
     },
     "UT": {
-      "_comment": "BOZZA (MICRO-LANDSCAPE-ONTOLOGIA): the topographic unit, observed — a hexagon with the thick solid frame of an observed unit, in the earth brown of the scale of distance. Colours to be decided by E.D.",
-      "draft": true,
-      "2d_file_vect": "src/2D/bozze/UT.svg",
+      "_comment": "MICRO-LANDSCAPE-ONTOLOGIA (6 Nov 2026), approved by E.D. on 1 Jan 2027 (MICRO-PYA13): the topographic unit, observed — a hexagon with the thick solid frame of an observed unit, in the earth brown of the scale of distance.",
+      "2d_file_vect": "src/2D/UT.svg",
       "style": {
         "border_color": "#8B5A2B",
         "fill_color": "#F0F0F0",
@@ -8812,9 +8782,8 @@
       "label_position": "over"
     },
     "UT0": {
-      "_comment": "BOZZA (MICRO-LANDSCAPE-ONTOLOGIA): −UT, the area surveyed with nothing found — the UT's hexagon, dashed and white: an observed absence. Colours to be decided by E.D.",
-      "draft": true,
-      "2d_file_vect": "src/2D/bozze/UT0.svg",
+      "_comment": "MICRO-LANDSCAPE-ONTOLOGIA (6 Nov 2026), approved by E.D. on 1 Jan 2027 (MICRO-PYA13): −UT, the area surveyed with nothing found — the UT's hexagon, dashed and white: an observed absence.",
+      "2d_file_vect": "src/2D/UT0.svg",
       "style": {
         "border_color": "#8B5A2B",
         "fill_color": "#FFFFFF",
@@ -8825,9 +8794,8 @@
       "label_position": "over"
     },
     "district": {
-      "_comment": "BOZZA (MICRO-LANDSCAPE-ONTOLOGIA): the district, declared — a dotted rounded rectangle, the tray that holds sites and units. A unit, not a group folder. Colours to be decided by E.D.",
-      "draft": true,
-      "2d_file_vect": "src/2D/bozze/district.svg",
+      "_comment": "MICRO-LANDSCAPE-ONTOLOGIA (6 Nov 2026), approved by E.D. on 1 Jan 2027 (MICRO-PYA13): the district, declared — a dotted rounded rectangle, the tray that holds sites and units. A unit, not a group folder.",
+      "2d_file_vect": "src/2D/district.svg",
       "style": {
         "border_color": "#8B5A2B",
         "fill_color": "#FAF6F0",
@@ -8970,8 +8938,8 @@
       "label_position": "over"
     },
     "BAG": {
-      "_comment": "1.6.76 (E.D. 23 Dec 2026, MICRO «il sacchetto diventa un nodo») · the BAG OF FINDS (FindsBagNode, node_type `finds_bag`): drawn as its glyph, the HDT-O plate with a bag closed by a tie (2d_glyphs.finds_bag), a DRAFT (src/2D/bozze/finds_bag.svg) until E.D. decides. No 3D: no file_3d and no material.",
-      "2d_file_vect": "src/2D/bozze/finds_bag.svg",
+      "_comment": "1.6.76 (E.D. 23 Dec 2026, MICRO «il sacchetto diventa un nodo») · the BAG OF FINDS (FindsBagNode, node_type `finds_bag`): drawn as its glyph, the HDT-O plate with a bag closed by a tie (2d_glyphs.finds_bag), approved by E.D. on 1 Jan 2027 (MICRO-PYA13, src/2D/hdto/finds_bag.svg). No 3D: no file_3d and no material.",
+      "2d_file_vect": "src/2D/hdto/finds_bag.svg",
       "style": {
         "border_color": "#333333",
         "fill_color": "#FFFFFF",

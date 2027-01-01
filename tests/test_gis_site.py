@@ -305,7 +305,9 @@ def test_the_datamodels_declare_the_site_and_the_layer():
     assert '"id": "footprint"' in json.dumps(qualia)
     site = rules["2d_render_glyph_types"]["data_glyphs"]["site"]
     assert site["when"] == [{"node_type": ["LocationNodeGroup"], "data.level": ["sito"]}]
-    assert rules["2d_glyphs"]["site"]["draft"] is True
+    # a draft since 1.6.41; approved by E.D. on 1 Jan 2027 (MICRO-PYA13, 1.6.81)
+    assert not rules["2d_glyphs"]["site"].get("draft")
+    assert site["glyph"] == rules["2d_glyphs"]["site"]["source"] == "src/2D/site.svg"
 
 
 # ── the real survey, read-only, when it is on this disk ──────────────────

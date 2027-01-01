@@ -37,10 +37,11 @@ def _site() -> Graph:
 
 def test_the_datamodel_admits_the_find_and_not_the_hypothesis():
     cd = json.loads((CFG / "s3Dgraphy_connections_datamodel.json").read_text(encoding="utf-8"))
-    assert cd["s3Dgraphy_connections_model_version"] == "1.6.100"
+    assert cd["s3Dgraphy_connections_model_version"] == "1.6.101"
     target = cd["edge_types"]["sampled_from"]["allowed_connections"]["target"]
     assert target == ["StratigraphicUnit", "NegativeStratigraphicUnit",
-                      "SpecialFindUnit", "ReusedSpecialFind"]
+                      "SpecialFindUnit", "ReusedSpecialFind",
+                      "ComponentUnit"]   # 1.6.101, MICRO-PYA13: the observed component
     assert not any("Virtual" in t for t in target)
     assert S.SAMPLE_SOURCES == tuple(target)
     # the projection is unchanged

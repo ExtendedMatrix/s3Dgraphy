@@ -38,9 +38,13 @@ def _wall():
 # ── the datamodel ────────────────────────────────────────────────────────────
 
 def test_one_type_whose_forms_are_its_subclasses():
+    """MICRO-PYA13: the series is a subclass; the documentary form a SIBLING
+    (as USD of US), and still a component for is_component."""
     for abbr, klass in CLASSES.items():
         assert klass.node_type == abbr and STRATIGRAPHIC_CLASS_MAP[abbr] is klass
-        assert issubclass(klass, ComponentUnit) and is_component(klass(abbr, abbr))
+        assert is_component(klass(abbr, abbr)) and is_component(klass)
+        assert issubclass(klass, ComponentUnit) == (abbr in ("COMP", "serCOMP"))
+    assert issubclass(SeriesOfDocumentaryComponentUnit, DocumentaryComponentUnit)
     assert is_series(SeriesOfComponentUnit("a", "a")) and not is_series(ComponentUnit("b", "b"))
     # an RSF and a serSU are not components
     assert not is_component(ReusedSpecialFind("r", "RSF1"))
@@ -75,8 +79,15 @@ def test_the_relation_is_is_part_of_as_for_sf_and_rsf():
     g = _wall()
     assert {e.edge_type for e in g.edges} == {"is_part_of"}          # none rewritten
     assert Graph.validate_connection("COMP", "serCOMP", "is_part_of")  # a brick of its series
-    # no sample from the class (it holds its series and its documentary form)
-    assert not Graph.validate_connection("sample", "COMP", "sampled_from")
+    # MICRO-PYA13: a sample from an OBSERVED component (the mortar of the
+    # binder, a series), never from a documentary one
+    assert Graph.validate_connection("sample", "COMP", "sampled_from")
+    assert Graph.validate_connection("sample", "serCOMP", "sampled_from")
+    assert not Graph.validate_connection("sample", "COMPD", "sampled_from")
+    assert not Graph.validate_connection("sample", "serCOMPD", "sampled_from")
+    # the documentary component keeps its edges, named now beside ComponentUnit
+    assert Graph.validate_connection("COMPD", "US", "is_part_of")
+    assert Graph.validate_connection("serCOMPD", "USD", "is_part_of")
 
 
 def test_the_translations_are_drafted_in_every_language():
@@ -90,7 +101,8 @@ def test_the_translations_are_drafted_in_every_language():
 
 # ── the glyph ────────────────────────────────────────────────────────────────
 
-def test_the_frame_of_the_family_and_the_sign_in_the_corner_as_drafts():
+def test_the_frame_of_the_family_and_the_sign_in_the_corner_approved():
+    """Drafts in 1.6.80; approved by E.D. on 1 Jan 2027 (MICRO-PYA13, 1.6.81)."""
     vr = _json("em_visual_rules.json")
     ns = vr["node_styles"]
     assert (ns["COMP"]["style"]["shape"], ns["COMP"]["style"]["border_color"]) == \
@@ -101,12 +113,15 @@ def test_the_frame_of_the_family_and_the_sign_in_the_corner_as_drafts():
     assert (ns["serCOMPD"]["style"]["shape"], ns["serCOMPD"]["style"]["border_color"]) == \
         (ns["serUSD"]["style"]["shape"], ns["serUSD"]["style"]["border_color"])
     for abbr in CLASSES:
-        assert ns[abbr]["draft"] is True and "/bozze/componente/" in ns[abbr]["2d_file_vect"]
-        assert (CONFIG / ns[abbr]["2d_file_vect"]).is_file()
+        assert "draft" not in ns[abbr] and ns[abbr]["2d_file_vect"] == f"src/2D/{abbr}.svg"
+        svg = (CONFIG / ns[abbr]["2d_file_vect"]).read_text("utf-8")
+        assert "BOZZA" not in svg and "DRAFT" not in svg
     cm = vr["2d_render_glyph_types"]["corner_marks"]
     assert all(cm["by_type"][abbr] == "mark:component" for abbr in CLASSES)
     glyph = vr["2d_glyphs"]["mark:component"]
-    assert glyph["draft"] is True and glyph["source"].endswith("bozze/componente/mark_component.svg")
+    assert not glyph.get("draft") and glyph["source"] == "src/2D/marks/component.svg"
+    assert not cm["marks"]["mark:component"].get("draft")
+    assert not (CONFIG / "src/2D/bozze/componente").exists()
     # no new shape; not a variant chosen by data
     assert not any(k.startswith(("COMP", "serCOMP")) for k in
                    vr["2d_render_glyph_types"]["variant_glyphs"])

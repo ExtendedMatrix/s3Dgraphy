@@ -45,13 +45,14 @@ def test_the_own_glyphs_are_registry_classes_of_their_declared_family():
         assert f"cidoc:{cls}" in GLYPHS
 
 
-def test_every_cidoc_glyph_is_a_draft_in_the_hexagonal_plate():
+def test_every_cidoc_glyph_is_approved_in_the_hexagonal_plate():
+    """Drafts from 1.6.70; approved by E.D. on 1 Jan 2027 (MICRO-PYA13): src/2D/cidoc/."""
     keys = [k for k in GLYPHS if k.startswith("cidoc:")]
     assert len(keys) == len(TABLE["families"]) + len(TABLE["classes"])
     for k in keys:
         g = GLYPHS[k]
-        assert g.get("draft") is True, k                     # E.D. approves, not us
-        assert g["source"].startswith("src/2D/bozze/cidoc_"), k
+        assert not g.get("draft"), k
+        assert g["source"].startswith("src/2D/cidoc/cidoc_"), k
         assert g["aspect"] == 1.0
         plate = g["layers"][0]
         assert plate["d"].startswith("M5 64L34 13L94 13L123 64L94 115L34 115Z"), k   # the hexagon
