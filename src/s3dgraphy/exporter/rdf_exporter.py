@@ -666,9 +666,9 @@ class _Datamodel:
         """Target node classes the declared extension predicate is valid for.
 
         An extension predicate can be NARROWER than the core one it sits
-        beside. `is_part_of` projects to P46i for every containment, but
-        CRMarchaeo's AP21i ranges strictly over A2 Stratigraphic Volume Unit —
-        which here is only `StratigraphicUnit`: USD and the virtual units map
+        beside. `is_part_of` projects to P46i for whatever makes its container,
+        and CRMarchaeo's AP21i (a find inside a US, MICRO-CFP1) ranges strictly
+        over A2 Stratigraphic Volume Unit — which here is only `StratigraphicUnit`: USD and the virtual units map
         to A8, VSF to E89/E19, a FunctionalUnit to E24. Emitted at those
         targets, AP21i would be range-inconsistent, so the datamodel declares
         `mapping.extension_when.target_node_class` and the exporter honours it.
@@ -682,18 +682,24 @@ class _Datamodel:
         classes = (self.get_extension_condition(edge_type) or {}).get("target_node_class")
         return list(classes) if classes else None
 
-    def get_core_condition(self, edge_type: str) -> Optional[Dict[str, List[str]]]:
+    def get_core_condition(self, edge_type: str) -> Optional[Dict[str, Any]]:
         """``mapping.cidoc_when`` of an edge (connections 1.6.77, MICRO-PT77):
-        when the CORE predicate (``mapping.cidoc``) is written. Today
+        when the CORE predicate (``mapping.cidoc``) is written.
         ``target_qualia_class``: has_property gives crm:P43_has_dimension only
         towards a quale whose class (em_qualia_types ``mappings.cidoc_crm``) is
-        one of these. None when the core predicate is unconditional."""
+        one of these. ``unless_extension`` (connections 1.6.103, MICRO-CFP1):
+        the core is left out if and only if the extension goes out on the same
+        edge — is_part_of: a find inside a US is contained in it (AP21i), all
+        the rest is part of it (P46i). None when the core predicate is
+        unconditional."""
         edges = self.connections_datamodel.get("edge_types", {})
         canonical, _inv = self.resolve_edge_direction(edge_type)
         entry = edges.get(canonical) or {}
         when = (entry.get("mapping") or {}).get("cidoc_when") or {}
-        out = {key: list(when[key]) for key in ("target_qualia_class",)
-               if when.get(key)}
+        out: Dict[str, Any] = {key: list(when[key]) for key in ("target_qualia_class",)
+                               if when.get(key)}
+        if when.get("unless_extension") is True:
+            out["unless_extension"] = True
         return out or None
 
     def qualia_class(self, property_type: Optional[str]) -> Optional[str]:
@@ -712,7 +718,8 @@ class _Datamodel:
 
         The target guard came first (is_part_of → AP21i, 2026-09-25); the source
         guard is has_documentation → em:derivedFromDocument (connections 1.6.33),
-        whose domain is the USD, the side the edge starts from."""
+        whose domain is the USD, the side the edge starts from. is_part_of has
+        both since 1.6.103: only a find is contained in a US."""
         edges = self.connections_datamodel.get("edge_types", {})
         canonical, _inv = self.resolve_edge_direction(edge_type)
         entry = edges.get(canonical) or {}
@@ -3526,12 +3533,16 @@ class RDFExporter:
         return type(node).__name__ if node is not None else ""
 
     def _core_condition_holds(self, g: S3DGraph, edge: Any, inverted: bool,
-                              condition: Optional[Dict[str, List[str]]]) -> bool:
+                              condition: Optional[Dict[str, Any]],
+                              extension_written: bool = False) -> bool:
         """``{target_qualia_class}`` against the LOGICAL target of the edge (a
-        PropertyNode): its quale's declared class must be one of them. No
-        condition holds always (MICRO-PT77)."""
+        PropertyNode): its quale's declared class must be one of them
+        (MICRO-PT77). ``{unless_extension}``: not when the extension goes out on
+        this same edge (MICRO-CFP1). No condition holds always."""
         if not condition:
             return True
+        if condition.get("unless_extension") and extension_written:
+            return False
         wanted = condition.get("target_qualia_class")
         if wanted:
             target = g.find_node_by_id(edge.edge_source if inverted else edge.edge_target)
@@ -3953,21 +3964,27 @@ class RDFExporter:
             self._serialize_sample_taking(g, edge, inverted, ctx)
 
         if predicate is not None:
+            # Decided once, for both triples: a core that gives way to its
+            # extension (`unless_extension`) never leaves the edge bare.
+            ext_declared = ext_iri is not None and ext_iri != predicate
+            ext_written = ext_declared and self._condition_holds(
+                g, edge, ext_inverted, self.datamodel.get_extension_condition(edge_type))
             if self._core_condition_holds(g, edge, inverted,
-                                          self.datamodel.get_core_condition(edge_type)):
+                                          self.datamodel.get_core_condition(edge_type),
+                                          ext_written):
                 ctx.add((source_iri, predicate, target_iri))
             else:
                 # MICRO-PT77 · has_property: P43 only towards a measure; the
-                # other qualia keep em:hasQualia (below) and their own predicate
+                # other qualia keep em:hasQualia (below) and their own predicate.
+                # MICRO-CFP1 · is_part_of: a find inside a US, AP21i alone
                 self.stats["edges_core_skipped_guard"] = (
                     self.stats.get("edges_core_skipped_guard", 0) + 1)
             # Dual emission (generalised AP11 pattern): also assert the
             # specific em:/extension subproperty when one is declared and
             # resolvable, so expressive SPARQL works without inference
             # while CRM-only readers still see the core predicate.
-            if ext_iri is not None and ext_iri != predicate:
-                if self._condition_holds(g, edge, ext_inverted,
-                                         self.datamodel.get_extension_condition(edge_type)):
+            if ext_declared:
+                if ext_written:
                     ctx.add((ext_source, ext_iri, ext_target))
                 else:
                     self.stats["edges_extension_skipped_guard"] = (

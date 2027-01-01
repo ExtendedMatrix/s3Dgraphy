@@ -5,7 +5,7 @@ bonded_to
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.115, connections 1.6.102) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.115, connections 1.6.103) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Canonical (v5.0 em\_data.xlsx) form of the bonding relation: this stratigraphic unit is physically bonded to the target.*
 

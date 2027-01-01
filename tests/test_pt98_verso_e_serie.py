@@ -80,7 +80,7 @@ def _edges(g, et):
 
 def test_the_datamodel_says_new_to_original():
     d = _dm()
-    assert d["s3Dgraphy_connections_model_version"] == "1.6.102"
+    assert d["s3Dgraphy_connections_model_version"] == "1.6.103"
     assert "v1.6.80 (22 Dec 2026, MICRO-PT98" in d["description"]  # 1.6.81 since 23 Dec 2026 (the bag of finds)
     cf = d["edge_types"]["changed_from"]
     assert "It runs from the unit in the NEW position to the unit in the ORIGINAL one" in cf["description"]
@@ -428,9 +428,10 @@ def test_a_series_in_the_rdf_projection_stays_true(tmp_path):
     ap21i = rdflib.URIRef("http://www.cidoc-crm.org/extensions/crmarchaeo/AP21i_is_contained_in")
     pairs = {(str(s).rsplit("/", 1)[-1], str(o).rsplit("/", 1)[-1]) for s, o in rg.subject_objects(p46i)}
     assert {("C", "S"), ("B", "US12"), ("D", "UT3")} <= pairs
-    # AP21i only towards the US (A2), never towards a series
+    # a series laid in a US makes it: P46i alone, AP21i is for the finds
+    # (MICRO-CFP1, E.D. 1 Jan 2027; until connections 1.6.102 it had both)
     contained = {(str(s).rsplit("/", 1)[-1], str(o).rsplit("/", 1)[-1]) for s, o in rg.subject_objects(ap21i)}
-    assert ("B", "US12") in contained and ("C", "S") not in contained
+    assert not contained
     back = RDFImporter().parse(ttl)[0]
     assert {("C", "S"), ("B", "US12")} <= _edges(back, "is_part_of")
     assert _edges(back, "is_observed_in") == {("D", "UT3")}

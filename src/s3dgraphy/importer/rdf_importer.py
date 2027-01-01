@@ -398,9 +398,10 @@ class _InverseDatamodel:
             # predicate is the most specific thing on the wire whenever the
             # condition does not hold — i.e. the core is ALSO a signature for
             # this edge. `is_part_of` (2026-09-25) is the first such case:
-            # AP21i goes out only when the container is a US, because that is
-            # the only target class that maps to A2. Without this, every other
-            # containment — a fragment inside a VSF, a unit inside a USD —
+            # AP21i goes out only for a find inside a US (the only target class
+            # that maps to A2; since connections 1.6.103 it then goes out ALONE,
+            # before that beside P46i: both forms are read as one edge). Without
+            # this, every other membership — a fragment inside a VSF, a component —
             # would leave on P46i alone, find `is_part_of` missing from the
             # signature index, and be declined by the strict pass. Measured:
             # the Templumare round trip lost its is_part_of edges.
@@ -2579,7 +2580,7 @@ class RDFImporter:
         `strict` is set on the SPECIFIC pass, and it is what stops a triple from
         being counted twice. One predicate can be the *signature* of one edge and
         the *generic companion* of another: ``P46i_forms_part_of`` identifies
-        ``heritage_part_of`` and is also emitted beside every ``is_part_of``. When
+        ``heritage_part_of`` and is also what ``is_part_of`` is written with. When
         the only candidate is one the datamodel does not allow between these two
         classes, the triple is the companion, not the edge — so it is declined
         rather than forced.

@@ -5,7 +5,7 @@ ComponentUnit
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.115, connections 1.6.102) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.115, connections 1.6.103) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Component: a CONSTITUENT ELEMENT of a unit that is neither a special find (SF) nor a repositioned find (RSF) — the binder of a wall, a brick observed on its own, the stones of a facing when they are described apart from the wall.*
 

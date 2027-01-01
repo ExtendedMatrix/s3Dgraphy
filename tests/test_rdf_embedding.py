@@ -1,4 +1,4 @@
-"""A find inside a layer: P46 is not enough, and the inverse was going out too.
+"""A find inside a layer: P46 is not the word, and the inverse was going out too.
 
 Two faults, one edge. `is_part_of` projected to `P46i_forms_part_of` — correct
 but generic — while CRMarchaeo has a property for exactly this case: AP21
@@ -15,9 +15,11 @@ corpus also asserted that the part is composed of the whole. Three edge types
 carried it: is_part_of, is_in_functional_unit, is_in_representation_model_group.
 
 AP21i ranges strictly over A2 Stratigraphic Volume Unit, and only US maps to A2
-here (USD and the virtual units map to A8, VSF to E89/E19), so the refinement is
-declared under a guard and the generic P46i still goes out for every
-containment.
+here (USD and the virtual units map to A8, VSF to E89/E19), so AP21i is declared
+under a guard. Until connections 1.6.102 P46i went out beside it; since 1.6.103
+(MICRO-CFP1, E.D. 1 Jan 2027) the two exclude each other: a find inside a US is
+contained in it, all the rest forms part of it
+(tests/test_cfp1_il_componente_fa_parte.py).
 """
 
 from pathlib import Path
@@ -53,8 +55,8 @@ def _contained_in(container_cls, containee_cls, tmp_path, name="a.ttl"):
 
 def test_a_find_inside_a_layer_is_contained_in_it(tmp_path):
     preds = _contained_in(StratigraphicUnit, SpecialFindUnit, tmp_path)
-    assert AP21I in preds, "the CRMarchaeo refinement is the point of this edge"
-    assert P46I in preds, "the generic projection stays, for CRM-only readers"
+    assert AP21I in preds, "the CRMarchaeo predicate is the point of this edge"
+    assert P46I not in preds, "the layer is not made of the find (E.D. 1 Jan 2027)"
 
 
 def test_the_inverse_is_not_asserted_alongside_it(tmp_path):
@@ -80,7 +82,7 @@ def test_no_edge_type_declares_the_inverse_of_its_own_predicate():
     assert not offenders, offenders
 
 
-def test_the_refinement_is_withheld_where_its_range_does_not_hold(tmp_path):
+def test_contained_in_is_withheld_where_its_range_does_not_hold(tmp_path):
     # Fragments inside a reconstructed whole: the container is a VSF
     # (E89/E19), not an A2, so AP21i would be range-inconsistent.
     preds = _contained_in(VirtualSpecialFindUnit, SpecialFindUnit, tmp_path, "b.ttl")
