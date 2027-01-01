@@ -100,7 +100,7 @@ def _triples(run):
 # ── 1a · the definitions ─────────────────────────────────────────────────────
 
 def test_versions_moved():
-    assert _json("s3Dgraphy_node_datamodel.json")["s3Dgraphy_data_model_version"] == "1.6.115"
+    assert _json("s3Dgraphy_node_datamodel.json")["s3Dgraphy_data_model_version"] == "1.6.116"
     assert _json("s3Dgraphy_connections_datamodel.json")["s3Dgraphy_connections_model_version"] == "1.6.104"
     assert _json("datamodel_translations.json")["version"] == "1.55"
     assert 'owl:versionInfo "1.6.65"' in (CFG / "em.ttl").read_text(encoding="utf-8")

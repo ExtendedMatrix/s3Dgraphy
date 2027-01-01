@@ -2713,7 +2713,7 @@ class RDFExporter:
             # fall back to node.description for legacy graphml where the
             # description data field encodes the value (yEd has no separate
             # "value" socket on annotation-style PropertyNodes).
-            from ..value_range import own_value, range_of, range_unit
+            from ..value_range import declared_unit, own_value, range_of
             rng = range_of(node)
             raw_value = getattr(node, "value", None) if rng is None else own_value(node)
             if rng is None and (raw_value is None or (isinstance(raw_value, str) and not raw_value.strip())):
@@ -2785,7 +2785,7 @@ class RDFExporter:
                 self.datamodel.get_qualia_crm_iri(ptype) == CRM.E54_Dimension
             if (raw_value is not None or rng) and is_dimension:
                 self._emit_dimension_shape(node_iri, ptype, raw_value,
-                                           data.get("unit") or (range_unit(node) if rng else None), ctx)
+                                           data.get("unit") or (declared_unit(node) if rng else None), ctx)
             # MICRO-COL10 · a value between two limits: P90a and P90b, on an
             # E54 (their domain) whatever the quale is
             if rng:
@@ -2795,7 +2795,7 @@ class RDFExporter:
                         ctx.add((node_iri, pred, typed_literal(rng[side])))
                 if not is_dimension:
                     ctx.add((node_iri, RDF.type, CRM.E54_Dimension))
-                    self._emit_unit(node_iri, range_unit(node), ctx)
+                    self._emit_unit(node_iri, declared_unit(node), ctx)   # the unit written: the default of the graph is not projected (MICRO-SMK3)
 
         # BUGFIX (2026-08-11, found by the RDF round-trip): the branch tested for
         # "epoch", but EpochNode.node_type is "EpochNode" — so it NEVER fired and

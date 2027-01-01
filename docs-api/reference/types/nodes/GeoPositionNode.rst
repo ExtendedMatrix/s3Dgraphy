@@ -5,7 +5,7 @@ GeoPositionNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.115, connections 1.6.104) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.116, connections 1.6.104) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Class to represent a GeoPosition node in the graph.*
 
@@ -54,6 +54,8 @@ Fields
    * - ``rotation``
      - em:rotation
    * - ``rotation_reference``
+     - —
+   * - ``measure_unit``
      - —
    * - ``datum_operation``
      - —

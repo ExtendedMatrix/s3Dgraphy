@@ -54,7 +54,7 @@ def _edges(g, edge_type):
 
 def test_the_bag_is_a_node_type_of_the_datamodel():
     dm = _load("s3Dgraphy_node_datamodel.json")
-    assert dm["s3Dgraphy_data_model_version"] == "1.6.115"
+    assert dm["s3Dgraphy_data_model_version"] == "1.6.116"
     bag = dm["sample_nodes"]["FindsBagNode"]
     assert bag["parent"] == "Node" and bag["abbreviation"] == "BAG"
     for key in ("description", "scope_note", "symbol", "mapping", "properties_note"):
@@ -72,7 +72,7 @@ def test_the_bag_is_a_node_type_of_the_datamodel():
     walk(dm)
     assert abbreviations.count("BAG") == 1
     reg = _load("node_registry.generated.json")
-    assert reg["s3Dgraphy_data_model_version"] == "1.6.115"
+    assert reg["s3Dgraphy_data_model_version"] == "1.6.116"
     assert reg["node_types"]["FindsBagNode"]["parent"] == "Node"
     assert reg["node_types"]["FindsBagNode"]["node_type"] == "finds_bag"
     assert FindsBagNode.node_type == "finds_bag"
@@ -136,7 +136,7 @@ def test_em_ttl_declares_the_two_shortcuts_on_e18():
 
 def test_the_counts_are_the_bags_and_the_old_quale_is_superseded():
     q = _load("em_qualia_types.json")
-    assert q["metadata"]["version"] == "1.6.42"
+    assert q["metadata"]["version"] == "1.6.43"
     by_id = {t["id"]: t for c in q["qualia_categories"]
              for s in c["subcategories"].values() for t in s["qualia"]}
     assert "FindsBagNode" in by_id["finds_count"]["description"]

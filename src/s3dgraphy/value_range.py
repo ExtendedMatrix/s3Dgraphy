@@ -57,15 +57,30 @@ def range_of(prop: Any) -> Optional[Dict[str, Any]]:
     return out or None
 
 
-def range_unit(prop: Any) -> Optional[str]:
-    """The unit of the limits: the one the value would have (``data.unit``,
-    ``data.measure.value_unit``, the ``units`` of a table)."""
+def declared_unit(prop: Any) -> Optional[str]:
+    """The unit WRITTEN on a property: ``data.measure.value_unit``,
+    ``data.unit``, and ``data.units`` / ``attributes["units"]``, the plural the
+    StratiMiner importer wrote until 1.6.115, read as the same key. None when
+    none is written (the value is then in the unit of the graph)."""
     d = _data(prop)
     m = d.get("measure") if isinstance(d.get("measure"), dict) else {}
     attrs = getattr(prop, "attributes", None)
     u = m.get("value_unit") or d.get("unit") or d.get("units") or (
         attrs.get("units") if isinstance(attrs, dict) else None)
     return (str(u).strip() or None) if u else None
+
+
+def range_unit(prop: Any, graph: Any = None) -> Optional[str]:
+    """The unit of the limits: the one the value would have — the unit written
+    on the property (:func:`declared_unit`), else the unit of the graph for its
+    quale (MICRO-SMK3: metres, m2, m3 by default, or what ``graph`` declares;
+    :func:`s3dgraphy.quantities.default_unit`). None for a quale without a
+    length dimension that writes none."""
+    u = declared_unit(prop)
+    if u:
+        return u
+    from .quantities import default_unit
+    return default_unit(_quale(prop), graph)
 
 
 def _decimals(v: Any) -> int:
@@ -270,5 +285,5 @@ def same_range(a: Any, a_unit: Optional[str], b: Any, b_unit: Optional[str]) -> 
     return ka == kb and all(same_quantity(a[k], a_unit, b[k], b_unit) for k in ka)
 
 
-__all__ = ["KEY", "BOUNDS", "ONE_NUMBER", "range_of", "range_unit", "range_text", "own_value",
+__all__ = ["KEY", "BOUNDS", "ONE_NUMBER", "range_of", "declared_unit", "range_unit", "range_text", "own_value",
            "shown_value", "set_range", "drop_range", "problems_of", "range_warnings", "same_range"]
