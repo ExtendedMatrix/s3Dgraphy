@@ -77,9 +77,8 @@ def test_a_value_without_unit_leaves_in_metres(tmp_path):
     _, s = _export(_graph(), tmp_path)
     assert _units(s, "h") == {str(MEASURE_UNIT_IRI["m"])}
     assert _units(s, "a") == {str(MEASURE_UNIT_IRI["m2"])}
-    # m3 has no QUDT IRI in the table: the same s3d:unit_<u> a written m3 gets
-    (v,) = _units(s, "v")
-    assert v.endswith("unit_m3")
+    # MICRO-SMK5: m3 has its QUDT IRI (before: s3d:unit_m3)
+    assert _units(s, "v") == {str(MEASURE_UNIT_IRI["m3"])}
     # the unit written stays the only one; a quale without default_unit gets none
     assert _units(s, "w") == {str(MEASURE_UNIT_IRI["mm"])}
     assert len(_units(s, "kg")) == 1 and next(iter(_units(s, "kg"))).endswith("unit_kg")
@@ -102,7 +101,7 @@ def test_a_graph_in_centimetres(tmp_path):
     _, s = _export(g, tmp_path)
     assert _units(s, "h") == {str(MEASURE_UNIT_IRI["cm"])}
     assert _units(s, "a") == {str(MEASURE_UNIT_IRI["cm2"])}
-    assert next(iter(_units(s, "v"))).endswith("unit_cm3")
+    assert _units(s, "v") == {str(MEASURE_UNIT_IRI["cm3"])}   # MICRO-SMK5
     geo = _iri_of(s, f"geo_{g.graph_id}")
     assert [str(o) for o in s.objects(geo, None) if isinstance(o, Literal) and str(o) == "cm"]
     mu = [o for p, o in s.predicate_objects(geo) if str(p).endswith("measureUnit")]

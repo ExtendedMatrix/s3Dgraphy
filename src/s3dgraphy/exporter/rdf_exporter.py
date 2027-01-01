@@ -100,7 +100,7 @@ QUDT_UNIT  = Namespace("http://qudt.org/vocab/unit/")
 # one geo:wktLiteral on <region>/geometry — see geometry/wkt.py.
 GEO        = Namespace("http://www.opengis.net/ont/geosparql#")
 
-#: The length units a measure is written in → the QUDT unit IRI. A unit not in
+#: The units a measure is written in (length, area, volume) → the QUDT unit IRI. A unit not in
 #: this table is minted as `s3d:unit_<u>` rather than dropped or guessed at.
 MEASURE_UNIT_IRI: Dict[str, URIRef] = {
     "m":  QUDT_UNIT.M,
@@ -112,6 +112,15 @@ MEASURE_UNIT_IRI: Dict[str, URIRef] = {
     "cm2": QUDT_UNIT.CentiM2,
     "mm2": QUDT_UNIT.MilliM2,
     "km2": QUDT_UNIT.KiloM2,
+    # MICRO-SMK5: the volume of a quale (unit³) and the feet, QUDT's own names
+    # (checked on http://qudt.org/vocab/unit/ on 1 Jan 2027); before they
+    # left as s3d:unit_m3, s3d:unit_ft…, the label (the unit written) is the same
+    "m3":  QUDT_UNIT.M3,
+    "cm3": QUDT_UNIT.CentiM3,
+    "mm3": QUDT_UNIT.MilliM3,
+    "ft":  QUDT_UNIT.FT,
+    "ft2": QUDT_UNIT.FT2,
+    "ft3": QUDT_UNIT.FT3,
 }
 
 DEFAULT_BASE_URI = "https://w3id.org/em/id/"
