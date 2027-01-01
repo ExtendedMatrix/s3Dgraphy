@@ -171,3 +171,56 @@ def test_accepting_again_does_not_undo_a_verification():
                            "author_ai": {"model": "qwen3-8b", "date": "2027-01-01"}},
                        accepted_by=anna, strength="probable")
     assert g.find_node_by_id(x).data["validated_by"] == bruno
+
+
+# ── em:aiLaunchedBy (E.D., 1 Jan 2027, 14:09) ────────────────────────────────
+
+def _launched():
+    """Carla launched a model that wrote only the description of US1 (no has_author
+    there) and a property of it whole."""
+    from s3dgraphy.nodes.property_node import PropertyNode
+    g = Graph("lb")
+    g.add_node(StratigraphicUnit("US1", "SU001", description="a layer of collapse"))
+    g.add_node(PropertyNode("P1", "definition", value="collapse", property_type="definition"))
+    g.add_edge("hp", "US1", "P1", "has_property")
+    materialize_graph_scope(g, author="General Author")
+    carla = D.ensure_author(g, "0000-0003-1419-2405", "Carla").node_id
+    ai = D.ensure_ai_author(g, "qwen3-8b").node_id
+    api.mark_ai_assisted(g, "US1", by=ai, model="qwen3-8b", fields=["description"], used_by=carla)
+    api.mark_ai_assisted(g, "P1", by=ai, model="qwen3-8b", used_by=carla)
+    assert not any(e.edge_type == "has_author" and e.edge_source == "US1" for e in g.edges)
+    return g, carla, ai
+
+
+def test_ai_launched_by_goes_to_rdf_and_comes_back(tmp_path):
+    import pytest
+    pytest.importorskip("rdflib")
+    from rdflib import Graph as RDF
+    from s3dgraphy.exporter.rdf_exporter import RDFExporter
+    from s3dgraphy.importer.rdf_importer import RDFImporter
+    g, carla, ai = _launched()
+    out = RDFExporter(str(tmp_path / "g.ttl"), mode="round_trip").export_single_graph(g)
+    triples = list(RDF().parse(out).triples((None, None, None)))
+    launched = [(s, o) for s, p, o in triples if str(p).endswith("aiLaunchedBy")]
+    assert len(launched) == 2, launched                             # the unit too, with no has_author
+    back = RDFImporter().parse(out)[0]
+    for nid in ("US1", "P1"):
+        node = back.find_node_by_id(nid)
+        assert ai_marker(node)["launched_by"] == carla and ai_marker(node)["by"] == ai
+    said = D.authors_of(back, "P1")
+    assert set(said["authors"]) == {ai, carla} and said["unverified"]
+    assert ai_marker(back.find_node_by_id("US1"))["fields"] == ["description"]
+
+
+def test_ai_launched_by_is_declared_in_em_ttl():
+    import pytest
+    rdflib = pytest.importorskip("rdflib")
+    from importlib import resources
+    ttl = resources.files("s3dgraphy").joinpath("JSON_config/em.ttl").read_text("utf-8")
+    o = rdflib.Graph().parse(data=ttl, format="turtle")
+    EM = rdflib.Namespace(next(str(n) for p, n in o.namespaces() if p == "em"))
+    term = EM.aiLaunchedBy
+    assert (term, rdflib.RDF.type, rdflib.OWL.ObjectProperty) in o
+    assert {l.language for l in o.objects(term, rdflib.RDFS.label)} == {"en", "it"}
+    assert {c.language for c in o.objects(term, rdflib.RDFS.comment)} == {"en", "it"}
+    assert (term, rdflib.RDFS.range, EM.HumanAuthor) in o

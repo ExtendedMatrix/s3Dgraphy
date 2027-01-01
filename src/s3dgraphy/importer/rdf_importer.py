@@ -219,6 +219,7 @@ ARTEFACT_PREDICATES: Set[URIRef] = {
     # the AI marker and the verification of a node: read back into its data
     # (_ai_data), never edges of their own
     EM.aiAssistedBy,
+    EM.aiLaunchedBy,
     EM.aiPromptRef,
     EM.validatedBy,
 }
@@ -1523,6 +1524,9 @@ class RDFImporter:
         model = self._one_literal(store, ref, EM.aiModel)
         if model:
             marker["model"] = model
+        launched = node_id_of(EM.aiLaunchedBy)
+        if launched:
+            marker["launched_by"] = launched
         prompt = node_id_of(EM.aiPromptRef)
         if prompt:
             marker["prompt_ref"] = prompt

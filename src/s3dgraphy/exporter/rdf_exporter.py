@@ -2406,6 +2406,10 @@ class RDFExporter:
                      self._node_iri(g.graph_id, marker["by"])))
         if marker.get("model"):
             ctx.add((node_iri, EM.aiModel, Literal(str(marker["model"]))))
+        launcher = self._launcher_iri(g, node, marker)
+        if launcher is not None:
+            # who launched the model (MICRO-SMK1): also where no has_author says it
+            ctx.add((node_iri, EM.aiLaunchedBy, launcher))
         if marker.get("prompt_ref"):
             ctx.add((node_iri, EM.aiPromptRef,
                      self._node_iri(g.graph_id, marker["prompt_ref"])))
@@ -2416,6 +2420,20 @@ class RDFExporter:
             # the fact without its detail still has to be stated
             ctx.add((node_iri, EM.aiAssistedField, Literal("*")))
         self._serialize_validation(g, data, node_iri, ctx)
+
+    def _launcher_iri(self, g: S3DGraph, node: Any, marker: Dict[str, Any]):
+        """``ai_assisted.launched_by`` as an IRI (MICRO-SMK1): the node of the
+        person when the graph has it, else the ORCID iD it names, else None."""
+        from ..ai_validation import launcher_of
+        from ..editorial import normalize_orcid
+        said = marker.get("launched_by")
+        if not said:
+            return None
+        who = launcher_of(g, node)
+        if who is not None:
+            return self._node_iri(g.graph_id, who.node_id)
+        orcid = normalize_orcid(said)
+        return URIRef(f"https://orcid.org/{orcid}") if orcid else None
 
     def _serialize_validation(self, g: S3DGraph, data: Dict[str, Any],
                               node_iri: URIRef, ctx) -> None:
