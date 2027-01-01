@@ -291,6 +291,30 @@ def resolve_validator(graph: Any, author_id: str):
     return author
 
 
+def _model_of_older_node(graph: Any, node: Any) -> Optional[str]:
+    """The AuthorAINode an older node names with ``has_author`` and no mark: a
+    document imported before MICRO-SMK1 (StratiMiner, a source an AI proposed for
+    the proxy). None when the node is marked, or names no model."""
+    if graph is None or is_ai_assisted(node) or getattr(node, "node_id", None) is None:
+        return None
+    from .editorial import is_model
+    for edge in graph.indices.edges_by_source_type.get((node.node_id, "has_author"), ()):
+        if is_model(graph.find_node_by_id(edge.edge_target)):
+            return edge.edge_target
+    return None
+
+
+def _mark_older_node(graph: Any, node: Any) -> None:
+    """A person verifies an older node with only the edge to a model (MICRO-SMK1,
+    E.D. 1 Jan 2027, 13:38): the mark is written first, with the model of the edge
+    and nobody as who launched it (the file does not say it), so the verification
+    is that of :func:`sign_check`: who verifies becomes the author, the model a
+    support, the author above does not come back."""
+    model = _model_of_older_node(graph, node)
+    if model is not None:
+        _data(node)[AI_ASSISTED] = {"by": model}
+
+
 def _becomes_author(graph: Any, node: Any, author_id: str) -> None:
     if graph is not None and is_ai_assisted(node) and graph.find_node_by_id(node.node_id) is node:
         from .data_to_nodes import sign_check
@@ -310,6 +334,7 @@ def validate_node(graph: Any, node: Any, author_id: str, *,
     from .editorial import normalize_auth, now_iso, normalize_instant
     resolve_validator(graph, author_id)
     how = normalize_auth(auth)
+    _mark_older_node(graph, node)
     if not is_ai_assisted(node):
         raise AIValidationError(
             f"'{getattr(node, 'node_id', '?')}' is not AI-assisted: human "
@@ -556,6 +581,8 @@ def verify(graph: Any, node: Any, author_id: str, *,
     node that waits for nothing. ``review_requested`` stays written: it says
     the review was asked for, and ``validated_by`` says it was done and by whom.
     A stale translation is not cleared by a signature (see :func:`needs_review`).
+    An older node with the edge to a model and no mark (imported before
+    MICRO-SMK1) is verified as a text of that model, not refused.
 
     ``auth`` — how the signer had entered (dev27, *l'accesso sul campo*):
     ``"orcid"`` or ``{"mode": "node_password", "attested_by": <node>}``,
@@ -565,6 +592,7 @@ def verify(graph: Any, node: Any, author_id: str, *,
     from .editorial import normalize_auth, now_iso, normalize_instant
     resolve_validator(graph, author_id)
     how = normalize_auth(auth)
+    _mark_older_node(graph, node)
     if not (is_ai_assisted(node) or review_requested(node)):
         raise AIValidationError(
             f"'{getattr(node, 'node_id', '?')}' waits for no verification: it is "

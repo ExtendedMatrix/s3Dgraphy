@@ -706,7 +706,8 @@ def verify(graph: Graph, node, author_id: str, *,
            at: Optional[str] = None, auth=None) -> Dict[str, Any]:
     """A person (AuthorNode with an ORCID iD) signs what waited for them: AI
     content or a requested review — ``validated_by`` + ``validated_at``. A node
-    that waits for nothing is refused.
+    that waits for nothing is refused; an older node with only the edge to a
+    model (no ``ai_assisted``) is verified as the text of that model (MICRO-SMK1).
 
     Named ``verify`` and not ``validate``: :func:`validate` is the structural
     check of a whole graph, and one name with two meanings would make
