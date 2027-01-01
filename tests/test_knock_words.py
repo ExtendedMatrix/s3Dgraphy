@@ -213,10 +213,6 @@ ciliegie ciliege | province provincie | scienza scenza | coscienza coscenza
 """
 
 
-#: three pairs the table finds that were not among the 23 of the handoff
-_NOT_IN_THE_23 = {("currant", "current"), ("gnu", "new"), ("hangar", "hanger")}
-
-
 def _groups(text):
     return [set(g.split()) for g in text.split("|") if g.split()]
 
@@ -236,9 +232,9 @@ def _key_it_heard(w):
 def test_no_homophones():
     """No two words of a list sound the same (NDF3: thyme/time, flour/flower,
     hare/hair, plane/plain, chord/cord, fur/fir, sew/sow, plumb/plum,
-    sauce/source, carat/carrot, gouge/gauge/gorge slipped past the sound key)."""
-    found = [pair for pair in _homophones_in(EN, HOMOPHONES_EN) if pair not in _NOT_IN_THE_23]
-    assert found == []
+    sauce/source, carat/carrot, gouge/gauge/gorge, currant/current, gnu/new,
+    hangar/hanger slipped past the sound key)."""
+    assert _homophones_in(EN, HOMOPHONES_EN) == []
     assert _homophones_in(IT, HOMOPHONES_IT) == []
     keys = {}
     for w in IT:

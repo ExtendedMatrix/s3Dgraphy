@@ -5,11 +5,13 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
-- **The words of the knock: 23 pairs replaced, homophones checked** (MICRO-NDF3, 1 January 2027; decision of E.D.
-  18:11). In `data/knock_words.json`, at the same index: 11 English words that sound like another word of the list
+- **The words of the knock: 26 pairs replaced, homophones checked** (MICRO-NDF3, 1 January 2027; decision of E.D.
+  18:11). In `data/knock_words.json`, at the same index: the 23 pairs read by the EMStudio chat, 11 English words that sound like another word of the list
   (thyme/time, flour/flower, hare/hair, plane/plain, chord/cord, fur/fir, sew/sow, plumb/plum, sauce/source,
   carat/carrot, gouge/gauge/gorge) and 12 pairs with a double sense, a sad tone or a bad fit beside a person's name
-  (stern, wet, doll, jester, nomad, cabbage, ditch, larva, abyss, coffer, fire, alarm), with their Italian. The test
+  (stern, wet, doll, jester, nomad, cabbage, ditch, larva, abyss, coffer, fire, alarm), with their Italian. Three more
+  homophones the new table found: currant/current, gnu/new, hangar/hanger (ribes, gnu and gruccia give way to patio,
+  leopardo/leopard, cardigan). The test
   vectors do not change (no vector uses those indices). `tests/test_knock_words.py` gains a table of English
   homophones and near-homophones and, for Italian, a key without the letters that are not heard (initial «h», the «i»
   of «cie», «gie», «scie»); it fails on the lists of NDF2. **No tool showed the words yet** (EMStudio PT192, EM Tools
