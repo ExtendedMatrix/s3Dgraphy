@@ -31,6 +31,15 @@ The verification
 ``ai_assisted`` and no ``validated_by`` is NOT VALIDATED. Marking a node again
 clears a previous verification: the new help has not been checked by anyone.
 
+A model always has beside it a person who answers for it (MICRO-SF253d, E.D.
+1 Jan 2027), and that person is the author: the one who used the tool, from the
+moment the model writes. :func:`mark_ai_assisted` with ``used_by`` signs them on a
+node the model wrote whole, with the rule of
+:func:`s3dgraphy.data_to_nodes.sign_new` (an edge only when they are not the
+author the node inherits). A node a model wrote that has no human author at all,
+neither its own nor inherited, is a defect: ``api.validate`` warns
+(``[model without a person]``, :func:`models_without_person`), nobody is invented.
+
 Who CHECKS without changing does an editorial act: ``validated_by`` +
 ``validated_at``, and does NOT become an author (this corrects MICRO-SF253c). Who
 CHANGES the text is a reviser (``revisore``), or stays an author if they are one
@@ -158,12 +167,20 @@ def touched_fields(node: Any) -> Optional[List[str]]:
 def mark_ai_assisted(graph: Any, node: Any, *, by: str,
                      model: Optional[str] = None,
                      prompt_ref: Optional[str] = None,
-                     fields: Optional[List[str]] = None) -> Dict[str, Any]:
+                     fields: Optional[List[str]] = None,
+                     used_by: Any = None) -> Dict[str, Any]:
     """Write the marker on ``node`` and clear any previous verification.
 
     ``by`` must name an ``AuthorAINode`` of ``graph`` (when a graph is given):
     the marker is the credit of a model, and crediting a person as the model
     would say the opposite of what happened.
+
+    ``used_by`` — the person who used the tool (who launched the sheet or the
+    session): the author of what the model wrote (MICRO-SF253d). On a node the
+    model wrote WHOLE (no ``fields``) they are signed with the rule of
+    :func:`s3dgraphy.data_to_nodes.sign_new`: an edge only when they are not the
+    author the node inherits. On some fields of a node that is there already the
+    author of the node stays who it is. Never a model.
     """
     from .nodes.author_node import AuthorAINode
     if not by:
@@ -174,6 +191,12 @@ def mark_ai_assisted(graph: Any, node: Any, *, by: str,
             raise AIValidationError(
                 f"'{by}' is not an AuthorAINode of this graph: ai_assisted.by "
                 f"names the model that helped")
+    if used_by is not None and graph is not None:
+        from .data_to_nodes import _author_ids
+        from .nodes.author_node import AuthorAINode as _AI
+        if any(isinstance(graph.find_node_by_id(a), _AI) for a in _author_ids(graph, used_by)):
+            raise AIValidationError(
+                "used_by names who used the tool, a person: a model is a support")
     marker: Dict[str, Any] = {"by": by}
     if model:
         marker["model"] = model
@@ -186,7 +209,33 @@ def mark_ai_assisted(graph: Any, node: Any, *, by: str,
     data.pop(AI_GENERATED_ALIAS, None)
     data.pop(VALIDATED_BY, None)
     data.pop(VALIDATED_AT, None)
+    if used_by is not None and not fields and graph is not None:
+        from .data_to_nodes import sign_new
+        sign_new(graph, node, used_by)                # the model stays in ai_assisted.by
     return marker
+
+
+def models_without_person(graph: Any) -> List[Dict[str, Any]]:
+    """The nodes a model wrote (``ai_assisted``, or a model in ``supported_by``)
+    that have no human author, neither their own nor inherited (MICRO-SF253d, E.D.
+    1 Jan 2027): a model always has beside it a person who answers for it. A
+    defect to be told, never filled in: ``[{node, name, node_type, supported_by}]``.
+    Read only."""
+    from .resolvers import authors_of
+    out = []
+    for node in getattr(graph, "nodes", []) or []:
+        if getattr(node, "node_type", None) in ("author", "author_ai"):
+            continue
+        marked = is_ai_assisted(node)
+        try:
+            said = authors_of(graph, node)
+        except Exception:                             # pragma: no cover — a node outside the rule
+            continue
+        if (marked or said["supported_by"]) and not said["authors"]:
+            out.append({"node": node.node_id, "name": getattr(node, "name", "") or node.node_id,
+                        "node_type": getattr(node, "node_type", None),
+                        "supported_by": list(said["supported_by"])})
+    return out
 
 
 def resolve_validator(graph: Any, author_id: str):

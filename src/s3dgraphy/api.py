@@ -265,6 +265,13 @@ def validate(graph: Graph) -> Dict[str, Any]:
     records = time_records(graph)
     for r in records:
         (issues if r["level"] == "error" else warnings).append(record_sentence(r))
+    # MICRO-SF253d: a model always has a person beside it who answers for it
+    from .ai_validation import models_without_person
+    for r in models_without_person(graph):
+        warnings.append(
+            f"[model without a person] '{r['name']}' ({r['node']}) was written by a "
+            f"model and has no human author, neither its own nor inherited: name the "
+            f"person who used the tool (nobody is invented)")
     warnings.extend(_dtc_warnings(graph))
     warnings.extend(_license_warnings(graph))
     warnings.extend(_camera_gps_warnings(graph))
@@ -627,15 +634,18 @@ def unvalidated_ai(graph: Graph) -> List[Dict[str, Any]]:
 def mark_ai_assisted(graph: Graph, node_id: str, *, by: str,
                      model: Optional[str] = None,
                      prompt_ref: Optional[str] = None,
-                     fields: Optional[List[str]] = None) -> Dict[str, Any]:
+                     fields: Optional[List[str]] = None,
+                     used_by: Any = None) -> Dict[str, Any]:
     """Mark a node as made with the help of the AuthorAINode ``by``; clears a
-    previous verification. Returns the marker."""
+    previous verification. ``used_by`` the person who used the tool: the author
+    of a node the model wrote whole, an edge only when not the inherited author
+    (MICRO-SF253d). Returns the marker."""
     from .ai_validation import mark_ai_assisted as _mark
     node = graph.find_node_by_id(node_id)
     if node is None:
         raise KeyError(f"no node {node_id!r}")
     return _mark(graph, node, by=by, model=model, prompt_ref=prompt_ref,
-                 fields=fields)
+                 fields=fields, used_by=used_by)
 
 
 def validate_ai(graph: Graph, node_id: str, author_id: str, *,

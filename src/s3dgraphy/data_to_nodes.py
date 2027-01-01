@@ -862,7 +862,9 @@ def _authorship(box: str) -> Move:
     created the node or changed it (MICRO-SF253c); ``ai_assisted`` keeps the text out
     of the public exports until a person checks it, and who checked it is
     ``validated_by``, an editorial act that makes nobody an author (MICRO-SF253d,
-    E.D. 1 Jan 2027). A mark of a model on a
+    E.D. 1 Jan 2027). The author of what the model wrote is the person who used the
+    tool: of a whole node its ``created_by`` (:func:`_sign_creator`), with the rule
+    of :func:`sign_new`. A mark of a model on a
     relation has no node: it is kept in a working note."""
     def move(g: Any, owner: Any, mark: Any) -> bool:
         if not isinstance(mark, dict) or mark.get("by") not in ("human", "ai"):
@@ -877,9 +879,8 @@ def _authorship(box: str) -> Move:
             written, fits = _written_by(g, owner, box)
             ai = ensure_ai_author(g, mark.get("model")).node_id if written else None
             for node, fields in written:
-                if node is owner or any(_clock(node, f) for f in CONTENT_FIELDS):
-                    if fields is None:
-                        _sign_creator(g, node)
+                if fields is None:                    # the model wrote it whole: who used the tool
+                    _sign_creator(g, node)
                 _support(g, node.node_id, [ai])
                 fits = _model_helped(g, node, fields, ai, mark) and fits
         _sign_record(g, owner)
