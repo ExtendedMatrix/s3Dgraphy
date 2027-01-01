@@ -17,6 +17,13 @@ All notable changes to **s3dgraphy** are documented here.
   `tests/test_cfp1_il_componente_fa_parte.py`.
 
 ### Added
+- **Who launched StratiMiner, from the sheet** (MICRO-SMK2, 1 January 2027; decision of E.D. 15:31). An optional
+  column `LAUNCHED_BY` in the `Authors` sheet of `em_data.xlsx`, on the row of the model (an `ID` of the sheet or an
+  ORCID iD): `UnifiedXLSXImporter` passes it as `used_by` to the mark of what that model wrote, so
+  `ai_assisted.launched_by` and an author beside the model until a person verifies. Declared in
+  `UnifiedXLSXImporter._OPTIONAL_COLUMNS`, not in the template nor in the prompt (StratiMiner is unchanged);
+  `api.em_data_columns(optional=True)` lists it, `api.write_em_data` writes it only when a row carries it. Without
+  the column everything as before. `tests/test_smk2_chi_ha_lanciato_e_unita.py`.
 - **The mark of the model on what StratiMiner imports, on the sources an AI proposed, and `em:aiLaunchedBy`**
   (MICRO-SMK1, 1 January 2027; decisions of E.D. 13:38 and 14:09). `UnifiedXLSXImporter` writes `ai_assisted`
   (`by` = the `AuthorAINode`, no `launched_by`: the sheet does not say it) on an extractor, or a property declared

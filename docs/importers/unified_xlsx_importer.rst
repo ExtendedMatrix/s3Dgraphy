@@ -191,7 +191,23 @@ Column            Meaning
 ``DISPLAY_NAME``  Human label.
 ``ORCID``         ORCID identifier (optional).
 ``AFFILIATION``   Institution (optional).
+``LAUNCHED_BY``   Optional, on the row of a model only: who
+                  launched it, an ``ID`` of this sheet
+                  (``A.01``) or an ORCID iD. Not asked of the
+                  model: written by whoever launches
+                  StratiMiner (EMStudio, EM Tools).
 ================  =====================================
+
+``LAUNCHED_BY`` (MICRO-SMK2) is not in the template nor in the
+extraction prompt: ``api.em_data_columns(optional=True)`` lists it and
+``api.write_em_data`` writes it only when a row carries it. When it is
+there, what that model wrote is marked with ``used_by`` = that person:
+``ai_assisted.launched_by`` and an author beside the model until
+somebody verifies. An ORCID the sheet has is that row's person; one it
+has not becomes an ``AuthorNode`` with that iD. A cell that names a
+model, or nobody, is ignored with a warning; so is the column on the
+row of a person. Without it, the author of what the model wrote is the
+model alone.
 
 The Authors catalog feeds the ``has_author`` resolution: per-claim
 attribution triples reference rows by ``ID``; the importer reuses one
