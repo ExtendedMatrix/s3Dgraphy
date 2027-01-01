@@ -1,0 +1,174 @@
+{
+ "version": 1,
+ "rule": "h = SHA-256(b'EM-knock-words-v1\\x00' + fingerprint); indices = the first 33 bits of h, three groups of 11 (big-endian); check = int(h[8:12], big-endian) mod 1000000, as 'ddd ddd'; words from data/knock_words.json",
+ "vectors": [
+  {
+   "label": "32 zero bytes",
+   "fingerprint_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+   "digest_hex": "87690d2d5899acc19eaef0cceb8a593b4aaf0b04758b9eb41a8bbadd3c616343",
+   "indices": [
+    1083,
+    579,
+    602
+   ],
+   "it": [
+    "forra",
+    "cremisi",
+    "lento"
+   ],
+   "en": [
+    "ravine",
+    "scarlet",
+    "slow"
+   ],
+   "check": "265 036"
+  },
+  {
+   "label": "32 bytes 0xff",
+   "fingerprint_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "digest_hex": "894de9e8d4ca02bb3606ad8566d89a14d507dc067951f73c700e28d2710f257a",
+   "indices": [
+    1098,
+    890,
+    977
+   ],
+   "it": [
+    "sequoia",
+    "silicio",
+    "occhiali"
+   ],
+   "en": [
+    "redwood",
+    "silicon",
+    "glasses"
+   ],
+   "check": "407 301"
+  },
+  {
+   "label": "bytes 0..31",
+   "fingerprint_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+   "digest_hex": "d39b117a644a653431cdb63c2dd80cd2f9e9d0fbe924e8ec21a2ea8b0a4ad9a0",
+   "indices": [
+    1692,
+    1732,
+    756
+   ],
+   "it": [
+    "tralcio",
+    "fioraio",
+    "prendere"
+   ],
+   "en": [
+    "tendril",
+    "florist",
+    "take"
+   ],
+   "check": "565 116"
+  },
+  {
+   "label": "one byte 0x00",
+   "fingerprint_hex": "00",
+   "digest_hex": "d79f49b56bf313c45557e896ac936d51fd69086897c0109b4f11dc4b2b4ff292",
+   "indices": [
+    1724,
+    2002,
+    874
+   ],
+   "it": [
+    "dingo",
+    "attrice",
+    "spirale"
+   ],
+   "en": [
+    "dingo",
+    "actress",
+    "spiral"
+   ],
+   "check": "824 534"
+  },
+  {
+   "label": "SHA-256 of 'EMStudio'",
+   "fingerprint_hex": "2de8439c870ef89bb09977528c3560079d469d16d478118e8cb7a48ccbcacd7a",
+   "digest_hex": "35cb1d230f0e69a04208c775769b127eb2f5015f52d5e46112951a52c9682ecf",
+   "indices": [
+    430,
+    711,
+    582
+   ],
+   "it": [
+    "livella",
+    "regola",
+    "smeraldo"
+   ],
+   "en": [
+    "level",
+    "rule",
+    "emerald"
+   ],
+   "check": "871 605"
+  },
+  {
+   "label": "64 bytes 0..63",
+   "fingerprint_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+   "digest_hex": "59c7b13475a5fe105e63d0dff30bfea1ba9c63070a0679ba80aeb807f2cc3df6",
+   "indices": [
+    718,
+    492,
+    616
+   ],
+   "it": [
+    "sera",
+    "cardine",
+    "fiero"
+   ],
+   "en": [
+    "evening",
+    "hinge",
+    "proud"
+   ],
+   "check": "599 839"
+  },
+  {
+   "label": "ASCII 'tufo arco ponte'",
+   "fingerprint_hex": "7475666f206172636f20706f6e7465",
+   "digest_hex": "5aa970220efcf4c20e720e0948a343a7e280512ad03a0bed316014c0f41883bc",
+   "indices": [
+    725,
+    604,
+    68
+   ],
+   "it": [
+    "estate",
+    "lieve",
+    "camino"
+   ],
+   "en": [
+    "summer",
+    "light",
+    "chimney"
+   ],
+   "check": "355 721"
+  },
+  {
+   "label": "16 bytes 0xa5",
+   "fingerprint_hex": "a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5",
+   "digest_hex": "c7217e96da38ff5c501dc7847d5e594c82480d34ef5f36d601c2f6c76056fb06",
+   "indices": [
+    1593,
+    95,
+    1325
+   ],
+   "it": [
+    "pagaia",
+    "deserto",
+    "soffiare"
+   ],
+   "en": [
+    "paddle",
+    "desert",
+    "blow"
+   ],
+   "check": "128 900"
+  }
+ ]
+}

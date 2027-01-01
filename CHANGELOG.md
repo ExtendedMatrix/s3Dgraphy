@@ -5,6 +5,21 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **An EMStudio announces itself on the local network, Blender finds it, and both show the same three words**
+  (MICRO-NDF2, 1 January 2027; for the knock of EMStudio PT191 and EM Tools EMT-BUSSA). **Added**:
+  `tools.emstudio_finder` — its own service type `_emstudio._tcp`, apart from the nodes' `_stratigraph._tcp`;
+  `announce_emstudio(name, port, version=…)` with `dns-sd -R` (macOS), `avahi-publish` (Linux) or, elsewhere, a
+  standard-library mDNS responder (PTR/SRV/TXT/A, TTL 20 s, goodbye at stop); the tool runs under a small shell that
+  stops it when the caller's pipe closes, so it ends with `stop()`, at exit and when the caller is killed (`kill -9`);
+  the announcement carries only the computer's name, address, port and `version=`; `find_emstudios()` →
+  `{how, found: [{name, host, address, port, version}], note}` by `dns-sd`, `avahi-browse` or the mDNS question of
+  NDF1. `tools.knock_words` — `three_words(fingerprint, lang)`: SHA-256 with the domain `EM-knock-words-v1`, three
+  11-bit indices into `data/knock_words.json` (2048 Italian and 2048 English words, 3–8 letters, the same index the
+  same thing in both languages, distinct by a rough sound key) and a six-digit check number «ddd ddd» for two screens
+  in different languages; test vectors in `data/knock_words_vectors.json`. **Changed** in `tools.node_finder`:
+  `parse_dns_sd(…, service=)`, `resolve_dns_sd_raw(…)`, `browse_mdns(…, raw=True)` (host, port, txt), the old calls
+  unchanged. `tests/test_emstudio_finder.py` (live proof between two processes with `EM_LIVE_MDNS=1`),
+  `tests/test_knock_words.py`.
 - **The node finder says the kind, and browses on Windows too** (MICRO-NDF1, 1 January 2027; `tools.node_finder`).
   **Added**: every row says `kind` (personal · field · institutional · node), `parent` and `manager`, read from the
   node's card `GET {base}/v1/node` (`parent`, `managed_by`; empty strings when the card is silent or the node is off),

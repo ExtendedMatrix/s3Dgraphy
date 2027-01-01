@@ -143,11 +143,12 @@ def probe(base: str, *, timeout: float = 2.0,
     return out
 
 
-def parse_dns_sd(text: str) -> List[Dict[str, str]]:
-    """The instances of ``dns-sd -B _stratigraph._tcp`` output (macOS)."""
+def parse_dns_sd(text: str, service: str = SERVICE) -> List[Dict[str, str]]:
+    """The instances of ``dns-sd -B _stratigraph._tcp`` output (macOS);
+    ``service`` is another type to read (``_emstudio._tcp``, MICRO-NDF2)."""
     out = []
     for line in text.splitlines():
-        m = re.match(r"^\S+\s+Add\s+\S+\s+\S+\s+(\S+)\.\s+" + re.escape(SERVICE) + r"\.\s+(.+)$",
+        m = re.match(r"^\S+\s+Add\s+\S+\s+\S+\s+(\S+)\.\s+" + re.escape(service) + r"\.\s+(.+)$",
                      line.strip())
         if m:
             out.append({"domain": m.group(1), "name": m.group(2).strip()})
@@ -329,14 +330,15 @@ class _UdpMdns:
 
 
 def browse_mdns(timeout: float = 3.0, *, transport: Optional[Any] = None,
-                service: str = SERVICE) -> Dict[str, Any]:
+                service: str = SERVICE, raw: bool = False) -> Dict[str, Any]:
     """The nodes that announce ``service``, asked with the standard library.
 
     → ``{how: "mdns", found: [{name, url, address?}], note}``. The window lasts
     ``timeout`` seconds; an instance whose SRV did not come with the PTR is
     asked again (SRV, TXT), its host's address once more (A). ``transport``
     replaces the network (tests): ``send(bytes)``, ``recv(wait) -> bytes|None``.
-    Nothing raises out of here: a failure is a ``note``."""
+    Nothing raises out of here: a failure is a ``note``. With ``raw`` every
+    row also says ``host``, ``port`` and ``txt`` (the list of ``key=value``)."""
     svc = _labels(service) + ("local",)
     svc_key = tuple(x.lower() for x in svc)
     instances: Dict[Tuple[str, ...], Dict[str, Any]] = {}   # full labels → what we know
@@ -413,6 +415,8 @@ def browse_mdns(timeout: float = 3.0, *, transport: Optional[Any] = None,
         addr = addresses.get(tuple(x.lower() for x in srv["target"]))
         if addr:
             row["address"] = addr
+        if raw:
+            row.update(host=host, port=srv["port"], txt=list(inst.get("txt") or []))
         found.append(row)
     return {"how": "mdns", "found": found, "note": note}
 
@@ -462,24 +466,33 @@ def browse_lan(timeout: float = 3.0, *, tool: Optional[str] = None,
                     "network cannot be browsed from here (type the address)"}
 
 
-def resolve_dns_sd(name: str, *, timeout: float = 3.0,
-                   runner: Optional[Callable[..., Any]] = None) -> Optional[str]:
-    """``dns-sd -L <name>`` → ``<scheme>://<host>:<port><path>`` (:func:`url_of`;
-    the TXT record is the line after «can be reached at»), or None."""
+def resolve_dns_sd_raw(name: str, *, service: str = SERVICE, timeout: float = 3.0,
+                       runner: Optional[Callable[..., Any]] = None) -> Optional[Tuple[str, str, str]]:
+    """``dns-sd -L <name> <service>`` → ``(host, port, txt)``, or None. The TXT
+    record is the line after «can be reached at» (MICRO-NDF2: shared with the
+    EMStudio finder)."""
     run = runner or subprocess.run
     try:
-        done = run(["dns-sd", "-L", name, SERVICE, "local."], capture_output=True, text=True,
+        done = run(["dns-sd", "-L", name, service, "local."], capture_output=True, text=True,
                    timeout=timeout)
         text = done.stdout
     except subprocess.TimeoutExpired as exc:
         text = exc.stdout.decode() if isinstance(exc.stdout, bytes) else (exc.stdout or "")
     except Exception:  # noqa: BLE001
         return None
-    m = re.search(r"can be reached at (\S+?)\.?:(\d+)[^\n]*\n?([^\n]*)", text)
+    m = re.search(r"can be reached at (\S+?)\.?:(\d+)[^\n]*\n?([^\n]*)", text or "")
     if not m:
         return None
     txt = m.group(3) if "=" in m.group(3) and "can be reached" not in m.group(3) else ""
-    return url_of(m.group(1), m.group(2), txt)
+    return m.group(1), m.group(2), txt
+
+
+def resolve_dns_sd(name: str, *, timeout: float = 3.0,
+                   runner: Optional[Callable[..., Any]] = None) -> Optional[str]:
+    """``dns-sd -L <name>`` → ``<scheme>://<host>:<port><path>`` (:func:`url_of`;
+    the TXT record is the line after «can be reached at»), or None."""
+    got = resolve_dns_sd_raw(name, timeout=timeout, runner=runner)
+    return url_of(*got) if got else None
 
 
 def _with_card_keys(row: Dict[str, Any]) -> Dict[str, Any]:
