@@ -5,6 +5,17 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The node finder says the kind, and browses on Windows too** (MICRO-NDF1, 1 January 2027; `tools.node_finder`).
+  **Added**: every row says `kind` (personal · field · institutional · node), `parent` and `manager`, read from the
+  node's card `GET {base}/v1/node` (`parent`, `managed_by`; empty strings when the card is silent or the node is off),
+  and `title`, the name the node gives itself. `suggestion_key` gains `field` («In questa rete c'è un nodo da campo:
+  {name}…»), chosen when a field node answers on the local network and no node runs on this computer. `browse_mdns`:
+  one mDNS question with the standard library only (224.0.0.251:5353, PTR → SRV/TXT/A, answered to our own port),
+  used by `browse_lan` when neither `dns-sd` nor `avahi-browse` is there, with `how: "mdns"`; bounded lengths,
+  backward-only compression pointers, a malformed packet dropped whole, no exception out. **Changed**: every node is
+  probed at once and each probe stays within its `timeout` (six saved nodes that are off: 24.1 s → 2.0 s with
+  `timeout=2`); `dns-sd` resolves a name once, not once per interface. `browse_lan` answers `how: "none"` no more
+  when both tools are missing. `tests/test_node_finder.py`.
 - **Who launched the model, registered apart** (MICRO-SF253g, decisions of E.D., 1 January 2027, 12:32; docs
   `docs/data-to-nodes.md`; corrects MICRO-SF253f below). **Added**: `launched_by`, in the mark `authorship.<box>` of a
   room (an author id or an ORCID iD) and in `ai_assisted.launched_by` (written by `mark_ai_assisted(used_by=)`; declared
