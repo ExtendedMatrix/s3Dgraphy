@@ -1,6 +1,6 @@
-"""MICRO-SF253c (E.D., 30 Dec 2026, 10:35) · a model is a SUPPORT, never an author:
-the author of the text it wrote is the person who holds for the node (who checks
-it becomes a coauthor beside them: MICRO-SF253e, 1 Jan 2027). The D7 of 29 and 30 December 2026 with the act in
+"""MICRO-SF253c (E.D., 30 Dec 2026, 10:35) · a model is a SUPPORT of a text a person
+has verified (MICRO-SF253f, 1 Jan 2027: before the check the model is its author,
+beside who launched it; who checks becomes a coauthor: MICRO-SF253e). The D7 of 29 and 30 December 2026 with the act in
 ``software`` are corrected, and the file saved after it is a new version."""
 import json
 
@@ -28,12 +28,12 @@ def _by_a_model(**more):
 @pytest.mark.parametrize("unit_by, author", [(GEN, GEN), (ADA, ADA)])
 def test_the_author_of_an_unchecked_text_is_the_person_who_holds(unit_by, author):
     g = _converted(_room(unit_by=unit_by, n=2, box0=QWEN, box1={"by": "human"}))
-    said = D.authors_of(g, "P0")
-    assert _authors(g, "P0") == {author} and said["explicit"] == [] and said["revisers"] == []
-    assert _support(g, "P0") == [MODEL] and _support(g, "P1") == _support(g, "US1") == []
+    said = D.authors_of(g, "P0")                      # MICRO-SF253f: before the check, the model
+    assert _authors(g, "P0") == {MODEL, author} and said["unverified"] and said["revisers"] == []
+    assert _support(g, "P0") == _support(g, "P1") == _support(g, "US1") == []
     assert is_unvalidated_ai(g.find_node_by_id("P0"))
     assert export_view(g)[0].find_node_by_id("P0") is None
-    assert MODEL not in resolve(g, g.find_node_by_id("P0"), get_rule("author"))
+    assert MODEL in resolve(g, g.find_node_by_id("P0"), get_rule("author"))
 
 
 def test_an_explicit_author_holds_beside_the_support_whatever_role_the_file_wrote():
@@ -60,7 +60,7 @@ def test_the_marker_alone_says_the_support():
     g = _load(_room(n=1))
     ai = D.ensure_ai_author(g, MODEL).node_id
     api.mark_ai_assisted(g, "P0", by=ai)
-    assert _arcs(g) == {} and _support(g, "P0") == [MODEL]
+    assert _arcs(g) == {} and _authors(g, "P0") == {MODEL} and _support(g, "P0") == []
 
 
 def test_who_writes_with_a_model_writes_a_support():
@@ -77,7 +77,7 @@ def test_who_writes_with_a_model_writes_a_support():
 # ── 2 · who checks (MICRO-SF253e: validated_by and a coauthor) ───────────────
 
 @pytest.mark.parametrize("sign", [api.validate_ai, api.verify])
-@pytest.mark.parametrize("who, arcs, authors", [(GEN, {MODEL}, {GEN}), (BRU, {MODEL, GEN, BRU}, {GEN, BRU})])
+@pytest.mark.parametrize("who, arcs, authors", [(GEN, {MODEL, GEN}, {GEN}), (BRU, {MODEL, GEN, BRU}, {GEN, BRU})])
 def test_who_checks_is_a_coauthor_and_the_edge_only_when_different(sign, who, arcs, authors):
     g = _by_a_model()
     person = D.ensure_author(g, who, "Bru").node_id
@@ -91,7 +91,7 @@ def test_who_checks_is_a_coauthor_and_the_edge_only_when_different(sign, who, ar
     assert _authors(again, "P0") == authors and _support(again, "P0") == [MODEL]
 
 
-@pytest.mark.parametrize("who, arcs", [(GEN, {MODEL}), (BRU, {MODEL, GEN, BRU})])
+@pytest.mark.parametrize("who, arcs", [(GEN, {MODEL, GEN}), (BRU, {MODEL, GEN, BRU})])
 def test_the_conversion_says_the_same(who, arcs):
     g = _by_a_model(validated_by=who, validated_at=DAY.format(4))
     assert _arcs(g) == {"P0": arcs} and _support(g, "P0") == [MODEL]
@@ -135,12 +135,13 @@ def test_the_rdf_does_not_attribute_the_node_to_a_model(tmp_path):
     from s3dgraphy.importer.rdf_importer import RDFImporter
     g = _by_a_model()
     D.sign_new(g, "US1", ADA)
-    ai = D.authors_of(g, "P0")["supported_by"][0]
+    ai = D.authors_of(g, "P0")["authors"][0]                       # not verified: the model
     out = RDFExporter(str(tmp_path / "g.ttl"), mode="round_trip").export_single_graph(g)
     said = {str(o) for o in Graph().parse(out).objects(None, URIRef("http://www.w3.org/ns/prov#wasAttributedTo"))}
     assert said and not any(ai in o for o in said)
     back = RDFImporter().parse(out)[0]
-    assert D.authors_of(back, "P0")["supported_by"] == [ai]        # em:aiAssistedBy says it
+    said = D.authors_of(back, "P0")                                 # em:aiAssistedBy says it
+    assert said["authors"][0] == ai and said["unverified"]
 
 
 def test_the_graphml_keeps_the_model_as_a_model():
@@ -148,8 +149,8 @@ def test_the_graphml_keeps_the_model_as_a_model():
     back = api.graphml_to_graph(api.graph_to_graphml(g))
     back = back[0] if isinstance(back, tuple) else back
     p = next(n for n in back.nodes if n.node_type == "property" and _edges(back, n.node_id))
-    assert [n.split()[-1] for n in _support(back, p.node_id)] == [MODEL]
-    assert D.authors_of(back, p.node_id)["explicit"] == []
+    assert [n.split()[-1] for n in _support(back, p.node_id)] == [MODEL]      # GraphML drops ai_assisted
+    assert all(back.find_node_by_id(a).node_type == "author" for a in D.authors_of(back, p.node_id)["explicit"])
 
 
 def test_the_other_readers_do_not_name_a_model_as_the_author():
@@ -159,9 +160,10 @@ def test_the_other_readers_do_not_name_a_model_as_the_author():
     from s3dgraphy.transforms.compact import compact_propagative_metadata
     g = _by_a_model()
     p = g.find_node_by_id("P0")
-    assert D.author_name(g, p) is None and _author_of(g, p) is None
-    assert "authors" not in _collect("P0", {n.node_id: n for n in g.nodes}, g.edges)
-    ai = D.authors_of(g, "P0")["supported_by"][0]
+    assert D.author_name(g, p) == "Gen"               # who launched it (created_by), a person
+    assert MODEL not in str(_author_of(g, p))
+    assert MODEL not in str(_collect("P0", {n.node_id: n for n in g.nodes}, g.edges).get("authors"))
+    ai = D.ensure_ai_author(g, MODEL).node_id
     D.sign_new(g, "US1", ai)
     D.set_author(g, "US1", GEN)
     g.add_node(EpochNode("E1", "I", 0, 1))

@@ -18,10 +18,12 @@ The marker, in ``data`` of any node
 * ``fields`` — the fields the AI touched, in the CRDT's field vocabulary
   (``name``, ``description``, ``data.<key>``). ABSENT means the whole node.
 
-The node's author is a person, the one who holds for it (explicit or inherited:
-:func:`s3dgraphy.resolvers.authors_of`). The model is a SUPPORT, in
-``supported_by`` of the same answer, never an author (MICRO-SF253c, E.D. 30 Dec
-2026): responsibility is human.
+Before and after the verification (MICRO-SF253f, E.D. 1 Jan 2027, 09:10;
+corrects MICRO-SF253c/d/e): BEFORE, the author of what a model wrote is the
+model (its AuthorAINode), and the text is «not verified»; the general author, or
+the author inherited, does not cover it: for that node the inheritance stops.
+AFTER a person verifies, the authors are persons and the model passes to
+``supported_by`` (:func:`s3dgraphy.resolvers.authors_of`, key ``unverified``).
 
 The verification
 ----------------
@@ -31,22 +33,19 @@ The verification
 ``ai_assisted`` and no ``validated_by`` is NOT VALIDATED. Marking a node again
 clears a previous verification: the new help has not been checked by anyone.
 
-A model always has beside it a person who answers for it (MICRO-SF253d, E.D.
-1 Jan 2027), and that person is the author: the one who used the tool, from the
-moment the model writes. :func:`mark_ai_assisted` with ``used_by`` signs them on a
-node the model wrote whole, with the rule of
-:func:`s3dgraphy.data_to_nodes.sign_new` (an edge only when they are not the
-author the node inherits). A node a model wrote that has no human author at all,
-neither its own nor inherited, is a defect: ``api.validate`` warns
-(``[model without a person]``, :func:`models_without_person`), nobody is invented.
+Who LAUNCHED the model, when a person did, is an author too, beside it:
+:func:`mark_ai_assisted` with ``used_by`` signs them on a node the model wrote
+whole, or on a property, with :func:`s3dgraphy.data_to_nodes.sign_new`. When an
+automatic process launched it there is no person: the software of the D7 keeps
+the trace, the author is the model alone, and that is no defect: ``api.validate``
+gives an information ``[not verified]`` (:func:`models_without_person`).
 
-Who CHECKS becomes ``validated_by`` + ``validated_at`` AND a coauthor of the node
-checked (MICRO-SF253e, E.D. 1 Jan 2027, 08:35; corrects MICRO-SF253d): a model
-answers for nothing, a person does. :func:`validate_node` and :func:`verify` write
-``has_author`` (role ``author``) to them unless they are an author of the node
-already (:func:`s3dgraphy.data_to_nodes.sign_check`), beside who holds for it. Who
-CHANGES the text is a reviser (``revisore``), or stays an author if they are one
-already (:func:`s3dgraphy.data_to_nodes.add_reviser`).
+Who CHECKS becomes ``validated_by`` + ``validated_at`` AND an author, or a
+coauthor beside who launched it, of the node checked only (MICRO-SF253e):
+:func:`validate_node` and :func:`verify` write ``has_author`` (role ``author``)
+unless they are an author already (:func:`s3dgraphy.data_to_nodes.sign_check`).
+Who CHANGES the text without checking is a reviser (``revisore``), or stays an
+author if they are one already (:func:`s3dgraphy.data_to_nodes.add_reviser`).
 
 Node or field
 -------------
@@ -212,32 +211,36 @@ def mark_ai_assisted(graph: Any, node: Any, *, by: str,
     data.pop(AI_GENERATED_ALIAS, None)
     data.pop(VALIDATED_BY, None)
     data.pop(VALIDATED_AT, None)
-    if used_by is not None and not fields and graph is not None:
+    if used_by is not None and graph is not None and (
+            not fields or getattr(node, "node_type", None) == "property"):
         from .data_to_nodes import sign_new
-        sign_new(graph, node, used_by)                # the model stays in ai_assisted.by
+        sign_new(graph, node, used_by)                # beside the model, in ai_assisted.by
     return marker
 
 
 def models_without_person(graph: Any) -> List[Dict[str, Any]]:
-    """The nodes a model wrote (``ai_assisted``, or a model in ``supported_by``)
-    that have no human author, neither their own nor inherited (MICRO-SF253d, E.D.
-    1 Jan 2027): a model always has beside it a person who answers for it. A
-    defect to be told, never filled in: ``[{node, name, node_type, supported_by}]``.
+    """The nodes whose only authors are models: a model wrote them, nobody has
+    verified them, and no person launched it, an automatic process did
+    (MICRO-SF253f, E.D. 1 Jan 2027, 09:10). Not a defect: the author is the model
+    until a person verifies, and the software of the D7 keeps the trace of the
+    program. An information «not verified»: ``[{node, name, node_type, models}]``.
     Read only."""
     from .resolvers import authors_of
+    from .resolvers.builtin_rules import unverified_models
     out = []
     for node in getattr(graph, "nodes", []) or []:
         if getattr(node, "node_type", None) in ("author", "author_ai"):
             continue
-        marked = is_ai_assisted(node)
+        models = unverified_models(graph, node)
+        if not models:
+            continue
         try:
             said = authors_of(graph, node)
         except Exception:                             # pragma: no cover — a node outside the rule
             continue
-        if (marked or said["supported_by"]) and not said["authors"]:
+        if set(said["authors"]) <= set(models):
             out.append({"node": node.node_id, "name": getattr(node, "name", "") or node.node_id,
-                        "node_type": getattr(node, "node_type", None),
-                        "supported_by": list(said["supported_by"])})
+                        "node_type": getattr(node, "node_type", None), "models": list(models)})
     return out
 
 

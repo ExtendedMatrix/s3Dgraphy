@@ -258,7 +258,7 @@ def _public(g):
 
 def test_a_model_is_always_written_and_its_text_stays_out_until_checked():
     g = _converted(_room(n=2, box0=QWEN, box1={"by": "human"}))
-    assert _arcs(g) == {"P0": {"qwen3-8b"}}
+    assert _arcs(g) == {"P0": {"qwen3-8b", GEN}}       # who launched it (created_by): MICRO-SF253f
     assert _public(g).find_node_by_id("P0") is None and _public(g).find_node_by_id("P1") is not None
 
 
@@ -288,7 +288,7 @@ def test_who_checks_is_validated_by_and_the_model_stays():
 def test_a_model_that_changes_the_property_of_a_person_is_a_support():
     room = _room(n=2, box0=QWEN)
     _node(room, "P0")["data"]["field_clocks"] = _clocks(BRU, 2, "description")   # the hand it wrote with
-    assert _arcs(_converted(room)) == {"P0": {"qwen3-8b"}}
+    assert _arcs(_converted(room)) == {"P0": {"qwen3-8b", GEN}}    # its creator beside the model (SF253f)
 
 
 def test_a_model_that_changes_what_is_of_a_book_leaves_it_of_the_book():
@@ -335,7 +335,7 @@ def test_a_box_that_rewrites_the_property_of_another_is_found():
     _node(room, "US1")["data"]["field_clocks"] = _clocks(BRU, 2, "data.authorship.interpretazione")
     _node(room, "P0")["data"]["field_clocks"] = _clocks(BRU, 2, "description")
     g = _converted(room)
-    assert _arcs(g) == {"P0": {"qwen3-8b"}} and _public(g).find_node_by_id("P0") is None
+    assert _arcs(g) == {"P0": {"qwen3-8b", GEN}} and _public(g).find_node_by_id("P0") is None
 
 
 def test_an_unchecked_text_is_not_checked_by_the_check_of_another():

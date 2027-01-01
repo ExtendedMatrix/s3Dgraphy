@@ -3,8 +3,9 @@ who answers for it, and that person is the author: who used the tool, from the
 moment the model writes, with the rule of ``sign_new``. Who checks without
 changing does an editorial act (``validated_by``); on a field of the unit it
 makes no author (MICRO-SF253e: on a property or a whole node, a coauthor);
-who changes the text is a reviser. A node a model wrote with no human author at
-all is a warning, nobody is invented."""
+who changes the text is a reviser. MICRO-SF253f: before the check the model is
+an author of what it wrote, beside who launched it; with no person, an
+information «not verified», not a warning."""
 import pytest
 
 from s3dgraphy import api, data_to_nodes as D
@@ -45,8 +46,9 @@ def test_the_same_through_the_api_with_who_used_the_tool():
     ai = D.ensure_ai_author(g, MODEL).node_id
     api.mark_ai_assisted(g, "US1", by=ai, fields=["description"], used_by=GEN)
     api.mark_ai_assisted(g, "P0", by=ai, used_by=GEN)             # whole node, the inherited author
-    assert _arcs(g) == {} and _authors(g, "US1") == _authors(g, "P0") == {GEN}
-    assert _support(g, "US1") == _support(g, "P0") == [MODEL]
+    assert _arcs(g) == {"P0": {GEN}}                  # MICRO-SF253f: nobody above covers P0
+    assert _authors(g, "US1") == {GEN} and _authors(g, "P0") == {MODEL, GEN}
+    assert _support(g, "US1") == [MODEL] and _support(g, "P0") == []
 
 
 # ── 2 · Bruno checks a field of the unit (MICRO-SF253e: no coauthor on the unit) ─
@@ -79,13 +81,13 @@ def test_who_used_the_tool_is_the_author_of_the_node_the_model_created():
     g.add_node(PropertyNode("P9", name="q9", property_type="q9", value="v"))
     g.add_edge("US1_P9", "US1", "P9", "has_property")
     api.mark_ai_assisted(g, "P9", by=ai, used_by=_bruno(g))
-    assert _arcs(g) == {"P9": {BRU}} and _authors(g, "P9") == {BRU} and _support(g, "P9") == [MODEL]
+    assert _arcs(g) == {"P9": {BRU}} and _authors(g, "P9") == {MODEL, BRU} and _support(g, "P9") == []
     assert _authors(g, "US1") == {GEN}
 
 
 def test_the_conversion_says_the_same_with_created_by():
     g = _converted(_room(n=2, props_by=BRU, box0=QWEN, box1={"by": "human"}))
-    assert _authors(g, "P0") == {BRU} and _support(g, "P0") == [MODEL]
+    assert _authors(g, "P0") == {MODEL, BRU} and _support(g, "P0") == []
     assert BRU in _arcs(g)["P0"] and _authors(g, "US1") == {GEN}
 
 
@@ -96,18 +98,22 @@ def test_who_used_the_tool_is_never_a_model():
         api.mark_ai_assisted(g, "P0", by=ai, used_by=ai)
 
 
-# ── 5 · a node written by a model with no human author ───────────────────────
+# ── 5 · a node written by a model no person launched (MICRO-SF253f) ─────────
 
-def test_a_model_without_a_person_is_a_warning_and_nobody_is_invented():
+def test_a_model_without_a_person_is_its_author_and_an_information_not_a_warning():
     g = _converted(_room(unit_by="", n=2, general=None, box0=QWEN, box1={"by": "human"}))
-    assert _authors(g, "P0") == set() and _support(g, "P0") == [MODEL]
+    assert _authors(g, "P0") == {MODEL} and _support(g, "P0") == []
     assert [r["node"] for r in models_without_person(g)] == ["P0"]
-    said = [w for w in api.validate(g)["warnings"] if w.startswith("[model without a person]")]
+    report = api.validate(g)
+    assert not [w for w in report["warnings"] if "model without a person" in w]
+    said = [w for w in report["info"] if w.startswith("[not verified]")]
     assert len(said) == 1 and "(P0)" in said[0]
     assert g.get_nodes_by_type("author") == []
 
 
-def test_the_warning_goes_when_the_person_is_named():
+def test_the_information_goes_when_a_person_verifies():
     g = _converted(_room(unit_by="", n=2, general=None, box0=QWEN, box1={"by": "human"}))
-    D.set_author(g, "US1", BRU)
-    assert models_without_person(g) == [] and _authors(g, "P0") == {BRU}
+    D.set_author(g, "US1", BRU)                       # an author above does not cover it
+    assert [r["node"] for r in models_without_person(g)] == ["P0"]
+    api.validate_ai(g, "P0", _bruno(g), at=DAY.format(5))
+    assert models_without_person(g) == [] and _authors(g, "P0") == {BRU} and _support(g, "P0") == [MODEL]

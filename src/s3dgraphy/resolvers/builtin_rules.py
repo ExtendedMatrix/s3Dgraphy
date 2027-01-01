@@ -382,6 +382,28 @@ def _supports(graph, origin):
     return list(dict.fromkeys(a.node_id for a in said if a is not None and is_model(a)))
 
 
+def unverified_models(graph, node):
+    """The models that are the authors of ``node`` because nobody has verified what
+    they wrote (MICRO-SF253f, E.D. 1 Jan 2027, 09:10): the node is ``ai_assisted``
+    without ``validated_by``, and the model wrote it whole or it is a property (its
+    text is the node). There the inheritance stops: the general author, or the
+    author of the unit, does not cover a text of a model nobody has verified. Some
+    fields of another node (the description kept on the unit) leave the node to
+    who holds for it. → the ids of the models, or an empty list."""
+    from ..ai_validation import is_validated
+    return [] if is_validated(node) or not is_model_text(node) else _supports(graph, node)
+
+
+def is_model_text(node):
+    """A text a model wrote, checked or not: the node is ``ai_assisted`` and the
+    model wrote it whole, or it is a property (its text is the node). Who holds
+    for it is who launched the model and who checked it, never an author above
+    (MICRO-SF253f)."""
+    from ..ai_validation import is_ai_assisted, touched_fields
+    return is_ai_assisted(node) and (touched_fields(node) is None
+                                     or getattr(node, "node_type", None) == "property")
+
+
 def _graph_authors(graph):
     """The general authors of the graph: the AuthorNode members of the
     graph-scope PDG (DP-65), never a model. MIG1-A clean cut:
@@ -399,7 +421,10 @@ def _join_authors(authors):
 def _author_level(graph, node):
     """The authors of a node, or of an epoch, as text."""
     attrs = getattr(node, "attributes", None) or {}
-    return attrs.get("author") or _join_authors(_explicit_authors(graph, node))
+    if attrs.get("author"):
+        return attrs["author"]
+    models = [graph.find_node_by_id(m) for m in unverified_models(graph, node)]
+    return _join_authors([*models, *(_explicit_authors(graph, node) or ())])
 
 
 def _graph_scope_members(graph, target_cls_name):
@@ -457,11 +482,15 @@ def authors_of(graph, node):
       inherited, else the inherited;
     * ``revisers`` — who changed its content (role ``revisore``): apart, never
       inherited, never in the place of an author;
-    * ``supported_by`` — the models that helped (MICRO-SF253c, E.D. 30 Dec 2026):
-      a model is a support and never an author, nor a reviser. The author of a
-      text a model wrote is the person who holds for the node; while the node is
-      ``ai_assisted`` without ``validated_by``, it waits to be checked. Apart and
-      never inherited, as the revisers.
+    * ``supported_by`` — the models that helped a text a person has verified
+      (MICRO-SF253c; MICRO-SF253f, E.D. 1 Jan 2027, 09:10): after the verification
+      the authors are persons and the model is a support, never a reviser. Apart
+      and never inherited, as the revisers;
+    * ``unverified`` — True while a model is an author (:func:`unverified_models`):
+      BEFORE the verification the author of what a model wrote is the model, in
+      ``authors`` beside the persons written on the node (who launched it), and
+      the inheritance stops there: ``inherited`` is empty, nobody above covers
+      it. ``supported_by`` is empty then: the model is among the authors.
 
     Accepts a node or an id. Read only."""
     from .provenance import LiveEdgeIndex, resolve_provenance
@@ -477,10 +506,15 @@ def authors_of(graph, node):
         id="authors_above", node_getter=above, swimlane_getter=above,
         graph_getter=_graph_authors), index=LiveEdgeIndex(graph))
     explicit = [a.node_id for a in _explicit_authors(graph, node) or ()]
+    revisers = [a.node_id for a in _revisers(graph, node) or ()]
+    models = unverified_models(graph, node)
+    if models:                                        # the model's, until a person verifies
+        return {"authors": models + explicit, "explicit": explicit, "inherited": [],
+                "revisers": revisers, "supported_by": [], "unverified": True,
+                "level": "node", "origin": nid, "chain": [nid]}
     inherited = [a.node_id for a in said["value"] or ()]
     return {"authors": explicit or inherited, "explicit": explicit, "inherited": inherited,
-            "revisers": [a.node_id for a in _revisers(graph, node) or ()],
-            "supported_by": _supports(graph, node),
+            "revisers": revisers, "supported_by": _supports(graph, node), "unverified": False,
             "level": said["level"], "origin": said["origin"], "chain": said["chain"]}
 
 

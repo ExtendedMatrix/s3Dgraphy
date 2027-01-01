@@ -311,16 +311,20 @@ def _persons(graph: Any, ids: Iterable[str]) -> List[str]:
 
 def sign_new(graph: Any, node: Any, who: Any, *, role: Optional[str] = None) -> List[str]:
     """Who CREATED this node (MICRO-SF253b, E.D. 30 Dec 2026): ``has_author`` only
-    when it is not who the node inherits already. A model always, and as a support:
+    when it is not who the node inherits already; on a text of a model, who
+    launched it always (MICRO-SF253f: there the inheritance stops). A model always, and as a support:
     the author stays the person who holds for the node (MICRO-SF253c). To be called
     when the node has its place: a property inherits from its unit once the unit
     ``has_property`` it. → the ids of the authors that hold now."""
+    from .resolvers.builtin_rules import is_model_text
     node = _node_of(graph, node)
     found, said = _support(graph, node.node_id, _author_ids(graph, who)), authors_of(graph, node)
-    known, new = set(_persons(graph, said["authors"])), set(_persons(graph, found))
-    if found and (new - known if said["explicit"] else new != known):
+    own = said["explicit"] or is_model_text(node)     # a text of a model: nobody above covers it
+    known = set(_persons(graph, said["explicit"] if is_model_text(node) else said["authors"]))
+    new = set(_persons(graph, found))
+    if found and (new - known if own else new != known):
         for aid, one in zip(found, _persons(graph, found)):
-            if one not in known or not said["explicit"]:
+            if one not in known or not own:
                 _attribute(graph, node.node_id, aid, role)
     return authors_of(graph, node)["authors"]
 
@@ -331,8 +335,11 @@ def sign_check(graph: Any, node: Any, who: Any) -> List[str]:
     for nothing, a person does. ``has_author`` with the role ``author``, only when
     they are not an author of the node already, explicit or inherited. Who holds
     for the node stays beside them: an explicit edge takes the place of the
-    inherited author, so the inherited persons are written too, and who launched
-    the model and who checked are coauthors. The model stays, a support.
+    inherited author, so the inherited persons are written too, except on a text
+    of a model (MICRO-SF253f, E.D. 1 Jan 2027, 09:10): there the inheritance had
+    stopped, the authors were the model and who launched it (an edge already), and
+    after the check they are who launched it and who checked. The model passes to
+    ``supported_by``.
 
     Only the node checked: a node the model wrote whole, or a property (its text
     is the node). When the model wrote only some fields of another node (the
@@ -341,7 +348,7 @@ def sign_check(graph: Any, node: Any, who: Any) -> List[str]:
     written and ``validated_by`` says who checked. A node that admits no author is
     left alone. → the authors now."""
     from .graph import Graph
-    from .ai_validation import touched_fields
+    from .ai_validation import is_ai_assisted, touched_fields
     node = _node_of(graph, node)
     found = [a for a in _author_ids(graph, who) if not _is_model(graph, a)]
     said = authors_of(graph, node)
@@ -350,7 +357,7 @@ def sign_check(graph: Any, node: Any, who: Any) -> List[str]:
         return said["authors"]
     if touched_fields(node) is not None and node.node_type != "property":
         return said["authors"]
-    if not said["explicit"]:
+    if not said["explicit"] and not is_ai_assisted(node):
         for aid in said["inherited"]:
             _attribute(graph, node.node_id, aid, ROLE_AUTHOR)
     for aid in found:
@@ -912,10 +919,10 @@ def _authorship(box: str) -> Move:
             written, fits = _written_by(g, owner, box)
             ai = ensure_ai_author(g, mark.get("model")).node_id if written else None
             for node, fields in written:
-                if fields is None:                    # the model wrote it whole: who used the tool
-                    _sign_creator(g, node)
                 _support(g, node.node_id, [ai])
                 fits = _model_helped(g, node, fields, ai, mark) and fits
+                if fields is None:                    # the model wrote it whole: who used the tool,
+                    _sign_creator(g, node)            # once marked, where nobody above covers it
                 if not _empty(mark.get("validated_by")):
                     sign_check(g, node, mark["validated_by"])
         _sign_record(g, owner)

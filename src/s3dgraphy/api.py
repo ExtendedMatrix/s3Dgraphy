@@ -265,13 +265,13 @@ def validate(graph: Graph) -> Dict[str, Any]:
     records = time_records(graph)
     for r in records:
         (issues if r["level"] == "error" else warnings).append(record_sentence(r))
-    # MICRO-SF253d: a model always has a person beside it who answers for it
+    # MICRO-SF253f: a model launched by an automatic process is the only author of
+    # what it wrote until a person verifies it — not a defect, an information
     from .ai_validation import models_without_person
     for r in models_without_person(graph):
-        warnings.append(
-            f"[model without a person] '{r['name']}' ({r['node']}) was written by a "
-            f"model and has no human author, neither its own nor inherited: name the "
-            f"person who used the tool (nobody is invented)")
+        info.append(
+            f"[not verified] '{r['name']}' ({r['node']}) was written by a model that "
+            f"no person launched: its author is the model until a person verifies it")
     warnings.extend(_dtc_warnings(graph))
     warnings.extend(_license_warnings(graph))
     warnings.extend(_camera_gps_warnings(graph))

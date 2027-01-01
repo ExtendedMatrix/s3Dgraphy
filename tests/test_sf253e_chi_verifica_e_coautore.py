@@ -1,6 +1,6 @@
 """MICRO-SF253e (E.D., 1 Jan 2027, 08:35) · who checks becomes a COAUTHOR; the
-model is an author without responsibility. A model answers for nothing: it stays
-a support (``supported_by``). Who launched it is the author of the node it wrote
+model is an author without responsibility: before the check among the authors,
+after it a support (``supported_by``, MICRO-SF253f). Who launched it is the author of the node it wrote
 (the rule of ``sign_new``); while nobody checks, the text stays «not verified»;
 who checks is ``validated_by`` AND a coauthor of the node checked — only that
 node, never the whole unit nor its other properties."""
@@ -37,10 +37,10 @@ def _unchanged(g):
     return _authors(g, "US1") == {ANNA} and all(_authors(g, f"P{k}") == {ANNA} for k in range(5))
 
 
-def test_anna_launches_the_model_no_new_edge_and_not_verified():
+def test_anna_launches_the_model_she_and_the_model_are_the_authors_not_verified():
     g = _anna_launches_the_model_on_the_description()
-    assert _arcs(g) == {"US1": {ANNA}}
-    assert _authors(g, "DEF") == {ANNA} and _support(g, "DEF") == [MODEL]
+    assert _arcs(g) == {"US1": {ANNA}, "DEF": {ANNA}}         # MICRO-SF253f: nobody above covers DEF
+    assert _authors(g, "DEF") == {MODEL, ANNA} and _support(g, "DEF") == []
     assert is_unvalidated_ai(g.find_node_by_id("DEF"))
 
 
@@ -56,7 +56,7 @@ def test_bruno_checks_and_becomes_a_coauthor_of_the_description_only():
         roles = {(e.attributes or {}).get("role") for e in g.edges
                  if e.edge_type == "has_author" and e.edge_source == "DEF"
                  and g.find_node_by_id(e.edge_target).node_type == "author"}
-        assert roles == {"author"}
+        assert roles <= {None, "author"}              # who launched it (None), who checked
         again = _load_doc(api.graph_to_emjson(g))
         assert _authors(again, "DEF") == {ANNA, BRU} and _support(again, "DEF") == [MODEL]
 
@@ -68,7 +68,7 @@ def _load_doc(doc):
 def test_anna_herself_checks_only_validated_by():
     g = _anna_launches_the_model_on_the_description()
     api.validate_ai(g, "DEF", _person(g, ANNA, "Anna"), at=DAY.format(5))
-    assert _arcs(g) == {"US1": {ANNA}} and _authors(g, "DEF") == {ANNA}
+    assert _arcs(g) == {"US1": {ANNA}, "DEF": {ANNA}} and _authors(g, "DEF") == {ANNA}
     assert not is_unvalidated_ai(g.find_node_by_id("DEF")) and _unchanged(g)
 
 
@@ -109,7 +109,7 @@ def test_who_changes_without_checking_stays_a_reviser():
     g = _anna_launches_the_model_on_the_description()
     D.add_reviser(g, "DEF", _person(g, BRU, "Bruno"), field="description")
     assert D.authors_of(g, "DEF")["revisers"] == [_person(g, BRU, "Bruno")]
-    assert _authors(g, "DEF") == {ANNA} and is_unvalidated_ai(g.find_node_by_id("DEF"))
+    assert _authors(g, "DEF") == {MODEL, ANNA} and is_unvalidated_ai(g.find_node_by_id("DEF"))
 
 
 def test_a_text_kept_on_a_unit_without_properties_gives_no_edge_either():
