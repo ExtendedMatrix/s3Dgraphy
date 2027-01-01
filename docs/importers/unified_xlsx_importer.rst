@@ -103,7 +103,11 @@ Column                         Meaning
                                (see *Dispatch* below).
 ``VALUE``                      Claim payload (string or numeric).
 ``UNITS``                      Unit of measure for numeric qualia
-                               (``cm``, ``m``, …). Optional.
+                               (``cm``, ``m``, …). Optional: empty
+                               means the unit of the graph, metres
+                               (m2, m3) by default. Goes in
+                               ``data.unit``, left out when it is
+                               the unit of the graph (MICRO-SMK3).
 ``COMBINER_REASONING``         Free-text justification for
                                multi-source (Combiner) claims.
                                Triggers Combiner insertion when
@@ -208,6 +212,24 @@ has not becomes an ``AuthorNode`` with that iD. A cell that names a
 model, or nobody, is ignored with a warning; so is the column on the
 row of a person. Without it, the author of what the model wrote is the
 model alone.
+
+**Units** (MICRO-SMK3, E.D. 1 Jan 2027). Every length in the graph is in
+metres, areas in m2, volumes in m3, unless the graph declares otherwise
+on its ``GeoPositionNode`` (``data.measure_unit``). The importer writes
+the ``UNITS`` of a row in ``data.unit``, the key of the datamodel, and
+only when it differs from the unit of the graph: «14.5» + «m» is written
+14.5 without a unit, «60» + «cm» keeps ``data.unit = cm``. Until dev257
+it went in ``attributes["units"]`` (em.json ``data.units``), still read
+as the same key. An integer ``VALUE`` stays an integer («60», not
+«60.0»).
+
+**The value a model wrote** (MICRO-SMK3, E.D. 1 Jan 2027, 15:38). When
+every extractor of a claim is written by a model, the property itself
+is marked too, with the same ``by`` and the same ``launched_by``: it is
+unverified, and out of the public exports, until a person verifies it.
+With one extractor of a person, or an author-only triple of a person on
+the property, no mark. Extractors of two different models: the model of
+the first extractor of the row is ``by``.
 
 The Authors catalog feeds the ``has_author`` resolution: per-claim
 attribution triples reference rows by ``ID``; the importer reuses one

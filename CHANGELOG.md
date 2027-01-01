@@ -5,6 +5,21 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **Metres by default, the mark on the value a model wrote, the reviser's line, the examples of is_part_of**
+  (MICRO-SMK3, 1 January 2027; decisions of E.D. 15:38 and 17:06; node datamodel 1.6.116, qualia 1.6.43, connections
+  1.6.104, visual rules 1.6.82). (1) Every length in a graph is in metres, areas m2, volumes m3: declared once, optionally,
+  on the `GeoPositionNode` (`data.measure_unit`; absent = metres, files already written included), a value that differs
+  carries its own `data.unit`, written only then. `em_qualia_types.json` gives `default_unit` to the qualia with a length
+  dimension. `s3dgraphy.quantities`: `graph_unit`, `declare_graph_unit`, `default_unit`; `same_quantity` reads the default
+  beside a length, an area or a volume («2.1» = «2.1 m» = «210 cm», optional `graph=`). `value_range.range_unit(prop,
+  graph=None)` reads it (a range shows «2.70–3.20 m»); `value_range.declared_unit` is the unit written, which the RDF and
+  xlsx exporters keep writing (the RDF does not change). (2) `UnifiedXLSXImporter` writes `UNITS` in `data.unit`, not in
+  `attributes["units"]` (still read), and leaves it out when it is the unit of the graph; an integer `VALUE` stays an
+  integer. The property above extractors all written by a model gets the mark of the model (same `by`, same
+  `launched_by`); with one extractor of a person, none. (3) The description of `is_part_of`: «a reused element (RSF) in a
+  wall, a find (SF) in a layer, tile fragments inside a reconstructed roof». (4) `edge_style.has_author.role_modifiers.
+  revisore` = `{width: 0.5, opacity: 0.6}`, factors on the author's style: the line EMStudio drew with its own
+  `REVISION_LINE`. `tests/test_smk3_metri_e_segno.py`.
 - **In RDF a find is contained in the US, what is put in place forms part of it: one predicate each** (MICRO-CFP1,
   1 January 2027; decisions of E.D. 14:01–14:11; connections datamodel 1.6.103). An `is_part_of` leaves with
   `crmarchaeo:AP21i_is_contained_in` **alone** when a find (SF, VSF, serVSF) is inside a US, and with
