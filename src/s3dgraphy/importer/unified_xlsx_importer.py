@@ -1097,6 +1097,24 @@ class UnifiedXLSXImporter:
             edge_target=author.node_id,
             edge_type="has_author",
         )
+        if isinstance(author, AuthorAINode):
+            self._mark_model_text(origin_node, author)
+
+    def _mark_model_text(self, node, model):
+        """What a model wrote (an extractor, or a property it declared) carries
+        the mark ``ai_assisted`` beside the edge to its AuthorAINode (MICRO-SMK1,
+        E.D. 1 Jan 2027, 13:38): until a person verifies it, its author is the
+        model and the author above does not cover it (MICRO-SF253f). The sheet
+        does not say who launched the model, so there is no ``launched_by``
+        (MICRO-SF253g): it is never inferred. A «⚠︎» a forced export wrote in
+        front of the text comes off, the mark says it now."""
+        from ..ai_validation import mark_ai_assisted, strip_mark
+        field = "value" if getattr(node, "node_type", None) == "property" else "description"
+        clean, marked = strip_mark(getattr(node, field, None))
+        if marked:
+            setattr(node, field, clean)
+        mark_ai_assisted(self.graph, node, by=model.node_id,
+                         model=(getattr(model, "data", None) or {}).get("model") or None)
 
     def _annotate_edge_attribution(self, edge, row):
         """Relational claims don't get a PropertyNode; instead, we store
