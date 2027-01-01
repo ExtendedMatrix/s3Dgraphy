@@ -5,6 +5,14 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **Who checks the text of a model becomes a coauthor; the model is an author without responsibility** (MICRO-SF253e,
+  decision of E.D., 1 January 2027, 08:35; docs `docs/data-to-nodes.md`; no datamodel change; corrects point (1) of
+  MICRO-SF253d below). **Changed**: `api.validate_ai`, `api.verify` and the conversion of `authorship.*` write, beside
+  `validated_by` and `validated_at`, `has_author` with the role `author` to who checked, unless they are an author of
+  the node already; the inherited persons are written beside them, so who launched the model and who checked are
+  coauthors. Only on the node checked: a node the model wrote whole, or a property; on some fields of another node
+  (the description kept on a unit) no edge. `sign_check` is back (`data_to_nodes`). The model stays in `supported_by`.
+  `tests/test_sf253e_chi_verifica_e_coautore.py`.
 - **A model always has a person beside it who answers for it; who checks does not become an author** (MICRO-SF253d,
   decisions of E.D., 1 January 2027, 08:15; docs `docs/data-to-nodes.md`; no datamodel change; corrects point (2) of
   MICRO-SF253c below). (1) **Changed**: `api.validate_ai`, `api.verify` and the conversion of `authorship.*` write
