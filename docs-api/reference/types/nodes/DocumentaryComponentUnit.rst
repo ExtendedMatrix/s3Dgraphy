@@ -5,7 +5,7 @@ DocumentaryComponentUnit
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.115, connections 1.6.103) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.115, connections 1.6.104) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Documentary component: a component known ONLY FROM DOCUMENTS (an excavation report, an archive drawing), as a USD is a unit known only from documents.*
 

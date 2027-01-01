@@ -94,7 +94,7 @@ def test_spolia_can_be_attached_to_its_host_masonry():
     """RSF was missing from is_part_of's source list.
 
     The manual says "the host SU acts as container for the RSF" and the edge's
-    own description cites a Special Find reused inside a wall, but the datamodel
+    own description cited (until 1.6.104) a Special Find reused inside a wall, but the datamodel
     refused the connection — while allowing it in is_in_functional_unit, which
     is what showed the omission to be an oversight.
     """
