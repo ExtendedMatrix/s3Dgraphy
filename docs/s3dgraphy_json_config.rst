@@ -581,12 +581,33 @@ Containment Relations
    layer is written this way; the layer stays a US, because containment is a
    relation and not a node type.
 
-   - CIDOC-CRM: ``P46i_forms_part_of``
-   - Extension: ``AP21i_is_contained_in`` (CRMarchaeo), emitted only when the
-     container is a ``StratigraphicUnit`` — the one class that maps to
-     ``A2 Stratigraphic Volume Unit``, which is ``AP21i``'s range. Until
-     2026-09-25 this slot held ``P46_is_composed_of``, the inverse of the core
-     predicate, which the exporter emitted with the same subject and object.
+   In the em.json it is one edge. In RDF it leaves with **one** of two predicates,
+   never both (connections 1.6.103, MICRO-CFP1, E.D. 1 January 2027): what is put in
+   place *makes* the unit, a find *is inside* it.
+
+   - ``crmarchaeo:AP21i_is_contained_in``, alone: a find (``SpecialFindUnit``,
+     ``VirtualSpecialFindUnit``, ``SeriesOfVirtualSpecialFindUnit``) inside a
+     ``StratigraphicUnit``, the one class that maps to ``A2 Stratigraphic Volume
+     Unit``, which is ``AP21i``'s range (``mapping.extension_when``).
+   - ``crm:P46i_forms_part_of``, alone: everything else. The components (COMP,
+     serCOMP, COMPD, serCOMPD), the reused element (RSF), a unit or a series that is
+     part of another unit, a functional unit, and a find inside something that is not
+     a US (the drums, SF, of a column, VSF). ``mapping.cidoc_when.unless_extension``
+     says it: the core predicate is left out if and only if the extension goes out.
+   - CRMarchaeo keeps them apart too: ``AP21`` is not a subproperty of ``P46``. On the
+     long path the thing is part of the *embedding* (``AP18i``, under ``P46i``) and the
+     embedding is in the unit (``AP19``).
+   - Until 1.6.102 ``AP21i`` went out beside ``P46i`` for every source inside a US; an
+     RDF written then is read back as one edge.
+
+   To ask for everything a US holds, name both:
+
+   .. code-block:: sparql
+
+      SELECT ?thing WHERE {
+        ?thing crm:P46i_forms_part_of|crmarchaeo:AP21i_is_contained_in ?us .
+      }
+
    - Source: SpecialFindUnit, VirtualSpecialFindUnit, ReusedSpecialFind,
      StratigraphicUnit, DocumentaryStratigraphicUnit, VirtualStratigraphicUnit,
      FunctionalUnitNodeGroup
@@ -594,9 +615,8 @@ Containment Relations
 
 **has_part**
    Declared reverse of ``is_part_of``. A reverse carries no mapping of its own:
-   ``is_part_of`` emits ``P46i_forms_part_of`` — with ``AP21i_is_contained_in``
-   beside it when the container is a US — and reading it backwards is the same
-   property, not a second one.
+   ``is_part_of`` emits ``P46i_forms_part_of``, or ``AP21i_is_contained_in`` for a
+   find inside a US, and reading it backwards is the same property, not a second one.
 
    - See: ``is_part_of`` above
 

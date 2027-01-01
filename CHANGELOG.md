@@ -4,6 +4,18 @@ All notable changes to **s3dgraphy** are documented here.
 
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
+### Changed
+- **In RDF a find is contained in the US, what is put in place forms part of it: one predicate each** (MICRO-CFP1,
+  1 January 2027; decisions of E.D. 14:01–14:11; connections datamodel 1.6.103). An `is_part_of` leaves with
+  `crmarchaeo:AP21i_is_contained_in` **alone** when a find (SF, VSF, serVSF) is inside a US, and with
+  `crm:P46i_forms_part_of` **alone** in every other case: components (COMP, serCOMP, COMPD, serCOMPD), RSF, units and
+  series inside another unit, functional units, a find inside something that is not a US. Before, everything inside a US
+  had both. `mapping.extension_when` gains `source_node_class`; `mapping.cidoc_when.unless_extension` leaves the core
+  predicate out if and only if the extension goes out, so no edge is left bare. The em.json does not change; an RDF
+  written before, with both, is read as one edge. **A query that looks for the finds of a US through `P46i` must ask for
+  `AP21i`, or for `crm:P46i_forms_part_of|crmarchaeo:AP21i_is_contained_in`.**
+  `tests/test_cfp1_il_componente_fa_parte.py`.
+
 ### Added
 - **The mark of the model on what StratiMiner imports, on the sources an AI proposed, and `em:aiLaunchedBy`**
   (MICRO-SMK1, 1 January 2027; decisions of E.D. 13:38 and 14:09). `UnifiedXLSXImporter` writes `ai_assisted`
