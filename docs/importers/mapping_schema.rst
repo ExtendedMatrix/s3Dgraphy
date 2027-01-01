@@ -297,22 +297,25 @@ written three times. ``sub_units`` says that those columns are of a part:
 
    "sub_units": [
      {"name": "laterizi", "display_name": "Laterizi",
-      "node_type": "serSU", "edge_type": "is_part_of",
+      "node_type": "serCOMP", "edge_type": "is_part_of",
+      "definition": "Laterizi",
       "when_unit_type": ["USM"],
       "column_mappings": {
         "materiali_lat": {"property_name": "material_type"},
         "colore_lat": {"property_name": "color"}}}
    ]
 
-From a wall ``USM6`` whose bricks are described comes a second unit, «USM6
-Laterizi», a series (``serSU``) that ``is_part_of`` the wall and has the two
-qualia. A wall whose bricks nobody described has no such part.
+From a wall ``USM6`` whose bricks are described comes a **component** (see
+*Components*, schema 1.13 below), «USM6 Laterizi», a series (``serCOMP``) that
+``is_part_of`` the wall and has the two qualia. A wall whose bricks nobody
+described has no such part.
 
-* ``name`` ends the id of the part, ``<unit>::sub::laterizi``: importing again
-  finds the same node. That id is the sign by which the part is known, so a unit
-  a person draws by hand inside a wall stays a unit of its own.
-* ``node_type`` and ``edge_type`` are ``serSU`` and ``is_part_of`` when not said;
-  the datamodel must allow the edge. ``when_unit_type`` is optional.
+* ``node_type`` and ``edge_type`` are ``COMP`` and ``is_part_of`` when not said;
+  ``node_type`` must be a component type (``COMP``, ``serCOMP``, ``COMPD``,
+  ``serCOMPD``) and the datamodel must allow the edge. ``when_unit_type`` is
+  optional.
+* The id of the part is stable and opaque (a UUID5 of the unit and of
+  ``name``): importing again finds the same node, and the id says nothing.
 * Each column is a quale of the part, with the keys a property column has
   (``source_list``, ``cell_format``, ``unit``, ``range_limit``…). A column is of
   the unit or of one part, never of both.
@@ -336,7 +339,8 @@ the source's or EM's, and a code stands for its translations (``USM`` for
 
 A unit has one length. When a wall has a value in both columns, the one of its
 type is read; the other stays in the database, and a warning at the end of the
-import counts it. The key is for a column that gives a quale, a place, a group or
+import counts it. From 1.13 the general column is also the wall's fallback: see
+*One measure* below. The key is for a column that gives a quale, a place, a group or
 a linked entity.
 
 **3. An entity that comes back.** A column may name something with a life of its
@@ -361,6 +365,68 @@ other role, is a linked entity also without ``is_linked_entity``.
 
 A 1.11 reader makes no part, and reads and writes a ``when_unit_type`` column on
 every unit: such a mapping needs a 1.12 reader.
+
+Components, the connector, one measure, an act that carries out (schema 1.13)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+MICRO-PYA12 (E.D., 30 December 2026 and 1 January 2027). Four changes of the
+1.12 constructs; nothing is written in ``node.data``.
+
+**Components.** A constituent element of a unit that is neither a special find
+(SF) nor a relocated one (RSF) is a component: ``COMP`` (one), ``serCOMP`` (a
+series, the bricks of a wall), and, known only from documents, ``COMPD`` and
+``serCOMPD`` (orange border). ``COMPV`` / ``serCOMPV`` are reserved in the
+datamodel and not used. A component ``is_part_of`` the unit it belongs to. The
+parts a ``sub_units`` group makes are components; a 1.12 ``serSU`` group is
+refused with a sentence (it is ``serCOMP`` now). Components are not among the
+units of a table by default (:func:`s3dgraphy.components.units`; the xlsx
+exporter takes ``include_components=True``).
+
+**Recognised from the connector.** On the way back a part is a component that
+``is_part_of`` the unit of the row, and whose **definition** is the group's. A
+group's definition is its ``definition`` key (a string, or
+``{"value": ..., "concept": ...}``), else its ``display_name``, else its
+``name``; the import writes it on the component as a ``definition`` property,
+when the component has none. Two groups with the same definition are refused: the
+way back could not tell their components apart. A component without a definition
+is taken by the one group its type leaves (a ``COMP`` when only the binder is a
+``COMP``). A component no group recognises (a single brick a person drew in the
+wall) is not a row and is counted in a warning. A unit a person draws inside a
+wall with a unit type (a ``serSU``, a ``US``) is not a component: it stays a row
+of its own.
+
+**One measure.** A ``when_unit_type`` column and the general column of the same
+quale and the same part are one measure: on a wall the wall's column is read, and
+when it is empty the general one (``lunghezza_max`` for ``lunghezza_usm``). When
+both hold different values the wall's column wins and a warning counts the rows
+(«Two columns of one measure, both filled with different values»). A column of
+another part of the quale (``altezza_min``, the lower limit of a range) is not a
+fallback: on a wall it stays unread, with the warning of 1.12.
+
+**An act that carries out** (``link_from_act``). ``P14_carried_out_by`` starts
+from an activity (E7), and a unit is not one. A linked entity column may name the
+kind of the unit's act the link leaves from:
+
+.. code-block:: json
+
+   "soprintendenza": {"cidoc": "crm:E74_Group",
+                      "link_cidoc": "crm:P14_carried_out_by",
+                      "link_from_act": "recording"}
+
+The import finds the unit's act of that kind (``ActivityNodeGroup`` reached by
+``is_in_activity``, ``act_kind``), or makes it, and links the act to the entity
+with ``crm:P14_carried_out_by``: a CIDOC relation, not a ``generic_connection``.
+The way back goes from the row's unit to its act of that kind and from the act to
+the entity, and writes the name. Choose an act of one row (``recording``: every
+record has its own) when the value may change from row to row; an act several
+rows share (``excavation``: one per site, year and director) carries every entity
+its rows name, and the way back cannot say which row named which. The kind is a
+kind of ``em-documentation-act``; ``link_from_act`` is only for a linked entity,
+and never together with ``link_from``.
+
+A 1.12 reader makes ``serSU`` parts with a meaningful id, does not know
+``definition``, ``link_from_act`` nor the fallback: such a mapping needs a 1.13
+reader.
 
 Transformations
 ~~~~~~~~~~~~~~~

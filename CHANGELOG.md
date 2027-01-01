@@ -5,6 +5,23 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The component: a part of a unit that is neither a special find nor a relocated one; the parts of a mapping are
+  components, recognised from the connector; one measure; P14 from an act** (MICRO-PYA12, decisions of E.D., 30
+  December 2026 and 1 January 2027; docs `docs/importers/mapping_schema.rst`, section *schema 1.13*). **Added**: four
+  stratigraphic types `COMP` (`ComponentUnit`), `serCOMP`, `COMPD`, `serCOMPD` (documentary, orange border), in the
+  SF/RSF family, `is_part_of` the unit they belong to; `COMPV`/`serCOMPV` reserved in the datamodel (`reserved_forms`),
+  not used; em.ttl classes `em:StratigraphicComponent` (⊂ A2) and kin; glyphs are the family frames plus the corner sign
+  `mark:component`, **drafts** (`src/2D/bozze/componente/`) until E.D. approves; GraphML keeps the type with a
+  `_s3d_node_type:` marker in the description (the frames are shared); `s3dgraphy.components` (`units(graph,
+  include_components=False)`: components are out of the tables of units by default; xlsx `include_components`).
+  Datamodel 1.6.112, connections 1.6.100, em.ttl 1.6.64, visual rules 1.6.80, translations 1.55. **Changed** (mapping
+  grammar 1.13): `sub_units` make components (default `COMP`; `serSU` refused with a sentence), with a stable opaque id
+  (UUID5) and a `definition` property; the way back recognises a part by `is_part_of` toward the row's unit and the
+  group's definition, not by the id (`<unit>::sub::<name>` is gone); a component no group recognises is counted, not a
+  row. A `when_unit_type` column has the general column of the same quale as its fallback, and both filled with
+  different values are counted in a warning. `link_from_act` on a linked entity: the link leaves from the unit's act of
+  that kind, so `crm:P14_carried_out_by` is a CIDOC relation. Shipped mappings re-stamped 1.13 (not the pyArchInit
+  transition copy). `tests/test_pya12_componente.py`, `tests/sync/test_pya10_sottounita.py`.
 - **Before and after the check: the model is the author of what it wrote until a person checks it** (MICRO-SF253f,
   decision of E.D., 1 January 2027, 09:10; docs `docs/data-to-nodes.md`; no datamodel change; corrects MICRO-SF253c, d
   and e below). **Changed**: `authors_of` answers a new key `unverified`; on a node `ai_assisted` without

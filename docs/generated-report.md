@@ -10,9 +10,9 @@ Every figure on this page is read off the datamodels and the installed package a
 
 | Component | Version |
 | --- | --- |
-| s3dgraphy (library) | 1.6.0.dev254 |
-| nodes datamodel | 1.6.111 |
-| connections datamodel | 1.6.99 |
+| s3dgraphy (library) | 1.6.0.dev255 |
+| nodes datamodel | 1.6.112 |
+| connections datamodel | 1.6.100 |
 | qualia datamodel | 1.6.42 |
 | CIDOC-CRM | 7.1.3 |
 | CRMarchaeo | 2.1.1 |
@@ -23,7 +23,7 @@ Every figure on this page is read off the datamodels and the installed package a
 | HDT-O | 1.1 |
 | PROV-O | W3C Recommendation 2013-04-30 |
 | DLN | 2.0 |
-| CRMem | 1.6.63 |
+| CRMem | 1.6.64 |
 
 ## Node types
 
@@ -31,8 +31,8 @@ The three populations, named apart — see this module's docstring for why there
 
 | What | Count |
 | --- | --- |
-| declared in the node datamodel | 73 |
-| — of which authorable types | 68 |
+| declared in the node datamodel | 77 |
+| — of which authorable types | 72 |
 | — of which abstract family bases | 5 |
 | field-level mapping blocks (not node types) | 13 |
 | entries with no mapping block | 0 |
@@ -51,7 +51,7 @@ Abstract family bases: `CidocEntityNode`, `GroupNode`, `Node`, `ParadataNode`, `
 
 | What | Count |
 | --- | --- |
-| Python node classes in the generated registry | 77 |
+| Python node classes in the generated registry | 81 |
 | — of which abstract (no own node_type) | 4 |
 | present in the registry, absent from the datamodel | 4 |
 
@@ -64,19 +64,19 @@ Classes present in the registry with no entry in the node datamodel, and therefo
 | What | Count |
 | --- | --- |
 | public API callables | 404 |
-| test modules in tests/ | 419 |
+| test modules in tests/ | 423 |
 | test modules in tests/*/ | 91 |
 
 ## Alignment by ontology
 
-Of the 73 node types declared, **26 reuse a class from an existing ontology unchanged** and **47 declare a class in the Extended Matrix namespace**. Every one of the latter keeps a CIDOC anchor, so the table below covers all of them.
+Of the 77 node types declared, **26 reuse a class from an existing ontology unchanged** and **51 declare a class in the Extended Matrix namespace**. Every one of the latter keeps a CIDOC anchor, so the table below covers all of them.
 
 Node types, by the ontology of the CIDOC class they are anchored to:
 
 | Ontology | Node types |
 | --- | --- |
 | crm | 36 |
-| crmarchaeo | 13 |
+| crmarchaeo | 17 |
 | crmdig | 8 |
 | hdto | 8 |
 | crminf | 3 |
