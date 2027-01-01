@@ -5,6 +5,19 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The component approved: every draft glyph approved, the binder a series, the sample from the component**
+  (MICRO-PYA13, decisions of E.D., 1 January 2027; docs `docs/importers/mapping_schema.rst`, section *The decisions
+  on the pyArchInit piece*). **Changed**: every draft of the visual rules is approved (visual rules 1.6.81, «tutto
+  quello che era in bozza si può considerare approvato»): the component's sign `src/2D/marks/component.svg` and its
+  four frames `src/2D/COMP.svg`, `serCOMP.svg`, `COMPD.svg`, `serCOMPD.svg`; the 19 CIDOC family glyphs and the 3
+  class glyphs in `src/2D/cidoc/`; the site `src/2D/site.svg`; the bag of finds `src/2D/hdto/finds_bag.svg`; the
+  landscape units `src/2D/UT.svg`, `UT0.svg`, `district.svg`. No drawing changed; no entry has `draft` any more; the
+  component's comparison sheet is `docs/glyphs/pya12-component.svg`. `sampled_from` reaches the observed component,
+  `COMP` and `serCOMP` (connections 1.6.101; `sampling.SAMPLE_SOURCES`), never the documentary one:
+  `DocumentaryComponentUnit` is a sibling of `ComponentUnit`, no longer its subclass (node datamodel 1.6.113, as USD
+  of US; `components.is_component` still answers for all four, `components.is_observed` for the two). The way back
+  takes a part of the group's node type only: a single `COMP` is not a `serCOMP` group, whatever its definition.
+  `tests/sync/test_pya13_componente_approvato.py`.
 - **The component: a part of a unit that is neither a special find nor a relocated one; the parts of a mapping are
   components, recognised from the connector; one measure; P14 from an act** (MICRO-PYA12, decisions of E.D., 30
   December 2026 and 1 January 2027; docs `docs/importers/mapping_schema.rst`, section *schema 1.13*). **Added**: four

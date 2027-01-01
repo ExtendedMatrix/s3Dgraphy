@@ -388,10 +388,14 @@ group's definition is its ``definition`` key (a string, or
 ``{"value": ..., "concept": ...}``), else its ``display_name``, else its
 ``name``; the import writes it on the component as a ``definition`` property,
 when the component has none. Two groups with the same definition are refused: the
-way back could not tell their components apart. A component without a definition
-is taken by the one group its type leaves (a ``COMP`` when only the binder is a
-``COMP``). A component no group recognises (a single brick a person drew in the
-wall) is not a row and is counted in a warning. A unit a person draws inside a
+way back could not tell their components apart. A part is always **of the
+group's type**: a single ``COMP`` is never taken for a ``serCOMP`` group, whatever
+its definition says (MICRO-PYA13). A component without a definition is taken by
+the one group its type leaves, when there is one. In the pyArchInit piece there is
+none: bricks, stone and binder are all ``serCOMP`` (see below), and only their
+definition tells them apart. A component no group recognises (a single brick a
+person drew in the wall, one joint of mortar measured on its own, a series that
+does not say what it is) is not a row and is counted in a warning. A unit a person draws inside a
 wall with a unit type (a ``serSU``, a ``US``) is not a component: it stays a row
 of its own.
 
@@ -427,6 +431,32 @@ and never together with ``link_from``.
 A 1.12 reader makes ``serSU`` parts with a meaningful id, does not know
 ``definition``, ``link_from_act`` nor the fallback: such a mapping needs a 1.13
 reader.
+
+The decisions on the pyArchInit piece (schema 1.13, MICRO-PYA13)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+E.D., 1 January 2027. The grammar does not change; these are the choices of the
+US mapping of pyArchInit (em-profiles), and what they teach for any other.
+
+* **The binder is a series.** The courses of mortar of a facing come back the
+  same along the wall: the ``legante`` group is ``serCOMP``, as ``laterizi`` and
+  ``pietra``. The three are told apart only by their definition («Laterizi»,
+  «Pietra», «Legante»). A joint measured on its own is a ``COMP``: it belongs to
+  the documentation of the wall, not to the mapping, and the way back leaves it
+  loose.
+* **The thickness of the binder.** ``spessore_usm`` is a quale of the binder,
+  ``thickness``, in the ``legante`` group.
+* **P14 from the excavation.** The office in charge is usually one per campaign:
+  ``"link_from_act": "excavation"``. Where the rows of one excavation name two
+  offices, the act carries both and the way back writes one of them, the same on
+  every row of that excavation: a datum of the database to correct, not a choice
+  of the mapping.
+* **A sample from a component.** ``sampled_from`` reaches the observed
+  components, ``COMP`` and ``serCOMP`` (connections 1.6.101): the sample of
+  mortar is taken from the binder, a series inside the wall. Not the
+  documentary ones (``COMPD``, ``serCOMPD``): nothing is sampled from a
+  document. ``DocumentaryComponentUnit`` is for this a sibling of
+  ``ComponentUnit`` (node datamodel 1.6.113), as USD is of US.
 
 Transformations
 ~~~~~~~~~~~~~~~
