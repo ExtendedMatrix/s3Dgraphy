@@ -5,6 +5,15 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The metres by default are seen in RDF** (MICRO-SMK4, 1 January 2027; decision of E.D. 18:18 on proposal 1 of SMK3;
+  em.ttl 1.6.66, node datamodel 1.6.117). Every E54 of a quale with a `default_unit` that carries no unit written leaves
+  with `crm:P91_has_unit` in the unit of the graph at the power of the quale (`quantities.graph_unit`: m, m2, m3, or
+  cm, cm2, cm3 in a graph declared in centimetres), with the same unit IRIs as a unit written (QUDT, else
+  `s3d:unit_<u>`). A declared `GeoPositionNode.measure_unit` leaves as `em:measureUnit` (new in em.ttl, label and
+  comment EN/IT) and comes back. The importer does not turn a `P91` equal to the unit of the graph into `data.unit`:
+  em.json → RDF → em.json gives the same em.json (a `data.unit` that needed no saying is not kept). TempluMare_v18:
+  101 `P91` more (and the E58 `unit:M` typed and labelled), no other triple changed; Basilica_v2: none.
+  `tests/test_smk4_metri_rdf.py`.
 - **The words of the knock: 26 pairs replaced, homophones checked** (MICRO-NDF3, 1 January 2027; decision of E.D.
   18:11). In `data/knock_words.json`, at the same index: the 23 pairs read by the EMStudio chat, 11 English words that sound like another word of the list
   (thyme/time, flour/flower, hare/hair, plane/plain, chord/cord, fur/fir, sew/sow, plumb/plum, sauce/source,
