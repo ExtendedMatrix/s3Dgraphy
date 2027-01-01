@@ -8,7 +8,7 @@ and the node elements the datamodel declares.
 The library itself used to write 44 such keys. Three things are here, so that
 nobody else has to know where a fact went:
 
-* **the writers** — :func:`set_author`, :func:`sign_new`, :func:`add_reviser`, :func:`set_date`, :func:`set_device`,
+* **the writers** — :func:`set_author`, :func:`sign_new`, :func:`sign_check`, :func:`add_reviser`, :func:`set_date`, :func:`set_device`,
   :func:`set_license`, :func:`set_rights_holder`, :func:`set_record_field`,
   :func:`set_kind`, :func:`set_site_position`, :func:`set_qualifier`,
   :func:`add_software`: every importer and tool of the library goes through them;
@@ -322,6 +322,39 @@ def sign_new(graph: Any, node: Any, who: Any, *, role: Optional[str] = None) -> 
         for aid, one in zip(found, _persons(graph, found)):
             if one not in known or not said["explicit"]:
                 _attribute(graph, node.node_id, aid, role)
+    return authors_of(graph, node)["authors"]
+
+
+def sign_check(graph: Any, node: Any, who: Any) -> List[str]:
+    """Who CHECKED the text of a model becomes a COAUTHOR of the node they checked
+    (MICRO-SF253e, E.D. 1 Jan 2027, 08:35; corrects MICRO-SF253d): a model answers
+    for nothing, a person does. ``has_author`` with the role ``author``, only when
+    they are not an author of the node already, explicit or inherited. Who holds
+    for the node stays beside them: an explicit edge takes the place of the
+    inherited author, so the inherited persons are written too, and who launched
+    the model and who checked are coauthors. The model stays, a support.
+
+    Only the node checked: a node the model wrote whole, or a property (its text
+    is the node). When the model wrote only some fields of another node (the
+    description kept on the unit itself), an edge there would make them the author
+    of the whole unit, and of the properties that inherit from it, so nothing is
+    written and ``validated_by`` says who checked. A node that admits no author is
+    left alone. → the authors now."""
+    from .graph import Graph
+    from .ai_validation import touched_fields
+    node = _node_of(graph, node)
+    found = [a for a in _author_ids(graph, who) if not _is_model(graph, a)]
+    said = authors_of(graph, node)
+    if not found or set(_persons(graph, found)) <= set(_persons(graph, said["authors"])) \
+            or not Graph.validate_connection(node.node_type, "author", "has_author"):
+        return said["authors"]
+    if touched_fields(node) is not None and node.node_type != "property":
+        return said["authors"]
+    if not said["explicit"]:
+        for aid in said["inherited"]:
+            _attribute(graph, node.node_id, aid, ROLE_AUTHOR)
+    for aid in found:
+        _attribute(graph, node.node_id, aid, ROLE_AUTHOR)
     return authors_of(graph, node)["authors"]
 
 
@@ -861,8 +894,8 @@ def _authorship(box: str) -> Move:
     it and goes. A model: its AuthorAINode is always written, a support, whether it
     created the node or changed it (MICRO-SF253c); ``ai_assisted`` keeps the text out
     of the public exports until a person checks it, and who checked it is
-    ``validated_by``, an editorial act that makes nobody an author (MICRO-SF253d,
-    E.D. 1 Jan 2027). The author of what the model wrote is the person who used the
+    ``validated_by`` and a coauthor of the node checked (:func:`sign_check`,
+    MICRO-SF253e, E.D. 1 Jan 2027). The author of what the model wrote is the person who used the
     tool: of a whole node its ``created_by`` (:func:`_sign_creator`), with the rule
     of :func:`sign_new`. A mark of a model on a
     relation has no node: it is kept in a working note."""
@@ -883,6 +916,8 @@ def _authorship(box: str) -> Move:
                     _sign_creator(g, node)
                 _support(g, node.node_id, [ai])
                 fits = _model_helped(g, node, fields, ai, mark) and fits
+                if not _empty(mark.get("validated_by")):
+                    sign_check(g, node, mark["validated_by"])
         _sign_record(g, owner)
         return fits
     return move
@@ -1210,5 +1245,5 @@ __all__ = [
     "act_in_software", "ensure_ai_author", "ensure_author", "is_act_name", "kind_of_entity", "link_horizons", "migrate", "movable", "moves_of", "property_payload",
     "qualifier_of", "record_field", "rights_holders", "sentence", "sentence_of", "set_author", "set_date",
     "set_device", "set_kind", "set_license", "set_qualifier", "set_record_field",
-    "set_rights_holder", "set_site_position", "settle", "sign_new", "site_position", "software_name",
+    "set_rights_holder", "set_site_position", "settle", "sign_check", "sign_new", "site_position", "software_name",
 ]

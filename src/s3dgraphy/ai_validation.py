@@ -40,8 +40,11 @@ author the node inherits). A node a model wrote that has no human author at all,
 neither its own nor inherited, is a defect: ``api.validate`` warns
 (``[model without a person]``, :func:`models_without_person`), nobody is invented.
 
-Who CHECKS without changing does an editorial act: ``validated_by`` +
-``validated_at``, and does NOT become an author (this corrects MICRO-SF253c). Who
+Who CHECKS becomes ``validated_by`` + ``validated_at`` AND a coauthor of the node
+checked (MICRO-SF253e, E.D. 1 Jan 2027, 08:35; corrects MICRO-SF253d): a model
+answers for nothing, a person does. :func:`validate_node` and :func:`verify` write
+``has_author`` (role ``author``) to them unless they are an author of the node
+already (:func:`s3dgraphy.data_to_nodes.sign_check`), beside who holds for it. Who
 CHANGES the text is a reviser (``revisore``), or stays an author if they are one
 already (:func:`s3dgraphy.data_to_nodes.add_reviser`).
 
@@ -259,11 +262,17 @@ def resolve_validator(graph: Any, author_id: str):
     return author
 
 
+def _becomes_author(graph: Any, node: Any, author_id: str) -> None:
+    if graph is not None and is_ai_assisted(node) and graph.find_node_by_id(node.node_id) is node:
+        from .data_to_nodes import sign_check
+        sign_check(graph, node, author_id)
+
+
 def validate_node(graph: Any, node: Any, author_id: str, *,
                   at: Optional[str] = None, auth: Any = None) -> Dict[str, Any]:
     """A person verifies an AI-assisted node: ``validated_by`` + ``validated_at``
-    (+ ``validated_auth``, how the person had entered — dev27). An editorial
-    act: whoever checks without changing does not become an author (MICRO-SF253d).
+    (+ ``validated_auth``, how the person had entered — dev27), and becomes a
+    coauthor of it unless they are one already (MICRO-SF253e).
 
     Only AI-assisted content needs it; a node without the marker is refused
     rather than silently stamped (a verification of nothing is noise that
@@ -283,6 +292,7 @@ def validate_node(graph: Any, node: Any, author_id: str, *,
         data["validated_auth"] = how
     else:
         data.pop("validated_auth", None)
+    _becomes_author(graph, node, author_id)
     out = {VALIDATED_BY: data[VALIDATED_BY], VALIDATED_AT: data[VALIDATED_AT]}
     if how:
         out["validated_auth"] = how
@@ -537,6 +547,7 @@ def verify(graph: Any, node: Any, author_id: str, *,
         data["validated_auth"] = how
     else:
         data.pop("validated_auth", None)
+    _becomes_author(graph, node, author_id)
     out = {VALIDATED_BY: data[VALIDATED_BY], VALIDATED_AT: data[VALIDATED_AT]}
     if how:
         out["validated_auth"] = how

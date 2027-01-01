@@ -1,7 +1,8 @@
 """MICRO-SF253d (E.D., 1 Jan 2027, 08:15) · a model always has beside it a person
 who answers for it, and that person is the author: who used the tool, from the
 moment the model writes, with the rule of ``sign_new``. Who checks without
-changing does an editorial act (``validated_by``) and does not become an author;
+changing does an editorial act (``validated_by``); on a field of the unit it
+makes no author (MICRO-SF253e: on a property or a whole node, a coauthor);
 who changes the text is a reviser. A node a model wrote with no human author at
 all is a warning, nobody is invented."""
 import pytest
@@ -48,7 +49,7 @@ def test_the_same_through_the_api_with_who_used_the_tool():
     assert _support(g, "US1") == _support(g, "P0") == [MODEL]
 
 
-# ── 2 · Bruno checks without changing ────────────────────────────────────────
+# ── 2 · Bruno checks a field of the unit (MICRO-SF253e: no coauthor on the unit) ─
 
 @pytest.mark.parametrize("sign", [api.validate_ai, api.verify])
 def test_who_checks_without_changing_is_validated_by_and_nothing_else(sign):

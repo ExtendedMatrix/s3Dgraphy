@@ -1,6 +1,6 @@
 """MICRO-SF253c (E.D., 30 Dec 2026, 10:35) · a model is a SUPPORT, never an author:
 the author of the text it wrote is the person who holds for the node (who checks
-it does not become the author: MICRO-SF253d, 1 Jan 2027). The D7 of 29 and 30 December 2026 with the act in
+it becomes a coauthor beside them: MICRO-SF253e, 1 Jan 2027). The D7 of 29 and 30 December 2026 with the act in
 ``software`` are corrected, and the file saved after it is a new version."""
 import json
 
@@ -74,33 +74,35 @@ def test_who_writes_with_a_model_writes_a_support():
     assert _authors(g, "P0") == {GEN} and _revisers(g, "P0") == {BRU}
 
 
-# ── 2 · who checks (MICRO-SF253d: an editorial act, nobody becomes an author) ─
+# ── 2 · who checks (MICRO-SF253e: validated_by and a coauthor) ───────────────
 
 @pytest.mark.parametrize("sign", [api.validate_ai, api.verify])
-@pytest.mark.parametrize("who", [GEN, BRU])
-def test_who_checks_is_validated_by_and_not_an_author(sign, who):
+@pytest.mark.parametrize("who, arcs, authors", [(GEN, {MODEL}, {GEN}), (BRU, {MODEL, GEN, BRU}, {GEN, BRU})])
+def test_who_checks_is_a_coauthor_and_the_edge_only_when_different(sign, who, arcs, authors):
     g = _by_a_model()
     person = D.ensure_author(g, who, "Bru").node_id
     sign(g, "P0", person, at=DAY.format(5))
-    assert _arcs(g) == {"P0": {MODEL}} and _authors(g, "P0") == {GEN} and _support(g, "P0") == [MODEL]
+    assert _arcs(g) == {"P0": arcs} and _authors(g, "P0") == authors and _support(g, "P0") == [MODEL]
     assert g.find_node_by_id("P0").data["validated_by"] == person
     assert export_view(g)[0].find_node_by_id("P0") is not None
+    sign(g, "P0", person)
+    assert _arcs(g) == {"P0": arcs}
     again = _load_doc(api.graph_to_emjson(g))
-    assert _authors(again, "P0") == {GEN} and _support(again, "P0") == [MODEL]
+    assert _authors(again, "P0") == authors and _support(again, "P0") == [MODEL]
 
 
-@pytest.mark.parametrize("who", [GEN, BRU])
-def test_the_conversion_says_the_same(who):
+@pytest.mark.parametrize("who, arcs", [(GEN, {MODEL}), (BRU, {MODEL, GEN, BRU})])
+def test_the_conversion_says_the_same(who, arcs):
     g = _by_a_model(validated_by=who, validated_at=DAY.format(4))
-    assert _arcs(g) == {"P0": {MODEL}} and _authors(g, "P0") == {GEN} and _support(g, "P0") == [MODEL]
+    assert _arcs(g) == {"P0": arcs} and _support(g, "P0") == [MODEL]
 
 
-def test_a_reviser_who_checks_stays_a_reviser():
+def test_a_reviser_who_checks_becomes_a_coauthor_with_one_edge():
     g = _by_a_model()
     D.add_reviser(g, "P0", BRU)
     api.validate_ai(g, "P0", D.ensure_author(g, BRU, None).node_id)
-    assert _authors(g, "P0") == {GEN} and _revisers(g, "P0") == {BRU}
-    assert len(_edges(g, "P0")) == 2
+    assert _authors(g, "P0") == {GEN, BRU} and _revisers(g, "P0") == set()
+    assert len(_edges(g, "P0")) == 3
 
 
 def test_the_review_of_a_text_of_a_person_gives_nobody_an_author():
