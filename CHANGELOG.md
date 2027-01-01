@@ -5,6 +5,18 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **The mark of the model on what StratiMiner imports, on the sources an AI proposed, and `em:aiLaunchedBy`**
+  (MICRO-SMK1, 1 January 2027; decisions of E.D. 13:38 and 14:09). `UnifiedXLSXImporter` writes `ai_assisted`
+  (`by` = the `AuthorAINode`, no `launched_by`: the sheet does not say it) on an extractor, or a property declared
+  without one, whose author is a model; until a person verifies, `authors_of` gives the model, `unverified`, and the
+  general author does not cover it; a «⚠︎» of a forced export comes off its text. `proxy_status.add_source` marks a
+  source an AI proposed, with who accepted it as `launched_by`, and does not clear a verification when the same
+  proposal is accepted again. `api.verify` / `api.validate_ai` accept an older node with only the edge to a model: the
+  mark is written first with that model, then who verifies becomes the author and the model `supported_by`. The
+  documents already imported are left as they are. **em.ttl 1.6.65**: `em:aiLaunchedBy` (→ `em:HumanAuthor`, label and
+  comment EN/IT), written by the RDF exporter from `ai_assisted.launched_by` even where no `has_author` says it, and
+  read back into it; node datamodel 1.6.115 (`ai_assisted.launched_by` → `em:aiLaunchedBy`).
+  `tests/test_smk1_il_segno_sui_nodi_di_stratiminer.py`.
 - **An EMStudio announces itself on the local network, Blender finds it, and both show the same three words**
   (MICRO-NDF2, 1 January 2027; for the knock of EMStudio PT191 and EM Tools EMT-BUSSA). **Added**:
   `tools.emstudio_finder` — its own service type `_emstudio._tcp`, apart from the nodes' `_stratigraph._tcp`;

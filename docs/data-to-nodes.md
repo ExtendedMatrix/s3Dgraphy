@@ -138,6 +138,18 @@ process launched the model there is no person: the D7 keeps the program (`softwa
 the author is the model alone. That is **no defect**: `api.validate` gives an information
 `[not verified]` (`ai_validation.models_without_person`), nobody is invented.
 
+**The other writers put the mark too** (MICRO-SMK1, E.D. 1 January 2027, 13:38). The
+StratiMiner importer (`api.em_data_to_graph`) marks `ai_assisted` on an extractor, or on a
+property declared with no extractor, whose `AUTHOR_i` is a model (`KIND` = `extractor`),
+beside the edge to the `AuthorAINode`: the sheet does not say who launched it, so there is
+no `launched_by`. `proxy_status.add_source` (and `accept_proposal`) marks a source an AI
+proposed, with who accepted it as `launched_by`; accepting the same proposal again leaves a
+verification in place. A document imported before keeps only the edge: `api.verify` and
+`api.validate_ai` do not refuse such a node, they write the mark with the model of the edge
+first, so who verifies becomes the author and the model a support. In RDF who launched the
+model is `em:aiLaunchedBy` (em.ttl 1.6.65), also on a unit where the model wrote only the
+description and no edge says it.
+
 **Who checks becomes an author, or a coauthor beside who launched it** (MICRO-SF253e,
 SF253f): `validated_by` and `validated_at` (`api.validate_ai`, `api.verify`, the
 conversion of `authorship.<box>`), and `has_author` with the role `author`, unless they
