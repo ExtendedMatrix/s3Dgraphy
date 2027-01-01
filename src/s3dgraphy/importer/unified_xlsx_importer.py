@@ -229,6 +229,21 @@ class UnifiedXLSXImporter:
                    "EXTRACTOR_2", "SOURCE_2", "AUTHOR_2", "AUTHOR_KIND_2"),
     }
 
+    #: Columns a sheet MAY carry that the extraction prompt does not ask of the
+    #: model: they are written by whoever launches StratiMiner, not by the model,
+    #: so they are declared here and not in ``_COLUMNS`` (which the template and
+    #: the prompt describe, ``test_stratiminer_api.py``). A sheet without them
+    #: imports as before.
+    #:
+    #: ``Authors.LAUNCHED_BY`` (MICRO-SMK2, E.D. 1 Jan 2027, 15:31), on the row of
+    #: a model (``KIND`` = ``extractor``): who launched it, an ``ID`` of the
+    #: Authors sheet (``A.xx``) or an ORCID iD. What that model wrote is marked
+    #: with ``used_by`` = that person: ``ai_assisted.launched_by`` and an author
+    #: beside the model until somebody verifies (MICRO-SF253f/g).
+    _OPTIONAL_COLUMNS = {
+        "Authors": ("LAUNCHED_BY",),
+    }
+
     #: Older names a sheet already written may carry, read as the canonical
     #: column without the "consider updating" warning the drift aliases get:
     #: they were right when the sheet was written. When a sheet has both, the
@@ -254,6 +269,12 @@ class UnifiedXLSXImporter:
 
         # Lookup maps populated during parse.
         self._author_by_id: Dict[str, object] = {}
+        # Authors.LAUNCHED_BY of a model row: AuthorAINode id -> what the cell says.
+        self._launched_by_cell: Dict[str, str] = {}
+        # the ORCID column of the human rows, to find who LAUNCHED_BY names by iD
+        self._author_by_orcid: Dict[str, object] = {}
+        # model id -> who LAUNCHED_BY names once resolved (None: nobody, warned)
+        self._launcher_resolved: Dict[str, Optional[str]] = {}
         self._document_by_id: Dict[str, DocumentNode] = {}
         self._epoch_by_id: Dict[str, EpochNode] = {}
         self._unit_by_id: Dict[str, object] = {}
@@ -495,6 +516,16 @@ class UnifiedXLSXImporter:
                        description=description)
             self.graph.add_node(node)
             self._author_by_id[aid] = node
+            from ..editorial import normalize_orcid
+            if cls is AuthorNode and normalize_orcid(orcid):
+                self._author_by_orcid.setdefault(normalize_orcid(orcid), node)
+            launched = _str(row.get("LAUNCHED_BY"))
+            if launched and cls is AuthorAINode:
+                self._launched_by_cell[node.node_id] = launched
+            elif launched:
+                self.warnings.append(
+                    f"Author '{aid}': LAUNCHED_BY is said on the row of a model "
+                    f"(KIND extractor), '{aid}' is a person; ignored.")
 
     def _normalise_doc_axis(self, raw, allowed, doc_id: str,
                              column_label: str) -> Optional[str]:
@@ -1105,16 +1136,50 @@ class UnifiedXLSXImporter:
         the mark ``ai_assisted`` beside the edge to its AuthorAINode (MICRO-SMK1,
         E.D. 1 Jan 2027, 13:38): until a person verifies it, its author is the
         model and the author above does not cover it (MICRO-SF253f). The sheet
-        does not say who launched the model, so there is no ``launched_by``
-        (MICRO-SF253g): it is never inferred. A «⚠︎» a forced export wrote in
-        front of the text comes off, the mark says it now."""
+        says who launched the model only in ``Authors.LAUNCHED_BY`` (MICRO-SMK2):
+        then that person is ``used_by`` (``launched_by`` and an author beside the
+        model); without it there is no ``launched_by`` (MICRO-SF253g): it is never
+        inferred. A «⚠︎» a forced export wrote in front of the text comes off,
+        the mark says it now."""
         from ..ai_validation import mark_ai_assisted, strip_mark
         field = "value" if getattr(node, "node_type", None) == "property" else "description"
         clean, marked = strip_mark(getattr(node, field, None))
         if marked:
             setattr(node, field, clean)
         mark_ai_assisted(self.graph, node, by=model.node_id,
-                         model=(getattr(model, "data", None) or {}).get("model") or None)
+                         model=(getattr(model, "data", None) or {}).get("model") or None,
+                         used_by=self._launcher(model))
+
+    def _launcher(self, model):
+        """Who ``Authors.LAUNCHED_BY`` names for ``model``: the id of a person of
+        the Authors sheet, found by ``ID`` or by ``ORCID``; an ORCID iD the sheet
+        does not have, as it is (the mark keeps the iD, MICRO-SF253g); None when
+        the cell is empty, or names a model or nobody (a warning, once)."""
+        from ..editorial import normalize_orcid
+        cell = self._launched_by_cell.get(model.node_id)
+        if not cell:
+            return None
+        resolved = self._launcher_resolved
+        if model.node_id in resolved:
+            return resolved[model.node_id]
+        who = self._author_by_id.get(cell)
+        orcid = normalize_orcid(cell)
+        answer = None
+        if isinstance(who, AuthorAINode):
+            self.warnings.append(
+                f"Author '{model.name}': LAUNCHED_BY '{cell}' is a model; who "
+                f"launched a model is a person. Ignored.")
+        elif who is not None:
+            answer = who.node_id
+        elif orcid:
+            known = self._author_by_orcid.get(orcid)
+            answer = known.node_id if known is not None else orcid
+        else:
+            self.warnings.append(
+                f"Author '{model.name}': LAUNCHED_BY '{cell}' is neither an ID of "
+                f"the Authors sheet nor an ORCID iD. Ignored.")
+        resolved[model.node_id] = answer
+        return answer
 
     def _annotate_edge_attribution(self, edge, row):
         """Relational claims don't get a PropertyNode; instead, we store

@@ -3437,11 +3437,20 @@ def em_data_sheets() -> Tuple[str, ...]:
     return tuple(UnifiedXLSXImporter._SHEETS)
 
 
-def em_data_columns() -> Dict[str, Tuple[str, ...]]:
+def em_data_columns(*, optional: bool = False) -> Dict[str, Tuple[str, ...]]:
     """The column layout of each sheet, for a caller that has to WRITE the
-    table. Same source as :func:`em_data_sheets`."""
+    table. Same source as :func:`em_data_sheets`.
+
+    ``optional=True`` adds, at the end of their sheet, the columns the model is
+    not asked for and whoever launches StratiMiner may write: today
+    ``Authors.LAUNCHED_BY``, who launched the model, on the model's row
+    (MICRO-SMK2)."""
     from .importer.unified_xlsx_importer import UnifiedXLSXImporter
-    return {k: tuple(v) for k, v in UnifiedXLSXImporter._COLUMNS.items()}
+    out = {k: tuple(v) for k, v in UnifiedXLSXImporter._COLUMNS.items()}
+    if optional:
+        for sheet, extra in UnifiedXLSXImporter._OPTIONAL_COLUMNS.items():
+            out[sheet] = out[sheet] + tuple(extra)
+    return out
 
 
 def write_em_data(sheets: Dict[str, List[Dict[str, Any]]], path: str
@@ -3464,6 +3473,11 @@ def write_em_data(sheets: Dict[str, List[Dict[str, Any]]], path: str
     into something the user can see and fix in the table, which is exactly what
     the table is for.
 
+    An optional column (:func:`em_data_columns` with ``optional=True``, e.g.
+    ``Authors.LAUNCHED_BY``) is written, after the others, only when a row of
+    its sheet carries it: without it the workbook is the one the template
+    describes.
+
     Needs openpyxl (imported lazily).
     """
     from openpyxl import Workbook
@@ -3482,7 +3496,10 @@ def write_em_data(sheets: Dict[str, List[Dict[str, Any]]], path: str
     wb = Workbook()
     wb.remove(wb.active)
     for name in UnifiedXLSXImporter._WRITE_ORDER:
-        header = columns[name]
+        header = columns[name] + tuple(
+            col for col in UnifiedXLSXImporter._OPTIONAL_COLUMNS.get(name, ())
+            if any(isinstance(r, dict) and r.get(col) not in (None, "")
+                   for r in sheets.get(name) or []))
         ws = wb.create_sheet(name)
         ws.append(list(header))
         for index, row in enumerate(sheets.get(name) or [], start=2):
@@ -3501,7 +3518,8 @@ def write_em_data(sheets: Dict[str, List[Dict[str, Any]]], path: str
                     if row.get(new_key) in (None, ""):
                         row[new_key] = value
             for key in row:
-                if key not in header:
+                if key not in header and key not in (
+                        UnifiedXLSXImporter._OPTIONAL_COLUMNS.get(name, ())):
                     warnings.append(
                         f"{name} row {index}: unknown column '{key}' "
                         f"dropped (columns: {', '.join(header)})")
