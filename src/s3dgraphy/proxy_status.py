@@ -527,10 +527,19 @@ def add_source(graph: Any, unit_id: str, document_id: str, strength: str = "to_v
         x.data["act_start"] = act_start
     _edge_once(graph, pid, xid, "has_data_provenance")
     _edge_once(graph, xid, document_id, "extracted_from")
+    from .ai_validation import ai_marker, mark_ai_assisted
+    person = author_id if author_id and graph.find_node_by_id(author_id) is not None else None
     if ai_model:
-        _edge_once(graph, xid, ai_author(graph, ai_model), "has_author")
-    if author_id and graph.find_node_by_id(author_id) is not None:
-        _edge_once(graph, xid, author_id, "has_author")
+        aid = ai_author(graph, ai_model)
+        _edge_once(graph, xid, aid, "has_author")
+        if (ai_marker(x) or {}).get("by") != aid:
+            # what the model proposed is its text, «not verified» until a person
+            # verifies it; who accepted it is who launched it (MICRO-SMK1, E.D.
+            # 1 Jan 2027, 13:38; the rule of MICRO-SF253f/g). Accepting the same
+            # proposal again leaves a verification in place.
+            mark_ai_assisted(graph, x, by=aid, model=ai_model, used_by=person)
+    if person is not None:
+        _edge_once(graph, xid, person, "has_author")
     return {"property_id": pid, "extractor_id": xid, "created": created}
 
 
