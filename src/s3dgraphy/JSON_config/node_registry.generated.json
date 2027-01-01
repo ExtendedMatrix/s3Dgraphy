@@ -1,6 +1,6 @@
 {
  "_generated": "by `python -m s3dgraphy.tools.sync_node_datamodel` — DO NOT hand-edit. The flat class hierarchy (parent/node_type/description) is derived from the Python Node subclasses; hand-authored semantics and CIDOC mappings live in s3Dgraphy_node_datamodel.json.",
- "s3Dgraphy_data_model_version": "1.6.111",
+ "s3Dgraphy_data_model_version": "1.6.112",
  "node_types": {
   "ActivityNodeGroup": {
    "parent": "GroupNode",
@@ -42,6 +42,11 @@
    "node_type": "community",
    "description": "A group or a community (crm:E74 Group): the worshippers of a sanctuary,"
   },
+  "ComponentUnit": {
+   "parent": "StratigraphicNode",
+   "node_type": "COMP",
+   "description": "A COMPONENT (``COMP``, MICRO-PYA12, E.D. 1 Jan 2027): a constituent"
+  },
   "ContinuityNode": {
    "parent": "StratigraphicNode",
    "node_type": "BR",
@@ -76,6 +81,11 @@
    "parent": "ParadataNode",
    "node_type": "document",
    "description": "Represents a document in the Extended Matrix."
+  },
+  "DocumentaryComponentUnit": {
+   "parent": "ComponentUnit",
+   "node_type": "COMPD",
+   "description": "Documentary component (``COMPD``): a component known only from"
   },
   "DocumentaryStratigraphicUnit": {
    "parent": "StratigraphicNode",
@@ -286,6 +296,16 @@
    "parent": "Node",
    "node_type": "semantic_shape",
    "description": "Nodo che rappresenta una forma semantica nello spazio 3D."
+  },
+  "SeriesOfComponentUnit": {
+   "parent": "ComponentUnit",
+   "node_type": "serCOMP",
+   "description": "Series of components (``serCOMP``): the bricks of a wall, the stones of"
+  },
+  "SeriesOfDocumentaryComponentUnit": {
+   "parent": "DocumentaryComponentUnit",
+   "node_type": "serCOMPD",
+   "description": "Series of documentary components (``serCOMPD``)."
   },
   "SeriesOfDocumentaryStratigraphicUnit": {
    "parent": "StratigraphicNode",

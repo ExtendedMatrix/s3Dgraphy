@@ -422,7 +422,8 @@ class Graph:
         
         # Definisci i tipi di unità stratigrafiche riconosciuti
         stratigraphic_types = ['US', 'USVs', 'SF', 'USVn', 'USD', 'VSF', 'serSU',
-                            'serUSVn', 'serUSVs', 'serVSF', 'TSU', 'UL', 'SE', 'BR', 'unknown']
+                            'serUSVn', 'serUSVs', 'serVSF', 'COMP', 'serCOMP', 'COMPD', 'serCOMPD',
+                              'TSU', 'UL', 'SE', 'BR', 'unknown']
         
         # Identifica tutti i nodi ParadataNodeGroup
         paradata_groups = [node for node in self.nodes
@@ -812,6 +813,7 @@ class Graph:
     #: along is_after / has_same_time (connections 1.6.38 admits them there).
     CHRONOLOGY_TYPES = ('US', 'USVs', 'USVn', 'VSF', 'SF', 'USD',
                         'serSU', 'serUSD', 'serUSVn', 'serUSVs', 'serVSF', 'USM',
+                        'COMP', 'serCOMP', 'COMPD', 'serCOMPD',
                         'RSF', 'TSU', 'UL', 'USN', 'USNt',
                         'document', 'author', 'author_ai',
                         # the units of the Landscape Graph (nodes 1.6.41)
@@ -2283,7 +2285,8 @@ class Graph:
 
         # Stratigraphic node types
         stratigraphic_types = ['US', 'USVs', 'USVn', 'VSF', 'SF', 'USD', 'serSU',
-                              'serUSVn', 'serUSVs', 'serVSF', 'TSU', 'UL', 'SE', 'BR', 'unknown']
+                              'serUSVn', 'serUSVs', 'serVSF', 'COMP', 'serCOMP', 'COMPD', 'serCOMPD',
+                              'TSU', 'UL', 'SE', 'BR', 'unknown']
 
         refined_count = 0
 

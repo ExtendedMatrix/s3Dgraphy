@@ -35,6 +35,11 @@ them imports the column as before):
     place of the column of every unit that gives the same quale
     (``lunghezza_max``); on the others it is not read. The way back writes the
     one of the two that is of the unit's type, never the other.
+    Grammar 1.13 (MICRO-PYA12, E.D. 30 Dec 2026): the two are ONE measure. On
+    a unit of the type, the column of every unit that gives the same part of
+    the same quale is read when the column of the type is empty; both filled
+    with different values, the column of the type is read and the rows are
+    counted in a warning.
 
 ``node_type: ActivityNodeGroup`` / ``FunctionalUnitNodeGroup`` with no
 ``act_kind``: the unit is in the group the value names (``is_in_activity`` /
@@ -168,9 +173,44 @@ def columns_of_unit(columns: Dict[str, Any], node: Any) -> Dict[str, Any]:
     code = type_of(node)
     out = {n: c for n, c in columns.items() if is_of_type(c, code)}
     own = [c for c in out.values() if WHEN_UNIT_TYPE in c and makes_property(c)]
-    return {n: c for n, c in out.items()
+    kept = {n: c for n, c in out.items()
             if not makes_property(c) or WHEN_UNIT_TYPE in c
             or not any(takes_the_place(o, c) for o in own)}
+    # MICRO-PYA12 (E.D. 30 Dec 2026) · ONE measure: the column of every unit
+    # that gives the same part of the same quale is the FALLBACK of the
+    # column of this type, read when that one is empty (lunghezza_usm, then
+    # lunghezza_max, on a wall). Both filled: the first is read, and the
+    # importer counts the rows where they differ (SAME_MEASURE).
+    for name, column in list(kept.items()):
+        if WHEN_UNIT_TYPE not in column or not makes_property(column):
+            continue
+        same = [n for n, c in out.items() if n not in kept and makes_property(c)
+                and WHEN_UNIT_TYPE not in c and "when_empty" not in c
+                and str(c["property_name"]).lower() == str(column["property_name"]).lower()
+                and part_of_value(c) == part_of_value(column)]
+        if same:
+            kept[name] = {**column, "when_empty": [*(column.get("when_empty") or ()), *same],
+                          SAME_MEASURE: same}
+    return kept
+
+
+#: the runtime key of a column of one type with the columns of every unit that
+#: are its fallback (:func:`columns_of_unit`), never written in a mapping
+SAME_MEASURE = "_same_measure"
+
+
+def same_measure_conflicts(columns: Dict[str, Any], row: Dict[str, Any]) -> List[tuple]:
+    """``[(column read, column not read)]``: the pairs of columns of one measure
+    both filled, with different values, in *row*."""
+    out = []
+    for name, column in (columns or {}).items():
+        if not isinstance(column, dict) or is_empty(row.get(name)):
+            continue
+        for other in column.get(SAME_MEASURE) or ():
+            if not is_empty(row.get(other)) and \
+                    number_or_text(row[other]) != number_or_text(row[name]):
+                out.append((name, other))
+    return out
 
 
 def columns_for(columns: Dict[str, Any], kind: Optional[str]) -> Dict[str, Any]:

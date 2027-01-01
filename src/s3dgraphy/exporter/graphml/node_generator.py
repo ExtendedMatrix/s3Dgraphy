@@ -89,6 +89,12 @@ class NodeGenerator:
         
         # Add description (d5)
         description = getattr(node, 'description', '')
+        # MICRO-PYA12 · a component has the frame of its family: the marker
+        # tells the importer what the drawing cannot
+        from ...components import graphml_marker
+        marker = graphml_marker(node)
+        if marker:
+            description = f"{description}\n{marker}" if description else marker
         if description:
             data_d5 = ET.SubElement(node_elem, '{http://graphml.graphdrawing.org/xmlns}data')
             data_d5.set('key', 'd5')

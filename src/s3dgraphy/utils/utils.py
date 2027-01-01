@@ -25,6 +25,8 @@ from ..nodes.stratigraphic_node import (
     SeriesOfStructuralVirtualStratigraphicUnit,
     SeriesOfDocumentaryStratigraphicUnit,
     SeriesOfVirtualSpecialFindUnit,
+    ComponentUnit, SeriesOfComponentUnit,
+    DocumentaryComponentUnit, SeriesOfDocumentaryComponentUnit,
     NonStructuralVirtualStratigraphicUnit,
     StructuralVirtualStratigraphicUnit,
     SpecialFindUnit,
@@ -136,6 +138,10 @@ def convert_shape2type(yedtype, border_style, border_type="line"):
         nodetype = ("SF", "Special Find")
     elif yedtype == "octagon" and border_style == "#B19F61":
         nodetype = ("VSF", "Virtual Special Find")
+    elif yedtype == "octagon" and border_style == "#D86400":
+        # MICRO-PYA12: the octagon with the orange border of the documentary
+        # family is the documentary component's frame, and nothing else's.
+        nodetype = ("COMPD", "Documentary component")
     elif yedtype == "octagon" and border_style == "#9B3333":
         # Repositioned Special Find (spolia among them). Same red border as
         # serSU but serSU is an ellipse, so the shape disambiguates the two.
@@ -187,6 +193,11 @@ STRATIGRAPHIC_CLASS_MAP = {
     "serUSVs": SeriesOfStructuralVirtualStratigraphicUnit,
     "serUSD":  SeriesOfDocumentaryStratigraphicUnit,
     "serVSF":  SeriesOfVirtualSpecialFindUnit,
+    # MICRO-PYA12 (E.D. 1 Jan 2027): the component and its forms
+    "COMP":     ComponentUnit,
+    "serCOMP":  SeriesOfComponentUnit,
+    "COMPD":    DocumentaryComponentUnit,
+    "serCOMPD": SeriesOfDocumentaryComponentUnit,
     "SE":      StratigraphicEventNode,
     "BR":      ContinuityNode,
 }

@@ -240,10 +240,12 @@ def _rules():
 
 def test_4_the_corner_marks_and_the_variant_are_declared_and_approved():
     r = _rules()
-    assert r["version"] in ("1.6.74", "1.6.75", "1.6.76", "1.6.77", "1.6.78", "1.6.79")  # 1.6.75 MICRO-PT96
+    assert r["version"] in ("1.6.74", "1.6.75", "1.6.76", "1.6.77", "1.6.78", "1.6.79", "1.6.80")  # 1.6.75 MICRO-PT96
     t = r["2d_render_glyph_types"]
     cm = t["corner_marks"]
-    assert cm["by_type"] == {"UL": "mark:hammer"}
+    # 1.6.80 (MICRO-PYA12): the component's sign on its four types, a draft
+    assert cm["by_type"] == {"UL": "mark:hammer", "COMP": "mark:component", "serCOMP": "mark:component",
+                             "COMPD": "mark:component", "serCOMPD": "mark:component"}
     assert cm["by_variant"] == {"US:pictorial": "mark:brush"}
     assert cm["placement"]["corner"] == "top_right" and 0 < cm["placement"]["size"] < 0.5
     v = t["variant_glyphs"]["US:pictorial"]

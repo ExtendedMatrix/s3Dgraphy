@@ -35,9 +35,9 @@
   ],
   "_validated_against": {
     "s3dgraphy": "1.6.0.dev254",
-    "schema_version": "1.12",
-    "node_datamodel": "1.6.111",
-    "connections_datamodel": "1.6.99",
+    "schema_version": "1.13",
+    "node_datamodel": "1.6.112",
+    "connections_datamodel": "1.6.100",
     "on": "2026-12-30"
   }
 }

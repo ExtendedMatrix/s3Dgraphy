@@ -875,9 +875,16 @@ class PyArchInitImporter(BaseImporter):
         self._process_unit_entities(row_dict, strat_node)
         sub_units.make(self, row_dict, strat_node)
         own = self._columns_for(strat_node)
+        # MICRO-PYA12 · one measure, two columns: the fallback is read, not lost
+        fallback = {o for cfg in own.values() if isinstance(cfg, dict)
+                    for o in cfg.get(row_rules.SAME_MEASURE) or ()}
         self._not_of_this_type(strat_node, row_dict, {
             c: cfg for c, cfg in (self.mapping.get('column_mappings') or {}).items()
-            if c not in own})
+            if c not in own and c not in fallback})
+        for read, other in row_rules.same_measure_conflicts(own, row_dict):
+            code = row_rules.type_of(strat_node) or '?'
+            said = self.__dict__.setdefault('same_measure', {})
+            said[(read, other, code)] = said.get((read, other, code), 0) + 1
         self._count_excluded(row_dict)
 
     def _process_unit_entities(self, row_dict: Dict[str, Any], strat_node: Node) -> None:
@@ -891,8 +898,34 @@ class PyArchInitImporter(BaseImporter):
         if not self._entity_columns:
             return
         own = self._columns_for(strat_node)
-        self._process_linked_entities(row_dict, strat_node, {
-            c: cfg for c, cfg in self._entity_columns.items() if c in own})
+        mine = {c: cfg for c, cfg in self._entity_columns.items() if c in own}
+        # MICRO-PYA12 · `link_from_act`: the link leaves from the unit's act of
+        # that kind (P14 from the excavation, E7), found or made — the unit is
+        # not an activity
+        by_act: Dict[str, Dict[str, Any]] = {}
+        for c, cfg in list(mine.items()):
+            if cfg.get('link_from_act'):
+                by_act.setdefault(cfg['link_from_act'], {})[c] = mine.pop(c)
+        self._process_linked_entities(row_dict, strat_node, mine)
+        for kind, columns in by_act.items():
+            if not any(not self._is_invalid_id(row_dict.get(c)) for c in columns):
+                continue
+            act = self._unit_act(strat_node, kind, row_dict)
+            if act is not None:
+                self._process_linked_entities(row_dict, act, columns)
+
+    def _unit_act(self, strat_node: Node, kind: str, row_dict: Dict[str, Any]):
+        """The unit's act of *kind* (``is_in_activity``, ``data.act_kind``): the
+        one the persons' columns made, or a new one (:meth:`_act_of`)."""
+        for e in self.graph.edges:
+            if e.edge_type == "is_in_activity" and e.edge_source == strat_node.node_id:
+                act = self.graph.find_node_by_id(e.edge_target)
+                if act is not None and (getattr(act, 'data', None) or {}).get('act_kind') == kind:
+                    return act
+        if not self._link_allowed(strat_node, "ActivityNodeGroup", "is_in_activity"):
+            return None
+        site = str(row_dict.get('sito') or '').strip()
+        return self.graph.find_node_by_id(self._act_of(strat_node, kind, site, None, None, None))
 
     def _linked_entity_id(self, value: str, node_class, cidoc_class=None) -> Optional[str]:
         """An entity the units name has a stable id: projecting the same table
@@ -1594,6 +1627,15 @@ class PyArchInitImporter(BaseImporter):
                     "Columns the mapping excludes stay in the database "
                     "(excluded_columns; see their notes): " + ", ".join(
                         f"{c} ({n} rows)" for c, n in sorted(counts.items())))
+
+            counts = self.__dict__.get('same_measure') or {}
+            if counts:
+                self.warnings.append(
+                    "Two columns of one measure, both filled with different values: the "
+                    "column of the unit's type is read, the other stays in the database "
+                    "(when_unit_type, grammar 1.13): " + ", ".join(
+                        f"{a} over {b} on {code} ({n} rows)"
+                        for (a, b, code), n in sorted(counts.items())))
 
             counts = self.__dict__.get('not_of_type') or {}
             if counts:

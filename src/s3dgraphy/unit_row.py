@@ -694,6 +694,9 @@ class RowReader:
         #: linked entities, their class resolved as the import does
         from .mappings.authoring import linked_columns
         self.cells = {**self.mapped, **sub_units.columns_in(mapping)}
+        #: MICRO-PYA12 · component id → the unit it is part of, for the
+        #: components that no group of sub_units recognises (not rows)
+        self.loose_components: Dict[str, str] = {}
         self.entity_columns = linked_columns(mapping)
         self._rules = way_back(mapping)
         self.act_date_columns = act_date_columns(mapping)
@@ -761,7 +764,8 @@ class RowReader:
                 return []
             if col not in nodes:
                 klass, name = linked_entity_class(cfg)
-                parents = of(cfg["link_from"], path + (col,)) if cfg.get("link_from") else [node]
+                parents = of(cfg["link_from"], path + (col,)) if cfg.get("link_from") else \
+                    self._acts_of(node, cfg["link_from_act"]) if cfg.get("link_from_act") else [node]
                 got: List[Any] = []
                 for parent in parents if klass is not None else ():
                     edge, _why = linked_entity_edge(cfg, parent, name)
@@ -783,22 +787,47 @@ class RowReader:
                     list(dict.fromkeys(names)), as_list=False, separator=sep) if sep else names[0]
         return found
 
+    def _acts_of(self, node, kind: str) -> List[Any]:
+        """MICRO-PYA12 · the unit's acts of *kind* (``is_in_activity``)."""
+        return [a for a in self._targets(node, "is_in_activity", "ActivityNodeGroup")
+                if (getattr(a, "data", None) or {}).get("act_kind") == kind]
+
     def sub_units(self, node) -> Dict[str, str]:
-        """MICRO-PYA10 · the columns the sub-units of this unit say: each is
-        read as a unit of its own, and its qualia go into the row of the unit
-        it is part of."""
+        """MICRO-PYA10 / PYA12 · the columns the sub-units of this unit say.
+        A sub-unit is recognised FROM THE CONNECTOR: a component that
+        ``is_part_of`` this unit, whose definition is a group's
+        (:func:`mappings.sub_units.match`); its qualia go into the row of the
+        unit it is part of. A component no group recognises is counted
+        (``loose_components``): it is not a row either."""
         found: Dict[str, str] = {}
-        for sub, applies in sub_units.for_unit(self.mapping, node):
-            if not applies:
-                continue
-            sid = sub_units.sub_id(node.node_id, sub["name"])
-            part = self.by_id.get(sid)
+        parts = [src for et, src, _e in self.inc.get(node.node_id, ())
+                 if et == "is_part_of" and sub_units.is_sub_unit(src)]
+        if not parts:
+            return found
+        matched = sub_units.match(self.mapping, node, parts, self._says)
+        for sub in sub_units.of(self.mapping):
+            part = matched.get(sub["name"])
             if part is not None:
                 columns = sub["column_mappings"]
                 found.update(self._properties_in(part, columns, {
                     c: (str(cfg["property_name"]),) for c, cfg in columns.items()
                     if goes_back(c, cfg) and row_rules.makes_property(cfg)}))
+        used = {id(p) for p in matched.values()}
+        for p in parts:
+            if id(p) not in used:
+                self.loose_components.setdefault(p.node_id, node.node_id)
         return found
+
+    def _says(self, part) -> Tuple[str, Optional[str]]:
+        """``(definition words, term)`` of a component."""
+        from .nodes.property_node import DEFINITION_PROPERTY
+        for prop in self._targets(part, "has_property", "PropertyNode"):
+            if str(getattr(prop, "property_type", "") or getattr(prop, "name", "")).lower() \
+                    == DEFINITION_PROPERTY:
+                data = getattr(prop, "data", None) or {}
+                return str(getattr(prop, "value", "") or ""), \
+                    (str(data["concept"]) if data.get("concept") else None)
+        return "", None
 
     def places(self, node) -> Dict[str, str]:
         found: Dict[str, str] = {}
@@ -1130,7 +1159,7 @@ class RowReader:
         from .rapporti import us_number_of, strip_us_prefix
         row: Dict[str, Any] = {}
         if sub_units.is_sub_unit(node):
-            return row                  # not a row: see sub_units()
+            return row                  # a component is not a row: see sub_units()
         uuid = node_uuid_of(node)
         if uuid:
             row["node_uuid"] = uuid

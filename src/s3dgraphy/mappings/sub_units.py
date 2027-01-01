@@ -1,5 +1,6 @@
 """The SUB-UNITS a row describes with some of its columns (MICRO-PYA10, E.D.
-30 Dec 2026) — grammar 1.12, read by the import AND by the way back.
+30 Dec 2026; MICRO-PYA12, E.D. 30 Dec 2026 and 1 Jan 2027) — grammar 1.13,
+read by the import AND by the way back.
 
 A sheet may describe, beside the unit, a part of it: the bricks, the stones and
 the binder of a wall each have their material, their shape, their colour. Those
@@ -8,36 +9,51 @@ written three times. The key ``sub_units`` of a mapping says so::
 
     "sub_units": [
       {"name": "laterizi", "display_name": "Laterizi",
-       "node_type": "serSU", "edge_type": "is_part_of",
+       "node_type": "serCOMP", "edge_type": "is_part_of",
+       "definition": "Laterizi",
        "when_unit_type": ["USM"],
        "column_mappings": {
          "materiali_lat": {"property_name": "material_type"},
          "colore_lat":    {"property_name": "color"}}}]
 
-* the sub-unit is born only when one of its columns has a value;
-* its id is the unit's with the group's name, ``<unit>::sub::<name>``, as a
-  property's is: importing again finds the same one. That id, with the
-  containment edge towards the unit, is the SIGN of a sub-unit
-  (:func:`is_sub_unit`): nothing is written in its ``data``;
-* it is not a row: the way back reads its properties into the columns of the
-  unit it is part of, makes no unit of it, and no relation of it goes into the
-  row's relations.
+* a sub-unit is a COMPONENT (node datamodel 1.6.112: ``COMP``, ``serCOMP``,
+  ``COMPD``, ``serCOMPD``; ``COMP`` when the mapping does not say), part of the
+  unit (``is_part_of``), born only when one of its columns has a value;
+* its id is stable and OPAQUE, as for the other nodes (a uuid5 of the unit and
+  of the group): importing again finds the same one, and the id says nothing;
+* it SAYS WHICH GROUP it is by its ``definition`` PropertyNode (the quale
+  ``definition``; the group's ``definition``, by default its display name): the
+  import writes it, a person may write it on a component drawn by hand;
+* the way back RECOGNISES it FROM THE CONNECTOR (:func:`match`): a component
+  that ``is_part_of`` the unit of the row, whose definition is the group's (its
+  term, or its words); a component with no definition only when its type leaves
+  one group possible. Its qualia go into the columns of the row; it is not a
+  row, and no relation of it goes into the row's relations.
 
-A unit a person draws by hand and puts in a wall has no such id: it is a unit
-of its own, and goes back as one.
+A serSU drawn by hand in a wall is a UNIT, not a component: it goes back as a
+row of its own (the family's serSU with a sheet of its own). A component the
+groups do not recognise is not a row either (a component stays out of the
+tabular lists, :mod:`s3dgraphy.components`): it is counted and said.
+
+Until grammar 1.12 the sub-unit was a serSU whose id ``<unit>::sub::<name>`` was
+its sign (MICRO-PYA10): E.D., 30 Dec 2026, «una cosa non pulita». The id says
+nothing any more.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Iterator, List, Optional, Tuple
+import uuid
+from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple
 
 from . import row_rules
 
 KEY = "sub_units"
-SIGN = "::sub::"
-NODE_TYPE = "serSU"
+NODE_TYPE = "COMP"
 EDGE_TYPE = "is_part_of"
-KEYS = ("name", "display_name", "description", "node_type", "edge_type",
+DEFINITION = "definition"
+KEYS = ("name", "display_name", "description", "node_type", "edge_type", DEFINITION,
         row_rules.WHEN_UNIT_TYPE, "column_mappings", "notes")
+#: the namespace of the ids of the sub-units (uuid5 of the unit and the group)
+_NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://w3id.org/extendedmatrix/mapping/sub-unit")
 
 #: what a column of a sub-unit cannot say: it is a quale of the sub-unit
 _REFUSED = ("by_unit_kind", row_rules.WHEN_UNIT_TYPE, "compose", "also", "source_column",
@@ -58,23 +74,67 @@ def columns_in(mapping: Any) -> Dict[str, Dict[str, Any]]:
 
 
 def sub_id(unit_id: str, name: str) -> str:
-    return f"{unit_id}{SIGN}{name}"
+    """The id of the sub-unit *name* of the unit *unit_id*: stable (importing
+    again finds the same node) and opaque (it says nothing)."""
+    return str(uuid.uuid5(_NS, f"{unit_id}|{name}"))
 
 
-def unit_id_of(node: Any) -> Optional[str]:
-    """The id of the unit a sub-unit is part of, or None when *node* is not a
-    sub-unit born from the columns of a row."""
-    from ..nodes.stratigraphic_node import StratigraphicNode
-    if not isinstance(node, StratigraphicNode):
-        return None
-    unit, sign, name = str(getattr(node, "node_id", "") or "").rpartition(SIGN)
-    return unit if sign and unit and name else None
+def node_type_of(sub: Dict[str, Any]) -> str:
+    return str(sub.get("node_type") or NODE_TYPE)
+
+
+def definition_of(sub: Dict[str, Any]) -> Tuple[str, Optional[str]]:
+    """``(words, term)`` the group's components say they are: the group's
+    ``definition`` — a string, or ``{"value", "concept"}`` — or its display
+    name, or its name."""
+    d = sub.get(DEFINITION)
+    if isinstance(d, dict):
+        return str(d.get("value") or sub.get("display_name") or sub["name"]), \
+            (str(d["concept"]) if d.get("concept") else None)
+    return str(d or sub.get("display_name") or sub["name"]), None
+
+
+def _fold(text: Any) -> str:
+    return " ".join(str(text or "").split()).casefold()
 
 
 def is_sub_unit(node: Any) -> bool:
-    """Whether *node* is a sub-unit born from the columns of a row: part of
-    the unit of that row, never a row nor a unit to count beside it."""
-    return unit_id_of(node) is not None
+    """Whether *node* may be a sub-unit of a row: a component. Which group it
+    is, and of which unit, is said by :func:`match` from the connector."""
+    from ..components import is_component
+    return is_component(node)
+
+
+def match(mapping: Any, unit: Any, parts: Sequence[Any],
+          says: Callable[[Any], Tuple[str, Optional[str]]]) -> Dict[str, Any]:
+    """``{group name: component}``: the components *parts* (those that
+    ``is_part_of`` *unit*) recognised as the sub-units the mapping declares
+    for a unit of this type. *says* gives ``(definition words, term)`` of a
+    component. First by the definition (the term, or the words, case and
+    spaces aside); then a component with no definition, only when its type
+    leaves one group possible. A component matches one group at most."""
+    subs = [s for s, applies in for_unit(mapping, unit) if applies]
+    found: Dict[str, Any] = {}
+    free = list(parts)
+    said = {id(p): says(p) for p in free}
+    for sub in subs:
+        words, term = definition_of(sub)
+        for p in free:
+            pw, pt = said[id(p)]
+            if (term and pt and pt == term) or (pw and _fold(pw) == _fold(words)):
+                found[sub["name"]] = p
+                free.remove(p)
+                break
+    left = [s for s in subs if s["name"] not in found]
+    for sub in left:
+        kind = node_type_of(sub)
+        groups = [s for s in left if node_type_of(s) == kind and s["name"] not in found]
+        quiet = [p for p in free if getattr(p, "node_type", None) == kind
+                 and not any(said[id(p)])]
+        if len(groups) == 1 and len(quiet) == 1:
+            found[sub["name"]] = quiet[0]
+            free.remove(quiet[0])
+    return found
 
 
 def for_unit(mapping: Any, node: Any) -> Iterator[Tuple[Dict[str, Any], bool]]:
@@ -111,6 +171,7 @@ def check(mapping: Dict[str, Any], columns: Dict[str, Any], errors: List[str],
     qualia = known_property_names()
     names: set = set()
     owner: Dict[str, str] = {}
+    said: Dict[str, Tuple[str, Optional[str]]] = {}
     for i, sub in enumerate(items):
         if not isinstance(sub, dict):
             errors.append(f"{KEY}[{i}] is not an object")
@@ -130,9 +191,13 @@ def check(mapping: Dict[str, Any], columns: Dict[str, Any], errors: List[str],
         node_type, edge = str(sub.get("node_type") or NODE_TYPE), \
             str(sub.get("edge_type") or EDGE_TYPE)
         klass = _class_of(node_type)
-        if klass is None:
-            errors.append(f"{where}: node_type {node_type!r} is not a stratigraphic type: "
-                          f"a sub-unit is a unit inside another ({NODE_TYPE}, a series)")
+        from ..nodes.stratigraphic_node import ComponentUnit
+        from ..components import COMPONENT_TYPES
+        if klass is None or not issubclass(klass, ComponentUnit):
+            errors.append(f"{where}: node_type {node_type!r} is not a component: a sub-unit is "
+                          f"a part of the unit that is neither a find nor a unit of its own — "
+                          f"{', '.join(COMPONENT_TYPES)} (grammar 1.13; the serSU of 1.12 is "
+                          f"serCOMP)")
         else:
             idc = _id_column(columns)
             unit = _class_of_code(_entity_type(idc, cidoc_index())) if idc else "StratigraphicUnit"
@@ -141,6 +206,19 @@ def check(mapping: Dict[str, Any], columns: Dict[str, Any], errors: List[str],
                 errors.append(f"{where}: the datamodel does not allow {edge!r} from "
                               f"{klass.__name__} to {unit} (allowed: "
                               f"{', '.join(sorted(legal)) or 'none'})")
+        d = sub.get(DEFINITION)
+        if d is not None and not (isinstance(d, str) and d.strip()) and not (
+                isinstance(d, dict) and (d.get("value") or d.get("concept"))
+                and set(d) <= {"value", "concept"}):
+            errors.append(f"{where}: definition is what its components say they are — a "
+                          f"word («Laterizi») or {{\"value\", \"concept\"}}")
+        elif isinstance(name, str) and name:
+            words, term = definition_of(sub)
+            for other, (ow, ot) in said.items():
+                if _fold(ow) == _fold(words) or (term and ot == term):
+                    errors.append(f"{where}: its definition is also the sub-unit {other!r}'s: "
+                                  f"the way back could not tell their components apart")
+            said[name] = (words, term)
         own = sub.get("column_mappings")
         if not isinstance(own, dict) or not own:
             errors.append(f"{where}: column_mappings says which columns describe it, and "
@@ -189,7 +267,12 @@ def _class_of(node_type: str):
 
 def make(importer: Any, row: Dict[str, Any], unit: Any) -> None:
     """The sub-units of one row, found or made, with their qualia. ``importer``
-    is the reader of the table (its graph, how it writes a property)."""
+    is the reader of the table (its graph, how it writes a property). A
+    component already part of the unit that the groups recognise
+    (:func:`match`: one drawn by hand, one made by an earlier import) is the
+    one that is filled, never a second beside it."""
+    graph = importer.graph
+    known: Optional[Dict[str, Any]] = None
     for sub, applies in for_unit(importer.mapping, unit):
         columns = sub["column_mappings"]
         if not applies:
@@ -197,22 +280,58 @@ def make(importer: Any, row: Dict[str, Any], unit: Any) -> None:
             continue
         if not row_rules.property_rows(columns, row):
             continue
-        klass = _class_of(str(sub.get("node_type") or NODE_TYPE))
+        klass = _class_of(node_type_of(sub))
         edge_type = str(sub.get("edge_type") or EDGE_TYPE)
-        if klass is None or not type(importer.graph).validate_connection(
+        if klass is None or not type(graph).validate_connection(
                 klass.node_type, getattr(unit, "node_type", None), edge_type):
             importer.warnings.append(
                 f"'{unit.name}' ({type(unit).__name__}): its row's {sub['name']} make no "
                 f"sub-unit — the datamodel has no {edge_type} into a {type(unit).__name__}")
             continue
-        node_id = sub_id(unit.node_id, sub["name"])
-        node = importer.graph.find_node_by_id(node_id)
+        node = graph.find_node_by_id(sub_id(unit.node_id, sub["name"]))
+        if node is None:
+            if known is None:
+                from ..components import parts_of
+                known = match(importer.mapping, unit, parts_of(graph, unit.node_id),
+                              lambda p: says_of_graph(graph, p))
+            node = known.get(sub["name"])
         if node is None:
             label = str(sub.get("display_name") or sub["name"])
-            node = klass(node_id=node_id, name=f"{unit.name} {label}", description="")
-            importer.graph.add_node(node)
-        edge_id = f"{node_id}_{edge_type}_{unit.node_id}"
-        if not importer.graph.find_edge_by_id(edge_id):
-            importer.graph.add_edge(edge_id=edge_id, edge_source=node_id,
-                                    edge_target=unit.node_id, edge_type=edge_type)
+            node = klass(node_id=sub_id(unit.node_id, sub["name"]),
+                         name=f"{unit.name} {label}", description="")
+            graph.add_node(node)
+        if not any(e.edge_type == edge_type and e.edge_source == node.node_id
+                   and e.edge_target == unit.node_id for e in graph.edges):
+            graph.add_edge(edge_id=f"{node.node_id}_{edge_type}_{unit.node_id}",
+                           edge_source=node.node_id, edge_target=unit.node_id,
+                           edge_type=edge_type)
+        if not any(says_of_graph(graph, node)):
+            _write_definition(graph, node, sub)
         importer._process_pyarchinit_properties(row, node, columns)
+
+
+def says_of_graph(graph: Any, node: Any) -> Tuple[str, Optional[str]]:
+    """``(definition words, term)`` of a component of a :class:`Graph`."""
+    from ..nodes.property_node import DEFINITION_PROPERTY
+    for p in graph.get_property_nodes_for_node(node.node_id):
+        if str(getattr(p, "property_type", "") or getattr(p, "name", "")).lower() \
+                == DEFINITION_PROPERTY:
+            data = getattr(p, "data", None) or {}
+            return str(getattr(p, "value", "") or ""), \
+                (str(data["concept"]) if data.get("concept") else None)
+    return "", None
+
+
+def _write_definition(graph: Any, node: Any, sub: Dict[str, Any]) -> None:
+    """The component says which group it is: its ``definition`` PropertyNode."""
+    from ..nodes.property_node import PropertyNode, DEFINITION_PROPERTY
+    words, term = definition_of(sub)
+    pid = f"{node.node_id}_{DEFINITION_PROPERTY}"
+    if graph.find_node_by_id(pid) is None:
+        graph.add_node(PropertyNode(node_id=pid, name=DEFINITION_PROPERTY, value=words,
+                                    property_type=DEFINITION_PROPERTY,
+                                    data={"concept": term} if term else None))
+    eid = f"{node.node_id}_has_property_{pid}"
+    if not graph.find_edge_by_id(eid):
+        graph.add_edge(edge_id=eid, edge_source=node.node_id, edge_target=pid,
+                       edge_type="has_property")

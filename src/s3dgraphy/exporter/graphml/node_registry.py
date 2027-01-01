@@ -254,6 +254,21 @@ class NodeRegistry:
                     text_color=vsf.text_color,
                 )
 
+            # MICRO-PYA12 · the component has no stencil and no shape of its
+            # own: the frame of its family (RSF octagon, serSU and serUSD
+            # ellipses, the orange octagon of the documentary family). The
+            # GraphML description carries `_s3d_node_type:` to tell them apart.
+            frames = (('COMP', 'RSF', 'octagon', '#9B3333'),
+                      ('serCOMP', 'serSU', 'ellipse', '#9B3333'),
+                      ('COMPD', 'RSF', 'octagon', '#D86400'),
+                      ('serCOMPD', 'serUSD', 'ellipse', '#D86400'))
+            for comp, base, shape, border in frames:
+                if comp not in self.visual_properties and base in self.visual_properties:
+                    b = self.visual_properties[base]
+                    self.visual_properties[comp] = NodeVisualProperties(
+                        shape=shape, fill_color='#FFFFFF', border_color=border,
+                        border_type='line', border_width=4.0, text_color=b.text_color)
+
             # Sanity-check the canonical stratigraphic types are all present.
             # Caller paths (NodeGenerator, GraphmlPatcher) already fall back to
             # the 'US' stencil — or to inline defaults — when a single type is

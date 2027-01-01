@@ -15,7 +15,7 @@ from __future__ import annotations
 import logging
 import uuid
 from pathlib import Path
-from typing import Optional, TYPE_CHECKING
+from typing import Dict, Optional, TYPE_CHECKING
 
 from sqlalchemy import text
 
@@ -225,8 +225,8 @@ def _canonical_reading(edge_type, swap):
 
 def _is_us_node(node) -> bool:
     """Return True if *node* is a stratigraphic unit (US/USM/USVs/...)."""
-    from ..mappings.sub_units import is_sub_unit
-    if is_sub_unit(node):       # MICRO-PYA10: part of a unit, counted with it
+    from ..components import is_component
+    if is_component(node):      # MICRO-PYA10/12: part of a unit, counted with it
         return False
     cls_name = type(node).__name__
     if cls_name == "USNode" or cls_name.startswith("Stratigraphic"):
@@ -1636,9 +1636,13 @@ def _part_graph(full, members: set, other_places: set, graph_id: str):
     import copy
     graph = copy.deepcopy(full)
     graph.graph_id = graph_id
-    # MICRO-PYA10 · a sub-unit goes where the unit it is part of goes
-    from ..mappings.sub_units import unit_id_of
-    parts = {n.node_id: unit_id_of(n) for n in graph.nodes if unit_id_of(n)}
+    # MICRO-PYA10/12 · a component goes where the unit it is part of goes
+    from ..components import is_component
+    comps = {n.node_id for n in graph.nodes if is_component(n)}
+    parts: Dict[str, str] = {}
+    for e in graph.edges:
+        if e.edge_type == "is_part_of" and e.edge_source in comps:
+            parts.setdefault(e.edge_source, e.edge_target)
     members = set(members) | {p for p, unit in parts.items() if unit in members}
     drop = {n.node_id for n in graph.nodes
             if (_is_us_node(n) or n.node_id in parts) and n.node_id not in members}

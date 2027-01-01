@@ -199,7 +199,7 @@ def test_the_editor_opens_a_mapping_file_with_everything_it_needs():
     out = api.mapping_open(str(MAPPING), ["us", "sito", "a_new_column"])
     assert out["mapping"]["version"] == "1.6.16"  # PYA5
     assert out["targets"] == [] and out["verdict"]["ok"]
-    assert out["schema_version"] == "1.12"  # PT94; PT85; PT83; PT66, PT67, PT72, PT75, PT77
+    assert out["schema_version"] == "1.13"  # PT94; PT85; PT83; PT66, PT67, PT72, PT75, PT77
     assert {"kind": "unmapped", "column": "a_new_column"} in out["open_items"]
     assert "columns" in out["capabilities"]
 

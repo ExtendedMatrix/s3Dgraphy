@@ -30,6 +30,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from ..graph import Graph
 from ..nodes.stratigraphic_node import StratigraphicNode
+from ..components import is_component
 from ..nodes.epoch_node import EpochNode
 from ..nodes.author_node import AuthorNode, AuthorAINode
 from ..nodes.document_node import DocumentNode
@@ -110,7 +111,8 @@ class UnifiedXLSXExporter:
     returns a report dict with how many rows were written to each sheet.
     """
 
-    def __init__(self, graph: Graph, *, include_unvalidated: bool = False):
+    def __init__(self, graph: Graph, *, include_unvalidated: bool = False,
+                 include_components: bool = False):
         # What no person verified is not exported (ai_validation): an
         # unvalidated AI node is absent — its unit row, its claims, its
         # relations — unless forced, and then its text starts with «⚠︎».
@@ -119,6 +121,9 @@ class UnifiedXLSXExporter:
         self.graph, self.excluded = export_view(
             graph, include_unvalidated=include_unvalidated)
         self.include_unvalidated = include_unvalidated
+        # MICRO-PYA12: a component (COMP and its forms) is not a row of the
+        # Units sheet unless asked — s3dgraphy.components
+        self.include_components = include_components
         # id_by_node_uuid maps a node.node_id to the short code used in
         # the output sheet. For units/epochs/authors/documents the
         # short code IS node.name; for ExtractorNode it's also
@@ -234,6 +239,8 @@ class UnifiedXLSXExporter:
         for node in self.graph.nodes:
             # StratigraphicNode covers US / USVn / USVs / VSF / SF / USD / ...
             if not isinstance(node, StratigraphicNode):
+                continue
+            if not self.include_components and is_component(node):
                 continue
             base_uid = node.name or node.node_id
             uid = base_uid
@@ -611,10 +618,12 @@ class UnifiedXLSXExporter:
 # ---------------------------------------------------------------------------
 
 def write_unified_xlsx(graph: Graph, path: str, *,
-                       include_unvalidated: bool = False) -> Dict[str, int]:
+                       include_unvalidated: bool = False,
+                       include_components: bool = False) -> Dict[str, int]:
     """One-shot export: build a :class:`UnifiedXLSXExporter` and call
     its ``write`` method. Returns the row-count report; what was not carried
     is on the exporter's ``report``.
     """
     return UnifiedXLSXExporter(
-        graph, include_unvalidated=include_unvalidated).write(path)
+        graph, include_unvalidated=include_unvalidated,
+        include_components=include_components).write(path)

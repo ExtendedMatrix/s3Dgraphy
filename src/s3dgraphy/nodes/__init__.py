@@ -20,6 +20,8 @@ from .stratigraphic_node import (
     SeriesOfStructuralVirtualStratigraphicUnit,
     SeriesOfNonStructuralVirtualStratigraphicUnit,
     SeriesOfVirtualSpecialFindUnit,
+    ComponentUnit, SeriesOfComponentUnit,
+    DocumentaryComponentUnit, SeriesOfDocumentaryComponentUnit,
     ContinuityNode, StratigraphicEventNode, UnknownNode,
 )
 from .epoch_node import EpochNode
@@ -150,6 +152,10 @@ __all__ = [
     "SeriesOfStructuralVirtualStratigraphicUnit",
     "SeriesOfNonStructuralVirtualStratigraphicUnit",
     "SeriesOfVirtualSpecialFindUnit",
+    "ComponentUnit",
+    "SeriesOfComponentUnit",
+    "DocumentaryComponentUnit",
+    "SeriesOfDocumentaryComponentUnit",
     "ContinuityNode",
     "StratigraphicEventNode",
     "UnknownNode",

@@ -5,7 +5,7 @@ SeriesOfVirtualSpecialFindUnit
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.111, connections 1.6.99) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.112, connections 1.6.100) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Series of Virtual Special Finds: the REPETITION of one and the same object.*
 

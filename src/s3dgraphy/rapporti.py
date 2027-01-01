@@ -671,10 +671,10 @@ def select_rapporti_label(edge_type: str,
 
 
 def _never_a_row(node) -> bool:
-    """A node no row stands for, whatever edge reaches it: a sub-unit made
-    from the columns of its unit's row, a CIDOC entity."""
-    from .mappings.sub_units import is_sub_unit
-    return type(node).__name__ == "CidocEntityNode" or is_sub_unit(node)
+    """A node no row stands for, whatever edge reaches it: a component (the
+    sub-units of a row among them, MICRO-PYA12), a CIDOC entity."""
+    from .components import is_component
+    return type(node).__name__ == "CidocEntityNode" or is_component(node)
 
 
 def rapporti_edge_types() -> frozenset:

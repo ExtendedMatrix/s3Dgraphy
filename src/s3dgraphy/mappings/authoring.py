@@ -272,7 +272,20 @@ from typing import Any, Dict, List, Optional, Tuple
 #: ``cidoc`` and ``link_cidoc`` (or ``link_edge_type``) and no other role a
 #: column is one also without ``is_linked_entity``. A 1.11 reader makes no
 #: sub-unit, and reads and writes a ``when_unit_type`` column on every unit.
-SCHEMA_VERSION = "1.12"
+#: "1.13" (MICRO-PYA12, E.D. 30 Dec 2026 and 1 Jan 2027): a sub-unit is a
+#: COMPONENT (node datamodel 1.6.112: ``COMP`` by default, ``serCOMP``,
+#: ``COMPD``, ``serCOMPD``), its id stable and opaque, its group said by its
+#: ``definition`` (the sub-unit's new key, by default its display name); the way
+#: back recognises it from the connector (``is_part_of`` the unit) and that
+#: definition, no longer from the id ``<unit>::sub::<name>``. On a unit of a
+#: ``when_unit_type``, the column of every unit that gives the same part of the
+#: same quale is the fallback of the column of the type (ONE measure; both
+#: filled with different values: the column of the type, and a warning).
+#: ``link_from_act`` on a linked entity: the link leaves from the unit's act of
+#: that kind (``crm:P14_carried_out_by`` from the excavation, an E7), found or
+#: made. A 1.12 reader refuses a component as a sub-unit's type and links
+#: ``link_from_act`` from the unit.
+SCHEMA_VERSION = "1.13"
 
 #: The sources a mapping can describe. `xml` is the new one and it is why
 #: `table_settings` had to become `source_settings`: an XML has no table.
@@ -438,14 +451,21 @@ def entities_alike(mapping: Dict[str, Any], record: Any = None) -> Dict[str, str
         record = klass.__new__(klass)
     first: Dict[Any, str] = {}
     out: Dict[str, str] = {}
+    act = None
     for col, cfg in linked.items():
         if cfg.get("link") is False or cfg.get("link_from") or "constant" in cfg:
             continue
         klass, name = linked_entity_class(cfg)
         if klass is None:
             continue
-        key = (klass, name, linked_entity_edge(cfg, record, name)[0],
-               bool(cfg.get("link_reverse")))
+        origin = record
+        if cfg.get("link_from_act"):                    # MICRO-PYA12: from the act
+            if act is None:
+                from ..nodes.group_node import ActivityNodeGroup
+                act = ActivityNodeGroup.__new__(ActivityNodeGroup)
+            origin = act
+        key = (klass, name, linked_entity_edge(cfg, origin, name)[0],
+               bool(cfg.get("link_reverse")), cfg.get("link_from_act"))
         twin = first.setdefault(key, col)
         if twin != col:
             out[col] = twin
@@ -1123,7 +1143,24 @@ def _check_pt75_column(name: str, column: Dict[str, Any], columns: Dict[str, Any
                     break
                 seen.add(cur)
                 cur = (columns.get(cur) or {}).get("link_from")
+    if "link_from_act" in column:
+        kind = column["link_from_act"]
+        if not column.get("is_linked_entity"):
+            errors.append(f"column {name!r}: link_from_act links a LINKED ENTITY to an act of "
+                          f"the unit — only a linked entity may declare it")
+        elif not isinstance(kind, str) or not kind or row_rules_slug(kind) != kind:
+            errors.append(f"column {name!r}: link_from_act is the kind of the act the link "
+                          f"leaves from, a key of em-documentation-act («excavation», "
+                          f"«recording»)")
+        elif column.get("link_from"):
+            errors.append(f"column {name!r}: link_from and link_from_act both say where the "
+                          f"link leaves from — keep one")
     _check_pt77_column(name, column, errors)
+
+
+def row_rules_slug(text: Any) -> str:
+    from .row_rules import slug
+    return slug(text)
 
 
 def _check_pt77_column(name: str, column: Dict[str, Any], errors: List[str]) -> None:
@@ -2311,6 +2348,9 @@ def _check_linked_entity(name: str, column: Dict[str, Any], columns: Dict[str, A
     parent = columns.get(column.get("link_from")) if isinstance(column.get("link_from"), str) else None
     if isinstance(parent, dict) and parent.get("is_linked_entity"):
         record_type = _entity_type(parent, index)
+    # MICRO-PYA12 · with link_from_act the link leaves from the unit's act
+    if column.get("link_from_act"):
+        record_type = "ActivityNodeGroup"
     entity_type = _entity_type(column, index)
     said = column.get("link_edge_type") or column.get("link_cidoc")
     if column.get("link_reverse"):                 # MICRO-PT72 · entity → record

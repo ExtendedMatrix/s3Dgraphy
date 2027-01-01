@@ -5,7 +5,7 @@ Types — nodes and edges
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.111, connections 1.6.99) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.112, connections 1.6.100) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 The types of the EM language: what ``em.graph`` returns as :class:`~s3dgraphy.em.NodeView` and :class:`~s3dgraphy.em.EdgeView`, and what ``tx.add_node`` / ``tx.add_edge`` accept. The edges a node may have are checked by the contract at every write.
 
@@ -52,6 +52,10 @@ Node types
      - ``community``
      - Community / group
      - Comunità / gruppo
+   * - :ref:`ComponentUnit <type-ComponentUnit>`
+     - ``COMP``
+     - Component
+     - Componente
    * - :ref:`ContinuityNode <type-ContinuityNode>`
      - ``BR``
      - continuity node
@@ -80,6 +84,10 @@ Node types
      - ``document``
      - Document
      - Documento
+   * - :ref:`DocumentaryComponentUnit <type-DocumentaryComponentUnit>`
+     - ``COMPD``
+     - Documentary component
+     - Componente documentario
    * - :ref:`DocumentaryStratigraphicUnit <type-DocumentaryStratigraphicUnit>`
      - ``USD``
      - USD
@@ -248,6 +256,14 @@ Node types
      - ``semantic_shape``
      - Semantic Shape
      - Forma semantica
+   * - :ref:`SeriesOfComponentUnit <type-SeriesOfComponentUnit>`
+     - ``serCOMP``
+     - Component series
+     - Serie di componenti
+   * - :ref:`SeriesOfDocumentaryComponentUnit <type-SeriesOfDocumentaryComponentUnit>`
+     - ``serCOMPD``
+     - Documentary component series
+     - Serie di componenti documentari
    * - :ref:`SeriesOfDocumentaryStratigraphicUnit <type-SeriesOfDocumentaryStratigraphicUnit>`
      - ``serUSD``
      - USD series

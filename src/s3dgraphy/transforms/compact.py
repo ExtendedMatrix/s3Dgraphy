@@ -119,6 +119,7 @@ def _is_stratigraphic(node):
         "SeriesOfStratigraphicUnit", "SeriesOfNonStructuralVirtualStratigraphicUnit",
         "SeriesOfStructuralVirtualStratigraphicUnit",
         "SeriesOfVirtualSpecialFindUnit",
+        "ComponentUnit",
         "TransformationStratigraphicUnit", "ContinuityNode",
     }
     for base in type(node).__mro__:

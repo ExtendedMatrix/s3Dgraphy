@@ -1839,6 +1839,12 @@ class GraphMLImporter:
 
             stratigraphic_type = convert_shape2type(nodeshape, borderstyle, bordertype)[0]
             node_class = get_stratigraphic_node_class(stratigraphic_type)  # Ottieni la classe usando la funzione
+            # MICRO-PYA12 · a COMPONENT is drawn with the frame of its family
+            # (the RSF octagon, the serSU / serUSD ellipse): the drawing cannot
+            # tell it, the exporter's `_s3d_node_type:` marker does.
+            from ..components import class_of_marker
+            node_class = class_of_marker(self._explicit_node_type(node_element), node_class)
+            nodedescription = self._strip_s3d_marker(nodedescription)
             stratigraphic_node = node_class(
                 node_id=uuid_id,
                 name=nodename,

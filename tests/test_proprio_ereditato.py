@@ -228,7 +228,9 @@ def test_real_is_the_family_of_the_datamodel():
     # MICRO-C-CORREZIONI-ED: SF, RSF, USD, USN… are «real» in the node datamodel
     from s3dgraphy.classification import REAL_US_TYPES
     from s3dgraphy.nodes.stratigraphic_node import SpecialFindUnit
-    assert {"US", "SF", "RSF", "USD", "serSU", "serUSD", "TSU", "UL", "USN", "USNt"} == set(REAL_US_TYPES)
+    # the component and its forms, real (nodes 1.6.112, MICRO-PYA12)
+    assert {"US", "SF", "RSF", "USD", "serSU", "serUSD", "TSU", "UL", "USN", "USNt",
+            "COMP", "serCOMP", "COMPD", "serCOMPD"} == set(REAL_US_TYPES)
     g = _graph()
     g.add_node(SpecialFindUnit("T1", "T01"))
     g.add_edge("ft", "T1", "II", "has_first_epoch")

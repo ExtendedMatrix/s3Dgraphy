@@ -331,6 +331,65 @@ class DocumentaryStratigraphicUnit(StratigraphicNode):
         self.detailed_description = "Documentary Stratigraphic Unit."
 
 
+class ComponentUnit(StratigraphicNode):
+    """A COMPONENT (``COMP``, MICRO-PYA12, E.D. 1 Jan 2027): a constituent
+    element of a unit that is neither a special find (SF) nor a repositioned
+    find (RSF) — the binder of a wall, a brick observed on its own. It is part
+    of the unit that holds it (``is_part_of``), as SF and RSF are, and is a
+    full node (proxy, qualia, highlighting); it stays out of the tabular lists
+    of the units by default (:mod:`s3dgraphy.components`).
+
+    One type, whose series and documentary forms are its subclasses, as the
+    family does with US/serSU and US/USD: :class:`SeriesOfComponentUnit`
+    (``serCOMP``, the bricks of a wall), :class:`DocumentaryComponentUnit`
+    (``COMPD``, known only from documents) and
+    :class:`SeriesOfDocumentaryComponentUnit` (``serCOMPD``). Reused tiles and
+    a re-walled capital stay RSF.
+    """
+    node_type = "COMP"
+    def __init__(self, node_id, name, description=""):
+        super().__init__(node_id, name, description)
+        self.symbol = "white octagon red border, component sign"
+        self.label = "Component"
+        self.detailed_description = (
+            "Constituent element of a unit that is neither a special find nor a "
+            "repositioned find (the binder of a wall, a brick observed on its own).")
+
+
+class SeriesOfComponentUnit(ComponentUnit):
+    """Series of components (``serCOMP``): the bricks of a wall, the stones of
+    a facing — one node for many equal elements, as serSU is for US."""
+    node_type = "serCOMP"
+    def __init__(self, node_id, name, description=""):
+        super().__init__(node_id, name, description)
+        self.symbol = "white ellipse red border, component sign"
+        self.label = "Component series"
+        self.detailed_description = (
+            "Series of components: many equal constituent elements of a unit "
+            "(the bricks of a wall).")
+
+
+class DocumentaryComponentUnit(ComponentUnit):
+    """Documentary component (``COMPD``): a component known only from
+    documents, as a USD is a unit known only from documents."""
+    node_type = "COMPD"
+    def __init__(self, node_id, name, description=""):
+        super().__init__(node_id, name, description)
+        self.symbol = "white octagon orange border, component sign"
+        self.label = "Documentary component"
+        self.detailed_description = "Component known only from documents."
+
+
+class SeriesOfDocumentaryComponentUnit(DocumentaryComponentUnit):
+    """Series of documentary components (``serCOMPD``)."""
+    node_type = "serCOMPD"
+    def __init__(self, node_id, name, description=""):
+        super().__init__(node_id, name, description)
+        self.symbol = "white ellipse orange border, component sign"
+        self.label = "Documentary component series"
+        self.detailed_description = "Series of components known only from documents."
+
+
 class TransformationStratigraphicUnit(StratigraphicNode):
     node_type = "TSU"
     def __init__(self, node_id, name, description=""):

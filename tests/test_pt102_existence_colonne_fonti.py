@@ -58,7 +58,7 @@ def test_the_graphs_already_written_are_read_as_the_quale(name):
 
 def test_existence_is_labelled_in_every_language():
     tr = _translations()
-    assert tr["version"] == "1.54"
+    assert tr["version"] == "1.55"
     label = tr["qualia"]["existence"]["label"]
     assert label["it"] == "Esistenza"
     for lang in tr["languages"]:
@@ -99,7 +99,7 @@ def test_the_belief_holds_the_virtual_unit_whatever_the_name(tmp_path, name):
 # ── 2. the grammar: value_terms onto the datamodel's closed fields ───────────
 
 def test_the_grammar_says_the_closed_fields():
-    assert SCHEMA_VERSION == "1.12"
+    assert SCHEMA_VERSION == "1.13"
     allowed = VT.closed_fields("DocumentNode")
     assert "3d_object" in allowed["content_nature"]
     assert "3d_model" in allowed["document_subtype"]
@@ -132,7 +132,7 @@ def test_the_source_list_mappings_hold(name):
     from s3dgraphy.mappings import mapping_registry
     m = mapping_registry.load_mapping(name, "source_list")
     assert validate_mapping(m)["errors"] == []
-    assert m["_validated_against"]["schema_version"] == "1.12"
+    assert m["_validated_against"]["schema_version"] == "1.13"
     typ = m["column_mappings"]["Tipo" if name.endswith("_it") else "Type"]
     terms = typ["value_terms"]["terms"]
     # English and Italian side by side, from the values measured

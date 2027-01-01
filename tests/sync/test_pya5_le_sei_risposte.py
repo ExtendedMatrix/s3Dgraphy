@@ -124,8 +124,8 @@ def test_2_the_shape_of_when_empty(older, why):
 
 # ── 4 · the grammar ──────────────────────────────────────────────────────────
 
-def test_4_the_grammar_is_1_12_and_an_older_one_says_nothing():
-    assert A.SCHEMA_VERSION == "1.12"
+def test_4_the_grammar_is_1_13_and_an_older_one_says_nothing():
+    assert A.SCHEMA_VERSION == "1.13"
     m = _mapping()
     assert A.newer_grammar(m) is None
     for was in ("1.9", "1.10", "1.2"):                    # 1.9 is not after 1.11
@@ -137,7 +137,7 @@ def test_4_the_grammar_is_1_12_and_an_older_one_says_nothing():
 
 def _from_the_future():
     m = _mapping()
-    m["_validated_against"]["schema_version"] = "1.13"
+    m["_validated_against"]["schema_version"] = "1.14"
     m["column_mappings"]["consistenza"]["source_list"]["edition"] = "2027"      # a key of its own
     m["column_mappings"]["consistenza"]["reads_like"] = {"a": 1}
     m["column_mappings"]["formazione"]["cell_format"] = "table"                 # a value of its own
@@ -149,14 +149,14 @@ def test_4_a_newer_grammar_is_said_and_not_refused(tmp_path):
     m = _from_the_future()
     report = A.validate_mapping(m)
     assert report["ok"] and report["errors"] == []
-    assert "1.13" in report["warnings"][0] and "1.12" in report["warnings"][0]
+    assert "1.14" in report["warnings"][0] and "1.13" in report["warnings"][0]
     assert any(w.startswith("ignored: ") and "edition" in w for w in report["warnings"])
     path = tmp_path / "m.json"
     path.write_text(json.dumps(m), encoding="utf-8")
     assert contract.validate_file(str(path))["ok"]
-    assert "1.13" in A.check_stamp(m)[0]
+    assert "1.14" in A.check_stamp(m)[0]
     # the same file with our number is wrong, as before
-    m["_validated_against"]["schema_version"] = "1.12"
+    m["_validated_against"]["schema_version"] = "1.13"
     assert not A.validate_mapping(m)["ok"]
 
 
@@ -177,7 +177,7 @@ def test_4_the_rest_of_a_newer_mapping_is_imported(db, monkeypatch):
     _set(db, consistenza="Compatta", formazione="Naturale", organici="Carboni")
     _, ours = _import(db, _mapping(), monkeypatch)
     imp, graph = _import(db, _from_the_future(), monkeypatch)
-    assert "1.12" in imp.warnings[0]
+    assert "1.13" in imp.warnings[0]
     assert len(graph.nodes) == len(ours.nodes) and len(graph.edges) == len(ours.edges)
     for quale in ("texture", "origin_type", "organic_components"):
         assert _props(graph, quale) == _props(ours, quale) != []

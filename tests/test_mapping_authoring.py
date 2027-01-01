@@ -108,7 +108,8 @@ def test_the_inverse_index_is_read_from_the_datamodel_not_written_here():
     index = api.mapping_cidoc_index()
     classes, properties = index["classes"], index["properties"]
     # the pairs the ontology table cares about
-    assert [c["em_type"] for c in classes["A2 Stratigraphic Volume Unit"]] == ["US"]
+    # COMP and serCOMP since nodes 1.6.112 (MICRO-PYA12, the component is an A2)
+    assert [c["em_type"] for c in classes["A2 Stratigraphic Volume Unit"]] == ["US", "COMP", "serCOMP"]
     assert "DocumentNode" in [c["em_type"] for c in classes["E31 Document"]]
     assert "AuthorNode" in [c["em_type"] for c in classes["E21 Person"]]
     assert {"SF", "RSF"} <= {c["em_type"] for c in classes["E19 Physical Object"]}
