@@ -5,6 +5,15 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **A model always has a person beside it who answers for it; who checks does not become an author** (MICRO-SF253d,
+  decisions of E.D., 1 January 2027, 08:15; docs `docs/data-to-nodes.md`; no datamodel change; corrects point (2) of
+  MICRO-SF253c below). (1) **Changed**: `api.validate_ai`, `api.verify` and the conversion of `authorship.*` write
+  `validated_by` and `validated_at` and no longer make an author of who checks; `sign_check` is gone (never published).
+  (2) New `used_by` in `api.mark_ai_assisted`: the person who used the tool is the author of a node the model wrote
+  whole, with the rule of `sign_new`; the conversion of `authorship.*` signs the `created_by` of a whole node a model
+  wrote. (3) New `ai_validation.models_without_person` and the warning `[model without a person]` of `api.validate`: a
+  node a model wrote with no human author, neither its own nor inherited; nobody is invented.
+  `tests/test_sf253d_il_modello_ha_sempre_un_umano.py`.
 - **The `documentazione` checklist on the rows that are not units opens no note** (MICRO-PYA11, issue #51 of Enzo Cocca,
   30 December 2026; docs `docs/data-to-nodes.md`; no datamodel change). **Changed**: on a DOC, Extractor or Combinar row,
   which admits no `has_documentation`, a yes or a reference makes neither a document nor a working note (15 open notes in

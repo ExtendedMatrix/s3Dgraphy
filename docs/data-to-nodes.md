@@ -78,7 +78,9 @@ how the sheet is laid out, and the same unit read with two sheets has the same a
 A model is a support because responsibility is human (E.D., 30 December 2026). The
 author of a text a model wrote is the person who holds for the node, explicit or
 inherited. While the node is `ai_assisted` without `validated_by`, the text waits to be
-checked. **Who checks it becomes its author**, and the model stays a support.
+checked. **Who checks it without changing it does not become its author** (MICRO-SF253d,
+E.D. 1 January 2027): `validated_by` is an editorial act. The model always has a person
+beside it: who used the tool is the author of what it wrote, see below.
 
 A person has one role on a node. Who is already its author, explicit or inherited, and
 changes it stays the author, and is not a reviser too.
@@ -97,7 +99,7 @@ said["revisers"]     # who changed it
 said["supported_by"] # the models that helped
 ```
 
-Who writes calls one of four:
+Who writes calls one of three:
 
 - `sign_new(graph, node, who)`, who **creates** a node. An edge is written only when
   `who` is not who the node inherits already; to a model always, as a support. Call it
@@ -105,12 +107,22 @@ Who writes calls one of four:
 - `add_reviser(graph, node, who, field=…)`, who **changes** the node of another. Only the
   content counts: value, description, name (`CONTENT_FIELDS`). Position, colour and
   layout add nobody. Nor does who is already an author of the node.
-- `sign_check(graph, node, who)`, who **checks** the text of a model. An edge is written
-  only when `who` is not an author of the node already. `api.validate_ai` and
-  `api.verify` call it, beside `validated_by` and `validated_at`.
 - `set_author(graph, node, who)`, what a source or a person **declares**. It is written as
   declared; `replace=True`, which takes an author away, is for the explicit gesture of a
   person.
+
+**A model always has beside it a person who answers for it** (MICRO-SF253d, E.D.
+1 Jan 2027), and that person is the author: who used the tool (who launched the sheet
+or the session), from the moment the model writes. `api.mark_ai_assisted(…, used_by=)`
+signs them on a node the model wrote whole, with the rule of `sign_new`; the conversion
+of `authorship.<box>` does the same with the `created_by` of the node. On some fields of
+a node that is there already, the author of the node stays who it is. A node a model
+wrote that has no human author, neither its own nor inherited, is a warning of
+`api.validate` (`[model without a person]`): nobody is invented.
+
+**Who checks without changing** does an editorial act: `validated_by` and
+`validated_at` (`api.validate_ai`, `api.verify`), and does **not** become an author.
+Who changes the text is a reviser, or stays an author if they are one already.
 
 One person has one author node, known by the ORCID iD. RDF and GraphML have no place
 for the role and would make an author of a reviser, so they leave the revisers out; the
