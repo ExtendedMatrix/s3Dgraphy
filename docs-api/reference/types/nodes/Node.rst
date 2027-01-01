@@ -5,7 +5,7 @@ Node
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.113, connections 1.6.101) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.114, connections 1.6.101) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Base class for all nodes in the graph with CIDOC mapping*
 
@@ -65,6 +65,8 @@ Fields
      - em:aiPromptRef
    * - ``ai_assisted.fields``
      - em:aiAssistedField
+   * - ``ai_assisted.launched_by``
+     - —
    * - ``validated_by``
      - em:validatedBy
    * - ``validated_at``

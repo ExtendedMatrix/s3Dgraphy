@@ -12,7 +12,7 @@ from s3dgraphy import api, data_to_nodes as D
 from s3dgraphy.ai_validation import is_unvalidated_ai, models_without_person
 from s3dgraphy.nodes.property_node import PropertyNode
 from s3dgraphy.resolvers import get_rule, resolve
-from test_sf253b_l_autore_dei_nodi import ADA, BRU, DAY, GEN, QWEN, _authors, _converted, _load, _node, _room
+from test_sf253b_l_autore_dei_nodi import ADA, BRU, DAY, GEN, QWEN, _authors, _converted, _load, _room
 
 MODEL = "qwen3-8b"
 ANNA = ADA
@@ -87,14 +87,10 @@ def test_an_automatic_process_then_bruno_checks_bruno_alone():
 
 
 def test_the_conversion_says_the_same():
-    """StratiField: ``created_by`` is who launched the sheet; none, an automatic process."""
+    """StratiField: ``launched_by`` in the mark (MICRO-SF253g); none, an automatic process."""
     def room(launched_by, box0):
-        r = _room(n=2, box0=box0, box1={"by": "human"})
-        data = _node(r, "P0")["data"]
-        data.pop("created_by")
-        if launched_by:
-            data["created_by"] = launched_by
-        return _converted(r)
+        said = {"launched_by": launched_by} if launched_by else {}
+        return _converted(_room(n=2, box0={**box0, **said}, box1={"by": "human"}))
 
     auto = room(None, QWEN)
     assert _authors(auto, "P0") == {MODEL} and _authors(auto, "P1") == _authors(auto, "US1") == {GEN}

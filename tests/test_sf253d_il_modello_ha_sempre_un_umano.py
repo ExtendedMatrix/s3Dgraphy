@@ -85,8 +85,8 @@ def test_who_used_the_tool_is_the_author_of_the_node_the_model_created():
     assert _authors(g, "US1") == {GEN}
 
 
-def test_the_conversion_says_the_same_with_created_by():
-    g = _converted(_room(n=2, props_by=BRU, box0=QWEN, box1={"by": "human"}))
+def test_the_conversion_says_the_same_with_launched_by():
+    g = _converted(_room(n=2, box0={**QWEN, "launched_by": BRU}, box1={"by": "human"}))
     assert _authors(g, "P0") == {MODEL, BRU} and _support(g, "P0") == []
     assert BRU in _arcs(g)["P0"] and _authors(g, "US1") == {GEN}
 

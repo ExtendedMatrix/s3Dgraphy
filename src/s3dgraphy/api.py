@@ -637,9 +637,10 @@ def mark_ai_assisted(graph: Graph, node_id: str, *, by: str,
                      fields: Optional[List[str]] = None,
                      used_by: Any = None) -> Dict[str, Any]:
     """Mark a node as made with the help of the AuthorAINode ``by``; clears a
-    previous verification. ``used_by`` the person who used the tool: the author
-    of a node the model wrote whole, an edge only when not the inherited author
-    (MICRO-SF253d). Returns the marker."""
+    previous verification. ``used_by`` the person who launched the model (an id or
+    an ORCID iD): an author beside it of a node it wrote whole, or of a property,
+    and kept in the marker as ``launched_by`` (MICRO-SF253g). Who only created the
+    node is not an author of that text. Returns the marker."""
     from .ai_validation import mark_ai_assisted as _mark
     node = graph.find_node_by_id(node_id)
     if node is None:

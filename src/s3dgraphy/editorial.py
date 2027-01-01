@@ -66,9 +66,37 @@ def is_model(node: Any) -> bool:
 
 def says_author(graph: Any, edge: Any) -> bool:
     """Whether this edge says whose its node is: a ``has_author`` that is not of
-    a reviser and does not reach a model."""
+    a reviser, does not reach a model, and is not of who only created a node whose
+    text a model wrote later (:func:`only_created`)."""
     return edge.edge_type == "has_author" and not is_revision(edge) \
-        and not is_model(graph.find_node_by_id(edge.edge_target))
+        and not is_model(graph.find_node_by_id(edge.edge_target)) \
+        and not only_created(graph, edge)
+
+
+def only_created(graph: Any, edge: Any) -> bool:
+    """Whether this ``has_author`` is the signature of who CREATED the node, whose
+    text a model has written since, launched by somebody else (MICRO-SF253g, E.D.
+    1 Jan 2027, 12:32). The edge stays, and does not make them an author of that
+    text. Only where ``ai_assisted.launched_by`` says who launched it, for an edge
+    with no role (a role is declared), and never for who launched or verified."""
+    if edge.edge_type != "has_author" or (edge.attributes or {}).get("role"):
+        return False
+    node = graph.find_node_by_id(edge.edge_source)
+    data = getattr(node, "data", None)
+    marker = data.get("ai_assisted") if isinstance(data, dict) else None
+    if not isinstance(marker, dict) or not marker.get("launched_by") or not data.get("created_by"):
+        return False
+    from .resolvers.builtin_rules import is_model_text, person_key
+    author = graph.find_node_by_id(edge.edge_target)
+    if author is None or not is_model_text(node):
+        return False
+
+    def key(who: Any) -> Any:
+        known = graph.find_node_by_id(who) if isinstance(who, str) else None
+        return person_key(known) if known is not None else normalize_orcid(who) or who
+
+    one = person_key(author)
+    return one == key(data["created_by"]) and one not in (key(marker["launched_by"]), key(data.get("validated_by")))
 
 
 _ORCID_SHAPE = re.compile(r"^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$")

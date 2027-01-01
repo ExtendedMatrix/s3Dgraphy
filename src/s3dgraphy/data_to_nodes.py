@@ -837,8 +837,10 @@ def _sign_record(g: Any, owner: Any) -> None:
     """The people of a record and of its properties, from the NODES and never from
     the boxes, so that two sheets on the same unit say the same: who created each
     node, when it is not who it inherits; then who last wrote its content, a
-    reviser. The hand a model wrote with is neither."""
+    reviser. The hand a model wrote with is neither, and who created a node is not
+    the author of the text a model wrote there (MICRO-SF253g)."""
     from .ai_validation import ai_marker, touched_fields
+    from .resolvers.builtin_rules import is_model_text
     helped: Dict[str, Optional[List[str]]] = {}        # the fields a model wrote, None = all
 
     def model_wrote(node: Any, fields: Optional[List[str]]) -> None:
@@ -854,13 +856,25 @@ def _sign_record(g: Any, owner: Any) -> None:
             for node, fields in _written_by(g, owner, key.split(".", 1)[1])[0]:
                 model_wrote(node, fields)
     for node in nodes:
-        if helped.get(node.node_id, ()) is not None:
+        if helped.get(node.node_id, ()) is not None and not is_model_text(node):
             _sign_creator(g, node, ROLE_AUTHOR if node is owner else None)
     for node in nodes:
         touched = helped.get(node.node_id, ())
         clocks = [] if touched is None else [_clock(node, f) for f in CONTENT_FIELDS if f not in touched]
         for clock in sorted((c for c in clocks if _person(c.get("by"))), key=lambda c: str(c.get("ts") or "")):
             add_reviser(g, node, clock["by"])
+
+
+def _launcher(g: Any, mark: Dict[str, Any]) -> Optional[str]:
+    """The author node of who launched the model, as the mark says it: the id of an
+    author of the graph, or an ORCID iD. Else None, and nobody is invented."""
+    from .editorial import normalize_orcid
+    who = _person(mark.get("launched_by"))
+    known = g.find_node_by_id(who) if isinstance(who, str) else None
+    if getattr(known, "node_type", None) == "author":
+        return known.node_id
+    orcid = normalize_orcid(who) if known is None and who is not None else None
+    return ensure_author(g, orcid, None).node_id if orcid else None
 
 
 def _model_helped(g: Any, node: Any, fields: Optional[List[str]], ai: str, mark: Dict[str, Any]) -> bool:
@@ -874,10 +888,15 @@ def _model_helped(g: Any, node: Any, fields: Optional[List[str]], ai: str, mark:
     was_checked = data.get("validated_by")
     new = {"by": ai, **({"model": mark["model"]} if mark.get("model") else {}),
            **({"fields": sorted(fields)} if fields else {})}
-    fits = there is None or there.get("by") == ai
+    launched = _launcher(g, mark)
+    if launched:
+        new["launched_by"] = launched
+    fits = (there is None or there.get("by") == ai) and bool(launched or _empty(mark.get("launched_by")))
     if there is not None:
         both = there.get("fields") and fields and sorted({*there["fields"], *fields})
-        new = {**{k: v for k, v in there.items() if k != "fields"}, **({"fields": both} if both else {})}
+        new = {**({"launched_by": launched} if launched else {}),
+               **{k: v for k, v in there.items() if k != "fields"}, **({"fields": both} if both else {})}
+        fits = fits and launched in (None, new.get("launched_by"))      # one launcher for a node
     data["ai_assisted"] = new
     if there is None and checked and not was_checked:
         data["validated_by"] = checked
@@ -894,7 +913,7 @@ def _model_helped(g: Any, node: Any, fields: Optional[List[str]], ai: str, mark:
 
 def _authorship(box: str) -> Move:
     """``authorship.<box>`` of StratiField (MICRO-SF253b, E.D. 30 Dec 2026):
-    ``{by: human | ai, model?, composed_by?, validated_by?, validated_at?}``.
+    ``{by: human | ai, model?, composed_by?, launched_by?, validated_by?, validated_at?}``.
 
     The author belongs to the NODES, never to the box, which depends on how the
     sheet is laid out. People: :func:`_sign_record`; a mark «human» adds nothing to
@@ -902,9 +921,10 @@ def _authorship(box: str) -> Move:
     created the node or changed it (MICRO-SF253c); ``ai_assisted`` keeps the text out
     of the public exports until a person checks it, and who checked it is
     ``validated_by`` and a coauthor of the node checked (:func:`sign_check`,
-    MICRO-SF253e, E.D. 1 Jan 2027). The author of what the model wrote is the person who used the
-    tool: of a whole node its ``created_by`` (:func:`_sign_creator`), with the rule
-    of :func:`sign_new`. A mark of a model on a
+    MICRO-SF253e, E.D. 1 Jan 2027). Beside the model, who launched it: ``launched_by``, an id
+    or an ORCID iD, with the rule of :func:`sign_new` (MICRO-SF253g, E.D. 1 Jan 2027,
+    12:32). Without it the model alone: ``created_by`` says who created the node, and
+    is no evidence of who launched the model. A mark of a model on a
     relation has no node: it is kept in a working note."""
     def move(g: Any, owner: Any, mark: Any) -> bool:
         if not isinstance(mark, dict) or mark.get("by") not in ("human", "ai"):
@@ -921,8 +941,9 @@ def _authorship(box: str) -> Move:
             for node, fields in written:
                 _support(g, node.node_id, [ai])
                 fits = _model_helped(g, node, fields, ai, mark) and fits
-                if fields is None:                    # the model wrote it whole: who used the tool,
-                    _sign_creator(g, node)            # once marked, where nobody above covers it
+                launched = _launcher(g, mark)
+                if fields is None and launched:       # the model wrote it whole: who launched it,
+                    sign_new(g, node, launched)       # once marked, where nobody above covers it
                 if not _empty(mark.get("validated_by")):
                     sign_check(g, node, mark["validated_by"])
         _sign_record(g, owner)

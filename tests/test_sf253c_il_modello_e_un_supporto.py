@@ -20,14 +20,14 @@ def _support(g, node_id):
 
 
 def _by_a_model(**more):
-    return _converted(_room(n=2, box0={**QWEN, **more}, box1={"by": "human"}))
+    return _converted(_room(n=2, box0={**QWEN, "launched_by": GEN, **more}, box1={"by": "human"}))
 
 
 # ── 1 · a model is a support ─────────────────────────────────────────────────
 
 @pytest.mark.parametrize("unit_by, author", [(GEN, GEN), (ADA, ADA)])
 def test_the_author_of_an_unchecked_text_is_the_person_who_holds(unit_by, author):
-    g = _converted(_room(unit_by=unit_by, n=2, box0=QWEN, box1={"by": "human"}))
+    g = _converted(_room(unit_by=unit_by, n=2, box0={**QWEN, "launched_by": author}, box1={"by": "human"}))
     said = D.authors_of(g, "P0")                      # MICRO-SF253f: before the check, the model
     assert _authors(g, "P0") == {MODEL, author} and said["unverified"] and said["revisers"] == []
     assert _support(g, "P0") == _support(g, "P1") == _support(g, "US1") == []
@@ -160,7 +160,7 @@ def test_the_other_readers_do_not_name_a_model_as_the_author():
     from s3dgraphy.transforms.compact import compact_propagative_metadata
     g = _by_a_model()
     p = g.find_node_by_id("P0")
-    assert D.author_name(g, p) == "Gen"               # who launched it (created_by), a person
+    assert D.author_name(g, p) == "Gen"               # who launched it, a person
     assert MODEL not in str(_author_of(g, p))
     assert MODEL not in str(_collect("P0", {n.node_id: n for n in g.nodes}, g.edges).get("authors"))
     ai = D.ensure_ai_author(g, MODEL).node_id

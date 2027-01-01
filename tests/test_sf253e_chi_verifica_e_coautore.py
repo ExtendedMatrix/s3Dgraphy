@@ -99,7 +99,7 @@ def test_a_text_kept_on_a_unit_with_properties_gives_no_edge():
 
 
 def test_the_conversion_says_the_same():
-    checked = {"by": "ai", "model": MODEL, "validated_by": BRU, "validated_at": DAY.format(4)}
+    checked = {"by": "ai", "model": MODEL, "launched_by": ANNA, "validated_by": BRU, "validated_at": DAY.format(4)}
     g = _converted(_room(unit_by=ANNA, n=2, box0=checked, box1={"by": "human"}))
     assert _arcs(g)["P0"] == {MODEL, ANNA, BRU}
     assert _authors(g, "P0") == {ANNA, BRU} and _authors(g, "P1") == _authors(g, "US1") == {ANNA}

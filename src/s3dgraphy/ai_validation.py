@@ -9,12 +9,16 @@ MICRO of 3 Oct); this module is the same rule for NODES.
 The marker, in ``data`` of any node
 -----------------------------------
 
-``data.ai_assisted`` = ``{model, by, prompt_ref, fields?}``
+``data.ai_assisted`` = ``{model, by, prompt_ref, launched_by?, fields?}``
 
 * ``by`` — id of the ``AuthorAINode`` that assisted (required);
 * ``model`` — the model string as the tool reported it (optional);
 * ``prompt_ref`` — id of the PromptExtractor / prompt document, when there is
   one (optional);
+* ``launched_by`` — id of the ``AuthorNode`` of the person who launched the model
+  (MICRO-SF253g, E.D. 1 Jan 2027, 12:32). Absent: nobody says it, an older file or
+  an automatic process. Never inferred from ``created_by``, which says who
+  created the node and not who had its text written;
 * ``fields`` — the fields the AI touched, in the CRDT's field vocabulary
   (``name``, ``description``, ``data.<key>``). ABSENT means the whole node.
 
@@ -35,7 +39,9 @@ clears a previous verification: the new help has not been checked by anyone.
 
 Who LAUNCHED the model, when a person did, is an author too, beside it:
 :func:`mark_ai_assisted` with ``used_by`` signs them on a node the model wrote
-whole, or on a property, with :func:`s3dgraphy.data_to_nodes.sign_new`. When an
+whole, or on a property, with :func:`s3dgraphy.data_to_nodes.sign_new`, and keeps
+them in ``launched_by``. Who only CREATED the node is not an author of the text a
+model wrote there later (:func:`s3dgraphy.editorial.only_created`). When an
 automatic process launched it there is no person: the software of the D7 keeps
 the trace, the author is the model alone, and that is no defect: ``api.validate``
 gives an information ``[not verified]`` (:func:`models_without_person`).
@@ -166,6 +172,22 @@ def touched_fields(node: Any) -> Optional[List[str]]:
     return None
 
 
+def launcher_of(graph: Any, node: Any) -> Any:
+    """The AuthorNode of the person who launched the model that helped with
+    ``node`` (``ai_assisted.launched_by``, an id of the graph or an ORCID iD), else
+    None: nobody says it, or the graph has no node of that person. Read only."""
+    from .editorial import normalize_orcid
+    said = (ai_marker(node) or {}).get("launched_by")
+    if not said:
+        return None
+    there = graph.find_node_by_id(said)
+    if there is not None:
+        return there if getattr(there, "node_type", None) == "author" else None
+    orcid = normalize_orcid(said)
+    return next((n for n in graph.get_nodes_by_type("author")
+                 if orcid and normalize_orcid((n.data or {}).get("orcid")) == orcid), None)
+
+
 def mark_ai_assisted(graph: Any, node: Any, *, by: str,
                      model: Optional[str] = None,
                      prompt_ref: Optional[str] = None,
@@ -182,7 +204,8 @@ def mark_ai_assisted(graph: Any, node: Any, *, by: str,
     model wrote WHOLE (no ``fields``) they are signed with the rule of
     :func:`s3dgraphy.data_to_nodes.sign_new`: an edge only when they are not the
     author the node inherits. On some fields of a node that is there already the
-    author of the node stays who it is. Never a model.
+    author of the node stays who it is. Never a model. In every case the marker
+    keeps their id, ``launched_by`` (MICRO-SF253g).
     """
     from .nodes.author_node import AuthorAINode
     if not by:
@@ -193,10 +216,11 @@ def mark_ai_assisted(graph: Any, node: Any, *, by: str,
             raise AIValidationError(
                 f"'{by}' is not an AuthorAINode of this graph: ai_assisted.by "
                 f"names the model that helped")
+    launched: List[str] = []
     if used_by is not None and graph is not None:
         from .data_to_nodes import _author_ids
-        from .nodes.author_node import AuthorAINode as _AI
-        if any(isinstance(graph.find_node_by_id(a), _AI) for a in _author_ids(graph, used_by)):
+        launched = _author_ids(graph, used_by)
+        if any(isinstance(graph.find_node_by_id(a), AuthorAINode) for a in launched):
             raise AIValidationError(
                 "used_by names who used the tool, a person: a model is a support")
     marker: Dict[str, Any] = {"by": by}
@@ -204,6 +228,8 @@ def mark_ai_assisted(graph: Any, node: Any, *, by: str,
         marker["model"] = model
     if prompt_ref:
         marker["prompt_ref"] = prompt_ref
+    if launched:
+        marker["launched_by"] = launched[0]
     if fields:
         marker["fields"] = sorted({str(f) for f in fields})
     data = _data(node)

@@ -424,7 +424,18 @@ def _author_level(graph, node):
     if attrs.get("author"):
         return attrs["author"]
     models = [graph.find_node_by_id(m) for m in unverified_models(graph, node)]
-    return _join_authors([*models, *(_explicit_authors(graph, node) or ())])
+    return _join_authors([*models, *_launchers(graph, node), *(_explicit_authors(graph, node) or ())])
+
+
+def _launchers(graph, node):
+    """Who launched the model that wrote the text of ``node``
+    (``ai_assisted.launched_by``, MICRO-SF253g), when no ``has_author`` says it."""
+    from ..ai_validation import ai_marker, launcher_of
+    if not (ai_marker(node) or {}).get("launched_by") or not is_model_text(node):
+        return []
+    who = launcher_of(graph, node)
+    known = {person_key(a) for a in _explicit_authors(graph, node) or ()}
+    return [] if who is None or person_key(who) in known else [who]
 
 
 def _graph_scope_members(graph, target_cls_name):
@@ -473,13 +484,16 @@ def authors_of(graph, node):
     ``{authors, explicit, inherited, revisers, supported_by, level, origin,
     chain}``, the first five lists of author node ids, one per person:
 
-    * ``explicit`` — the ``has_author`` of the node itself;
+    * ``explicit`` — the ``has_author`` of the node itself; not of who only
+      created it, when a model launched by somebody else has written its text
+      since (:func:`~s3dgraphy.editorial.only_created`, MICRO-SF253g);
     * ``inherited`` — what the node says when it has none: a property takes the
       authors of its unit, a unit those of its epoch, else the general authors
       of the graph. ``level``, ``origin`` and ``chain`` say from where, as
       :func:`~s3dgraphy.resolvers.provenance.resolve_provenance` does;
     * ``authors`` — whose the node is: the explicit, which take the place of the
-      inherited, else the inherited;
+      inherited, else the inherited. On a text of a model, who launched it too
+      (``ai_assisted.launched_by``), even when no edge says it;
     * ``revisers`` — who changed its content (role ``revisore``): apart, never
       inherited, never in the place of an author;
     * ``supported_by`` — the models that helped a text a person has verified
@@ -508,12 +522,13 @@ def authors_of(graph, node):
     explicit = [a.node_id for a in _explicit_authors(graph, node) or ()]
     revisers = [a.node_id for a in _revisers(graph, node) or ()]
     models = unverified_models(graph, node)
+    launched = [a.node_id for a in _launchers(graph, node)]
     if models:                                        # the model's, until a person verifies
-        return {"authors": models + explicit, "explicit": explicit, "inherited": [],
+        return {"authors": models + launched + explicit, "explicit": explicit, "inherited": [],
                 "revisers": revisers, "supported_by": [], "unverified": True,
                 "level": "node", "origin": nid, "chain": [nid]}
     inherited = [a.node_id for a in said["value"] or ()]
-    return {"authors": explicit or inherited, "explicit": explicit, "inherited": inherited,
+    return {"authors": launched + explicit or inherited, "explicit": explicit, "inherited": inherited,
             "revisers": revisers, "supported_by": _supports(graph, node), "unverified": False,
             "level": said["level"], "origin": said["origin"], "chain": said["chain"]}
 

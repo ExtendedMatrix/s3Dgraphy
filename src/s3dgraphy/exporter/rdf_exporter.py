@@ -60,7 +60,7 @@ from ..multigraph.multigraph import get_all_graph_ids, get_graph
 from .rdf_genesis import PROPOSED_UNITS, SEQUENCE, write_embedding, write_same_object, write_sequence
 from .rdf_geometry import emit_wkt
 from .report import ExportReport
-from ..editorial import is_model, is_revision
+from ..editorial import is_model, is_revision, only_created
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -3817,6 +3817,11 @@ class RDFExporter:
         if is_revision(edge):
             # prov:wasAttributedTo says whose it is: of who changed it, false
             self.stats["edges_skipped_revision"] = self.stats.get("edges_skipped_revision", 0) + 1
+            return
+        if only_created(g, edge):
+            # who created a node a model has written since is not the author of its
+            # text (MICRO-SF253g); em:createdBy says who created it
+            self.stats["edges_skipped_creator"] = self.stats.get("edges_skipped_creator", 0) + 1
             return
         if edge_type == "has_author" and is_model(g.find_node_by_id(edge.edge_target)):
             # the same of a model, a support (MICRO-SF253c): em:aiAssistedBy says it
