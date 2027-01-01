@@ -5,6 +5,16 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **Who launched the model, registered apart** (MICRO-SF253g, decisions of E.D., 1 January 2027, 12:32; docs
+  `docs/data-to-nodes.md`; corrects MICRO-SF253f below). **Added**: `launched_by`, in the mark `authorship.<box>` of a
+  room (an author id or an ORCID iD) and in `ai_assisted.launched_by` (written by `mark_ai_assisted(used_by=)`; declared
+  in the node datamodel 1.6.114); `ai_validation.launcher_of`, `editorial.only_created`. **Changed**: the conversion no
+  longer takes `created_by` as who launched the model: without `launched_by` the author is the model alone, not
+  verified. `authors_of` counts who launched it even with no edge, and leaves out who only created the node when
+  somebody else launched the model; `says_author`, the RDF export and the diagnostics follow. The text of `has_author`
+  in the connections datamodel (1.6.102): before the check a model is the author of what it wrote, marked unverified;
+  after it, who launched it and who checked are the authors, the model a support.
+  `tests/test_sf253g_chi_ha_lanciato.py`.
 - **The component approved: every draft glyph approved, the binder a series, the sample from the component**
   (MICRO-PYA13, decisions of E.D., 1 January 2027; docs `docs/importers/mapping_schema.rst`, section *The decisions
   on the pyArchInit piece*). **Changed**: every draft of the visual rules is approved (visual rules 1.6.81, «tutto

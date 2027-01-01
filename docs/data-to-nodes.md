@@ -124,8 +124,16 @@ Who writes calls one of four:
 
 **Who launched the model** (who launched the sheet or the session), when a person did,
 is an author beside it (MICRO-SF253d, SF253f). `api.mark_ai_assisted(…, used_by=)` signs
-them on a node the model wrote whole, or on a property, with `sign_new`; the conversion
-of `authorship.<box>` does the same with the `created_by` of the node. When an automatic
+them on a node the model wrote whole, or on a property, with `sign_new`, and keeps their id
+in the marker, `ai_assisted.launched_by`; the conversion of `authorship.<box>` does the same
+with the `launched_by` of the mark (MICRO-SF253g, E.D. 1 January 2027, 12:32).
+
+`created_by` is **who created the node**, and no evidence of who launched the model: Anna
+creates a property on 1 December, on 1 January Carla launches the model that rewrites it,
+and the authors are the model and Carla. If Anna had signed the property with an edge when
+she created it, the edge stays and is not read as an author of that text
+(`editorial.only_created`), unless she launched the model or checked the text. Without
+`launched_by` nobody is inferred: the author is the model alone. When an automatic
 process launched the model there is no person: the D7 keeps the program (`software`), and
 the author is the model alone. That is **no defect**: `api.validate` gives an information
 `[not verified]` (`ai_validation.models_without_person`), nobody is invented.
@@ -162,12 +170,15 @@ em.json keep.
 ### The key `authorship.<box>`
 
 StratiField kept in the unit, for each box, whether a person or a model wrote it:
-`{by, model, composed_by, validated_by, validated_at}`. The conversion reads the people
+`{by, model, composed_by, launched_by, validated_by, validated_at}`. The conversion reads the people
 from the nodes and not from the boxes: who created each node (`created_by`), when it is
 not who the node inherits, and who last wrote its content (`field_clocks`), a reviser.
 So a mark `human` adds nothing, and goes. A mark of a **model**:
 
 - its `AuthorAINode` is a support of the node, whether it created it or changed it;
+- who launched it is `launched_by`, the id of an author of the graph or an ORCID iD: an
+  author beside the model. Without it the author is the model alone; a value that is
+  neither makes no person, and the mark stays in a working note;
 - `ai_assisted` says what the model wrote (for a unit, with `fields`), so the public
   exports leave it out until a person checks it. Who checked it is
   `validated_by`, and an author of the node;
