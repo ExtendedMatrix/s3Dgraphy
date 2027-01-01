@@ -5,6 +5,16 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **Cubic metres and feet leave with their QUDT name** (MICRO-SMK5, 1 January 2027; decision of E.D. 19:35 on
+  question 2 of SMK4; no datamodel bump). `MEASURE_UNIT_IRI` now knows `m3`, `cm3`, `mm3` (`unit:M3`,
+  `unit:CentiM3`, `unit:MilliM3`) and `ft`, `ft2`, `ft3` (`unit:FT`, `unit:FT2`, `unit:FT3`), names checked on
+  `http://qudt.org/vocab/unit/`. **A volume, or a value in feet, changes IRI**: its `crm:P91_has_unit` was
+  `s3d:unit_m3`, `s3d:unit_cm3`, `s3d:unit_ft`…, now it is the QUDT unit (still typed `crm:E58_Measurement_Unit`
+  and labelled with the unit as written); the volume without unit of SMK4 leaves as `unit:M3` (or `unit:CentiM3`
+  in a graph in cm, `unit:FT3` in a graph in ft). A reader that looked for `s3d:unit_m3` must look for `unit:M3`.
+  The importer reads the same IRIs back as the same units: em.json → RDF → em.json is the same for a volume in cm3
+  and a length in ft. TempluMare_v18 and Basilica_v2: no triple changed (no volume, no feet in either).
+  `tests/test_smk5_unita_qudt.py`.
 - **The metres by default are seen in RDF** (MICRO-SMK4, 1 January 2027; decision of E.D. 18:18 on proposal 1 of SMK3;
   em.ttl 1.6.66, node datamodel 1.6.117). Every E54 of a quale with a `default_unit` that carries no unit written leaves
   with `crm:P91_has_unit` in the unit of the graph at the power of the quale (`quantities.graph_unit`: m, m2, m3, or
