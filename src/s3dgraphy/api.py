@@ -642,8 +642,8 @@ def validate_ai(graph: Graph, node_id: str, author_id: str, *,
                 at: Optional[str] = None, auth=None) -> Dict[str, Any]:
     """A person (an AuthorNode with an ORCID iD, never an AI) verifies an
     AI-assisted node: writes ``validated_by`` and ``validated_at`` (and
-    ``validated_auth`` with ``auth``, how the person had entered). They become an
-    author of the node, unless they are already; the model stays its support."""
+    ``validated_auth`` with ``auth``, how the person had entered). An editorial
+    act: they do not become an author (MICRO-SF253d); the model stays a support."""
     from .ai_validation import validate_node
     node = graph.find_node_by_id(node_id)
     if node is None:

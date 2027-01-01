@@ -246,10 +246,9 @@ def test_rdf_forced_publish_keeps_the_marker_and_is_isomorphic(tmp_path):
     us6 = g2.find_node_by_id("US6")
     assert us6.description == "limo sabbioso"
     assert us6.data["ai_assisted"] == {"by": "claude", "fields": ["description"]}
-    # the marker triples are not read back as edges; who checked is an author (MICRO-SF253c)
-    assert [(e.edge_source, e.edge_type, e.edge_target) for e in g2.edges
-            if e.edge_target in ("claude", "ed") and e.edge_source in ("p1", "US6")] == [
-        ("p1", "has_author", "ed")]
+    # the marker triples are not read back as edges; who checked is not an author (MICRO-SF253d)
+    assert not any(e.edge_target in ("claude", "ed") and e.edge_source in ("p1", "US6")
+                   for e in g2.edges)
     t2 = RDFExporter(str(tmp_path / "b.ttl"), format="turtle", mode="publish",
                      include_unvalidated=True).export_single_graph(g2)
     a, b = rdflib.Graph(), rdflib.Graph()
