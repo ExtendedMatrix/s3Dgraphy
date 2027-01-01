@@ -5,7 +5,7 @@ SeriesOfComponentUnit
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.116, connections 1.6.104) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.117, connections 1.6.104) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Series of components: many EQUAL constituent elements of a unit treated as one node — the bricks of a wall, the stones of its facing.*
 

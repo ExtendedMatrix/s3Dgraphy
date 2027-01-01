@@ -157,8 +157,10 @@ def test_rdf_comes_back(rng, quale):
     assert not list(store.objects(prop, crm.P90_has_value))       # the description is no value
     assert len(list(store.objects(prop, crm.P91_has_unit))) == 1
     p = _p(import_rdf(ttl)[0][0])
-    assert (range_of(p), p.data["unit"], p.value, p.description, p.property_type) == (
-        rng, "m", None, "as laid", quale)
+    # MICRO-SMK4: metres on a quale whose default they are (height) are the unit
+    # of the graph and come back unwritten; on any other quale they stay
+    assert (range_of(p), p.data.get("unit"), p.value, p.description, p.property_type) == (
+        rng, None if quale == "height" else "m", None, "as laid", quale)
 
 
 def test_the_two_terms_are_in_the_registry():

@@ -2623,6 +2623,23 @@ class RDFExporter:
             cache[key] = crs
         return cache[key]
 
+    def _graph_default_unit(self, quale: Any) -> Optional[str]:
+        """MICRO-SMK4 · the unit a value of ``quale`` without a unit written is
+        in: the quale's ``default_unit`` (m, m2, m3) said in the unit of the
+        graph being written (``quantities.graph_unit``: metres, or the
+        ``measure_unit`` its GeoPositionNode declares), e.g. ``cm2`` for an
+        area in a graph in centimetres. None for a quale without one. The unit
+        of the graph is read once per graph."""
+        from .. import quantities as Q
+        base = Q.canonical(Q.default_unit(quale))
+        if not base or base not in Q.UNITS or Q.UNITS[base][0] not in Q.POWERS:
+            return base
+        g = getattr(self, "_current_graph", None)
+        cache = self.__dict__.setdefault("_graph_unit_cache", {})
+        if id(g) not in cache:
+            cache[id(g)] = Q.graph_unit(g)
+        return cache[id(g)] + Q.POWERS[Q.UNITS[base][0]]
+
     def _serialize_type_specific(self, node: Any, node_type: Optional[str],
                                  node_iri: URIRef, ctx,
                                  graph_id: Optional[str] = None) -> None:
@@ -2784,8 +2801,13 @@ class RDFExporter:
             is_dimension = bool(ptype) and \
                 self.datamodel.get_qualia_crm_iri(ptype) == CRM.E54_Dimension
             if (raw_value is not None or rng) and is_dimension:
-                self._emit_dimension_shape(node_iri, ptype, raw_value,
-                                           data.get("unit") or (declared_unit(node) if rng else None), ctx)
+                unit = data.get("unit") or (declared_unit(node) if rng else None)
+                if not unit and not declared_unit(node):
+                    # MICRO-SMK4 · no unit written: the unit of the graph
+                    # (metres, or GeoPositionNode.measure_unit) at the power of
+                    # the quale, when the quale has a default_unit
+                    unit = self._graph_default_unit(ptype)
+                self._emit_dimension_shape(node_iri, ptype, raw_value, unit, ctx)
             # MICRO-COL10 · a value between two limits: P90a and P90b, on an
             # E54 (their domain) whatever the quale is
             if rng:
@@ -2795,7 +2817,9 @@ class RDFExporter:
                         ctx.add((node_iri, pred, typed_literal(rng[side])))
                 if not is_dimension:
                     ctx.add((node_iri, RDF.type, CRM.E54_Dimension))
-                    self._emit_unit(node_iri, declared_unit(node), ctx)   # the unit written: the default of the graph is not projected (MICRO-SMK3)
+                    # the unit written, else the unit of the graph for a quale
+                    # with a default_unit (MICRO-SMK4; not projected in SMK3)
+                    self._emit_unit(node_iri, declared_unit(node) or self._graph_default_unit(ptype), ctx)
 
         # BUGFIX (2026-08-11, found by the RDF round-trip): the branch tested for
         # "epoch", but EpochNode.node_type is "EpochNode" — so it NEVER fired and
@@ -2990,6 +3014,11 @@ class RDFExporter:
                 v = data.get(axis)
                 if v is not None:
                     ctx.add((node_iri, EM[axis], Literal(v)))
+            # MICRO-SMK4 · the unit of the lengths of the graph, when declared
+            # (MICRO-SMK3); absent = metres, and nothing is written
+            mu = data.get("measure_unit")
+            if mu not in (None, ""):
+                ctx.add((node_iri, EM.measureUnit, Literal(str(mu))))
 
         elif node_type == "semantic_shape":
             # PROXY-AS-PROPERTY (v1.6.3): the SemanticShape is the PAYLOAD of a

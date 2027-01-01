@@ -1027,11 +1027,34 @@ class RDFImporter:
             else:
                 g.data[STUDY_LANG_KEY] = self._study_lang
 
+        self._drop_graph_units(g, set(id_of.values()))
         self._rebuild_edges(store, node_prefix, id_of, class_of, g)
         self._rebuild_has_property_from_i17(store, node_prefix, id_of, g)
         self._mark_inherited_properties(store, id_of, g)
         self._mark_transformations(store, id_of, g)
         self._mark_source_assertions(store, id_of, g)
+
+    @staticmethod
+    def _drop_graph_units(g: S3DGraph, imported: Set[str]) -> None:
+        """MICRO-SMK4 · the exporter writes crm:P91_has_unit with the unit of
+        the graph on a value that carries none (a quale with a default_unit):
+        a P91 equal to that unit does not become data.unit, the value comes
+        back without a unit as it was (MICRO-SMK3: data.unit only when it
+        differs). Run after every node is read, the GeoPositionNode included."""
+        from ..quantities import POWERS, UNITS, canonical, default_unit, graph_unit
+        gu = graph_unit(g)
+        for n in g.nodes:
+            if getattr(n, "node_type", None) != "property" or n.node_id not in imported:
+                continue
+            d = getattr(n, "data", None)
+            if not isinstance(d, dict) or not d.get("unit"):
+                continue
+            base = canonical(default_unit(d.get("property_type") or getattr(n, "property_type", None)
+                                          or getattr(n, "name", None)))
+            if not base or base not in UNITS or UNITS[base][0] not in POWERS:
+                continue
+            if canonical(d["unit"]) == gu + POWERS[UNITS[base][0]]:
+                del d["unit"]
 
     @staticmethod
     def _mark_inherited_properties(store: ConjunctiveGraph,
@@ -1882,6 +1905,9 @@ class RDFImporter:
                 v = self._one_literal(store, ref, EM[axis])
                 if v is not None:
                     data[axis] = _as_number(v)
+            mu = self._one_literal(store, ref, EM.measureUnit)   # MICRO-SMK4
+            if mu:
+                data["measure_unit"] = str(mu)
             return data
 
         if node_type == "semantic_shape":

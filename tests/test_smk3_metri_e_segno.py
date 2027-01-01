@@ -63,7 +63,8 @@ def test_the_declaration_is_not_the_unit_of_the_coordinates():
     """The key is declared in the datamodel, apart from epsg and ResourceNode.unit."""
     nodes = _json("s3Dgraphy_node_datamodel.json")
     geo = json.dumps(nodes).split('"GeoPositionNode": {', 1)[1]
-    assert '"measure_unit": {"note": "1.6.116 (MICRO-SMK3' in geo
+    assert '"measure_unit": {"rdf": "em:measureUnit", "note": "1.6.117 (MICRO-SMK4' in geo   # in RDF since 1.6.117
+    assert "1.6.116 (MICRO-SMK3" in geo
     assert "NOT the unit of the coordinates" in geo
     assert "data.unit is written ONLY WHEN THE UNIT DIFFERS from the unit of the graph" in json.dumps(nodes)
     # a declared key: writing it gives no undeclared-data warning
