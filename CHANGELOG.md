@@ -5,6 +5,18 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Added
+- **Before and after the check: the model is the author of what it wrote until a person checks it** (MICRO-SF253f,
+  decision of E.D., 1 January 2027, 09:10; docs `docs/data-to-nodes.md`; no datamodel change; corrects MICRO-SF253c, d
+  and e below). **Changed**: `authors_of` answers a new key `unverified`; on a node `ai_assisted` without
+  `validated_by` that the model wrote whole, or on a property, the model is in `authors` (first) beside the persons
+  written on the node, `inherited` and `supported_by` are empty: the general author does not cover a text of a model
+  nobody has checked. After the check the model is in `supported_by`, as before. The text rule `author` says the same.
+  `sign_new` signs who launched the model on such a node even when it is the author above; `mark_ai_assisted(used_by=)`
+  signs on a property with `fields` too. `sign_check` no longer writes the inherited persons on a text of a model:
+  automatic process then Bruno checks → Bruno; Anna launched, Bruno checks → Anna and Bruno. The conversion signs
+  `created_by` after the mark. `models_without_person` lists the nodes whose only authors are models, and
+  `api.validate` gives them as the information `[not verified]`: the warning `[model without a person]` of
+  MICRO-SF253d goes. `tests/test_sf253f_prima_e_dopo_la_verifica.py`.
 - **Who checks the text of a model becomes a coauthor; the model is an author without responsibility** (MICRO-SF253e,
   decision of E.D., 1 January 2027, 08:35; docs `docs/data-to-nodes.md`; no datamodel change; corrects point (1) of
   MICRO-SF253d below). **Changed**: `api.validate_ai`, `api.verify` and the conversion of `authorship.*` write, beside

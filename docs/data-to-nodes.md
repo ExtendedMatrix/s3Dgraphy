@@ -73,15 +73,15 @@ how the sheet is laid out, and the same unit read with two sheets has the same a
 |---|---|---|
 | **author**: whose the node is (an interpretation taken from a book is of the author of the book) | `author`, `responsible`, or none | takes the place of the inherited author |
 | **reviser**: who changed the content of a node of another | `revisore` | adds up; never takes the place of the author; is not inherited |
-| **support**: a model that helped (an `AuthorAINode`) | none: the type of the node says it | never an author nor a reviser; is not inherited. An interface shows it as «supported by» |
+| **model**: a model that wrote or helped (an `AuthorAINode`) | none: the type of the node says it | before the check an author of what it wrote; after it a support, «supported by»; never a reviser; is not inherited |
 
-A model is a support because responsibility is human (E.D., 30 December 2026). The
-author of a text a model wrote is the person who holds for the node, explicit or
-inherited. While the node is `ai_assisted` without `validated_by`, the text waits to be
-checked. **Who checks it becomes `validated_by` and a coauthor** of the node checked
-(MICRO-SF253e, E.D. 1 January 2027, 08:35: a model answers for nothing, a person does).
-The model always has a person beside it: who used the tool is the author of what it
-wrote, see below.
+**Before and after the check** (MICRO-SF253f, E.D. 1 January 2027, 09:10). Before a
+person checks it, the author of what a model wrote is **the model**, and the text is «not
+verified» (`ai_assisted` without `validated_by`, out of the public exports). The general
+author of the graph, or the author inherited, does not cover it: for that node the
+inheritance stops. Who launched the model, when a person did, is an author beside it.
+After the check the authors are persons: who launched it and who checked it. The model
+passes to «supported by».
 
 A person has one role on a node. Who is already its author, explicit or inherited, and
 changes it stays the author, and is not a reviser too.
@@ -97,13 +97,21 @@ said = authors_of(graph, "P4")
 said["authors"]      # whose it is: said["explicit"], else said["inherited"]
 said["origin"]       # the node the inherited author is written on
 said["revisers"]     # who changed it
-said["supported_by"] # the models that helped
+said["supported_by"] # the models that helped a text a person has checked
+said["unverified"]   # True: not checked, the model is in said["authors"] (first),
+                     # said["inherited"] and said["supported_by"] are empty
 ```
+
+`unverified` is True on a node `ai_assisted` without `validated_by` that the model wrote
+whole, or on a property (its text is the node). On some fields of another node, such as
+the description kept on the unit itself, the node stays of who holds for it: the unit
+and its other properties never change author because a model wrote a field.
 
 Who writes calls one of four:
 
 - `sign_new(graph, node, who)`, who **creates** a node. An edge is written only when
-  `who` is not who the node inherits already; to a model always, as a support. Call it
+  `who` is not who the node inherits already; on a text of a model always, because there
+  nobody above covers it; to a model always, with no role. Call it
   once the node is linked, because a property inherits only from the unit it hangs from.
 - `add_reviser(graph, node, who, field=…)`, who **changes** the node of another. Only the
   content counts: value, description, name (`CONTENT_FIELDS`). Position, colour and
@@ -114,22 +122,21 @@ Who writes calls one of four:
   declared; `replace=True`, which takes an author away, is for the explicit gesture of a
   person.
 
-**A model always has beside it a person who answers for it** (MICRO-SF253d, E.D.
-1 Jan 2027), and that person is the author: who used the tool (who launched the sheet
-or the session), from the moment the model writes. `api.mark_ai_assisted(…, used_by=)`
-signs them on a node the model wrote whole, with the rule of `sign_new`; the conversion
-of `authorship.<box>` does the same with the `created_by` of the node. On some fields of
-a node that is there already, the author of the node stays who it is. A node a model
-wrote that has no human author, neither its own nor inherited, is a warning of
-`api.validate` (`[model without a person]`): nobody is invented.
+**Who launched the model** (who launched the sheet or the session), when a person did,
+is an author beside it (MICRO-SF253d, SF253f). `api.mark_ai_assisted(…, used_by=)` signs
+them on a node the model wrote whole, or on a property, with `sign_new`; the conversion
+of `authorship.<box>` does the same with the `created_by` of the node. When an automatic
+process launched the model there is no person: the D7 keeps the program (`software`), and
+the author is the model alone. That is **no defect**: `api.validate` gives an information
+`[not verified]` (`ai_validation.models_without_person`), nobody is invented.
 
-**Who checks becomes a coauthor** (MICRO-SF253e, E.D. 1 Jan 2027, 08:35; corrects
-MICRO-SF253d): `validated_by` and `validated_at` (`api.validate_ai`, `api.verify`, the
+**Who checks becomes an author, or a coauthor beside who launched it** (MICRO-SF253e,
+SF253f): `validated_by` and `validated_at` (`api.validate_ai`, `api.verify`, the
 conversion of `authorship.<box>`), and `has_author` with the role `author`, unless they
-are an author of the node already, explicit or inherited. Who holds for the node stays
-beside them: an explicit edge takes the place of the inherited author, so the inherited
-persons are written too. Who launched the model and who checked it are coauthors; the
-model stays a support.
+are an author of the node already. An automatic process, then Bruno checks: Bruno is the
+author. Anna launched it, Bruno checks: Anna and Bruno. The model passes to
+`supported_by`. The general author is not written beside them: it never covered the text
+of the model.
 
 Only for the node checked: a node the model wrote whole, or a property (its text is the
 node). When the model wrote only some fields of another node, such as the description
@@ -141,8 +148,12 @@ are one already.
 One person has one author node, known by the ORCID iD. RDF and GraphML have no place
 for the role and would make an author of a reviser, so they leave the revisers out; the
 em.json keeps them. RDF leaves out the edge to a model for the same reason
-(`em:aiAssistedBy` says the model of an `ai_assisted` node). GraphML keeps it, because
-there the model is drawn as a model and is read back as a support.
+(`em:aiAssistedBy` says the model of an `ai_assisted` node; the round trip gives back
+`ai_assisted` and no `validated_by`, so the model is an author again). GraphML keeps it,
+because there the model is drawn as a model and is read back as a support; GraphML does
+not carry `ai_assisted`, so after it the text reads as checked. The readers that name a
+person for others (citations `author_name`, the stamp, rights, RDF `prov:wasAttributedTo`)
+name persons only: a text not verified does not go out to others (`export_view`).
 
 **A relation** has no author node of its own. Who wrote it, or confirmed it when a model
 proposed it, is in the stamp of the edge (`attributes.created_by`), which a room and the
