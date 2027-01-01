@@ -158,7 +158,7 @@ def test_the_translations_say_the_bag():
 def test_the_glyph_of_the_bag_is_approved():
     """A draft from 1.6.76; approved by E.D. on 1 Jan 2027 (MICRO-PYA13)."""
     vr = _load("em_visual_rules.json")
-    assert vr["version"] == "1.6.81"
+    assert vr["version"] == "1.6.82"
     assert "finds_bag" in vr["2d_render_glyph_types"]["types"]
     glyph = vr["2d_glyphs"]["finds_bag"]
     assert not glyph.get("draft") and glyph["source"] == "src/2D/hdto/finds_bag.svg"

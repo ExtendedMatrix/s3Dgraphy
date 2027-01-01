@@ -42,7 +42,7 @@ PIECE["sub_units"][0]["definition"] = "Laterizi"
 
 def test_no_draft_is_left_in_the_visual_rules():
     vr = json.loads((CONFIG / "em_visual_rules.json").read_text("utf-8"))
-    assert vr["version"] == "1.6.81" and "MICRO-PYA13" in vr["_changelog"]["1.6.81"]
+    assert vr["version"] in ("1.6.81", "1.6.82") and "MICRO-PYA13" in vr["_changelog"]["1.6.81"]
     found = []
 
     def walk(o, path):
