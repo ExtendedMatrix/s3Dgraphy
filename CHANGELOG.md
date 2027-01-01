@@ -5,6 +5,16 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The words of the knock: 23 pairs replaced, homophones checked** (MICRO-NDF3, 1 January 2027; decision of E.D.
+  18:11). In `data/knock_words.json`, at the same index: 11 English words that sound like another word of the list
+  (thyme/time, flour/flower, hare/hair, plane/plain, chord/cord, fur/fir, sew/sow, plumb/plum, sauce/source,
+  carat/carrot, gouge/gauge/gorge) and 12 pairs with a double sense, a sad tone or a bad fit beside a person's name
+  (stern, wet, doll, jester, nomad, cabbage, ditch, larva, abyss, coffer, fire, alarm), with their Italian. The test
+  vectors do not change (no vector uses those indices). `tests/test_knock_words.py` gains a table of English
+  homophones and near-homophones and, for Italian, a key without the letters that are not heard (initial «h», the «i»
+  of «cie», «gie», «scie»); it fails on the lists of NDF2. **No tool showed the words yet** (EMStudio PT192, EM Tools
+  EMT-BUSSA wait for this change): **from here on the lists are append-only**, an index never changes meaning, and a
+  change of a word needs a rule v2.
 - **Metres by default, the mark on the value a model wrote, the reviser's line, the examples of is_part_of**
   (MICRO-SMK3, 1 January 2027; decisions of E.D. 15:38 and 17:06; node datamodel 1.6.116, qualia 1.6.43, connections
   1.6.104, visual rules 1.6.82). (1) Every length in a graph is in metres, areas m2, volumes m3: declared once, optionally,
