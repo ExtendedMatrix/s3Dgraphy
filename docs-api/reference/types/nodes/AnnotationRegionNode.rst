@@ -5,7 +5,7 @@ AnnotationRegionNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.119, connections 1.6.105) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.120, connections 1.6.105) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *The PLACE A READING LOOKED AT, in the source it read (geometry\_kind): a region of one image or page in NORMALISED image coordinates [0,1] (region2d, the default: shape\_kind rect\|polygon, rect [x,y,w,h] or points [[x,y], ...], page index), a passage of a text (passage: start, end, text — character offsets plus the quoted words), or a point, a line or an open polyline on a 3D model (point\|line\|poly…*
 
@@ -72,7 +72,7 @@ Fields
    * - ``crs``
      - em:crs
    * - ``area``
-     - 1.6.50 · surface: crm:P43\_has\_dimension -> crm:E54\_Dimension at <region>/area (P2\_has\_type 'area', P90\_has\_value xsd:double, P91\_has\_unit the area\_unit -> QUDT M2 \| CentiM2 \| MilliM2 \| KiloM2)
+     - 1.6.50 · surface: crm:P43\_has\_dimension -> crm:E54\_Dimension at <region>/area (P2\_has\_type 'area', P90\_has\_value xsd:double, P91\_has\_unit the area\_unit -> QUDT M2 \| CentiM2 \| MilliM2 \| KiloM2 \| FT2)
    * - ``perimeter``
      - 1.6.50 · surface: crm:P43\_has\_dimension -> crm:E54\_Dimension at <region>/perimeter (P2\_has\_type 'perimeter', P91\_has\_unit the unit)
    * - ``area_unit``

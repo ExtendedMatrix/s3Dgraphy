@@ -121,6 +121,10 @@ MEASURE_UNIT_IRI: Dict[str, URIRef] = {
     "ft":  QUDT_UNIT.FT,
     "ft2": QUDT_UNIT.FT2,
     "ft3": QUDT_UNIT.FT3,
+    # MICRO-SMK6: litres and millilitres, the other volumes of the qualia
+    # (names checked on the same vocabulary on 2 Jan 2027)
+    "l":  QUDT_UNIT.L,
+    "ml": QUDT_UNIT.MilliL,
 }
 
 DEFAULT_BASE_URI = "https://w3id.org/em/id/"

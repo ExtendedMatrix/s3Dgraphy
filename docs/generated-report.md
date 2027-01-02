@@ -11,7 +11,7 @@ Every figure on this page is read off the datamodels and the installed package a
 | Component | Version |
 | --- | --- |
 | s3dgraphy (library) | 1.6.0.dev258 |
-| nodes datamodel | 1.6.119 |
+| nodes datamodel | 1.6.120 |
 | connections datamodel | 1.6.105 |
 | qualia datamodel | 1.6.43 |
 | CIDOC-CRM | 7.1.3 |
