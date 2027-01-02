@@ -603,13 +603,15 @@ class GraphProjector:
             # MICRO-PT81 · the slugs of the site and of the saggio
             gid = f"{site_graph_id(sito)}|{site_graph_id(saggio)}"
             part = _part_graph(full, members, place_ids - own, gid)
+            _own_frame(part)
             part.name = saggio
             self._declare_study(part, db_path, sito, site_place, saggio=saggio)
             graphs[gid] = part
         rest = {n.node_id for n in full.nodes
                 if _is_us_node(n) and n.node_id not in in_a_saggio}
         if rest:
-            part = _part_graph(full, rest, place_ids, sito)
+            part = _part_graph(full, rest, place_ids, site_graph_id(sito))
+            _own_frame(part)
             self._declare_study(part, db_path, sito, site_place, saggio=None)
             # the site's own study, even though us_table has saggi
             part.name = sito
@@ -698,8 +700,12 @@ class GraphProjector:
                 ("study", lambda i: StudyNode(i, name=saggio or sito))):
             if role in roles:
                 continue
-            node = make(str(uuid.uuid5(_PYARCHINIT_GROUP_NAMESPACE,
-                                       f"{key}|{role}")))
+            # MICRO-ENZ1 · the graph-self node of a graph is named after its
+            # graph_id (``<graph_id>_graphroot``, as api.set_graph_name makes
+            # it): two graphs of a container, two GraphNodes
+            node = make(f"{graph.graph_id}_graphroot" if role == "proposition_set"
+                        else str(uuid.uuid5(_PYARCHINIT_GROUP_NAMESPACE,
+                                            f"{key}|{role}")))
             if not isinstance(getattr(node, "data", None), dict):
                 node.data = {}
             node.data["hdto_role"] = role
@@ -1728,6 +1734,58 @@ def _absorb_place(graph, twin_id: str, group_id: str, members: set,
         level = (getattr(twin, "attributes", None) or {}).get("level")
         if level:
             group.attributes.setdefault("level", level)
+
+
+#: the nodes of a graph's own frame that are one per graph: the graph-self node
+#: and the study (``hdto_role``)
+_OWN_FRAME_ROLES = ("proposition_set", "study")
+
+
+def _own_frame(part) -> None:
+    """MICRO-ENZ1 (E.D., 2 Jan 2027) · a graph of a saggio has ITS OWN
+    graph-self node and study, never the site's copy with the same id.
+
+    The site's graph may already hold them when it is split (pyArchInit's
+    projector proposes the study code on it, ``hdto.propose_study_code``):
+    :func:`_part_graph` copies every node with its id, so the saggi shared one
+    ``GraphNode`` and, since GN1 (the name of a graph is the name of its
+    GraphNode), renaming one graph named that node — one id, two names. Here
+    the copies take an id of their graph: the GraphNode ``<graph_id>_graphroot``
+    (the id ``api.set_graph_name`` gives), the study a uuid5 of the graph id.
+    Their data (the study's code, its date) stay; the edges follow. The name of
+    the site stays with its place (the site's LocationNodeGroup)."""
+    from .group_projector import _PYARCHINIT_GROUP_NAMESPACE
+    gid = str(part.graph_id)
+    renamed: Dict[str, str] = {}
+    for n in part.nodes:
+        role = (getattr(n, "data", None) or {}).get("hdto_role")
+        if getattr(n, "node_type", None) == "graph" or role == "proposition_set":
+            new = f"{gid}_graphroot"
+        elif role == "study":
+            new = str(uuid.uuid5(_PYARCHINIT_GROUP_NAMESPACE, f"{gid}|study"))
+        else:
+            continue
+        if new in renamed.values() or any(m.node_id == new for m in part.nodes):
+            continue                    # already its own (or a second one: left)
+        renamed[n.node_id] = new
+    if not renamed:
+        return
+    for n in part.nodes:
+        if n.node_id in renamed:
+            n.node_id = renamed[n.node_id]
+    for e in part.edges:
+        s, t = renamed.get(e.edge_source), renamed.get(e.edge_target)
+        if s is None and t is None:
+            continue
+        for old, new in renamed.items():
+            if old in str(e.edge_id):
+                e.edge_id = str(e.edge_id).replace(old, new)
+        if s is not None:
+            e.edge_source = s
+        if t is not None:
+            e.edge_target = t
+    if hasattr(part, "invalidate_indices"):
+        part.invalidate_indices()
 
 
 def _link_across(full, graphs: dict) -> None:
