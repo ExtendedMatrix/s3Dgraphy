@@ -74,6 +74,7 @@ from ..nodes.base_node import Node
 from ..exporter.rdf_genesis import BEFORE, SAME_TIME, derived_epochs, read_same_object, read_sequence
 from ..exporter.rdf_exporter import (
     AP11_SUBPROPS,
+    AUTHORITY_MATCH_PREDICATE,
     CRM,
     CRMARCHAEO,
     CRMDIG,
@@ -110,6 +111,9 @@ EXT_FORMATS: Dict[str, str] = {
     "xml": "xml",
     "owl": "xml",
 }
+
+#: the other labels of a term (MICRO-VOC1)
+ALT_LABEL = URIRef("http://www.w3.org/2004/02/skos/core#altLabel")
 
 #: The formats that carry named graphs. For the others the graph identity is
 #: recovered from the EMGraph IRI (see the module docstring).
@@ -918,17 +922,65 @@ class RDFImporter:
             self._ut_qualia = cached
         return cached
 
-    def _quale_terms(self, store: ConjunctiveGraph) -> Set[str]:
-        """MICRO-PT82 · the terms a PropertyNode of a unit-type quale is typed
-        by: they are that property's, never a definition's concept."""
-        cached = getattr(self, "_qt_terms", None)
-        if cached is None:
-            cached = set()
-            for subj, obj in store.subject_objects(CRM.P2_has_type):
-                if isinstance(obj, URIRef) and (subj, RDF.type, EM.Qualia) in store:
-                    cached.add(str(obj))
-            self._qt_terms = cached
-        return cached
+    def _unit_terms(self, store: ConjunctiveGraph, ref: URIRef) -> Set[str]:
+        """MICRO-PT82, MICRO-VOC1 · the terms a unit is typed by because one of ITS
+        properties is (``em:hasQualia``): the term is that property's, and not a
+        definition the unit has of its own."""
+        return {str(t) for pred in (EM.hasQualia, EM.inheritsQualia)
+                for p in store.objects(ref, pred) for t in store.objects(p, CRM.P2_has_type)}
+
+    def _property_terms(self, store: ConjunctiveGraph, ref: URIRef,
+                        ptype: Optional[str]) -> List[Tuple[str, Optional[str]]]:
+        """``[(the IRI of a term, the degree of the correspondence)]`` of a
+        PropertyNode: the objects of its ``crm:P2_has_type`` that are not nodes of
+        the graph, nor a type the exporter minted or took from EM (the kind of a
+        dimension, an obliteration). On a condition state and on a controlled field
+        every one is a term, as before MICRO-VOC1."""
+        from ..terms import MATCHES, quale_of
+        term_qualia = getattr(self.inverse.dm, "term_rdf", {}) or {}
+        any_iri = bool(ptype) and (ptype in self._unit_type_qualia() or ptype in term_qualia
+                                   or quale_of(ptype) in term_qualia
+                                   or ptype in self._condition_state_qualia())
+        ours = (str(EM), str(S3D), str(S3D_LEGACY), str(ref) + "/")
+        out = []
+        for o in sorted(store.objects(ref, CRM.P2_has_type), key=str):
+            if not isinstance(o, URIRef) or (o, DCTERMS.identifier, None) in store:
+                continue
+            if not any_iri and str(o).startswith(ours):
+                continue
+            out.append((str(o), next((m for m in MATCHES
+                                      if (ref, AUTHORITY_MATCH_PREDICATE[m], o) in store), None)))
+        return out
+
+    def _link_terms(self, store: ConjunctiveGraph, g: S3DGraph) -> None:
+        """MICRO-VOC1 · the terms read on the properties become the relation
+        ``crm:P2_has_type`` to the node of each concept, with the labels the RDF
+        gives it. A Turtle written before gives none: the concept is its IRI."""
+        from ..terms import NO_LANG, add_term, is_concept
+        for node, terms in self._terms:
+            for iri, match in terms:
+                known = g.find_node_by_id(iri)
+                if known is not None and not is_concept(known):
+                    self.warnings.append(f"node '{node.node_id}': the term {iri} is a node "
+                                         f"of this graph — not linked")
+                    continue
+                add_term(g, node, {"concept": iri}, match=match)
+                if known is not None:
+                    continue
+                concept, data = g.find_node_by_id(iri), {}
+                for pred, key in ((RDFS.label, "labels"), (ALT_LABEL, "alt_labels")):
+                    for o in sorted(store.objects(URIRef(iri), pred), key=str):
+                        if not isinstance(o, Literal):
+                            continue
+                        lang = o.language or NO_LANG
+                        if key == "alt_labels" or lang in data.get("labels", {}):
+                            data.setdefault("alt_labels", {}).setdefault(lang, []).append(str(o))
+                        else:
+                            data.setdefault("labels", {})[lang] = str(o)
+                concept.data.update(data)
+                if data.get("labels"):
+                    concept.name = next(iter(data["labels"].values()))
+        self._terms = []
 
     # ── graph identity ──────────────────────────────────────────────────────
 
@@ -991,6 +1043,7 @@ class RDFImporter:
         # nodes first: the edge resolution needs their classes
         class_of: Dict[str, Optional[str]] = {}
         id_of: Dict[str, str] = {}
+        self._terms: List[Tuple[Node, List[Tuple[str, Optional[str]]]]] = []
         for iri in node_iris:
             node_id, class_name = self._rebuild_node(store, iri, g)
             if node_id is None:
@@ -1029,6 +1082,7 @@ class RDFImporter:
 
         self._drop_graph_units(g, set(id_of.values()))
         self._rebuild_edges(store, node_prefix, id_of, class_of, g)
+        self._link_terms(store, g)
         self._rebuild_has_property_from_i17(store, node_prefix, id_of, g)
         self._mark_inherited_properties(store, id_of, g)
         self._mark_transformations(store, id_of, g)
@@ -1285,6 +1339,10 @@ class RDFImporter:
         unflag_node(node)
         g.add_node(node, overwrite=True)
         self.stats["nodes"] += 1
+        if node_type == "property":
+            terms = self._property_terms(store, ref, data.get("property_type"))
+            if terms:
+                self._terms.append((node, terms))
         return node_id, class_name
 
     def _language_data(self, store: ConjunctiveGraph, ref: URIRef,
@@ -1388,11 +1446,12 @@ class RDFImporter:
         # the concepts of a TYPED element (the end of a unit) share P2_has_type
         # with the definition and are not one
         typed = self.inverse.typed_concepts(class_name)
+        own = self._unit_terms(store, ref)
         if predicate is not None:
             concepts = sorted(str(o) for o in store.objects(ref, predicate)
                               if isinstance(o, URIRef)
                               and str(o) not in typed
-                              and str(o) not in self._quale_terms(store)
+                              and str(o) not in own
                               and (o, DCTERMS.identifier, None) not in store)
             if len(concepts) > 1:
                 self.warnings.append(
@@ -1644,27 +1703,6 @@ class RDFImporter:
                 unit = unit_label(store, ref)
                 if unit:
                     data["unit"] = unit
-            # MICRO-PT79 · a quale that is a CONDITION STATE (conservation_state,
-            # qualia 1.6.30) left its term as crm:P2_has_type: it comes back
-            # as the term (data.concept), so a second export says it again
-            # MICRO-PT82 · a unit-type quale (type, layer_nature, qualia
-            # 1.6.32) typed by its term: the term comes back as data.concept
-            # MICRO-PT84 · a controlled field typed by its term (qualia
-            # 1.6.33, term_rule: the material, the right, the state…)
-            from ..terms import quale_of
-            term_qualia = getattr(self.inverse.dm, "term_rdf", {}) or {}
-            if ptype and (ptype in self._unit_type_qualia() or ptype in term_qualia
-                          or quale_of(ptype) in term_qualia):
-                terms = sorted(str(o) for o in store.objects(ref, CRM.P2_has_type)
-                               if isinstance(o, URIRef)
-                               and (o, DCTERMS.identifier, None) not in store)
-                if terms:
-                    data["concept"] = {"concept": terms[0]}
-            if ptype and ptype in self._condition_state_qualia():
-                terms = sorted(str(o) for o in store.objects(ref, CRM.P2_has_type)
-                               if isinstance(o, URIRef))
-                if terms:
-                    data["concept"] = {"concept": terms[0]}
             if (ptype or "").lower() == "absolute_position":
                 # MICRO-PT23: the CRS comes back from the position's WKT
                 # (the exporter's geo:hasGeometry → geo:asWKT "<CRS> POINT")

@@ -6,9 +6,9 @@ MICRO-J §C):
 * the DEFINITION is the immediate explanation of what the unit is («fondazione
   in opera cementizia»): the VALUE of the unit's PropertyNode ``definition``, a
   short sentence, with its chain of paradata (extractors, combiners,
-  documents). It may carry a term of a vocabulary as a label on the same node
-  (``data.concept``, ``{concept, label}`` as a sheet's ``term``): it classifies,
-  it does not make a second thing;
+  documents). It may have a term of a vocabulary (``crm:P2_has_type`` → the node of
+  the concept, :mod:`s3dgraphy.terms`; in an older file ``data.concept``): it
+  classifies, it does not make a second thing;
 * the INTERPRETATION is the longer, argued text of the ICCD sheet: the
   DESCRIPTION of that same PropertyNode, so text, definition and sources stay
   together. While it equals the value (every EM GraphML template) there is
@@ -58,26 +58,31 @@ def _kind(name: Any, ptype: Any) -> str:
     return _norm(ptype) or _norm(name)
 
 
-def _parts(value: Any, description: Any, data: Mapping[str, Any]) -> Dict[str, Any]:
+def _parts(value: Any, description: Any, data: Mapping[str, Any],
+           term: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     """value, interpretation and concept of a definition property."""
     v = _text(value) if value not in (None, "") else ""
     d = _text(description)
     if not v and d:
         v, d = d, ""                     # the EM writer: the value in the description
-    concept, label = definition_parts(data.get("concept"))
+    concept, label = definition_parts(dict(term) if term else data.get("concept"))
     return {"value": v,
             "interpretation": "" if (not d or d == v or is_uuid_pointer(d)) else d,
             "concept": concept, "concept_label": label}
 
 
-def split(node: Any) -> Dict[str, Any]:
+def split(node: Any, graph: Any = None) -> Dict[str, Any]:
     """``{value, interpretation, concept, concept_label}`` of a PropertyNode
-    ``definition`` (a node object or an em.json dict)."""
+    ``definition`` (a node object or an em.json dict). ``graph``: where the node
+    is, or a :class:`~s3dgraphy.terms.TermIndex` of it; without it the concept is
+    read only from an older file's ``data.concept``."""
+    from .terms import term_of
+    term = term_of(node, graph) if graph is not None else None
     if isinstance(node, Mapping):
         data = node.get("data") or {}
-        return _parts(data.get("value"), node.get("description"), data)
+        return _parts(data.get("value"), node.get("description"), data, term)
     data = getattr(node, "data", None) or {}
-    return _parts(getattr(node, "value", None), getattr(node, "description", None), data)
+    return _parts(getattr(node, "value", None), getattr(node, "description", None), data, term)
 
 
 def _read(unit_data: Mapping[str, Any], props: Iterable[Dict[str, Any]]) -> Dict[str, Any]:
@@ -121,7 +126,7 @@ def of_unit(graph: Any, unit: Any) -> Dict[str, Any]:
     for p in graph.get_property_nodes_for_node(uid):
         kind = _kind(getattr(p, "name", None), getattr(p, "property_type", None))
         if kind in (DEFINITION_PROPERTY, LEGACY_INTERPRETATION):
-            parts = split(p)
+            parts = split(p, graph)
             if kind == LEGACY_INTERPRETATION:
                 parts["value"] = parts["value"] or parts["interpretation"]
             props.append({"id": p.node_id, "kind": kind, **parts})
@@ -131,8 +136,11 @@ def of_unit(graph: Any, unit: Any) -> Dict[str, Any]:
     return _read(data, props)
 
 
-def of_unit_emjson(section: Mapping[str, Any], unit_id: str) -> Dict[str, Any]:
-    """The same, on an em.json graph section (``{"nodes", "edges"}``)."""
+def of_unit_emjson(section: Mapping[str, Any], unit_id: str, *, terms: Any = None) -> Dict[str, Any]:
+    """The same, on an em.json graph section (``{"nodes", "edges"}``). ``terms``: its
+    :class:`~s3dgraphy.terms.TermIndex`, for who reads many units."""
+    from .terms import TermIndex
+    terms = terms or TermIndex(section)
     nodes = {n.get("id"): n for n in section.get("nodes") or [] if isinstance(n, Mapping)}
     props = []
     for e in section.get("edges") or []:
@@ -144,7 +152,7 @@ def of_unit_emjson(section: Mapping[str, Any], unit_id: str) -> Dict[str, Any]:
         data = p.get("data") or {}
         kind = _kind(p.get("name"), data.get("property_type"))
         if kind in (DEFINITION_PROPERTY, LEGACY_INTERPRETATION):
-            parts = split(p)
+            parts = split(p, terms)
             if kind == LEGACY_INTERPRETATION:
                 parts["value"] = parts["value"] or parts["interpretation"]
             props.append({"id": p.get("id"), "kind": kind, **parts})
@@ -173,11 +181,12 @@ def echoes(description: Any, definition: Any) -> bool:
 def echoes_emjson(section: Mapping[str, Any]) -> List[Dict[str, Any]]:
     """The units of an em.json section whose description echoes their
     definition: ``[{unit_id, name, description, definition}]``."""
-    out = []
+    from .terms import TermIndex
+    out, terms = [], TermIndex(section)
     for n in section.get("nodes") or []:
         if not isinstance(n, Mapping) or not _text(n.get("description")):
             continue
-        d = of_unit_emjson(section, n.get("id"))
+        d = of_unit_emjson(section, n.get("id"), terms=terms)
         if d["from"] == "property" and echoes(n.get("description"), d["value"]):
             out.append({"unit_id": n.get("id"), "name": n.get("name"),
                         "description": n.get("description"), "definition": d["value"]})

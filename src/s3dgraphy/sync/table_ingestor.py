@@ -32,6 +32,7 @@ from ..importer import table_records as tr
 from ..mappings import compose, row_rules
 from ..mappings.authoring import newer_grammar
 from ..mappings.source_lists import Words, database_language
+from ..terms import term_of
 from ..editorial import is_model, is_revision
 
 
@@ -133,6 +134,8 @@ class RecordReader:
             return {col: getattr(node, "value", None)}
         if cfg.get("property_element"):
             element = (getattr(node, "data", None) or {}).get(cfg["property_element"])
+            if cfg["property_element"] == "concept":
+                element = term_of(node, self.graph)
             # a cell that already says it, in its own word, stays as it is
             if tr.same_element(element, tr.element_value(self.importer, cfg, raw.get(col))):
                 return {col: raw.get(col)}
@@ -160,7 +163,7 @@ class RecordReader:
     def _property(self, col, cfg, node, raw) -> Dict[str, Any]:
         props = self.properties(node, str(cfg["property_name"]))
         if cfg.get("cell_format") == "list":
-            terms = [str(self.words.of(p, cfg, p.value)) for p in props]
+            terms = [str(self.words.of(p, cfg, p.value, self.graph)) for p in props]
             cell = raw.get(col)
             had = row_rules.cell_items(cell)
             # a term the cell already says in its own language stays so
@@ -184,7 +187,7 @@ class RecordReader:
         if cfg.get("property_part") == "description":
             text = getattr(prop, "description", "") or ""
             return {col: None if text == str(prop.value) else text}
-        word = self.words.of(prop, cfg, prop.value)
+        word = self.words.of(prop, cfg, prop.value, self.graph)
         return {col: raw[col] if self.words.same(cfg, raw.get(col), word) else word}
 
     def _measures(self, col, cfg, node, raw) -> Dict[str, Any]:

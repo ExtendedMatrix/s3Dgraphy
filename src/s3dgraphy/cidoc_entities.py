@@ -216,13 +216,16 @@ def relation_allowed(source_type: str, target_type: str, prop: str) -> bool:
 # ── operations on a graph ────────────────────────────────────────────────────
 
 def find_entity(graph, name: str, cidoc_class: str) -> Optional[CidocEntityNode]:
-    """The CIDOC entity of this name AND this class already in the graph."""
+    """The CIDOC entity of this name AND this class already in the graph. Never the
+    term of a vocabulary: that is known by its IRI, and the same word is not
+    enough to say it is that concept (MICRO-VOC1)."""
+    from .terms import is_concept
     compact = canonical_class(cidoc_class)
     if not compact:
         return None
     for node in graph.nodes:
         if isinstance(node, CidocEntityNode) and node.node_type == compact \
-                and node.name == name:
+                and node.name == name and not is_concept(node):
             return node
     return None
 

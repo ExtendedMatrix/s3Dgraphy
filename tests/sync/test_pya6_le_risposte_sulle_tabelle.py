@@ -92,11 +92,11 @@ def test_what_which_part_and_how_many_are_apart(db):
     graph, said = _read(db)
     one = graph.find_node_by_id("count::1")
     assert (one.value, one.data["find_class"], one.data["find_part"]) == (7, "pottery", "rim")
-    assert term_of(one)["concept"] == COOK
+    assert term_of(one, graph)["concept"] == COOK
     # no key, no concept, no number: the word stays, the concept is not invented
     odd = graph.find_node_by_id("count::4")
     assert (odd.value, odd.data["find_class"], odd.data["find_part"]) == ("10-50", "Pietra", "Lamina")
-    assert term_of(odd) is None and "a word of type with no concept" in said and "Ignoto" in said
+    assert term_of(odd, graph) is None and "a word of type with no concept" in said and "Ignoto" in said
 
 
 def test_how_many_rims_of_cooking_ware(db):
@@ -125,7 +125,7 @@ def test_two_typologies_of_one_part_are_two_counts():
     b = sampling.add_count(graph, "u", "P1", 5, find_class="pottery", find_part="rim", concept=fine)
     plain = sampling.add_count(graph, "u", "P1", 1, find_class="pottery", find_part="rim")
     assert len({a.node_id, b.node_id, plain.node_id}) == 3
-    assert len({GraphMerger._qualia_key(p) for p in (a, b, plain)}) == 3
+    assert len({GraphMerger._qualia_key(p, graph) for p in (a, b, plain)}) == 3
     again = sampling.add_count(graph, "u", "P1", 3, find_class="pottery", find_part="rim", concept=cook)
     assert again is a and a.value == 3
 

@@ -222,15 +222,19 @@ def _in_range(ctx, obj, predicate: str) -> bool:
     return bool(pred) and any(_reg.is_a(c, r) for c in classes for r in _reg.range_of(pred))
 
 
-def _term_iri_of(node) -> Optional[URIRef]:
-    """The IRI of the term a PropertyNode carries (``data.concept``, a dict
-    ``{concept}`` or a bare IRI), or None — a word is not a concept."""
-    data = getattr(node, "data", None)
-    concept = data.get("concept") if isinstance(data, dict) else None
-    if isinstance(concept, dict):
-        concept = concept.get("concept") or concept.get("uri")
-    concept = str(concept or "").strip()
-    return URIRef(concept) if concept.startswith(("http://", "https://")) else None
+def _concept_iri(iri: str) -> URIRef:
+    """A term's own IRI, with what an IRI may not hold percent-encoded."""
+    from urllib.parse import quote
+    return URIRef("".join(quote(c, safe="") if c in _IRI_FORBIDDEN else c for c in iri))
+
+
+def _term_iri_of(node, g) -> Optional[URIRef]:
+    """The IRI of the term of a PropertyNode (:func:`s3dgraphy.terms.term_of`:
+    its ``crm:P2_has_type``, or the ``data.concept`` of a graph not converted), or
+    None — a word is not a concept."""
+    from ..terms import term_of
+    concept = (term_of(node, g) or {}).get("concept") or ""
+    return _concept_iri(concept) if concept.startswith(("http://", "https://")) else None
 
 
 def _resolve_prefixed(name: Optional[str]) -> Optional[URIRef]:
@@ -1426,6 +1430,8 @@ class RDFExporter:
         return URIRef(f"{self.base_uri}graph/{iri_segment(graph_id)}/hdt/{safe}/propositions")
 
     def _node_iri(self, graph_id: str, node_id: str) -> URIRef:
+        if node_id in getattr(self, "_concepts", ()):
+            return _concept_iri(node_id)
         # rdflib URIRef does not URL-encode by default — keep node_id safe.
         safe = str(node_id).replace(" ", "_")
         return URIRef(f"{self.base_uri}graph/{iri_segment(graph_id)}/node/{safe}")
@@ -1534,9 +1540,16 @@ class RDFExporter:
         if embargo:
             ctx.add((graph_iri, EM.embargoUntil, Literal(embargo)))
 
+        # MICRO-VOC1 · the node of a term IS the vocabulary's concept: its IRI
+        # is its own, and it is not a node minted by this graph
+        from ..terms import is_concept
+        self._concepts = {n.node_id for n in g.nodes if is_concept(n)}
+
         # Nodes
         for node in g.nodes:
-            self._serialize_node(g, node, ctx)
+            if node.node_id not in self._concepts:
+                self._serialize_node(g, node, ctx)
+        self._emit_concepts(g, ctx)
 
         # Edges
         self._sequence, self._epochs = [], []
@@ -1597,7 +1610,7 @@ class RDFExporter:
                 continue
             unit_iri = self._node_iri(g.graph_id, edge.edge_source)
             p_iri = self._node_iri(g.graph_id, pn.node_id)
-            term = (_term_iri_of(pn)
+            term = (_term_iri_of(pn, g)
                     if _resolve_prefixed(pred[0]) == CRM.P2_has_type else None)
             if term is not None:
                 # MICRO-PT82 (E.D., 19 Dec 2026, decision 3; qualia 1.6.32) ·
@@ -1656,7 +1669,7 @@ class RDFExporter:
         CIDOC registry gives the predicate (:func:`_in_domain`): P103 and P62
         on a functional unit (E24), never on a US (an E18, not an E71).
 
-        The term is ``data.concept`` (an IRI; a word is not a concept and
+        The term is the property's (:mod:`s3dgraphy.terms`; a word is not a concept and
         gets nothing, counted in ``stats["qualia_terms_label_only"]``). A
         quale tied to its unit by another predicate (legal_status and
         access_conditions P104, conservation_status P44) keeps that triple
@@ -1684,7 +1697,7 @@ class RDFExporter:
             rule = rules.get(quale or "")
             if not rule:
                 continue
-            term = _term_iri_of(pn)
+            term = _term_iri_of(pn, g)
             if term is None:
                 data = getattr(pn, "data", None)
                 if isinstance(data, dict) and data.get("concept"):
@@ -1871,22 +1884,46 @@ class RDFExporter:
                 if pred is not None:
                     ctx.add((s_iri, pred, p_iri))
             self.stats["condition_states"] = self.stats.get("condition_states", 0) + 1
-            data = getattr(pn, "data", None) or {}
-            concept = data.get("concept") if isinstance(data, dict) else None
-            if isinstance(concept, dict):
-                concept = concept.get("concept") or concept.get("uri")
-            concept = str(concept or "").strip()
-            if not concept.startswith(("http://", "https://")):
+            concept = _term_iri_of(pn, g)
+            if concept is None:
                 self.stats["condition_states_label_only"] = (
                     self.stats.get("condition_states_label_only", 0) + 1)
                 continue
             type_pred = _resolve_prefixed(rule.get("type"))
             if type_pred is None:
                 continue
-            ctx.add((holder, type_pred, URIRef(concept)))
+            ctx.add((holder, type_pred, concept))
             concept_class = _resolve_prefixed(rule.get("concept_class"))
             if concept_class is not None:
-                ctx.add((URIRef(concept), RDF.type, concept_class))
+                ctx.add((concept, RDF.type, concept_class))
+
+    def _emit_concepts(self, g: S3DGraph, ctx) -> None:
+        """MICRO-VOC1 (E.D., 29 Dec 2026, 16:08) · the node of a term::
+
+            <the term's own IRI> a crm:E55_Type ; rdfs:label "calcare"@it ;
+                skos:altLabel "pietra calcarea"@it .
+
+        The labels are the ones the graph holds, with their language. No
+        ``dcterms:identifier`` and no ``em:CidocEntity``: it is a concept of its
+        vocabulary, not an entity of this graph. ``<property> crm:P2_has_type
+        <term>`` is the edge (:meth:`_serialize_edge`); the degree of the
+        correspondence, when somebody said one, is beside it with its SKOS
+        property, as for an authority reference. A term no relation reaches (its
+        value was left out of a publication) is not written."""
+        from ..terms import NO_LANG
+        used = {e.edge_target for e in g.edges} | {e.edge_source for e in g.edges}
+        for node in g.nodes:
+            if node.node_id not in self._concepts or node.node_id not in used:
+                continue
+            iri, data = _concept_iri(node.node_id), getattr(node, "data", None) or {}
+            ctx.add((iri, RDF.type, CRM.E55_Type))
+            said = [(RDFS.label, l, x) for l, x in (data.get("labels") or {}).items()]
+            said += [(SKOS.altLabel, l, x) for l, many in (data.get("alt_labels") or {}).items()
+                     for x in many]
+            for pred, lang, text in said:
+                tag = None if lang == NO_LANG or not re.fullmatch(r"[A-Za-z]+(-[A-Za-z0-9]+)*", lang) else lang
+                ctx.add((iri, pred, Literal(str(text), lang=tag)))
+            self.stats["concepts"] = self.stats.get("concepts", 0) + 1
 
     def _emit_reading_conditions(self, g: S3DGraph, ctx) -> None:
         """E.D., 4 Dec 2026 (node datamodel 1.6.58, qualia 1.6.22) · a
@@ -2303,7 +2340,7 @@ class RDFExporter:
         * no definition, or a node type that does not declare one → nothing.
 
         Since node datamodel 1.6.48 the term is read first from the unit's
-        PropertyNode ``definition`` (``data.concept``, the projection declared
+        PropertyNode ``definition`` (its ``crm:P2_has_type``, the projection declared
         on ``PropertyNode.properties.concept``, the same as the element's);
         the deprecated element ``data.definition`` only when that has none.
         """
@@ -3911,6 +3948,10 @@ class RDFExporter:
             ctx.add((self._node_iri(g.graph_id, edge.edge_source),
                      URIRef(cidoc_registry.lookup(edge_type)["iri"]),
                      self._node_iri(g.graph_id, edge.edge_target)))
+            match = (edge.attributes or {}).get("match") if edge.edge_target in self._concepts else None
+            if match in AUTHORITY_MATCH_PREDICATE:
+                ctx.add((self._node_iri(g.graph_id, edge.edge_source), AUTHORITY_MATCH_PREDICATE[match],
+                         self._node_iri(g.graph_id, edge.edge_target)))
             self.stats["edges_emitted"] += 1
             self.stats["cidoc_relations"] = self.stats.get("cidoc_relations", 0) + 1
             return

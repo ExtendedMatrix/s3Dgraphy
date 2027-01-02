@@ -331,13 +331,13 @@ def test_7_a_value_in_any_language_finds_its_concept(db, lists):
     graph = imp.parse()
     texture = next(n for n in graph.nodes if getattr(n, "property_type", "") == "texture"
                    and n.value == "Compact")
-    assert term_of(texture) == {"concept": NS + "2.11/com", "label": "Compact", "lang": "en",
+    assert term_of(texture, graph) == {"concept": NS + "2.11/com", "label": "Compact", "lang": "en",
                                 "vocabulary": "pyarchinit.us", "version": "1.0.0"}
     origin = next(n for n in graph.nodes if getattr(n, "value", "") == "naturale")
-    assert term_of(origin)["concept"] == NS + "2.9/nat"          # the case is not the word
+    assert term_of(origin, graph)["concept"] == NS + "2.9/nat"          # the case is not the word
     # a withdrawn concept, replaced by one of another list; read from the older field
     wood = next(n for n in graph.nodes if getattr(n, "value", "") == "Legni")
-    assert term_of(wood)["concept"] == NS + "2.99/leg" and wood.value == "Legni"
+    assert term_of(wood, graph)["concept"] == NS + "2.99/leg" and wood.value == "Legni"
     assert imp.list_report[NS + "2.11/"]["found"] >= 1
     assert any(w.startswith("Values tied to the concept") for w in imp.warnings)
 

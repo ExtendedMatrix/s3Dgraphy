@@ -1206,7 +1206,8 @@ class GraphMLExporter:
         payload = {
             "entities": [{"id": n.node_id, "name": n.name,
                           "description": n.description or "",
-                          "class": n.node_type} for n in ents],
+                          "class": n.node_type,
+                          **({"data": n.data} if getattr(n, "data", None) else {})} for n in ents],
             "edges": [{"id": e.edge_id, "source": e.edge_source,
                        "target": e.edge_target, "type": e.edge_type,
                        **({"attributes": e.attributes} if getattr(e, "attributes", None) else {})}

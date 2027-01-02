@@ -270,8 +270,9 @@ def test_a_type_column_with_value_terms_writes_data_concept(tmp_path):
     g = _apply(m, str(xml), Graph(graph_id="pt72"))
     p = [n for n in g.nodes if getattr(n, "property_type", None) == "type"]
     assert len(p) == 1 and p[0].value == "Religious icon"
-    assert p[0].data["concept"]["concept"] == concept
-    assert set(p[0].data) == {"concept"}
+    from s3dgraphy.terms import term_of
+    assert term_of(p[0], g)["concept"] == concept
+    assert set(p[0].data) == set()                 # MICRO-VOC1: the term is a relation
 
 
 # ── 4 · measures with their unit ─────────────────────────────────────────────

@@ -51,6 +51,7 @@ from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 from . import aside, foreign
 from .notes import imported_notes
 from .crdt import EDGE_EXTRA_KEY
+from .terms import is_concept
 
 #: the member id the journal uses for the shelf
 SHELF = "@shelf"
@@ -420,8 +421,12 @@ def _move(container: Any, source: str, node_ids: Iterable[str], target: str,
             j.add_node(target, copy.deepcopy(node) if nid in shared_set else node)
     # 2 · the shared ones to the shelf, the same id
     if shared:
-        j.make_shelf()
-        for nid in shared:
+        # the term of a vocabulary is known by its IRI in every graph: it is
+        # copied where it is used, and is no piece of a library (MICRO-VOC1)
+        to_shelf = [nid for nid in shared if not is_concept(src.find_node_by_id(nid))]
+        if to_shelf:
+            j.make_shelf()
+        for nid in to_shelf:
             if container.shelf.find_node_by_id(nid) is None:
                 j.add_node(SHELF, copy.deepcopy(src.find_node_by_id(nid)))
                 result.shelved.append(nid)

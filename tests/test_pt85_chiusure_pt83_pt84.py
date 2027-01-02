@@ -256,5 +256,8 @@ def test_9_the_terms_come_back_without_warnings(tmp_path):
     back = back if hasattr(back, "nodes") else next(iter(back.values())) \
         if isinstance(back, dict) else back[0]
     assert not imp.warnings
-    assert back.find_node_by_id("fu1_primary_function").data["concept"]["concept"] == AAT + "300054290"
+    from s3dgraphy.terms import convert, term_of
+    assert term_of(back.find_node_by_id("fu1_primary_function"), back)["concept"] == AAT + "300054290"
+    for p in list(g.nodes):
+        convert(g, p)                                   # the graph was written in the older form
     assert len(back.edges) == len(g.edges)

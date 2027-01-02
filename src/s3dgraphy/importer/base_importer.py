@@ -1329,8 +1329,8 @@ class BaseImporter(ABC):
     # ── MICRO-PT66 · a source value onto a term of a vocabulary ──────────────
 
     def _write_value_term(self, prop_id: str, cfg: Dict[str, Any], value: Any) -> None:
-        """The term ``value_terms`` maps this source value to, written in
-        ``data.concept`` of the PropertyNode ``prop_id`` (the value stays the
+        """The term ``value_terms`` maps this source value to, tied to the
+        PropertyNode ``prop_id`` (``crm:P2_has_type``; the value stays the
         source's word). Nothing when the column maps no term for it."""
         from ..mappings.value_terms import term_for
         term = term_for(cfg, value)
@@ -1340,7 +1340,7 @@ class BaseImporter(ABC):
         if prop is None:
             return
         from ..terms import set_term
-        set_term(prop, term, write_value=False)
+        set_term(prop, term, write_value=False, graph=self.graph)
         self.value_terms_written = getattr(self, 'value_terms_written', 0) + 1
 
     def _linked_entity_term(self, entity: Node, cfg: Dict[str, Any], value: str) -> None:
@@ -1380,6 +1380,7 @@ class BaseImporter(ABC):
         an index per class, built once and kept by `_new_linked_entity` (a scan
         per value would make an import of a thousand records quadratic). A CIDOC
         entity is found by name AND CIDOC class (MICRO-PT65)."""
+        from ..terms import is_concept
         index = getattr(self, '_linked_index', None)
         if index is None or getattr(self, '_linked_index_len', -1) != len(self.graph.nodes):
             # nodes came in some other way (a record, another importer): read again
@@ -1390,8 +1391,9 @@ class BaseImporter(ABC):
         if names is None:
             names = index[key] = {}
             for node in self.graph.nodes:
-                if type(node) is node_class and (cidoc_class is None
-                                                 or node.node_type == cidoc_class):
+                # a vocabulary's term is known by its IRI, never by its word
+                if type(node) is node_class and not is_concept(node) and (
+                        cidoc_class is None or node.node_type == cidoc_class):
                     for key in (node.name, self._original_name(node)):
                         if key and key not in names:
                             names[key] = node

@@ -654,7 +654,7 @@ class GraphMerger:
                 cand = incoming.find_node_by_id(edge.edge_target)
                 if not isinstance(cand, PropertyNode):
                     continue
-                if self._qualia_key(cand) == prop_type:
+                if self._qualia_key(cand, incoming) == prop_type:
                     inc_pn = cand
                     break
         if inc_pn is None:
@@ -796,7 +796,7 @@ class GraphMerger:
                 cand = graph.find_node_by_id(e.edge_target)
                 if not isinstance(cand, PropertyNode):
                     continue
-                if self._qualia_key(cand) == prop_type:
+                if self._qualia_key(cand, graph) == prop_type:
                     pn_to_remove = cand
                     break
         if pn_to_remove is None:
@@ -853,6 +853,8 @@ class GraphMerger:
                             continue
                     to_remove.add(nxt)
                     frontier.append(nxt)
+        from ..terms import clear_term
+        clear_term(pn_to_remove, graph)
         for node_id in to_remove:
             graph.remove_node(node_id)
 
@@ -908,6 +910,14 @@ class GraphMerger:
             except Exception:
                 pass
             node_map[uuid_inc] = n.node_id
+
+        # The terms of the value: one node for a graph, so the host's own when
+        # it has it (MICRO-VOC1)
+        from ..terms import add_term, convert, terms_of
+        if not convert(graph, root_pn):
+            for term in terms_of(root_pn, incoming):
+                if graph is not incoming:
+                    add_term(graph, root_pn, term)
 
         # Attach PN to the host unit
         import uuid as _uuid
@@ -998,11 +1008,11 @@ class GraphMerger:
             pn = graph.find_node_by_id(edge.edge_target)
             if not host_name or not isinstance(pn, PropertyNode):
                 continue
-            out[(host_name, self._qualia_key(pn))] = pn
+            out[(host_name, self._qualia_key(pn, graph))] = pn
         return out
 
     @staticmethod
-    def _qualia_key(pn: PropertyNode) -> str:
+    def _qualia_key(pn: PropertyNode, graph: Optional[Graph] = None) -> str:
         """The quale a PropertyNode answers, as the maps key it: its
         ``property_type`` (its name when the type is missing or the legacy
         ``"string"``). A REPEATABLE quale (``alternative_label``: one
@@ -1029,7 +1039,7 @@ class GraphMerger:
             # MICRO-PYA6: and per typology, when the count has one — the rims of
             # the cooking ware and those of the fine ware are two claims
             from ..terms import term_of
-            term = term_of(pn)
+            term = term_of(pn, graph)
             if term:
                 parts.append(term["concept"])
             return f"{prop_type}@" + "|".join(parts)

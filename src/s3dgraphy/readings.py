@@ -192,6 +192,7 @@ def _put(graph: Any, pid: str, quale: str, value: Any, *, name: Optional[str] = 
     reading_condition)."""
     from .nodes.property_node import PropertyNode  # noqa: PLC0415
     p = graph.find_node_by_id(pid)
+    from .terms import clear_term, convert  # noqa: PLC0415
     extra = {k: v for k, v in (attrs or {}).items() if v is not None}
     if p is None:
         p = PropertyNode(pid, name or quale, value=value, property_type=quale,
@@ -202,12 +203,29 @@ def _put(graph: Any, pid: str, quale: str, value: Any, *, name: Optional[str] = 
         p.data.pop("range", None)            # one value replaces it (MICRO-COL10)
         p.value = value
         p.data["value"] = value
+        clear_term(p, graph)
         p.data["property_type"] = quale
         for k in [k for k in p.data if k not in ("property_type", "value") and k not in extra
                   and k in _ATTR_KEYS]:
             del p.data[k]
         p.data.update(extra)
+    convert(graph, p)                        # the term is a relation (MICRO-VOC1)
     return p
+
+
+def _attrs_of(graph: Any, p: Any) -> Dict[str, Any]:
+    """The attributes of a reading property, with its term in the form the readers
+    of a reading know: ``concept`` the IRI, ``vocabulary`` ``{scheme, version}`` of
+    a scheme, or the id of a package."""
+    from .terms import is_iri, term_of  # noqa: PLC0415
+    out = {k: v for k, v in _data(p).items() if k in _ATTR_KEYS}
+    term = term_of(p, graph)
+    if term:
+        out["concept"], vocabulary = term["concept"], term.get("vocabulary")
+        if vocabulary:
+            out["vocabulary"] = ({"scheme": vocabulary, "version": term.get("version")}
+                                 if is_iri(vocabulary) else vocabulary)
+    return out
 
 
 #: the attributes a reading property may carry in its own data (declared in
@@ -280,6 +298,8 @@ def clear_reading(graph: Any, extractor_id: str, quale: str) -> Optional[str]:
     removed with its edges), if there was one. → the id removed."""
     pid = _existing(graph, extractor_id, quale)
     if pid is not None:
+        from .terms import clear_term  # noqa: PLC0415
+        clear_term(graph.find_node_by_id(pid), graph)
         graph.remove_node(pid)
     return pid
 
@@ -346,7 +366,7 @@ def readings_of(graph: Any, extractor_id: str, *, index: Optional[Dict[str, Any]
         q = _quale(p)
         if not q or q in out:
             continue
-        attrs = {k: v for k, v in _data(p).items() if k in _ATTR_KEYS}
+        attrs = _attrs_of(graph, p)
         out[q] = {"value": _value(p), "property": pid, "units": list(ix["in"].get((pid, "has_property"), [])),
                   **attrs}
         said = qualifier_of(graph, p)            # on the edge to its source (MICRO-PYA8)
@@ -667,7 +687,7 @@ def heights_of(graph: Any, extractor_id: str, *, index: Optional[Dict[str, Any]]
         q = _quale(p) if p is not None else None
         if q in HEIGHT_QUALIA and q not in out:
             out[q] = {"value": _value(p), "property": pid, "units": list(ix["in"].get((pid, "has_property"), [])),
-                      "via": c, **{k: v for k, v in _data(p).items() if k in _ATTR_KEYS}}
+                      "via": c, **_attrs_of(graph, p)}
     return out
 
 

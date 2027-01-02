@@ -5,7 +5,7 @@ is_part_of
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.118, connections 1.6.105) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.119, connections 1.6.105) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Mereological (part–whole) PHYSICAL containment, not chronological or stratigraphic: a reused element (RSF) in a wall, a find (SF) in a layer, tile fragments inside a reconstructed roof (DP-36; the examples since 1.6.104, MICRO-SMK3).*
 

@@ -1539,9 +1539,11 @@ class GraphMLImporter:
         for ent in payload.get("entities") or []:
             try:
                 if self.graph.find_node_by_id(ent["id"]) is None:
-                    self.graph.add_node(CidocEntityNode(
+                    made = self.graph.add_node(CidocEntityNode(
                         ent["id"], ent.get("name") or ent["id"], ent.get("class"),
                         ent.get("description") or ""))
+                    if isinstance(ent.get("data"), dict):
+                        made.data = dict(ent["data"])
             except (KeyError, ValueError) as exc:
                 self.graph.add_warning(f"CIDOC entity {ent!r} not restored: {exc}")
         for e in payload.get("edges") or []:

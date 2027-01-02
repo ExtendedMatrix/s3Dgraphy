@@ -112,7 +112,9 @@ def set_property(graph: Any, owner_id: str, quale: str, value: Any, *, key: str 
     Public since the MICRO «il diario e tre difetti» (E.D. 15 Dec 2026), so
     that whoever writes the material, the measurements or the state of
     conservation of a find does not cross an underscore to write it the right
-    way. ``_property`` stays as its alias."""
+    way. ``_property`` stays as its alias. A term in ``data["concept"]`` becomes
+    the relation to its concept (:mod:`s3dgraphy.terms`)."""
+    from .terms import clear_term, convert
     pid = f"{owner_id}.{quale}" + (f".{key}" if key else "")
     pn = _node(graph, pid)
     if pn is None:
@@ -123,7 +125,10 @@ def set_property(graph: Any, owner_id: str, quale: str, value: Any, *, key: str 
         pn.value = value
         if description:
             pn.write_reason(description)        # the value stays the value
+        if (data or {}).get("concept"):
+            clear_term(pn, graph)
         pn.data.update(data or {})
+    convert(graph, pn)                          # the term is a relation
     _edge(graph, owner_id, pid, "has_property")
     return pn
 
@@ -475,15 +480,15 @@ def _count_of(graph: Any, bag_id: str, find_class: Optional[str],
         d = pn.data or {}
         if (d.get("find_class") or None) == (find_class or None) and \
                 (d.get("find_part") or None) == (find_part or None) and \
-                _typology(pn) == (concept or None):
+                _typology(pn, graph) == (concept or None):
             return pn
     return None
 
 
-def _typology(pn: Any) -> Optional[str]:
-    """The concept of what a count counts (``data.concept``), or None."""
+def _typology(pn: Any, graph: Any) -> Optional[str]:
+    """The concept of what a count counts (its term), or None."""
     from .terms import term_of
-    return (term_of(pn) or {}).get("concept")
+    return (term_of(pn, graph) or {}).get("concept")
 
 
 def add_count(graph: Any, unit_id: Optional[str], container: str, count: int, *,
@@ -531,7 +536,7 @@ def bag_counts(graph: Any, bag_id: str) -> List[Dict[str, Any]]:
         d = pn.data or {}
         row = {"find_class": d.get("find_class"), "find_part": d.get("find_part"),
                "count": pn.value}
-        term = term_of(pn)
+        term = term_of(pn, graph)
         rows.append({**row, "concept": term} if term else row)
     rows.sort(key=lambda r: (str(r["find_class"] or ""), r["find_part"] is not None,
                              str(r["find_part"] or "")))

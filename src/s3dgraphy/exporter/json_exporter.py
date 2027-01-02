@@ -239,6 +239,7 @@ class JSONExporter:
         # Scriverla adesso darebbe due fonti per lo stesso fatto, destinate a
         # divergere alla prima modifica di una delle due (decisione 16).
 
+        from ..terms import term_of
         # Ora elabora tutti i nodi
         for node in graph.nodes:
             # Gestisci ogni tipo di nodo in modo specifico
@@ -325,6 +326,11 @@ class JSONExporter:
 
             elif node.node_type == "property":
                 node_data = self._prepare_node_data(node)
+                # this format has no bucket for a CIDOC entity: the term goes
+                # where its readers find it, in the property's data (MICRO-VOC1)
+                term = term_of(node, graph)
+                if term:
+                    node_data["data"]["concept"] = term
                 nodes["properties"][node.node_id] = node_data
                 
             elif node.node_type == "document":
@@ -484,7 +490,11 @@ class JSONExporter:
         }
         edges.setdefault("generic_connection", [])
 
+        from ..terms import TERM_EDGE, is_concept
         for edge in graph.edges:
+            if edge.edge_type == TERM_EDGE and is_concept(graph.find_node_by_id(edge.edge_target)) \
+                    and getattr(graph.find_node_by_id(edge.edge_source), "node_type", None) == "property":
+                continue                    # said in the property's data.concept
             # Schema 1.6: edges now carry their full payload.
             #   * ``edge_type`` is added explicitly so a future reader
             #     can rebuild the typed Edge without inferring the type

@@ -106,10 +106,13 @@ def test_a_file_is_converted_and_an_open_document_is_not(tmp_path):
 
 
 def test_no_key_that_moves_is_declared_too():
-    """A key is either information with its place, or declared: never both."""
+    """A key is either information with its place, or declared: never both. One
+    exception (MICRO-VOC1): a property's ``concept`` moves when it has an IRI, and
+    stays, declared, when it is a word alone, that has no place in the graph."""
     from s3dgraphy.nodes.base_node import Node
     for kind in list(Node.node_type_map):
         both = set(D.moves_of(kind)) & set(known_keys(kind) or ())
+        both -= {"concept"} if kind == "property" else set()
         assert not both, (kind, both)
 
 

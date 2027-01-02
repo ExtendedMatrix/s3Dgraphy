@@ -5,7 +5,7 @@ PropertyNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.118, connections 1.6.105) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.119, connections 1.6.105) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Node representing a property (qualia) of another node.*
 
@@ -52,7 +52,7 @@ Fields
    * - ``property_type``
      - em:hasQualiaType
    * - ``concept``
-     - 1.6.48 (MICRO-K §A, E.D.
+     - 1.6.119 (MICRO-VOC1, E.D.
    * - ``description_of_definition``
      - 1.6.48 (MICRO-K §A): on the PropertyNode \`definition\` the description is the INTERPRETATION — the argued text of the ICCD sheet box INTERPRETAZIONE — once it differs from the value.
    * - ``measure``

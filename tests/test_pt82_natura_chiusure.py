@@ -132,10 +132,11 @@ def test_3_the_term_comes_back_and_is_not_a_definition(tmp_path):
     back = back if hasattr(back, "nodes") else next(iter(back.values())) \
         if isinstance(back, dict) else back[0]
     ln = back.find_node_by_id("u1_ln")
-    assert ln.data["concept"]["concept"] == NATURE + "coating"
-    assert back.find_node_by_id("u1_t").data["concept"]["concept"] == TYPE_TERM
-    assert "concept" not in (back.find_node_by_id("u1_t2").data or {})
-    assert "definition" not in (back.find_node_by_id("u1").data or {})
+    from s3dgraphy.terms import term_of
+    assert term_of(ln, back)["concept"] == NATURE + "coating"
+    assert term_of(back.find_node_by_id("u1_t"), back)["concept"] == TYPE_TERM
+    assert term_of(back.find_node_by_id("u1_t2"), back) is None
+    assert "definition" not in (getattr(back.find_node_by_id("u1"), "data", None) or {})
     assert not [w for w in imp.warnings if "matches no edge type" in w]
 
 
@@ -183,7 +184,8 @@ def test_4_usr_proposes_coating_usm_construction(tmp_path):
     assert [p.value for p in n["USS101"]] == ["coating"]
     assert [p.value for p in n["USM101"]] == ["construction"]
     assert "US5" not in n
-    c = n["USR101"][0].data["concept"]
+    from s3dgraphy.terms import term_of
+    c = term_of(n["USR101"][0], g)
     assert c["concept"] == NATURE + "coating" and c["vocabulary"] == "em-layer-nature"
     # no field in data of the unit
     for u in g.nodes:

@@ -265,6 +265,7 @@ def process(importer, row: Dict[str, Any]):
     """The record of one row: its node (found or made), what it says and what
     it is linked to. ``None`` when the row makes none (counted, said at the end)."""
     from ..nodes.document_node import DocumentNode  # noqa: F401 — registers the classes
+    from ..terms import convert
     mapping = importer.mapping
     row.setdefault("sito", row.get(site_column(mapping)))
     id_col, cfg = id_column(mapping)
@@ -317,6 +318,7 @@ def process(importer, row: Dict[str, Any]):
         if node is None:
             return None
         graph.add_node(node)
+        convert(graph, node)                 # the typology of a count: a relation
     elif description and (importer.overwrite or (getattr(node, "description", "") or "")
                           in ("", "Site")):          # hdto.make_site_place's placeholder
         node.description = description

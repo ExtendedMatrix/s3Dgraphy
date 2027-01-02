@@ -8,8 +8,8 @@ what the graph already holds, as ``sample:control`` (s3dgraphy.sampling.is_contr
 
 A US is pictorial when one of its properties (``has_property``) of the quale the
 rule names (``when_property.qualia``: ``layer_nature``, the nature of the layer,
-em_qualia_types 1.6.31) carries the EM term pictorial: its ``data.concept`` is
-one the rule lists (``when_property.concepts``, the term's IRI — a mapping's
+em_qualia_types 1.6.31) carries the EM term pictorial: its term (``crm:P2_has_type``,
+s3dgraphy.terms) is one the rule lists (``when_property.concepts``, the term's IRI — a mapping's
 value_terms, the source's word kept as value) or its value is one of
 ``when_property.values`` (the key ``pictorial`` — a client's menu). No field in
 ``data``; the rule is declared in the visual rules, read here.
@@ -43,15 +43,6 @@ def rule(visual_rules: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     return dict(table.get(VARIANT) or {})
 
 
-def _concept_of(node: Any) -> Optional[str]:
-    data = getattr(node, "data", None)
-    concept = data.get("concept") if isinstance(data, dict) else None
-    if isinstance(concept, dict):
-        concept = concept.get("concept") or concept.get("uri")
-    concept = str(concept or "").strip()
-    return concept or None
-
-
 def _quale_of(node: Any) -> Optional[str]:
     return getattr(node, "property_type", None) or getattr(node, "name", None)
 
@@ -70,6 +61,7 @@ def pictorial_terms(graph: Any, unit_id: str,
     """The listed terms the unit's properties carry (empty: not pictorial):
     a concept of ``when_property.concepts``, or a value of
     ``when_property.values`` (returned as it is)."""
+    from .terms import terms_of
     spec = spec if spec is not None else rule()
     when = spec.get("when_property") or {}
     qualia: Set[str] = set(when.get("qualia") or [])
@@ -84,8 +76,7 @@ def pictorial_terms(graph: Any, unit_id: str,
         prop = graph.find_node_by_id(edge.edge_target)
         if prop is None or _quale_of(prop) not in qualia:
             continue
-        concept = _concept_of(prop)
-        hit = concept if concept in concepts else None
+        hit = next((t["concept"] for t in terms_of(prop, graph) if t["concept"] in concepts), None)
         if hit is None:
             value = _value_of(prop)
             hit = value if value in values else None

@@ -5,7 +5,7 @@ CidocEntityNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.118, connections 1.6.105) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.119, connections 1.6.105) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *A node of a class of the CIDOC family (CIDOC-CRM 7.1.3, CRMarchaeo 2.1.1, CRMsci 3.2, CRMdig 5.0, CRMinf 1.2.1, CRMgeo 2.0.1) that no EM type implements: an institution (E74 Group), a material as a thing (E57), a type (E55), a procedure (E29), a dimension (E54), a period read from a catalogue (E4) before a person validates it.*
 
@@ -41,6 +41,14 @@ Fields
 
    * - Field
      - Mapping / note
+   * - ``labels``
+     - rdfs:label
+   * - ``alt_labels``
+     - skos:altLabel
+   * - ``vocabulary``
+     - —
+   * - ``version``
+     - —
    * - ``name``
      - P1\_is\_identified\_by
    * - ``description``

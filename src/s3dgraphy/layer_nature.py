@@ -178,8 +178,8 @@ def propose_from_kind(graph: Any, node_ids: Optional[Iterable[str]] = None
             continue
         prop = PropertyNode(node_id=pid, name=QUALE, description=key, value=key,
                             property_type=QUALE, data={}, url="")
-        set_term(prop, term(key), write_value=False)
         graph.add_node(prop)
+        set_term(prop, term(key), write_value=False, graph=graph)
         graph.add_edge(f"{nid}_has_property_{pid}", nid, pid, "has_property")
         kind = getattr(node, STRATIGRAPHIC_KIND, None) or \
             (getattr(node, "data", None) or {}).get(STRATIGRAPHIC_KIND) or ""

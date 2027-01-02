@@ -821,12 +821,12 @@ class RowReader:
     def _says(self, part) -> Tuple[str, Optional[str]]:
         """``(definition words, term)`` of a component."""
         from .nodes.property_node import DEFINITION_PROPERTY
+        from .terms import term_of
         for prop in self._targets(part, "has_property", "PropertyNode"):
             if str(getattr(prop, "property_type", "") or getattr(prop, "name", "")).lower() \
                     == DEFINITION_PROPERTY:
-                data = getattr(prop, "data", None) or {}
                 return str(getattr(prop, "value", "") or ""), \
-                    (str(data["concept"]) if data.get("concept") else None)
+                    (term_of(prop, self.graph) or {}).get("concept")
         return "", None
 
     def places(self, node) -> Dict[str, str]:
@@ -884,7 +884,7 @@ class RowReader:
                     # an older graph has the whole cell in one property
                     said = row_rules.cell_items(_said(prop))
                     if len(said) == 1:
-                        said = [self.words.of(prop, cfg, said[0])]
+                        said = [self.words.of(prop, cfg, said[0], self.graph)]
                     items += [i for i in said if i not in items]
                 if items:
                     found[col] = row_rules.write_items(items, as_list=True)
@@ -901,7 +901,7 @@ class RowReader:
                     # from the columns of every unit
                     value = None
                 else:
-                    value = self.words.of(prop, cfg, _said(prop))
+                    value = self.words.of(prop, cfg, _said(prop), self.graph)
                 if value not in (None, ""):
                     found[col] = str(value)
                     break

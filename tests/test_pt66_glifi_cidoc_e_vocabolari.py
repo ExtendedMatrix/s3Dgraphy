@@ -9,6 +9,7 @@ import json
 
 import pytest
 
+from s3dgraphy.terms import term_of
 from s3dgraphy import api
 from s3dgraphy import cidoc_entities as ce
 from s3dgraphy import cidoc_registry as cr
@@ -135,7 +136,7 @@ def test_a_linked_entity_carries_its_term_on_a_quale(tmp_path):
     assert set(mats) == {"stone", "Wood", "plaster"}
     carried = {}
     for p in g.nodes:
-        if isinstance(p, PropertyNode) and (p.data or {}).get("concept"):
+        if isinstance(p, PropertyNode) and term_of(p, g):
             owners = _owner(g, p)
             assert len(owners) == 1
             if isinstance(owners[0], CidocEntityNode):
@@ -144,7 +145,7 @@ def test_a_linked_entity_carries_its_term_on_a_quale(tmp_path):
     assert set(carried) == {"stone", "Wood"}
     stone = carried["stone"]
     assert stone.property_type == "material_type" and stone.value == "stone"
-    assert stone.data["concept"] == {"concept": STONE, "label": "stone", "lang": "en",
+    assert term_of(stone, g) == {"concept": STONE, "label": "stone", "lang": "en",
                                      "vocabulary": "getty-aat-materials", "version": "2026-11-18"}
     assert carried["Wood"].value == "Wood"            # the source's word stays
     # the entity keeps nothing in data (PT65): the term is on the quale
@@ -157,7 +158,7 @@ def test_a_linked_entity_carries_its_term_on_a_quale(tmp_path):
 def test_a_property_column_writes_the_term_on_its_own_property(tmp_path):
     g = _apply(tmp_path, _package(matter_terms=TERMS))
     props = [p for p in g.nodes if isinstance(p, PropertyNode)
-             and (p.data or {}).get("concept", {}).get("concept") == STONE]
+             and (term_of(p, g) or {}).get("concept") == STONE]
     assert len(props) == 1
     assert props[0].value == "stone"
     # the record owns it (HC1 → property is generic_connection in the datamodel
@@ -168,7 +169,7 @@ def test_a_property_column_writes_the_term_on_its_own_property(tmp_path):
 
 def test_no_value_terms_reads_exactly_as_before(tmp_path):
     g = _apply(tmp_path, _package())
-    assert not any(isinstance(p, PropertyNode) and (p.data or {}).get("concept") for p in g.nodes)
+    assert not any(isinstance(p, PropertyNode) and term_of(p, g) for p in g.nodes)
 
 
 def test_the_term_survives_the_emjson_round_trip(tmp_path):
@@ -176,8 +177,8 @@ def test_the_term_survives_the_emjson_round_trip(tmp_path):
     from s3dgraphy.importer.emjson_importer import parse_emjson
     g = _apply(tmp_path, _package(dict(TERMS, quale="material_type")))
     g1, _w = parse_emjson(json.loads(json.dumps(build_emjson(g))))
-    got = sorted(p.data["concept"]["concept"] for p in g1.nodes
-                 if isinstance(p, PropertyNode) and (p.data or {}).get("concept"))
+    got = sorted(term_of(p, g1)["concept"] for p in g1.nodes
+                 if isinstance(p, PropertyNode) and term_of(p, g1))
     assert got == [STONE, WOOD]
 
 

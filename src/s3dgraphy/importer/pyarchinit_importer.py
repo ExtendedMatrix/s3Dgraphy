@@ -678,7 +678,7 @@ class PyArchInitImporter(BaseImporter):
                     self._write_property(existing_prop, item)
                     if item["value"] is not None:
                         if existing_prop.value != was:
-                            clear_term(existing_prop)    # the concept of the older word
+                            clear_term(existing_prop, self.graph)    # the concept of the older word
                         to_concepts.append((existing_prop, listed, item["value"]))
                 continue
             property_node = PropertyNode(
@@ -698,7 +698,7 @@ class PyArchInitImporter(BaseImporter):
         if any(source_lists.scheme_of(c) for _p, c, _w in to_concepts):
             if self._list_lookup is None:
                 self._list_lookup = source_lists.Lookup()
-            self._list_lookup.row(to_concepts)
+            self._list_lookup.row(to_concepts, self.graph)
 
     @property
     def list_report(self) -> Dict[str, Dict[str, Any]]:

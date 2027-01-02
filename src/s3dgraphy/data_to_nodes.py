@@ -62,6 +62,8 @@ UT                      note                        CommentNode is_about
 GraphNode               site_position               has_property absolute_position
 HeritageEntityNode      entity_kind                 crm:P2_has_type → E55_Type
 NarrativeNode           license                     has_license
+PropertyNode            concept                     crm:P2_has_type → the node of
+                                                    the term (:mod:`s3dgraphy.terms`)
 PropertyNode            date                        act_start of its extractor
 PropertyNode            natural                     property origin_type
 PropertyNode            qualifier                   attributes.qualifier of
@@ -1146,6 +1148,19 @@ def _qualifier(g: Any, n: Any, v: Any) -> bool:
     return bool(set_qualifier(g, n, v))
 
 
+def _term(g: Any, n: Any, v: Any) -> bool:
+    from .terms import convert
+    _data(n)["concept"] = v
+    return convert(g, n)
+
+
+def _stays(graph: Any, node: Any, key: str) -> bool:
+    """A value that has no place in the graph and is no mistake: a term with no
+    IRI (a label alone) is a word, and a word is not a concept."""
+    from .terms import convertible
+    return key == "concept" and node.node_type == "property" and not convertible(node, graph)
+
+
 #: ``{class: {key: move}}``, in the order they are done
 MOVES: Dict[str, Dict[str, Move]] = {
     "AuthorNode": {"role": _author_role},
@@ -1168,7 +1183,7 @@ MOVES: Dict[str, Dict[str, Move]] = {
     "GraphNode": {"site_position": _site},
     "HeritageEntityNode": {"entity_kind": lambda g, n, v: bool(set_kind(g, n, v))},
     "NarrativeNode": {"license": _license},
-    "PropertyNode": {"date": _reading_date, "natural": _natural, "qualifier": _qualifier},
+    "PropertyNode": {"concept": _term, "date": _reading_date, "natural": _natural, "qualifier": _qualifier},
     "StudyNode": {"authors": _author, "date": _date},
 }
 
@@ -1233,6 +1248,8 @@ def migrate(graph: Any, keys: Optional[Iterable[Tuple[str, str]]] = None, *,
                      list(dict.fromkeys(k for s in stores for k in s if str(k).startswith(entry[:-1]))))
             for key in names:
                 if only is not None and not {(kind, key), (kind, entry)} & only:
+                    continue
+                if not family and _stays(graph, node, key):
                     continue
                 move = make(key[len(entry) - 1:]) if family else make
                 values = [s.pop(key) for s in stores if key in s]

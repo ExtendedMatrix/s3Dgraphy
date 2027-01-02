@@ -145,8 +145,9 @@ class Lookup:
         self.report: Dict[str, Dict[str, Any]] = {}
         self._languages: Dict[str, int] = {}
 
-    def row(self, pairs: Iterable[Tuple[Any, Mapping[str, Any], Any]]) -> int:
-        """Write the concepts of one row: ``[(PropertyNode, column, word)]``.
+    def row(self, pairs: Iterable[Tuple[Any, Mapping[str, Any], Any]], graph: Any = None) -> int:
+        """Write the concepts of one row: ``[(PropertyNode, column, word)]``, in the
+        ``graph`` the properties are in (:func:`s3dgraphy.terms.set_term`).
 
         A word may be the same in two languages («Ceramica»): the language
         written beside the concept is the one most of the ROW is in, then the
@@ -181,7 +182,7 @@ class Lookup:
             lang = min(langs, key=lambda l: (-votes[l], -self._languages.get(l, 0), l),
                        default="")
             set_term(prop, make_term(uri, str(word), lang, summary.get("id"),
-                                     summary.get("version")), write_value=False)
+                                     summary.get("version")), write_value=False, graph=graph)
         for lang, n in votes.items():
             self._languages[lang] = self._languages.get(lang, 0) + n
         return len(found)
@@ -225,7 +226,7 @@ class Words:
             self._schemes = Schemes()
         return self._schemes.get(scheme)
 
-    def of(self, prop: Any, column: Any, word: Any) -> Any:
+    def of(self, prop: Any, column: Any, word: Any, graph: Any = None) -> Any:
         """The label of the value's concept in the language of the database.
         The word itself when no language is asked, when the concept has none in
         that language, or when the word is not one of the concept's labels:
@@ -236,7 +237,7 @@ class Words:
         if held is None:
             return word
         from ..terms import term_of
-        uri = (term_of(prop) or {}).get("concept")
+        uri = (term_of(prop, graph) or {}).get("concept")
         hits = held.find(word)
         if uri is None or uri not in [now for now, _ in hits]:
             return word

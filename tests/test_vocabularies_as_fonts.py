@@ -217,8 +217,8 @@ def test_link_one_or_all_with_the_same_text(installed):
     touched = T.link(g, first, cands[0], all_same_text=True, text_lang="en")
     assert touched == ["p0", "p1", "p3"]
     assert g.find_node_by_id("p1").value == "limestone"       # the word stays theirs
-    assert T.term_of(g.find_node_by_id("p1"))["concept"] == AAT + "300011286"
-    assert T.term_of(g.find_node_by_id("p2")) is None
+    assert T.term_of(g.find_node_by_id("p1"), g)["concept"] == AAT + "300011286"
+    assert T.term_of(g.find_node_by_id("p2"), g) is None
     assert [r["node_id"] for r in T.vocabulary_warnings(g)] == ["p2"]
 
 
@@ -252,7 +252,7 @@ def test_the_file_declares_its_vocabularies_and_may_carry_the_terms(installed):
     back, _ = parse_container(json.loads(json.dumps(doc2)))
     assert back.vocabularies["embed"] is True
     node = next(x for x in back.graphs["g1"].nodes if x.node_id == "p")
-    lab = T.value_label(node, "de", embedded=back.vocabularies)
+    lab = T.value_label(node, "de", embedded=back.vocabularies, graph=back.graphs["g1"])
     assert lab["text"] == "Kalkstein" and not lab["missing_vocabulary"]
     again = build_container(back)                             # the copy survives a save
     assert again["vocabularies"] == doc2["vocabularies"]

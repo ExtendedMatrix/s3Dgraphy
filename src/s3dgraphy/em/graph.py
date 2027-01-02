@@ -97,7 +97,7 @@ class PropertyView:
         """The controlled term of the value (``{"concept": uri, "label": …}``),
         or None for free text."""
         from ..terms import term_of
-        t = term_of(self._n)
+        t = term_of(self._n, self._g._g)
         return dict(t) if t else None
 
     @property

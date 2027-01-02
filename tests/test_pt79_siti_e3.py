@@ -174,6 +174,8 @@ def test_2_the_em_graph_does_not_change_and_the_rdf_comes_back():
     back = RDFImporter().parse(ttl)
     back = back if isinstance(back, list) else list(back.values()) if isinstance(back, dict) else [back]
     (g2,) = back
+    # the graph was written in the older form: the term comes back as a relation (MICRO-VOC1)
+    before[1].add(("p2", "crm:P2_has_type", CRAQ))
     assert {(e.edge_source, e.edge_type, e.edge_target) for e in g2.edges} == before[1]
     assert api.project_ttl(g2) and len(set(_rdf(g2)[1])) == len(set(_rdf(g)[1]))
 

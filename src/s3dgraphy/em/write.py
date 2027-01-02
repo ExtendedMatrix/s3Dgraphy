@@ -444,14 +444,14 @@ class Transaction:
             'mortar'
         """
         from ..nodes.property_node import PropertyNode
-        from ..terms import make_term, set_term
+        from ..terms import make_term, set_term, term_of
         uid = self._id(unit)
         g = self.graph
-        prop, born, before = None, False, None
+        prop, born, before, tied = None, False, None, None
         for p in g.get_property_nodes_for_node(uid):
             if quale in (getattr(p, "name", None), getattr(p, "property_type", None)):
                 prop = p
-                before = _payload(p)
+                before, tied = _payload(p), term_of(p, g)
                 break
         if prop is None:
             pid = stable_id("em-property", uid, quale)
@@ -478,12 +478,12 @@ class Transaction:
                     term["label"] = str(value)
             else:                       # not installed here: the URI, with the label given
                 term = make_term(str(concept), "" if value is None else str(value), lang)
-            set_term(prop, term)
+            set_term(prop, term, graph=g)
         # who creates it signs it, who changes the value of another is its reviser (MICRO-SF253b)
         author = self._author()
         if author and born:
             sign_new(g, prop, author)
-        elif author and before is not None and not _same(before, _payload(prop)):
+        elif author and before is not None and not _same([before, tied], [_payload(prop), term_of(prop, g)]):
             add_reviser(g, prop, author)
         return prop.node_id
 

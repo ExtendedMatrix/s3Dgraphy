@@ -325,12 +325,12 @@ def make(importer: Any, row: Dict[str, Any], unit: Any) -> None:
 def says_of_graph(graph: Any, node: Any) -> Tuple[str, Optional[str]]:
     """``(definition words, term)`` of a component of a :class:`Graph`."""
     from ..nodes.property_node import DEFINITION_PROPERTY
+    from ..terms import term_of
     for p in graph.get_property_nodes_for_node(node.node_id):
         if str(getattr(p, "property_type", "") or getattr(p, "name", "")).lower() \
                 == DEFINITION_PROPERTY:
-            data = getattr(p, "data", None) or {}
             return str(getattr(p, "value", "") or ""), \
-                (str(data["concept"]) if data.get("concept") else None)
+                (term_of(p, graph) or {}).get("concept")
     return "", None
 
 
@@ -340,9 +340,11 @@ def _write_definition(graph: Any, node: Any, sub: Dict[str, Any]) -> None:
     words, term = definition_of(sub)
     pid = f"{node.node_id}_{DEFINITION_PROPERTY}"
     if graph.find_node_by_id(pid) is None:
-        graph.add_node(PropertyNode(node_id=pid, name=DEFINITION_PROPERTY, value=words,
-                                    property_type=DEFINITION_PROPERTY,
-                                    data={"concept": term} if term else None))
+        prop = graph.add_node(PropertyNode(node_id=pid, name=DEFINITION_PROPERTY, value=words,
+                                           property_type=DEFINITION_PROPERTY))
+        if term:
+            from ..terms import set_term
+            set_term(prop, {"concept": term}, write_value=False, graph=graph)
     eid = f"{node.node_id}_has_property_{pid}"
     if not graph.find_edge_by_id(eid):
         graph.add_edge(edge_id=eid, edge_source=node.node_id, edge_target=pid,

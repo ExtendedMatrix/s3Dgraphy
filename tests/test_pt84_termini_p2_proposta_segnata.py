@@ -122,6 +122,7 @@ def test_1_the_term_comes_back_without_warnings(tmp_path):
     pytest.importorskip("rdflib")
     from s3dgraphy import api
     from s3dgraphy.importer.rdf_importer import RDFImporter
+    from s3dgraphy.terms import term_of
     f = tmp_path / "g.ttl"
     f.write_text(api.project_ttl(_graph()), encoding="utf-8")
     imp = RDFImporter()
@@ -130,12 +131,12 @@ def test_1_the_term_comes_back_without_warnings(tmp_path):
         if isinstance(back, dict) else back[0]
     for pid, t in (("u1_m", "300011443"), ("u1_m2", "300011864"), ("u1_l", "300435428"),
                    ("u1_c", "300400000"), ("u1_f", "300002469")):
-        assert back.find_node_by_id(pid).data["concept"]["concept"] == AAT + t, pid
-    assert "concept" not in (back.find_node_by_id("u1_w").data or {})
+        assert term_of(back.find_node_by_id(pid), back)["concept"] == AAT + t, pid
+    assert term_of(back.find_node_by_id("u1_w"), back) is None
     assert getattr(back.find_node_by_id("u1"), "definition", None) in (None, "")
     # no second edge from P104 / P44 / P45 (P44 of conservation_status was
     # «matches no edge type» since 1.6.29)
-    assert sorted(e.edge_type for e in back.edges) == ["has_property"] * 7
+    assert sorted(e.edge_type for e in back.edges) == ["crm:P2_has_type"] * 6 + ["has_property"] * 7
     assert imp.warnings == []
 
 
@@ -166,7 +167,7 @@ def test_2_the_proposal_has_its_extractor_from_the_unit():
     assert ("r1_layer_nature_proposal", "r1", "extracted_from") in edges
     # no field in data: of the unit, of the property, of the extractor
     assert x.data == {}
-    assert set(g.find_node_by_id("r1_layer_nature").data) == {"concept"}
+    assert g.find_node_by_id("r1_layer_nature").data == {}
     # the shapes are the datamodel's
     from s3dgraphy import api
     issues = [i for i in api.validate(g).get("errors", [])
