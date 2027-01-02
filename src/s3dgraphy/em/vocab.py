@@ -78,7 +78,8 @@ class Concept:
         return None
 
     def term(self, lang: str = "en") -> Dict[str, Any]:
-        """The double value a property carries (``data.concept``): what
+        """The double value a property carries (its term, the relation
+        ``crm:P2_has_type`` to the concept): what
         ``tx.set_property(..., concept=c)`` writes."""
         from ..terms import make_term
         return make_term(self.uri, self.label(lang) or "", lang, self.vocabulary, self.version)

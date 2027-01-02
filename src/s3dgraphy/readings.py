@@ -88,7 +88,8 @@ ORIGIN_QUALE = "origin_type"
 #: the heights a reading gives (they existed: em_qualia_types)
 HEIGHT_QUALIA = ("elevation_max_absolute", "elevation_min_absolute")
 #: the type of evidence of the top / the bottom: a code of a vocabulary (a PQ
-#: code of em-spot-height-type), as written; ``data.concept`` its IRI
+#: code of em-spot-height-type), as written; its IRI the term of the property
+#: (``crm:P2_has_type`` to the concept, ``terms.term_of``)
 TYPE_QUALIA = ("evidence_type_max", "evidence_type_min")
 #: the category of the reading (GEO, TA… the acronym of a table, a concept of a
 #: community's vocabulary); ``data.natural`` / ``data.present`` / ``data.label``

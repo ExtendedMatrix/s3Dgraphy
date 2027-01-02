@@ -9,8 +9,9 @@ The rule is declared on the quale (``em_qualia_types.json``,
 ``layer_nature.proposed_from``: the element and the value → term table), read
 here. A proposal is an ordinary ``layer_nature`` PropertyNode of the unit
 (``has_property``): its value the key of the term (a value equal to a key of the
-list is that term), ``data.concept`` the term (IRI, label, vocabulary
-em-layer-nature). It is written only on a US that has NO layer_nature yet — the
+list is that term), its term (IRI, label, vocabulary em-layer-nature) the
+relation ``crm:P2_has_type`` to the node of the concept (nodes 1.6.119,
+MICRO-VOC1; read it with ``terms.term_of(prop, graph)``). It is written only on a US that has NO layer_nature yet — the
 source's own column always wins, and a second import does not add a second one.
 No field in ``data`` of the unit.
 
