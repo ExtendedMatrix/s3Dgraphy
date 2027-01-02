@@ -5,6 +5,19 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The name of a graph reaches everybody in the room: it is the name of its `GraphNode`** (MICRO-GN1, decision of E.D.,
+  1 January 2027; no datamodel change). The name lived in the header of the section, which no operation can address: who
+  renamed the graph in a room renamed only their own copy. New: **`api.graph_name(graph_or_section)`**, the one reading,
+  and **`api.set_graph_name(graph_or_section, name, author=, at=)`**, the one way to rename, which returns
+  `{before, name, node_id, changed, ops}` (module `s3dgraphy.graph_names`). The header is still written, equal to the
+  node once the graph has been named; an operation on the node's name moves it; `Graph.name` follows the node, and
+  assigning it changes the node. A graph without the node receives `<graph_id>_graphroot` at its first rename. Opening a
+  file changes nothing. **In the CRDT the name of a graph node is dated only by its own clock**, never by the birth or
+  the last hand of the node: «Graph», put there by the program, no longer beats a name somebody gave. A file whose
+  header was left behind opens with the node's name, and the opening says both. An operation on `graph_id` is refused
+  with `code: "graph_id_fixed"` (new optional key `code` in the answer of `apply_op`). Fixed: `declare_hdto` named the
+  proposition set «{}» or «{'default': …}» when the name of the graph was a dictionary. Guide: `docs/graph-name.md`.
+  `tests/test_gn1_il_nome_del_grafo.py`, `tests/fixtures/graph-name-parity.json`.
 - **Litres and millilitres leave with their QUDT name; `FT2` in the note of the area** (MICRO-SMK6, 2 January 2027;
   decision of E.D., 1 January 2027, 22:31, on questions 1 and 2 of SMK5; node datamodel 1.6.120, text only).
   `MEASURE_UNIT_IRI` now knows `l` and `ml` (`unit:L`, `unit:MilliL`), names checked on

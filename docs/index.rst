@@ -499,6 +499,7 @@ Table of Contents
    model-card
    repair
    data-to-nodes
+   graph-name
    no-cycle
    surface-rings
    proxy-measures
