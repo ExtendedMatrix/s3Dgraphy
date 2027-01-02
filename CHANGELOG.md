@@ -5,6 +5,14 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **Litres and millilitres leave with their QUDT name; `FT2` in the note of the area** (MICRO-SMK6, 2 January 2027;
+  decision of E.D., 1 January 2027, 22:31, on questions 1 and 2 of SMK5; node datamodel 1.6.120, text only).
+  `MEASURE_UNIT_IRI` now knows `l` and `ml` (`unit:L`, `unit:MilliL`), names checked on
+  `http://qudt.org/vocab/unit/`. **A volume in litres or millilitres changes IRI**: its `crm:P91_has_unit` was
+  `s3d:unit_l` or `s3d:unit_ml`; now it is the QUDT unit (still typed `crm:E58_Measurement_Unit` and labelled with the
+  unit as written). A reader that looked for `s3d:unit_l` must look for `unit:L`. The importer reads both forms back as
+  the same units: em.json → RDF → em.json is the same for a volume in l and one in ml. The note of
+  `AnnotationRegionNode.area` lists `FT2` with the other units of an area. `tests/test_smk6_litri.py`.
 - **The term of a value is a relation, `crm:P2_has_type`, to the node of the concept** (MICRO-VOC1, decision of E.D.,
   29 December 2026, 16:08; node datamodel 1.6.119; no new node type, no new edge, em.ttl unchanged). A PropertyNode kept
   the term in `data.concept`; now it points at a `crm:E55_Type` whose id is the IRI of the term, one for a graph. The
