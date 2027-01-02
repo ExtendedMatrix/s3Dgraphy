@@ -148,11 +148,11 @@ def _wall_with_binder():
 
 def test_the_datamodel_admits_the_observed_component_only():
     cdm = json.loads((CONFIG / "s3Dgraphy_connections_datamodel.json").read_text("utf-8"))
-    assert cdm["s3Dgraphy_connections_model_version"] == "1.6.104"
+    assert cdm["s3Dgraphy_connections_model_version"] == "1.6.105"
     target = cdm["edge_types"]["sampled_from"]["allowed_connections"]["target"]
     assert "ComponentUnit" in target and "DocumentaryComponentUnit" not in target
     ndm = json.loads((CONFIG / "s3Dgraphy_node_datamodel.json").read_text("utf-8"))
-    assert ndm["s3Dgraphy_data_model_version"] == "1.6.117"
+    assert ndm["s3Dgraphy_data_model_version"] == "1.6.118"
     assert not issubclass(DocumentaryComponentUnit, ComponentUnit)
     assert issubclass(SeriesOfComponentUnit, ComponentUnit)
 

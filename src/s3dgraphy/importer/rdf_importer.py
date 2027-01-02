@@ -71,7 +71,7 @@ except ImportError as _e:  # pragma: no cover
 
 from ..graph import Graph as S3DGraph
 from ..nodes.base_node import Node
-from ..exporter.rdf_genesis import BEFORE, SAME_TIME, read_same_object, read_sequence
+from ..exporter.rdf_genesis import BEFORE, SAME_TIME, derived_epochs, read_same_object, read_sequence
 from ..exporter.rdf_exporter import (
     AP11_SUBPROPS,
     CRM,
@@ -2181,6 +2181,8 @@ class RDFImporter:
             return cls is not None and self.inverse._accepts(sorted(admitted), cls)
         sequence, consumed = read_sequence(store, id_of, stands)
         tied = {frozenset((s, o)) for s, _p, o in sequence}
+        # MICRO-CID8 · the first epoch of a unit, said of the event it was born of
+        consumed |= derived_epochs(store, id_of)
 
         # (source_iri, target_iri) → {predicate}
         pairs: Dict[Tuple[str, str], Set[str]] = {}

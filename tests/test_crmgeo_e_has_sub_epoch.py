@@ -149,8 +149,10 @@ def test_the_mother_contains_the_phase(tmp_path):
         assert (parent, HAS_SUB, sub) in triples
         assert (sub, P10, parent) not in triples
         assert (parent, P10, sub) not in triples
-    # has_first_epoch is untouched: the unit falls within its epoch
-    assert ("US1", P10, "PH1") in triples
+    # has_first_epoch: the genesis of the unit falls within the epoch, not the
+    # unit (MICRO-CID8, E.D. 29 Dec 2026)
+    assert ("US1", P10, "PH1") not in triples
+    assert ("US1", "https://w3id.org/em/ontology#firstAttestedInEpoch", "PH1") in triples
 
 
 def test_round_trip_emjson_rdf_emjson(tmp_path):

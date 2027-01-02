@@ -1,6 +1,6 @@
 {
  "schema": "s3Dgraphy_datamodel_translations",
- "version": "1.55",
+ "version": "1.56",
  "languages": [
   "en",
   "it",
@@ -1718,7 +1718,7 @@
   },
   "SeriesOfDocumentaryStratigraphicUnit": {
    "description": {
-    "en": "Series of Documentary Stratigraphic Units (USD). Pragmatic aggregation of multiple DocumentaryVirtualSUs (USD) treated as one logical unit. Same series-as-SU pattern as serSU, applied to the documentary family.",
+    "en": "Series of Documentary Stratigraphic Units (USD). Pragmatic aggregation of multiple documentary SUs (USD) treated as one logical unit. Same series-as-SU pattern as serSU, applied to the documentary family.",
     "validated_it": false,
     "validated_el": false,
     "validated_he": false,
@@ -1727,14 +1727,14 @@
     "validated_ro": false,
     "validated_fr": false,
     "validated_de": false,
-    "it": "Serie di Unità Stratigrafiche Documentarie (USD). Aggregazione pragmatica di più DocumentaryVirtualSU (USD) trattate come un'unica unità logica. Stesso schema serie-come-US di serSU, applicato alla famiglia documentaria.",
-    "el": "Σειρά Τεκμηριωτικών Στρωματογραφικών Μονάδων (USD). Πρακτική συνάθροιση πολλαπλών DocumentaryVirtualSU (USD) που αντιμετωπίζονται ως μία λογική μονάδα. Το ίδιο πρότυπο «σειρά-ως-SU» με το serSU, εφαρμοσμένο στην τεκμηριωτική οικογένεια.",
-    "he": "סדרה של יחידות סטרטיגרפיות תיעודיות (USD). צבירה מעשית של כמה DocumentaryVirtualSUs (USD) המטופלות כיחידה לוגית אחת. אותו דפוס של סדרה־כ־SU כמו serSU, המיושם על המשפחה התיעודית.",
-    "es": "Serie de unidades estratigráficas documentales (USD). Agregación pragmática de varias DocumentaryVirtualSUs (USD) tratadas como una sola unidad lógica. Mismo patrón serie-como-SU que serSU, aplicado a la familia documental.",
-    "pl": "Seria dokumentacyjnych jednostek stratygraficznych (USD). Pragmatyczna agregacja wielu DocumentaryVirtualSU (USD) traktowanych jako jedna jednostka logiczna. Ten sam wzorzec seria-jako-SU co serSU, zastosowany do rodziny dokumentacyjnej.",
-    "ro": "Serie de unități stratigrafice documentare (USD). Agregare pragmatică a mai multor DocumentaryVirtualSU (USD) tratate ca o singură unitate logică. Același model serie-ca-US ca serSU, aplicat familiei documentare.",
-    "fr": "Série d'unités stratigraphiques documentaires (USD). Agrégation pragmatique de plusieurs DocumentaryVirtualSU (USD) traitées comme une seule unité logique. Même schéma série-comme-SU que serSU, appliqué à la famille documentaire.",
-    "de": "Serie dokumentarischer stratigraphischer Einheiten (USD). Pragmatische Zusammenfassung mehrerer DocumentaryVirtualSUs (USD), die als eine logische Einheit behandelt werden. Dasselbe Muster Serie-als-SU wie bei serSU, angewandt auf die dokumentarische Familie."
+    "it": "Serie di Unità Stratigrafiche Documentarie (USD). Aggregazione pragmatica di più US documentarie (USD) trattate come un'unica unità logica. Stesso schema serie-come-US di serSU, applicato alla famiglia documentaria.",
+    "el": "Σειρά Τεκμηριωτικών Στρωματογραφικών Μονάδων (USD). Πρακτική συνάθροιση πολλαπλών τεκμηριωτικών SU (USD) που αντιμετωπίζονται ως μία λογική μονάδα. Το ίδιο πρότυπο «σειρά-ως-SU» με το serSU, εφαρμοσμένο στην τεκμηριωτική οικογένεια.",
+    "he": "סדרה של יחידות סטרטיגרפיות תיעודיות (USD). צבירה מעשית של כמה SU תיעודיות (USD) המטופלות כיחידה לוגית אחת. אותו דפוס של סדרה־כ־SU כמו serSU, המיושם על המשפחה התיעודית.",
+    "es": "Serie de unidades estratigráficas documentales (USD). Agregación pragmática de varias SU documentales (USD) tratadas como una sola unidad lógica. Mismo patrón serie-como-SU que serSU, aplicado a la familia documental.",
+    "pl": "Seria dokumentacyjnych jednostek stratygraficznych (USD). Pragmatyczna agregacja wielu dokumentacyjnych SU (USD) traktowanych jako jedna jednostka logiczna. Ten sam wzorzec seria-jako-SU co serSU, zastosowany do rodziny dokumentacyjnej.",
+    "ro": "Serie de unități stratigrafice documentare (USD). Agregare pragmatică a mai multor US documentare (USD) tratate ca o singură unitate logică. Același model serie-ca-US ca serSU, aplicat familiei documentare.",
+    "fr": "Série d'unités stratigraphiques documentaires (USD). Agrégation pragmatique de plusieurs SU documentaires (USD) traitées comme une seule unité logique. Même schéma série-comme-SU que serSU, appliqué à la famille documentaire.",
+    "de": "Serie dokumentarischer stratigraphischer Einheiten (USD). Pragmatische Zusammenfassung mehrerer dokumentarischer SU (USD), die als eine logische Einheit behandelt werden. Dasselbe Muster Serie-als-SU wie bei serSU, angewandt auf die dokumentarische Familie."
    },
    "label": {
     "en": "USD series",

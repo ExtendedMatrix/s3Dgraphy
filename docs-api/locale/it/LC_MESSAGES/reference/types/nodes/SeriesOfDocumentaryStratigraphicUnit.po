@@ -65,10 +65,10 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
-msgid "Series of Documentary Stratigraphic Units (USD). Pragmatic aggregation of multiple DocumentaryVirtualSUs (USD) treated as one logical unit. Same series-as-SU pattern as serSU, applied to the documentary family."
+msgid "Series of Documentary Stratigraphic Units (USD). Pragmatic aggregation of multiple documentary SUs (USD) treated as one logical unit. Same series-as-SU pattern as serSU, applied to the documentary family."
 msgstr ""
 
-msgid "*Italiano*: Serie di Unità Stratigrafiche Documentarie (USD). Aggregazione pragmatica di più DocumentaryVirtualSU (USD) trattate come un'unica unità logica. Stesso schema serie-come-US di serSU, applicato alla famiglia documentaria."
+msgid "*Italiano*: Serie di Unità Stratigrafiche Documentarie (USD). Aggregazione pragmatica di più US documentarie (USD) trattate come un'unica unità logica. Stesso schema serie-come-US di serSU, applicato alla famiglia documentaria."
 msgstr ""
 
 msgid "Fields"

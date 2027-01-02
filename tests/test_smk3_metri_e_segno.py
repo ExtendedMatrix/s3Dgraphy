@@ -265,7 +265,7 @@ def test_the_template_and_the_prompt_are_untouched():
 
 def test_the_description_of_is_part_of_names_the_three_cases():
     c = _json("s3Dgraphy_connections_datamodel.json")
-    assert c["s3Dgraphy_connections_model_version"] == "1.6.104"
+    assert c["s3Dgraphy_connections_model_version"] == "1.6.105"
     text = json.dumps(c, ensure_ascii=False)
     assert ("a reused element (RSF) in a wall, a find (SF) in a layer, tile fragments inside a "
             "reconstructed roof") in text

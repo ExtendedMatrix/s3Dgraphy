@@ -10,11 +10,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -27,7 +27,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -387,11 +387,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -404,7 +404,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -750,11 +750,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -767,7 +767,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -1113,11 +1113,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -1130,7 +1130,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -1503,11 +1503,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -1520,7 +1520,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -1905,11 +1905,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -1922,7 +1922,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -2324,11 +2324,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -2341,7 +2341,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -2854,11 +2854,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -2871,7 +2871,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -3559,11 +3559,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -3576,7 +3576,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -3943,11 +3943,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -3960,7 +3960,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -4476,11 +4476,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -4493,7 +4493,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -4747,11 +4747,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -4764,7 +4764,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -5137,11 +5137,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -5154,7 +5154,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -5541,11 +5541,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -5558,7 +5558,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -5931,11 +5931,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -5948,7 +5948,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -6335,11 +6335,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -6352,7 +6352,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {
@@ -6738,11 +6738,11 @@
      "schema_version": 3,
      "generator": {
       "tool": "s3dgraphy",
-      "version": "1.6.0.dev257"
+      "version": "1.6.0.dev258"
      },
      "datamodel_versions": {
-      "nodes": "1.6.117",
-      "connections": "1.6.104",
+      "nodes": "1.6.118",
+      "connections": "1.6.105",
       "qualia": "1.6.43"
      },
      "ontology_versions": {
@@ -6755,7 +6755,7 @@
       "HDT-O": "1.1",
       "PROV-O": "W3C Recommendation 2013-04-30",
       "DLN": "2.0",
-      "CRMem": "1.6.66"
+      "CRMem": "1.6.67"
      }
     },
     "graph": {

@@ -74,8 +74,10 @@ def test_the_sub_epoch_falls_within_its_parent(tmp_path):
     # CRMem keeps the edge's own direction: the parent has the sub-epoch
     assert ("EP", HAS_SUB, "PH1") in triples
     assert ("PH1", HAS_SUB, "EP") not in triples
-    # has_first_epoch was already part → whole (unit P10 epoch): unchanged
-    assert ("US1", P10, "PH1") in triples
+    # has_first_epoch: P10 is said of the genesis of the unit, not of the unit
+    # (MICRO-CID8, E.D. 29 Dec 2026)
+    assert ("US1", P10, "PH1") not in triples
+    assert ("US1", "https://w3id.org/em/ontology#firstAttestedInEpoch", "PH1") in triples
 
 
 def test_emjson_rdf_emjson_round_trip_is_identical(tmp_path):

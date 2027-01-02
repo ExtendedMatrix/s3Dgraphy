@@ -699,7 +699,11 @@ class _Datamodel:
         one of these. ``unless_extension`` (connections 1.6.103, MICRO-CFP1):
         the core is left out if and only if the extension goes out on the same
         edge — is_part_of: a find inside a US is contained in it (AP21i), all
-        the rest is part of it (P46i). None when the core predicate is
+        the rest is part of it (P46i). ``on_event_of`` (connections 1.6.105,
+        MICRO-CID8): the core is never said of the source, but of the EVENT that
+        put it in that position, for a source of one of these classes
+        (has_first_epoch: ``<genesis> P10 <epoch>``, rdf_genesis.write_sequence);
+        for any other source the extension goes out alone. None when the core predicate is
         unconditional."""
         edges = self.connections_datamodel.get("edge_types", {})
         canonical, _inv = self.resolve_edge_direction(edge_type)
@@ -709,6 +713,8 @@ class _Datamodel:
                                if when.get(key)}
         if when.get("unless_extension") is True:
             out["unless_extension"] = True
+        if when.get("on_event_of"):
+            out["on_event_of"] = list(when["on_event_of"])
         return out or None
 
     def qualia_class(self, property_type: Optional[str]) -> Optional[str]:
@@ -1142,6 +1148,8 @@ class RDFExporter:
         self._translations_of: Dict[str, List[Any]] = {}
         #: (subject id, AP28 | AP22, object id) of the graph being serialised
         self._sequence: List[Tuple[str, URIRef, str]] = []
+        #: (node id, epoch id): the P10 said on the event, not on the node
+        self._epochs: List[Tuple[str, str]] = []
 
     @staticmethod
     def _normalize_iri(value: Optional[str]) -> Optional[str]:
@@ -1531,7 +1539,7 @@ class RDFExporter:
             self._serialize_node(g, node, ctx)
 
         # Edges
-        self._sequence = []
+        self._sequence, self._epochs = [], []
         for edge in g.edges:
             self._serialize_edge(g, edge, ctx)
 
@@ -1628,8 +1636,9 @@ class RDFExporter:
         self._emit_belief_propositions(g, ctx)
 
         # MICRO-CID5 · is_after and has_same_time, between the events the units
-        # were born of: last, so that a birth already written is reused
-        write_sequence(self, g, self._sequence, ctx)
+        # were born of: last, so that a birth already written is reused.
+        # MICRO-CID8 · the first epoch, of the same events
+        write_sequence(self, g, self._sequence, ctx, self._epochs)
 
     def _emit_qualia_terms(self, g: S3DGraph, ctx) -> None:
         """MICRO-PT84 (E.D., 19 Dec 2026, decision 1; qualia 1.6.33,
@@ -4007,9 +4016,14 @@ class RDFExporter:
             ext_declared = ext_iri is not None and ext_iri != predicate
             ext_written = ext_declared and self._condition_holds(
                 g, edge, ext_inverted, self.datamodel.get_extension_condition(edge_type))
-            if self._core_condition_holds(g, edge, inverted,
-                                          self.datamodel.get_core_condition(edge_type),
-                                          ext_written):
+            core_condition = self.datamodel.get_core_condition(edge_type)
+            if core_condition and core_condition.get("on_event_of"):
+                ends = (edge.edge_source, edge.edge_target)
+                src_id, tgt_id = reversed(ends) if inverted else ends
+                src = g.find_node_by_id(src_id)
+                if {c.__name__ for c in type(src).__mro__} & set(core_condition["on_event_of"]):
+                    self._epochs.append((src_id, tgt_id))
+            elif self._core_condition_holds(g, edge, inverted, core_condition, ext_written):
                 ctx.add((source_iri, predicate, target_iri))
             else:
                 # MICRO-PT77 · has_property: P43 only towards a measure; the

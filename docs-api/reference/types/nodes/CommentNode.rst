@@ -5,7 +5,7 @@ CommentNode
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.117, connections 1.6.104) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.118, connections 1.6.105) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *A working note: a text written on the graph while it is being made — «check whether they are Tetrarchic or Augustan», «revise the connections».*
 

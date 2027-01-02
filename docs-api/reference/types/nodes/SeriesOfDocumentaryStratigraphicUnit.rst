@@ -5,7 +5,7 @@ SeriesOfDocumentaryStratigraphicUnit
 
 .. note::
 
-   Generated from the datamodels (nodes 1.6.117, connections 1.6.104) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
+   Generated from the datamodels (nodes 1.6.118, connections 1.6.105) for em API 1.4.0 by ``docs-api/_tools/gen_types.py``.
 
 *Series of Documentary Stratigraphic Units (USD).*
 
@@ -28,9 +28,9 @@ SeriesOfDocumentaryStratigraphicUnit
 Description
 -----------
 
-Series of Documentary Stratigraphic Units (USD). Pragmatic aggregation of multiple DocumentaryVirtualSUs (USD) treated as one logical unit. Same series-as-SU pattern as serSU, applied to the documentary family.
+Series of Documentary Stratigraphic Units (USD). Pragmatic aggregation of multiple documentary SUs (USD) treated as one logical unit. Same series-as-SU pattern as serSU, applied to the documentary family.
 
-*Italiano*: Serie di Unità Stratigrafiche Documentarie (USD). Aggregazione pragmatica di più DocumentaryVirtualSU (USD) trattate come un'unica unità logica. Stesso schema serie-come-US di serSU, applicato alla famiglia documentaria.
+*Italiano*: Serie di Unità Stratigrafiche Documentarie (USD). Aggregazione pragmatica di più US documentarie (USD) trattate come un'unica unità logica. Stesso schema serie-come-US di serSU, applicato alla famiglia documentaria.
 
 Fields
 ------

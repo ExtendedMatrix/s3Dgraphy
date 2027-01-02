@@ -52,6 +52,14 @@ the event SE1) leaves as ``<genesis/US0> AP28 <SE1>``, the same triple as ``SE1
 is_after US0``. A crminf:I17 of the same triple, P129_is_about the two units,
 keeps which one was drawn. The edge between a unit and its own birth event
 leaves as ``<event> P92_brought_into_existence`` the unit, or its embedding.
+
+**The first epoch** (``has_first_epoch``, MICRO-CID8, E.D. 29 Dec 2026): the same
+event falls within the epoch, ``<event> P10_falls_within <epoch>``, for every
+genesis and not for the arrivals only. Never the unit: P10 on it would hold its
+whole existence inside the epoch, false for a wall that survives and for a
+Roman statuette in a medieval layer. On the unit stays
+``em:firstAttestedInEpoch``, from which the edge comes back. An event that is a
+node of the graph (an SE) and a P10 somebody drew on it: see :func:`write_sequence`.
 """
 
 from __future__ import annotations
@@ -73,6 +81,8 @@ CIDOC_ENTITY = URIRef("https://w3id.org/em/ontology#CidocEntity")
 
 BEFORE = CRMARCHAEO.AP28_occurs_before
 SAME_TIME = CRMARCHAEO.AP22_is_equal_in_time_to
+WITHIN = CRM.P10_falls_within
+FIRST_EPOCH = URIRef("https://w3id.org/em/ontology#firstAttestedInEpoch")
 #: the two predicates whose ends are temporal entities
 SEQUENCE = (BEFORE, SAME_TIME)
 BORN = CRM.P92_brought_into_existence
@@ -201,12 +211,12 @@ class _Writer:
         node itself when no official property gives it a beginning. ``result``:
         what the event brought into being, the unit or its embedding.
         ``drawn``: the event alone brings back this node when the file is
-        read."""
+        read. ``bare``: no event, no official class gives it a beginning."""
         if node_id in self.ends:
             return self.ends[node_id]
         node = self.g.find_node_by_id(node_id)
         unit = self.iri(node_id)
-        out = {"unit": unit, "event": unit, "births": [], "result": unit, "drawn": True}
+        out = {"unit": unit, "event": unit, "births": [], "result": unit, "drawn": True, "bare": False}
         if node is not None:
             classes = _classes(self.x, node, unit, self.ctx)
             if not _is_a(classes, "crm:E2_Temporal_Entity"):
@@ -223,7 +233,7 @@ class _Writer:
                     made = made or next((pair for pair in _GENESIS if any(
                         _is_a(classes, r) for r in cidoc_registry.range_of(str(pair[1])))), None)
                     if made is None:
-                        self.count("sequence_without_genesis")
+                        out["bare"] = True
                     else:
                         out["event"] = URIRef(self.geneses + self.key(unit))
                         self.ctx.add((out["event"], RDF.type, made[0]))
@@ -247,6 +257,8 @@ class _Writer:
 
     def write(self, edges: List[Tuple[str, URIRef, str]]) -> None:
         ends = [(self.end(s), p, self.end(o), s, o) for s, p, o in edges]
+        for _bare in {x["unit"] for a, _p, b, _s, _o in ends for x in (a, b) if x["bare"]}:
+            self.count("sequence_without_genesis")
         # a triple more than one edge may have given: each edge is then named
         told_apart = {(a["event"], p, b["event"]) for a, p, b, _s, _o in ends
                       if not (a["drawn"] and b["drawn"])}
@@ -267,42 +279,57 @@ class _Writer:
                 self.proposition(URIRef(f"{self.geneses}{_local(p)}/{first}--{second}"), *triple,
                                  about=(a["unit"], b["unit"]))
 
+    def place(self, epochs: List[Tuple[str, str]]) -> None:
+        found = []
+        for node_id, epoch_id in epochs:
+            end = self.end(node_id)
+            if end["bare"]:
+                self.count("first_epoch_without_event")
+            else:
+                found.append((end, (end["event"], WITHIN, self.iri(epoch_id))))
+        # a P10 somebody drew on the event itself (a CIDOC relation of the graph):
+        # named, or the reader would take it for the one written here
+        drawn = {t for end, t in found if end["event"] != end["unit"] and t in self.ctx}
+        for _end, triple in found:
+            self.ctx.add(triple)
+        for event, p, epoch in sorted(drawn):
+            first, second = (self.key(x).replace("--", "-%2D") for x in (event, epoch))
+            self.proposition(URIRef(f"{self.geneses}{_local(p)}/{first}--{second}"),
+                             event, p, epoch, about=(event,))
+
 
 def _local(iri: URIRef) -> str:
     return str(iri).rsplit("/", 1)[-1]
 
 
-def write_sequence(exporter: Any, g: Any, edges: List[Tuple[str, URIRef, str]], ctx: Any) -> None:
+def write_sequence(exporter: Any, g: Any, edges: List[Tuple[str, URIRef, str]], ctx: Any,
+                   epochs: Iterable[Tuple[str, str]] = ()) -> None:
     """Write ``edges``, each ``(subject id, AP28 | AP22, object id)`` in the
     direction of the triple. After every other triple of the graph: a birth
-    already written is reused."""
-    if edges:
-        _Writer(exporter, g, ctx).write(edges)
+    already written is reused.
+
+    Then ``epochs``, each ``(node id, epoch id)``: ``<event> P10_falls_within
+    <epoch>``, of the event by which the node came to be in that position, the
+    same one the sequence speaks of. What has no official beginning (an AI)
+    gets nothing, counted in ``stats["first_epoch_without_event"]``. A P10
+    somebody drew between an event of the graph and the same epoch is named by a
+    crminf:I17, P129_is_about the event: :func:`derived_epochs` leaves it to be
+    read."""
+    epochs = list(epochs)
+    if edges or epochs:
+        writer = _Writer(exporter, g, ctx)
+        writer.write(edges)
+        writer.place(epochs)
 
 
 # ── reading ─────────────────────────────────────────────────────────────────
 
-def read_sequence(store: Any, id_of: Dict[str, str], stands: Callable[[str], bool]
-                  ) -> Tuple[List[Tuple[str, str, str]], Set[Tuple[str, str, str]]]:
-    """The inverse of :func:`write_sequence`: ``([(subject IRI, predicate,
-    object IRI)], consumed)``, the relations between NODES that the geneses
-    say, and the triples between two nodes that need no other reading.
-    ``stands(iri)``: the node may be the end of the edge itself. A relation
-    drawn between two nodes, as every release up to 1.6.0.dev251 wrote it, is
-    not touched here. An event of another software that produced several units
-    says the relation for each. The propositions about a birth are those of the
-    virtual units in a file written between CID5 and CID6."""
+def _results(store: Any, propositions: Iterable[Tuple[Any, Any, Any, Any]] = ()
+             ) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]]]:
+    """``({event IRI: what it brought into being, or into its position},
+    {embedding IRI: what lies in it})``. ``propositions``: the births said by a
+    proposition, as :func:`read_sequence` finds them."""
     forward, inverse = _births()
-    propositions = []
-    for i17 in store.subjects(RDF.type, I17):
-        p = store.value(i17, CRMINF.J32_has_property_type)
-        if p in SEQUENCE or p in forward:
-            propositions.append((i17, store.value(i17, CRMINF.J30_has_domain), p,
-                                 store.value(i17, CRMINF.J31_has_range)))
-    plain = [(s, p, o) for p in SEQUENCE for s, o in store.subject_objects(p)]
-    if not plain and not propositions and not any(True for _ in store.subject_objects(BORN)):
-        return [], set()
-
     born: Dict[str, Set[str]] = {}
     for p in forward:
         for e, u in store.subject_objects(p):
@@ -320,6 +347,31 @@ def read_sequence(store: Any, id_of: Dict[str, str], stands: Callable[[str], boo
         held.setdefault(str(emb), set()).add(str(u))
     for us in born.values():
         us |= {u for emb in us & held.keys() for u in held[emb]}
+    return born, held
+
+
+def read_sequence(store: Any, id_of: Dict[str, str], stands: Callable[[str], bool]
+                  ) -> Tuple[List[Tuple[str, str, str]], Set[Tuple[str, str, str]]]:
+    """The inverse of :func:`write_sequence`: ``([(subject IRI, predicate,
+    object IRI)], consumed)``, the relations between NODES that the geneses
+    say, and the triples between two nodes that need no other reading.
+    ``stands(iri)``: the node may be the end of the edge itself. A relation
+    drawn between two nodes, as every release up to 1.6.0.dev251 wrote it, is
+    not touched here. An event of another software that produced several units
+    says the relation for each. The propositions about a birth are those of the
+    virtual units in a file written between CID5 and CID6."""
+    forward, _inverse = _births()
+    propositions = []
+    for i17 in store.subjects(RDF.type, I17):
+        p = store.value(i17, CRMINF.J32_has_property_type)
+        if p in SEQUENCE or p in forward:
+            propositions.append((i17, store.value(i17, CRMINF.J30_has_domain), p,
+                                 store.value(i17, CRMINF.J31_has_range)))
+    plain = [(s, p, o) for p in SEQUENCE for s, o in store.subject_objects(p)]
+    if not plain and not propositions and not any(True for _ in store.subject_objects(BORN)):
+        return [], set()
+
+    born, held = _results(store, propositions)
     units = {e: sorted(u for u in us if u in id_of and stands(u)) for e, us in born.items()}
 
     def nodes(end: Any) -> List[str]:
@@ -361,6 +413,25 @@ def read_sequence(store: Any, id_of: Dict[str, str], stands: Callable[[str], boo
     return sorted(set(found)), consumed
 
 
+def derived_epochs(store: Any, id_of: Dict[str, str]) -> Set[Tuple[str, str, str]]:
+    """The P10 between two nodes of the graph that :func:`write_sequence` wrote for
+    a unit born of the first (an SE, an event somebody drew): the edge comes back
+    from ``em:firstAttestedInEpoch`` on the unit, and this is not a second one.
+    Kept, for the usual reading: a P10 of an event that states its own first
+    epoch, one a proposition names, and any P10 of a file that still writes it on
+    the unit (until 1.6.0.dev258)."""
+    plain = [(s, o) for s, o in store.subject_objects(WITHIN)
+             if str(s) in id_of and str(o) in id_of and (s, FIRST_EPOCH, o) not in store]
+    if not plain:
+        return set()
+    named = {(store.value(i, CRMINF.J30_has_domain), store.value(i, CRMINF.J31_has_range))
+             for i in store.subjects(CRMINF.J32_has_property_type, WITHIN)}
+    born, _held = _results(store)
+    return {(str(s), str(WITHIN), str(o)) for s, o in plain if (s, o) not in named and any(
+        (URIRef(u), FIRST_EPOCH, o) in store and (URIRef(u), WITHIN, o) not in store
+        for u in born.get(str(s), ()))}
+
+
 def read_same_object(store: Any, id_of: Dict[str, str]) -> List[Tuple[str, str]]:
     """The inverse of :func:`write_same_object`: ``[(newer IRI, older IRI)]``. A
     presence that is a node of the graph is somebody's own, not an edge. In a
@@ -378,5 +449,5 @@ def read_same_object(store: Any, id_of: Dict[str, str]) -> List[Tuple[str, str]]
     return sorted(found)
 
 
-__all__ = ["BEFORE", "PROPOSED_UNITS", "SAME_TIME", "SEQUENCE", "read_same_object", "read_sequence",
-           "write_embedding", "write_same_object", "write_sequence"]
+__all__ = ["BEFORE", "PROPOSED_UNITS", "SAME_TIME", "SEQUENCE", "derived_epochs", "read_same_object",
+           "read_sequence", "write_embedding", "write_same_object", "write_sequence"]
