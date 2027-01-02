@@ -5,6 +5,20 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The term of a value is a relation, `crm:P2_has_type`, to the node of the concept** (MICRO-VOC1, decision of E.D.,
+  29 December 2026, 16:08; node datamodel 1.6.119; no new node type, no new edge, em.ttl unchanged). A PropertyNode kept
+  the term in `data.concept`; now it points at a `crm:E55_Type` whose id is the IRI of the term, one for a graph. The
+  value stays the word of the source; the degree of the correspondence is on the edge (`match`); labels by language,
+  vocabulary and version are on the concept. Opening an older file converts it, once; `api.load_emjson(doc)` leaves an
+  open document as it is, and both forms are read. A term with no IRI stays a word in `data.concept`. **A reader needs
+  the graph: `terms.term_of(node, graph)`**; `term_of(node)` alone answers None on a converted graph. So do
+  `value_label(…, graph=)`, `set_term(…, graph=)`, `clear_term(node, graph)`, `GraphMerger._qualia_key(pn, graph)`. New in
+  `s3dgraphy.terms`: `terms_of`, `add_term`, `ensure_concept`, `is_concept`, `TermIndex`, `convert`. The concepts are
+  not drawn in the Matrix (`CidocEntityNode.vocabulary_concepts`). In RDF no triple is removed; added: the type of every
+  property with a term, `crm:E55_Type` and the labels of the term, and its SKOS degree. The concept is the IRI of its
+  vocabulary, not a node minted by the graph. An RDF written before is read as before. In GraphML the terms now
+  come back (they were lost). The JSON for Heriverse keeps the older form.
+  `tests/test_voc1_il_termine_e_un_legame.py`.
 - **The first epoch is of the event, not of the unit; the USD is a «Documentary SU»; the three axes of a document are
   declared** (MICRO-CID8, decisions of E.D., 29 December 2026, 16:08; em.ttl 1.6.67, connections 1.6.105, node
   datamodel 1.6.118, translations 1.56; no term added, no IRI renamed, the em.json does not change). (1) **Changed**: in

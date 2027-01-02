@@ -34,6 +34,7 @@ of E.D. (27 November and 29 December 2026, MICRO-PYA8).
 | GraphNode | `site_position` | `has_property` → `absolute_position` |
 | HeritageEntityNode | `entity_kind` | `crm:P2_has_type` → E55_Type |
 | NarrativeNode | `license` | `has_license` |
+| PropertyNode | `concept`, a term with an IRI | `crm:P2_has_type` → the node of the concept: see «The term of a value» |
 | PropertyNode | `date`; `natural`; `qualifier` | `act_start` of its extractor; property `origin_type`; `qualifier`, an attribute of `has_data_provenance` |
 | StudyNode | `authors`; `date` | `has_author`; `has_property` → `absolute_time_start` |
 
@@ -62,6 +63,50 @@ reaches the photographs from its own side, through the model made of them.
 Two things have a place that is not a key. The control points of a series are a
 `GCPSetNode` ([control points](control-points.md)), not a list `gcps` of the
 acquisition. The inventory number of a find is its property `inventory_number`.
+
+## The term of a value
+
+The term of a vocabulary that says what a value is, is a relation (MICRO-VOC1, E.D. 29
+December 2026, 16:08):
+
+```text
+property «material_type», value «calcare»
+    ─crm:P2_has_type→  crm:E55_Type, id http://vocab.getty.edu/aat/300011286
+                       data: labels {it: calcare}, vocabulary, version
+```
+
+| where | what |
+|---|---|
+| the property | `value`: the word of the source, untouched |
+| the edge | `match`: `exact`, `close`, `broad`, `narrow`, `related`, when somebody said the degree. `lang`, `vocabulary`, `version` only when this value says otherwise than the concept |
+| the concept | `labels` and `alt_labels` by language, `vocabulary`, `version` |
+
+There is one node a term for a graph, however many values use it. Its id is the IRI of the
+term, and it is found by that, never by its name. It is treated as the other CIDOC
+entities: no epoch, no lane, not drawn in the Matrix, carried beside the drawing in a
+GraphML. A concept no relation reaches is taken out.
+
+A term without an IRI (a label alone) is a word: it stays in `data.concept`.
+
+**Reading needs the graph**, because the term is no longer inside the property:
+
+```python
+from s3dgraphy.terms import TermIndex, add_term, clear_term, set_term, term_of, terms_of
+
+term_of(prop, graph)      # {concept, label, lang, vocabulary?, version?, match?} or None
+terms_of(prop, graph)     # all of them, the closest first
+set_term(prop, {"concept": iri, "label": "calcare", "lang": "it"}, graph=graph)
+add_term(graph, prop, {"concept": iri, "label": "stone"}, match="broad")
+clear_term(prop, graph)
+```
+
+`graph` may be a section of an em.json too. Before a loop over many properties of a
+section, make a `TermIndex(section)` once. `term_of(prop)` without the graph reads only the
+older form, and answers None on a graph converted.
+
+Both forms are read. When both are on one property, the nested one was written later, by a
+tool that knows only that form: it is the one read, and at the next opening it takes the
+place of the term that has no degree.
 
 ## Who wrote a box
 

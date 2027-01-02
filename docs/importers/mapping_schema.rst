@@ -1233,7 +1233,8 @@ Words that become concepts
 
 When the vocabulary of ``source_list.scheme`` is installed, the word of a cell is
 looked for among the labels of the list, in every language, and the PropertyNode
-gets ``data.concept``, written as ``value_terms`` writes it. ``value`` stays the
+gets the term, as ``value_terms`` gives it: ``crm:P2_has_type`` to the node of the
+concept (``docs/data-to-nodes.md``). ``value`` stays the
 word of the source.
 
 * A word outside the list stays a word. Nothing is guessed: neither a plural nor
@@ -1306,8 +1307,8 @@ Ceramica da fuoco · Frammento di orlo · 7» is a PropertyNode ``finds_count`` 
 keeps three things apart:
 
 * *what*: ``property_element: "find_class"``, the class, and
-  ``property_element: "concept"``, the typology inside the class, a term in
-  ``data.concept``;
+  ``property_element: "concept"``, the typology inside the class, a term
+  (``crm:P2_has_type`` to the node of the concept);
 * *which part*: ``property_element: "find_part"``;
 * *how many*: ``property_part: "value"``.
 

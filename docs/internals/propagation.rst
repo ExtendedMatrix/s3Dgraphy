@@ -315,7 +315,7 @@ among them (kind functional).
 nodes 1.6.48, qualia 1.6.13 — withdraws the rule of MICRO-J §C): the
 DEFINITION is the VALUE of the unit's PropertyNode ``definition``, a short
 sentence with its chain; a term may classify it on the same node
-(``data.concept``); the INTERPRETATION is the DESCRIPTION of that node, none
+(``crm:P2_has_type`` to the concept, see ``docs/data-to-nodes.md``); the INTERPRETATION is the DESCRIPTION of that node, none
 while it equals the value; the DESCRIPTION of the unit is its own field. The
 element ``data.definition`` is deprecated and still read. Read by
 :mod:`s3dgraphy.definition`; RDF types the unit from the concept.

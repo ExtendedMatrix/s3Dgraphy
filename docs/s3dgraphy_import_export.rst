@@ -1100,6 +1100,19 @@ beginning. The edge comes back from ``em:firstAttestedInEpoch``. A file written 
             crmarchaeo:AP7_produced/crmarchaeo:AP18_is_embedding_of? ?unit .
      ?unit dcterms:identifier ?id . }
 
+**The term of a value** (MICRO-VOC1). A PropertyNode with the term of a vocabulary is typed by it,
+and the term is the vocabulary's own IRI, not a node of the graph:
+
+.. code-block:: turtle
+
+   <node/material> crm:P90_has_value "calcare" ;
+       crm:P2_has_type <http://vocab.getty.edu/aat/300011286> ;
+       skos:closeMatch <http://vocab.getty.edu/aat/300011286> .    # only with a degree
+   <http://vocab.getty.edu/aat/300011286> a crm:E55_Type ; rdfs:label "calcare"@it .
+
+Labels and degree come back. The vocabulary's package and version, and the language of a word that
+is none of the labels, are in the em.json only.
+
 One query finds the whole sequence, real and virtual:
 
 .. code-block:: sparql
