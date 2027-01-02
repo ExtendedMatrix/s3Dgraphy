@@ -5,6 +5,23 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **Three things Enzo Cocca found on the dev260** (MICRO-ENZ1, decisions of E.D., 2 January 2027; qualia 1.6.44).
+  (1) **The readers of a term read the node E55.** The three STARC reds of em-profiles came from the package's tests,
+  which looked for `data.concept`; the library's readers (`pictorial`, `layer_nature`, sampling, source lists, RDF)
+  already read `crm:P2_has_type` with the graph. The package's tests change (`terms.term_of(node, graph)`); three
+  notes of the library that still said `data.concept` are corrected. (2) **In a container split by saggio each graph
+  has its own `GraphNode`, `<graph_id>_graphroot`, with its own name, and its own study.** pyArchInit's projector
+  makes the graph-self node and the study on the site's graph before it is split (`hdto.propose_study_code`); the
+  split copied them into every saggio with the same id, and since GN1 naming a graph named that shared node: one id,
+  two names. The name of the site stays with its place. The graph of the units in no saggio has the site's slug as
+  its `graph_id`, as its key in the container. (3) **The elevations are absolute, one quale with its limits.**
+  `elevation` is the one elevation (metres above sea level); a lowest and a highest elevation are the two limits of
+  that measure (`data.range`, a column's `range_limit`); the column of a wall is told by `when_unit_type`. The seven
+  `elevation_*` qualia are **deprecated, not removed**, each with `replaced_by`; `terms.deprecated_quale` reads it and
+  `validate_mapping` warns on a column that names one. Where a property has a column of its single value and columns
+  of its limits, a single value goes back to its own column only and two limits never into it; a row with both is
+  read by its limits, and a warning counts it. No migration: the data of today are trials, they are imported again.
+  `tests/test_enz1_lettori_del_termine.py`, `tests/test_enz1_nodo_graph_nei_saggi.py`, `tests/test_enz1_quote.py`.
 - **The name of a graph reaches everybody in the room: it is the name of its `GraphNode`** (MICRO-GN1, decision of E.D.,
   1 January 2027; no datamodel change). The name lived in the header of the section, which no operation can address: who
   renamed the graph in a room renamed only their own copy. New: **`api.graph_name(graph_or_section)`**, the one reading,

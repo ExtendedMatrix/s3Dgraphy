@@ -343,6 +343,32 @@ import counts it. From 1.13 the general column is also the wall's fallback: see
 *One measure* below. The key is for a column that gives a quale, a place, a group or
 a linked entity.
 
+**Elevations: one quale, its limits, the wall's columns** (qualia 1.6.44,
+MICRO-ENZ1, E.D. 2 January 2027). An elevation is absolute, in metres above sea
+level, and there is one quale, ``elevation``. A lowest and a highest elevation
+are the two limits of that measure, not two qualia; the columns of a wall say so
+with ``when_unit_type``:
+
+.. code-block:: json
+
+   "quota_abs":     {"property_name": "elevation"},
+   "quota_min_abs": {"property_name": "elevation", "range_limit": "min"},
+   "quota_max_abs": {"property_name": "elevation", "range_limit": "max"},
+   "quota_min_usm": {"property_name": "elevation", "range_limit": "min", "when_unit_type": ["USM"]},
+   "quota_max_usm": {"property_name": "elevation", "range_limit": "max", "when_unit_type": ["USM"]}
+
+* A row with the two limits makes one PropertyNode ``elevation`` with
+  ``data.range {min, max}``; a row with the single value, one with that value.
+* A row with both the single value and the limits is read by its limits: the
+  value stays in the database, and a warning counts the rows.
+* On the way back a single value goes to its own column only, never also to the
+  column of the maximum; two limits never go into the column of the single value.
+* The seven ``elevation_*`` qualia (relative, min/max absolute, min/max relative,
+  min/max USM) are deprecated: files that carry them are still read, and a mapping
+  that names one is told, in a warning, what to write instead.
+* A relative height (from a datum of the site) has no quale. A mapping leaves it
+  in the database (``excluded_columns``) until it can declare the datum.
+
 **3. An entity that comes back.** A column may name something with a life of its
 own, not a quality of the unit: the office in charge of the site is a group.
 
