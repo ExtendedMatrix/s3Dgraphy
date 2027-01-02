@@ -19,6 +19,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 
 from . import inventory, node as nodeio
 from .errors import RoomError
+from ..graph_names import graph_name
 
 JOURNAL_NAME = ".em_room_import.json"
 JOURNAL_VERSION = 1
@@ -135,7 +136,7 @@ def birth_sections(members: List[Tuple[str, Any]]) -> List[Dict[str, Any]]:
     for gid, graph in members:
         section = _section(graph)
         item: Dict[str, Any] = {"graph_id": gid,
-                                "name": str(section.get("name") or getattr(graph, "name", "") or gid)}
+                                "name": graph_name(graph) or gid}
         if isinstance(section.get("data"), dict):
             item["data"] = dict(section["data"])
         out.append(item)

@@ -1187,6 +1187,25 @@ def clear_stamps(node) -> None:
     _clear(node)
 
 
+# ── MICRO-GN1 · the name of a graph ───────────────────────────────────────────
+def graph_name(graph_or_section) -> str:
+    """The name of a graph (a Graph or an em.json section), ``""`` when it has
+    none: the one written on its graph node, else the header's. Every reader
+    asks this. See :mod:`s3dgraphy.graph_names`."""
+    from .graph_names import graph_name as _name
+    return _name(graph_or_section)
+
+
+def set_graph_name(graph_or_section, name, *, author: Optional[str] = None,
+                   at: Optional[str] = None) -> Dict[str, Any]:
+    """Rename a graph: its graph node (made when there is none) and, equal to
+    it, the header. Returns ``{before, name, node_id, changed, ops}``: ``ops``
+    go to the room as they are, ``before`` is what an undo writes back with
+    this same function. See :mod:`s3dgraphy.graph_names`."""
+    from .graph_names import set_graph_name as _rename
+    return _rename(graph_or_section, name, author=author, at=at)
+
+
 # ── P4.1 / P4.1b · the CRDT algebra, and the one way to write a field ─────────
 def set_field(node, field: str, value, *, author=None,
               at: Optional[str] = None) -> None:

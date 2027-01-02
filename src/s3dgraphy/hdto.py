@@ -67,6 +67,7 @@ import uuid
 from typing import Any, Dict, Iterable, List, Optional, Union
 
 from . import data_to_nodes as D2N
+from .graph_names import graph_name
 
 #: role → s3dgraphy class (EMStudio's HDTO_ROLE_CLASS, plus ``place``)
 ROLE_CLASS = {
@@ -299,7 +300,7 @@ def declare_hdto(graph, *, study=None, place=None, about=None, parent=None,
     if (study_s is not None or has_about) and proposition_set is None:
         proposition_set = _ensure(
             graph, "proposition_set",
-            _text(getattr(graph, "name", None)) or "Proposition set",
+            graph_name(graph) or "Proposition set",
             lambda i, n: GraphNode(i, name=n))
     elif proposition_set is not None and (study_s is not None or has_about):
         _data(proposition_set)["hdto_role"] = "proposition_set"
@@ -724,7 +725,7 @@ def proposal_for(graph, container=None) -> str:
     study = _role_node(graph, "study")
     letters = (_initials(_site_name_of(graph))
                or _initials(_text(getattr(study, "name", "")) if study is not None else "")
-               or _initials(_text(_to_name(getattr(graph, "name", None))))
+               or _initials(graph_name(graph))
                or "ST")
     year = _year_of(D2N.date_of(graph, study)) if study is not None else ""
     base = f"{letters}{year}"
@@ -734,12 +735,6 @@ def proposal_for(graph, container=None) -> str:
         n += 1
         code = f"{base}-{n}"
     return code
-
-
-def _to_name(value: Any) -> str:
-    if isinstance(value, dict):
-        return _text(value.get("default") or next(iter(value.values()), ""))
-    return _text(value)
 
 
 def propose_study_code(graph, container=None) -> Dict[str, Any]:
@@ -775,7 +770,7 @@ def propose_study_code(graph, container=None) -> Dict[str, Any]:
     else:
         code, source = proposal_for(graph, container), "proposal"
     if study is None:
-        name = _to_name(getattr(graph, "name", None)) or code
+        name = graph_name(graph) or code
         if _role_node(graph, "proposition_set") is None:
             pset = GraphNode(_derived_id(graph, "proposition_set"), name=name)
             _data(pset)["hdto_role"] = "proposition_set"

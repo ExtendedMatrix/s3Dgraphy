@@ -485,6 +485,11 @@ def parse_emjson(doc: Dict[str, Any], *,
             normalise_canonical_attributes(getattr(node, "data", None))
         graph.add_node(node)
 
+    from ..graph_names import name_disagreement
+    two_names = name_disagreement(gsec.get("name"), graph)
+    if two_names:
+        warnings.append(two_names)
+
     # THE CRDT'S RULE, WITH ITS SENTENCE (``crdt.edge_outside_graph``): an edge
     # towards a node of another graph of the study is refused here as a room
     # refuses it. `study` is the container this section is a member of, handed

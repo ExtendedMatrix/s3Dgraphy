@@ -92,6 +92,21 @@ class Graph:
             geo_node = GeoPositionNode(node_id=f"geo_{graph_id}")
             self.add_node(geo_node, overwrite=True)
 
+    # ── the name is the one of the graph node (graph_names, MICRO-GN1) ───────
+
+    @property
+    def name(self):
+        """The name of the graph, in the shape it was given (a string or a
+        ``{language: name}``): the one of its graph node once somebody wrote
+        it there. As one string: :func:`s3dgraphy.graph_names.graph_name`."""
+        from .graph_names import name_for_attribute
+        return name_for_attribute(self)
+
+    @name.setter
+    def name(self, value):
+        from .graph_names import assign_name
+        assign_name(self, value)
+
     # ── the two lists invalidate the indices when they are REPLACED ─────────
     #
     # Several modules remove things by assigning a filtered list

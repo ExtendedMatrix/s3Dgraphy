@@ -82,6 +82,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 from . import aside, crdt, foreign
 from .graph import REQUESTED_EDGE_TYPE, Graph
+from .graph_names import graph_name, written_name
 from .notes import IMPORTED_NOTES, imported_notes
 
 #: The key that makes a document a container.
@@ -1148,6 +1149,7 @@ def _merge_graph_into(target: Graph, incoming: Graph, report: MergeReport) -> No
     definition of "the same edge" that survives two people minting ids
     independently — and carry their own tombstones.
     """
+    names = (graph_name(target), graph_name(incoming))
     existing_nodes = {n.node_id for n in target.nodes}
     for node in list(incoming.nodes):
         if node.node_id in existing_nodes:
@@ -1227,6 +1229,14 @@ def _merge_graph_into(target: Graph, incoming: Graph, report: MergeReport) -> No
         existing_edges[key] = new_edge if new_edge is not None else edge
         existing_edge_ids.add(edge_id)
         report.added_edges += 1
+    # MICRO-GN1: a name written on the graph node has been settled with the
+    # nodes; without one the header of ours stays, and the other is said
+    if names[1] and not names[0] and not graph_name(target):
+        target.name = names[1]
+    elif all(names) and names[0] != names[1] and written_name(target) is None:
+        report.warnings.append(
+            f"graph {target.graph_id!r}: the two copies call it «{names[0]}» and «{names[1]}», "
+            f"and neither name says when it was given; kept «{graph_name(target)}»")
     _fold_foreign(target, incoming)
     aside.fold_graphs(target, incoming)
     from .layout_groups import fold as fold_layout_groups
@@ -1490,6 +1500,8 @@ def merge_graphs(container: Container,
         raise ValueError(f"no graph {', '.join(map(repr, unknown))} in this container")
 
     merged = Graph(MERGED_GRAPH_ID, name="merged view")
+    # the graph nodes it holds are of the graphs it comes from: none names it
+    merged.name_is_its_own = True
     auto_geo = [n.node_id for n in merged.nodes]
     report: Dict[str, Any] = {
         "graphs": list(ids), "nodes_in": 0, "nodes": 0, "nodes_merged": 0,

@@ -113,7 +113,8 @@ class MultiGraphManager:
 
         # Update graph name if specified
         if new_name is not None:
-            graph.name = new_name
+            from ..graph_names import set_graph_name
+            set_graph_name(graph, new_name)
             # print(f"Graph '{new_graph_id or current_graph_id}' name updated to '{new_name}'.")
 
     # ── the em.json CONTAINER (2026-08-13) ─────────────────────────────────

@@ -1,0 +1,718 @@
+{
+ "about": "MICRO-GN1: the name of a graph (s3dgraphy.graph_names, crdt). A twin in another language answers the same.",
+ "cases": [
+  {
+   "name": "a rename moves the header",
+   "section": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [],
+    "name": "Basilica"
+   },
+   "ops": [
+    {
+     "op": "update_field",
+     "node_id": "g_graphroot",
+     "field": "name",
+     "value": "Foro",
+     "ts": "2027-01-02T06:00:01.000Z",
+     "author": "0000-0001-0000-0001"
+    }
+   ],
+   "applied": [
+    true
+   ],
+   "codes": [
+    null
+   ],
+   "graph_name": "Foro",
+   "after": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Foro",
+      "description": "",
+      "data": {
+       "field_clocks": {
+        "name": {
+         "ts": "2027-01-02T06:00:01.000Z",
+         "by": "0000-0001-0000-0001"
+        }
+       },
+       "modified_at": "2027-01-02T06:00:01Z",
+       "modified_by": "0000-0001-0000-0001"
+      }
+     }
+    ],
+    "edges": [],
+    "name": "Foro"
+   }
+  },
+  {
+   "name": "a graph without its node receives it",
+   "section": {
+    "graph_id": "g",
+    "nodes": [],
+    "edges": [],
+    "name": "Basilica"
+   },
+   "ops": [
+    {
+     "op": "add_node",
+     "id": "g_graphroot",
+     "ts": "2027-01-02T06:00:01.000Z",
+     "author": "0000-0001-0000-0001",
+     "node": {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Basilica",
+      "description": "",
+      "data": {}
+     }
+    },
+    {
+     "op": "update_field",
+     "node_id": "g_graphroot",
+     "field": "name",
+     "value": "Foro",
+     "ts": "2027-01-02T06:00:01.000Z",
+     "author": "0000-0001-0000-0001"
+    }
+   ],
+   "applied": [
+    true,
+    true
+   ],
+   "codes": [
+    null,
+    null
+   ],
+   "graph_name": "Foro",
+   "after": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Foro",
+      "description": "",
+      "data": {
+       "created_at": "2027-01-02T06:00:01Z",
+       "created_by": "0000-0001-0000-0001",
+       "modified_at": "2027-01-02T06:00:01Z",
+       "modified_by": "0000-0001-0000-0001",
+       "field_clocks": {
+        "name": {
+         "ts": "2027-01-02T06:00:01.000Z",
+         "by": "0000-0001-0000-0001"
+        }
+       }
+      }
+     }
+    ],
+    "edges": [],
+    "name": "Foro"
+   }
+  },
+  {
+   "name": "the birth of the node names nothing",
+   "section": {
+    "graph_id": "g",
+    "nodes": [],
+    "edges": [],
+    "name": "Basilica"
+   },
+   "ops": [
+    {
+     "op": "add_node",
+     "id": "g_graphroot",
+     "ts": "2027-01-02T06:00:01.000Z",
+     "author": "0000-0001-0000-0001",
+     "node": {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {}
+     }
+    }
+   ],
+   "applied": [
+    true
+   ],
+   "codes": [
+    null
+   ],
+   "graph_name": "Basilica",
+   "after": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {
+       "created_at": "2027-01-02T06:00:01Z",
+       "created_by": "0000-0001-0000-0001",
+       "modified_at": "2027-01-02T06:00:01Z",
+       "modified_by": "0000-0001-0000-0001"
+      }
+     }
+    ],
+    "edges": [],
+    "name": "Basilica"
+   }
+  },
+  {
+   "name": "a birth later than a rename does not undo it",
+   "section": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [],
+    "name": "Basilica"
+   },
+   "ops": [
+    {
+     "op": "update_field",
+     "node_id": "g_graphroot",
+     "field": "name",
+     "value": "Foro",
+     "ts": "2027-01-02T06:00:01.000Z",
+     "author": "0000-0001-0000-0001"
+    },
+    {
+     "op": "add_node",
+     "id": "g_graphroot",
+     "ts": "2027-01-02T06:00:02.000Z",
+     "author": "0000-0001-0000-0002",
+     "node": {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {}
+     }
+    }
+   ],
+   "applied": [
+    true,
+    true
+   ],
+   "codes": [
+    null,
+    null
+   ],
+   "graph_name": "Foro",
+   "after": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Foro",
+      "description": "",
+      "data": {
+       "field_clocks": {
+        "name": {
+         "ts": "2027-01-02T06:00:01.000Z",
+         "by": "0000-0001-0000-0001"
+        }
+       },
+       "created_at": "2027-01-02T06:00:02Z",
+       "created_by": "0000-0001-0000-0002",
+       "modified_at": "2027-01-02T06:00:02Z",
+       "modified_by": "0000-0001-0000-0002"
+      }
+     }
+    ],
+    "edges": [],
+    "name": "Foro"
+   }
+  },
+  {
+   "name": "a rename earlier than a birth still wins",
+   "section": {
+    "graph_id": "g",
+    "nodes": [],
+    "edges": [],
+    "name": "Basilica"
+   },
+   "ops": [
+    {
+     "op": "add_node",
+     "id": "g_graphroot",
+     "ts": "2027-01-02T06:00:02.000Z",
+     "author": "0000-0001-0000-0002",
+     "node": {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {}
+     }
+    },
+    {
+     "op": "update_field",
+     "node_id": "g_graphroot",
+     "field": "name",
+     "value": "Foro",
+     "ts": "2027-01-02T06:00:01.000Z",
+     "author": "0000-0001-0000-0001"
+    }
+   ],
+   "applied": [
+    true,
+    true
+   ],
+   "codes": [
+    null,
+    null
+   ],
+   "graph_name": "Foro",
+   "after": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Foro",
+      "description": "",
+      "data": {
+       "created_at": "2027-01-02T06:00:02Z",
+       "created_by": "0000-0001-0000-0002",
+       "modified_at": "2027-01-02T06:00:02Z",
+       "modified_by": "0000-0001-0000-0002",
+       "field_clocks": {
+        "name": {
+         "ts": "2027-01-02T06:00:01.000Z",
+         "by": "0000-0001-0000-0001"
+        }
+       }
+      }
+     }
+    ],
+    "edges": [],
+    "name": "Foro"
+   }
+  },
+  {
+   "name": "the later rename wins",
+   "section": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [],
+    "name": "Basilica"
+   },
+   "ops": [
+    {
+     "op": "update_field",
+     "node_id": "g_graphroot",
+     "field": "name",
+     "value": "Terme",
+     "ts": "2027-01-02T06:00:02.000Z",
+     "author": "0000-0001-0000-0002"
+    },
+    {
+     "op": "update_field",
+     "node_id": "g_graphroot",
+     "field": "name",
+     "value": "Foro",
+     "ts": "2027-01-02T06:00:01.000Z",
+     "author": "0000-0001-0000-0001"
+    }
+   ],
+   "applied": [
+    true,
+    false
+   ],
+   "codes": [
+    null,
+    null
+   ],
+   "graph_name": "Terme",
+   "after": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Terme",
+      "description": "",
+      "data": {
+       "field_clocks": {
+        "name": {
+         "ts": "2027-01-02T06:00:02.000Z",
+         "by": "0000-0001-0000-0002"
+        }
+       },
+       "modified_at": "2027-01-02T06:00:02Z",
+       "modified_by": "0000-0001-0000-0002"
+      }
+     }
+    ],
+    "edges": [],
+    "name": "Terme"
+   }
+  },
+  {
+   "name": "the same instant: the smaller author",
+   "section": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [],
+    "name": "Basilica"
+   },
+   "ops": [
+    {
+     "op": "update_field",
+     "node_id": "g_graphroot",
+     "field": "name",
+     "value": "Foro",
+     "ts": "2027-01-02T06:00:01.000Z",
+     "author": "0000-0001-0000-0002"
+    },
+    {
+     "op": "update_field",
+     "node_id": "g_graphroot",
+     "field": "name",
+     "value": "Terme",
+     "ts": "2027-01-02T06:00:01.000Z",
+     "author": "0000-0001-0000-0001"
+    }
+   ],
+   "applied": [
+    true,
+    true
+   ],
+   "codes": [
+    null,
+    null
+   ],
+   "graph_name": "Terme",
+   "after": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Terme",
+      "description": "",
+      "data": {
+       "field_clocks": {
+        "name": {
+         "ts": "2027-01-02T06:00:01.000Z",
+         "by": "0000-0001-0000-0001"
+        }
+       },
+       "modified_at": "2027-01-02T06:00:01Z",
+       "modified_by": "0000-0001-0000-0001"
+      }
+     }
+    ],
+    "edges": [],
+    "name": "Terme"
+   }
+  },
+  {
+   "name": "an empty name takes the header away",
+   "section": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [],
+    "name": "Basilica"
+   },
+   "ops": [
+    {
+     "op": "update_field",
+     "node_id": "g_graphroot",
+     "field": "name",
+     "value": "Foro",
+     "ts": "2027-01-02T06:00:01.000Z",
+     "author": "0000-0001-0000-0001"
+    },
+    {
+     "op": "update_field",
+     "node_id": "g_graphroot",
+     "field": "name",
+     "value": "",
+     "ts": "2027-01-02T06:00:02.000Z",
+     "author": "0000-0001-0000-0001"
+    }
+   ],
+   "applied": [
+    true,
+    true
+   ],
+   "codes": [
+    null,
+    null
+   ],
+   "graph_name": "",
+   "after": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "",
+      "description": "",
+      "data": {
+       "field_clocks": {
+        "name": {
+         "ts": "2027-01-02T06:00:02.000Z",
+         "by": "0000-0001-0000-0001"
+        }
+       },
+       "modified_at": "2027-01-02T06:00:02Z",
+       "modified_by": "0000-0001-0000-0001"
+      }
+     }
+    ],
+    "edges": []
+   }
+  },
+  {
+   "name": "born again after a removal is not named again",
+   "section": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [],
+    "name": "Basilica"
+   },
+   "ops": [
+    {
+     "op": "update_field",
+     "node_id": "g_graphroot",
+     "field": "name",
+     "value": "Foro",
+     "ts": "2027-01-02T06:00:01.000Z",
+     "author": "0000-0001-0000-0001"
+    },
+    {
+     "op": "remove_node",
+     "id": "g_graphroot",
+     "ts": "2027-01-02T06:00:02.000Z",
+     "author": "0000-0001-0000-0001"
+    },
+    {
+     "op": "add_node",
+     "id": "g_graphroot",
+     "ts": "2027-01-02T06:00:03.000Z",
+     "author": "0000-0001-0000-0002",
+     "node": {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {}
+     }
+    }
+   ],
+   "applied": [
+    true,
+    true,
+    true
+   ],
+   "codes": [
+    null,
+    null,
+    null
+   ],
+   "graph_name": "Foro",
+   "after": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Foro",
+      "description": "",
+      "data": {
+       "field_clocks": {
+        "name": {
+         "ts": "2027-01-02T06:00:01.000Z",
+         "by": "0000-0001-0000-0001"
+        },
+        "description": {
+         "ts": "2027-01-02T06:00:03.000Z",
+         "by": "0000-0001-0000-0002"
+        }
+       },
+       "created_at": "2027-01-02T06:00:03Z",
+       "created_by": "0000-0001-0000-0002",
+       "modified_at": "2027-01-02T06:00:03Z",
+       "modified_by": "0000-0001-0000-0002"
+      }
+     }
+    ],
+    "edges": [],
+    "name": "Foro"
+   }
+  },
+  {
+   "name": "no header: the node's own name",
+   "section": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Saggio B",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": []
+   },
+   "ops": [],
+   "applied": [],
+   "codes": [],
+   "graph_name": "Saggio B",
+   "after": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Saggio B",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": []
+   }
+  },
+  {
+   "name": "no header: a placeholder is no name",
+   "section": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Proposition set",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": []
+   },
+   "ops": [],
+   "applied": [],
+   "codes": [],
+   "graph_name": "",
+   "after": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Proposition set",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": []
+   }
+  },
+  {
+   "name": "graph_id is fixed",
+   "section": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [],
+    "name": "Basilica"
+   },
+   "ops": [
+    {
+     "op": "update_field",
+     "node_id": "g_graphroot",
+     "field": "graph_id",
+     "value": "h",
+     "ts": "2027-01-02T06:00:01.000Z",
+     "author": "0000-0001-0000-0001"
+    }
+   ],
+   "applied": [
+    false
+   ],
+   "codes": [
+    "graph_id_fixed"
+   ],
+   "graph_name": "Basilica",
+   "after": {
+    "graph_id": "g",
+    "nodes": [
+     {
+      "id": "g_graphroot",
+      "node_type": "graph",
+      "name": "Graph",
+      "description": "",
+      "data": {}
+     }
+    ],
+    "edges": [],
+    "name": "Basilica"
+   }
+  }
+ ]
+}

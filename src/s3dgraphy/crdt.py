@@ -252,9 +252,18 @@ def field_clock(payload: Dict[str, Any], field_name: str) -> Clock:
             return Clock.from_dict(clocks[field_name])
         if clocks:
             born = creation_stamp(payload)
-            if born.stamped:
+            if born.stamped and not _is_graph_name(payload, field_name):
                 return editorial_clock(born)
+    if _is_graph_name(payload, field_name):
+        # MICRO-GN1: making the node of the graph is not naming the graph (it
+        # is born «Graph», or with a copy of the header). Dated by its birth,
+        # that word would beat a name somebody gave a moment before
+        return Clock()
     return editorial_clock(node_stamp(payload))
+
+
+def _is_graph_name(payload: Dict[str, Any], field_name: str) -> bool:
+    return field_name == "name" and payload.get("node_type") == "graph"
 
 
 def is_stale_copy(payload: Dict[str, Any], field_name: str) -> bool:
@@ -620,6 +629,12 @@ def merge_payloads(mine: Dict[str, Any], theirs: Dict[str, Any]) -> MergeOutcome
             # the date did not decide: the incoming state is kept, as it always
             # was, and the reason says the choice was not a judgement
             win_side = "theirs"
+            if _is_graph_name(mine, name) and not mine_gone and not theirs_gone:
+                # MICRO-GN1: two births of the node of one graph. A real name
+                # over a placeholder, then the greater: the same in every copy
+                from .graph_names import is_placeholder
+                win_side = ("mine" if (not is_placeholder(v_mine), tie_rank(v_mine))
+                            > (not is_placeholder(v_theirs), tie_rank(v_theirs)) else "theirs")
         elif order == 0:
             # the SAME clock on two different states: the state decides, so
             # that the result does not depend on which side is `mine`
@@ -805,14 +820,29 @@ class OpResult:
     #: kept only as a fallback and counted), ``none`` (an old op and no study
     #: language either). None for anything that is not a text being born.
     language: Optional[str] = None
+    #: MICRO-GN1 · a refusal a program must tell from the others, by name
+    #: (:data:`GRAPH_ID_FIXED`); ``reason`` stays the sentence for a person.
+    code: Optional[str] = None
 
     def as_dict(self) -> Dict[str, Any]:
         out = {"applied": self.applied, "reason": self.reason,
                "node_id": self.node_id,
                "fields": [f.as_dict() for f in self.fields]}
+        if self.code is not None:
+            out["code"] = self.code
         if self.language is not None:
             out["language"] = self.language
         return out
+
+
+#: MICRO-GN1 · the code of the refusal to change a ``graph_id`` in a room.
+GRAPH_ID_FIXED = "graph_id_fixed"
+
+
+def _graph_id_refusal(field_name: str) -> str:
+    return (f"'{field_name}' cannot change inside a room: the graph_id is the address "
+            f"by which the operations find their graph. To give the graph another "
+            f"name, write the name of its graph node")
 
 
 #: dev28 · the three answers of :attr:`OpResult.language`.
@@ -989,6 +1019,8 @@ def validate_op(op: Any) -> Optional[str]:
         if not (op.get("node_id") or op.get("id")):
             return "update_field without a node_id"
         name = str(op.get("field") or "")
+        if name == "graph_id":
+            return _graph_id_refusal(name)
         if not is_addressable_field(name):
             return f"'{name}' is not an addressable field"
         if "value" not in op and op.get("remove") is not True:
@@ -1309,6 +1341,8 @@ def apply_op_to_section(section: Dict[str, Any], op: Dict[str, Any], *,
                                 if stamp_birth_language(payload, _section_language(section))
                                 else LANGUAGE_NONE)
             nodes.append(payload)
+            if payload.get("node_type") == "graph":
+                _header_follows(section)
             return OpResult(True, "added", node_id, language=language)
         # MICRO-COL3 point 5 (PT136, question 3): a STABLE id born again after
         # its removal (rm_id_for, the placement's id). The tombstone is at the
@@ -1328,19 +1362,32 @@ def apply_op_to_section(section: Dict[str, Any], op: Dict[str, Any], *,
             own = dict(pdata.get(FIELD_CLOCKS_KEY)) if isinstance(pdata.get(FIELD_CLOCKS_KEY), dict) else {}
             pdata[FIELD_CLOCKS_KEY] = own
             payload["data"] = pdata
-            for name in content_fields(payload):
+            fields = content_fields(payload)
+            if payload.get("node_type") == "graph":
+                # MICRO-GN1: born again is not named again (`field_clock`); a
+                # node that brings its name alone comes back by its description
+                fields = [f for f in fields if f != "name"]
+                if not fields:
+                    payload["description"], fields = "", ["description"]
+            for name in fields:
                 if name not in own:
                     set_field_clock(payload, name, clock)
         # already there: the same id is the same node, so this is a merge, not a
         # duplicate — which is exactly what makes `add` idempotent in an OR-Set
         outcome = merge_payloads(existing, payload)
         _replace(nodes, node_id, outcome.payload)
+        if payload.get("node_type") == "graph":
+            _header_follows(section)
         return OpResult(True, "merged", node_id, outcome.fields)
 
     if kind == "update_field":
         node_id = str(op.get("node_id") or op.get("id") or "")
         name = str(op.get("field") or "")
         existing = by_id.get(node_id)
+        if name == "graph_id" or (
+                name == "data.graph_id" and (existing or {}).get("node_type") == "graph"
+                and (op.get("remove") is True or op.get("value") != section.get("graph_id"))):
+            return OpResult(False, _graph_id_refusal(name), node_id, code=GRAPH_ID_FIXED)
         if existing is None:
             return OpResult(False, f"node '{node_id}' is not here", node_id)
         if not name or (name != "name" and name != "description"
@@ -1404,6 +1451,10 @@ def apply_op_to_section(section: Dict[str, Any], op: Dict[str, Any], *,
             else:
                 reason = "tie-value"
         loser_value = get_field(existing, name)
+        if _is_graph_name(existing, name):
+            # what the graph was CALLED, which may be in the header alone
+            from .graph_names import graph_name
+            loser_value = graph_name(section)
         # ONE act, the same one `api.set_field` performs: a value with its clock,
         # or an emptying with its tombstone. `remove: true` (or a null value with
         # `remove`) is how an operation says "empty this field".
@@ -1411,6 +1462,8 @@ def apply_op_to_section(section: Dict[str, Any], op: Dict[str, Any], *,
             clear_field(existing, name, clock)
         else:
             write_field(existing, name, op.get("value"), clock)
+        if _is_graph_name(existing, name):
+            _header_follows(section, op.get("value"))
         _stamp_payload(existing, clock, creation=False, auth=_op_auth(op)[0])
         return OpResult(True, "set", node_id, [FieldOutcome(
             node_id=node_id, field=name, reason=reason,
@@ -1508,6 +1561,17 @@ def apply_op_to_section(section: Dict[str, Any], op: Dict[str, Any], *,
         attrs[REMOVED_KEY] = clock.as_dict()
         return OpResult(True, "removed")
     return OpResult(False, "no such relation")
+
+
+def _header_follows(section: Dict[str, Any], unstamped: Any = None) -> None:
+    """MICRO-GN1: the header's ``name`` after an operation on the graph node.
+    ``unstamped``: the name an operation without a clock has just written,
+    which no clock can answer for."""
+    from .graph_names import follow_node, text_of, written_name
+    if written_name(section) is not None:
+        follow_node(section)
+    elif text_of(unstamped):
+        section["name"] = text_of(unstamped)
 
 
 def _refused_language(data: Any) -> Optional[str]:
@@ -1746,6 +1810,10 @@ def compact_section(section: Dict[str, Any], before: Clock) -> CompactionReport:
     if not before.stamped:
         return report
 
+    # MICRO-GN1: without its clock the name of the graph node no longer answers
+    # for the graph, so the header (behind, in a file of an older program)
+    # takes it first
+    _header_follows(section)
     nodes: List[Dict[str, Any]] = section.get("nodes") or []
     # «fonte rimossa» (E.D. 2026-10-09, s3dgraphy.property_source): a removed
     # node that a LIVE edge still reaches is a trace somebody reads — a chain
