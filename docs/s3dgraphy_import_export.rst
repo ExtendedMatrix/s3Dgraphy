@@ -1030,7 +1030,8 @@ foundation:
        crmarchaeo:AP7_produced <node/wall> .
 
 The older event is the subject. The graph and the em.json have no node for a genesis: it is
-written on export, for the units with one of the two edges, and read back as the edge. Its
+written on export, for the units with one of the two edges or a first epoch, and read back as
+the edge. Its
 IRI comes from the unit, ``<graph>/genesis/<id>`` for ``<graph>/node/<id>``.
 
 - **An event stands for itself**: SE, TSU, BR.
@@ -1073,6 +1074,31 @@ changed_from USV/s 120`` leaves as a presence, which is always the presence of o
 ``P195i`` names the newer instance and ``P195`` the older. The original keeps its own
 genesis. Between two functional units with ``change_type`` *transformation* the identity
 changes instead, and the ``crm:E81_Transformation`` alone says it.
+
+**The first epoch.** ``has_first_epoch`` says from which epoch the unit is in that position. In
+RDF it is the *event* that falls within the epoch, not the unit, which may go on in the next
+ones and, if it is a find, may be much older:
+
+.. code-block:: turtle
+
+   <genesis/statuette> a crmarchaeo:A4_Stratigraphic_Genesis ;
+       crmarchaeo:AP7_produced <embedding/statuette> ;
+       crm:P10_falls_within <node/middle_ages> .
+   <node/statuette> em:firstAttestedInEpoch <node/middle_ages> .
+
+It is so for every unit with a first epoch, built or arrived, for a document, a person, a
+functional unit; the event is the one of the sequence. An SE, a TSU, a BR and an activity are
+events, and fall within their epoch themselves. A paradata group or a representation model
+drawn in the lane of an epoch keeps ``em:firstAttestedInEpoch`` alone: a lane is not a
+beginning. The edge comes back from ``em:firstAttestedInEpoch``. A file written up to
+1.6.0.dev258, with ``P10`` on the unit, is read as before.
+
+.. code-block:: sparql
+
+   SELECT ?unit ?epoch WHERE {
+     ?event crm:P10_falls_within ?epoch ;
+            crmarchaeo:AP7_produced/crmarchaeo:AP18_is_embedding_of? ?unit .
+     ?unit dcterms:identifier ?id . }
 
 One query finds the whole sequence, real and virtual:
 

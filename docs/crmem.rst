@@ -122,6 +122,18 @@ It is not an ``A2`` either: a volume nobody has in front of them is not measured
    hypothesised units; ask for ``em:DocumentaryVirtualSU`` to have the others. A Turtle
    written up to 1.6.0.dev252 still says ``em:VirtualSU`` on a USD, and is read as before.
 
+Its label is «Documentary SU (USD)» since em.ttl 1.6.67.
+
+The first epoch
+~~~~~~~~~~~~~~~
+
+``em:firstAttestedInEpoch`` says from which epoch a unit is in its position. It is a
+subproperty of ``crm:P132_spatiotemporally_overlaps_with``, as ``em:survivesInEpoch`` is: the
+unit is there in that epoch, and may have been elsewhere before and go on after. Until 1.6.66
+it was under ``crm:P10_falls_within``, which put the whole existence of the unit inside the
+epoch. ``P10`` holds of the event that put the unit there, and is written on that event
+(:doc:`s3dgraphy_import_export`, *The Sequence in RDF*).
+
 The units that are not volumes
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

@@ -310,7 +310,7 @@ Temporal and Epochal Relationships
 
 :Label: Survives In Epoch
 :Description: Indicates that a node continues to exist in a given epoch
-:CIDOC-CRM: P10_falls_within
+:CIDOC-CRM: P132_spatiotemporally_overlaps_with
 :Visual Style: Solid line
 :Usage: Long-duration features
 

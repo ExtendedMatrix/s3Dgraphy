@@ -91,7 +91,11 @@ Node type reference
      - A qualia/attribute (``value``, ``property_type``, ``units``).
    * - ``DocumentNode``
      - ``document``
-     - A source document (role / content_nature / geometry axes). What it
+     - A source document. Its three axes are declared fields, with the values
+       admitted: ``data.role`` (``analytical``, ``comparative``),
+       ``data.content_nature`` (``2d_object``, ``3d_object``, ``audio_object``)
+       and ``data.geometry`` (``reality_based``, ``observable``, ``asserted``,
+       ``symbolic``, ``em_based``), the list of ``em_visual_rules.json``. What it
        *is* — a field journal, a filled sheet, a report, a publication, a
        drawing, an oral source — is a fourth datum, declared and optional:
        ``data.document_subtype`` with its category in ``data.document_type``,

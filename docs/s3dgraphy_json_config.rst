@@ -475,9 +475,10 @@ Epoch Relations
    From which epoch the unit is in that position: its birth, for a unit never moved; its
    arrival there, for a find or a piece put up again
    
-   - CIDOC-CRM: ``P10_falls_within``
-   - CRMem: ``em:firstAttestedInEpoch``
-   - CRMarchaeo: ``AP13_has_stratigraphic_relation``
+   - CRMem: ``em:firstAttestedInEpoch``, on the unit
+   - CIDOC-CRM: ``P10_falls_within``, on the event that put the unit there and never on the
+     unit (``mapping.cidoc_when.on_event_of``, connections 1.6.105). See *The first epoch* in
+     :doc:`s3dgraphy_import_export`
    - Source: StratigraphicNode, RepresentationModelNode
    - Target: EpochNode
 

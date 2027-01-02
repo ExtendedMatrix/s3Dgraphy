@@ -5,6 +5,22 @@ All notable changes to **s3dgraphy** are documented here.
 ## [Unreleased] — after 1.6.0.dev34 (MICRO un solo vocabolario, 4 October 2026)
 
 ### Changed
+- **The first epoch is of the event, not of the unit; the USD is a «Documentary SU»; the three axes of a document are
+  declared** (MICRO-CID8, decisions of E.D., 29 December 2026, 16:08; em.ttl 1.6.67, connections 1.6.105, node
+  datamodel 1.6.118, translations 1.56; no term added, no IRI renamed, the em.json does not change). (1) **Changed**: in
+  RDF a `has_first_epoch` no longer writes `<unit> crm:P10_falls_within <epoch>`, which put the whole existence of the
+  unit inside the epoch. `P10` is on the event that put the unit in that position, for every genesis:
+  `<genesis> P10 <epoch>` (the event of the sequence, MICRO-CID5 and CID6; an SE, a TSU, a BR, an activity are their
+  own). `em:firstAttestedInEpoch` stays on the unit and is now under `crm:P132_spatiotemporally_overlaps_with`, as
+  `em:survivesInEpoch`, and no longer under `P10`. A paradata group or a representation model in the lane of an epoch
+  has `em:firstAttestedInEpoch` alone. **A query on `?unit crm:P10_falls_within ?epoch` finds nothing now**: ask for
+  `?event crm:P10_falls_within ?epoch ; crmarchaeo:AP7_produced/crmarchaeo:AP18_is_embedding_of? ?unit`, or for
+  `em:firstAttestedInEpoch`. A unit with a first epoch and no sequence now has its genesis: Basilica, 36 499 → 44 447
+  triples; the other studies, under 1% more. The edges come back the same; a Turtle written until 1.6.0.dev258 is read
+  as before. (2) `em:DocumentaryVirtualSU` is labelled «Documentary SU (USD)», in Italian «US documentaria (USD)»; the
+  description of its series no longer uses the name of the class, in the nine languages. (3) `role`, `content_nature`
+  and `geometry` of the `DocumentNode` are declared fields, with the values admitted and a line each, and no longer
+  technical keys; same place, same glyphs. `tests/test_cid8_la_prima_epoca_dellevento.py`.
 - **Cubic metres and feet leave with their QUDT name** (MICRO-SMK5, 1 January 2027; decision of E.D. 19:35 on
   question 2 of SMK4; no datamodel bump). `MEASURE_UNIT_IRI` now knows `m3`, `cm3`, `mm3` (`unit:M3`,
   `unit:CentiM3`, `unit:MilliM3`) and `ft`, `ft2`, `ft3` (`unit:FT`, `unit:FT2`, `unit:FT3`), names checked on
