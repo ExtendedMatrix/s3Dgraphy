@@ -824,10 +824,22 @@ def _validate(mapping: Dict[str, Any]) -> Dict[str, Any]:
                       f"record has one identity")
 
     index = cidoc_index()
+    from ..terms import deprecated_quale
     for name, column in columns.items():
         if not isinstance(column, dict):
             errors.append(f"column {name!r} is not an object")
             continue
+        # MICRO-ENZ1 (qualia 1.6.44) · a deprecated quale is still read, and said
+        gone = deprecated_quale(column.get("property_name")) \
+            if column.get("property_name") else None
+        if gone:
+            instead = f"property_name {gone.get('quale')!r}"
+            if gone.get("range_limit"):
+                instead += f" with range_limit {gone['range_limit']!r}"
+            if gone.get("when_unit_type"):
+                instead += f" and when_unit_type {gone['when_unit_type']!r}"
+            warnings.append(f"column {name!r}: the quale {column['property_name']!r} is "
+                            f"deprecated — write {instead} ({gone['why']})")
         cidoc = str(column.get("cidoc") or "").strip()
         if cidoc and not default_candidate(_candidates_of(index, cidoc)) \
                 and not column.get("node_type"):

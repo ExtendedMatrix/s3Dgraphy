@@ -79,7 +79,7 @@ def test_the_declaration_is_not_the_unit_of_the_coordinates():
 
 def test_the_qualia_declare_their_default_unit():
     q = _json("em_qualia_types.json")
-    assert q["metadata"]["version"] == "1.6.43"
+    assert q["metadata"]["version"] == "1.6.44"
     assert default_unit("length") == "m" and default_unit("thickness") == "m"
     assert default_unit("elevation") == "m" and default_unit("depth_top") == "m"
     assert default_unit("area") == "m2" and default_unit("footprint_area") == "m2"

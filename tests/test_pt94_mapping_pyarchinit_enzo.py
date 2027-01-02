@@ -166,7 +166,15 @@ def test_the_mapping_keeps_the_grammar_and_the_contract():
     assert m["version_equivalences"] == {"1.7.0": "1.6.11"}
     assert SCHEMA_VERSION == "1.13"
     assert m["_validated_against"]["schema_version"] == "1.11"  # PYA10: the copy keeps the number of its package
-    assert validate_mapping(m) == {"ok": True, "errors": [], "warnings": []}
+    report = validate_mapping(m)
+    assert (report["ok"], report["errors"]) == (True, [])
+    # MICRO-ENZ1 (qualia 1.6.44): the copy names the seven deprecated elevation
+    # qualia until the package takes the new form (the piece is in the ENZ1
+    # report); each is said, nothing else
+    said = sorted(w.split("'")[1] for w in report["warnings"])
+    assert said == sorted(("quota_relativa", "quota_min_abs", "quota_max_abs", "quota_min_rel",
+                           "quota_max_rel", "quota_min_usm", "quota_max_usm")), report["warnings"]
+    assert all("is deprecated — write property_name 'elevation'" in w for w in report["warnings"])
     assert contract.validate_file(str(MAPPING))["ok"]
     assert A.check_notes(m) == []
     # the template stays for the readers of 1.8 and older (pyArchInit's copy)

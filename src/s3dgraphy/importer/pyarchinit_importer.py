@@ -662,6 +662,12 @@ class PyArchInitImporter(BaseImporter):
         for item in row_rules.property_rows(columns, row_dict):
             listed = columns.get(item["column"])
             property_id = f"{strat_node.node_id}_{item['suffix']}"
+            if item["range"] and item["value"] is not None and item["column"]:
+                # MICRO-ENZ1 · a single value and its limits in one row (quota_abs
+                # beside quota_min_abs / quota_max_abs): the limits are read,
+                # the value stays in the database, and it is said
+                same = self.__dict__.setdefault("value_and_limits", {})
+                same[item["column"]] = same.get(item["column"], 0) + 1
             existing_prop = self.graph.find_node_by_id(property_id)
             if (existing_prop is None and self._use_existing_graph
                     and item["name"].lower() == DEFINITION_PROPERTY):
@@ -1636,6 +1642,13 @@ class PyArchInitImporter(BaseImporter):
                     "(when_unit_type, grammar 1.13): " + ", ".join(
                         f"{a} over {b} on {code} ({n} rows)"
                         for (a, b, code), n in sorted(counts.items())))
+
+            counts = self.__dict__.get('value_and_limits') or {}
+            if counts:
+                self.warnings.append(
+                    "A single value and the limits of the same measure in one row: the "
+                    "limits are read, the value stays in the database: " + ", ".join(
+                        f"{c} ({n} rows)" for c, n in sorted(counts.items())))
 
             counts = self.__dict__.get('not_of_type') or {}
             if counts:

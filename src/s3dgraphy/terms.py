@@ -124,6 +124,21 @@ def quale_of(name: Any) -> Optional[str]:
     return aliases.get(key)
 
 
+def deprecated_quale(name: Any) -> Optional[Dict[str, Any]]:
+    """What replaces a DEPRECATED quale (em_qualia_types ``deprecated`` /
+    ``replaced_by``, 1.6.44, MICRO-ENZ1): ``{"quale", "range_limit"?,
+    "when_unit_type"?, "why"}``; None for a quale in force or unknown. A
+    deprecated quale is still read (files written before keep it); a mapping
+    that names it is told what to write instead."""
+    key = quale_of(name)
+    if not key:
+        return None
+    entry = _qualia_table()[0].get(key) or {}
+    if not entry.get("deprecated"):
+        return None
+    return {**dict(entry.get("replaced_by") or {}), "why": str(entry["deprecated"])}
+
+
 def expected_for(name: Any) -> Tuple[str, ...]:
     """The node types on which the quale ``name`` (its id, or a name the file
     reads as it) is EXPECTED — ``expected_for`` in ``em_qualia_types.json``

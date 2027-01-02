@@ -4,8 +4,11 @@ A property may hold, in place of one value, the two limits it lies between:
 ``data.range {"min": 2.7, "max": 3.2}``, in the unit the value would have
 (``data.unit``). It says «the value is between these two» — a hypothesis with
 its limits, the height a ceiling was laid at — and one limit alone says «at
-least» or «at most». It is NOT the extent of an object: from where to where a
-wall stands is ``elevation_min_*`` / ``elevation_max_*``, two measured values.
+least» or «at most». MICRO-ENZ1 (E.D., 2 Jan 2027, qualia 1.6.44): a lowest and
+a highest elevation are the two limits of ONE measure, the quale ``elevation``
+(absolute, metres): from where to where a wall stands is its ``elevation`` with
+``range {min, max}``; the seven ``elevation_*`` qualia that said it in two
+values are deprecated (still read).
 
 Written once: with ``range`` no ``value`` is written, and the text to show
 («2,70–3,20 m») is composed here, by :func:`range_text`, for every reader. A

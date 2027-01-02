@@ -690,6 +690,18 @@ class RowReader:
             and not cfg.get("act_kind") and not cfg.get("is_id")]
         self._by_kind = any("by_unit_kind" in c or row_rules.WHEN_UNIT_TYPE in c
                             for c in self.mapped.values() if isinstance(c, dict))
+        #: MICRO-ENZ1 · the properties that have BOTH a column of their single
+        #: value and columns of their limits (quota_abs beside quota_min_abs /
+        #: quota_max_abs, all of elevation): there a value goes back to its
+        #: column only, and two limits never into the column of the value
+        plain = {str(c["property_name"]).lower() for c in self.mapped.values()
+                 if isinstance(c, dict) and row_rules.makes_property(c)
+                 and not c.get("range_limit") and not c.get("property_part")
+                 and row_rules.WHEN_UNIT_TYPE not in c}
+        limits = {str(c["property_name"]).lower() for c in self.mapped.values()
+                  if isinstance(c, dict) and row_rules.makes_property(c)
+                  and c.get("range_limit")}
+        self._value_and_limits = plain & limits
         #: MICRO-PYA10 · every cell the file reads, the sub-units' too; the
         #: linked entities, their class resolved as the import does
         from .mappings.authoring import linked_columns
@@ -889,14 +901,17 @@ class RowReader:
                 if items:
                     found[col] = row_rules.write_items(items, as_list=True)
                 continue
+            both = str(cfg.get("property_name") or "").lower() in self._value_and_limits
             for prop in mine:
                 if cfg.get("range_limit"):
                     value = self._limit(prop, cfg["range_limit"])
+                    if both and range_of(prop) is None:
+                        value = None          # the value has its own column
                 elif cfg.get("property_part") == "description":
                     value = getattr(prop, "description", None)
                     if value == own_value(prop):
                         value = None          # the two are one: no text of its own
-                elif row_rules.WHEN_UNIT_TYPE in cfg and range_of(prop) is not None:
+                elif (row_rules.WHEN_UNIT_TYPE in cfg or both) and range_of(prop) is not None:
                     # two limits have no single cell: an older graph read them
                     # from the columns of every unit
                     value = None
